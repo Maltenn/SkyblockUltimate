@@ -24,6 +24,8 @@ class ForagingPatternsTest {
                 SackPatterns.SUMMARY, SackPatterns.ROW,
                 SweepBlock.HEADER, SweepBlock.TREE, SweepBlock.PENALTY,
                 AxePatterns.ABILITY,
+                ParkQuestPatterns.GATE_CHAT, ParkQuestPatterns.GATE_TAG, ParkQuestPatterns.TASK_DONE,
+                ParkQuestPatterns.TASK_OPEN, ParkQuestPatterns.PROGRESS,
                 SweepStats.TAB,
                 SweepPerk.LEVEL,
                 Hotf.AVAILABLE, Hotf.USED, Hotf.REFUND_LINE, Hotf.BALANCE, Hotf.TAB,

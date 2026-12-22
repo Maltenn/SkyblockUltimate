@@ -1787,6 +1787,19 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 `FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
 `menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
 
+## Park quests
+
+| Key | Confidence | Source | Plain example |
+| --- | --- | --- | --- |
+| `foraging.quest.gate_chat` | OBSERVED | SkyHanni ForagingTutorialQuest.kt onChat | `You must complete the The Rebuild Quest to use this!` |
+| `foraging.quest.gate_tag` | OBSERVED | SkyHanni ForagingTutorialQuest.kt onPlayerSpawn | `Requires The Campfire Cult Quest` |
+| `foraging.quest.task_done` | UNVERIFIED | no reference | ` ✔ Into the Woods` |
+| `foraging.quest.task_open` | UNVERIFIED | no reference | ` ✖ Into the Woods` |
+| `foraging.quest.objective_progress` | OBSERVED | SkyHanni ScoreboardPattern.kt thirdobjectiveline | `  (1/100)` |
+
+The existing `sidebar.objective` reader supplies the objective. Only the same
+section can supply progress. The task symbols need a fresh Park recording.
+
 ## Honeyhives (#589)
 
 | Pattern | Confidence | Expected text or form |

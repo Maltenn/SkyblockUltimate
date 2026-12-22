@@ -156,6 +156,7 @@ public final class CardIcons {
             Map.entry("foraging.hunting_box", new Icon("minecraft:barrel", 0xFF9F6B)),
             Map.entry("foraging.lasso", new Icon("minecraft:lead", 0xC98D4E)),
             Map.entry("foraging.plants", new Icon("minecraft:pink_petals", 0xFF8EE0)),
+            Map.entry("foraging.quests", new Icon("minecraft:writable_book", 0x7BE87B)),
             Map.entry("foraging.safari", new Icon("minecraft:spyglass", 0x9ECE6A)),
             Map.entry("foraging.shards", new Icon("minecraft:prismarine_shard", 0x8FE6FF)),
             Map.entry("foraging.sweep", new Icon("minecraft:iron_axe", 0xDFE4FF)),

@@ -2,6 +2,7 @@
 
 | Feature | Islands | What appears |
 | --- | --- | --- |
+| [Park access quests](#park-access-quests-foragingquests) (`foraging.quests`) | Hub and The Park | Current gate, NPC, logs held and objective |
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
 | [Clean tree view](#clean-tree-view-foragingclean_trees) (`foraging.clean_trees`) | Galatea and Torrhus Canyon | Clears floating debris from the next cut |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
@@ -1140,6 +1141,74 @@ for Mantis Shrimp and Hideyho.
 No supplied coordinates, routes, area names or per-area checklist. No item displays
 (Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, capsule hiding,
 commands, key binds, clicks or outgoing chat.
+
+## Park access quests (`foraging.quests`)
+
+This follows Hypixel's own area unlocks, separate from mod progression. It stays
+quiet in the Hub and The Park until a gate names a quest. The latest gate chat
+or gate tag within 16 blocks opens that quest and marks earlier ones done.
+The card returns on later visits to either island. A ✔ in Complete Objectives
+lore or a Quest menu closes a finished quest. A ✖ corrects its done flag.
+The helper never picks the next quest just because one finished.
+
+The chain and amounts come from [The Park](https://hypixelskyblock.minecraft.wiki/w/The_Park)
+and [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests), 2026-12-22.
+Levels describe the destination and stay off the card.
+
+| Quest | Talk to | Area | Wiki request | Unlocks | Foraging |
+| --- | --- | --- | --- | --- | --- |
+| Foraging Tutorial | Lumber Jack | Hub Foraging Camp | 20 Oak Logs | Birch Park | I |
+| Into the Woods | Charlie | Birch Park | 64 Birch Logs | Spruce Woods and Park Travel Scroll | II |
+| A Helping Hand | Kelly | Spruce Woods | 128 Spruce Logs | Dark Thicket | III |
+| The Campfire Cult | Ryan | Dark Thicket | Stand in the campfire for Trial of Fire I, then 256 Dark Oak Logs | Savanna Woodland | IV |
+| The Rebuild | Worker Xavier then Melody | Savanna Woodland | 512 Acacia Logs | Jungle Island | V |
+| Mole Problems | Molbert | Jungle Island | Count withheld pending a trap check | Galatea | XII |
+
+Trial of Fire and Trials of Fire both match The Campfire Cult. Xavier also
+matches Worker Xavier. The sidebar objective appears only when it names a
+giver or the wood. If its progress target differs, the card uses both game
+numbers. Stock values and alerts still measure plain logs against the wiki
+amount. Hold the details key for unlocks and completed quests.
+
+All switches under `foraging.quests.` default on. `enabled` controls the feature,
+`card` the HUD and `marker` the NPC label. `count_sacks` adds known sack stock
+to inventory. A question mark means inventory hasn't arrived. Missing sack
+entries leave the inventory count alone and ~ marks estimates. `ready_line`
+shows one small line on crossing the target, at most once a minute per quest.
+Initial inventory and sack reads are silent. No input or chat is sent.
+
+Each profile stores its open quest and done flags in `profile.<id>` and its own
+NPC sightings in `spots.<island>`. There are no copied coordinates. The live
+label hides within six blocks. A beam and “seen here” label point to an earlier
+sighting on this island when the NPC is out of view. Nearby sightings within
+four blocks merge, with half-block precision and at most 16 spots per island.
+
+Values under `foraging.quest_` are `name`, `index`, `npc`, `area`, `item`, `have`,
+`need`, `ready`, `objective`, `done_count` (positive only) and the internal `card`.
+Unknown values and closed quests publish nothing. Rules can use `foraging.quest_gate`
+(quest, index, source chat/tag), `foraging.quest_ready` (quest, item, have, need)
+and `foraging.quest_done` (quest, index).
+
+Cost follows events. Only these islands request the shared mob scan. Gate tags
+get a prefix check before matching. Inventory totals, objective reads and NPC
+searches wait for an open quest. Shapes change only when their target changes.
+
+### Not verified yet
+
+- Record a fresh profile's gate chat and tags in each area, including “the The”.
+- Capture each objective, arrow and progress line. Check all five wiki amounts.
+- Capture the /quests title, item names, progress lore and SkyBlock Leveling task
+  lore beyond line 14. Check when completion appears after a hand-in.
+- Check plain NPC tags and CLICK lines, Xavier versus Melody, and whether Mole
+  Problems asks for 512 Jungle Logs as summarized on the wiki or trap placement.
+- We assume plain logs only. Verify whether NPCs accept enchanted logs or take logs from sacks.
+
+### Not in this run
+
+No position list, route to an unseen NPC, outgoing /warp park detection or
+warp-failure inference. The world module already reads `world.warp.locked`.
+Level gates, Trial of Fire stages, Mole Problems trap progress, Hina's Chapters
+on Galatea and other islands' quests are outside this helper.
 
 ## Not done yet
 

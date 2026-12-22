@@ -157,6 +157,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
+| [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
@@ -841,6 +842,8 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 `temple_next`, `temple_pressed`, `temple_ties`, `temple_other_glass` and `temple_open` under
 `foraging.`. Its triggers are `temple_wrong` (expected, pressed), `temple_done` (presses)
 and `temple_open` (seconds when known) under the same prefix.
+
+Park access quests publish `foraging.quest_` values name, index, npc, area, item, have, need, ready, objective, done_count and card. Rules can use `foraging.quest_gate`, `foraging.quest_ready` and `foraging.quest_done`.
 
 [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta)
 publishes `foraging.terracotta_available` (Boolean) in reach. Complete boards also publish
