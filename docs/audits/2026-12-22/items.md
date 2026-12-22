@@ -32,8 +32,8 @@ test that failed before it. Nothing here was checked on the live server.
   profile's saved list at the next join. Fixed in the second pass, except before the first join of a game start.
 - **Bazaar claims**: are the coins shown in the order menu before or after tax? The code now handles
   both, but a recording would settle it.
-- **Sacks**: a "[Sacks]" chat summary that arrives just after a sack menu was opened can count the
-  same change twice until the sack is opened again.
+- **Sacks**: a "[Sacks]" chat summary that arrives just after a sack menu was opened counted the
+  same change twice. Fixed: the summary's own "Last 30s." tells whether the menu can already hold it.
 - **Accessory helper**: the gain from an upgrade ignores that a recombobulated accessory keeps its
   recombobulator, so some upgrades show no gain. Resale of the old accessory ignores tax.
 - **Craft plan**: leftovers from recipes that make several items were not reused. Fixed in the second pass.
@@ -62,8 +62,9 @@ and `forget(values)`.
 
 ### Needs a live check or a decision
 
-- **"[Sacks]" summary counted twice** after opening a sack menu: no recording has that line and no
-  reference mod corrects for it. Record one before changing it.
+- **"[Sacks]" summary counted twice** after opening a sack menu: fixed (third pass). The line with its
+  seconds was captured live on 2026-12-17. A sack opened for the first time while items stream in now
+  shows "at least" until its next opening. One live look would confirm that summaries follow each other without a gap.
 - **Accessory helper**: recombobulator carry-over and tax on resale are described in `docs/prices.md`
   as they are now, so they need a decision.
 - **Shopping list** goals typed before the first join after a game start can still be replaced.

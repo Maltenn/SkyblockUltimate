@@ -1847,9 +1847,11 @@ second argument. Accepting a suggestion only fills the player's chat box.
 ### Certainty and age
 
 A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
-**≥** means a lower bound learned from chat alone and **~** marks doubt. A withdrawal below
+a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
-items. Summaries without readable rows count all additions and removals as unknown. Every
+items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
+hold part of it. The count from before the opening plus the summary is used then. If that count
+is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries without readable rows count all additions and removals as unknown. Every
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
