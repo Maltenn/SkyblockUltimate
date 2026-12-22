@@ -24,8 +24,10 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
+import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
@@ -115,6 +117,7 @@ public final class StandardServices {
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
+    private final RadialRegistry radialMenus;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final SignSuggestionRegistry signSuggestions;
@@ -320,7 +323,9 @@ public final class StandardServices {
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
         services.register(CommandAliases.class, commandAliases);
         menuButtons = new MenuButtonRegistry(kernel.clientThread(), errors);
+        radialMenus = new RadialRegistry(kernel.clientThread(), errors);
         services.register(MenuButtons.class, menuButtons);
+        services.register(RadialMenus.class, radialMenus);
         recipes = new RecipeRegistry(io);
         services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
@@ -449,6 +454,7 @@ public final class StandardServices {
 
     public CommandAliasRegistry commandAliases() { return commandAliases; }
     public MenuButtonRegistry menuButtons() { return menuButtons; }
+    public RadialRegistry radialMenus() { return radialMenus; }
     public RecipeRegistry recipes() { return recipes; }
 
     public MenuPanelRegistry menuPanels() {

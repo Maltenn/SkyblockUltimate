@@ -1473,6 +1473,29 @@
           "enable": ["everyday.zoom"]
         },
         {
+          "id": "radial",
+          "title": "Shortcut wheel",
+          "where": "Hub, then the Garden; key bound in Controls",
+          "todo": [
+            "Bind Shortcut wheel in Controls (SkyblockUltimate)",
+            "Hold it, flick to Storage, release",
+            "Hold it, release in the middle",
+            "Hold it, press Escape, release",
+            "Add a slice: /sbu radial add ...",
+            "Warp to the Garden and open it again"
+          ],
+          "judge": [
+            "Storage opens once per release",
+            "Middle release and Escape send nothing",
+            "The Hub/Garden warp is dimmed where you are",
+            "Wheel fades in, no stutter, world keeps going",
+            "No chat lines or alerts"
+          ],
+          "optional": true,
+          "features": ["qol-radial"],
+          "enable": ["everyday.radial"]
+        },
+        {
           "id": "discord",
           "title": "Discord status",
           "where": "Hub with the Discord app open, then a warp (app ID needed)",
