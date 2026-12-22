@@ -1,0 +1,43 @@
+package io.github.maltenn.skyblockultimate.domain.session;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class ServerHopTest {
+    private final Kernel kernel = new Kernel(List.of(), (owner, stage, error) -> fail(error));
+    private final GameSession session = new GameSession(kernel,
+            new ChatDispatcher(kernel.clientThread(), kernel.features()));
+
+    private void location(String server, String type) {
+        session.accept(new Facts.Location(server, type, null, "hub", null));
+    }
+
+    private void board(String server) {
+        session.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 " + server))));
+    }
+
+    @Test void theNewServerIsKnownBeforeItsSidebar() {
+        location("mini1A", "SKYBLOCK");
+        assertTrue(session.values().get(SkyblockValues.SERVER).isEmpty());
+        board("m1A");
+        var changes = new ArrayList<Optional<String>>();
+        session.values().observe(SkyblockValues.SERVER, changes::add);
+        location("mini13DV", "SKYBLOCK");
+        assertEquals(List.of(Optional.of("m13DV")), changes);
+        board("m13DV");
+        assertEquals(1, changes.size());
+        location("mega7B", "SKYBLOCK");
+        assertEquals("m13DV", session.values().get(SkyblockValues.SERVER).orElseThrow());
+        location("lobby3", "MAIN");
+        assertTrue(session.values().get(SkyblockValues.SERVER).isEmpty());
+    }
+}

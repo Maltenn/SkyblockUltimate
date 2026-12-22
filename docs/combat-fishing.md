@@ -982,6 +982,7 @@ when HP drops by 1.5–2.5M on that read or the next. Avoid the red Gravity Orb 
 (7 × 4.5 × 7). Markers respect walls. The card tracks HP, DPS, time to kill, elapsed
 time, deaths, delivered souls, blaze counts and session kills per active hour. The finish
 line stays for eight seconds. Profile totals keep kills, best and average times and souls.
+A fight that was already running when you came counts as a kill without a time.
 
 New blaze sightings start a 46.1-second recall estimate with a ten-second guard.
 When all remaining blazes vanish together within four blocks of the boss, the estimate
@@ -1171,7 +1172,8 @@ for two seconds. Entry, individual pickups and death stay quiet. There is no car
 
 Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
 Own deaths count for three seconds after leaving and Cubs bonuses for ten.
-Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait.
+Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait,
+unless every pile was already taken. Then the daily reset still counts.
 The profile remembers both waits and the daily count. Re-entry cancels either wait.
 Walking into Matriarch's Lair early shows the wait at most once in five minutes.
 The first area after travel stays quiet. A ready line appears only if the wait ends
@@ -1299,7 +1301,8 @@ marks a claim only in Community Center or Dragontail. Kuudra completion comes
 from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow.
 
 A per-profile tracker label remembers counts, quests and daily marks.
-A nonempty replacement list sharing no quest names resets daily progress.
+A list that lost a quest and gained another is a new day and resets daily progress, also when a
+name such as Rescue Mission comes back.
 The reset time, both board area names, Dojo and Kuudra wording, miniboss
 quantity and Hero widget still need recordings.
 

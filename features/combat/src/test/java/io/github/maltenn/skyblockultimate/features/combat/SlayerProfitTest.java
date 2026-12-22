@@ -140,6 +140,17 @@ class SlayerProfitTest {
     }
 
     @Test
+    void theFirstProfileNameDoesNotForgetTheRunningQuest() {
+        // After joining, the sidebar can show the quest before chat names the profile.
+        harness.accept(sidebar("Slayer Quest", REV, "12/100 Combat XP"));
+        harness.kernel().events().post(new ProfileChanged(Optional.empty(), "One"));
+        harness.kernel().events().post(new PurseChanged(0, 300));
+        assertEquals(300, tracker.session("profit_mob_coins"));
+        chat(KILL);
+        assertEquals(1, tracker.session("bosses_revenant_4"));
+    }
+
+    @Test
     void purseFiltersAndGoal() {
         settings.set(SlayerProfit.GOAL, 300L);
         var goals = listen("profit_goal");

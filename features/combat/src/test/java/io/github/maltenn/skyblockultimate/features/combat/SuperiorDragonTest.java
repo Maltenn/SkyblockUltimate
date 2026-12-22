@@ -63,6 +63,21 @@ class SuperiorDragonTest {
     }
 
     @Test
+    void aDragonInTheTabBeforeTheNewSidebarCountsOnce() {
+        board("m1A");
+        game.accept(new Facts.Location("mini13DV", "SKYBLOCK", null, "combat_3", null));
+        tab("Dragon: (Strong)");
+        board("m13DV");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Dragon: (Strong)"), GameText.of(" Your Damage: 5"))));
+        assertEquals(1, spawned.size());
+    }
+
+    private void board(String server) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 " + server))));
+    }
+
+    @Test
     void superiorReplacesBossTitleAndSoundsTwice() {
         chat("☬ You placed a Summoning Eye! (1/8)");
         chat("☬ You placed a Summoning Eye! (2/8)");
