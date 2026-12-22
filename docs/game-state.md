@@ -1298,6 +1298,7 @@ Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab r
 | `chat.foraging.sweep_tree` | observed | SkyHanni CompactSweepDetails.kt | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
 | `chat.foraging.sweep_penalty` | observed | SkyHanni CompactSweepDetails.kt | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
 | `tab.foraging.sweep` | observed | Skyblocker SweepOverlay.java | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `item.foraging.throwing_axe_ability` | observed | Skysoft ThrowingAxeHelper.kt, items.json lore | `Ability: Throwing Axe  RIGHT CLICK` |
 | `menu.foraging.sweep_perk_level` | observed | SkyHanni HotfData.kt | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
 
 ## Connection timing (#346)

@@ -3035,6 +3035,31 @@
             "foraging.plants"
           ],
           "optional": true
+        },
+        {
+          "id": "throwing_axe",
+          "title": "Throwing Axe marks",
+          "where": "Galatea, then The Park",
+          "todo": [
+            "Hold an axe, aim at a Fig 10+ blocks away",
+            "Throw once, then aim at the same tree again",
+            "Throw at a Mangrove, then at a Park tree",
+            "Stand next to a tree and look at it"
+          ],
+          "judge": [
+            "Marks sit on the logs the throw cuts",
+            "Label count near the Sweep Details logs",
+            "Thrown logs stay violet until they break",
+            "Logs of a recent throw turn red when aimed",
+            "No marks at arm's length or through walls",
+            "Check item.foraging.throwing_axe_ability"
+          ],
+          "features": ["forage-axe"],
+          "enable": [
+            "foraging.throwing_axe",
+            "foraging.sweep"
+          ],
+          "optional": true
         }
       ]
     },
