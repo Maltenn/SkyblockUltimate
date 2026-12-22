@@ -1,0 +1,240 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.GuideLineInput.Target;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
+
+/** A single local destination, valid only on the island where it was requested. */
+@RegisterFeature(id = "world.guide_line")
+public final class GuideLine implements Feature {
+    private static final String PREFIX = "world.guide_line.";
+    public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 3, 1, 16);
+    public static final Setting<Boolean> CLEAR = Setting.toggle(PREFIX + "clear_on_arrival", true);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<Boolean> WALLS = Setting.toggle(PREFIX + "through_walls", true);
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF7AA2F7");
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> FOLLOW = Setting.toggle(PREFIX + "follow_chat", false);
+
+    static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.guide_line_active", Boolean.class);
+    static final ValueKey<String> TARGET = ValueKey.of("world.guide_line_target", String.class);
+    static final ValueKey<String> NAME = ValueKey.of("world.guide_line_name", String.class);
+    static final ValueKey<Long> DISTANCE = ValueKey.of("world.guide_line_distance", Long.class);
+    static final ValueKey<Long> ETA = ValueKey.of("world.guide_line_eta", Long.class);
+    static final ValueKey<String> BEARING = ValueKey.of("world.guide_line_bearing", String.class);
+    static final Id COMMAND = Id.of("world.guide_line_command");
+    static final Id SET = Id.of("world.guide_line_set");
+    static final Id REACHED = Id.of("world.guide_line_reached");
+    static final Id CLEARED = Id.of("world.guide_line_cleared");
+
+    private FeatureContext context;
+    private Settings settings;
+    private InstantSource clock;
+    private Alerts alerts;
+    private Triggers triggers;
+    private PlayerPosition player;
+    private ValuePublisher<Boolean> active;
+    private ValuePublisher<String> coordinates, name, bearing;
+    private ValuePublisher<Long> distance, eta;
+    private String island;
+    private Subscription shares, timer;
+    private WorldShapes.Handle shapes;
+    private GuideLineShapes style;
+    private GuideLineTrack track;
+    private Vec3 lastFeet, lastStart;
+    private String direction;
+    private long metres = -1;
+    private long seconds = -1;
+    private int ticks;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        player = context.service(PlayerPosition.class);
+        Values values = context.service(Values.class);
+        active = context.own(values.publish(ACTIVE));
+        coordinates = context.own(values.publish(TARGET));
+        name = context.own(values.publish(NAME));
+        bearing = context.own(values.publish(BEARING));
+        distance = context.own(values.publish(DISTANCE));
+        eta = context.own(values.publish(ETA));
+        active.set(false);
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        context.own(values.observe(SkyblockValues.ISLAND, next -> {
+            String previous = island;
+            island = next.orElse("");
+            if (!island.equals(previous)) clear("island");
+        }));
+        context.own(triggers.listen(COMMAND, data -> command((String) data.get("text"))));
+        context.own(() -> {
+            follow(false);
+            clear("off");
+        });
+        follow(settings.get(FOLLOW));
+        context.own(settings.onChange(FOLLOW, this::follow));
+        restyle();
+        for (var key : List.of(BEAM, WALLS, COLOR)) context.own(settings.onChange(key, ignored -> restyle()));
+        for (var key : List.of(RADIUS, CLEAR, NOTIFY, SOUND)) {
+            context.own(settings.onChange(key, ignored -> {
+                if (track != null) player.feet().ifPresent(feet -> update(feet, false));
+            }));
+        }
+    }
+
+    private void restyle() {
+        String hex = settings.get(COLOR).strip();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = COLOR.defaultValue();
+        int color = Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
+        style = new GuideLineShapes(color, settings.get(WALLS), settings.get(BEAM));
+        lastStart = null;
+        if (track != null) player.feet().ifPresent(this::draw);
+    }
+
+    private void follow(boolean enabled) {
+        if (shares != null) shares.close();
+        shares = enabled ? triggers.listen(ChatCoords.ADDED, data -> {
+            if (track == null && !island.isEmpty()) {
+                set(new Target((int) data.get("x"), OptionalInt.of((int) data.get("y")),
+                        (int) data.get("z"), (String) data.get("sender")), "chat", player.feet().orElse(null));
+            }
+        }) : null;
+    }
+
+    private void command(String text) {
+        if (island.isEmpty()) return;
+        var feet = player.feet();
+        var result = GuideLineInput.resolve(text, feet, context.service(Waypoints.class).savedOn(island));
+        switch (result.request()) {
+            case GuideLineInput.Status ignored -> reply(track == null ? "No line. /sbu line <x> [y] <z>" : status());
+            case GuideLineInput.Off ignored -> {
+                reply(track == null ? "No line" : "Line off");
+                clear("command");
+            }
+            case GuideLineInput.Problem problem -> reply(problem.message());
+            case Target target -> set(target, result.source(), feet.orElse(null));
+        }
+    }
+
+    private void reply(String message) {
+        alerts.chat(message);
+    }
+
+    private String status() {
+        return "Line to " + track.target.label() + (metres < 0 ? "" : " · " + metres + " m");
+    }
+
+    private void set(Target target, String source, Vec3 feet) {
+        clear("replaced");
+        var next = new GuideLineTrack(target, clock.millis());
+        if (feet != null && next.distance(feet) <= settings.get(RADIUS)) {
+            if (!source.equals("chat")) reply("Already there");
+            return;
+        }
+        track = next;
+        coordinates.set(target.coordinates());
+        if (!target.name().isBlank()) name.set(target.name());
+        active.set(true);
+        ticks = 0;
+        timer = context.scheduler().every(1, this::tick);
+        if (feet != null) update(feet, true);
+        if (!source.equals("chat")) reply(status());
+        triggers.fire(SET, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
+                "has_y", target.y().isPresent(), "name", target.name(), "distance", metres, "source", source));
+    }
+
+    private void tick() {
+        Vec3 feet = player.feet().orElse(null);
+        if (feet == null) {
+            track.resetSpeed();
+            publishEta(-1);
+            ticks = 0;
+            lastFeet = null;
+            return;
+        }
+        boolean sample = lastFeet == null || ++ticks == 10;
+        if (sample) ticks = 0;
+        if (sample || !feet.equals(lastFeet)) update(feet, sample);
+    }
+
+    private void update(Vec3 feet, boolean sample) {
+        Target target = track.target;
+        double d = track.distance(feet);
+        long radius = settings.get(RADIUS);
+        if (sample) track.sample(d, clock.millis());
+        publishEta(track.eta(d));
+        if (Math.round(d) != metres) distance.set(metres = Math.round(d));
+        if (!feet.equals(lastFeet) || lastStart == null) {
+            lastFeet = feet;
+            String next = IncomingShares.compass(target.x() + .5 - feet.x(), target.z() + .5 - feet.z());
+            if (!next.equals(direction)) bearing.set(direction = next);
+            draw(feet);
+        }
+        if (track.reached(d, radius)) {
+            if (settings.get(NOTIFY)) alerts.line("Arrived · " + target.label(), 2);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            triggers.fire(REACHED, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
+                    "name", target.name(), "seconds", Math.max(0, clock.millis() - track.started) / 1000));
+        }
+        if (d <= radius && settings.get(CLEAR)) clear("arrived");
+    }
+
+    private void publishEta(long next) {
+        if (seconds == next) return;
+        seconds = next;
+        if (seconds < 0) eta.clear();
+        else eta.set(seconds);
+    }
+
+    private void draw(Vec3 feet) {
+        Vec3 start = GuideLineShapes.start(track.target, feet);
+        if (lastStart != null && start.distanceTo(lastStart) < .05) return;
+        lastStart = start;
+        var drawing = style.draw(track.target, start);
+        if (shapes == null) shapes = context.service(WorldShapes.class).add(drawing);
+        else shapes.set(drawing);
+    }
+
+    private void clear(String reason) {
+        if (track == null) return;
+        timer.close();
+        timer = null;
+        if (shapes != null) shapes.close();
+        shapes = null;
+        lastFeet = lastStart = null;
+        direction = null;
+        metres = seconds = -1;
+        track = null;
+        active.set(false);
+        coordinates.clear();
+        name.clear();
+        bearing.clear();
+        distance.clear();
+        eta.clear();
+        triggers.fire(CLEARED, Map.of("reason", reason));
+    }
+}

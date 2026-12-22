@@ -442,20 +442,25 @@
             "In any menu press Ctrl+F",
             "Type a word, e.g. sword",
             "Hover an item and press F4",
+            "In Controls, bind price history to F6 for this test",
+            "Hover an item and press F6",
             "Try wiki lookup on a name with a progress suffix"
           ],
           "judge": [
             "Only matching slots stay lit",
-            "F4 opens that item's wiki page"
+            "F4 opens that item's wiki page",
+            "F6 asks, then opens that item's price history"
           ],
           "features": [
             "item-search",
             "item-wiki",
+            "ah-history-link",
             "item-quick-craft"
           ],
           "enable": [
             "items.search",
             "items.wiki",
+            "items.price_history",
             "items.quick_craft"
           ]
         },
@@ -468,6 +473,7 @@
             "Use its ability three times",
             "If you have a bow, shoot it",
             "If owned, cast Fire Freeze and Ragnarock",
+            "If owned, cast Fire Veil and aim the Gyro wand",
             "Hover the Ragnarock Axe for its full lore"
           ],
           "judge": [
@@ -475,10 +481,12 @@
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
+            "Rings match the flames and where Gyro lands",
             "Note the action bar text of each cast (Mana, CASTING)"
           ],
           "features": [
             "hud-cooldowns",
+            "combat-area-effects",
             "item-cooldown",
             "hud-quiver"
           ],
@@ -487,6 +495,7 @@
             "items.cooldown_slots",
             "everyday.quiver",
             "combat.fire_freeze",
+            "combat.ability_areas",
             "combat.ragnarock"
           ]
         },
@@ -597,23 +606,27 @@
             "Type /pc !here, Enter once, check, Enter again",
             "Type /pc !wp test the same way",
             "Send the same share twice",
-            "Check party notes with colours, spaces and | separators"
+            "Check party notes with colours, spaces and | separators",
+            "Type /sbu line ~ ~ ~30 and walk to its end"
           ],
           "judge": [
             "The test waypoint shows a beam",
             "Party chat coords become a marker",
             "The filled line shows your block",
-            "A repeat is refused and explained"
+            "A repeat is refused and explained",
+            "The line leads there and clears on arrival"
           ],
           "features": [
             "nav-waypoints",
             "nav-chat",
-            "nav-share"
+            "nav-share",
+            "nav-line"
           ],
           "enable": [
             "world.waypoints",
             "world.chat_coords",
-            "world.coord_share"
+            "world.coord_share",
+            "world.guide_line"
           ]
         },
         {
@@ -3190,6 +3203,7 @@
           "title": "Pests",
           "todo": [
             "Wait for pests to spawn",
+            "Set the pest warp key (see docs) and press it once",
             "Follow the markers to them",
             "Hold your vacuum, kill a pest, then read its lore",
             "Hand the bag to Pesthunter Phillip if you can",
@@ -3197,12 +3211,14 @@
           ],
           "judge": [
             "Alert at your pest threshold",
+            "One press takes you to the newest pest plot",
             "Vacuum card shows the same count as the lore",
             "Bonus and time match the tab list",
             "Markers lead to the pests"
           ],
           "features": [
             "farm-pest-alert",
+            "farm-pest-warp",
             "farm-pest-waypoints",
             "farm-pest-traps",
             "farm-vacuum",
@@ -3211,6 +3227,7 @@
           "enable": [
             "garden.pests",
             "garden.pest_finder",
+            "garden.pest_warp",
             "garden.vacuum",
             "garden.sprays"
           ],
@@ -3584,6 +3601,29 @@
             "dungeons.blood",
             "dungeons.blessings"
           ]
+        },
+        {
+          "id": "shadow_assassin",
+          "title": "Shadow Assassin jumps",
+          "where": "F3 or higher, rooms with Shadow Assassins",
+          "todo": [
+            "Record with /sbu record before the run",
+            "Let a Shadow Assassin go invisible near you",
+            "Note when it lands behind you"
+          ],
+          "judge": [
+            "Warning comes before the hit",
+            "One warning per jump",
+            "No warning on entering the run",
+            "Nothing in the boss room"
+          ],
+          "features": [
+            "dungeon-shadow"
+          ],
+          "enable": [
+            "dungeons.shadow_assassin"
+          ],
+          "optional": true
         },
         {
           "id": "class_milestone",

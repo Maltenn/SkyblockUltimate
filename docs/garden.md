@@ -79,6 +79,39 @@ Triggers under the same prefix are `pest_plot_infested` (plot, pests),
 `pest_plot_cleared` (plot), `pests_clear` (plots_cleared since the previous zero)
 and `pest_guess` (plot, distance, kind).
 
+## Pest warp key (garden.pest_warp)
+
+Bind Command key 1 in Controls. On a free key, use
+`/sbu key set 1 plottp {garden.pest_warp}` to go to the suggested plot or send
+nothing when there is no destination. For a fallback to Garden spawn, use these two lines.
+
+```
+/sbu key set 1 warp garden
+/sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}
+```
+
+Each press sends at most one command. The Garden card previews the destination.
+Under `garden.pest_warp` (on by default), turn off `hint` to hide that row.
+Turn on `skip_single` to spare plots known to have exactly one pest.
+
+Set `target` to `latest` (default) for the newest still-infested plot. Offline
+groups share a time, so the nearest wins. Without a recent match, the key uses
+`nearest` by plot edge, breaking ties by pest count. Choose `most` for the
+fullest plot with distance as the tiebreaker. Your current plot is excluded.
+Chat gets five seconds for the tab list to catch up. With Pest finder off or
+the Pests widget hidden, only `latest` works, using chat for up to 60 seconds.
+
+Rules can read `garden.pest_warp` (plot name or number, or `barn`),
+`garden.pest_warp_pests` (count or minimum) and `garden.pest_warp_why`
+(selection mode). All three disappear without a target. The first target
+after a gap fires `garden.pest_warp_ready` with `plot`, `pests` and `why`.
+
+### Not verified yet
+
+Record whether `/plottp` accepts both a renamed plot's name and its number,
+which one the tab list displays, how spawn messages appear in chat facts,
+and the offline wording for a single plot.
+
 ## Plot borders and labels (#376, `garden.plots`)
 
 Walk within six blocks of a border to see a thin wall fade in over four steps. The nearest

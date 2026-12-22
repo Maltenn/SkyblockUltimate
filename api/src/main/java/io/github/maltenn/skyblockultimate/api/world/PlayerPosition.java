@@ -23,6 +23,18 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** First block hit along the view ray, reach clamped to 1..48. Empty on a miss or unavailable read. */
+    @Experimental
+    default Optional<Vec3> aim(double reach) {
+        return Optional.empty();
+    }
+
+    /** Independent of movement reads. */
+    @Experimental
+    default boolean aimAvailable() {
+        return false;
+    }
+
     /** Client yaw in [-180, 180) and pitch in [-90, 90], positive down. */
     @Experimental
     default Optional<Look> look() {

@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
+import io.github.maltenn.skyblockultimate.features.items.AuctionComparePatterns;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -23,20 +25,24 @@ import net.minecraft.world.level.block.StainedGlassPaneBlock;
 /** Optional container shortcut. Commands stay usable if the screen hook is unavailable. */
 public final class ItemKeys {
     private final ItemBridge bridge;
-    private final BooleanSupplier enabled;
+    private final BooleanSupplier wikiEnabled;
     private final Consumer<ItemKeyPressed> post;
     private final BooleanSupplier slotsEnabled;
     private final Consumer<SlotKeyPressed> postSlot;
     private KeyMapping lock;
     private KeyMapping wiki;
+    private KeyMapping history;
+    private final BooleanSupplier historyEnabled;
     private boolean available;
 
-    public ItemKeys(ItemBridge bridge, BooleanSupplier enabled, Consumer<ItemKeyPressed> post,
+    public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
+                    Consumer<ItemKeyPressed> post,
                     BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot) {
         this.slotsEnabled = slotsEnabled;
         this.postSlot = postSlot;
         this.bridge = bridge;
-        this.enabled = enabled;
+        this.historyEnabled = historyEnabled;
+        this.wikiEnabled = wikiEnabled;
         this.post = post;
     }
 
@@ -60,6 +66,13 @@ public final class ItemKeys {
             });
             available = true;
             registerSlot(category);
+            try {
+                // Vanilla 26.4 uses F6 for debug options.
+                history = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_history",
+                        InputConstants.UNKNOWN.getValue(), category));
+            } catch (RuntimeException | LinkageError missing) {
+                history = null;
+            }
         } catch (RuntimeException | LinkageError missing) {
             available = false;
         }
@@ -102,19 +115,36 @@ public final class ItemKeys {
                 postSlot.accept(new SlotKeyPressed(slot, bridge.read(hovered.slot().getItem()), true));
                 return false;
             }
-            if (!available || !wiki.matches(key) || !enabled.getAsBoolean()) return true;
-            var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
-            if (hovered == null || !hovered.slot().hasItem()) return true;
-            var stack = hovered.slot().getItem();
-            if (stack.getItem() instanceof BlockItem block && block.getBlock() instanceof StainedGlassPaneBlock
-                    || stack.is(net.minecraft.world.item.Items.GLASS_PANE)) return false;
-            var plain = ItemBridge.plain(stack);
-            post.accept(new ItemKeyPressed("wiki", bridge.read(stack), plain.name(), plain.lore(),
-                    Optional.of(GameTexts.plain(screen.getTitle()))));
-            return false;
+            if (!available) return true;
+            if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;
             return true;
         }
+        try {
+            if (history == null || !history.matches(key) || !historyEnabled.getAsBoolean()) return true;
+            return lookup(screen, "history");
+        } catch (RuntimeException | LinkageError missing) {
+            history = null;
+            return true;
+        }
+    }
+
+    private boolean lookup(Screen screen, String action) {
+        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+        if (hovered == null || !hovered.slot().hasItem()) {
+            if (!action.equals("history")) return true;
+            String title = GameTexts.plain(screen.getTitle());
+            if (!AuctionComparePatterns.SEARCH_TITLE.compiled().matcher(title).matches()) return true;
+            post.accept(new ItemKeyPressed(action, Optional.empty(), "", List.of(), Optional.of(title)));
+            return false;
+        }
+        var stack = hovered.slot().getItem();
+        if (stack.getItem() instanceof BlockItem block && block.getBlock() instanceof StainedGlassPaneBlock
+                || stack.is(net.minecraft.world.item.Items.GLASS_PANE)) return false;
+        var plain = ItemBridge.plain(stack);
+        post.accept(new ItemKeyPressed(action, bridge.read(stack), plain.name(), plain.lore(),
+                Optional.of(GameTexts.plain(screen.getTitle()))));
+        return false;
     }
 }

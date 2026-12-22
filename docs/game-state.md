@@ -23,6 +23,7 @@ All through `api`, never by reading Minecraft or raw text:
   existing `PurseChanged` and `AreaChanged`.
 
 After `hypixel_hello`, the `party_info` fact records party membership, UUIDs, roles and the local player flag. A connection change clears the snapshot. Scrub UUIDs before sharing recordings.
+The `border` fact records world-border warning settings (`initialize`, `warningTime`, `warningBlocks`) used for the Shadow Assassin cue.
 
 Game chat facts (`chat`) now carry `hover`, passed through to `ChatReceived`. This is an ordered
 list of plain ShowText strings with legacy codes and adjacent repeats removed, capped at eight
@@ -2156,6 +2157,7 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | `tab.mining.speed` | observed | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side (Skyblocker BlockBreakPrediction.java) |
 | `item.mining.breaking_power` | observed | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` (Skyblocker BlockBreakPrediction.java) |
 | `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |
+| `PlayerPosition.aim(reach)` | unverified | First block surface along the view ray within 1–48 blocks. Compare with the Gyro landing point on floors and walls. |
 
 ## Fishing areas (#475)
 

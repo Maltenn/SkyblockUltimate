@@ -1252,6 +1252,54 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Ability areas (`combat.ability_areas`)
+
+Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
+that follows your feet even after you swap items. A faint ring and **~Burning**
+mean the cast is an estimate. The Fire Veil mana line confirms it. A covered action
+bar leaves the estimate running. A second click during a confirmed burn only restarts
+the timer if confirmed. A mana line alone can start a burn while you hold the wand.
+
+Hold the Gyrokinetic Wand to preview a flat ring just above the first surface you
+aim at. A miss clears it. A known cooldown dims it to grey. Both rings respect walls.
+The card below Fire Freeze shows the remaining burn time and separate visible mob
+counts. Gyro appears on the card when at least one mob is in range. Counts use the
+nearest point of each body or its feet when only a name tag is available.
+
+#### Settings
+
+All keys use `combat.ability_areas.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `veil`, `gyro` | on, on | Switch each preview independently |
+| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
+| `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
+| `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
+| `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
+
+#### Values and triggers
+
+`combat.fire_veil_tenths`, `combat.fire_veil_confirmed` and `combat.fire_veil_mobs`
+describe the burn. `combat.gyro_mobs` and `combat.gyro_distance` describe the target,
+with distance from your feet in tenths of a block (e.g. 12.3 blocks). Inactive
+values disappear. Turning off counting also removes both counts.
+`combat.fire_veil_cast` carries `confirmed` (true) and `island` once per confirmation.
+`combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
+changes clear the preview silently.
+
+#### Not verified yet
+
+Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
+(SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
+whether it centres on a block or the surface hit, and whether a wall hit drops
+to the ground (Skyblocker `GyroOverlay.java`).
+
+#### Not in this run
+
+Filled discs, spheres and filtering just your own flame particles.
+
 ### Armor stacks and Ferocity (#629, `combat.stacks`)
 
 Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks
@@ -4204,6 +4252,59 @@ open-chat API or `{coords}` support in `/sbu key` (KeyBook). A `/sbu waypoint sh
 needs platform work. Keeping leaves the temporary marker alone. Ground snapping would need
 block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
 There is no automatic sending, resending or retry tag.
+
+## Guide line (`world.guide_line`)
+
+Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
+straight line, a marker and a distance label. The command stays on your client. It never
+moves you, sends coordinates or changes saved waypoints.
+
+| After `/sbu line` | Destination |
+| --- | --- |
+| `120 -30` | A column. The line stays level as you climb. Only horizontal distance counts. |
+| `120 70 -30 vein` | The centre of that block, with a filled box. Either form takes an optional name of up to 24 characters. |
+| `120.9, 70, -30.2` | Spaces or commas work. Decimals round down to `120 70 -31`. |
+| `~ ~ ~20`, `~5 ~-3`, `~+2 70 ~` | Your current block on each relative axis, plus the offset. |
+| `x: -262, y: 58, z: 117`, `[120 70 -30]` | Paste any supported chat share, including SBO and Inquisitor lines. Its note becomes the name. |
+| `clipboard` | Read up to 200 characters from the clipboard as the target. |
+| `Blue vein` | A saved waypoint on this island, ignoring case. |
+| `off`, `stop`, `clear` | Remove the line. |
+
+Horizontal blocks run from −10,000 to 10,000 and y from −64 to 319. Zero is valid.
+A new destination replaces the old one. If you're already there, nothing draws.
+Leaving the island clears the line, including lobby changes that pass through no island.
+Switching the feature off or restarting also forgets the destination.
+
+Under `world.guide_line`, `enabled`, `clear_on_arrival`, `beam`, `through_walls` and
+`notify` start on. The arrival `radius` defaults to 3 blocks (1–16). Keep the line after
+arrival by turning off `clear_on_arrival`. To trigger another arrival, move more than
+two blocks beyond the radius first. `notify` shows a two-second message. `sound` adds
+a ping. Both `sound` and `follow_chat` start off. Following takes a newly accepted chat
+marker only when there's no active line. `color` accepts RGB or ARGB hex, default `FF7AA2F7`.
+
+For `/sbu widget`, `world.guide_line_active` is true while guiding. The other values share
+the `world.guide_line_` prefix. `target` holds the coordinates, `name` the optional name,
+`distance` whole blocks and `bearing` one of eight compass directions. `eta` estimates
+seconds remaining from the last three seconds of progress, sampled every ten ticks.
+It disappears below one block per second of progress or after a jump over 30 blocks.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.guide_line_set` | x, y, z, has_y, name, distance (−1 if unknown), source (command, waypoint or chat) |
+| `world.guide_line_reached` | x, y, z, name, seconds since set |
+| `world.guide_line_cleared` | reason (arrived, command, island, replaced or off) |
+
+For columns, y is −1 and `has_y` is false on set.
+
+### Not verified yet
+
+Run the client command test. Check steadiness while sprinting and riding, visibility against
+bright sky and in caves with walls enabled, and clearing when leaving and re-entering an island.
+
+### Not done yet
+
+No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
+completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
 
 ## Not done yet
 

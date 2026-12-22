@@ -90,6 +90,7 @@ public final class GardenHud implements Feature {
      */
     static boolean happening(ValueReader values) {
         return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0
+                || values.get(PestWarp.HINT_PLOT).isPresent()
                 || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
                 || values.get(Sprays.ENDED).isPresent();
     }
@@ -173,6 +174,8 @@ public final class GardenHud implements Feature {
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
                         () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest in", t))))));
+        values.get(PestWarp.HINT_PLOT).ifPresent(name ->
+                lines.add(Ui.row("Key →", "Plot " + name, Tone.WARNING)));
         values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
                 "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m", Tone.INFO)));
         // A standalone content reader has no HUD key state and shows the whole card.

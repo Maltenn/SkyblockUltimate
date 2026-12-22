@@ -1,0 +1,188 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.features.garden.PestWarpChoice.Spawn;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/** Publishes a destination only. Command keys own all input and sending. */
+@RegisterFeature(id = "garden.pest_warp", islands = {"garden"})
+public final class PestWarp implements Feature {
+    private static final String ID = "garden.pest_warp";
+    public static final Setting<String> TARGET = Setting.choice(ID + ".target", "latest", "latest", "nearest", "most");
+    public static final Setting<Boolean> SKIP_SINGLE = Setting.toggle(ID + ".skip_single", false);
+    public static final Setting<Boolean> HINT = Setting.toggle(ID + ".hint", true);
+    public static final ValueKey<String> PLOT = ValueKey.of(ID, String.class);
+    public static final ValueKey<Long> PESTS = ValueKey.of(ID + "_pests", Long.class);
+    public static final ValueKey<String> WHY = ValueKey.of(ID + "_why", String.class);
+    static final ValueKey<String> HINT_PLOT = ValueKey.of(ID + "_hint", String.class);
+
+    private final List<Spawn> history = new ArrayList<>();
+    private FeatureContext context;
+    private InstantSource clock;
+    private Values values;
+    private Settings settings;
+    private ValuePublisher<String> plot;
+    private ValuePublisher<String> hint;
+    private ValuePublisher<String> why;
+    private ValuePublisher<Long> pests;
+    private long moment;
+    private boolean visible;
+    private boolean sampled;
+    private List<PestFinder.Plot> previous = List.of();
+    private Subscription expiry;
+    private long scheduled = Long.MAX_VALUE;
+    private String server;
+    private PestWarpChoice last;
+
+    @Override
+    public void activate(FeatureContext ctx) {
+        context = ctx;
+        clock = ctx.service(InstantSource.class);
+        values = ctx.service(Values.class);
+        settings = ctx.service(Settings.class);
+        plot = ctx.own(values.publish(PLOT));
+        pests = ctx.own(values.publish(PESTS));
+        why = ctx.own(values.publish(WHY));
+        hint = ctx.own(values.publish(HINT_PLOT));
+        ctx.on(MobsUpdated.class, event -> {
+            if (event.self().isEmpty()) reset();
+        });
+        // Without an entity consumer the next network sample can signal a transfer.
+        ctx.on(ConnectionSample.class, sample -> {
+            if (sampled && sample.fresh()) reset();
+            sampled = true;
+        });
+        server = values.get(SkyblockValues.SERVER).orElse("");
+        ctx.own(values.observe(SkyblockValues.SERVER, id -> {
+            if (!server.isEmpty()) reset();
+            server = id.orElse("");
+        }));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        ctx.own(values.observe(Pests.ALIVE, count -> {
+            if (count.orElse(-1L) == 0) reset();
+        }));
+        ctx.own(values.observe(PestFinder.ROUTE, ignored -> refresh()));
+        ctx.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
+        ctx.own(settings.onChange(TARGET, ignored -> refresh()));
+        ctx.own(settings.onChange(SKIP_SINGLE, ignored -> refresh()));
+        ctx.own(settings.onChange(HINT, ignored -> updateHint()));
+        GardenTab.watch(ctx, "Pests", widget -> {
+            boolean changed = visible != widget.isPresent();
+            visible = widget.isPresent();
+            if (visible && values.get(Pests.ALIVE).orElse(-1L) == 0) reset();
+            else if (changed) refresh();
+        });
+        var chat = ctx.service(ChatPatterns.class);
+        ctx.own(chat.on(ctx.featureId(), PestWarpPatterns.SPAWN, m -> {
+            String name = Objects.requireNonNullElse(m.group("plot"), "barn");
+            spawn(List.of(name), m.group("amount").equals("A") ? 1 : m.number("amount"));
+        }));
+        ctx.own(chat.on(ctx.featureId(), PestWarpPatterns.OFFLINE, m ->
+                spawn(List.of(m.group("plots").replace(" and ", ",").split(",")), 1)));
+    }
+
+    private void reset() {
+        visible = false;
+        previous = List.of();
+        history.clear();
+        publish(null);
+        cancelExpiry();
+    }
+
+    private void spawn(List<String> names, long amount) {
+        long now = clock.millis();
+        moment++;
+        for (String raw : names) {
+            String name = PestWarpChoice.normalize(raw);
+            if (!PestWarpChoice.usable(name)) continue;
+            history.removeIf(s -> s.name().equals(name));
+            history.add(new Spawn(name, amount, moment, now));
+        }
+        refresh();
+    }
+
+    private void cancelExpiry() {
+        if (expiry != null) expiry.close();
+        expiry = null;
+        scheduled = Long.MAX_VALUE;
+    }
+
+    private void refresh() {
+        var route = visible ? values.get(PestFinder.ROUTE).orElse(null) : null;
+        List<PestFinder.Plot> plots = route == null ? List.of() : route.plots();
+        long now = clock.millis();
+        long deadline = Long.MAX_VALUE;
+        for (var it = history.iterator(); it.hasNext();) {
+            Spawn s = it.next();
+            if (plots.stream().anyMatch(p -> PestWarpChoice.matches(p, s.name()))) continue;
+            // Grace covers a late first listing, never a confirmed plot being cleared.
+            if (route != null && previous.stream().anyMatch(p -> PestWarpChoice.matches(p, s.name()))) {
+                it.remove();
+                continue;
+            }
+            long until = s.at() + (route == null ? 60_000 : 5_000);
+            if (until <= now) it.remove();
+            else deadline = Math.min(deadline, until);
+        }
+        previous = plots;
+        if (deadline != scheduled) {
+            cancelExpiry();
+            scheduled = deadline;
+            if (deadline != Long.MAX_VALUE) {
+                expiry = context.scheduler().after((int) ((deadline - now + 49) / 50), () -> {
+                    scheduled = Long.MAX_VALUE;
+                    expiry = null;
+                    refresh();
+                });
+            }
+        }
+        var area = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
+        String here = area.matches() ? area.group("plot") : route == null ? "" : route.here();
+        if (values.get(SkyblockValues.AREA).map(PestWarpChoice::normalize).orElse("").equals("barn")) here = "barn";
+        publish(PestWarpChoice.pick(plots, PestWarpChoice.normalize(here), history,
+                settings.get(TARGET), settings.get(SKIP_SINGLE)));
+    }
+
+    private void publish(PestWarpChoice next) {
+        if (Objects.equals(last, next)) return;
+        boolean ready = last == null;
+        last = next;
+        if (next == null) {
+            plot.clear();
+            pests.clear();
+            why.clear();
+        } else {
+            plot.set(next.plot());
+            pests.set(next.pests());
+            why.set(next.why());
+        }
+        updateHint();
+        if (ready && next != null) {
+            context.service(Triggers.class).fire(Id.of(ID + "_ready"),
+                    Map.of("plot", next.plot(), "pests", next.pests(), "why", next.why()));
+        }
+    }
+
+    private void updateHint() {
+        if (last != null && settings.get(HINT)) hint.set(last.plot());
+        else hint.clear();
+    }
+}
