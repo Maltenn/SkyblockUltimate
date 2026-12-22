@@ -1160,7 +1160,8 @@ Kuudra and other border uses are outside this feature.
 The Blood card starts on the door or the Watcher's greeting. A greeting within five seconds
 replaces the door timestamp. Each summon counts once, including “Let's see how you can handle
 this.” That line starts the kill countdown. We measure the delay from the greeting in server
-ticks, using the world counter first and heartbeat windows second. The card shows lag above
+ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since then, or the
+world counter and heartbeat windows when that is not available. The card shows lag above
 0.2 s. A `~` on Move means we had to use client time.
 
 The first visit to each floor says **Learning**. Stay near the room so the client can see the
@@ -1790,10 +1791,12 @@ this session. Party, guild, co-op and private message copies are ignored.
 
 A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
 shows time left and flags a settings-only estimate. Ready masks have clean slots and
-a Ready tooltip. The last mask to save you gets a **worn** chip. This is an inference.
-It clears when the mask reappears in your carried inventory. Removing a mask from
-inventory tells us nothing about what you equipped. If another carried mask is ready
-when a mask saves you, a local line suggests swapping helmets.
+a Ready tooltip. The mask in your helmet slot gets a **worn** chip, amber while it is cooling
+and cannot save you. It follows every swap at once, counts as ready without being carried and
+teaches its cooldown lore from your head. If another carried mask is ready
+when a mask saves you, a local line suggests swapping helmets, never the one already on.
+When the helmet slot is empty, vanilla or cannot be read, the last mask to save you counts as
+worn until it reappears in your carried inventory.
 
 We read cooldown lore once per item UUID, falling back to the item id. Lore overrides
 the configured base. Dungeon reduction applies next. An earlier repeat save caps
@@ -1801,16 +1804,14 @@ future estimates at the observed gap rounded down to whole seconds (minimum one)
 Timers and learned limits survive server and island changes and reset on profile change.
 
 Nothing goes to the server. No automatic swaps, party announcements, teammate tracking
-or save animation (`combat-saved-anim`). A future copy button would be opt-in only.
-Direct helmet detection needs the separate platform/API follow-up **Platform: read worn
-armour slots**. Other savers such as Remnant of the Eye, Gravity Talisman-style items
+or save animation (`combat-saved-anim`). A future copy button would be opt-in only. Other savers such as Remnant of the Eye, Gravity Talisman-style items
 and Spirit pet need recordings before inclusion.
 
 ### Values and rules
 
 - `dungeon.saver_invincible_tenths` clears when protection ends. `dungeon.saver_worn` is `bonzo` or `spirit` and clears when unknown.
-- `dungeon.saver_bonzo_seconds`, `dungeon.saver_spirit_seconds` and `dungeon.saver_phoenix_seconds` give whole seconds left, zero when ready and carried or active. Otherwise they clear once cooling ends.
-- `dungeon.saver_ready_count` counts ready carried masks and the ready active Phoenix. `dungeon.saver_procs` counts saves this session.
+- `dungeon.saver_bonzo_seconds`, `dungeon.saver_spirit_seconds` and `dungeon.saver_phoenix_seconds` give whole seconds left, zero when ready and worn, carried or active. Otherwise they clear once cooling ends.
+- `dungeon.saver_ready_count` counts ready worn and carried masks and the ready active Phoenix. `dungeon.saver_procs` counts saves this session.
 - `dungeon.saver_proc` gives `saver` (`bonzo`, `spirit` or `phoenix`), `island`, `invincible_tenths`, `cooldown_seconds` and `learned`. `dungeon.saver_ready` gives `saver` once per cooldown. `dungeon.saver_learned` gives `saver` and `seconds` when a gap shortens the estimate.
 
 ### Settings
@@ -1833,7 +1834,8 @@ Use `/sbu record` for both masks as Mage and another class in dungeons and for a
 Phoenix save anywhere, for example from Glacite cold. Check all three messages,
 the starred symbol, whether others' saves reach us, both lore lines and whether they
 include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
-scaling and server-switch behaviour. Confirm Spirit Mask still works after its
+scaling and server-switch behaviour. Swap masks by hand and from the wardrobe and check that
+the worn chip follows. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
 
 <a id="tick-timers-dungeonstick_timers-issue"></a>
@@ -1852,8 +1854,12 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Goldor tick | Countdown ends | Meter repeats every 60 ticks until the core opens. If Storm's death was missed, use Goldor's greeting directly. |
 | Necron in | Necron's “Finally” intro, falling back to “You went further” | Count down 60 ticks and keep zero visible for three seconds. |
 
-The round defaults are player estimates. A `~` marks a fallback line or client time.
-**Server** uses interpolated world time (up to two seconds of extrapolation) or fully
+The round defaults are player estimates. **Exact** counts the server's per-tick
+[heartbeats](game-state.md#server-heartbeats-503) one by one from the boss line, in packet
+order, so lag never moves the count and it stands still while the server does. A `~` marks
+everything else: a fallback line, or one of the three estimates below, used when no heartbeat
+came before the line, one was missed, or heartbeats and world time disagree by more than two
+seconds. **Server** uses interpolated world time (up to two seconds of extrapolation) or fully
 covered heartbeat windows. **Projected** adds up to two seconds at 20 ticks per second
 after a closed window. A heartbeat age over 250 ms stops projection at the last beat.
 New samples can correct the meter in either direction. A rewind of at least three ticks
@@ -1868,7 +1874,7 @@ the feature off clears the run silently.
 
 - `dungeon.tick_phase` is `storm`, `goldor_start`, `goldor` or `necron_start`.
   `dungeon.tick_next`, `dungeon.tick_count` and `dungeon.tick_cycles` give ticks remaining,
-  ticks elapsed and cycles passed. `dungeon.tick_source` is `server`, `projected` or `client`.
+  ticks elapsed and cycles passed. `dungeon.tick_source` is `exact`, `server`, `projected` or `client`.
 - `dungeon.tick_lag` and `dungeon.tick_lag_run` give seconds to one decimal when measured.
   Only the run total persists between phases.
 - `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
@@ -1904,7 +1910,8 @@ tick-based split records and PBs, and learning offsets from health drops are out
 
 Use `/sbu record` through three F7 or M7 boss fights, ideally including one laggy server.
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
-about once a second and whether heartbeats arrive every server tick in the boss room.
+about once a second and whether heartbeats arrive every server tick in the boss room
+(the card should say `exact time` and count without `~`).
 Measure the pad period and offset from Storm's greeting, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
 and delay to the platform break. Compare M7 and replace the defaults with measured
@@ -1918,7 +1925,8 @@ In `dungeon` (both live mode and island id), Sadan's greeting starts the F6 or M
 The card shows elapsed time, how many Terracottas are waiting and when the next returns.
 Each new flower pot gets a countdown above it, visible only in line of sight. Green turns
 amber at five seconds and red at two. A removed pot clears early. A `~` marks projected
-or client-clock countdowns. If block updates are unavailable, the phase clock still runs.
+or client-clock countdowns. Counted heartbeats time the phase when available. Pots are seen as
+soon as the block changes, up to a tick or two before the heartbeats of the same client tick. If block updates are unavailable, the phase clock still runs.
 
 The timer shares the observed boss entry, Terracottas and run-end cues with Dungeon Splits.
 At “ENOUGH!” the labels disappear and the final time stays for three seconds. Run end,
@@ -1945,7 +1953,7 @@ gives fractional seconds when a pot is pending. Time uses 20 ticks per second.
 - `dungeon.terracotta_start` gives `floor` (empty if unknown).
 - `dungeon.terracotta_respawn` gives `waiting` after each deadline reached.
 - `dungeon.terracotta_end` gives `floor`, `seconds`, `ticks`, `respawns` (including early
-  removals) and `source` (`server`, `projected` or `client`).
+  removals) and `source` (`exact`, `server`, `projected` or `client`).
 
 ### Not verified yet
 
@@ -2248,7 +2256,9 @@ player name there is no personal time. Other players contribute only to counts.
 
 Section 1 starts at the greeting. Each full counter ends one section and starts the
 next, including the wait for the gate. We time counter to counter, independent of
-when the gate opens. A repeated or lower count indicates a missed boundary. Unknown
+when the gate opens. A lower count, or a terminal or lever that repeats one, indicates a missed
+boundary. A device that repeats the count was done ahead of its section and changes nothing (#761,
+as Odin assumes, not yet seen live). Unknown
 starts get no time or best. On a late join, /8 identifies section 2 and /7 alone
 leaves the section unidentified. An unknown floor permits timing without a section
 record. Timing stops after section 4 or at the core. The card hides eight seconds
@@ -2258,8 +2268,9 @@ Per profile, F7 and M7 share each type's fastest real time, fastest available se
 tick estimate and last 20 real times. Only 0.30–120 seconds enter these records.
 Section bests are separate per floor. The first result establishes a baseline.
 The signed difference uses the previous best. Expand the card for ticks alongside
-seconds, the updated median, your run count and finished sections. Tick readings
-can include short projections. Client-only readings are omitted.
+seconds, the updated median, your run count and finished sections. Counted
+[heartbeats](game-state.md#server-heartbeats-503) give whole ticks. A `~` marks an estimate from
+world time or a short projection. Client-only readings are omitted.
 
 Enabled by default. Under `dungeons.term_times`, `hud`, `line` (one local line),
 `sections` and `ticks` default on. `best_sound` defaults off. Display settings leave

@@ -82,9 +82,8 @@ public final class M7Dragons implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, v -> reset()));
         context.on(ProfileChanged.class, e -> reset());
         context.on(SidebarChanged.class, e -> sidebar());
-        context.on(ConnectionSample.class, e -> {
-            if (phase != null) phase.clock.accept(e, time.millis());
-        });
+        context.on(ConnectionSample.class, e -> clock.accept(e, time.millis()));
+        context.on(ServerHeartbeat.class, e -> clock.accept(e, time.millis()));
         context.on(ParticleSent.class, p -> {
             if (p.count() != 20 || phase == null || !phase.packets || !DragonSpawn.isSpawn(p)) return;
             var k = DragonKind.atParticle(Math.rint(p.position().x()), Math.rint(p.position().z()));
@@ -164,10 +163,12 @@ public final class M7Dragons implements Feature {
         phase.redraw = true;
     }
 
+    /** Runs before the phase does, so its first tick already has a count to start from. */
+    private final TickClock clock = new TickClock();
+
     private final class Phase implements Subscription {
         final List<Subscription> resources = new ArrayList<>();
         final DragonBoard board = new DragonBoard();
-        final TickClock clock = new TickClock();
         final long anchor = time.millis();
         final Mobs mobs = context.service(Mobs.class);
         final ValuePublisher<String> priority = own(values.publish(PRIORITY));

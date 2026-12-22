@@ -9,6 +9,8 @@ final class TermSections {
 
     private final Map<String, Long> counts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private int number, previous;
+    /** The last counter shown. Unlike {@link #previous} it outlives the section. */
+    private int shown, shownTotal;
     private Long start;
     private boolean ended;
 
@@ -24,6 +26,11 @@ final class TermSections {
 
     Split progress(String player, String action, int done, int total, long now) {
         if (ended) return null;
+        // A device done ahead of its section leaves the counter as it was. A terminal or lever always
+        // raises it, so for those a repeat means the section changed unseen.
+        if (action.equals("completed a device") && (done == 0 || done == shown && total == shownTotal)) return null;
+        shown = done;
+        shownTotal = total;
         if (done <= previous || previous > 0 && number == 2 && total == 7) {
             start = null;
             if (number > 0) number++;

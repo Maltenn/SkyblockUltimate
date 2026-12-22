@@ -13,6 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class ClientCommonNetworkMixin implements NetworkHooks.CommonApplied {
     @Inject(method = "handlePing", at = @At("HEAD"))
     private void sbu$heartbeat(ClientboundPingPacket packet, CallbackInfo ci) {
-        if (!Minecraft.getInstance().isSameThread()) NetworkHooks.serverTick(packet.getId());
+        // The game handles a packet twice: it arrives on the network thread, then runs on the client
+        // thread in order with chat.
+        if (Minecraft.getInstance().isSameThread()) NetworkHooks.heartbeat(packet.getId());
+        else NetworkHooks.serverTick(packet.getId());
     }
 }

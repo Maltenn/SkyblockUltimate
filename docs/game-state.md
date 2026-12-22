@@ -1458,6 +1458,26 @@ Check for one heartbeat per tick and increasing ids, world-time packets every 20
 normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
 frequent own tab latency updates are, and the gap and counter jump during a warp.
 
+## Server heartbeats (#503)
+
+Hypixel sends one ping packet per server tick; SkyHanni, Skyblocker and Odin all count it as the
+tick. The `network` fact above sums them per second. The `heartbeat` fact is one of them, in packet
+order with chat, and reaches features as the experimental `ServerHeartbeat` event.
+
+```json
+{"tick":1200,"type":"heartbeat","fact":{"count":24017,"atMillis":5123456}}
+```
+
+`count` runs from joining, whether or not anyone listens. Consecutive duplicate ids count once.
+`atMillis` is the arrival on the network thread, on the clock of the `network` fact. Facts are
+captured only while a feature listens or `/sbu record` runs (about 20 short lines a second).
+Recordings from before 2026-12-22 have none and replay with the once-a-second estimates, as the game
+does when the hook is missing. `TickClock` in `features/dungeons` counts from a chat line, drops a
+count with a gap and stops trusting heartbeats that disagree with world time.
+
+**Unverified on Hypixel**: no live recording has these facts yet. Compare `count` with `gameTime` in
+a dungeon recording: both should advance by 20 per world-time packet, also under lag.
+
 ## Damage numbers (#355)
 
 | Key | Confidence | Source | Synthetic examples |
