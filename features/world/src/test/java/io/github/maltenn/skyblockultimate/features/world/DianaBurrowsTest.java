@@ -572,7 +572,7 @@ class DianaBurrowsTest {
         cast();
         assertEquals("spade", values.get(SpadeGuesser.SOURCE).orElseThrow());
         assertEquals("replaced", answers.getFirst().get("reason"));
-        assertTrue(game.session().mobs().areaRequests().isEmpty());
+        assertEquals(1, game.session().mobs().areaRequests().size(), "only the ground of the cast's own block");
     }
 
     private void equip() { held.set(SpadeCheckTest.item("ANCESTRAL_SPADE", "")); }
@@ -889,5 +889,51 @@ class DianaBurrowsTest {
         game.warp("mini2B", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
         equip();
         assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+    }
+
+    private void ground(String block, String above) {
+        var column = HubGroundTest.column(new Vec3(Math.floor(target.x()), target.y() - 1, Math.floor(target.z())),
+                block, above);
+        game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of(AreaFact.encode(column))));
+    }
+
+    @Test
+    void aCastOnGroundThatCannotHoldABurrowIsDropped() {
+        start(true);
+        target = feet.add(60, 0, 0);
+        cast();
+        ground("grass_block", "air");
+        game.ticks(4);
+        assertTrue(answers.isEmpty());
+        ground("stone", "air");
+        game.ticks(4);
+        assertEquals("invalid", answers.getFirst().get("reason"));
+        assertTrue(shapes().isEmpty());
+        assertTrue(hud().contains("Use the spade"));
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+    }
+
+    @Test
+    void aSecondCastAtAMarkedBurrowSaysWhereToStand() {
+        start(true);
+        target = feet.add(60, 0, 0);
+        Vec3 place = feet;
+        feet = target;
+        game.ticks(4);
+        treasure();
+        feet = place;
+        game.ticks(4);
+        cast();
+        now += 3100;
+        game.ticks(8);
+        String from = values.get(CAST_FROM).orElseThrow();
+        assertNotEquals(SpadeAdvice.HERE, from);
+        assertTrue(hud().contains("/warp " + from));
+        settings.set(CAST_ADVICE, false);
+        assertTrue(values.get(CAST_FROM).isEmpty());
+        settings.set(CAST_ADVICE, true);
+        assertTrue(values.get(CAST_FROM).isPresent());
+        location("mini2B", "hub");
+        assertTrue(values.get(CAST_FROM).isEmpty());
     }
 }

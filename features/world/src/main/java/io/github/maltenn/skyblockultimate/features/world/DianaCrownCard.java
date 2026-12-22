@@ -4,9 +4,11 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 
-record DianaCrownCard(long coins, double magicFind, long session, long rate, long term, long total, long maxed) {
+record DianaCrownCard(long coins, double magicFind, long session, long rate, long term, long total, long maxed,
+                      long lastTerm, CrownWorth worth) {
     static DianaCrownCard preview() {
-        return new DianaCrownCard(8_000_000, 17.5, 750_000, 1_500_000, 6_000_000, 1_006_000_000, 1);
+        return new DianaCrownCard(8_000_000, 17.5, 750_000, 1_500_000, 6_000_000, 1_006_000_000, 1, 900_000_000,
+                new CrownWorth(900_000_000, 2_400_000_000d));
     }
 
     double percent() {
@@ -20,6 +22,8 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
     Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Gained", compact(session) + Ui.perHour(rate, compact(rate))));
+        if (worth.profit(session) > 0) rows.add(Ui.row("Profit", compact(worth.profit(session))
+                + Ui.perHour(rate, compact(worth.profit(rate))), Tone.SUCCESS));
         if (coins > 0) {
             rows.add(Ui.row("Crown", compact(coins) + "/1B · " + percent() + "%"));
             rows.add(Ui.meter((float) coins / DianaCrownWatch.MAX));
@@ -32,14 +36,20 @@ record DianaCrownCard(long coins, double magicFind, long session, long rate, lon
         }
         if (magicFind > 0) details.add(Ui.row("Magic Find", "+" + decimal(magicFind)));
         if (expanded) {
-            if (term > 0) details.add(Ui.row("This term", compact(term)));
-            if (total > 0) details.add(Ui.row("Profile", compact(total)));
+            if (term > 0) details.add(Ui.row("This term", earned(term)));
+            if (lastTerm > 0) details.add(Ui.row("Last term", earned(lastTerm)));
+            if (total > 0) details.add(Ui.row("Profile", earned(total)));
             if (maxed > 0) details.add(Ui.row("Crowns maxed", compact(maxed)));
         }
         // Keep the detail rows together when the HUD folds a card to four top-level lines.
         if (expanded && !details.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, details));
         else rows.addAll(details);
         return Ui.card(Ui.header("Crown of Avarice", Ui.chip("session", Tone.ACCENT)), rows);
+    }
+
+    private String earned(long amount) {
+        long profit = worth.profit(amount);
+        return compact(amount) + (profit > 0 ? " · " + compact(profit) + " profit" : "");
     }
 
     private static String duration(long seconds) {

@@ -50,6 +50,7 @@ final class SpadeTrail {
     boolean finished(long now) { return now - use.atMillis() >= 3000; }
     boolean owns(SpadeGuess guess) { return placed == guess; }
     void answer() { answered = true; }
+    Vec3 eye() { return use.eye(); }
 
     boolean accept(ParticleSent packet) {
         long now = packet.atMillis(), age = now - use.atMillis();

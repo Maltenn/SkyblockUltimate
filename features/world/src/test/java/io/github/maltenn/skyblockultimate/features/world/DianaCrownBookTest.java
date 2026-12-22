@@ -24,6 +24,7 @@ class DianaCrownBookTest {
         assertEquals(1, loaded.maxed());
         loaded.advance(502);
         assertEquals(0, loaded.coins());
+        assertEquals(300, loaded.lastTerm());
         assertEquals(0, loaded.maxed());
         assertEquals(1, loaded.totalMaxed());
         assertEquals(300, tracker.total("coins"));
