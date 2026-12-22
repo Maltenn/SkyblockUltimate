@@ -694,6 +694,8 @@
   "skyblockultimate.module.social": "Social",
   "skyblockultimate.feature.social.discord": "Discord status",
   "skyblockultimate.feature.social.discord.desc": "Shows your island and activity in Discord.",
+  "skyblockultimate.feature.social.real_players": "Real players only",
+  "skyblockultimate.feature.social.real_players.desc": "Hide fake rows and duplicate names in Social Interactions (P).",
   "skyblockultimate.feature.foraging.beacon": "Moonglade Beacon",
   "skyblockultimate.feature.foraging.beacon.desc": "Helps match the beacon's color, speed and pitch.",
   "skyblockultimate.feature.foraging.critters": "Critter finder",

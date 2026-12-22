@@ -96,6 +96,7 @@ import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
+import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -585,6 +586,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
+        SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 

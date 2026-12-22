@@ -2198,6 +2198,23 @@
           "enable": ["everyday.radial"]
         },
         {
+          "id": "real_players",
+          "title": "Real players only",
+          "where": "Hub",
+          "todo": [
+            "Press P and scroll the All list",
+            "Turn off social.real_players and compare"
+          ],
+          "judge": [
+            "No NPC or tab filler rows, no name twice",
+            "Every real player nearby is still listed",
+            "The All count matches the rows"
+          ],
+          "optional": true,
+          "features": ["qol-social"],
+          "enable": ["social.real_players"]
+        },
+        {
           "id": "discord",
           "title": "Discord status",
           "where": "Hub with the Discord app open, then a warp (app ID needed)",

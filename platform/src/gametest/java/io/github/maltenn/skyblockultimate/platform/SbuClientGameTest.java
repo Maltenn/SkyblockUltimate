@@ -344,6 +344,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
+            SocialPlayersGameTest.run(context, mod, this::check);
             DropSizeGameTest.run(context, world, mod, this::check);
             SaveAnimationGameTest.run(context, world, mod, this::check);
             FeverEffectsGameTest.run(context, mod, this::check);
