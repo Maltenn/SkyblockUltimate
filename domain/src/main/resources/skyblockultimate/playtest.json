@@ -6695,6 +6695,24 @@
       "minutes": 3,
       "steps": [
         {
+          "id": "recipe_book",
+          "title": "Recipe book",
+          "where": "Any island",
+          "todo": [
+            "Read your sacks and run /sbu recipe hyperion",
+            "Hover the book, open the centre ingredient and click Back",
+            "Click Add to buy list and check the buy list targets"
+          ],
+          "judge": [
+            "Check cost and net profit. Unknown prices show ?",
+            "Readiness agrees with inventory and sacks",
+            "Back restores Hyperion. The list gains one Hyperion"
+          ],
+          "features": ["item-recipes"],
+          "enable": ["items.recipe_book", "items.shopping_list", "items.sack_contents"],
+          "optional": true
+        },
+        {
           "id": "shopping_list",
           "title": "Buy list",
           "where": "Any island with a Bazaar",

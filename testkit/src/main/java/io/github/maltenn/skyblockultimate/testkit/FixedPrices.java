@@ -70,8 +70,18 @@ public final class FixedPrices implements Prices {
         return Optional.ofNullable(cleanBin.get(priceKey.toUpperCase(Locale.ROOT)));
     }
 
-    /** Lets {@link #idForName} know an item's display name. */
+    private final Map<String, String> displayNames = new HashMap<>();
+    private long catalogVersion;
+
+    @Override public long catalogVersion() { return catalogVersion; }
+
+    @Override public Optional<String> nameForId(String id) {
+        return Optional.ofNullable(displayNames.get(id));
+    }
+
     public FixedPrices name(String id, String displayName) {
+        displayNames.put(id, displayName);
+        catalogVersion++;
         names.put(displayName.toLowerCase(Locale.ROOT), id);
         return this;
     }

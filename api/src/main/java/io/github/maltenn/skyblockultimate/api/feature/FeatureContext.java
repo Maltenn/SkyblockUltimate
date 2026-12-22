@@ -18,6 +18,9 @@ import java.util.function.Consumer;
 public interface FeatureContext {
     Id featureId();
 
+    @Experimental
+    default GameContext gameContext() { return GameContext.NOWHERE; }
+
     /** Subscribes to events of exactly {@code type} until the feature deactivates. */
     <E extends Event> Subscription on(Class<E> type, EventPriority priority, Consumer<? super E> handler);
 
