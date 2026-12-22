@@ -173,6 +173,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
+| [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) | Keep, thin or mute each sound group | `fishing.mute.enabled` (off), `.jade`, `.gifts`, `.dolphin`, `.gap_seconds`, `.zones` |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Critter Capsules](foraging.md#critter-capsules-foragingcapsule) | Track Safari throws, return spots, timing and catches | `foraging.capsule.enabled` with marker, label, color, skip_sure, result_card, low_capsules, timeout_seconds |
@@ -244,6 +245,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
+| [Buy list](prices.md#shopping-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
 | [Craft plan](prices.md#craft-plans-itemssupercraft_presets) | Saved targets, materials, Bazaar cost, unlocks and checked craft amounts | `items.supercraft_presets.targets`, `.amounts`, `.hud_rows`, `.depth`, `.cost`, `.panel`, `.tooltip`, `.lore_minutes`, `.done_alert`, `.remember` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
 | [Evolving and stacking progress](prices.md#evolving-items-and-stacking-progress-615-itemsevolving) | Evolving item percent, bar and time left, stacking enchant remaining actions and ETA | `items.evolving.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking`, `.rate_minutes`, `.ready_alert` |
@@ -278,6 +280,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
+| [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
 | [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
@@ -558,6 +561,13 @@ Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_over
 Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_ready`, `items.superpairs_powerup` and `items.superpairs_finished`.
 Experiment rules can use `items.experiment_claimed`, `items.experiment_rare_seen`, `items.experiment_dry_ended`, `items.experiment_valuable` and `items.experiment_bonus_charge`.
 Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the known fields `next_rank`, `to_next` and `multiplier`. See [Fame rank](prices.md#fame-rank-874-itemsfame) for widget values.
+
+| Buy list under `items.shopping_list_` | Meaning |
+| --- | --- |
+| Values `targets`, `ready`, `items`, `units` (Long) | Resolved goals, ready goals, distinct missing items and missing units |
+| Values `cost`, `progress` (Double), `next` (String) | Complete market cost, positive reserved share up to 1, most expensive missing item |
+| Trigger `ready` | `item`, `amount` when stock makes a goal ready |
+| Trigger `done` | `item` when all goals become ready |
 
 Supercraft rules can use `items.supercraft_read` and the values `items.supercraft_max`, `_max_items`, `_item`, `_limit`, `_short`, `_next_cost`, `_estimate` and `_locked`.
 Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
@@ -907,6 +917,15 @@ and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `anthill_destroyed`, `queen_ant_found` (distance, seconds_after, health when shown),
 `queen_ant_missed`, `queen_ant_killed` (seconds) and `queen_ant_lost`.
+
+[Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) supplies these widget and rule values while enabled on SkyBlock.
+
+| Value | Meaning |
+| --- | --- |
+| `fishing.mute_available` | Playback hook works |
+| `fishing.mute_active` | Hook works and at least one filter applies |
+| `fishing.muted` | Plays stopped this session, including repeats removed by thinning |
+| `fishing.muted_total` | Plays stopped across sessions on this profile |
 
 [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) publishes
 `phantoms.active` (rules in force), `phantoms.available` (working playback hook),

@@ -47,6 +47,7 @@ worst case matters more than its average.
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
 | Pet leveling per menu open / update / close | 3,923 / 3,985 / 3,911 B | no menu listener | Rank candidates on activation, price updates and Pets panel reads. Inventory updates only record pets. |
 | Minion helper per tab list | 11,341 B | 3,923 B | Reuse parsed rows with the current pattern and keep tier strings in a table. |
+| Buy list | New | Bounded | Check changes every 20 ticks. At most 12 targets × 1,024 expansion budget per RecipePlan. Reuse the card and sign state. Cache the recipe preview by result and multiplier within a stock, recipe and price snapshot. Empty lists skip planning. |
 | Supercraft presets per menu update | 4,491 B | 1,369 B | Reuse collection matchers within a read and skip target tooltips for an empty plan. |
 | Supercraft max per menu update (expanded report) | 152 B | 6 B | Check the recipe title anchor before allocating a matcher. |
 | Minion helper per menu update (expanded report) | 1,979 B | 1,374 B | Reuse tier strings and look up the learned requirements map once per page. |
@@ -413,6 +414,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
   on a real PC shows the scoreboard above about 0.3 ms per frame.
 - **Features.** No single one stands out; all together are about 0.15 % of the time.
 
+## Dungeon copilot
+
+| Work | Limit | Invalidation |
+| --- | --- | --- |
+| Next action | One snapshot and up to 16 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
+
 ## Dungeon map (#954)
 
 | Work | Limit | Invalidation |
@@ -423,6 +430,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
+
+### Quiet fishing sounds
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
 
 ### Farming weight
 

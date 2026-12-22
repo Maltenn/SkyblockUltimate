@@ -2536,7 +2536,48 @@ This feature only displays information. Craft plans now check presets. Sign fill
 is still pending. A Craft Item list would need a recipe source. There are no buy
 or sack commands, click blocking or profit verdicts.
 
+## Shopping list (items.shopping_list)
+
+Search settings for **shopping** and set **Items** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
+Names or IDs work, separated by commas or semicolons. Amounts include finished items you
+already own. The Buy list saves these goals per profile. With `follow_plans` on it adds
+Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
+
+The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
+buying with crafting at every level, rounds up batches and reserves inventory and sack stock
+once. Open sacks to refresh counts. The marks ~, ≥ and ? describe estimated, lower-bound and
+unknown stock. The meter tracks reserved units as a share of reserved plus missing units.
+Ready means no materials are missing. Done means the finished items are in hand.
+
+The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
+Orders bid 0.1 above the highest bid. An ≈ marks a fallback to the sell quote plus 0.1
+or the instant price. AH uses clean BIN where available, then lowest BIN. Forge and Gather
+have no price. Missing prices suppress the affected total. NPC valuation on Ironman,
+Stranded and Bingo hides coins. Hold the HUD details key for target batches, missing parts,
+finished-item savings, both totals for the selected basket, savings and missing prices.
+Standard HUD row limits apply.
+
+Under `items.shopping_list`, `items` starts empty, `depth` defaults to 6 (1–10), `rows` to
+6 (1–12) and `islands` accepts comma-separated modes or island IDs (empty shows everywhere).
+The card hides when everything is ready. With an active list, `menu_panel` previews an open
+recipe for `menu_multiplier` finished items (1–1,000, default 1). `bazaar_panel` shows need
+and prices on listed product pages. `sign` offers List on Tab after the quantity presets
+for a recent matching product. You confirm with Done. These switches and `done_line` default
+on. No clicks or commands are sent.
+
+Values under `items.shopping_list_` are `targets`, `ready`, `items`, `units`, `cost`, `next`
+and `progress`. After the initial readings, a stock increase can fire `ready` per goal
+and `done` for the whole list. The small line lasts three seconds. Warps reset the baseline.
+
+**Not verified yet.** Check recipe slots on 26.4, order sign amounts with the panel open,
+tooltip clearance and sack read timing using the Buy list playtest.
+
+**Not done yet.** Menu, key and REI/JEI pinning, a list command, clipboard, Forge and Kat
+planning, storage, backpack and museum counts and special yield bonuses remain open.
+
 ## Craft plans (items.supercraft_presets)
+
+Buy list's `follow_plans` uses these targets automatically and lists the purchases separately.
 
 Open a recipe once to teach this profile its ingredients, output and lock state.
 Only menus with the Supercraft button and at least one ingredient count. There is

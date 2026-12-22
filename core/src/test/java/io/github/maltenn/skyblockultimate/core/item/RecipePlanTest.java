@@ -54,6 +54,14 @@ class RecipePlanTest {
         assertFalse(owned.complete());
     }
 
+    @Test void retainsRejectedCraftPriceAndFlagsUnrepresentableBatches() {
+        recipes.load(() -> List.of(recipe("A", 1, "B")));
+        var result = RecipePlan.compare(recipes, "A", 2, Map.of("B", 1L), k -> 1, 6);
+        assertEquals(5, result.productionCost());
+        assertEquals(Map.of("A", 2L), result.plan().rawMissing());
+        assertTrue(RecipePlan.compare(recipes, "A", Long.MAX_VALUE, Map.of(), k -> -1, 6).overflow());
+    }
+
     @Test void cycleTerminates() {
         recipes.load(() -> List.of(recipe("A", 1, "B"), recipe("B", 1, "A")));
         var plan = RecipePlan.plan(recipes, "A", 1, Map.of(), k -> 1, 6);

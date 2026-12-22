@@ -29,12 +29,21 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
     /** Nonpositive valuations mean unknown. Stock is never mutated, even for rejected routes. */
     public static RecipePlan plan(Recipes recipes, String key, long count, Map<String, Long> available,
                                   ToDoubleFunction<String> price, int depth) {
+        return compare(recipes, key, count, available, price, depth).plan();
+    }
+
+    /** Best crafting alternative at the root, even if buying wins. Negative means unknown. */
+    public record Comparison(RecipePlan plan, double productionCost, boolean overflow) {}
+
+    public static Comparison compare(Recipes recipes, String key, long count, Map<String, Long> available,
+                                     ToDoubleFunction<String> price, int depth) {
         if (count < 0) throw new IllegalArgumentException("Negative demand");
         var search = new Search(recipes, available, price);
         var state = new State();
         double direct = search.cost(key, Math.max(0, count - search.stock(key)));
         double chosen = search.visit(key, count, Math.clamp(depth, 0, 10), state);
-        return new RecipePlan(state.crafts, state.missing, state.used, direct, chosen);
+        return new Comparison(new RecipePlan(state.crafts, state.missing, state.used, direct, chosen),
+                search.productionCost, search.overflow);
     }
 
     private static final class State {
@@ -59,6 +68,8 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
         final ToDoubleFunction<String> price;
         final Set<String> path = new HashSet<>();
         int remaining = 1024;
+        double productionCost = -1;
+        boolean overflow;
 
         Search(Recipes recipes, Map<String, Long> available, ToDoubleFunction<String> price) {
             this.recipes = recipes;
@@ -94,12 +105,15 @@ public record RecipePlan(Map<String, Long> crafts, Map<String, Long> rawMissing,
                             double value = expand(recipe, key, count, depth, candidate);
                             if (path.stream().anyMatch(id -> candidate.missing.getOrDefault(id, 0L)
                                     > state.missing.getOrDefault(id, 0L))) continue;
+                            if (path.size() == 1 && value >= 0 && (productionCost < 0 || value < productionCost))
+                                productionCost = value;
                             if (best < 0 || (value >= 0 && value < best)) {
                                 if (value < 0 && winner != null) continue;
                                 winner = candidate;
                                 best = value;
                             }
                         } catch (ArithmeticException tooLarge) {
+                            overflow = true;
                             // An unrepresentable batch cannot be recommended.
                         }
                     }

@@ -2482,6 +2482,28 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "fish_mute",
+          "title": "Quiet fishing sounds",
+          "where": "Galatea Dragon's Lair, Jerry's Workshop",
+          "optional": true,
+          "todo": [
+            "Turn on fishing.mute",
+            "Stand in Dragon's Lair near the Jade Dragon",
+            "Pick up Reindrake gifts in Jerry's Workshop",
+            "Fish with a Dolphin pet until it stuns",
+            "Turn the feature off for a moment"
+          ],
+          "judge": [
+            "No dragon sounds in the lair; normal outside",
+            "Gift pickups are silent; other sounds stay",
+            "Dolphin stun is thinned, not every time",
+            "fishing.muted rises; all sounds return when off",
+            "Note the zone name the sidebar shows in the lair"
+          ],
+          "features": ["fish-mute"],
+          "enable": ["fishing.mute"]
+        },
+        {
           "id": "cast",
           "title": "Fish a few catches",
           "todo": [
@@ -4735,6 +4757,34 @@
           ]
         },
         {
+          "id": "copilot",
+          "title": "Dungeon copilot",
+          "where": "Full F1+ run, any class (try F6/F7 or Master Mode)",
+          "todo": [
+            "Watch the line from the countdown to the chest",
+            "Be the last to ready up once",
+            "Pick up a key and open its door",
+            "Leave a puzzle open and check the line",
+            "Finish Blood with secrets or crypts missing",
+            "Enter the boss"
+          ],
+          "judge": [
+            "chat.dungeon.countdown exact wording and rank prefix",
+            "chat.dungeon.ready exact wording and rank prefix",
+            "Every shown step was something you could do right then",
+            "No line while waiting or in the boss without an objective",
+            "Score steps disappear once the target is met",
+            "Best chest named after the run",
+            "Note any step that was wrong or late"
+          ],
+          "features": [
+            "dungeon-copilot"
+          ],
+          "enable": [
+            "dungeons.copilot"
+          ]
+        },
+        {
           "id": "map",
           "title": "Dungeon map",
           "where": "Dungeon, any floor (try F1+ and a Master or F4+ run)",
@@ -6415,6 +6465,40 @@
           "enable": [
             "everyday.cakes"
           ],
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "items",
+      "name": "Items",
+      "where": "Any island with a Bazaar",
+      "minutes": 3,
+      "steps": [
+        {
+          "id": "shopping_list",
+          "title": "Buy list",
+          "where": "Any island with a Bazaar",
+          "todo": [
+            "Record with /sbu record",
+            "Set /sbu settings shopping › Items to `Enchanted Hay Bale:2`",
+            "Open your sacks once",
+            "Open Enchanted Hay Bale recipe (Crafting Table, Supercraft)",
+            "Open the Bazaar page for Wheat",
+            "Create a buy order and press Tab on the amount sign",
+            "Collect or buy some Wheat",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Only missing items show. Wheat shrinks as you collect",
+            "The recipe panel shows the whole tree, not only Hay Bales",
+            "The Bazaar page shows Need and both prices",
+            "Tab offers the needed amount. You still press Done",
+            "No line or trigger after the warp",
+            "On Ironman, no coins appear"
+          ],
+          "features": ["bz-materials"],
+          "enable": ["items.shopping_list", "items.sack_contents"],
           "optional": true
         }
       ]
