@@ -54,6 +54,7 @@ final class CrowdGameTest {
         world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
         context.runOnClient(c -> mod.session().accept(
                 new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
+        check.accept("smart skip hooks applied", context.computeOnClient(c -> UnseenWork.available()));
         String part = System.getProperty("sbu.gametest.crowd.part", "");
         if (part.isEmpty() || part.equals("stands")) stands();
         if (part.isEmpty() || part.equals("kinds")) kinds();
@@ -63,7 +64,6 @@ final class CrowdGameTest {
     private void stands() {
         world.getServer().runOnServer(server -> spawn(server.overworld()));
         context.waitTicks(60);
-        check.accept("smart skip hooks applied", context.computeOnClient(c -> UnseenWork.available()));
         smartSkip(false);
         measure("smart skip off");
         smartSkip(true);
@@ -128,7 +128,10 @@ final class CrowdGameTest {
         context.waitTicks(45);
     }
 
-    /** Everything held still, with and without: not one pixel may differ. */
+    /**
+     * Everything held still, with and without: not one pixel may differ. Only see-through model parts may, by a few
+     * single pixels: along such a part's edge the game now and then draws a dot of the skin's neighbouring area.
+     */
     private void samePictures(List<String> views) {
         var server = world.getServer();
         context.runOnClient(c -> {
@@ -144,14 +147,19 @@ final class CrowdGameTest {
             BufferedImage on = shot("sbu-crowd-on");
             String skipped = context.computeOnClient(c -> UnseenWork.status());
             int left = context.computeOnClient(c -> mod.services().renderLimits().unseenEntities()
-                    + UnseenWork.blocksPerFrame() + UnseenWork.facesPerFrame());
+                    + UnseenWork.blocksPerFrame() + UnseenWork.facesPerFrame() + UnseenWork.partsPerFrame());
+            UnseenWork.buildAllParts(true);
+            context.waitTicks(2);
+            BufferedImage parts = shot("sbu-crowd-on-all-parts");
+            UnseenWork.buildAllParts(false);
             smartSkip(false);
             BufferedImage off = shot("sbu-crowd-off");
             BufferedImage again = shot("sbu-crowd-off-again");
             check.accept("the scene stands still from " + view, differing(off, again) == 0);
             int changed = differing(on, off);
             report.accept("CROWD picture from " + view + ": " + changed + " pixels differ, " + skipped);
-            check.accept("smart skip changes no pixel from " + view, changed == 0 && left > 0);
+            check.accept("smart skip changes no pixel from " + view, differing(parts, off) == 0 && left > 0);
+            check.accept("see-through parts change stray dots at most from " + view, strayDots(on, off));
         }
         server.runCommand("tick unfreeze");
         smartSkip(true);
@@ -195,6 +203,19 @@ final class CrowdGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** At most ten pixels differ, and no two of them touch. */
+    private static boolean strayDots(BufferedImage a, BufferedImage b) {
+        for (int y = 1; y < a.getHeight() - 1; y++) {
+            for (int x = 1; x < a.getWidth() - 1; x++) {
+                if (a.getRGB(x, y) != b.getRGB(x, y)
+                        && differing(a.getSubimage(x - 1, y - 1, 3, 3), b.getSubimage(x - 1, y - 1, 3, 3)) > 1) {
+                    return false;
+                }
+            }
+        }
+        return differing(a, b) <= 10;
     }
 
     private static int differing(BufferedImage a, BufferedImage b) {

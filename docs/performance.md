@@ -15,9 +15,9 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 
 ## Smart skip (`performance.smart_skip`)
 
-On by default (#987, items and blocks #1002). SkyBlock builds floating names, holograms and effects from invisible armor
+On by default (#987, items and blocks #1002, empty model parts #1022). SkyBlock builds floating names, holograms and effects from invisible armor
 stands, and the game treats each as a whole mob, even when nothing of it can be seen. Smart skip
-leaves out only that work, so **the picture stays the same**. It hides no player, name or item,
+leaves out only that work, so **the picture stays the same** (but for [stray dots](#stray-dots)). It hides no player, name or item,
 sends nothing and only runs on SkyBlock. No settings beyond the switch.
 
 | Skipped | When | Otherwise |
@@ -26,6 +26,7 @@ sends nothing and only runs on SkyBlock. No settings beyond the switch.
 | Posing a stand for its armor layers | invisible and nothing worn, so only its name shows | all layers run; a layer added by another mod always does |
 | Measuring a name tag's width | the tag looks the same as last frame (kept for at most a second) | measured again |
 | Building the faces of an item that point away from the camera | items in the world, drawn from one side only (the graphics card throws these faces away) | your own hand, menus, mirrored items and faces seen nearly edge-on are built whole |
+| Parts of a model whose texture is fully see-through: unused hat, jacket, sleeve and trouser layers of skins, empty parts of armor and mob textures, the hat of a plain head | entity textures and skins whose picture the game loaded normally, drawn by a shader that drops see-through pixels | textures changed after loading or larger than 512 pixels a side, glints, sliding textures and block-breaking overlays are built whole |
 | Heads, signs, banners and chests outside the view | placed blocks; the game draws a whole 16-block section as soon as a corner of it is in view | shadows of shader packs are left alone |
 | Empty lines of signs | always | drawn as usual |
 | Each stand's search for minecarts to push, every tick | no minecart in the world | every stand searches |
@@ -39,7 +40,8 @@ size squared.
 crowds, measures them with and without, and compares screenshots from seven places.
 `-PsbuCrowd=stands`, `=kinds` or `=pictures` runs one part, `-PsbuMods=<folder>` loads other mods too.
 Cloud machine, 2026-12-22, median of 200 rounds. **The times are noisy (the same work has taken twice as
-long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the other mods.
+long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the
+other mods, except for the stray dots below.
 
 A frame has three steps on the client thread: prepare (extract), submit and build, which turns
 models into vertices. **Build costs the most**, and the first version of this page left it out.
@@ -61,24 +63,31 @@ Vertices built per frame for the other kinds:
 
 | | Off | On | Off, with other mods | On, with other mods |
 | --- | --- | --- | --- | --- |
-| 80 players in armor, holding swords | 58,976 | 48,704 (-17 %) | 58,976 | 48,700 (-17 %) |
-| 120 mobs | 36,720 | 36,720 | 36,720 | 36,720 |
-| 100 item frames | 31,508 | 21,300 (-32 %) | 14,392 | 10,384 (-28 %) |
-| 300 head blocks around you | 9,504 | 4,752 (-50 %) | 2,736 | 2,736 |
-| The same and 100 signs | 13,704 | 6,488 (-53 %) | 3,848 | 3,848 |
+| 80 players in armor, holding swords | 63,696 | 47,660 (-25 %) | 63,696 | 47,664 (-25 %) |
+| 120 mobs | 36,720 | 27,120 (-26 %) | 36,720 | 27,120 (-26 %) |
+| 100 item frames | 31,500 | 21,300 (-32 %) | 14,176 | 10,304 (-27 %) |
+| 300 head blocks around you | 9,504 | 2,376 (-75 %) | 2,736 | 1,368 (-50 %) |
+| The same and 100 signs | 13,704 | 4,112 (-70 %) | 3,848 | 2,456 (-36 %) |
 
 Other mods: Sodium 0.9.4, Lithium 0.27.1, Entity Culling 1.12.3, ImmediatelyFast 1.18.0, More Culling
 1.10.0-beta.1. Lithium already makes the tick cheap, and Entity Culling already leaves out blocks outside
-the view, so next to them the gain is in stands and items. **These are not FPS numbers**: a real Hub has
+the view, so next to them the gain is in stands, items and empty model parts. **These are not FPS numbers**: a real Hub has
 a different mix, and nothing here was measured on a real graphics card.
 
-What is left is mostly the vertices of player, mob and armor models. Not done: leaving out model parts
-whose texture is fully transparent there, such as an unused hat or jacket layer of a skin.
+The players wore the game's default skins; the cloud cannot download real ones. A player whose skin uses every
+layer gains nothing from the empty parts, one without a second layer gains the most.
+
+### Stray dots
+
+Where a see-through part's edge lies exactly on a pixel's centre, the game sometimes reads the neighbouring area
+of the skin and draws one wrong dot, for example a skin-coloured dot floating above the hat. Leaving the part out
+also leaves out that dot. The picture test found at most 3 per picture and fails on more than ten or on two that
+touch; with every part built, the pictures must be the same to the pixel.
 
 ### Values
 
 - `performance.smart_skip_available` (Boolean): all hooks applied. `/sbu status` and `/sbu diagnostics` have a line too.
-- `performance.smart_skip_entities` (Long): stands in view skipped per frame, averaged over the last second. `/sbu status` also shows the blocks and item faces left out.
+- `performance.smart_skip_entities` (Long): stands in view skipped per frame, averaged over the last second. `/sbu status` also shows the blocks, item faces and empty model parts left out.
 
 Any failure switches it off for the session and the game does its usual work.
 
