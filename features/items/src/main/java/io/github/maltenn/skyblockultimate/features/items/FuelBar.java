@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -29,7 +30,9 @@ public final class FuelBar implements Feature {
     public static final ValueKey<Double> PERCENT = ValueKey.of("items.held_fuel_percent", Double.class);
     public static final Id LOW = Id.of("items.low_fuel");
 
-    private final Set<String> warned = new HashSet<>();
+    /** Low tools already announced, by item UUID. A warp must not announce them again. */
+    private static final AcrossWarps<Set<String>> WARNED = new AcrossWarps<>(HashSet::new);
+    private Set<String> warned;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -38,11 +41,11 @@ public final class FuelBar implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        warned.clear();
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
+        warned = WARNED.of(values);
         remaining = context.own(values.publish(HELD));
         percent = context.own(values.publish(PERCENT));
         SlotOverlays overlays = context.service(SlotOverlays.class);
