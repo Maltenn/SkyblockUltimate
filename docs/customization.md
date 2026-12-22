@@ -1220,6 +1220,17 @@ Trevor fires `combat.trevor_start` (rarity, zone), `combat.trevor_seen` (rarity,
 `combat.trevor_end` (rarity, zone, how, pelts, seconds) and `combat.trevor_ready`.
 A hunt recovered from the tab or sidebar skips start and ready notifications.
 
+**Glowing Mushrooms** uses `world.glowing_mushrooms.enabled` (on), `.range` (24 blocks, 8–32)
+and `.filled` (off). Only while outlines are visible, widgets can read `world.mushrooms_visible`
+(count) and `world.mushrooms_nearest` (blocks). `world.mushroom_found` supplies `x`, `y`, `z`
+and `distance` once per candidate, even when it briefly goes behind a rock.
+
+**Ubik's Cube** uses `world.rift_ubik.enabled`, `.row` and `.ready_line` (all on).
+The row uses the existing Rift card. After first use, widgets anywhere can read
+`world.ubik_ready`, `world.ubik_exact` and `world.ubik_left_seconds` (minute updates,
+then seconds in the final minute, zero when ready). Rules can listen for
+`world.ubik_started` with `seconds` and `exact`, or `world.ubik_ready` at expiry.
+
 Barn clues publishes `world.treasure_place`, `world.treasure_target`, `world.treasure_distance`, `world.hiker_food`, `world.hiker_carried` and `world.barn_card`, and fires `world.treasure_hint` (place, known), `world.treasure_arrived` (place) and `world.hiker_wants` (food, reminder, carried).
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).

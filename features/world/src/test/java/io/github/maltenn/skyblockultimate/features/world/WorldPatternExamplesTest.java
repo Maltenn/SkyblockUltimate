@@ -12,6 +12,7 @@ class WorldPatternExamplesTest {
     @TestFactory
     Stream<DynamicTest> examplesByKey() {
         return Stream.of(
+                UbikPatterns.ALL.stream(),
                 BarnPatterns.ALL.stream(),
                 BactePatterns.ALL.stream(),
                 RacePatterns.ALL.stream(),

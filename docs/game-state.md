@@ -2399,6 +2399,13 @@ locally against the parsed mob name.
 | `sidebar.combat.trevor_location` | observed | SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
 | `mob.combat.trevor_animal` | observed | Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt | `Elusive Horse` |
 
+## Ubik's Cube (needs recording)
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.rift.ubik` | OBSERVED | SkyHanni UbikReminder.kt inventory | `Split or Steal` |
+| `chat.rift.ubik_wait` | OBSERVED | SkyHanni UbikReminder.kt cooldown | `SPLIT! You need to wait 1h 23m 45s before you can play again.` Also `1h 23m`, `12m 34s`, `12m` and `12s`. |
+
 ## Barn clues
 
 | Pattern | Confidence | Source | Example |

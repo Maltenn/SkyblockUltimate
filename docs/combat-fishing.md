@@ -3612,6 +3612,21 @@ shows real time during slow drain when the difference reaches ten seconds.
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
+## Ubik's Cube (`world.rift_ubik`)
+
+Opening Split or Steal in the Rift starts a two-hour estimate if no timer is running.
+The server's wait message replaces it with the exact duration. The Rift card shows
+`~` for estimates and a green Ready when the wait ends. No row appears until this
+profile has opened the menu or received a wait message.
+
+The `world_ubik` tracker saves `ready_at` in epoch milliseconds, `exact` and `announced`.
+One quiet line can appear outside the Rift too. Dungeon and Kuudra runs suppress it.
+Coming back more than two minutes late silently marks the cycle announced.
+
+**Needs recording.** Check whether the timer starts on opening or finishing, whether
+the wait message is a single chat line, and the split, steal and Motes results.
+We leave the menu alone and do not estimate profit.
+
 ## Hoppity eggs (`world.hoppity_eggs`)
 
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
@@ -4585,6 +4600,20 @@ only for positioned targets. The inventory check runs on request and every
 
 Bundled coordinates, learning from a dig, completion detection, chat rewriting,
 clickable waypoints, a guide line and languages beyond English remain out of scope.
+
+## Glowing Mushrooms (`world.glowing_mushrooms`)
+
+In the Glowing Mushroom Cave on the Farming Islands, centred server entity effects
+flag possible mushrooms for three seconds. Every five ticks we check the nearest
+24 of up to 64 recent positions. Only red or brown mushrooms with a clear line
+to an open face get blue outlines, contribute to values or fire a discovery rule.
+An occluded mushroom can reappear without repeating the rule. A block change
+away from a mushroom clears it immediately. A click alone changes nothing.
+Leaving the area or changing server, island or profile clears all positions.
+
+**Needs recording.** Check the sidebar spelling, packet position (especially the
+unconfirmed 0.1 Y offset), count and rate, whether players or potion clouds also
+produce centred effects, and the block change when picking a mushroom.
 
 ## World text checks (2026-12-17)
 

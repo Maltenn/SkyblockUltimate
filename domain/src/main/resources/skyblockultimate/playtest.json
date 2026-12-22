@@ -2748,6 +2748,25 @@
             "world.barn_clues"
           ],
           "optional": true
+        },
+        {
+          "id": "mushrooms",
+          "title": "Glowing Mushrooms",
+          "where": "Glowing Mushroom Cave, /warp glowing",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and walk through the cave",
+            "Stand so a rock hides a glowing mushroom",
+            "Pick one, then warp away and back"
+          ],
+          "judge": [
+            "Every glowing mushroom in view is outlined",
+            "Plain mushrooms are not",
+            "Nothing shows through walls",
+            "Outline goes at once when picked, no flicker"
+          ],
+          "features": ["nav-mushrooms"],
+          "enable": ["world.glowing_mushrooms"]
         }
       ]
     },
@@ -6591,6 +6610,25 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "ubik",
+          "title": "Ubik's Cube",
+          "where": "Mountaintop, Rift",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and play Split or Steal",
+            "Try to play again right away",
+            "Leave the Rift and come back"
+          ],
+          "judge": [
+            "Rift card shows about 2 hours, then the exact time",
+            "Time goes on after the warp",
+            "No line before it is ready",
+            "Note the result lines and the Motes won"
+          ],
+          "features": ["rift-ubik"],
+          "enable": ["world.rift_ubik", "world.rift_time"]
         },
         {
           "id": "crafting",

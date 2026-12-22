@@ -779,6 +779,10 @@
   "skyblockultimate.feature.world.enigma_souls.desc": "Tracks collected souls and marks known spots in the Rift.",
   "skyblockultimate.feature.world.rift_guide": "Rift Guide",
   "skyblockultimate.feature.world.rift_guide.desc": "Shows progress on objectives from your Rift Guide.",
+  "skyblockultimate.feature.world.glowing_mushrooms": "Glowing Mushrooms",
+  "skyblockultimate.feature.world.glowing_mushrooms.desc": "Outlines glowing mushrooms in clear view inside the cave.",
+  "skyblockultimate.feature.world.rift_ubik": "Ubik's Cube",
+  "skyblockultimate.feature.world.rift_ubik.desc": "Shows the cooldown on the Rift card and tells you when you can play again.",
   "skyblockultimate.feature.world.rift_time": "Rift time",
   "skyblockultimate.feature.world.rift_time.desc": "Shows estimated time left in the Rift and warns you early."
 }

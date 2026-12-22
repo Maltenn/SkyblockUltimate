@@ -109,6 +109,8 @@ public final class RiftTime implements Feature {
         changeUntil = 0;
         configure(settings.get(THRESHOLDS));
         context.own(settings.onChange(THRESHOLDS, this::configure));
+        context.own(settings.onChange(RiftUbik.ROW, ignored ->
+                context.service(Hud.class).invalidate(context.featureId())));
         context.own(triggers.listen(RESET, fields -> {
             tracker.removeLabel("max");
             visit.resetMax();
@@ -238,6 +240,12 @@ public final class RiftTime implements Feature {
         if (settings.get(CHANGES)) reader.get(LAST_CHANGE).ifPresent(delta -> {
             long amount = Math.abs(delta);
             rows.add(Ui.hint((delta > 0 ? "+" : "-") + (amount < 60 ? amount + "s" : RiftClock.format(amount)) + " Rift Time"));
+        });
+        if (settings.get(RiftUbik.ROW)) reader.get(RiftUbik.LEFT).ifPresent(secondsLeft -> {
+            boolean ready = reader.get(RiftUbik.READY).orElse(false);
+            String prefix = reader.get(RiftUbik.EXACT).orElse(false) ? "" : "~";
+            rows.add(Ui.row("Ubik's Cube", ready ? "Ready" : prefix + RiftUbik.remaining(secondsLeft),
+                    ready ? Tone.SUCCESS : Tone.INFO));
         });
         return Ui.card("Rift", rows.toArray(Element[]::new));
     }
