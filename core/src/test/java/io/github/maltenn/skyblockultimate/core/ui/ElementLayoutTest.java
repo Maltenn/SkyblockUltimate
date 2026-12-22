@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -97,6 +99,15 @@ class ElementLayoutTest {
         RecordingPainter rec = new RecordingPainter();
         list.replay(rec);
         assertEquals(List.of("text a 0,0 #FF7C74FF", "text b 6,0 #FF123456"), rec.calls);
+    }
+
+    @Test
+    void aBadgeOnItsOwnLineIsAsWideAsItsWords() {
+        Element column = new Element.Flow(false, List.of(Element.text("A much wider line"),
+                Ui.chip("plan", Tone.ACCENT)), 0, Align.STRETCH);
+        LayoutNode node = layout.layout(column, Constraints.UNBOUNDED);
+        assertEquals(17 * 6, node.children().get(0).width());
+        assertEquals(4 * 6 + 6, node.children().get(1).width());
     }
 
     @Test

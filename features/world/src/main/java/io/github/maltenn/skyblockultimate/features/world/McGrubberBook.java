@@ -26,7 +26,7 @@ final class McGrubberBook {
             case UNKNOWN -> "Open /sblevels, Consumable Items to sync";
             case MOTES -> "from Motes";
             case CHAT -> "from chat";
-            case MENU -> "from Consumable Items" + (percent % 20 == 0 ? "" : " · " + percent + "% total");
+            case MENU -> "From Consumable Items" + (percent % 20 == 0 ? "" : " · " + percent + "% total");
             case OVERRIDE -> "manual override";
         };
     }

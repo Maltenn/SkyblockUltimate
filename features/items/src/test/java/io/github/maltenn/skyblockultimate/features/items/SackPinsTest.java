@@ -145,10 +145,10 @@ class SackPinsTest {
         assertTrue(values.get(LINE).isEmpty());
         now += 60_000;
         move("+4");
-        assertTrue(SackPins.content(values).toString().contains("goal in "));
+        assertTrue(SackPins.content(values).toString().contains("Goal in "));
         now += 541_000;
         game.ticks(20);
-        assertFalse(SackPins.content(values).toString().contains("goal in "));
+        assertFalse(SackPins.content(values).toString().contains("Goal in "));
     }
 
     @Test

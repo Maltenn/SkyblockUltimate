@@ -95,7 +95,7 @@ class DianaMagicFindTest {
         assertEquals(406.8, values.get(AVERAGE).orElseThrow());
         assertEquals("hilt", values.get(REWARD).orElseThrow());
         String text = hud(false);
-        assertTrue(text.contains("Magic Find") && text.contains("this term"), text);
+        assertTrue(text.contains("Magic Find") && text.contains("This term"), text);
         assertTrue(text.contains("Chimera") && text.indexOf("Hilt") < text.indexOf("Chimera"), text);
         settings.set(ROWS, 1L);
         assertFalse(hud(true).contains("Chimera"));
@@ -105,7 +105,7 @@ class DianaMagicFindTest {
         assertTrue(hud(true).contains("none yet"));
         settings.set(SCOPE, "profile");
         assertEquals(251L, values.get(LAST).orElseThrow());
-        assertTrue(hud(true).contains("profile"));
+        assertTrue(hud(true).contains("Profile"));
         settings.set(HUD, false);
         assertTrue(values.get(CARD).isEmpty());
         assertEquals(566L, values.get(BEST).orElseThrow());

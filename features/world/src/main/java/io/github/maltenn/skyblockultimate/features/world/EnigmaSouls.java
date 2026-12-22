@@ -363,7 +363,7 @@ public final class EnigmaSouls implements Feature {
         long max = reader.get(TOTAL).orElse(52L);
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Found", done + " / " + max, tone));
+        rows.add(Ui.row("Found", done + "/" + max, tone));
         rows.add(Ui.meter((float) done / max, tone));
         reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name,
                 reader.get(NEAREST_DISTANCE).map(d -> d + " m").orElse(""), tone)));

@@ -131,7 +131,7 @@ public final class HotmCost implements Feature {
             List<Element> rows = groups.computeIfAbsent(currency, key -> new ArrayList<>());
             String next = plan.next() == null ? "Max" : format(plan.next().amount());
             String max = plan.known() ? amounts(plan.remaining(), currency) : "?";
-            rows.add(Ui.row(item.name(), next + " / " + max));
+            rows.add(Ui.row(item.name(), next + "/" + max));
             if (details && plan.known()) {
                 rows.add(Ui.row("Spent", amounts(plan.paid(), currency) + " (" + plan.percent() + ")"));
                 int count = Math.min(levels, plan.remaining().size());

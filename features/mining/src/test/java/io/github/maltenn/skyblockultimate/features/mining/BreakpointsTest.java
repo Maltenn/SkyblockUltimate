@@ -118,7 +118,7 @@ class BreakpointsTest {
         assertTrue(values.get(Breakpoints.TICKS).isEmpty());
         id = "minecraft:dirt";
         game.ticks(2);
-        assertTrue(card().contains("unknown block"));
+        assertTrue(card().contains("Unknown block"));
         assertEquals(id, get(Breakpoints.BLOCK));
         assertTrue(values.get(Breakpoints.TICKS).isEmpty());
         assertTrue(values.get(Breakpoints.POWER_MISSING).isEmpty());

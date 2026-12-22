@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 final class SackDisplay {
-    private static final List<String> UNITS = List.of("", "k", "m", "b", "t");
+    private static final List<String> UNITS = List.of("", "k", "M", "B", "T");
 
     private SackDisplay() {}
 

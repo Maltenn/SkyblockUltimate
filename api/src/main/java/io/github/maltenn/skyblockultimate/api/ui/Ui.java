@@ -37,6 +37,7 @@ public final class Ui {
     /** Space between the last row and the meter ({@code hud_meter_gap}). */
     public static final float METER_GAP = 4;
     public static final float ICON_SIZE = 12;
+    private static final Insets CHIP_PADDING = new Insets(3, 1, 3, 1);
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
@@ -215,10 +216,20 @@ public final class Ui {
         return new Element.Bar(progress, 0, METER_HEIGHT, tone.color(), ThemeTokens.BAR_TRACK);
     }
 
-    /** A small rounded badge with one or two words: a count, a state, a short tag. */
+    /**
+     * A small badge with one or two words: a count, a state, a short tag. It starts with a capital
+     * and is as wide as its words, also on a line of its own.
+     */
     public static Element chip(String text, Tone tone) {
-        return new Element.Box(flat(Span.of(text, tone.text())),
-                new BoxStyle(tone.soft(), null, 0, BoxStyle.RADIUS_THEME_SMALL, new Insets(3, 1, 3, 1), 0, 0, 0));
+        String words = !text.isEmpty() && text.charAt(0) >= 'a' && text.charAt(0) <= 'z'
+                ? Character.toUpperCase(text.charAt(0)) + text.substring(1) : text;
+        return new Element.Box(flat(Span.of(words, tone.text())),
+                new BoxStyle(tone.soft(), null, 0, BoxStyle.RADIUS_THEME_SMALL, CHIP_PADDING, 0, 0, 0));
+    }
+
+    /** Whether this is a {@link #chip}: the layout keeps it at its own width. */
+    public static boolean isChip(Element element) {
+        return element instanceof Element.Box box && box.style().padding() == CHIP_PADDING;
     }
 
     /**

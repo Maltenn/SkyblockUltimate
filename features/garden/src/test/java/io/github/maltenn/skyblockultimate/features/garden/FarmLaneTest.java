@@ -126,7 +126,7 @@ class FarmLaneTest {
         assertEquals(new Vec3(40.5, 70.5, 84.5), outline.box().center());
         assertTrue(assertInstanceOf(Shape.Label.class, shapes.getLast()).showDistance());
         var text = FarmLaneCard.content(values).toString();
-        for (String part : List.of("East", "15 blocks", "3.0 s", "2 this run")) assertTrue(text.contains(part), text);
+        for (String part : List.of("East", "15 blocks", "3.0s", "2 this run")) assertTrue(text.contains(part), text);
         row(26, 40, 84);
         row(39, 38, 86);
         assertTrue(game.services().worldShapes().shapes().isEmpty());

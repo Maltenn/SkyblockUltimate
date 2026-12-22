@@ -17,12 +17,12 @@ record PickobulusCard(long blocks, List<PickobulusModel.Material> materials, Lon
     Element render() {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Blocks", Long.toString(blocks), seconds > 0 ? Tone.NEUTRAL : Tone.ACCENT));
-        rows.add(Ui.hint("visible"));
+        rows.add(Ui.hint("Visible blocks only"));
         if (seconds > 0) rows.add(Ui.hint(seconds + "s left"));
         for (var material : materials) rows.add(Ui.row(material.name(), Integer.toString(material.count())));
         if (pity != null) {
             rows.add(Ui.row("Pity", pity.toString()));
-            rows.add(Ui.hint("estimate"));
+            rows.add(Ui.hint("Estimate"));
         }
         if (last != null) rows.add(Ui.row("Last", last.actual + " of " + last.predicted));
         return Ui.card(Ui.header("Pickobulus"), rows);

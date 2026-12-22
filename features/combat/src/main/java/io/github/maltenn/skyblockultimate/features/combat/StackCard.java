@@ -34,7 +34,7 @@ final class StackCard {
             Tone tone = v.count() >= set.max() ? Tone.SUCCESS : v.decaying() ? Tone.WARNING : Tone.NEUTRAL;
             String title = "Stacks · " + (set.fromLore() ? "" : "~") + set.name() + " " + set.symbol();
             String loss = "-1 in " + v.tenths() / 10 + "." + v.tenths() % 10 + "s";
-            header = Ui.header(title, Ui.chip(v.count() + " / " + set.max() + " · " + loss, tone));
+            header = Ui.header(title, Ui.chip(v.count() + "/" + set.max() + " · " + loss, tone));
             rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
         }
         if (v.ferocity() != null) {

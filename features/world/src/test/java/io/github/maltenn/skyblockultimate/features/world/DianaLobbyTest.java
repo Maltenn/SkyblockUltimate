@@ -89,7 +89,7 @@ class DianaLobbyTest {
         baseline();
         tab(5000, "Me", "Old", "Amy");
         tab(40000, "Me", "Old", "Amy", "Bob", "Cam", "Dan", "Eve");
-        assertEquals(List.of("title Lobby filling up", "sound WARNING", "chat [SBU] 5 strangers joined in 40 s"),
+        assertEquals(List.of("title Lobby filling up", "sound WARNING", "chat [SBU] 5 strangers joined in 40s"),
                 game.alerts());
         assertEquals(List.of("Eve\nDan\nCam\nBob\nAmy"), game.hovers());
         assertEquals(List.of(Map.of("new", 5L, "seconds", 40L, "players", 7L, "strangers", 6L)), events);
@@ -160,12 +160,12 @@ class DianaLobbyTest {
         assertTrue(game.alerts().isEmpty());
         settings.set(TITLE, false);
         tab(1000, "Me", "Old", "Amy", "Bob", "Cam");
-        assertEquals(List.of("sound WARNING", "chat [SBU] 3 strangers joined in 1 s"), game.alerts());
+        assertEquals(List.of("sound WARNING", "chat [SBU] 3 strangers joined in 1s"), game.alerts());
         settings.set(SOUND, false);
         settings.set(NAMES, false);
         tab(31000, "Me", "Old", "Dan", "Eve");
         assertEquals(3, game.alerts().size());
-        assertEquals("chat [SBU] 2 strangers joined in 0 s", game.alerts().getLast());
+        assertEquals("chat [SBU] 2 strangers joined in 0s", game.alerts().getLast());
         assertEquals("", game.hovers().getLast());
         assertEquals(1, requests);
         settings.set(HUD, false);

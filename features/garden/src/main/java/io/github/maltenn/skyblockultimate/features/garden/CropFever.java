@@ -214,7 +214,7 @@ public final class CropFever implements Feature {
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever x" + p.unknown));
         p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " x" + amount, "Unpriced", Tone.WARNING)));
         rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
-        rows.add(Ui.row("Profit / h", GardenHud.compact(p.rate)));
+        rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
         return Ui.card("Crop Fever", rows.toArray(Element[]::new));
     }
 }

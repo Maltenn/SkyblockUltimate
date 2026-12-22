@@ -81,8 +81,8 @@ class ConnectionMonitorTest {
         assertEquals(2, values.get(NETWORK_STALLS).orElseThrow());
         assertEquals("network", values.get(STATE).orElseThrow());
         assertEquals(2, events.size());
-        assertTrue(content(values).toString().contains("1.3 s · 0 s ago"));
-        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Network stall 1.3 s")));
+        assertTrue(content(values).toString().contains("1.3s · 0s ago"));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Network stall 1.3s")));
         assertEquals(2, game.alerts().size());
         run(31, 20, 45);
         sample(20, 45, 50, 800);
@@ -90,7 +90,7 @@ class ConnectionMonitorTest {
         assertEquals(2, game.alerts().size());
         sample(10, 45, 1300, 50);
         sample(10, 45, 50, 50);
-        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Server stall 1.3 s")));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Server stall 1.3s")));
         game.accept(new Facts.Location("lobby2", "LOBBY", null, null, null));
         sample(10, 45, 1300, 50);
         assertTrue(values.get(LAST_CAUSE).isEmpty());

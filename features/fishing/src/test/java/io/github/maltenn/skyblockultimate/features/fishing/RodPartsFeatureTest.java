@@ -89,9 +89,9 @@ class RodPartsFeatureTest {
     @Test
     void expertise() {
         var tips = game.services().tooltips();
-        assertEquals(List.of(new TooltipLine("Expertise 1,234 / 15,000 kills to max · next VII at 2,500",
+        assertEquals(List.of(new TooltipLine("Expertise 1,234/15,000 kills to max · next VII at 2,500",
                 TooltipLine.AQUA)), tips.lines(rod));
-        assertEquals(List.of(new TooltipLine("Expertise 12,345 / 15,000 kills to max", TooltipLine.AQUA)),
+        assertEquals(List.of(new TooltipLine("Expertise 12,345/15,000 kills to max", TooltipLine.AQUA)),
                 tips.lines(rod("one", 9, 12345)));
         assertEquals(List.of(new TooltipLine("Expertise maxed · 15,234 kills", TooltipLine.GREEN)),
                 tips.lines(rod("one", 10, 15234)));

@@ -15,7 +15,7 @@ final class KeyCard {
     }
 
     private static String rep(KeyBook.Plan p) {
-        return String.format(Locale.US, "%,d / %,d", p.tier().gate - p.repShort(), p.tier().gate);
+        return String.format(Locale.US, "%,d/%,d", p.tier().gate - p.repShort(), p.tier().gate);
     }
 
     private static String material(KeyBook.Plan p) {

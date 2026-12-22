@@ -362,7 +362,7 @@ public final class GoldenFish implements Feature {
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
                     : c.left <= c.warn ? Tone.WARNING : Tone.NEUTRAL;
             rows.add(Ui.row("Cast within", format(c.left), urgency));
-            if (c.issue.equals("water")) rows.add(Ui.hint("last cast in water, it does not count"));
+            if (c.issue.equals("water")) rows.add(Ui.hint("Last cast in water, it does not count"));
             if (c.phase == State.WAITING) {
                 rows.add(Ui.row("Earliest", "in " + format(c.first)));
                 rows.add(Ui.row("Latest", "in " + format(c.last)));

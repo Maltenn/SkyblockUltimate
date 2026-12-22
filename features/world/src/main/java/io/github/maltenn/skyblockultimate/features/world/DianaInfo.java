@@ -362,7 +362,7 @@ public final class DianaInfo implements Feature {
         };
         boolean counter = state.equals("hits");
         String hp = reader.get(HEALTH).map(DianaInfo::compact).orElse("?")
-                + " / " + reader.get(MAX_HEALTH).map(DianaInfo::compact).orElse("?");
+                + "/" + reader.get(MAX_HEALTH).map(DianaInfo::compact).orElse("?");
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Health", counter ? "last " + hp : hp, s.tone));
         float share = counter && s.initialHits > 0 ? 1 - (float) left / s.initialHits

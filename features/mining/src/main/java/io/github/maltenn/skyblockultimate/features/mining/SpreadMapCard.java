@@ -9,7 +9,7 @@ record SpreadMapCard(String metal, Long target, Long best, Long average) {
 
     Element render() {
         return Ui.card(metal, Ui.row("Aiming at", target == null ? "—" : target.toString()),
-                best == null ? Element.EMPTY : Ui.hint("best " + best),
+                best == null ? Element.EMPTY : Ui.row("Best", Long.toString(best)),
                 average == null ? Ui.hint("measuring")
                         : Ui.row("Extra per break", String.format(Locale.ROOT, "%.2f", average / 100.0)));
     }

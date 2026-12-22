@@ -109,9 +109,9 @@ class SackChangesTest {
         assertEquals(3L, changes.getFirst().get("removed"));
         assertEquals(2279970.0, value(SackChanges.LAST_NET));
         assertEquals("+1,200 Enchanted Diamond · −3 Wolf's Tooth", value(SackChanges.LAST_CHANGE));
-        assertEquals(List.of("chat [SBU] Sacks +1,200 −3 · +2.28m"), harness.alerts());
-        assertEquals("+1,200 Enchanted Diamond  2.28m\n−3 Wolf's Tooth  30\n"
-                + "Added 2.28m · Removed 30 · Net +2.28m\nMarket", harness.hovers().getFirst());
+        assertEquals(List.of("chat [SBU] Sacks +1,200 −3 · +2.28M"), harness.alerts());
+        assertEquals("+1,200 Enchanted Diamond  2.28M\n−3 Wolf's Tooth  30\n"
+                + "Added 2.28M · Removed 30 · Net +2.28M\nMarket", harness.hovers().getFirst());
         assertFalse(ChatPatterns.SACKS.compiled().matcher(harness.alerts().getFirst()).matches());
         assertEquals(2280000, tracker.total("added_value"));
         assertEquals(30, tracker.total("removed_value"));

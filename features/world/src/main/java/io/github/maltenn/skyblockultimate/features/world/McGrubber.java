@@ -157,7 +157,7 @@ public final class McGrubber implements Feature {
         widget = settings.get(HUD) && inRift() ? context.service(Hud.class).add(
                 HudWidget.builder("world.mcgrubber").name("McGrubber").show(Show.WHEN_ACTIVE)
                         .activity(STACKS).happening(reader -> true)
-                        .preview(STACKS, 3L).preview(HINT, "from Consumable Items")
+                        .preview(STACKS, 3L).preview(HINT, "From Consumable Items")
                         .content(reader -> card(reader.get(STACKS).orElse(-1L), reader.get(HINT).orElse("")))
                         .build()) : null;
     }
@@ -167,7 +167,7 @@ public final class McGrubber implements Feature {
         Tone tone = count == 5 ? Tone.SUCCESS : Tone.ACCENT;
         long missing = 5 - count;
         return Ui.card("McGrubber", Ui.row("Burgers eaten", count + " / 5", tone), Ui.meter(count / 5f, tone),
-                Ui.row("Left to eat", missing + " · +" + 12 * missing + " s Rift Time · +" + 5 * missing + "% Motes", tone),
+                Ui.row("Left to eat", missing + " · +" + 12 * missing + "s Rift Time · +" + 5 * missing + "% Motes", tone),
                 Ui.hint(hint));
     }
 }

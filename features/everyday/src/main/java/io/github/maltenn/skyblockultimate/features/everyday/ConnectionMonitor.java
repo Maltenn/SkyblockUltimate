@@ -202,7 +202,7 @@ public final class ConnectionMonitor implements Feature {
     }
 
     private static String seconds(long ms) {
-        return decimal(ms / 1000.0) + " s";
+        return decimal(ms / 1000.0) + "s";
     }
 
     static boolean happening(ValueReader values) {
@@ -240,7 +240,7 @@ public final class ConnectionMonitor implements Feature {
                 v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,
                 cause == Element.EMPTY ? Element.EMPTY : Ui.header("Froze " + seconds(v.get(LAST_LENGTH).orElse(length))
-                        + " · " + v.get(SINCE_STALL).orElse(0L) + " s ago", cause),
+                        + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
                 speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone),
                 v.get(SESSION_TPS).map(a -> Ui.row("Avg here", decimal(a) + " TPS")).orElse(Element.EMPTY),
                 v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),

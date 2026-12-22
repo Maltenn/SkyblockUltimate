@@ -18,7 +18,9 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | Statistics, Create World | The strip beside the tabs showed the bright world | Filled as the rest of the header |
 | Chat | Covered the number on the health bar under 960 wide | Sits 9 px higher while both are there |
 | Tab list | The game's own list (Classic) had cards, scoreboard and boss bars under it; chat ran under ours on small windows | They step aside for either list |
-| NPC box on small windows | The lifted chat lay on the pet card | The chat waits until the box closes (it repeats the same line) |
+| NPC box on small windows | The lifted chat lay on the pet card | Below 260 high the chat waits until the box closes (it repeats the same line); from 480 x 270 on it is lifted above the box |
+| Menu tabs | The world showed as a bright line above the tabs not chosen | The header's strip fills it |
+| Feature cards | A status badge on its own line stretched over the whole card; "3 / 4" and "3/4", "40 s" and "40s", "2.3m" and "2.3M", "plan" and "Plan" side by side | A badge is as wide as its words and starts with a capital; numbers are written one way (3/4, 40s, 2.3M) |
 | Death screen | Cards, and on small windows the scoreboard, behind the buttons | Hidden |
 | Collection log | Last tab cut in Lite and Classic on small windows; empty squares for runes, dyes, pets and essences | Tabs always fit; the closest item of the game stands in (`LogIcons`) |
 | HUD editor | The selected card's bar half under the open list | Beside it |

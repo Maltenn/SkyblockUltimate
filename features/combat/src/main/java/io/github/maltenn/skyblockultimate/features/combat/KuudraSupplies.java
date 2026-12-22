@@ -174,7 +174,7 @@ public final class KuudraSupplies implements Feature {
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Phase", phase));
         rows.add(Ui.row("Nearest crate", reader.get(DISTANCE).map(d -> d + " m").orElse("-")));
-        if (carrying) rows.add(Ui.row("Carrying", "yes"));
+        if (carrying) rows.add(Ui.row("Carrying", "Yes"));
         return Ui.card(Ui.header(fuel ? "Fuel" : "Supplies", Ui.value(count, tone)), rows);
     }
 }

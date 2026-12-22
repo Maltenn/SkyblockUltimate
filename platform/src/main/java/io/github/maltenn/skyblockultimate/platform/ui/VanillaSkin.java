@@ -849,6 +849,8 @@ public final class VanillaSkin {
             float lower = selected ? 0 : 2;
             float boxY = tab.getY() + 1 + lower;
             float boxH = h - 2 - lower;
+            // What shows over a lower tab is the header, not the world behind it.
+            out.fillRect(x, 0, w, boxY, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xB0));
             Surfaces.control(out, theme, selected ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED, x + 1, boxY, w - 2, boxH, 0,
                     0, theme.color(selected ? ThemeTokens.SURFACE_SELECTED : hovered ? ThemeTokens.SURFACE_HOVER
                             : ThemeTokens.SURFACE_RAISED));

@@ -224,7 +224,7 @@ public final class RiftTime implements Feature {
         Tone tone = left <= thresholds[Math.min(1, thresholds.length - 1)] ? Tone.DANGER
                 : left <= thresholds[thresholds.length - 1] ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Rift Time left", RiftClock.format(left) + " / " + RiftClock.format(max), tone));
+        rows.add(Ui.row("Rift Time left", RiftClock.format(left) + "/" + RiftClock.format(max), tone));
         rows.add(Ui.meter(reader.get(PERCENT).orElse(0.0).floatValue() / 100f, tone));
         switch (reader.get(STATE).orElse("")) {
             case "paused" -> rows.add(Ui.hint("Paused"));

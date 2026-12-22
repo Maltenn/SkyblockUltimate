@@ -61,7 +61,7 @@ final class TuningCard {
         book.assigned().ifPresent(spent -> {
             long limit = total.orElse(free == null ? 0 : spent + free);
             if (limit > 0) {
-                rows.add(Ui.row("Spent", spent + " / " + limit));
+                rows.add(Ui.row("Spent", spent + "/" + limit));
                 rows.add(Ui.meter(Math.min(1f, (float) spent / limit)));
             }
         });
