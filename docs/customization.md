@@ -688,6 +688,11 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
 
+[Rare rewards](dungeons.md#rare-rewards-dungeonsrare_rewards) publishes your
+`dungeon.rare_rewards_session`, `dungeon.rare_reward_last` and `dungeon.rare_reward_value_session`.
+`dungeon.rare_reward` fires even when silent (`item`, `item_id`, `tier`, `floor`, `player`,
+`own`, `flagged`, `value`, `count_session`). Party finds leave your per-item count unchanged.
+
 [Spirit Leap](dungeons.md#spirit-leap-dungeonsleap-380) supplies `dungeon.leap_targets`
 (ready count while open) and `dungeon.last_leap` (last target this run). Rules can use
 `dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
