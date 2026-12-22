@@ -6050,6 +6050,33 @@
           "optional": true
         },
         {
+          "id": "chocolate_factory",
+          "title": "Chocolate Factory upgrades",
+          "where": "Anywhere: /cf on a profile with an upgrade left",
+          "todo": [
+            "Use an alt or early factory if yours is maxed",
+            "Record with /sbu record, then type /cf",
+            "Hover an employee you can promote",
+            "Hover Coach Jackrabbit and the Time Tower",
+            "Promote the suggested upgrade once",
+            "Activate the Time Tower and reopen /cf",
+            "Hover Chocolate Production",
+            "Close /cf and wait for the card to show you can buy"
+          ],
+          "judge": [
+            "Best upgrade matches the lowest payback",
+            "Gain per second matches the lore change after promoting",
+            "No panel, marks or card on a fully maxed factory",
+            "One chat line when an upgrade becomes affordable, no repeat",
+            "Note the lines after PROMOTE and UPGRADE word for word",
+            "Note the Time Tower line in the multiplier breakdown",
+            "Note how an unemployed rabbit's hire line reads"
+          ],
+          "features": ["hoppity-factory"],
+          "enable": ["items.chocolate_factory"],
+          "optional": true
+        },
+        {
           "id": "jerry",
           "title": "Hidden Jerry",
           "where": "Jerry's Workshop or Mayor Jerry",

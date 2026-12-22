@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.guide;
 
+import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
@@ -34,6 +35,7 @@ public final class RecordingGuide {
     }
 
     private final PatternCatalog catalog;
+    private int factory = -1;
     private final Map<Id, Item> items = new LinkedHashMap<>();
     private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
 
@@ -111,7 +113,21 @@ public final class RecordingGuide {
             }
             case Facts.MenuOpened opened -> {
                 prefix = "menu.";
-                texts.add(clean(opened.title()));
+                String title = clean(opened.title());
+                texts.add(title);
+                factory = FactoryCatalog.matches(catalog, title)
+                        ? opened.containerId() : -1;
+            }
+            case Facts.MenuClosed ignored -> {
+                factory = -1;
+                return false;
+            }
+            case Facts.MenuContents contents -> {
+                if (factory < 0 || factory != contents.containerId()) return false;
+                prefix = "lore.chocolate_factory.";
+                for (var slot : contents.items()) {
+                    for (var line : slot.lore()) texts.add(clean(line));
+                }
             }
             case Facts.Chat line -> {
                 if (line.actionBar()) {

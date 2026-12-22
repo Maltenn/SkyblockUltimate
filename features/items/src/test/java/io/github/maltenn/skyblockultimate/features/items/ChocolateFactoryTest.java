@@ -1,0 +1,199 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+import static io.github.maltenn.skyblockultimate.features.items.ChocolateFactory.*;
+import static io.github.maltenn.skyblockultimate.features.items.FactoryRankTest.*;
+
+class ChocolateFactoryTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private Menu current;
+    private final List<String> lines = new ArrayList<>();
+    private final List<Map<String, Object>> events = new ArrayList<>();
+
+    @BeforeEach void start() {
+        var module = new GeneratedModule().modules().iterator().next();
+        var features = module.features().stream().filter(f -> f.id().value().equals("items.chocolate_factory")).toList();
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), features));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        values.observe(Id.of("sbu.alert.line"), v -> v.ifPresent(text -> lines.add(text.toString())));
+        for (String name : List.of("upgrade_affordable", "upgrade_bought", "prestige_ready"))
+            game.services().triggers().listen(Id.of("items.chocolate_" + name), events::add);
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), () -> game.errors().toString());
+    }
+
+    private void profile(int n) {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: " + (n == 1 ? "Apple" : "Banana")), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + n), false));
+    }
+
+    private void show(Menu next) {
+        game.kernel().events().post(new MenuChanged(Optional.ofNullable(next), Optional.ofNullable(current)));
+        current = next;
+    }
+
+    private Menu factory(int level, int balance) {
+        return menu(production(), bro(level, 1200), item(9, balance + " Chocolate", "400 per second"));
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    private String panel(Menu m) {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(new MenuContents(Optional.of(m), List.of()), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(360, 160);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    private Optional<SlotDecoration> mark(Menu m, MenuItem item) {
+        return game.services().slotOverlays().menuSlotDecoration(item, m);
+    }
+
+    @Test void panelMarksAndTooltip() {
+        var m = factory(14, 1500);
+        show(m);
+        assertTrue(panel(m).contains("Upgrades"));
+        var employee = m.items().get(1);
+        assertEquals("#1", mark(m, employee).orElseThrow().text().orElseThrow());
+        var icon = ChocolateReadTest.icon(employee.name(), employee.lore().toArray(String[]::new));
+        var tips = game.services().tooltips().lines(icon, true).stream().map(TooltipLine::text).toList();
+        assertTrue(tips.contains("Best upgrade"), tips.toString());
+        assertTrue(tips.contains("M 4x · base 100/s"));
+        assertTrue(tips.getFirst().contains("pays back"));
+        assertTrue(values.get(CARD).isPresent());
+        var other = new Menu(Menu.UNKNOWN, "Elsewhere", Optional.empty(), 54, m.items());
+        show(other);
+        assertFalse(panel(other).contains("Upgrades"));
+        assertTrue(mark(other, employee).isEmpty());
+        assertTrue(game.services().tooltips().lines(icon, true).isEmpty());
+    }
+
+    @Test void recordedMaxedFactoryIsQuiet() {
+        var m = FactoryReadTest.live(game);
+        assertFalse(panel(m).contains("Upgrades"));
+        assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
+        assertTrue(values.get(CARD).isEmpty());
+        assertEquals(4.424, values.get(MULTIPLIER).orElseThrow());
+        assertTrue(lines.isEmpty() && events.isEmpty());
+    }
+
+    @Test void profileReloadAndBaseline() {
+        profile(1);
+        show(factory(14, 1500));
+        show(null);
+        assertEquals("Rabbit Bro 15", values.get(BUY_NOW).orElseThrow());
+        profile(2);
+        assertTrue(values.get(BEST).isEmpty());
+        profile(1);
+        assertEquals("Rabbit Bro 15", values.get(BEST).orElseThrow());
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "garden", null));
+        show(factory(14, 1500));
+        show(null);
+        advance(4);
+        assertTrue(events.isEmpty() && lines.isEmpty());
+    }
+
+    @Test void restoredWalletCanCrossAfterItsSilentBaseline() {
+        profile(1);
+        show(factory(14, 400));
+        show(null);
+        profile(2);
+        profile(1);
+        assertTrue(events.isEmpty());
+        advance(3);
+        assertEquals(1, events.size());
+        assertEquals(1, lines.size());
+    }
+
+    @Test void crossingAndExpiry() {
+        show(factory(14, 400));
+        assertEquals(2L, values.get(BEST_IN).orElseThrow());
+        show(null);
+        advance(1);
+        assertTrue(events.isEmpty());
+        advance(1);
+        advance(10);
+        assertEquals(1, events.size());
+        assertEquals(1, lines.size());
+        assertEquals("Rabbit Bro 15", events.getFirst().get("upgrade"));
+        advance(3601);
+        assertTrue(values.get(BUY_NOW).isEmpty() && values.get(BEST_IN).isEmpty());
+        assertTrue(values.get(AFFORDABLE).isEmpty() && values.get(CARD).isEmpty());
+        assertEquals(1, events.size());
+    }
+
+    @Test void boughtAndPrestige() {
+        show(factory(14, 400));
+        show(factory(16, 0));
+        assertEquals(16L, events.getFirst().get("level"));
+        assertEquals(1200L, events.getFirst().get("cost"));
+        var ready = item(4, "Chocolate Factory III", "Click to prestige!");
+        show(menu(production(), bro(16, 1200), item(8, "400 Chocolate"), ready));
+        show(menu(production(), bro(16, 1200), item(8, "401 Chocolate"), ready));
+        assertEquals(2, events.size());
+        assertEquals(3L, events.getLast().get("level"));
+    }
+
+    @Test void firstReadingCoversAllAlreadyAffordableChoices() {
+        var coach = item(8, "Coach Jackrabbit", "Cost", "600 Chocolate");
+        show(menu(production(), bro(1, 200), coach, item(9, "800 Chocolate", "400 per second")));
+        show(menu(production(), bro(1, 4000), coach, item(9, "800 Chocolate", "400 per second")));
+        show(null);
+        advance(1);
+        assertTrue(events.isEmpty() && lines.isEmpty());
+    }
+
+    @Test void marksSaveTargetAndBestAffordableTogether() {
+        var m = menu(production(), bro(1, 1200), item(8, "Coach Jackrabbit", "Cost", "600 Chocolate"),
+                item(9, "800 Chocolate", "400 per second"));
+        show(m);
+        assertEquals(SlotText.GOLD, mark(m, m.items().get(1)).orElseThrow().textRgb());
+        assertTrue(mark(m, m.items().get(2)).orElseThrow().highlight().isPresent());
+        assertEquals("Coach Jackrabbit I", values.get(BUY_NOW).orElseThrow());
+        game.kernel().settings().set(SLOT_MARKS, false);
+        assertTrue(m.items().stream().allMatch(i -> mark(m, i).isEmpty()));
+        game.kernel().settings().set(PANEL, false);
+        assertFalse(panel(m).contains("Upgrades"));
+        game.kernel().settings().set(NOTIFY, false);
+        show(null);
+        advance(2);
+        assertEquals(1, events.size());
+        assertTrue(lines.isEmpty());
+    }
+
+    @Test void towerFromValues() {
+        try (var active = values.publish(ValueKey.of("everyday.time_tower_active", Long.class))) {
+            active.set(1L);
+            show(menu(production(), bro(14, 1200), item(8, "0 Chocolate", "400 per second"),
+                    item(7, "Time Tower I", "by +2x for 1h.")));
+            assertEquals(2, values.get(BEST_GAIN).orElseThrow());
+            assertEquals(5L, values.get(BEST_IN).orElseThrow());
+        }
+    }
+}

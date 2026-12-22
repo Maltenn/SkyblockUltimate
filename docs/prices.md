@@ -1217,7 +1217,7 @@ cap still need verification.
 
 ### Not done yet
 
-Hover breakdown with slot highlight, item scale, yearly reminder and factory upgrade advice.
+Hover breakdown with slot highlight, item scale and yearly reminder. See [factory upgrades](#factory-upgrades) for production advice.
 
 <a id="stray-rabbits-and-hitman-itemshoppity_rabbits"></a>
 ## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
@@ -1278,6 +1278,60 @@ Rarity needs a formatted name or skull texture on `MenuItem`. Fill and arrival p
 await a meal schedule from `hoppity-eggs` for `HitmanState`. Collection, duplicates and rarity
 totals belong to `hoppity-collection`, upgrade advice to `hoppity-factory` and Time Tower to
 everyday. This feature has no 30-second stray timer, close blocking or screen flash.
+
+<a id="factory-upgrades"></a>
+## Chocolate Factory upgrades (items.chocolate_factory)
+
+Open `/cf` anywhere to compare the next level of each employee, Coach and Time Tower.
+The shortest payback wins. Divide the chocolate cost by extra chocolate per second to get
+seconds to recover the cost. The green #1 marks the best affordable choice. Gold time marks
+a faster return worth saving for. Hover for the comparison and hold Shift for the model,
+including Cookie Buff and other costs (Barn, Shrine and Hand-Baked). These three add no
+passive production. The panel and HUD disappear when no production upgrades remain.
+
+Base Chocolate (B) times Total Multiplier should agree with production within 0.5%.
+Otherwise the panel says `rates unchecked`. Permanent multiplier M keeps Cookie Buff and
+removes the active tower part, using Everyday's timer and the tower boost as a fallback.
+Bro, Cousin, Sis, Daddy, Granny, Uncle and Dog add 1 through 7 raw units respectively,
+verified against all seven recorded levels. Multiply by M. For another employee divide
+current production by level first. Coach adds B times the multiplier step (normally 0.01).
+Tower adds B times its step (normally 0.1) times active hours divided by hours per charge.
+
+Wait times count the current tower boost only until the known timer ends. Without a timer,
+a visible tower part is excluded from future production. Max Chocolate caps the balance.
+An upgrade above it says `over cap`. Full appears under one hour. Prestige uses production
+this prestige independently of spending. It never competes with purchases for rank.
+Reopen after spending elsewhere to refresh the separate factory wallet.
+
+### Settings
+
+Under `items.chocolate_factory.`, `enabled`, `panel`, `slot_marks`, `tooltip`,
+`rank_tower` and `notify` default on. Choose `rows` (5, range 1–10), `tower_hours`
+(8, range 4–8, use 7 with Einstein) and `estimate_minutes` (60, range 0–240).
+After that limit, affordability and timers disappear until the next reading.
+The per-profile HUD starts hidden. Enable it to see what to buy and save for when
+something is affordable, prestige is ready or storage is nearly full. A newly affordable
+best upgrade gets one quiet line outside the factory. No clicks or commands are sent.
+
+### Values and triggers
+
+Factory values use the `items.chocolate_` prefix. `upgrade_best`, `upgrade_best_cost`,
+`upgrade_best_gain` (per second), `upgrade_best_payback`, `upgrade_best_in`,
+`upgrade_buy_now`, `upgrade_buy_now_payback`, `upgrade_affordable` (count),
+`multiplier`, `base`, `prestige_in`, `prestige_ready`, `full_in`, `upgrade_checked`
+and `factory_card` omit unknowns. Times are seconds. A zero wait means ready.
+
+Triggers use the same prefix. `upgrade_affordable` supplies upgrade, cost, gain and payback
+once per best target level. `upgrade_bought` supplies upgrade, level, cost and gain on a level
+rise since the previous reading, using the previous single-step quote. `prestige_ready`
+supplies level once per prestige. Initial readings after login, island or profile changes are silent.
+
+### Not verified yet
+
+Record the exact lines after PROMOTE and UPGRADE for employees, Coach and Time Tower.
+Check total versus delta, unemployed hire text, unaffordable costs and the active tower
+multiplier breakdown. Capture a non-max prestige requirement, ready prompt and next
+multiplier. Check production while offline and panel clearance alongside hovered tooltips.
 
 ## Essence and stars
 

@@ -243,6 +243,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
+| [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
@@ -554,6 +555,17 @@ Progress rules can use `items.stacking_level_reached` and `items.evolving_ready`
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
 NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.
 Chocolate Shop rules can use `items.chocolate_shop_read`, `items.chocolate_guard_stopped` and `items.chocolate_guard_confirmed` with `items.chocolate_balance`, `_per_second`, `_best`, `_best_rate`, `_worth`, `_spent`, `_guard_blocked`, `_shop_open`, `_affordable` and `items.hoppity_to_buy`.
+
+Factory values use the `items.chocolate_` prefix. `upgrade_best`, `upgrade_best_cost`,
+`upgrade_best_gain` (per second), `upgrade_best_payback`, `upgrade_best_in`,
+`upgrade_buy_now`, `upgrade_buy_now_payback`, `upgrade_affordable` (count),
+`multiplier`, `base`, `prestige_in`, `prestige_ready`, `full_in`, `upgrade_checked`
+and `factory_card` omit unknowns. Times are seconds. A zero wait means ready.
+
+Triggers use the same prefix. `upgrade_affordable` supplies upgrade, cost, gain and payback
+once per best target level. `upgrade_bought` supplies upgrade, level, cost and gain on a level
+rise since the previous reading, using the previous single-step quote. `prestige_ready`
+supplies level once per prestige. Initial readings after login, island or profile changes are silent.
 Stray and Hitman rules can use `items.strays_session`, `items.strays_total`, `items.strays_golden_session`, `items.strays_escaped_session`, `items.stray_chocolate_session`, `items.stray_seconds_session`, `items.stray_last`, `items.hitman_eggs`, `items.hitman_slots`, `items.hitman_slots_max`, `items.hitman_open_slots`, `items.hitman_next_slot_seconds`, `items.hitman_all_slots_seconds`, `items.hitman_cost_left`, `items.hitman_next_cost`, `items.chocolate_all_time`, `items.chocolate_milestones_claimable`, `items.chocolate_next_milestone`, `items.chocolate_next_milestone_seconds`, `items.shop_next_milestone_left` and the triggers `items.stray_seen`, `items.stray_caught`, `items.stray_escaped`, `items.hitman_ready`, `items.hitman_claimed` and `items.chocolate_milestone_ready`.
 
 [Auction search](prices.md#auction-search-472-itemsah_search) publishes

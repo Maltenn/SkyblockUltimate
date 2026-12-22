@@ -26,6 +26,7 @@ class ItemPatternAuditTest {
         for (Class<?> holder : List.of(
                 AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, FlipPatterns.class, GeorgePatterns.class,
+                FactoryPatterns.class,
                 ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,

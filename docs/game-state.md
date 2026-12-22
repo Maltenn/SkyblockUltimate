@@ -3311,6 +3311,32 @@ The sidebar crop time comes from examples. The tab examples are constructed from
 | `menu.chocolate_milestones.shop` | OBSERVED | SkyHanni HoppityApi.kt milestone.shop · `Spend 150B Chocolate in the` |
 | `menu.chocolate_milestones.claimable` | OBSERVED | SkyHanni HoppityApi.kt milestone.claimable · `Click to claim!` |
 
+## Chocolate Factory
+
+Items reads the names and plain lore in `chocolate_factory`. Balance, rate and cost use
+the Chocolate Shop keys above. Descriptions and maxed messages span wrapped lines.
+The tower's temporary contribution uses the source in `part` plus Everyday's active timer.
+
+| Key | Confidence | Evidence and example |
+| --- | --- | --- |
+| `menu.chocolate_factory.employee` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt rabbit.amount, rabbit.unemployed and CFApi.kt item.name.employee · `Rabbit Bro - [230] Board Member` |
+| `menu.chocolate_factory.tier` | verified | Recording 2026-12-14_09-51-05 and Skyblocker ROMAN_LEVEL_PATTERN and SkyHanni upgradetier · `Chocolate Factory VI` |
+| `menu.chocolate_factory.production` | verified | Recording 2026-12-14_09-51-05 · `Chocolate Production` |
+| `lore.chocolate_factory.produces` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_INCREASE_PATTERN · `Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!` |
+| `lore.chocolate_factory.coach` | verified | Recording 2026-12-14_09-51-05 and Skyblocker MULTIPLIER_INCREASE_PATTERN · `by granting +0.2x Chocolate per second!` |
+| `lore.chocolate_factory.tower_boost` | verified | Recording 2026-12-14_09-51-05 and Skyblocker TIME_TOWER_MULTIPLIER_PATTERN · `When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.` |
+| `lore.chocolate_factory.upgrade` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFApi.kt item.lore.upgrade · `UPGRADE ➜ Rabbit Barn CXCI` |
+| `lore.chocolate_factory.next_rate` | unverified | Skyblocker ChocolateFactorySolver.java, no example strings · `+231 Chocolate per second` |
+| `lore.chocolate_factory.maxed` | verified | Recording 2026-12-14_09-51-05 · `Rabbit Bro has climbed as far as the corporate ladder will allow!` |
+| `lore.chocolate_factory.total_rate` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_PATTERN · `31,737.78 Chocolate per second` |
+| `lore.chocolate_factory.base` | verified | Recording 2026-12-14_09-51-05 · `Base Chocolate: 7,174 per second` |
+| `lore.chocolate_factory.multiplier` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.multiplier and Skyblocker TOTAL_MULTIPLIER_PATTERN · `Total Multiplier: 4.424x` |
+| `lore.chocolate_factory.part` | verified | Recording 2026-12-14_09-51-05 · `+854 (Hoppity's Collection)` |
+| `lore.chocolate_factory.this_prestige` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.thisprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN · `Chocolate this Prestige: 318,538,727,732` |
+| `lore.chocolate_factory.prestige_needs` | observed | SkyHanni chocolate.forprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN · `Requires 4B Chocolate this Prestige!` |
+| `lore.chocolate_factory.prestige_state` | verified | Recording 2026-12-14_09-51-05 and Skyblocker addPrestigeTimerToLore · `You have reached max prestige!` |
+| `lore.chocolate_factory.max_chocolate` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.max · `Max Chocolate: 100B` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |

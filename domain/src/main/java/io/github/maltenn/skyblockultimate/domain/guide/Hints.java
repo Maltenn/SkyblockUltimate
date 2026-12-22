@@ -20,6 +20,8 @@ final class Hints {
             hint("sidebar.north_stars", "Jerry's Workshop", "Visit Jerry's Workshop (Season of Jerry): North Stars in the sidebar"),
             optional("sidebar.profile_mode", "Any island", "Only on an Ironman, Stranded or Bingo profile; skip otherwise"),
             optional("sidebar.objective", "Any island", "Shows while a quest objective is active (the Rift, early-game quests)"),
+            optional("lore.chocolate_factory.next_rate", "Menus", "Open /cf with an employee or Coach upgrade available"),
+            optional("lore.chocolate_factory.prestige_needs", "Menus", "Open /cf before reaching max prestige"),
             hint("menu.minion", "Your island", "Right-click one of your minions"),
             hint("menu.auction_house", "Hub", "Type /ah (or talk to an Auction Master)"),
             hint("menu.auctions_browser", "Hub", "In the Auction House, click Auctions Browser"),
