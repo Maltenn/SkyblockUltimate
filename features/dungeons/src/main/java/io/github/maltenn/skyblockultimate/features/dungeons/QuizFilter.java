@@ -2,20 +2,27 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Range;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 
 /** Arrival-time view only. Dispatch may receive lines that never reached this filter. */
 final class QuizFilter implements ChatFilter.Filter {
+    static final int RIGHT = 0x55FF55, WRONG = 0xFF5555;
     private final Map<TextPattern, Pattern> expressions = new HashMap<>();
     private final Settings settings;
     private final InstantSource clock;
@@ -76,7 +83,8 @@ final class QuizFilter implements ChatFilter.Filter {
         }
         var option = expressions.get(QuizData.OPTION).matcher(line);
         if (option.matches()) {
-            return option(line, option.group("letter").charAt(0), option.group("text"));
+            return option(line, option.group("letter").charAt(0), option.group("text"),
+                    option.start("text"), option.end("text"));
         }
         if (round.size() == 0) {
             for (var entry : QuizData.ENTRIES) {
@@ -86,20 +94,37 @@ final class QuizFilter implements ChatFilter.Filter {
         return Decision.KEEP;
     }
 
-    private Decision option(String line, char letter, String text) {
+    private Decision option(String line, char letter, String text, int start, int end) {
         var entry = round.entry();
         if (entry == null || round.size() == 3) return Decision.KEEP;
         boolean matched = entry.answer() != null && matches(entry.answer(), line);
         var verdict = round.verdict(matched, text, clock.instant());
         int before = round.size();
+        boolean othersWrong = before == 2 && round.candidates().isEmpty();
         round.option(letter, text, verdict);
         String mode = settings.get(Quiz.WRONG_OPTIONS);
-        if (mode.equals("keep") || verdict != QuizRound.Verdict.WRONG || round.size() == before
-                || disabled.contains(entry.slug())
-                || (entry.kind() != QuizData.Kind.YEAR && round.candidates().isEmpty())) {
-            return Decision.KEEP;
+        if (mode.equals("keep") || round.size() == before || disabled.contains(entry.slug())) return Decision.KEEP;
+        if (verdict == QuizRound.Verdict.RIGHT) {
+            // Never green while a second option could also turn out right.
+            boolean only = othersWrong || entry.kind() == QuizData.Kind.FIXED && !entry.counts();
+            return only && mode.equals("dim") ? tint(line, start, end, RIGHT, " ✔") : Decision.KEEP;
         }
+        if (verdict != QuizRound.Verdict.WRONG) return Decision.KEEP;
+        boolean answered = entry.kind() == QuizData.Kind.YEAR || !round.candidates().isEmpty();
+        // Removing a line needs the answer first. A colour keeps the click, so a name we know is enough,
+        // unless all three would be wrong: then our data is out of date.
+        if (!answered && (mode.equals("hide") || entry.counts() || before == 2)) return Decision.KEEP;
         changed.add(line);
-        return mode.equals("hide") ? Decision.HIDE : Decision.replace(letter + " " + text + " ✖");
+        return mode.equals("hide") ? Decision.HIDE : tint(line, start, end, WRONG, " ✖");
+    }
+
+    /** The same line with its click, the option in another colour and a sign behind it. */
+    static Decision tint(String line, int start, int end, int rgb, String sign) {
+        var ranges = new ArrayList<Range>();
+        if (start > 0) ranges.add(Range.keep(0, start));
+        ranges.add(new Range(start, end, "", rgb, -1));
+        if (end < line.length()) ranges.add(Range.keep(end, line.length()));
+        return new Decision(false, Optional.empty(), List.of(), Optional.empty(),
+                List.of(new Insert(end, List.of(new Span(sign, rgb, false)), Optional.empty())), ranges);
     }
 }

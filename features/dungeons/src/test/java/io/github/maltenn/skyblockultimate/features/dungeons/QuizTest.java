@@ -10,7 +10,11 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -20,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +39,7 @@ class QuizTest {
     private Values values;
     private Settings settings;
     private int baseline;
+    private ValuePublisher<RoomInfo> rooms;
     private List<Map<String, Object>> answers;
 
     @BeforeEach
@@ -68,6 +74,61 @@ class QuizTest {
         return decisions;
     }
 
+    private static Decision wrong(String line) {
+        return QuizFilter.tint(line, line.indexOf(' ', 3) + 1, line.length(), QuizFilter.WRONG, " ✖");
+    }
+
+    private static Decision right(String line) {
+        return QuizFilter.tint(line, line.indexOf(' ', 3) + 1, line.length(), QuizFilter.RIGHT, " ✔");
+    }
+
+    @Test
+    void keepLeavesChatAlone() {
+        settings.set(WRONG_OPTIONS, "keep");
+        assertTrue(burst(RICK).stream().allMatch(Decision::keeps));
+    }
+
+    @Test
+    void anOddOneOutTurnsGreenOnlyWhenTheOthersAreKnown() {
+        String[] first = {"  Which is not an End Dragon?", "  ⓐ Boomer Dragon", "  ⓑ Old Dragon", "  ⓒ Wise Dragon"};
+        assertEquals(List.of(Decision.KEEP, Decision.KEEP, wrong(first[2]), wrong(first[3])), burst(first));
+        burst(NEXT);
+        String[] last = {first[0], "  ⓐ Old Dragon", "  ⓑ Wise Dragon", "  ⓒ Boomer Dragon"};
+        assertEquals(List.of(Decision.KEEP, wrong(last[1]), wrong(last[2]), right(last[3])), burst(last));
+    }
+
+    private void room(String name, RoomFrame frame) {
+        if (rooms == null) rooms = values.publish(DungeonRooms.INFO);
+        rooms.set(new RoomInfo(name, "puzzle", "1x1", Set.of(0), frame));
+    }
+
+    private List<Shape> shapes() {
+        return harness.services().worldShapes().shapes();
+    }
+
+    @Test
+    void marksTheButtonOnceTheRotationIsKnown() {
+        room("Quiz", null);
+        burst(RICK);
+        assertTrue(shapes().isEmpty());
+        room("Quiz", new RoomFrame(-170, 82, -200, 90));
+        // Skyblocker's NE rule: x = corner - z, z = corner + x.
+        var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertEquals(new Box(new Vec3(-179, 69, -185), new Vec3(-178, 71, -184)).grow(.15), outline.box());
+        assertFalse(outline.throughWalls());
+        assertEquals("ⓑ Rick", assertInstanceOf(Shape.Label.class, shapes().getLast()).text());
+        settings.set(BUTTON, false);
+        assertTrue(shapes().isEmpty());
+        settings.set(BUTTON, true);
+        assertEquals(3, shapes().size());
+        room("Blaze", new RoomFrame(-170, 82, -200, 90));
+        assertTrue(shapes().isEmpty());
+        room("Quiz", new RoomFrame(-200, 82, -200, 0));
+        assertEquals(new Vec3(-185.15, 68.85, -191.15), ((Shape.Outline) shapes().getFirst()).box().min());
+        burst(NEXT);
+        assertTrue(shapes().isEmpty());
+    }
+
     @AfterEach
     void noErrors() {
         assertEquals(List.of(), harness.errors());
@@ -87,7 +148,10 @@ class QuizTest {
 
     @Test
     void keepsClicksByDefaultAndPublishesOnce() {
-        assertTrue(burst(RICK).stream().allMatch(Decision::keeps));
+        var decisions = burst(RICK);
+        assertEquals(List.of(Decision.KEEP, wrong(RICK[1]), right(RICK[2]), wrong(RICK[3])), decisions);
+        // A layout keeps the line and its click. Only a replacement or hiding loses it.
+        assertTrue(decisions.subList(1, 4).stream().allMatch(Decision::decorates));
         burst("Other chat", RICK[3]);
         assertEquals(List.of("chat [SBU] Quiz ✔ ⓑ Rick"), harness.alerts());
         assertEquals("rick", values.get(QUESTION).orElseThrow());
@@ -103,11 +167,10 @@ class QuizTest {
     }
 
     @Test
-    void dimOnlyAfterRightAndHideOnlyChatter() {
-        settings.set(WRONG_OPTIONS, "dim");
+    void coloursInPlaceAndHidesOnlyAfterTheAnswer() {
         settings.set(HIDE_CHATTER, true);
         assertTrue(burst(NPC + "Greetings, travellers!").getFirst().hide());
-        assertEquals(List.of(Decision.KEEP, Decision.KEEP, Decision.KEEP, Decision.replace("ⓒ Pat ✖")), burst(RICK));
+        assertEquals(List.of(Decision.KEEP, wrong(RICK[1]), right(RICK[2]), wrong(RICK[3])), burst(RICK));
         assertTrue(burst(NEXT).getFirst().keeps());
         assertEquals(2L, values.get(ROUND).orElseThrow());
         assertTrue(values.get(ANSWER).isEmpty());
@@ -121,8 +184,9 @@ class QuizTest {
     @Test
     void staleNumbersOrMissingQuestionNeverGuess() {
         var unknown = listen("unknown");
-        settings.set(WRONG_OPTIONS, "dim");
-        burst("  How many Fairy Souls are in the Hub?", "  ⓐ 80", "  ⓑ 81", "  ⓒ 82");
+        // Neither count may turn green, but the third fits none.
+        assertEquals(List.of(Decision.KEEP, Decision.KEEP, Decision.KEEP, wrong("  ⓒ 82")),
+                burst("  How many Fairy Souls are in the Hub?", "  ⓐ 80", "  ⓑ 81", "  ⓒ 82"));
         assertEquals("unsure", values.get(STATE).orElseThrow());
         assertTrue(harness.alerts().getLast().endsWith("Quiz: unsure, ⓐ or ⓑ"));
         burst(NEXT);
@@ -130,8 +194,8 @@ class QuizTest {
         assertEquals("unknown", values.get(STATE).orElseThrow());
         assertTrue(harness.alerts().getLast().endsWith("Quiz: answer not known"));
         settings.set(UNKNOWN_LINE, false);
-        assertTrue(burst(NPC + "Question 2 answered correctly!", RICK[0], "  ⓐ Joe", "  ⓑ Bob", "  ⓒ Pat")
-                .stream().allMatch(Decision::keeps));
+        String[] outdated = {NPC + "Question 2 answered correctly!", RICK[0], "  ⓐ Joe", "  ⓑ Bob", "  ⓒ Pat"};
+        assertEquals(List.of(Decision.KEEP, Decision.KEEP, wrong(outdated[2]), wrong(outdated[3]), Decision.KEEP), burst(outdated));
         assertEquals(2, harness.alerts().size());
         assertEquals(3, unknown.size());
         assertTrue(answers.isEmpty());
@@ -155,11 +219,10 @@ class QuizTest {
     @Test
     void overrideCanDisagreeWithAnAlreadyDimmedLine() {
         var mismatch = listen("mismatch");
-        settings.set(WRONG_OPTIONS, "dim");
         // setOverrides requires the declared examples to stay valid. The live Rick is on a different letter.
         assertTrue(harness.chat().setOverrides(Map.of(Id.of("chat.dungeon.quiz.a_rick"),
                 "\\s*(?:[ⓐⓒ] Rick|[ⓐⓑⓒ] Pat)")).isEmpty());
-        assertEquals(Decision.replace("ⓒ Pat ✖"), burst(RICK).getLast());
+        assertEquals(wrong(RICK[3]), burst(RICK).getLast());
         assertEquals("ⓒ Pat", values.get(ANSWER).orElseThrow());
         assertEquals(List.of(Map.of("question", "rick")), mismatch);
         assertTrue(harness.alerts().getLast().endsWith("Quiz data changed: answer is ⓒ Pat"));

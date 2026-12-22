@@ -142,6 +142,12 @@ class CopilotRulesTest implements ValueReader {
         data.put(DungeonCard.STAGE, "boss");
         data.put(LividFinder.LIVID_COLOR, "red");
         assertEquals("Hit Red Livid", line());
+        data.put(LividFinder.HIT_IN, 9L);
+        assertNotEquals("Hit Red Livid", line(), "he cannot be hurt yet");
+        data.remove(LividFinder.HIT_IN);
+        assertEquals("Hit Red Livid", line());
+        data.put(LividFinder.STATE, "done");
+        assertNotEquals("Hit Red Livid", line(), "he is dead");
     }
 
     @Test void chest() {

@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.State;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -51,6 +52,8 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
                 .content(TeamCard::render).activity(KEY).preview(KEY, preview)
+                // Not in the activity: a teammate walking about is no reason to show the card.
+                .preview(TeamSight.SEEN, new TeamSight.Seen(Map.of("Dusk", 9, "Frost_9", 23)))
                 .preview(SIZE, 4L).preview(ALIVE, 3L).preview(DEAD, 1L).preview(LOW, 1L)
                 .preview(LOWEST, "Frost_9").preview(LOWEST_PERCENT, 22L).preview(TEAM_DEATHS, 1L)
                 .preview(MISSING_CLASSES, "berserk").preview(MY_CLASS, "healer").build();
@@ -65,10 +68,11 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
     }
 
     static Element render(ValueReader values) {
-        return values.get(KEY).map(TeamCard::card).orElse(Element.EMPTY);
+        return values.get(KEY).map(card -> card.card(values.get(TeamSight.SEEN)
+                .map(TeamSight.Seen::metres).orElse(Map.of()))).orElse(Element.EMPTY);
     }
 
-    private Element card() {
+    private Element card(Map<String, Integer> metres) {
         long alive = mates.stream().filter(Mate::living).count();
         Tone tone = mates.stream().anyMatch(m -> m.state() == State.DEAD) ? Tone.DANGER
                 : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
@@ -78,7 +82,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
-            rows.add(row(m, ages.get(i)));
+            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1)));
             if (meters && m.living() && m.percent().isPresent()) {
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }
@@ -86,7 +90,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size() + " alive", tone)), rows);
     }
 
-    private Element row(Mate m, long age) {
+    private Element row(Mate m, long age, int metres) {
         var spans = new ArrayList<Span>();
         String role = m.cls().map(c -> c.display).orElse("?");
         if (levels && m.level().isPresent()) role += " " + m.level().getAsInt();
@@ -103,6 +107,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             if (m.percent().isPresent()) amount += " · " + m.percent().getAsInt() + "%";
             spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
         }
+        if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
         if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
         if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
         if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));

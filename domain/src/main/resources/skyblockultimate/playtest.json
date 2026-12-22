@@ -5893,6 +5893,25 @@
           ]
         },
         {
+          "id": "livid",
+          "title": "Livid",
+          "where": "F5 or M5 boss room",
+          "optional": true,
+          "todo": [
+            "Watch the countdown until Livid can be hit",
+            "Hit the marked Livid once the clones are gone",
+            "In M5, watch what a ceiling change does"
+          ],
+          "judge": [
+            "The countdown ends as he can be hurt",
+            "The Livid that stays is the real one",
+            "No teammate ever disappears",
+            "Bodies are named like Hockey Livid"
+          ],
+          "features": ["dungeon-livid"],
+          "enable": ["dungeons.livid"]
+        },
+        {
           "id": "map",
           "title": "Dungeon map",
           "where": "Dungeon, any floor (try F1+ and a Master or F4+ run)",
@@ -5972,22 +5991,23 @@
         },
         {
           "id": "rare-room",
-          "title": "Possible Trinity",
+          "title": "Rare rooms",
           "where": "Inside a dungeon",
           "optional": true,
           "todo": [
             "Start runs until Tab shows Puzzles: (5)",
             "Leave and rejoin that run once",
-            "If you find Trinity, Tomioka or Duncan, note it"
+            "If you enter Trinity, Tomioka or Duncan, press Share"
           ],
           "judge": [
             "One small line Possible Trinity, no banner",
             "Nothing on runs with fewer puzzles",
             "No repeat after rejoining",
-            "Note whether Trinity was really there"
+            "Note whether Trinity was really there",
+            "The room is named once inside, party line on Share only"
           ],
           "features": ["dungeon-rare-room"],
-          "enable": ["dungeons.rare_room"]
+          "enable": ["dungeons.rare_room", "dungeons.rooms"]
         },
         {
           "id": "cleanup",
@@ -6125,6 +6145,7 @@
           ],
           "judge": [
             "The solver's answer was correct",
+            "Quiz: the green option votes, its post is marked",
             "The marked pad led to the end",
             "Panel names, states and solvers match the tab"
           ],
