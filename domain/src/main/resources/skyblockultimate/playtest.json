@@ -5389,6 +5389,28 @@
           ]
         },
         {
+          "id": "chest_reveal",
+          "title": "Chest reveal",
+          "where": "End of an F5+ run",
+          "todo": [
+            "Turn on dungeons.chest_reveal",
+            "Open the Obsidian or Bedrock chest after the boss",
+            "Hover a covered slot, then the Open button",
+            "Close it and open it again",
+            "Reroll once if you have a Kismet Feather"
+          ],
+          "judge": [
+            "Loot never flashes before the covers",
+            "Best drop turns last",
+            "Hover and Shift show the loot at once",
+            "Opening the chest works right away",
+            "No second reveal for the same chest"
+          ],
+          "features": ["dungeon-chest-reveal"],
+          "enable": ["dungeons.chest_reveal", "dungeons.chest_profit"],
+          "optional": true
+        },
+        {
           "id": "party_finder",
           "title": "Party Finder",
           "todo": [

@@ -79,7 +79,7 @@ final class ChestProfitReader {
         return Optional.of(read(title.group("tier"), drops, open.lore(), used));
     }
 
-    private static boolean display(String name) {
+    static boolean display(String name) {
         return matches(SHARD, name) || matches(CroesusLore.ESSENCE, drop(name).name());
     }
 

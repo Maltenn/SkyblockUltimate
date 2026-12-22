@@ -960,6 +960,12 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
 
+[Chest reveal](dungeons.md#chest-reveal-dungeonschest_reveal) publishes
+`dungeon.chest_reveal_active` (Boolean) only while revealing loot. On completion
+or a manual skip, `dungeon.chest_revealed` fires once with `tier`, `best` (last
+planned drop name), `value` (whole coins, zero if unknown) and `skipped` (text
+`true` or `false`). Closing the menu or warping cancels the reveal silently.
+
 [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) publishes `dungeon.puzzles_declared`
 (Long) and, after the hint, `dungeon.rare_room_possible` (String, `Trinity`).
 The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and

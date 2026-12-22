@@ -85,6 +85,7 @@ final class SlotMarksGameTest {
                 c.resizeGui();
             });
             superpairs();
+            chestReveal();
             equipment();
             garden();
             previews();
@@ -145,6 +146,59 @@ final class SlotMarksGameTest {
         apart("superpairs preview");
         context.takeScreenshot("sbu-superpairs-hover");
         close();
+    }
+
+    private void chestReveal() {
+        var enabled = Setting.toggle("dungeons.chest_reveal.enabled", false);
+        var seconds = io.github.maltenn.skyblockultimate.features.dungeons.ChestReveal.SECONDS;
+        var settings = mod.kernel().settings();
+        var chest = new SimpleContainer(54);
+        var drops = List.of(SbuClientGameTest.skyblockItem(Items.BOOK, "TEST_BOOK", "Reward Book", "COMMON"),
+                SbuClientGameTest.skyblockItem(Items.EMERALD, "TEST_GEM", "Reward Gem", "RARE"),
+                SbuClientGameTest.skyblockItem(Items.DIAMOND_SWORD, "TEST_SWORD", "Reward Sword", "LEGENDARY SWORD"));
+        context.runOnClient(c -> {
+            settings.override(enabled, true);
+            settings.override(seconds, 3L);
+        });
+        try {
+            island("dungeon", "Dungeon");
+            openMenu(chest, "Bedrock Chest");
+            // Park the cursor before the first contents arrive, as when opening a chest.
+            hover(24, false);
+            long before = context.computeOnClient(c -> ItemHooks.picturesDrawn());
+            server(() -> {
+                for (int i = 0; i < drops.size(); i++) chest.setItem(20 + i * 2, drops.get(i).copy());
+                chest.setItem(31, plain(Items.CHEST, "Open Reward Chest", "Cost", "FREE"));
+                chest.setItem(32, plain(Items.FEATHER, "Reroll Chest"));
+            });
+            context.waitTicks(14);
+            check.accept("the chest draws covers over unchanged loot", context.computeOnClient(c -> {
+                if (ItemHooks.picturesDrawn() <= before) return false;
+                for (int i = 0; i < drops.size(); i++) {
+                    if (!ItemStack.matches(drops.get(i), c.player.containerMenu.getSlot(20 + i * 2).getItem())) return false;
+                }
+                return true;
+            }));
+            check.accept("the covered sword shows its own tooltip", context.computeOnClient(c -> {
+                var menu = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+                var stack = c.player.containerMenu.getSlot(24).getItem();
+                return mod.services().slotOverlays().menuPicture(menu.item(24).orElseThrow(), menu).isPresent()
+                        && TooltipStyle.lastShown(200) != null
+                        && net.minecraft.client.gui.screens.Screen.getTooltipFromItem(c, stack)
+                                .getFirst().getString().contains("Reward Sword");
+            }));
+            context.takeScreenshot("sbu-chest-reveal");
+            context.waitTicks(50);
+            check.accept("chest pictures unregister after the reveal", context.computeOnClient(c ->
+                    !mod.services().slotOverlays().hasMenuPictures()));
+        } finally {
+            close();
+            context.runOnClient(c -> {
+                settings.clearOverride(enabled);
+                settings.clearOverride(seconds);
+            });
+            island("hub", "Hub");
+        }
     }
 
     private void turn(SimpleContainer chest, int slot, ItemStack card) {
