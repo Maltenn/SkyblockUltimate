@@ -98,6 +98,10 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Boolean> nextEnd;
     private Subscription expiry;
     private SpadeGuesser guesser;
+    public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true);
+    static final ValueKey<String> CAST_FROM = ValueKey.of("diana.cast_from", String.class);
+    private final SpadeAdvice advice = new SpadeAdvice();
+    private ValuePublisher<String> castFrom;
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("diana.burrows_known", Long.class);
     static final ValueKey<Long> START = ValueKey.of("diana.burrows_start", Long.class);
@@ -207,6 +211,8 @@ public final class DianaBurrows implements Feature {
             if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
+        castFrom = context.own(values.publish(CAST_FROM));
+        guesser.onCast(advice::cast);
         guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith("guess/")));
         context.own(() -> {
             if (!settings.get(ENABLED)) chains.clear();
@@ -254,15 +260,17 @@ public final class DianaBurrows implements Feature {
                 Event event = tracker.dug(player, now);
                 Burrow b = event == null ? null : event.burrow();
                 Vec3 at = b == null ? player : new Vec3(b.x(), b.y(), b.z());
-                boolean more = true;
+                boolean more = true, last = false;
                 if (match.group("index") != null && match.group("length") != null) {
                     int index = (int) match.number("index"), length = (int) match.number("length");
                     travelDig(at, now, index < length);
                     counted(index, length, at, now);
                     more = index < length;
+                    last = !more;
                 } else {
                     chains.resolveMob(at);
                 }
+                advice.dug(last);
                 guesser.dug(player, b, now, more && guessing() && settings.get(ARROW));
                 if (event == null) refresh();
                 else change(event, player);
@@ -276,7 +284,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
-                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
+                CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
@@ -391,6 +399,8 @@ public final class DianaBurrows implements Feature {
     private void reset() {
         abortTrip();
         chains.forgetLobby();
+        advice.reset();
+        castFrom.clear();
         Arrays.fill(routeSteps, null);
         if (expiry != null) expiry.close();
         expiry = null;
@@ -454,6 +464,13 @@ public final class DianaBurrows implements Feature {
         if (guessing()) guess = guesser.refresh(all, player, since, now);
         else guesser.reset();
         boolean failed = guesser.hint(now);
+        // Never before the cast in the air has had its answer.
+        String place = !held || player == null || !settings.get(CAST_ADVICE) || !guessing()
+                || guesser.watching() || all.size() >= BurrowChains.MAX_CHAINS
+                || !advice.useful(all.isEmpty() && guess == null) ? null
+                : advice.place(player, all.stream().map(Burrow::centre).toList(), landings);
+        if (place == null) castFrom.clear();
+        else castFrom.set(place);
         boolean needed = failed || watch != null || !all.isEmpty() || guess != null || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
         if (!needed && timer != null) {
@@ -737,6 +754,8 @@ public final class DianaBurrows implements Feature {
         if (unknown > 0) counts.add(unknown + " Burrow");
         if (counts.length() > 0) rows.add(Ui.row("", counts.toString(), tone));
         reader.get(CHAINS_ACTIVE).ifPresent(n -> rows.add(Ui.row("Chains", n + "/" + BurrowChains.MAX_CHAINS, tone)));
+        reader.get(CAST_FROM).ifPresent(place -> rows.add(Ui.row("New burrow",
+                place.equals(SpadeAdvice.HERE) ? "cast here" : "cast from /warp " + place, Tone.SUCCESS)));
         if (!hint.isEmpty()) rows.add(Ui.hint(hint));
         return Ui.card("Burrows", rows.toArray(Element[]::new));
     }

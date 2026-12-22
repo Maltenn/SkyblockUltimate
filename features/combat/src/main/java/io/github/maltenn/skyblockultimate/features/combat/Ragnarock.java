@@ -70,6 +70,7 @@ public final class Ragnarock implements Feature {
     private Subscription ticking, refreshReady;
     private String itemId = AXE;
     private RagnarockLore.Reading reading;
+    private SkyblockItem lastAxe;
     private boolean estimate, hit;
     private long lastHealth, trackedUntil;
 
@@ -89,6 +90,8 @@ public final class Ragnarock implements Feature {
         casts = context.own(values.publish(CASTS));
         cancels = context.own(values.publish(CANCELS));
         context.on(AbilityUsed.class, this::used);
+        // The bar's own words are the exact edges; the mana line and the timer remain for a bar we cannot read.
+        context.on(io.github.maltenn.skyblockultimate.api.skyblock.RagnarockCast.class, event -> bar(event.state()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), RagnarockPatterns.CANCELLED,
                 match -> {
                     long now = clock.millis();
@@ -99,6 +102,7 @@ public final class Ragnarock implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, value -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, value -> reset()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, value -> {
+            held().ifPresent(axe -> lastAxe = axe);
             if (cast.phase() == Phase.IDLE && settings.get(SHOW).equals("always")) refresh();
         }));
         context.own(values.observe(AbilityCooldowns.COOLDOWNS, value -> {
@@ -133,6 +137,7 @@ public final class Ragnarock implements Feature {
     private void reset() {
         cast.clear();
         reading = null;
+        lastAxe = held().orElse(null);
         itemId = AXE;
         trackedUntil = 0;
         stopTicking();
@@ -149,18 +154,39 @@ public final class Ragnarock implements Feature {
         return values.get(SkyblockValues.HELD_ITEM).filter(item -> item.id().startsWith("RAGNAROCK"));
     }
 
+    private void bar(String state) {
+        long now = clock.millis();
+        switch (state) {
+            case "CASTING IN" -> {
+                if (cast.phase() == Phase.ACTIVE && !cast.exact()) return;
+                if (cast.phase() != Phase.CHANNEL && lastAxe != null) begin(lastAxe, now);
+                if (cast.channelling()) publish(now);
+            }
+            case "CASTING" -> update(now, cast.completed(now));
+            case "CANCELLED" -> {
+                var changes = cast.cancelled(now);
+                if (!changes.isEmpty()) update(now, changes);
+            }
+            default -> { }
+        }
+    }
+
     private void used(AbilityUsed event) {
-        if (cast.phase() == Phase.CHANNEL
+        // A late mana line of a cast the bar already completed is not a new cast.
+        if (cast.phase() == Phase.CHANNEL || cast.phase() == Phase.ACTIVE && cast.exact()
                 || !RagnarockPatterns.ABILITY.compiled().matcher(event.ability()).matches()) return;
         var axe = held();
         if (axe.isEmpty()) return;
-        long now = clock.millis();
-        itemId = axe.get().id();
+        begin(axe.get(), clock.millis());
+    }
+
+    private void begin(SkyblockItem axe, long now) {
+        itemId = axe.id();
         trackedUntil = 0;
         readCooldown(values.get(AbilityCooldowns.COOLDOWNS));
         hit = false;
         lastHealth = values.get(SkyblockValues.HEALTH).orElse(0L);
-        reading = RagnarockLore.parse(axe.get());
+        reading = RagnarockLore.parse(axe);
         long previous = cast.strength();
         var changes = cast.cast(now, gain());
         if (!changes.isEmpty()) ended(previous);

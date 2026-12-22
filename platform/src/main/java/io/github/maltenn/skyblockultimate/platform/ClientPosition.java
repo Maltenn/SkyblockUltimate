@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.slf4j.LoggerFactory;
 
@@ -95,6 +96,21 @@ final class ClientPosition implements PlayerPosition {
             vitalsFailed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Player vitals disabled", e);
             return Optional.empty();
+        }
+    }
+
+    private boolean blindFailed;
+
+    @Override
+    public boolean blinded() {
+        if (blindFailed) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return player != null && (player.hasEffect(MobEffects.BLINDNESS) || player.hasEffect(MobEffects.DARKNESS));
+        } catch (RuntimeException | LinkageError e) {
+            blindFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Blindness read disabled", e);
+            return false;
         }
     }
 

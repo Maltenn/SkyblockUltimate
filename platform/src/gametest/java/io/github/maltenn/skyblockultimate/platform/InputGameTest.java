@@ -76,6 +76,7 @@ final class InputGameTest {
             commandKey();
             new ShareKeyGameTest(context, mod, check).run();
             new SightGameTest(context, world, mod, check).run();
+            new LeashGameTest(context, world, mod, check).run();
             itemWiki();
             menuSearch();
             chatCalculator();

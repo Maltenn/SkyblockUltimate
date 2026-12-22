@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
@@ -45,7 +46,7 @@ final class SpadeGuesser {
     private final ValuePublisher<String> source;
     private final ValuePublisher<Long> candidates;
     private ArrowShape shape;
-    private Subscription dust, need;
+    private Subscription dust, need, ground;
     private long hintUntil;
 
     SpadeGuesser(FeatureContext context, Values values, Particles particles, PlayerPosition position) {
@@ -109,7 +110,9 @@ final class SpadeGuesser {
         SpadeGuess cast = trail.predict();
         SpadeGuess next = combine(guess, cast, trail.fits(), trail.count());
         if (next == null) return false;
-        if (next.confirm(tracker.burrows()) != null) {
+        boolean known = next.confirm(tracker.burrows()) != null;
+        if (cast != null && cast.exact()) casts.cast(trail.eye(), cast.stop.centre(), known);
+        if (known) {
             trail.answer();
             if (guess == null) return false;
             clear(correction ? "found" : "replaced");
@@ -125,6 +128,13 @@ final class SpadeGuesser {
 
     void onInstall(Consumer<SpadeGuess> listener) { installed = listener; }
 
+    /** One settled cast: where it was made, the block it points at and whether that burrow was marked already. */
+    interface Casts { void cast(Vec3 eye, Vec3 target, boolean known); }
+
+    private Casts casts = (eye, target, known) -> {};
+
+    void onCast(Casts listener) { casts = listener; }
+
     private Runnable cleared = () -> {};
 
     /** Every guess has the same id, so whoever remembers it must forget it here. */
@@ -137,10 +147,14 @@ final class SpadeGuesser {
 
     private void display(SpadeGuess next) {
         hintUntil = 0;
+        release();
         guess = next;
         if (next.chain != null) {
             need = mobs.need();
             next.chain.watch(mobs);
+        } else if (next.exact()) {
+            need = mobs.need();
+            ground = mobs.watchColumn(new Vec3(next.stop.x(), next.stop.y(), next.stop.z()));
         }
     }
 
@@ -163,6 +177,12 @@ final class SpadeGuesser {
         if (reason == null) reason = guess.expire(now);
         if (reason == null) reason = guess.disprove(player, particles.available() ? since : -1, now);
         ArrowChain chain = guess.chain;
+        if (reason == null && ground != null && HubGround.check(column(guess.stop)) == HubGround.INVALID) {
+            // No burrow can be on this block, so the curve matched by accident.
+            clear("invalid");
+            hintUntil = now + 10_000;
+            return null;
+        }
         if (chain != null && (reason == null || reason.equals("disproven"))) {
             var first = chain.current();
             if ("disproven".equals(reason)) chain.advance();
@@ -195,6 +215,14 @@ final class SpadeGuesser {
         if (player != null) distance.set(Math.round(player.distanceTo(guess.stop.centre())));
         else distance.clear();
         return guess.stop;
+    }
+
+    private BlockArea column(Burrow b) {
+        for (BlockArea area : mobs.areas()) {
+            Vec3 at = area.min();
+            if (at.x() == b.x() && at.y() == b.y() && at.z() == b.z()) return area;
+        }
+        return null;
     }
 
     boolean hint(long now) { return guess == null && now < hintUntil; }
@@ -230,12 +258,15 @@ final class SpadeGuesser {
         if (guess != null && guess.dug(player) != null) clear("dug");
     }
 
+    private void release() {
+        if (ground != null) ground.close();
+        if (need != null) need.close();
+        ground = need = null;
+    }
+
     private void clear(String reason) {
-        if (guess.chain != null) {
-            guess.chain.close();
-            need.close();
-            need = null;
-        }
+        if (guess.chain != null) guess.chain.close();
+        release();
         source.clear();
         candidates.clear();
         if (trail != null && trail.owns(guess)) trail.answer();

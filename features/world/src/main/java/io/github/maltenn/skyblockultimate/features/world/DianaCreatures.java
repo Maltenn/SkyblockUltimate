@@ -38,10 +38,14 @@ public final class DianaCreatures implements Feature {
     public static final Setting<Double> WARN_FACTOR = Setting.number(PREFIX + "warn_factor", 2, 0, 10);
     public static final Setting<Boolean> GATE = Setting.toggle(PREFIX + "gate_by_griffin", true);
     public static final Setting<Boolean> STREAK_LINE = Setting.toggle(PREFIX + "streak_line", true);
+    public static final Setting<Boolean> COCOONS = Setting.toggle(PREFIX + "cocoons", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
 
     static final Id TRACKER = Id.of("diana_mobs");
     static final Id DUG = Id.of("diana.creature_dug");
+    static final Id HATCHED = Id.of("diana.creature_cocooned");
+    /** A cocoon only belongs to a creature you dug this recently. */
+    private static final long OWN_SECONDS = 600;
     static final Id STREAK = Id.of("diana.rare_streak");
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Boolean> SPADE = ValueKey.of("diana.spade_held", Boolean.class);
@@ -57,10 +61,10 @@ public final class DianaCreatures implements Feature {
     private Tracker tracker;
     private CreatureCatalog catalog;
     private StreakBook book;
-    private Subscription chat, timer, widget;
+    private Subscription chat, cocoonChat, timer, widget;
     private final Map<String, Long> recent = new HashMap<>();
     private final Map<String, Output<Long>> streaks = new LinkedHashMap<>();
-    private Output<Long> session, term, profile;
+    private Output<Long> session, term, profile, cocoons;
     private Output<Double> rate;
     private Output<String> last;
     private Output<Card> card;
@@ -88,6 +92,7 @@ public final class DianaCreatures implements Feature {
         session = output(ValueKey.of("diana.creatures_session", Long.class));
         term = output(ValueKey.of("diana.creatures_term", Long.class));
         profile = output(ValueKey.of("diana.creatures_profile", Long.class));
+        cocoons = output(ValueKey.of("diana.creatures_cocooned", Long.class));
         rate = output(ValueKey.of("diana.creatures_per_hour", Double.class));
         last = output(ValueKey.of("diana.last_creature", String.class));
         card = output(CARD);
@@ -162,9 +167,29 @@ public final class DianaCreatures implements Feature {
         if (result.backToBack() && settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
+    /**
+     * A cocooned creature hatches as another one of its kind. Only the species you dug last counts:
+     * without that check a creature someone else dug, or a plain mob, would join your list.
+     */
+    private void cocooned(TextMatch match) {
+        if (!settings.get(COCOONS)) return;
+        long now = clock.millis();
+        long age = book.seconds("dug_at", now);
+        if (age < 0 || age >= OWN_SECONDS) return;
+        Species species = catalog.resolve(match.group("name"));
+        if (!tracker.label("last").filter(species.key()::equals).isPresent()) return;
+        book.hatched(species, now);
+        tracker.setLabel("dug_at", Long.toString(now));
+        refresh();
+        context.service(Triggers.class).fire(HATCHED, Map.of("species", species.key(), "name", species.name(),
+                "rare", species.rare(), "session", book.cocoons("session", now), "term", book.cocoons("term", now),
+                "profile", book.cocoons("profile", now)));
+    }
+
     private void stop() {
         if (chat != null) chat.close();
-        chat = null;
+        if (cocoonChat != null) cocoonChat.close();
+        chat = cocoonChat = null;
         recent.clear();
         hide();
     }
@@ -180,12 +205,15 @@ public final class DianaCreatures implements Feature {
         if (!values.get(SkyblockValues.ISLAND).filter("hub"::equals).isPresent()
                 || !values.get(RITUAL).orElse(true)) {
             stop();
-            for (var output : List.of(session, term, profile, rate, last, card)) output.set(null);
+            for (var output : List.of(session, term, profile, cocoons, rate, last, card)) output.set(null);
             streaks.values().forEach(output -> output.set(null));
             return;
         }
-        if (chat == null)
-            chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG, this::dig);
+        if (chat == null) {
+            var patterns = context.service(ChatPatterns.class);
+            chat = patterns.on(context.featureId(), RarePatterns.DUG, this::dig);
+            cocoonChat = patterns.on(context.featureId(), TimePatterns.CAUGHT, this::cocooned);
+        }
         long now = clock.millis();
         long current = Math.round(tracker.session("all"));
         long election = Math.round(tracker.total(StreakBook.term(now) + "all"));
@@ -194,6 +222,8 @@ public final class DianaCreatures implements Feature {
         session.set(current);
         term.set(election);
         profile.set(lifetime);
+        long hatchedNow = book.cocoons("session", now);
+        cocoons.set(hatchedNow == 0 ? null : hatchedNow);
         rate.set(hourly);
         last.set(tracker.label("last").orElse(null));
         streaks.forEach((key, output) -> output.set(Math.round(tracker.total("since." + key))));
@@ -254,6 +284,8 @@ public final class DianaCreatures implements Feature {
                             ? String.format(Locale.ROOT, " · %.1f%%", 100.0 * c.amount / total) : "";
                     rows.add(new Row(c.name, c.amount + share, Tone.ACCENT));
                 });
+        long hatched = book.cocoons(scope, now);
+        if (hatched > 0) rows.add(new Row("From cocoons", Long.toString(hatched), Tone.ACCENT));
         Optional<String> pet = griffin();
         for (Species rare : catalog.rares()) {
             if (!rare.eligible(pet)) continue;
