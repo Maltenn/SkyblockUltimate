@@ -1312,6 +1312,26 @@
           "enable": [
             "everyday.alpha_notice"
           ]
+        },
+        {
+          "id": "tooltip_scroll",
+          "title": "Tall tooltips",
+          "where": "Hub, GUI scale 4 or a small window",
+          "todo": [
+            "Open /sbmenu, hover an icon with long lore",
+            "Wheel down and up, then Page Down and Page Up",
+            "Hover another icon, then the first again",
+            "Hover a short item and use the wheel"
+          ],
+          "judge": [
+            "Tall tooltips open with the name visible",
+            "Wheel and keys move only the tall tooltip",
+            "Each new hover starts at the top again",
+            "Short tooltips never move"
+          ],
+          "optional": true,
+          "features": ["item-tooltip-scroll"],
+          "enable": ["items.tooltip_scroll"]
         }
       ]
     },

@@ -29,6 +29,7 @@ abstract class GuiGraphicsExtractorMixin {
     @Inject(method = "tooltip", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$tooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo,
             ClientTooltipPositioner positioner, Identifier style, int linesBeforeExtraSpace, CallbackInfo ci) {
+        io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost.observe(lines);
         if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, positioner, style)) {
             ci.cancel();
         }
