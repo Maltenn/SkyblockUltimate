@@ -1,0 +1,87 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static io.github.maltenn.skyblockultimate.features.foraging.AttributeEntry.ROMAN;
+import static io.github.maltenn.skyblockultimate.features.foraging.WoodCard.number;
+
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.util.*;
+
+final class AttributeCard {
+    private AttributeCard() {}
+
+    static Element overview(AttributePlan plan, AttributeBook.Coverage coverage, long limit, long staleHours) {
+        if (plan.all() == 0) return Element.EMPTY;
+        String trailing = plan.maxed() > 0 ? plan.maxed() + "/" + plan.all() + " maxed"
+                : plan.found() + "/" + plan.all() + " found";
+        var header = Ui.header("Attributes", Ui.value(trailing));
+        var lines = new ArrayList<Element>();
+        String hint = hint(plan, coverage, staleHours);
+        if (plan.maxed() < plan.all()) {
+            if (plan.levels() > 0) lines.add(Ui.row("Levels", plan.levels() + "/" + plan.levelsMax()));
+            if (plan.shardsToMax() > 0) {
+                String coins = plan.costToMax() > 0 ? number(plan.costToMax()) + " coins"
+                        + (plan.unpriced().isEmpty() ? "" : "+") + " · " : "";
+                lines.add(Ui.row("To max", coins + plan.shardsToMax() + " shards", Tone.ACCENT));
+            }
+            if (plan.ready() > 0) lines.add(Ui.row("In box", plan.ready() + " ready", Tone.SUCCESS));
+            int count = 0;
+            for (var row : plan.ranked()) {
+                if (count++ >= limit || lines.size() >= (hint.isEmpty() ? 8 : 7)) break;
+                var e = row.entry();
+                String step = e.level() == 0 ? "unlock" : row.maxed() ? "maxed"
+                        : ROMAN.get(e.level()) + "→" + ROMAN.get(e.level() + 1);
+                lines.add(Ui.row(e.name(), step + purchase(row.buyNext(), row.costNext())));
+            }
+        }
+        if (!hint.isEmpty()) lines.add(Ui.hint(hint));
+        return Ui.card(header, lines);
+    }
+
+    private static String hint(AttributePlan p, AttributeBook.Coverage c, long staleHours) {
+        if (c.stale()) return "open the Attribute Menu";
+        if (c.read() < c.pages()) return c.read() + " of " + c.pages() + " pages read" + (c.filtered() ? " · filter on" : "");
+        if (c.filtered()) return "filter on";
+        if (c.advanced() == AttributeRead.Advanced.OFF || c.advanced() == AttributeRead.Advanced.LOCKED)
+            return "Advanced Mode off: unfound not listed";
+        if (p.maxed() == p.all()) return "";
+        if (p.usingBox() && !p.boxRead()) return "box not read";
+        if (p.usingBox() && p.boxMinutes() >= staleHours * 60) return "box " + p.boxMinutes() / 60 + "h ago";
+        int missing = p.unpriced().size();
+        if (missing > 0) return "no price: " + p.unpriced().getFirst() + (missing > 1 ? " +" + (missing - 1) : "");
+        return p.market() ? "" : "no market";
+    }
+
+    private static String purchase(long buy, long cost) {
+        return buy <= 0 ? "" : " · " + buy + " to buy" + (cost > 0 ? " · " + number(cost) : "");
+    }
+
+    static Element hover(AttributePlan.Row row) {
+        var e = row.entry();
+        var lines = new ArrayList<Element>();
+        var detail = new StringJoiner(" · ");
+        e.category().ifPresent(detail::add);
+        e.rarity().ifPresent(r -> detail.add(r.name()));
+        if (detail.length() > 0) lines.add(Ui.hint(detail.toString()));
+        if (!e.syphonable()) lines.add(Ui.hint("cannot syphon"));
+        else if (e.maxed()) lines.add(Ui.hint("maxed"));
+        else {
+            if (e.need() > 0) {
+                String stock = row.owned() >= 0 ? row.owned() + " of " + e.need() + " in box" : "" + e.need();
+                lines.add(Ui.row("Next", stock + purchase(row.buyNext(), row.costNext()),
+                        row.ready() ? Tone.SUCCESS : Tone.NEUTRAL));
+            }
+            if (e.toMax() > 0) lines.add(Ui.row("Max", e.toMax() + purchase(row.buyMax(), row.costMax())));
+        }
+        if (row.unit() > 0) lines.add(Ui.row("Price", number(Math.round(row.unit()))));
+        if (!e.enabled().orElse(true)) lines.add(Ui.hint("off"));
+        String suffix = e.level() == 0 ? " · unlock" : e.level() > 0 ? " " + ROMAN.get(e.level()) : "";
+        return Ui.card(Ui.header(e.name() + suffix), lines);
+    }
+
+    static Optional<SlotDecoration> mark(AttributePlan.Row row) {
+        if (!row.entry().syphonable() || row.entry().level() < 0) return Optional.empty();
+        return Optional.of(new SlotDecoration(Optional.of(Integer.toString(row.entry().level())), 0xFFFFFF,
+                row.ready() ? OptionalInt.of(0x6943CE92) : OptionalInt.empty()));
+    }
+}

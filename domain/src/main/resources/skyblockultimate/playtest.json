@@ -3410,6 +3410,29 @@
           "optional": true
         },
         {
+          "id": "attributes",
+          "title": "Attribute levels",
+          "where": "Anywhere: /attributemenu",
+          "todo": [
+            "Open your Hunting Box once",
+            "Open /attributemenu with Advanced Mode on",
+            "Turn every page, then set a Filter",
+            "Syphon one shard, then a stack with Mass Syphon",
+            "Open Bazaar, Oddities, Shards"
+          ],
+          "judge": [
+            "Levels and to-max match the menu",
+            "Cheapest list and costs look right",
+            "Syphon line updates the level and owned",
+            "Note the chat lines after a mass syphon",
+            "Note the Search lore while searching",
+            "Panel does not cover the item tooltip"
+          ],
+          "features": ["hunt-attributes"],
+          "enable": ["foraging.attributes", "foraging.hunting_box"],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
