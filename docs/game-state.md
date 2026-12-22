@@ -2973,7 +2973,7 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `sidebar.combat.ghost_area` | observed | SkyHanni GhostTracker.kt and DiscordLocationKey.kt · `The Mist` |
 
 Also reuses `chat.sacks.summary`, `chat.sacks.hover_row`, the action-bar skill XP and the sidebar purse.
-The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
+`chat.fold.ability` reads grouped combos like `1,187` too (#620).
 
 ## Supercraft max (#574)
 

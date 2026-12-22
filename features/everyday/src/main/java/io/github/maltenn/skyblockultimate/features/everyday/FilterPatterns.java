@@ -50,12 +50,12 @@ final class FilterPatterns {
     static final TextPattern LOGINS = TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
             "Friend > Someone joined.", "Guild > Someone left.");
     /** Source: Skyblocker ComboFilter.java; OBSERVED */
-    static final TextPattern KILL_COMBO = TextPattern.of("chat.filter.kill_combo", "(?:\\+\\d+ Kill Combo.*|Your Kill Combo has expired!.*)",
+    static final TextPattern KILL_COMBO = TextPattern.of("chat.filter.kill_combo", "(?:\\+[\\d,]+ Kill Combo.*|Your Kill Combo has expired!.*)",
             "+5 Kill Combo +3% ✯ Magic Find", "Your Kill Combo has expired! You reached a 12 Kill Combo",
             "+5 Kill Combo +3%  Magic Find",
             "+10 Kill Combo +10 coins per kill",
             "+20 Kill Combo +15☯ Combat Wisdom",
-            "+50 Kill Combo", "+175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
+            "+50 Kill Combo", "+175 Kill Combo", "+1,175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
             "Your Kill Combo has expired! You reached a 11 Kill Combo!");
 
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */

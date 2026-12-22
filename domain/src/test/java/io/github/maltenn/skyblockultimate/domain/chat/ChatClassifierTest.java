@@ -30,6 +30,15 @@ class ChatClassifierTest {
     }
 
     @Test
+    void groupedKillComboAndLotteryToggleFold() {
+        // SkyHanni GhostTracker.kt and Skyblocker LotteryFilterTest.java.
+        assertTrue(ChatPatterns.ABILITY.compiled()
+                .matcher("Your Kill Combo has expired! You reached a 1,187 Kill Combo!").matches());
+        assertTrue(ChatPatterns.SKY_MALL.compiled()
+                .matcher("You can disable this messaging by toggling Lottery in your /hotf!").matches());
+    }
+
+    @Test
     void registersEveryKey() {
         assertEquals(Set.of("chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
                 "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",

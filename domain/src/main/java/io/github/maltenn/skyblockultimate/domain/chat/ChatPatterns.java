@@ -112,12 +112,12 @@ public final class ChatPatterns {
             "You are playing on profile: Blueberry (Co-op)", "Profile ID: 1234-abcd",
             "[WATCHDOG ANNOUNCEMENT]", "Watchdog has banned 5,432 players in the last 7 days.",
             "Staff have banned an additional 1,234 in the last 7 days.", "Blacklisted modifications are a bannable offense!");
-    /** Source: Skyblocker AbilityFilterTest.java, ComboFilterTest.java, HealFilterTest.java, AutopetFilterTest.java, TeleportPadFilterTest.java, AoteFilterTest.java; SkyHanni ChatFilter.kt; OBSERVED */
+    /** Source: Skyblocker AbilityFilterTest.java, ComboFilterTest.java, HealFilterTest.java, AutopetFilterTest.java, TeleportPadFilterTest.java, AoteFilterTest.java; SkyHanni ChatFilter.kt, GhostTracker.kt (grouped combo); OBSERVED */
     public static final TextPattern ABILITY = TextPattern.of(
             "chat.fold.ability",
             "This ability is on cooldown for \\d+(?:\\.\\d+)?s\\.|No more charges, next one in \\d+(?:\\.\\d+)?s!"
-                    + "|\\+\\d+ Kill Combo(?: .+)?"
-                    + "|Your Kill Combo has expired! You reached a \\d+ Kill Combo!"
+                    + "|\\+[\\d,]+ Kill Combo(?: .+)?"
+                    + "|Your Kill Combo has expired! You reached a [\\d,]+ Kill Combo!"
                     + "|(?:You healed yourself|" + PLAYER + " healed you) for [\\d,]+(?:\\.\\d+)? health!"
                     + "|Autopet equipped your \\[Lvl \\d+\\] .+! VIEW RULE(?: \\(\\d+\\))?"
                     + "|Warped from the .+? Teleport Pad to the .+ Teleport Pad!|This Teleport Pad does not have a destination set!"
@@ -126,7 +126,7 @@ public final class ChatPatterns {
                     + "|This item is on cooldown(?: for \\d+(?:\\.\\d+)?s)?\\.?"
                     + "|You do not have enough mana to do this!|Whoa! Slow down there!",
             "This ability is on cooldown for 3s.", "No more charges, next one in 13.2s!", "No more charges, next one in 12s!", "+50 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
-            "Your Kill Combo has expired! You reached a 15 Kill Combo!", "You healed yourself for 1,234 health!",
+            "Your Kill Combo has expired! You reached a 15 Kill Combo!", "Your Kill Combo has expired! You reached a 1,187 Kill Combo!", "You healed yourself for 1,234 health!",
             "Name healed you for 500 health!", "Autopet equipped your [Lvl 100] Golden Dragon! VIEW RULE",
             "Warped from the Hub Teleport Pad to the Farm Teleport Pad!", "There are blocks in the way!",
             "Your Implosion hit 3 enemies for 1,234,567.8 damage.", "Your Wither Impact hit 1 enemy for 52,000 damage.",
@@ -140,12 +140,12 @@ public final class ChatPatterns {
                     + "|(?i)(?:(?:i|im|i am|i'm|(?:is )?any(?: ?one|1)) )?(?:buy|sell|lowball|trade|trading)\\b.*"
                     + "|.*(.)\\1{7,}.*",
             "I am trading", "on my bin", ">>>>>>>>", "visit me", "/visit Name", "visit my island", "LOWBALLING", "buying", "Selling items", "check my ah", "party finder");
-    /** Source: Skyblocker SkyMallFilterTest.java; live recording 2026-12-14; VERIFIED */
+    /** Source: Skyblocker SkyMallFilterTest.java, LotteryFilterTest.java; live recording 2026-12-14; VERIFIED */
     public static final TextPattern SKY_MALL = TextPattern.of(
             "chat.fold.sky_mall",
             "New day! Your (?:Sky Mall|Lottery) buff changed!|New buff: .+"
-                    + "|You can disable this messaging by toggling Sky Mall in your /hotm!",
-            "New day! Your Sky Mall buff changed!", "New buff: Gain +100 ⸕ Mining Speed.",
+                    + "|You can disable this messaging by toggling (?:Sky Mall in your /hotm|Lottery in your /hotf)!",
+            "You can disable this messaging by toggling Lottery in your /hotf!", "New day! Your Sky Mall buff changed!", "New buff: Gain +100 ⸕ Mining Speed.",
             "New day! Your Lottery buff changed!", "New buff: Gain +20 Helix Fortune.", "New buff: Gain +50 Helix Fortune.",
             "New buff: -20% Pickaxe Ability cooldowns.", "New buff: 10x chance to find Golden and Diamond Goblins.", "New buff: Gain 5x Titanium drops",
             "You can disable this messaging by toggling Sky Mall in your /hotm!");
