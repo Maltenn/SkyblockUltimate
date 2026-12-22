@@ -3921,6 +3921,52 @@ After Marc completes all eight, the manager can transcribe the checked
 Only our captures or attributed wiki transcriptions (`WIKI`) belong there. Other
 Kloon dialogue, Okron glyphs, Gunther's race and a position command are outside this feature.
 
+## Wilted Berberis (world.rift_berberis)
+
+In Dreadfarm, hold the Wand of Farming to start. Marks survive a tool swap for
+20 seconds. SkyHanni's RiftApi.kt identifies the areas and `FARMING_WAND`.
+Skysoft items.json lists the wand and `WILTED_BERBERIS`. The particle, bush and
+donkey signals come from SkyHanni's RiftWiltedBerberisHelper.kt.
+
+- Follow the white moving spark box. After two still firework packets, gold
+  marks the closest visible or server-reported dead bush within 1.5 blocks.
+  A hollow gold box means we guessed one block below. Marks expire after 600 ms.
+- A server change to dead bush records a respawn. A happy villager particle
+  over it up to one second earlier never creates a second spot. Group bushes
+  within 24 horizontal blocks of the first. After three quiet seconds, keep
+  bursts of 3–40 distinct bushes. The latest burst sets the order and size.
+  A repeat confirms it. These positions are our own capture, never copied from other mods.
+- Within 30 blocks, follow green, yellow and red in sequence. A break anywhere
+  in that order moves the guide to the following bush. A settled spark can
+  correct the current target. Clearing the field pauses guidance until regrowth.
+  Visits start at the first stored target. Lines and marks respect walls.
+- The card shows the target number, distance, session count and measured rate.
+  Only inventory gains within two seconds of a break within six blocks count.
+  Donkey hurt and death sounds are muted in Dreadfarm, West Village and
+  Infested House while outside the gathering activity. No farmland check.
+
+Under `world.rift_berberis.`, `enabled`, `marker`, `order`, `order_alert`,
+`mute_sounds`, `hud` and `tracker` default on. The hidden `learned` setting
+stores up to eight fields across visits. Only the first order per field gets
+a two-second line. No chat, input changes or outbound messages.
+
+Under `world.berberis_`, values are `active`, `gathered`, `per_hour`, `target`,
+`spots` and `distance`. Triggers are `order_learned` (spots, confirmed) on
+learning, replacement or first confirmation, and `gathered` (count, session).
+
+**Not verified yet**
+
+Record the wand ID and Dreadfarm sidebar, firework count, spread, height and
+cadence, and donkey sound IDs. Check air to dead bush with happy villager
+particles and whether one field regrows with gaps under three seconds.
+Check the server sends dead bush to air and the item reaches inventory as
+`WILTED_BERBERIS` within two seconds. It may go elsewhere.
+
+**Not done yet**
+
+First visits rely on sparks until a burst is seen. No shipped field data,
+particle hiding, Agaricus Cap or wooden button helper.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.

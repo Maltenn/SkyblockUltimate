@@ -3187,3 +3187,14 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `sidebar.winter.magma_left` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Magma Cubes Left: -4` |
 | `sidebar.winter.total_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Total Damage: 13,804 (#` |
 | `sidebar.winter.cube_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Cube Damage: 303` |
+
+## Wilted Berberis
+
+| Area or signal | Confidence | Source |
+| --- | --- | --- |
+| `Dreadfarm` | OBSERVED | SkyHanni RiftApi.kt inDreadfarm |
+| `West Village`, `Infested House` | OBSERVED | SkyHanni RiftApi.kt inWestVillage |
+| `FARMING_WAND`, `WILTED_BERBERIS` | needs recording | Skysoft items.json, SkyHanni RiftApi.kt for the wand |
+| `minecraft:firework`, `minecraft:happy_villager` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
+| `minecraft:dead_bush` and `minecraft:air` transitions | needs recording | SkyHanni RiftWiltedBerberisHelper.kt for breaks, regrowth assumed |
+| `minecraft:entity.donkey.death`, `minecraft:entity.donkey.hurt` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |

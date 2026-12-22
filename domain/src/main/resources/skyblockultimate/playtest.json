@@ -4595,6 +4595,32 @@
           "enable": [
             "world.rift_kloon"
           ]
+        },
+        {
+          "id": "berberis",
+          "title": "Wilted Berberis",
+          "where": "Dreadfarm, Rift",
+          "optional": true,
+          "todo": [
+            "Hold the Wand of Farming in Dreadfarm",
+            "Break the Berberis the sparks settle on",
+            "Clear a field and watch it grow back",
+            "Gather ten more by the green marker",
+            "Walk to West Village without the wand"
+          ],
+          "judge": [
+            "Gold box on the right bush, not beside it",
+            "Green, yellow, red follow the regrow order",
+            "Card counts Berberis gathered",
+            "No count on entering the Rift",
+            "Donkey sounds quiet without the wand"
+          ],
+          "features": [
+            "rift-berberis"
+          ],
+          "enable": [
+            "world.rift_berberis"
+          ]
         }
       ]
     },
