@@ -1137,6 +1137,24 @@
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
         },
         {
+          "id": "block_outline",
+          "title": "Block outline",
+          "where": "Hub, near stairs and slabs",
+          "todo": [
+            "Aim across stairs, then at the sky and a distant block",
+            "Try 20% fill and 0% outline, then restore both",
+            "Try Tools with a pickaxe and empty hand, then Always"
+          ],
+          "judge": [
+            "Edges follow each step and glide only to a neighbor",
+            "Fill alone respects solid blocks in front",
+            "No highlight in sky, beyond reach or without a required tool"
+          ],
+          "features": ["qol-block-overlay"],
+          "enable": ["world.block_outline"],
+          "optional": true
+        },
+        {
           "id": "waypoint_style",
           "title": "Waypoint look",
           "where": "Hub, open ground, one saved waypoint",

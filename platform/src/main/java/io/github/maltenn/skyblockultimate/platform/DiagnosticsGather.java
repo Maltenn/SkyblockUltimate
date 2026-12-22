@@ -166,6 +166,7 @@ final class DiagnosticsGather {
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Inventory parts", InventoryPartsHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);
+        flag(result, "Block outline", () -> mod.services().blockOutlines().available());
         flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);

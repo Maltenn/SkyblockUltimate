@@ -119,6 +119,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
 import java.net.URI;
@@ -359,6 +360,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
+        BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first

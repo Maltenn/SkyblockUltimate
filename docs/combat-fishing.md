@@ -6251,6 +6251,26 @@ blocks land on the platform or one block above.
 Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
+## Block outline (`world.block_outline`)
+
+Off by default. On SkyBlock this replaces the outline only when Minecraft has selected a block.
+It uses the same shape and reach, including steps, slabs and crops. No target means no drawing.
+Pausing or leaving SkyBlock restores vanilla, including its high-contrast option.
+
+- `color` and `fill_color` take hex RGB, for example `#62D6FF`. Invalid entries use the defaults.
+  `strength` and `fill_strength` range from 0 to 100% (defaults 100 and 0). Set the first to
+  zero for fill alone. Both zero keeps vanilla. `width` ranges from 0.5 to 8 pixels (default 3).
+- `smooth` moves the new shape from the previous position over 80 ms for face neighbors.
+  Longer jumps, a gap in targeting or Reduce motion show it immediately.
+- `when` defaults to `always`. `tools` uses the held item's SkyBlock type for mining, farming,
+  fishing and other tools. `ids` further limits either mode to exact SkyBlock IDs separated by
+  commas or spaces, ignoring case. Leave it blank for all IDs.
+
+The Fabric callback submits depth-tested gizmos and cancels vanilla only after successful submission.
+Check Block outline in `/sbu diagnostics` or `world.block_outline_available` after targeting a block.
+A missing or failed hook leaves vanilla in place.
+
+
 ## Waypoint look (`world.waypoint_style`)
 
 On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature

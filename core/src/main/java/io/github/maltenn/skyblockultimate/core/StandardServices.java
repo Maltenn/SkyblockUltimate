@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
+import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -44,6 +45,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
@@ -185,6 +187,7 @@ public final class StandardServices {
     private final InventoryPartRegistry inventoryParts;
     private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
+    private final BlockOutlineRegistry blockOutlines;
     private final DropSizeRegistry dropSizes;
     private final ItemFlourishQueue itemFlourish;
     private final WaypointStore waypoints;
@@ -468,6 +471,7 @@ public final class StandardServices {
         inventoryParts = new InventoryPartRegistry(kernel.clientThread());
         screenEffects = new ScreenEffectRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
+        blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
@@ -484,6 +488,7 @@ public final class StandardServices {
         services.register(InventoryParts.class, inventoryParts);
         services.register(ScreenEffects.class, screenEffects);
         services.register(ShulkerLooks.class, shulkerLooks);
+        services.register(BlockOutlines.class, blockOutlines);
         services.register(DropSizes.class, dropSizes);
         services.register(ItemFlourish.class, itemFlourish);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
@@ -673,6 +678,10 @@ public final class StandardServices {
 
     public ShulkerLookRegistry shulkerLooks() {
         return shulkerLooks;
+    }
+
+    public BlockOutlineRegistry blockOutlines() {
+        return blockOutlines;
     }
 
     public DropSizeRegistry dropSizes() {
