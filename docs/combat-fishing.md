@@ -947,6 +947,58 @@ Magma Boss tags during splits. Check actual intervals, whether Magma Boss follow
 schedule and whether `SkyblockValues.SERVER` reliably follows swaps. Learning refines
 durations and missing spots. Correct zone names and seeds from the recording.
 
+### Ashfang (`combat.ashfang`)
+
+On by default, display only. Reads mobs in the Ruins of Ashfang or within 40 blocks of
+Ashfang's seed on the Crimson Isle. A damaged boss, a minion or a Cryogenic Blast starts
+the fight. A full-health boss alone stays quiet. The first scan after travel draws live
+markers without announcements. The fight ends on a local Ashfang death or ASHFANG DOWN!,
+with a ten-second duplicate guard. After 20 seconds without the boss the fight is lost.
+The miniboss timers above still own respawns.
+
+Punch the brighter green Soul toward Ashfang. A disappearance within four blocks counts
+when HP drops by 1.5–2.5M on that read or the next. Avoid the red Gravity Orb box
+(7 × 4.5 × 7). Markers respect walls. The card tracks HP, DPS, time to kill, elapsed
+time, deaths, delivered souls, blaze counts and session kills per active hour. The finish
+line stays for eight seconds. Profile totals keep kills, best and average times and souls.
+
+New blaze sightings start a 46.1-second recall estimate with a ten-second guard.
+When all remaining blazes vanish together within four blocks of the boss, the estimate
+restarts from that observation. A predicted recall shows “now” for three seconds.
+A Follower's Cryogenic Blast starts a three-second freeze chip.
+
+#### Settings
+
+Under `combat.ashfang.`, `hud`, `souls`, `orbs`, `blazes`, `recall`, `freeze`, `orb_line`
+and `kill_line` default on. `orb_sound` defaults off. `orb_warn` defaults to 4 blocks
+(2–8), once per orb. Set ARGB with `soul_color` (FF55FF55), `orb_color` (FFFF5555),
+`follower_color` (FF8A8A8A), `underling_color` (FFFF5555) and `acolyte_color` (FF5599FF).
+`soul_textures` and `orb_textures` accept comma-separated additional skin hashes.
+Both start empty. Unknown heads never get markers. A head at most 40 ticks old within
+three blocks of a recently dead minion supplies a candidate to verify before adding it.
+
+#### Values and triggers
+
+All use the `combat.ashfang_` prefix. Values clear on travel or loss. During the recap
+only the state, card, recent flag and profile numbers remain.
+
+- `state` (on or done), `card`, `recent`, `health`, `max_health`, `fight_seconds`,
+  `recall_seconds`, `frozen`, `frozen_ms`.
+- `souls`, `souls_delivered` this fight, `soul_candidate`, `orbs`, `nearest_orb` in blocks,
+  `followers`, `underlings`, `acolytes`.
+- Profile `kills`, `best_seconds`, `average_seconds`.
+- Triggers are `started`, `killed` (seconds, souls, best in seconds), `recall` (seen
+  true for a pull, false for a prediction), `frozen`, `orb_close` (distance in blocks)
+  and `soul_delivered`.
+
+#### Not verified yet
+
+Record all four tags including level, colour and skull and check the stripped names.
+Confirm worn versus held heads and both hashes, the freeze wording, damage formats
+and casters, recall appearance and interval, and the HP step per delivered soul.
+A last minion dying near Ashfang can resemble a pull. The timer comes from SkyHanni
+9.8.0. No barrier, absorption or recall chat is assumed.
+
 Outside #381 are daily kills and reputation (`crimson-reputation`), the 1,000,000-damage
 drop meter, waypoints and world markers, Ashfang, Magma Boss and Vanquisher fight helpers
 (orbs, souls and Glare), party or player sharing and a global Magma Boss schedule.
