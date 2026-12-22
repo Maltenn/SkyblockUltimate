@@ -13,7 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double> rates,
-                     OptionalInt milestone, boolean empty, boolean widgetSeen, long now) {
+                     OptionalInt milestone, boolean empty, boolean widgetSeen, long now, List<String> picked) {
     Element render() {
         var rows = new ArrayList<Element>();
         Set<String> here = page.families().stream().map(Family::key).collect(Collectors.toSet());
@@ -47,6 +47,10 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
         if (!ranked.isEmpty()) {
             var first = ranked.getFirst();
             first.magicFind().ifPresent(v -> rows.add(Ui.row(first.name(), "Magic Find " + mark(first) + "+" + v)));
+        }
+        if (!picked.isEmpty()) {
+            rows.add(Ui.row("Highlighted", picked.size() <= 2 ? String.join(", ", picked)
+                    : picked.getFirst() + " +" + (picked.size() - 1), Tone.ACCENT));
         }
         if (page.progressHidden()) rows.add(Ui.hint("Show Overall Progress for kills to max"));
         else if (empty) rows.add(Ui.hint("Open an area to rank its mobs"));

@@ -53,7 +53,8 @@ public interface SlotOverlays {
 
     /**
      * Slot-aware decorations for the menu's own slots only, excluding player inventory.
-     * Asked before add and addIcons for each slot. First answer wins.
+     * Asked before add and addIcons for each slot. First answer wins, except that a
+     * {@link SlotDecoration#cornerOnly() corner alone} is added to another feature's answer whichever came first.
      */
     @Experimental
     default Subscription addMenuSlots(Id owner, MenuSlotProvider provider) {
