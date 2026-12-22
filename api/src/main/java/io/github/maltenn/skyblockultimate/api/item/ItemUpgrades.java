@@ -4,10 +4,17 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /** Costs in star order, starting at one. Unknown items have no entries. */
 @Experimental
 public interface ItemUpgrades {
+    /** Catalogue dye colour (0xRRGGBB), even for items without a category. */
+    @Experimental
+    default OptionalInt defaultColor(String id) {
+        return OptionalInt.empty();
+    }
+
     List<List<UpgradeCost>> starCosts(String id);
 
     Optional<Prestige> prestige(String id);

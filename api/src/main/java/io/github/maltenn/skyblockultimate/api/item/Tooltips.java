@@ -14,6 +14,19 @@ import java.util.Optional;
  */
 @Experimental
 public interface Tooltips {
+    /** Registers a lore writer only for stacks carrying a dye colour. */
+    @Experimental
+    default Subscription rewriteColored(Id owner, ColorRewriter rewriter) {
+        return () -> { };
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface ColorRewriter {
+        /** Called only for stacks with a dye colour (rgb is 0xRRGGBB) while drawing a tooltip. Be quick. */
+        Optional<LoreEdit> edit(SkyblockItem item, int rgb, boolean shiftDown);
+    }
+
     /**
      * Runs on the client thread while drawing a tooltip. Keep this quick. Indices refer to
      * {@link SkyblockItem#lore()}. The platform skips edits if it cannot locate that lore.

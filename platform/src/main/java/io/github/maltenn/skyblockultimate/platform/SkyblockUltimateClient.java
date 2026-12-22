@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -126,10 +127,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
+import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
+import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
@@ -317,6 +321,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
+        ChatPeekHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
@@ -564,6 +569,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
+        ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -667,10 +673,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            BlockLookHook.tick(services.blockLooks(),
+                    client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);
+            ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
@@ -678,6 +688,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 LOG.error("Skyblock Ultimate could not read the game state this tick", e);
             }
         }
+        ChatPeekHook.tick(client);
         queue.drain(this::apply);
         // Each on its own, so one that fails does not crash the game or keep the others from running.
         safely("data", () -> {

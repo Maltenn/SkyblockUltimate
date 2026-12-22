@@ -40,6 +40,8 @@ final class SinglePress {
         return once.fresh(pressed, screenOpen, this::down);
     }
 
+    boolean held() { return key != null && down(); }
+
     /** A screen clears the mapping, so ask the keyboard itself: a held key must never count twice. */
     private boolean down() {
         if (key.isUnbound()) return false;

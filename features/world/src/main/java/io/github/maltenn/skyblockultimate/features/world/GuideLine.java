@@ -47,6 +47,8 @@ public final class GuideLine implements Feature {
     static final Id SET = Id.of("world.guide_line_set");
     static final Id REACHED = Id.of("world.guide_line_reached");
     static final Id CLEARED = Id.of("world.guide_line_cleared");
+    static final Id GUIDE = Id.of("world.guide_line_guide");
+    static final Id GUIDED_ARRIVAL = Id.of("world.guide_line_guided_arrival");
 
     private FeatureContext context;
     private Settings settings;
@@ -91,6 +93,18 @@ public final class GuideLine implements Feature {
             if (!island.equals(previous)) clear("island");
         }));
         context.own(triggers.listen(COMMAND, data -> command((String) data.get("text"))));
+        context.own(triggers.listen(GUIDE, data -> {
+            String label = (String) data.get("name");
+            set(new Target((int) data.get("x"), OptionalInt.of((int) data.get("y")), (int) data.get("z"),
+                    label.substring(0, Math.min(24, label.length()))), "area", player.feet().orElse(null),
+                    Boolean.TRUE.equals(data.get("quiet")));
+        }));
+        context.own(triggers.listen(GUIDED_ARRIVAL, ignored -> {
+            if (track != null) {
+                checkArrival(track.target, 0, settings.get(RADIUS));
+                clear("arrived");
+            }
+        }));
         context.own(() -> {
             follow(false);
             clear("off");
@@ -150,9 +164,14 @@ public final class GuideLine implements Feature {
     }
 
     private void set(Target target, String source, Vec3 feet) {
+        set(target, source, feet, false);
+    }
+
+    private void set(Target target, String source, Vec3 feet, boolean quiet) {
         clear("replaced");
         var next = new GuideLineTrack(target, clock.millis());
         if (feet != null && next.distance(feet) <= settings.get(RADIUS)) {
+            if (quiet) return;
             if (!source.equals("chat")) reply("Already there");
             return;
         }
@@ -163,7 +182,15 @@ public final class GuideLine implements Feature {
         ticks = 0;
         timer = context.scheduler().every(1, this::tick);
         if (feet != null) update(feet, true);
+        if (!quiet) replyStatus(source);
+        publishSet(target, source);
+    }
+
+    private void replyStatus(String source) {
         if (!source.equals("chat")) reply(status());
+    }
+
+    private void publishSet(Target target, String source) {
         triggers.fire(SET, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
                 "has_y", target.y().isPresent(), "name", target.name(), "distance", metres, "source", source));
     }
@@ -195,6 +222,10 @@ public final class GuideLine implements Feature {
             if (!next.equals(direction)) bearing.set(direction = next);
             draw(feet);
         }
+        checkArrival(target, d, radius);
+    }
+
+    private void checkArrival(Target target, double d, long radius) {
         if (track.reached(d, radius)) {
             if (settings.get(NOTIFY)) alerts.line("Arrived · " + target.label(), 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);

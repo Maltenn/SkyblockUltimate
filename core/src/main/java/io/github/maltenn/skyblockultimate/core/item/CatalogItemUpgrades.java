@@ -9,10 +9,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 /** Follows daily catalog replacements without a second download. */
 public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements ItemUpgrades {
+    @Override
+    public OptionalInt defaultColor(String id) {
+        return catalog.get().appearance(id).map(ItemAppearance::dyeColor).orElseGet(OptionalInt::empty);
+    }
+
     @Override
     public List<List<UpgradeCost>> starCosts(String id) {
         return catalog.get().stars.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -19,6 +20,26 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class MobReaderTest {
+    @Test
+    void headBoxesUseOnlySizedHeadsInTheLatestRead() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var state = new MobState(reader, new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var worn = new SeenEntity(1, SeenEntity.HEAD, "texture:a", 1, 64, 0, .25, 1);
+        var held = new SeenEntity(2, SeenEntity.HELD_HEAD, "texture:b", 2, 64, 0, .5, 2);
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(worn, held,
+                new SeenEntity(3, SeenEntity.HEAD, "texture:c", 3, 64, 0, 0, 0),
+                new SeenEntity(4, SeenEntity.MOB, null, 4, 64, 0, .6, 2))));
+        assertEquals(Box.around(new Vec3(1, 64, 0), .25, 1), state.headBox(1).orElseThrow());
+        assertEquals(Box.around(new Vec3(2, 64, 0), .5, 2), state.headBox(2).orElseThrow());
+        for (int id : List.of(3, 4, 5)) assertTrue(state.headBox(id).isEmpty());
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(held)));
+        assertTrue(state.headBox(1).isEmpty());
+        need.close();
+        assertTrue(state.headBox(2).isEmpty());
+    }
+
     @Test
     void bacteNamesWithRiftHeart() {
         for (String name : List.of("B", "Ba", "Bacte")) {

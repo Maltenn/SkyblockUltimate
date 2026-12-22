@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -12,6 +14,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 class FishingPatternsTest {
+    @Test
+    void blazingVolcanoArea() {
+        var catalog = new PatternCatalog();
+        var area = TrophySpotSignals.VOLCANO;
+        catalog.observed("SkyHanni DiscordLocationKey.kt, Skysoft SkyBlockLocationCatalog.kt", area);
+        assertEquals(Confidence.OBSERVED, catalog.entries().iterator().next().confidence());
+        for (String line : area.examples()) assertTrue(catalog.compiled(area).matcher(line).matches());
+        for (String line : List.of("Volcano", "Blazing Volcano 2", "Magma Chamber"))
+            assertFalse(catalog.compiled(area).matcher(line).matches());
+    }
+
     private static Matcher match(TextPattern pattern, String text) {
         var matcher = pattern.compiled().matcher(text);
         assertTrue(matcher.matches(), text);
@@ -40,6 +53,7 @@ class FishingPatternsTest {
         patterns.addAll(RodPartPatterns.ALL);
         patterns.addAll(JunkBookPatterns.ALL);
         patterns.addAll(HotspotPatterns.ALL);
+        patterns.add(TrophySpotSignals.VOLCANO);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String line : p.examples()) match(p, line);
         })).toList();

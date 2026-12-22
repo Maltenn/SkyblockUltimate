@@ -71,10 +71,19 @@ class CleanTreesTest {
         assertEquals(RenderLimits.Limits.NONE, registry.current());
         visit("foraging_3");
         assertTrue(registry.current().treeDebris().active());
-        registry.reportTreeDebris(true, 9);
+        assertTrue(first.treeDebris().ghosts());
+        assertTrue(first.treeDebris().trail());
+        registry.reportTreeDebris(true, 9, 13);
+        assertEquals(0L, values.get(CleanTrees.TRAIL_HIDDEN).orElseThrow());
         harness.ticks(20);
         assertTrue(values.get(CleanTrees.AVAILABLE).orElseThrow());
         assertEquals(9L, values.get(CleanTrees.HIDDEN).orElseThrow());
+        assertEquals(13L, values.get(CleanTrees.TRAIL_HIDDEN).orElseThrow());
+        settings.set(CleanTrees.AXE_TRAIL, false);
+        assertFalse(registry.current().treeDebris().trail());
+        assertTrue(registry.current().treeDebris().ghosts());
+        settings.set(CleanTrees.GHOST_LOGS, false);
+        assertFalse(registry.current().treeDebris().ghosts());
         settings.set(CleanTrees.DEBRIS, false);
         assertFalse(values.get(CleanTrees.ACTIVE).orElseThrow());
         assertTrue(registry.current().none());
@@ -88,5 +97,32 @@ class CleanTreesTest {
         assertTrue(values.get(CleanTrees.ACTIVE).isEmpty());
         assertTrue(values.get(CleanTrees.AVAILABLE).isEmpty());
         assertTrue(values.get(CleanTrees.HIDDEN).isEmpty());
+        assertTrue(values.get(CleanTrees.TRAIL_HIDDEN).isEmpty());
+    }
+
+    private void warp(String mode) {
+        harness.warp("mini2A", mode, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b1");
+        harness.ticks(20);
+    }
+
+    @Test
+    void warpReplacesTheRuleWithoutKeepingOldHandles() {
+        visit("foraging_2");
+        var first = registry.current();
+        warp("foraging_1");
+        assertEquals(CleanTreesPlan.plan("the_park", false, false, false, true), registry.current().treeDebris());
+        assertTrue(values.get(CleanTrees.ACTIVE).orElseThrow());
+        settings.set(CleanTrees.AXE_TRAIL, false);
+        assertFalse(values.get(CleanTrees.ACTIVE).orElseThrow());
+        assertTrue(registry.current().none());
+        settings.set(CleanTrees.AXE_TRAIL, true);
+        assertTrue(registry.current().treeDebris().trail());
+        warp("hub");
+        assertTrue(registry.current().none());
+        assertTrue(values.get(CleanTrees.TRAIL_HIDDEN).isEmpty());
+        warp("foraging_2");
+        assertEquals(first, registry.current());
+        enable(false);
+        assertTrue(registry.current().none());
     }
 }

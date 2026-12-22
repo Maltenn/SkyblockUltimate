@@ -1148,6 +1148,39 @@ find times use -1. Fire `mining.scrap_reset` to reset the session while retainin
 - Mayhem scrap wording and whether it follows the location signal.
 - Delay between warp and the Mod API location.
 
+## Carpet colours
+
+Turn on `mining.carpets` to tell carpets apart from mithril wool and tungsten in the
+Dwarven Mines, including the Glacite Tunnels. It starts **off**. Only the drawn carpet
+model and its particles change. The block, hitbox, mining actions and Pickobulus counts
+stay the same. A coloured carpet may still be mineable.
+
+| Setting under `mining.carpets.` | Default | Effect |
+| --- | --- | --- |
+| `color` | `red` | Any of the 16 dye names, including `light_blue` and `light_gray`. |
+| `gray` | on | Recolour grey carpets. |
+| `light_blue` | on | Recolour light blue carpets. |
+| `light_gray` | on | Recolour light grey carpets. |
+
+Carpets matching the target keep their model. The swap covers the whole view distance,
+including decorations. Skyblocker checks for a sea lantern underneath. Our model lookup
+has no position to make that check.
+
+`mining.carpets_active` means at least one rule applies here. `mining.carpets_available`
+reports model hook health every 20 ticks, publishing only changes. A missing hook leaves
+vanilla colours. There is no card, alert or trigger.
+
+**Cost.** No block scan or per-frame overlay. Model lookups read one volatile reference
+and return immediately when idle. Active lookups check an immutable identity map.
+Changes share Lava view's section rebuild, at most once every two seconds. The last
+colour chosen during that interval takes effect on the next rebuild.
+
+### Not verified yet
+
+Try mining light grey carpets in the Glacite Tunnels. Pickobulus counts them as Hard
+Stone. If they can be mined, reconsider the default for `light_gray`. Check Royal Palace
+decorations, rebuild time at high render distance and compatibility with Sodium on 26.4.
+
 ## Dark Monoliths (`mining.monolith`)
 
 **Needs recording.** The list starts empty. No positions are bundled. Find an egg within

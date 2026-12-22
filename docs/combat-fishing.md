@@ -1244,6 +1244,39 @@ those messages drive detection. Record a death and confirm reset time and zone.
 No exit route, profile API lookup, Perfume item or menu detection, price card,
 commands, clicks, camera movement or automatic actions.
 
+### Atoms (`combat.atoms`)
+
+In the Mystic Marsh, hold an Atominizer, Charminizer or any lasso to outline Exes
+(green), Wais (orange) and Zees (purple). The marks stay for five seconds when
+you switch away. An Atominizer adds the harvest to each name, for example
+`Exe · X`. A Charminizer joins the closest matching pair with a line and names
+the result at its midpoint. Two Exes make a Wai and two Wais make a Zee.
+The guide considers pairs over one and up to twelve blocks apart. It keeps a
+valid pair until another is at least one block closer.
+
+The shared scan checks worn skins every four ticks within 48 blocks. Same-type
+stands linked by gaps of at most one block share a label above their highest
+box. Each stand keeps its own outline, using normal stand size if dimensions
+are missing. Only the nearest 24 groups are marked. Blocks hide the marks.
+
+Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`, `labels`,
+`labels_gives` and `pair` start on. Turn off `tool_only` for continuous marking
+on the Crimson Isle. Set `color_exe`, `color_wai` and `color_zee` to change the
+colours. Invalid entries use the defaults.
+
+The nearest selected type (`combat.atom_nearest`) and distance in blocks
+(`combat.atom_distance`, one decimal) are available only within six blocks.
+The head read cannot check line of sight, so even this short range can include
+a stand behind a wall. There are no counts, triggers or onscreen distances.
+
+#### Not verified yet
+
+Needs a recording on 26.4. Check all three skins, whether visible name tags
+exclude stands from the read, how many stands belong together and their spacing.
+Check whether clicks hit the stand or another entity with different dimensions.
+Measure the actual merge distance and test merging with another player's charmed
+atom. The guide's distance limits are estimates.
+
 ### Trevor hunts (`combat.trevor`)
 
 On the Farming Islands, Trevor's chat starts a hunt and gives its rarity and zone.
@@ -3407,10 +3440,40 @@ Rules can read `combat.health_bars` and the `combat.target_` values `name`, `lev
 Deferred work includes a textured world bar (a future experimental
 `Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
 needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
-mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), shuriken and
+mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`),
 twilight markers, and crosshair targeting, which needs look direction. See
 [Summons](#summons-632-combatsummons) for summon health and soul warnings.
 
+
+### Shuriken marks
+
+Carry an Extremely Real Shuriken (`FAKE_SHURIKEN`) to see **No shuriken** at a listed
+mob’s feet after one second. The delay gives the server time to load the mark. A trailing
+✯ or U+E01A after health or hits turns the label into a green ✯, even among other icons.
+Only that mob’s own line counts. The original line stays visible. There is no sound or card.
+
+Holding a shuriken also shows stars on unlisted mobs. Reminders skip other players’ slayer
+bosses and stop immediately when the bag runs out. Existing stars stay for the fight.
+A missing star on a later read cannot undo a tag. Two seconds without seeing the mob
+forgets it. A warp clears all marks. Dungeons stay quiet.
+
+| Setting under `combat.shuriken.` | Default and effect |
+| --- | --- |
+| `enabled`, `missing`, `tagged` | All on. Switch the feature, reminders or stars independently. |
+| `names` | 23 comma-separated names including Minos Champion, slayer bosses and rare sea creatures. Match the full name ignoring case, allowing one extra word in front and stripping corruption lettering. Diana mob info already covers Minos Inquisitor, Sphinx, Manticore and King Minos. Add them here to opt in. |
+| `range` | 24 blocks (4–48). Up to 12 labels, nearest first, hidden by walls. |
+| `color_missing`, `color_tagged` | ARGB hex. Invalid entries fall back to red `FFFF5555` and green `FF55FF55` respectively. |
+
+`combat.shurikens` is the carried count, absent at zero. `combat.shuriken_tagged` is true
+or false for the nearest listed living mob within 12 blocks, absent without one.
+`combat.shuriken_applied` supplies `name` once when a previously unmarked mob gains a star
+within 12 blocks. A first sighting with a star is silent. These reads have no sight check
+and cannot identify the thrower.
+
+**Not verified yet.** Check the icon and spacing on slayer and ﴾ … ﴿ names, what two
+stars mean, whether tags expire, whether a shielded Voidgloom accepts a tag during hits,
+and whether the label is readable at the feet of wide mobs. Use the optional Shuriken
+marks playtest step.
 
 ### Damage numbers (#355, `combat.damage`)
 
@@ -4203,6 +4266,42 @@ stacking, slime widths and heights, client health and hits per phase. Check the 
 rhythm and death at twelve marks, how Blobbercysts appear on the client and whether
 the final kill produces `BodyDeath`. Use the optional **Bacte fight** Rift playtest.
 
+
+## Sun Gecko
+
+In the Time Chamber on the Rift Mountaintop, `world.rift_gecko` starts tracking on a real
+Sun Gecko or a filled combo square. Attack a Gecko or fill a square to show the card.
+Leaving, changing server or profile, or five seconds without boss and bar clears the fight.
+The Modifiers menu counts lime glass blocks in slots 19–25. The opening chat list takes
+priority. A divider, twelve lines or two seconds ends that list. Selections are remembered
+per profile across warps.
+
+**Next** counts down from ten hits, one fewer for Culmination and one fewer for Time
+Sliced with over 150 seconds left. Even nine fills against an eight-hit target shows one
+hit left until the multiplier changes. With unknown modifiers you see only the filled
+count. **Health** uses the real tag, then the same player's body if available. Revival
+adds a second 250 health until a low boss (25 or less) reaches 125 or more or is replaced.
+The combo survives that transition. Hold Details for the modifier count and the last
+minute of the three-minute damage countdown.
+
+**Inferred** from SkyHanni's six examples, filled squares measure hits and the green
+fraction measures remaining combo time. A falling bar at x2 or higher warns once at
+one to three green squares and rearms on a rise. The first reading stays quiet. Without
+colours there is no meter or cue. A carried Time Shuriken changes the prompt. All actions
+are manual. The sidebar crossing 30 seconds warns once per visit.
+
+Under `world.rift_gecko.`, `card`, `combo_cue`, `sound`, `deadline` and `mark_fakes` default
+on. Set `warn_at` from 1 to 6 (default 3). Fakes have a question mark on the Gecko line
+and a red outline. Enable `mark_real` for green. Walls hide both outlines.
+Fight values under `world.gecko_` are `combo`, `hits_left`, `combo_left` (percent),
+`health`, `health_max`, `modifiers` (count) and `deadline` (seconds).
+
+### Not verified yet
+
+Use the optional **Sun Gecko** Rift playtest. Check whether Oruo currently offers the
+fight, the bar outside fights, green steps and expiry, the modifier chat lines, real and
+fake tags and entity types, the sidebar after time runs out and the `TIME_KNIFE` item ID.
+No live Sun Gecko recording yet.
 
 ## Living Metal Snake (`world.rift_snake`)
 
@@ -5646,6 +5745,8 @@ Both local variants are unverified. Record exact wording in the events playtest.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 
+An active [area guide](#areas) gives the Warp card one temporary marker that follows the selected entrance.
+
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
 temporary waypoint on this island with the walk from each usable landing. That includes
 party coordinates from `world.chat_coords`. With no fresh marker it looks for your named
@@ -6125,6 +6226,8 @@ There is no automatic sending, resending or retry tag.
 
 ## Guide line (`world.guide_line`)
 
+An [area guide](#areas) adds the set source `area` and can signal arrival from any side, even with radius clearing off.
+
 Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
 straight line, a marker and a distance label. The command stays on your client. It never
 moves you, sends coordinates or changes saved waypoints.
@@ -6175,6 +6278,44 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 
 No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
 completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+
+## Areas
+
+Use `/sbu area` to see the five nearest other places you have visited here, in straight-line
+metres with compass bearings. While guiding, the destination and remaining distance come first.
+Type `/sbu area forest` to draw a line to the nearest known entrance. Exact names win,
+then prefixes, then partial names. Case and accents do not matter. Use `off` or `stop` to
+end an area line and `forget Forest` to remove that place on this island.
+
+One match elsewhere gives you a warp to type yourself when available. It prefers the closest
+usable landing, then the first warp without a known lock. Arrive within two minutes and the
+line starts once the sidebar and position are ready. Another area command cancels this request.
+Leaving the island clears an active line. The mod never sends commands or moves you.
+
+Every 20 ticks the guide checks for an entrance at least 15 blocks closer. It switches quietly.
+Entering the named area ends the line immediately. If radius arrival clears the line but the
+sidebar still disagrees three seconds later, the atlas discards that point.
+
+### What gets saved
+
+`world.areas` and `learn` default on. Learning is silent. Optional `enter_line` shows
+“Entered Forest” for two seconds on a qualifying change. The first reading is a baseline.
+An area change records the block at your feet and where you came from. A three-second stay
+can supply an inside point for a place with no entrance. A missing position, a server or
+island change, or a step over 40 blocks pauses learning for three seconds while the sidebar catches up.
+None and island names are ignored. Private Island, Garden, Crystal Hollows, Glacite Mineshafts,
+dungeons, Kuudra and Alpha are excluded.
+
+The local atlas is shared across profiles. It holds 400 places, up to 60 per island. Entrances
+within 12 blocks merge. Above six, the older of the closest pair retires. Changed data saves
+at most once every 30 seconds and on shutdown or feature restart. No map download or bundled points.
+
+### Needs recording
+
+Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
+names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step.
+Deferred work includes routing via the saved previous area, NPC and shop names, an inventory
+list or HUD card, world border labels, sharing and a starter set from our own recordings.
 
 ## Not done yet
 
@@ -6888,6 +7029,38 @@ party reports its state before the first share, and both key presses on Hypixel.
 
 Lootshare call key and hotspot sharing.
 
+## Creature routes (`fishing.creature_routes`)
+
+On Galatea (`foraging_2`), keep watching for Nessie for five minutes after your
+bobber disappears. A named Nessie at 49–51% health must shrink below 95% of her
+widest observed size when both sizes are known. Within five blocks of either
+entrance, a bell and notice name Driptoad Delve or Dragon's Lair. The distance
+label marks only the fixed entrance for up to 90 seconds. The Share key offers
+the party a line for one minute. Only a press sends it. Arriving mid-flight at
+the entrance gives the label silently. A quiet line replaces the label when
+her size recovers or health drops below 49%. Without a large size for comparison,
+wait for health. Death, a minute unseen or six minutes since first sight ends tracking.
+
+On Lotus Atoll, switch to loot gear on the Puddle Jumper notice. Your catch starts
+a one-minute watch. Five distinct hops followed by a landing, or the final hook
+line, predict loot within 13 seconds. Overlapping rides or widely separated tags
+make hop counts unreliable. A fallback warns at 40 seconds even without tags.
+Only the first warning sounds. A perfect finish ends the oldest ride.
+Both trackers keep up to four encounters and start fresh after every warp.
+
+Under `fishing.creature_routes.`, `enabled`, `nessie`, `nessie_marker`, `nessie_ready`
+(line), `share`, `puddle` and `sound` default on. Set `puddle_seconds` to 30–50.
+Rules can read `fishing.nessie_destination` during a known flight,
+`fishing.puddle_seconds` since the oldest catch and `fishing.puddle_hops` when
+counted (1–5). Triggers are `fishing.nessie_destination` and `fishing.nessie_ready`
+with `destination`, and `fishing.puddle_soon` with elapsed `seconds` and
+`source` (`landing` or `timer`).
+
+**Needs recording.** Check the fleeing tag, half health, both widths, the 26.4
+entrances and whether players call Dragon's Lair “Jade Dragon”. Capture all four
+frog texts with prefixes, the initial five-second wait tag, hop count and time
+from last landing to loot. The 13-second prediction is provisional.
+
 ## Volcano (`fishing.volcano`)
 
 On the Crimson Isle, enable Volcano in `/tab` if it is missing. The card shows the whole
@@ -6923,8 +7096,51 @@ interval. Check whether servers share a volcano. We assume each has its own.
 
 ### Not in this run
 
-Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
+Eruption forecasts, levels or danger colours,
 particles, sharing and Trophy Fish Chance.
+
+## Trophy spots (`fishing.trophy_spots`)
+
+On the Crimson Isle, hold a lava rod or land your bobber in lava. The markers
+stay for ten seconds after both signals stop so you can switch weapons.
+Blue shows where to move or cast. Green confirms the relevant range.
+
+- **Sulphur Skitter** uses your feet. Approach a visible sponge within eight
+  blocks of your eyes. The larger outline extends four blocks beyond every
+  face. Step inside and only the green ore outline remains. To avoid flicker,
+  step more than a quarter block out to turn it blue again. Another ore must
+  improve the gap by a full block to take over. Mining removes the marker.
+- **Steaming-Hot Flounder** uses your own bobber. In Blazing Volcano, cast
+  into a blue disc under the smoke. It turns green in lava within two blocks
+  sideways and three vertically of Y 118. Up to four discs appear within 64
+  blocks. Two matching cloud packets confirm a geyser. Ten seconds of silence
+  removes it. Without packet or body capture only the ore helper works.
+
+All five switches start on. Under `fishing.trophy_spots.`, use `enabled`,
+`sulphur`, `sulphur_box` (large outline only), `geyser` and `labels`.
+Blocks hide all markers. No positions are saved. There is no card or alert.
+
+Walking costs at most one radius-eight search every ten ticks after moving
+half a block. The platform reads 19³ = 6,859 cells including its border,
+with up to 400 visibility rays per search. At 20 ticks per second that is
+13,718 cell lookups per second while walking. Standing still costs one
+search every two seconds. Only the selected ore gets a separate single-cell
+visibility check every two seconds. We retain up to 32 seen corners within
+12 blocks and ignore the counts of neighbouring blocks.
+
+A synthetic JDK 25 check of `VisibleCube.read` with one sponge, air elsewhere
+and a clear ray took 21–32 µs and 27,936 bytes per scan (3,000 warmups,
+three batches of 3,000). This excludes Minecraft chunk and block access and
+ray tracing. Measure the full cost in game with `/sbu cost`.
+
+### Needs recording
+
+Use the optional **Sulphur and geysers** step with video and F3. Recordings
+omit blocks and particles. Check the sidebar spelling, sponge ID, whether the
+four-block range is a cube or ball measured from feet or eyes, the lava level,
+smoke timing, concurrent geysers and lifetime. Verify the cloud signature
+with packet evidence when available. Look for 26.4 sulfur blocks and
+`geyser_*` particles before considering either as a new signal.
 
 ## Lava view (`fishing.lava_view`)
 

@@ -106,6 +106,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
 | [Mouse lock](garden.md#mouse-lock-gardenmouse_lock) | Hold yaw, pitch or both on the Garden | `garden.mouse_lock` (GREY, off) with `enabled`, `axes`, `auto`, `tool_release`, `teleport_blocks`, `menu_release`, `indicator` |
+| [Straight crops](garden.md#straight-crops-gardensteady_crops) | Centre tall flowers and keep pack variants uniform in the Garden | `garden.steady_crops` (SAFE, off) with `center` and `variants` (both on). Boolean values `garden.steady_crops_active` and `garden.steady_crops_available`. No triggers. |
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
@@ -153,6 +154,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Item details](prices.md#item-details-itemsdetails) | On by default | `items.details.enabled`, `obtained` (shift, always, off), `drill`, `midas`, `pet_candy`, `egg` |
+| [Armour colours](prices.md#armour-colours-itemsarmor_color) | On by default | `items.armor_color.enabled`, `unusual` (on), `hex` (shift, always, off). Hover only, no values or triggers. |
 | `items.held_age_days` | Long | Calendar days since acquisition when the date is available and enabled |
 | `items.held_egg_blocks` | Long | Recorded blocks walked with the held Prehistoric Egg, including zero |
 | `items.held_egg_to_next` | Long | Blocks to the next listed step, absent after the last one |
@@ -182,6 +184,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
+| [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -211,6 +214,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
 | [Critters · Lotum](foraging.md#lotum-frogs) | `foraging.critters.lotum` enables frog marks. `range`, `labels` and `color` (`lotum=55D6A0`) apply. | `foraging.critters.lotum_line` defaults to `clicked`, also `nearest` or `off` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
+| [Shulker colours](foraging.md#shulker-colours-foragingshulker_colors) | Boolean `foraging.shulker_colors_active` (rule applies here) and `foraging.shulker_colors_available` (renderer support) | `foraging.shulker_colors.enabled` defaults off. Under the same prefix, `hideonleaf` and `hideonsun` each take `off` or any vanilla dye and default to `magenta`. |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) | Keep, thin or mute each sound group | `fishing.mute.enabled` (off), `.jade`, `.gifts`, `.dolphin`, `.gap_seconds`, `.zones` |
@@ -238,6 +242,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Matriarch](combat-fishing.md#matriarch-combatmatriarch) | Heavy Pearl piles and route in the Belly, when pearls are ready again | `combat.matriarch.enabled`, `.outline`, `.route`, `.near`, `.done_title`, `.sound`, `.lair_line`, `.ready_line`, `.death_cooldown_minutes`, `.pearl_textures` |
+| [Atoms](combat-fishing.md#atoms-combatatoms) | Mystic Marsh outlines, harvest labels and merge guide | `combat.atoms.enabled`, `.tool_only`, `.exe`, `.wai`, `.zee`, `.labels`, `.labels_gives`, `.pair`, `.color_exe`, `.color_wai`, `.color_zee` |
 | [Dojo](combat-fishing.md#dojo-combatdojo) | Live rank, test guides and Challenges summary | `combat.dojo.enabled`, `.card`, `.menu_panel`, `.rank_line`, `.sound`, `.force`, `.stamina`, `.mastery`, `.discipline`, `.swiftness`, `.control`, `.tenacity`, `.mastery_arrow_speed`, `.force_life_tenths`, `.mastery_life_tenths`, `.result_seconds` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
@@ -380,9 +385,11 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
 | [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel` |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | One press shares a fresh catch, or review a catch or waypoint draft | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
+| [Creature routes](combat-fishing.md#creature-routes-fishingcreature_routes) | Nessie's entrance, ready line and party offer, Puddle Jumper loot warning | `fishing.creature_routes.enabled`, `.nessie`, `.nessie_marker`, `.nessie_ready`, `.puddle`, `.puddle_seconds` (40, 30–50), `.sound`, `.share` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Volcano](combat-fishing.md#volcano-fishingvolcano) | Crimson Isle status, age, previous status and estimated Gusher window | `fishing.volcano.hud`, `.show`, `.change_alert`, `.gusher`, `.gusher_alert`, `.sound` |
+| [Trophy spots](combat-fishing.md#trophy-spots-fishingtrophy_spots) | While lava fishing with a spot, `fishing.sulphur_in_range` and `fishing.sulphur_distance` give feet status and gap (one decimal, zero inside). `fishing.geyser_distance` gives whole blocks to the nearest disc and `fishing.geyser_in` requires your bobber. `fishing.sulphur_entered` and `fishing.geyser_entered` carry `distance` from player to spot, at most once each per ten seconds after a quiet first reading. | `fishing.trophy_spots.enabled`, `.sulphur`, `.sulphur_box`, `.geyser`, `.labels` (all on) |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Timer, best splits, recorded routes and descent layers | `world.races` with `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
@@ -397,6 +404,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Living Metal and defense blocks](combat-fishing.md#living-metal-and-defense-blocks-worldrift_metal) | Shows where a struck Living Metal block went and marks defense blocks to break | `world.rift_metal` with `.metal`, `.defense`, `.owner_line`, `.hide_particles`, `.range`, `.max_marks` and `.show_seconds` |
 | [Living Metal suit](combat-fishing.md#living-metal-suit-worldrift_suit) | How far your worn armor has turned into Living Metal, gone once full | `world.rift_suit` with `.hud` and `.full_line` |
 | [Blobbercysts](combat-fishing.md#blobbercysts-worldrift_blobbercysts) | Marks the Blobbercysts of the Bacte fight and counts what is left | `world.rift_blobbercysts` with `.label` and `.range` |
+| [Sun Gecko](combat-fishing.md#sun-gecko) | Keep a combo and distinguish fakes | `world.rift_gecko` with `.enabled`, `.card`, `.combo_cue`, `.sound`, `.deadline` and `.mark_fakes` on, `.mark_real` off and `.warn_at` 3 green squares (1–6) |
 | [Bacte](combat-fishing.md#bacte) | Follow the fight and find your way back | `world.rift_bacte` with `.enabled`, `.card`, `.tentacles`, `.hits`, `.kill_zone`, `.sound`, `.way_back` and `.kill_line` on, `.phase_line` off and `.max_marks` 6 (1–12) |
 | [Living Metal Snake](combat-fishing.md#living-metal-snake-worldrift_snake) | Aim at the head and break the calm tail | `world.rift_snake` with `.marks`, `.card`, `.solo`, `.range`, `.max_snakes`, `.cleared_line` and `.moving_line` |
 | [McGrubber](combat-fishing.md#rift-vermin-and-mcgrubber) | Burgers eaten, remaining Rift Time and Motes bonuses, source | `world.mcgrubber` with `.hud`, `.override`, `.alert` |
@@ -442,6 +450,16 @@ try `/sbu rule add held trigger everyday.hud_layer if shown == true do sound bel
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.
+
+Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
+
+[Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
+`world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
+Use `/sbu area [name]`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
+`world.areas_known` counts places here. `world.area_target` names an active destination.
+`world.area_nearest` and `world.area_nearest_distance` give the closest other area and whole blocks.
+`world.area_learned` supplies `island`, `area`, `x`, `y`, `z`, `entrance`.
+`world.area_guide` supplies `area`, `distance`, `source` (`command` or `arrived_by_warp`).
 
 [Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
 `world.guide_line_target` (coordinates), optional `world.guide_line_name`,
@@ -797,6 +815,11 @@ Player tags publish `combat.player_tags_count` for saved entries and `combat.pla
 for the nearest 30 tagged players in view. Use `/sbu widget add Tagged {combat.player_tags_names}`
 for their comma-separated names, nearest first. Empty values disappear.
 
+[Shuriken marks](combat-fishing.md#shuriken-marks) publishes `combat.shurikens` while carrying
+any and `combat.shuriken_tagged` for the nearest listed mob within 12 blocks. The trigger
+`combat.shuriken_applied` (`name`) fires once on a newly observed change within 12 blocks.
+It cannot tell who threw the shuriken. Set `combat.shuriken.names` to a comma-separated list.
+
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use
 `combat.mob_types_unknown` to check unmapped glyphs and `combat.mob_types_bad_colors` to count invalid overrides.
@@ -888,6 +911,11 @@ immediately and allows five seconds for the reward before firing one completion.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
+[Carpet colours](mining.md#carpet-colours) starts off. Under `mining.carpets.`,
+`color` accepts any dye name (default `red`). The `gray`, `light_blue` and `light_gray`
+switches start on. Boolean values `mining.carpets_active` (a rule applies) and
+`mining.carpets_available` (model hook working) exist while the feature runs. No triggers.
+
 [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) publishes `mining.monolith_`
 values `next`, `next_distance` (straight-line metres), `checked`, `spots`, `visible`,
 `hunting`, `available` and, above zero, `found_session`, `found_total`, `coins_session`
@@ -939,6 +967,12 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
+[Chest reveal](dungeons.md#chest-reveal-dungeonschest_reveal) publishes
+`dungeon.chest_reveal_active` (Boolean) only while revealing loot. On completion
+or a manual skip, `dungeon.chest_revealed` fires once with `tier`, `best` (last
+planned drop name), `value` (whole coins, zero if unknown) and `skipped` (text
+`true` or `false`). Closing the menu or warping cancels the reveal silently.
 
 [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) publishes `dungeon.puzzles_declared`
 (Long) and, after the hint, `dungeon.rare_room_possible` (String, `Trinity`).
@@ -1077,7 +1111,9 @@ distance when known) and `floor_drop_found` (shard).
 
 [Clean tree view](foraging.md#clean-tree-view-foragingclean_trees) publishes
 `foraging.clean_trees_active` (Boolean, a switch applies here), `foraging.clean_trees_hidden`
-(Long, displays hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
+(Long, displays hidden since startup, including ghosts), `foraging.clean_trees_trail_hidden`
+(Long, spark packets hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
+The independent `ghost_logs` and `axe_trail` switches default on. Only `axe_trail` applies in The Park.
 
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
@@ -1207,6 +1243,8 @@ Rescue missions fire `combat.rescue_start` (faction, tier, source), `combat.resc
 caught) and `combat.rescue_learned` (faction, tier, stops, how).
 
 Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source`, `belly_seconds`, `state`, `ready_in`, `pearls_today`, `pearls_session` and `value_session` when known and fires `entered`, `pearl`, `bonus`, `done`, `died` and `ready`.
+
+`combat.atom_nearest` (String, e.g. `Exe`) and `combat.atom_distance` (Double, blocks to one decimal) are absent beyond six blocks. Head reads lack a line-of-sight check, so there are no counts or triggers.
 
 Dojo values use the prefix `combat.dojo_`. Numeric zero and unknown readings are absent.
 
@@ -1562,6 +1600,8 @@ Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).
 Living Metal and defense blocks supply `world.metal_moved` (`distance`) and `world.defense_block` (`count`).
+Sun Gecko publishes `world.gecko_combo`, `world.gecko_hits_left`, `world.gecko_combo_left` (percent), `world.gecko_health`, `world.gecko_health_max`, `world.gecko_modifiers` (count) and `world.gecko_deadline` (seconds) while fighting. Triggers are `world.gecko_combo_low` and `world.gecko_combo_up` (current `combo`), `world.gecko_combo_lost` (previous `combo`) and `world.gecko_revived`.
+
 Living Metal suit supplies the values `world.suit_percent` and `world.suit_full` (Long) and the trigger `world.suit_piece_full` (`item`, `full`).
 Blobbercysts supply the values `world.blobbercysts` (Long) and `world.blobbercyst_distance` (Double) and the triggers `world.blobbercysts_appeared` and `world.blobbercysts_cleared` (`count`).
 Bacte publishes `world.bacte_phase`, `world.bacte_health`, `world.bacte_health_max`, `world.bacte_tentacles`, `world.bacte_tentacle_distance` (nearest in metres), `world.bacte_seconds`, `world.bacte_arena_seconds` (remaining), `world.bacte_kills` and `world.bacte_best_seconds`. Triggers are `world.bacte_phase_up` (phase), `world.bacte_tentacle` (count), `world.bacte_kill_zone` (seconds once per episode) and `world.bacte_killed` (seconds if timed).
@@ -1870,6 +1910,19 @@ completed duration across warps. With a profile, `away.limbo_count`, `away.limbo
 
 Each confirmed stay fires `everyday.away_started` with `kind` and `everyday.away_ended`
 with `kind`, `seconds` and `count` (this session for that kind). A warp never repeats them.
+
+## Server queue
+
+[Server queue](everyday.md#server-queue) uses `everyday.queue.` settings. The feature,
+`card`, `ready_line` and `ready_sound` default on. The line and bell work independently.
+`min_wait` sets the minimum wait for either alert in seconds (default 30, range 0–600).
+Switching the feature off forgets the wait.
+
+While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Long).
+`queue.per_minute` is the recent net speed (Double, one decimal).
+`queue.eta_seconds` (Long) appears only with a usable estimate, even with the card off.
+`everyday.queue_started` gives `position`. On arrival, `everyday.queue_done` gives
+`waited` in seconds and `first_position`, even for short waits. A timeout fires no arrival.
 
 ## Rabbit collection
 

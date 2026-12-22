@@ -7,6 +7,13 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.world.InteractionHand;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
@@ -66,6 +73,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
@@ -91,6 +99,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * World-based client game test: {@code gradlew :platform:runClientGameTest} creates a singleplayer
@@ -302,6 +311,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
+            SteadyCropsGameTest.run(context, world, mod, this::check);
+            ShulkerColorsGameTest.run(context, world, mod, this::check);
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
@@ -380,7 +391,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             activities(context, mod);
             hudEditor(context, mod);
             tabWidgets(context, mod);
+            carpets(context, mod);
             islandSky(context, mod);
+            axeTrail(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -402,6 +415,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             looks(context, world, mod);
             motion(context, world, mod);
             new TooltipGameTest(context, world, mod, this::check).run(false);
+            armorColor(context, mod);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
             new MenuScaleGameTest(context, world, mod, this::check).run();
         }
@@ -557,6 +571,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new TooltipGameTest(context, world, mod, this::check).run(true);
+            armorColor(context, mod);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
             new MenuScaleGameTest(context, world, mod, this::check).run();
         }
@@ -1454,6 +1469,128 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
     }
 
+    private void carpets(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("mining.carpets.enabled", false);
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        float pitch = context.computeOnClient(client -> client.player.getXRot());
+        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        var center = context.computeOnClient(client -> client.player.blockPosition().south(3));
+        var positions = List.of(center.west(), center, center.east());
+        var carpets = net.minecraft.world.level.block.Blocks.CARPET;
+        var samples = List.of(carpets.gray(), carpets.lightBlue(), carpets.lightGray());
+        var gray = carpets.gray().defaultBlockState();
+        var red = carpets.red().defaultBlockState();
+        var original = context.computeOnClient(client -> client.getModelManager().getBlockStateModelSet().get(gray));
+        var saved = context.computeOnClient(client -> positions.stream().map(client.level::getBlockState).toList());
+        var floors = context.computeOnClient(client -> positions.stream()
+                .map(pos -> client.level.getBlockState(pos.below())).toList());
+        context.setScreen(() -> null);
+        try {
+            context.runOnClient(client -> {
+                client.player.setXRot(28);
+                client.player.setYRot(0);
+                for (int i = 0; i < positions.size(); i++) {
+                    var pos = positions.get(i);
+                    client.level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    client.level.setBlock(pos, samples.get(i).defaultBlockState(), 2);
+                }
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "mining_3", null));
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            waitForCarpetRebuild(context);
+            context.runOnClient(client -> {
+                check("Block looks available", mod.services().blockLooks().available());
+                var models = client.getModelManager().getBlockStateModelSet();
+                check("Grey carpet draws red", models.get(gray) == models.get(red) && models.get(gray) != original);
+                check("Grey carpet stays grey in world", client.level.getBlockState(positions.getFirst()) == gray);
+            });
+            context.takeScreenshot("sbu-carpets-on");
+            context.runOnClient(client -> {
+                settings.override(enabled, false);
+                mod.kernel().features().refresh();
+            });
+            waitForCarpetRebuild(context);
+            check("Grey carpet restored", context.computeOnClient(client ->
+                    client.getModelManager().getBlockStateModelSet().get(gray) == original));
+            context.takeScreenshot("sbu-carpets-off");
+        } finally {
+            context.runOnClient(client -> {
+                client.player.setXRot(pitch);
+                client.player.setYRot(yaw);
+                mod.session().accept(previous);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+                for (int i = 0; i < positions.size(); i++) {
+                    var pos = positions.get(i);
+                    client.level.setBlock(pos.below(), floors.get(i), 2);
+                    client.level.setBlock(pos, saved.get(i), 2);
+                }
+            });
+        }
+    }
+
+    private static void waitForCarpetRebuild(ClientGameTestContext context) {
+        // The shared rebuild throttle uses wall time even when test ticks run faster.
+        long start = System.nanoTime();
+        while (System.nanoTime() - start < 2_100_000_000L) context.waitTicks(2);
+        context.waitTicks(10);
+    }
+
+    private void axeTrail(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("foraging.clean_trees.enabled", true);
+        var trail = Setting.toggle("foraging.clean_trees.axe_trail", true);
+        try {
+            context.runOnClient(client -> {
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "foraging_2", null));
+                settings.override(enabled, true);
+                settings.override(trail, true);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            long before = context.computeOnClient(client -> {
+                var services = mod.kernel().services();
+                var limits = services.get(RenderLimits.class);
+                check("Galatea trail rule active", limits.current().treeDebris().trail());
+                long count = limits.axeTrailHidden();
+                var player = client.player;
+                var hand = player.getMainHandItem();
+                var received = new java.util.ArrayList<Integer>();
+                var watch = services.get(Particles.class).watchSent(Set.of("minecraft:wax_on"));
+                var listener = mod.kernel().events().subscribe(Id.of("test.axe"), ParticleSent.class,
+                        EventPriority.NORMAL, event -> received.add(event.count()));
+                try {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, skyblockItem(Items.DIAMOND_AXE,
+                            "TREECAPITATOR_AXE", "Treecapitator"));
+                    for (int amount : new int[] {2, 3}) {
+                        player.connection.handleParticleEvent(new ClientboundLevelParticlesPacket(
+                                ParticleTypes.WAX_ON, false, false, player.getX(), player.getY(), player.getZ(),
+                                0f, 0f, 0f, 1f, amount));
+                    }
+                    check("both wax packets reached throw tracking", received.equals(java.util.List.of(2, 3)));
+                } finally {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, hand);
+                    listener.close();
+                    watch.close();
+                }
+                return count;
+            });
+            context.waitTicks(6);
+            context.runOnClient(client -> check("only the axe trail was suppressed",
+                    mod.kernel().services().get(RenderLimits.class).axeTrailHidden() == before + 1));
+        } finally {
+            context.runOnClient(client -> {
+                mod.session().accept(previous);
+                settings.clearOverride(trail);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+        }
+    }
+
     private void islandSky(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var settings = mod.kernel().settings();
         var enabled = Setting.toggle("performance.sky.enabled", false);
@@ -1946,6 +2083,28 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     // ---- Inventory, chests and SkyBlock menus (design-language.md 9.4 and 9.5) ----------------------
 
     private static final String PANE = " ";
+
+    private void armorColor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        check("one armour swatch reads the stack colour", context.computeOnClient(client -> {
+            var inventory = client.player.getInventory();
+            var saved = inventory.getItem(9);
+            var settings = mod.kernel().settings();
+            var hex = Setting.choice("items.armor_color.hex", "shift", "shift", "always", "off");
+            var previous = settings.get(hex);
+            try {
+                settings.set(hex, "always");
+                var stack = skyblockItem(Items.LEATHER_CHESTPLATE, "FAIRY_CHESTPLATE", "Fairy Chestplate",
+                        "RARE CHESTPLATE");
+                stack.set(DataComponents.DYED_COLOR, new DyedItemColor(0x1F0030));
+                inventory.setItem(9, stack);
+                return Screen.getTooltipFromItem(client, inventory.getItem(9)).stream()
+                        .filter(line -> line.getString().contains("#1F0030")).count() == 1;
+            } finally {
+                inventory.setItem(9, saved);
+                settings.set(hex, previous);
+            }
+        }));
+    }
 
     /** A SkyBlock item: custom data with its id, a name and the rarity line as the last lore line. */
     static ItemStack skyblockItem(Item item, String id, String name, String... lore) {

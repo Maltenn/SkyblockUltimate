@@ -417,6 +417,29 @@ rerolled lore, single essence and shard quantities, books, starred and shiny dro
 Spirit. Iron is supported only by Odin and excluded here. A used feather is charged
 only from the open reroll button. Croesus overview strikethrough needs styled lore.
 
+### Chest reveal (`dungeons.chest_reveal`)
+
+Off by default. In a dungeon, Obsidian and Bedrock blocks cover the loot pictures.
+Each turns into a brief flash of glass in the drop's rarity colour, then the item.
+The real tooltip, stack count, chest cost and buttons remain available. Claim immediately
+if you like. The chest profit panel and covered slot labels return as the loot appears.
+
+Move to a covered slot to show that drop. The first slot under the pointer is ignored
+until you move to another slot. Hold Shift over a slot or move to Open or Reroll
+to skip the rest. Reopening a chest with the same tier and drops skips the effect,
+even across warps. A reroll with different loot plays again. The last 32 combinations
+are remembered until you turn the feature off or quit. Identical rolls can look alike.
+
+Under `dungeons.chest_reveal.`, `obsidian` and `bedrock` default on. Set `seconds` from
+1 to 5 (default 2). Turn on `croesus` to include Dungeon Hub chests. The run list
+always shows its usual contents and cost. Chest profit's price settings put the most
+valuable drop last. Unpriced drops go first by rarity and slot. Without full contents
+within 250 ms, the reveal uses slot order. `sound` defaults on for a final drop worth
+at least `sound_value` coins (default 5,000,000). Skipping is silent.
+
+**Not verified yet.** Check for a frame of exposed loot before the first menu reading,
+whether loot arrives in multiple packets, and the live names of books and essence.
+
 ## Three Weirdos (`dungeons.weirdos`, #263)
 
 Talk to the NPCs. The dungeon panel shows possible names, then the agreed holder. World labels
