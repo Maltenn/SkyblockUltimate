@@ -852,9 +852,60 @@ Triggers are `garden.greenhouse_stage_read` (seconds, first reading or deadline 
 over five seconds), `garden.greenhouse_stage_ready` (overdue_seconds, even if muted)
 and `garden.greenhouse_diagnosed` (status, harvestable, water, once per open).
 
-Still to come are paste previews (head display names on `HeadStand` and ghost models
-in `WorldShapes`), DNA Analyzer (name colour on `MenuItem`) and Phantomleaf
-(triangulation using the existing `Sounds` service).
+Paste previews still need head display names on `HeadStand` and ghost models in `WorldShapes`.
+
+## DNA Analyzer (garden.dna_analyzer)
+
+Open Jake's Crop Analyzer on the Farming Islands or call Jake through the Abiphone from
+any island. The helper waits for a title ending in ` DNA` and 36 strands in slots 9 through
+44. Each column must contain one red (c), yellow (e), blue (9) and green (a) DNA name.
+A partial column clears guidance until the next complete update.
+
+Swap the two highlighted cells in one column. Numbers show later swaps through step eight.
+A shared cell shows its earliest step. The side panel counts down to **Solved**. The helper
+reads the board again after each change, including an unexpected move. Only the player
+makes moves. Close on slot 49 asks for a second click within three seconds while unsolved.
+When the platform omits the slot, the guard requires a unique Close icon at 49.
+
+The model follows SkyHanni DnaAnalyzerSolver.kt. Each colour can move at most one row
+between neighbours. A permutation cycle of length n takes n minus one exchanges. We keep
+the cheapest connected path through the 24 possible orders in each column.
+`ends` defaults to `auto` (try fixed first and remember a successful free fallback for
+this menu). `fixed` locks the outside columns and `free` allows moving them. With nine
+columns, even reversing four rows takes at most six adjacent exchanges across eight gaps,
+so fixed ends always admit a path under this model. Auto cannot infer server rules from a
+rejected move. `marks`, `numbers`, `panel` and `guard_close` default on.
+
+`garden.dna_swaps_left` exists only on a valid board. `garden.dna_solved` fires once
+with the opening count in `swaps` when an initially unsolved board connects.
+
+**Not verified yet.** Record the exact title, strand name and item id, how two cells are
+exchanged, whether ends move and whether the server accepts the proposed solution.
+
+## Phantomleaf (garden.phantomleaf)
+
+In the Garden Greenhouse, Poof starts a hunt. Walk slowly to narrow the highlighted
+blocks. The card shows the count, a walking hint for several spots and distance for one.
+Found, failure, island change or inactivity clears the card, markers and sound watch.
+There are no chat announcements.
+
+From SkyHanni PhantomleafSolver.kt, unverified with us, the sound is
+`minecraft:block.note_block.basedrum` at pitch 0.61 through 0.62, horizontal distance
+is 30 times (1 minus volume) from player feet and the hiding block is at y = 74.
+We intersect rings of block centres across readings. Repeated drums in the same player
+block within 80 ms are ignored. Contradictions restart from the latest ring with a
+five-second hint. The last reading retains both player and sound positions for debugging.
+
+`marks`, `beam` and `card` default on. The helper waypoint style applies. `max_marks`
+defaults to 12 (1 to 50), `tolerance` to 0.01 blocks (0.001 to 0.2), and
+`timeout_seconds` to 120 (30 to 600). Only a single spot gets a beam.
+`garden.phantomleaf_spots` counts candidates after a reading and `garden.phantomleaf_spot`
+gives the unique block as x,y,z. `garden.phantomleaf_located` fires once per hunt with
+x, y and z. `garden.phantomleaf_found` fires on the success line during a hunt.
+
+**Not verified yet.** The December 14 and 17 recordings only show mutation listings
+or a locked crop. Record all three chat lines, drum id, pitch and volume at measured
+distances. Compare sound origin with player and plant positions and check height on each plot.
 
 ## Pest profit (#618, `garden.pest_profit`)
 

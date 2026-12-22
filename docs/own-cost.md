@@ -441,4 +441,6 @@ also checks one decode over 100 ticks with a fixed picture.
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
+| `garden.dna_analyzer` | Validate 36 cells. Cache by colours and ends rule. At most 9 x 24 x 24 transitions per pass. Constant-time slot lookup, guard checks slot first. | One title suffix check per menu update |
+| `garden.phantomleaf` | Hunt-only watch and one timeout check per second. Scan ring intervals within 63 x 63, then filter survivors. Rebuild marks on changes only. | Garden chat substring check, no idle watch or timer |
 | `garden.weight` | First menu contents only, gated by type or Anita title, then crop id or item name before lore. Farming XP checks skill first. Held items check tool mapping before counters. Recompute on changes, update the HUD through values, save closes at most once a minute and on deactivate. | No tick listener or network |

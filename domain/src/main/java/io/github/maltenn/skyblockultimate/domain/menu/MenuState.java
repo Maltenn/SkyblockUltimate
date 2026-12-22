@@ -93,12 +93,21 @@ public final class MenuState {
         events.post(new MenuChanged(Optional.ofNullable(next), previous));
     }
 
-    private static MenuItem item(SlotItem slot) {
+    private static char nameColor(String formatted) {
+        for (int i = formatted.indexOf('\u00a7'); i >= 0 && i + 1 < formatted.length();
+                i = formatted.indexOf('\u00a7', i + 2)) {
+            char code = Character.toLowerCase(formatted.charAt(i + 1));
+            if ("0123456789abcdef".indexOf(code) >= 0) return code;
+        }
+        return '\0';
+    }
+
+    static MenuItem item(SlotItem slot) {
         List<String> lore = new ArrayList<>(slot.lore().size());
         for (GameText line : slot.lore()) {
             lore.add(CleanText.clean(line.plain()));
         }
         return new MenuItem(slot.slot(), slot.itemId(), Optional.ofNullable(slot.skyblockId()), slot.count(),
-                CleanText.clean(slot.name().plain()).strip(), lore, slot.glint());
+                CleanText.clean(slot.name().plain()).strip(), lore, slot.glint(), nameColor(slot.name().formatted()));
     }
 }
