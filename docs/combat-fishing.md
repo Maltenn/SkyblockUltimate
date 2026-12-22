@@ -7303,6 +7303,58 @@ Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading par
 shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
+## Fishing wormholes (`fishing.wormholes`)
+
+Hold a rod on Lotus Atoll or the Crimson Isle. A purple ring follows the measured
+water or lava surface. The label shows distance. Both respect walls. The ring turns
+green and the Wormhole card says **In** when your own bobber is within the ring
+or up to 0.25 blocks beyond it, within 3 blocks vertically. A miss of up to 3 blocks
+shows the distance outside. The card shares the Hotspot position within 24 blocks.
+Hold details for other wormholes and the number of places learned on this island.
+
+SkyOcean's WormholeAPI identifies server enchant packets (4 at -1.2) and portal
+packets (5 at 0.25). Without server packet capture the feature stays silent.
+Up to four candidates each keep 96 samples for at most 10 seconds. Eight samples
+spanning a second confirm a ring. Twice a second at most, discard samples over
+5 blocks from the horizontal median, centre the remaining extent and take half the
+wider span rounded to half a block (1 to 5). Median height gives the surface.
+One isolated sample beyond the confirmed rim and quarter-block tolerance
+cannot expand it until another sample supports expansion.
+Four seconds of silence clears the ring quietly, even for the last wormhole.
+
+Feesh WormholeGoneAlert.kt supplies the exact chat line `Your Wormhole closed up...`.
+It produces one small line and ping even if the particles stopped first. The last
+ring fished within 30 seconds disappears immediately. Server or island changes
+clear live state. Fishing watches end 60 seconds after the last sighting of your
+bobber unless you still hold a rod.
+
+Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card`, `closed_line` and
+`learn` start on. Learning saves each confirmed centre once on this PC per profile,
+network and island, merging nearby sightings and keeping up to 64 places.
+`seen_spots` starts off. Enable it for grey history labels within 64 blocks,
+omitted within 15 blocks of a live wormhole.
+
+Values under `fishing.wormhole_` are `count`, `distance` (nearest whole metres),
+`in` (absent without body capture) and `card`. Triggers use the same prefix.
+`seen` carries x, y, z and distance once per confirmation after the first five
+seconds. `entered` carries player distance to the centre. `closed` has no fields
+and still fires with `closed_line` off.
+
+### Not verified yet
+
+Check both islands for disc versus edge particles, range, packet cadence, actual
+radius, confirmation and expiry timing. Check for other Crimson Isle portal packets
+with the same signature, whether bystanders receive the closing line and whether
+spots recur. `/sbu record` can establish chat wording, location, warp timing and
+captured bobber positions. FactRecorder uses FactCodec, which has no particle
+packet fact. Compare the overlay with live footage for alignment and use live
+packet observations to validate signatures and timing.
+
+### Not in this run
+
+Froggles direction needs text display capture. Particle hiding needs `RenderLimits`.
+Sharing, filled surfaces and columns remain follow-ups.
+
 ## Dojo (combat.dojo)
 
 On by default, SAFE and display only. In the Crimson Isle Dojo, Master Tao's start line arms

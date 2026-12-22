@@ -17,6 +17,10 @@ final class HotspotSpots {
 
     int size() { return entries.size(); }
 
+    List<Vec3> centres() {
+        return entries.stream().map(Entry::centre).toList();
+    }
+
     private Entry nearest(Vec3 point, double limit) {
         Entry best = null;
         for (var entry : entries) {

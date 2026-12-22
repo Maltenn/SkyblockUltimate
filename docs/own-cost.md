@@ -82,6 +82,7 @@ misses. It does not exercise a crowded sea creature fight.
 | Bait, menu open | 1.17 / 388 | 0.97 / 0 | Skip menus without items |
 | Ready to fish, menu contents | 0.71 / 716 | 1.56 / 25 | Reuse the storage matcher and one toggle matcher per sack |
 | Ready to fish, menu open | 0.70 / 393 | 0.18 / 0 | Skip menus without items |
+| Wormholes, server packets | Unmeasured | Unmeasured | Check type, count and speed first. Four buffers of 96 samples, geometry at most twice per second, unchanged shapes reused. Packet watch, timer and scan demand only while fishing. |
 
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for

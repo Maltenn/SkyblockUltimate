@@ -3536,6 +3536,32 @@
             "fishing.hotspots"
           ],
           "optional": true
+        },
+        {
+          "id": "wormholes",
+          "title": "Fishing wormholes",
+          "where": "Lotus Atoll",
+          "todo": [
+            "Hold a rod and walk along the water",
+            "Find a wormhole by its particles",
+            "Cast into it, then just outside it",
+            "Fish until it closes",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "The ring sits on the edge of the particles",
+            "Card says In only with the bobber inside",
+            "One small line when yours closes",
+            "No ring where there is no wormhole",
+            "Nothing is announced after the warp"
+          ],
+          "features": [
+            "fish-wormholes"
+          ],
+          "enable": [
+            "fishing.wormholes"
+          ],
+          "optional": true
         }
       ]
     },
