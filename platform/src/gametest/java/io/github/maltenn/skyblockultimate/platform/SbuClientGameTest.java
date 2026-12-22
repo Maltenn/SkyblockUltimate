@@ -896,6 +896,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("the Garden HUD draws in the small window", context.computeOnClient(client ->
                     !mod.hud().runtime().drawnRects().isEmpty()));
             context.takeScreenshot("sbu-gametest-hud-854x480");
+            // A third card on the left, ending where the chat's six lines would begin.
+            context.computeOnClient(client -> {
+                mod.hud().layout().put(null, GARDEN, mod.hud().runtime().defaultLayout(GARDEN).withPlacement(
+                        io.github.maltenn.skyblockultimate.api.hud.Placement.screen(
+                                io.github.maltenn.skyblockultimate.api.ui.Anchor.TOP_LEFT, 8, 112)));
+                return null;
+            });
             for (int i = 1; i <= 8; i++) {
                 world.getServer().runCommand("tellraw @a \"Line " + i + " of a chat that is longer than its room\"");
             }
@@ -909,7 +916,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 return clear ? "" : component.getLinesPerPage() + " lines from " + top + ", cards " + mod.hud().cards();
             });
             check("a long chat stays under the cards on the left " + chat, chat.isEmpty());
+            check("a card near the chat takes lines from it", context.computeOnClient(client ->
+                    client.gui.hud.getChat().getLinesPerPage()) < 6);
             context.takeScreenshot("sbu-gametest-chat-854x480");
+            context.computeOnClient(client -> {
+                resetLayout(mod);
+                return null;
+            });
+            context.waitTicks(10);
+            check("the chat has its lines back when the card is gone", context.computeOnClient(client ->
+                    client.gui.hud.getChat().getLinesPerPage()) == 6);
             quickNav(context, world, mod, true);
         }
         write();
@@ -2219,9 +2235,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             pointAtTab(context, mod, "pets");
             String size = small ? "sbu-quicknav-small-" : "sbu-quicknav-";
             context.takeScreenshot(size + "top");
-            check("quick navigation tabs stay inside the menu's width", context.computeOnClient(c ->
-                    Math.abs(mod.menuButtons.bounds("pets").orElseThrow().centerX()
-                            - c.getWindow().getGuiScaledWidth() / 2f) < 88));
+            // A tall menu in the small window leaves no room above it: the tabs are a list beside it.
+            check(small ? "quick navigation is a list beside a tall menu, on the screen"
+                    : "quick navigation tabs stay inside the menu's width", context.computeOnClient(c -> {
+                        Rect pets = mod.menuButtons.bounds("pets").orElseThrow();
+                        float width = c.getWindow().getGuiScaledWidth();
+                        return small ? pets.x() >= width / 2f + 88 && pets.right() <= width
+                                : Math.abs(pets.centerX() - width / 2f) < 88;
+                    }));
             // The side list (round 10; eight buttons since round 11), then back to the default.
             for (String layout : List.of("side")) {
                 context.runOnClient(c -> mod.kernel().settings().set(
