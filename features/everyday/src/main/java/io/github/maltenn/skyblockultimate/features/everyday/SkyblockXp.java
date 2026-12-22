@@ -56,9 +56,9 @@ public final class SkyblockXp implements Feature {
     private Settings settings;
     private Tracker tracker;
     private Triggers triggers;
-    private long levels;
     private List<OptionalLong> pendingLevels = List.of();
     private String sources = "";
+    private String profile;
 
     @Override
     public void activate(FeatureContext context) {
@@ -85,8 +85,14 @@ public final class SkyblockXp implements Feature {
         context.own(settings.onChange(CHAT, ignored -> burst.clear()));
         context.own(settings.onChange(HUD, ignored -> publish()));
         context.own(settings.onChange(NEXT_UNLOCK, ignored -> publish()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
-        context.on(ProfileChanged.class, ignored -> reset());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // Empty means the connection changed (every warp). The tracker clears its session on a switch.
+            if (id.isPresent()) identify(id.get());
+        }));
+        context.on(ProfileChanged.class, change -> {
+            if (change.previous().isPresent()) reset();
+        });
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         context.on(SkyblockXpGained.class, this::gain);
         values.get(SkyblockValues.SKYBLOCK_LEVEL).ifPresent(level::onLevel);
         // The tab reader publishes the level before the profile. Wait for the widget from
@@ -114,12 +120,22 @@ public final class SkyblockXp implements Feature {
         burst.configure(settings.get(GROUP_SECONDS), settings.get(MIN_XP));
     }
 
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        if (profile != null) reset();
+        else {
+            for (var publisher : List.of(session, rate, ups, panel)) publisher.clear();
+            updateSources();
+            publish();
+        }
+        profile = id;
+    }
+
     private void reset() {
         burst.clear();
         tracker.resetSession();
         level = new XpLevel();
         pendingLevels = List.of();
-        levels = 0;
         sources = "";
         for (var publisher : List.of(last, reason, session, rate, progress, toNext, ups, unlock, panel)) {
             publisher.clear();
@@ -194,6 +210,10 @@ public final class SkyblockXp implements Feature {
         }
     }
 
+    private long levels() {
+        return Math.round(tracker.session("levels"));
+    }
+
     private long total() {
         return Math.round(tracker.session("total"));
     }
@@ -207,7 +227,7 @@ public final class SkyblockXp implements Feature {
         if (gained > 0) {
             session.set(gained);
             rate.set(hourly);
-            ups.set(levels);
+            ups.set(levels());
         }
         if (settings.get(HUD) && gained > 0) {
             panel.set(new XpCard.Panel(level.level(), level.progress(), gained, sources, hourly,
@@ -220,7 +240,9 @@ public final class SkyblockXp implements Feature {
     }
 
     private void levelUp(OptionalLong number) {
-        ups.set(++levels);
+        tracker.add("levels", 1);
+        long levels = levels();
+        ups.set(levels);
         if (settings.get(LEVEL_TITLE)) alerts.notice("minecraft:experience_bottle", title(number), 3);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
         triggers.fire(Id.of("skyblock_xp.level_up"), number.isPresent()
