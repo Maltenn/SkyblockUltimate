@@ -4290,6 +4290,34 @@
           "optional": true
         },
         {
+          "id": "shulker_colors",
+          "title": "Hideonleaf colour",
+          "where": "Galatea canopy, then Torrhus Canyon",
+          "todo": [
+            "Find a Hideonleaf, note its own colour",
+            "Turn on foraging.shulker_colors",
+            "Look from near and far, then from behind leaves",
+            "Change hideonleaf to cyan, then to off",
+            "Catch one",
+            "Do the same with a Hideonsun in Torrhus Canyon"
+          ],
+          "judge": [
+            "The shulker changes colour at once",
+            "Nothing shows through leaves or walls",
+            "Critters outline and label still appear",
+            "Catching works and counts as before",
+            "Note shulkers that kept their colour"
+          ],
+          "features": [
+            "forage-shulker"
+          ],
+          "enable": [
+            "foraging.shulker_colors",
+            "foraging.critters"
+          ],
+          "optional": true
+        },
+        {
           "id": "fusion",
           "title": "Shard fusion",
           "where": "Galatea Fusion House, or Kysha on the Abiphone",

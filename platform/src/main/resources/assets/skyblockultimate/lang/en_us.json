@@ -652,6 +652,8 @@
   "skyblockultimate.feature.foraging.beacon.desc": "Helps match the beacon's color, speed and pitch.",
   "skyblockultimate.feature.foraging.critters": "Critter finder",
   "skyblockultimate.feature.foraging.critters.desc": "Marks nearby critters and shows their distance.",
+  "skyblockultimate.feature.foraging.shulker_colors": "Shulker colors",
+  "skyblockultimate.feature.foraging.shulker_colors.desc": "Choose separate colors for visible Hideonleaf and Hideonsun.",
   "skyblockultimate.feature.foraging.hotf": "Forest perks",
   "skyblockultimate.feature.foraging.hotf.desc": "Shows Heart of the Forest perks and upgrade costs.",
   "skyblockultimate.feature.foraging.hunting_box": "Hunting Box",

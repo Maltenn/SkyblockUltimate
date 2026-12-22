@@ -19,6 +19,7 @@ for the measurements and workloads.
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters · Lotum](#lotum-frogs) | Lotus Atoll (`lotus_atoll`) | Named frogs, line to the last hit or nearest frog, shard counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
+| [Shulker colours](#shulker-colours-foragingshulker_colors) (`foraging.shulker_colors`) | Galatea and Torrhus Canyon | Optional vanilla dye per kind |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
 | [Desert Temple](#desert-temple-foragingdesert_temple) (`foraging.desert_temple`) | Torrhus Canyon (`foraging_3`), Desert Temple and Torrhus Springs | Button order with the next button, statue directions |
@@ -636,8 +637,40 @@ in the replay file.
 This release learns places locally. There is no pathfinding API or bundled spawn list.
 A curated list could follow in SkyblockUltimate-Data. Separate work covers Mossybit,
 Shellwise, Coralot, Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
-catch flavour filtering in everyday. There is no glow, entity recolouring, through-wall
-mob highlighting or automation of lassos, nets or hits.
+catch flavour filtering in everyday. See Shulker colours below for optional recolouring.
+There is no glow, through-wall mob highlighting or automation of lassos, nets or hits.
+
+## Shulker colours (`foraging.shulker_colors`)
+
+SAFE and off by default. Turn it on to pick out a green Hideonleaf among leaves.
+The game draws the chosen vanilla shulker texture at any distance it normally draws
+the mob. The Critters outline and label keep their own range and read the original dye.
+Hidden mobs stay hidden. Hitboxes, catching, packets, boxes and bullets stay unchanged.
+There is no card, alert or new trigger. Use `foraging.critter_seen` for sightings.
+
+| Setting under `foraging.shulker_colors.` | Default | Which visible shulkers change |
+| --- | --- | --- |
+| `hideonleaf` | `magenta` | Green on Galatea (`foraging_2`) |
+| `hideonsun` | `magenta` | Yellow, orange or brown in Torrhus Canyon (`foraging_3`) |
+
+Choose any of the 16 vanilla dyes or `off` for each kind. Matching the original dye
+leaves that colour alone. Safari and all other islands keep their colours.
+Skyblocker's GalateaGlowAdder and TorrhusCanyonGlowAdder supply the dye evidence.
+SkyOcean also recolours other Galatea shulkers, which we leave alone.
+
+`foraging.shulker_colors_active` means a rule applies here.
+`foraging.shulker_colors_available` reports renderer support, checked every 20 ticks.
+Both are Boolean and publish changes only. Check **Shulker colours** in diagnostics
+if the texture stays the same. A failed hook leaves vanilla colours in place.
+
+**Cost.** Island and setting changes update the plan. The client tick rebuilds a
+16-slot table only for changed rules. Extraction returns immediately when idle and
+otherwise uses a dye lookup with no allocation, mob scan or chunk rebuild.
+
+**Not verified yet.** Record both live modes and check that Hideonleaf is a green
+shulker entity rather than a display. Note other Galatea shulkers and their colours.
+Confirm Hideonsun dyes before extending the Critters dye check beyond yellow as a
+follow-up. Check magenta against the canopy and try packs with custom shulker textures.
 
 ## Hunting Box (#406)
 
