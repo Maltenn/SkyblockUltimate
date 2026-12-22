@@ -78,6 +78,15 @@ class SupplyRunTest {
     }
 
     @Test
+    void aGiantUnderTheLavaMarksTheHeadItHoldsUp() {
+        assertTrue(SupplyRun.PILE_BLOCKS.contains("minecraft:player_head"));
+        run.scan(List.of(new BlockSeen("minecraft:player_head", new Vec3(-90, 62, -110), BlockSeen.Holder.CARRIED,
+                OptionalInt.of(9))), List.of(), new Vec3(-80, 78, -110), NOW);
+        assertEquals(SupplyRun.Phase.SUPPLIES, run.snapshot().phase());
+        assertEquals(List.of(new Vec3(-90, 75, -110)), run.snapshot().piles());
+    }
+
+    @Test
     void learnsRoundedSpotsAndFirstBallistaAcrossRuns() {
         var tags = new ArrayList<NameTag>();
         tags.add(new NameTag(1, "Supply here", ORIGIN.add(.2, 0, 0)));
