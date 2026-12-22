@@ -162,4 +162,15 @@ class GardenWarpTest {
         assertEquals(2, rare.size(), "a new visit");
     }
 
+    @Test void contestWarningComesOncePerContest() {
+        var soon = listen("garden.contest_soon");
+        tab("Jacob's Contest:", " Starts in: 2m", " ○ Mushroom");
+        assertEquals(1, soon.size());
+        hubAndBack("Jacob's Contest:", " Starts in: 1m", " ○ Mushroom");
+        assertEquals(1, soon.size());
+        wait(3600);
+        tab("Jacob's Contest:", " Starts in: 2m", " ○ Wheat");
+        assertEquals(2, soon.size());
+    }
+
 }
