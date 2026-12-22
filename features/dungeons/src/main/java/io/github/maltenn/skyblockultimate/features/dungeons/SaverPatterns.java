@@ -22,6 +22,10 @@ final class SaverPatterns {
     static final TextPattern PHOENIX = TextPattern.of("chat.saver.phoenix",
             START + "(?:rekindle\\s*[!:.-]+\\s*)?(?:your )?phoenix pet\\b.*?\\bsaved you\\b.*",
             "Your Phoenix Pet saved you from certain death!");
+    /** Source: SkyOcean InvulnerabilityAnimation.kt; OBSERVED */
+    static final TextPattern REMNANT = TextPattern.of("chat.saver.remnant",
+            START + "(?:your )?remnant of the eye saved you from certain death!\\s*$",
+            "Your Remnant of the Eye saved you from certain death!");
     /** Source: Odin InvincibilityTimer.kt (mask lore line); OBSERVED */
     static final TextPattern COOLDOWN = TextPattern.of("lore.saver.cooldown",
             START + "(?:\\p{So}\\s*)?cooldown:\\s*(?<seconds>[0-9]{1,6})\\s*s(?:ec(?:ond)?s?)?\\b.*",

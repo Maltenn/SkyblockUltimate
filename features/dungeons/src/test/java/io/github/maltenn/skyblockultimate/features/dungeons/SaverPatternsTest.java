@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class SaverPatternsTest {
     @Test
     void uniqueExamplesAndNoChatCopies() {
-        var patterns = List.of(BONZO, SPIRIT, PHOENIX, COOLDOWN);
+        var patterns = List.of(BONZO, SPIRIT, PHOENIX, REMNANT, COOLDOWN);
         for (var pattern : patterns) {
             for (String example : pattern.examples()) {
                 for (var candidate : patterns) {

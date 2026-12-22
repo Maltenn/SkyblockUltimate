@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -161,6 +162,7 @@ final class DiagnosticsGather {
         flag(result, "Inventory parts", InventoryPartsHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);
         flag(result, "Dropped item size", DropSizeHook::available);
+        flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);

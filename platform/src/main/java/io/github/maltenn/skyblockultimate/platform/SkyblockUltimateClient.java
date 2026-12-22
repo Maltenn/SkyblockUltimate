@@ -143,6 +143,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -717,6 +718,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("diagnostics", diagnostics::tick);
         safely("dungeon map", () -> dungeonMaps.tick(client));
         safely("features", kernel::tick);
+        safely("item animation", () -> ItemFlourishHook.tick(client, services.itemFlourish(),
+                hud.painter()::stack, itemHooks.bridge(), session.context().onSkyblock()));
         safely("camera lock", () -> CameraLock.tick(client));
         safely("party", () -> {
             if (party != null) party.tick();

@@ -5773,6 +5773,29 @@
           ]
         },
         {
+          "id": "save_animation",
+          "title": "Save animation",
+          "where": "Any fight with a Bonzo or Spirit Mask on",
+          "todo": [
+            "Turn on dungeons.save_animation",
+            "Let a mask save you",
+            "Repeat with a Phoenix pet if you have one",
+            "In The End, try a Remnant of the Eye"
+          ],
+          "judge": [
+            "Your own mask spins once, with particles",
+            "Only one animation and one sound play",
+            "The save timer card still works",
+            "It does not hide something you had to see"
+          ],
+          "features": ["combat-saved-anim"],
+          "enable": [
+            "dungeons.save_animation",
+            "dungeons.invincibility"
+          ],
+          "optional": true
+        },
+        {
           "id": "copilot",
           "title": "Dungeon copilot",
           "where": "Full F1+ run, any class (try F6/F7 or Master Mode)",

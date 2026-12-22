@@ -2641,6 +2641,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
 | `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |
 | `chat.saver.spirit` | observed | SkyHanni HighlightBonzoMasks.kt — Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.remnant` | observed | SkyOcean InvulnerabilityAnimation.kt · Your Remnant of the Eye saved you from certain death! |
 | `chat.saver.phoenix` | observed | Odin InvincibilityTimer.kt (audit 2026-12-21) · Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
