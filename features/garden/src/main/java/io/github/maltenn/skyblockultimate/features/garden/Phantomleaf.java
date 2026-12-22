@@ -103,6 +103,7 @@ public final class Phantomleaf implements Feature {
         var before = hunt.spots();
         if (!hunt.hear(sound, position.feet(), settings.get(TOLERANCE))) return;
         var candidates = hunt.spots();
+        if (candidates.isEmpty()) return;
         count.set((long) candidates.size());
         restarting = hunt.restarted(clock.millis());
         if (!before.equals(candidates)) draw();

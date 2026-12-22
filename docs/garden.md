@@ -884,15 +884,16 @@ exchanged, whether ends move and whether the server accepts the proposed solutio
 
 ## Phantomleaf (garden.phantomleaf)
 
-In the Garden Greenhouse, Poof starts a hunt. Walk slowly to narrow the highlighted
-blocks. The card shows the count, a walking hint for several spots and distance for one.
+In the Garden Greenhouse, Poof starts a hunt. Walk a little and stand still
+for a moment to narrow the highlighted blocks. The card shows the count, a walking hint for several spots and distance for one.
 Found, failure, island change or inactivity clears the card, markers and sound watch.
 There are no chat announcements.
 
 From SkyHanni PhantomleafSolver.kt, unverified with us, the sound is
 `minecraft:block.note_block.basedrum` at pitch 0.61 through 0.62, horizontal distance
 is 30 times (1 minus volume) from player feet and the hiding block is at y = 74.
-We intersect rings of block centres across readings. Repeated drums in the same player
+The volume belongs to where the server last saw the player, so only a drum heard on the
+same spot as the previous one is used. We intersect rings of block centres across those readings. Repeated drums in the same player
 block within 80 ms are ignored. Contradictions restart from the latest ring with a
 five-second hint. The last reading retains both player and sound positions for debugging.
 
