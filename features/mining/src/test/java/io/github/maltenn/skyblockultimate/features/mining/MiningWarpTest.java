@@ -74,6 +74,25 @@ class MiningWarpTest {
         return new SlotItem(slot, "minecraft:stone", id, 1, GameText.of(name), List.of(GameText.of(line)));
     }
 
+    @Test void raidsOfTheSessionSurviveAWarp() {
+        chat("GOBLIN RAID STARTED!");
+        tab("Mining Event: Goblin Raid", "Ends in: 30s");
+        chat("GOBLIN RAID ENDED!");
+        assertEquals(1L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
+        game.warp("mini2", "mining_3", "Apple", ONE);
+        assertEquals(1L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
+        game.warp("mini3", "mining_3", "Pear", TWO);
+        assertEquals(0L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
+        chat("GOBLIN RAID STARTED!");
+        chat("GOBLIN RAID ENDED!");
+        assertEquals(1L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
+        settings.set(Setting.toggle("mining.goblins.enabled", true), false);
+        game.kernel().features().refresh();
+        settings.set(Setting.toggle("mining.goblins.enabled", true), true);
+        game.kernel().features().refresh();
+        assertEquals(0L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
+    }
+
     @Test void correctedWeightIsNoGain() {
         settings.set(MiningWeight.MISC, false);
         var milestones = listen("mining.weight_milestone");
