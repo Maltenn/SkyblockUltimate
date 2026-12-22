@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicReference;
 
 @RegisterFeature(id = "everyday.gifts")
 public final class Gifts implements Feature {
@@ -95,6 +96,11 @@ public final class Gifts implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private GiftBook book;
+    private record Session(String profile, GiftBook book, long savedUses, long savedNet, long events) {}
+
+    // Players hop lobbies to find new people, and every hop restarts the feature.
+    private static final AcrossWarps<AtomicReference<Session>> LAST = new AcrossWarps<>(AtomicReference::new);
+    private String profile;
     private boolean identified;
     private long savedUses, savedNet, events;
 
@@ -116,11 +122,11 @@ public final class Gifts implements Feature {
         lastRarity = new Output<>(context, LAST_RARITY);
         active = new Output<>(context, ACTIVE);
         reset();
-        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load(values.get(SkyblockValues.PROFILE_ID).get());
         context.on(ProfileChanged.class, change -> {
             if (change.previous().isPresent()) reset();
         });
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignore -> load())));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::load)));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
             book.held(item.map(SkyblockItem::id).orElse(""), clock.millis());
             visibility();
@@ -155,6 +161,7 @@ public final class Gifts implements Feature {
 
     private void reset() {
         identified = false;
+        profile = null;
         savedUses = savedNet = events = 0;
         book = new GiftBook();
         sampleHand();
@@ -165,9 +172,20 @@ public final class Gifts implements Feature {
         book.held(values.get(SkyblockValues.HELD_ITEM).map(SkyblockItem::id).orElse(""), clock.millis());
     }
 
-    private void load() {
+    private void load(String id) {
         if (identified) return;
         identified = true;
+        profile = id;
+        Session before = LAST.of(values).get();
+        if (events == 0 && before != null && before.profile().equals(id) && tracker.session("events") > 0) {
+            book = before.book();
+            savedUses = before.savedUses();
+            savedNet = before.savedNet();
+            events = before.events();
+            sampleHand();
+            refresh();
+            return;
+        }
         if (!book.synced) book.unique += (long) tracker.total("unique");
         if (events > 0) tracker.add("events", events);
         refresh();
@@ -176,8 +194,9 @@ public final class Gifts implements Feature {
     // Tracker resets have no callback. Check before accepting a new line as well as on expiry.
     private void checkReset() {
         if (identified && events > 0 && tracker.session("events") == 0) {
+            String id = profile;
             reset();
-            load();
+            load(id);
         }
     }
 
@@ -281,6 +300,7 @@ public final class Gifts implements Feature {
             if (book.unique != tracker.total("unique")) tracker.replace("unique", book.unique);
             savedUses = book.uses;
             savedNet = net;
+            LAST.of(values).set(new Session(profile, book, savedUses, savedNet, events));
         }
         numbers.get(USED_TOTAL).update(identified ? (long) tracker.total("used") : null);
         numbers.get(NET_TOTAL).update(identified ? (long) tracker.total("net") : null);
