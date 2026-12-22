@@ -1549,3 +1549,25 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `dungeons.map_room_state` | Trigger on changed checks of known rooms, with `type`, `state`, zero-based `tile` (x,y) and optional `puzzle` |
 
 Zero counts, false flags and unknown values are absent. The initial picture fires nothing.
+
+## Farming weight
+
+| Value | Type | Availability |
+| --- | --- | --- |
+| `garden.weight` | Double | Total with any crop or bonus input |
+| `garden.weight_crops` | Double | Crop subtotal once observed |
+| `garden.weight_bonus` | Double | Bonus subtotal once observed |
+| `garden.weight_session` | Double | Positive gain this session |
+| `garden.weight_today` | Double | Positive gain since the first local reading today |
+| `garden.weight_per_hour` | Double | Measured live tool gain per hour |
+| `garden.weight_top_crop` | String | Highest weighted crop name |
+| `garden.weight_missing` | String | Instructions for outstanding inputs |
+| `garden.weight_complete` | Boolean | True only when all required readings are exact |
+| `garden.contest_won_diamond` | Long | Claimed diamond contests after a complete visit, including zero |
+| `garden.contest_won_platinum` | Long | Claimed platinum contests after a complete visit, including zero |
+| `garden.contest_won_gold` | Long | Claimed gold contests after a complete visit, including zero |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |
+| `garden.weight_complete` | `weight` | First complete score on this profile after baseline |

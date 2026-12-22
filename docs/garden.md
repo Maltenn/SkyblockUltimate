@@ -1259,6 +1259,10 @@ No extra slot overlay, calls to Phillip, warps, shop profit per pest
 
 ## Contest rewards (garden.contest_rewards)
 
+After one complete visit, `garden.contest_won_diamond`, `garden.contest_won_platinum`
+and `garden.contest_won_gold` count claimed brackets across crops. Zero is a known count.
+Claimable contests stay excluded until claimed.
+
 Open **Your Contests** at Jacob to see waiting rewards and your best score, best bracket
 and contest count for each crop. The newest crop comes first. Green slots are claimable.
 Letters show brackets and a dash marks a score without a bracket. Hover for the local
@@ -1472,3 +1476,117 @@ No changes to `skymart.csv`, `garden.coins_per_brass`, VisitorQuote or
 ComposterPayback. Resale owns slot text, hover details, fees and taxes.
 No medal conversion, Anita upgrade planner, unclaimed contest rewards
 (`farm-contest-rewards`), other Hub shops, clicks, purchases, warps or API changes.
+
+## Farming weight (garden.weight)
+
+Open Collections › Farming Collections to start. Inputs are read on any island. The card
+appears in the Garden once a crop is available. Hold the details key for crops ranked by
+weight, bonus parts, excluded pest drops, input amounts, states and ages, missing steps
+and the seven latest daily closes. An ≈ marks a partial or approximate result. There are
+no alerts, API keys, requests or simulated clicks.
+
+### Where the numbers come from
+
+- Farming Collections and slot 4 of a crop collection page supply totals by SkyBlock id.
+  Seeds, animal products and other ids are ignored. In own mode the category progress
+  counter takes priority for unfinished crops. For a shared total, the local party name
+  selects the contribution. Abbreviations are approximate. If all other contributions
+  are zero, the exact total wins. An unidentified share is missing.
+- Your Skills supplies Farming level. The action bar's next XP requirement identifies
+  the current level from the standard curve (4.3M means 50, 7M means 59). Percentages
+  are ignored. A zero requirement needs at least 111,672,425 accumulated XP for level 60.
+- Anita's shop supplies Extra Farming Fortune divided by the per-tier gain.
+  A remainder marks an estimate. A missing current amount leaves the old reading intact.
+- Jacob › Your Contests supplies claimed medals via Contest rewards once every page has
+  been seen. Crafted Minions pages merge by name. Seen tier XII crafts count immediately,
+  with missing minions known as zero after one full visit.
+- Bestiary › Garden supplies kills for each of nine pests with nonzero deductions.
+  Missing kills can make weight slightly high.
+- A held farming tool's Cultivating counter, or its mined crops fallback, adds pending
+  collection gains. Sunflower switches to Moonflower from 18:00 to 06:00 SkyBlock time.
+  A restart, warp, tool or counter switch establishes a fresh baseline. The next menu
+  reading replaces pending gains. Mooshroom Cow mushrooms wait for a collection refresh.
+
+### Calculation
+
+Game constants from [EliteFarmers/FarmingWeight](https://github.com/EliteFarmers/FarmingWeight)
+(MIT), `src/constants/weight.ts` and `pests.ts`, with arithmetic from `src/weight/weightcalc.ts`
+and `src/util/pests.ts` (2026-12-22). The bundled table is `data/garden/farming_weight.csv`.
+No Elite API data is used.
+
+| Crop | Collection id | Crops per weight | Pest |
+| --- | --- | ---: | --- |
+| Cactus | `CACTUS` | 178730.65 | Mite |
+| Carrot | `CARROT_ITEM` | 300000 | Cricket |
+| Cocoa Beans | `INK_SACK:3` | 276733.75 | Moth |
+| Melon | `MELON` | 488435.88 | Earthworm |
+| Mushroom | `MUSHROOM_COLLECTION` | 90944.27 | Slug |
+| Nether Wart | `NETHER_STALK` | 248606.81 | Beetle |
+| Potato | `POTATO_ITEM` | 298328.17 | Locust |
+| Pumpkin | `PUMPKIN` | 99236.12 | Rat |
+| Sugar Cane | `SUGAR_CANE` | 198885.45 | Mosquito |
+| Wheat | `WHEAT` | 100000 | Fly |
+| Sunflower | `DOUBLE_PLANT` | 200000 | Dragonfly |
+| Moonflower | `MOONFLOWER` | 200000 | Firefly |
+| Wild Rose | `WILD_ROSE` | 200000 | Praying Mantis |
+
+| Pest | r50 | r100 | r250 | r500 | r750 | r1000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mite | 392.81451 | 669.92375 | 947.033 | 1224.14223 | 1390.40778 | 1556.67335 |
+| Cricket | 489.75238 | 902.70476 | 1315.65714 | 1728.60951 | 1976.38094 | 2224.15239 |
+| Moth | 298.18964 | 495.41087 | 692.63211 | 889.85334 | 1008.18609 | 1126.51884 |
+| Earthworm | 213.57277 | 364.23674 | 514.9007 | 665.56466 | 755.96304 | 846.36143 |
+| Slug | 167.24639 | 285.22962 | 403.21285 | 521.19607 | 591.986 | 662.77594 |
+| Beetle | 853.9207 | 1428.26244 | 2002.60421 | 2576.94593 | 2921.55098 | 3266.15608 |
+| Locust | 593.16202 | 1049.22929 | 1505.29657 | 1961.36382 | 2235.00418 | 2508.64457 |
+| Rat | 14.10777 | 24.06004 | 34.0123 | 43.96457 | 49.93593 | 55.90729 |
+| Mosquito | 20.58415 | 35.10514 | 49.62613 | 64.14713 | 72.85973 | 81.57232 |
+| Fly, Dragonfly, Firefly, Praying Mantis | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Ignore Field Mouse and Lunar Moth. Skip the first 50 kills. Apply the six columns to
+the next 50, 200, 300, 450, 550 and all remaining kills past 1,600 respectively.
+These widths reproduce the library's subtraction of the previous band size. Using gaps
+between column labels would change the result. The 5000 rate never applies. Round each
+band's crops up independently, then add them (86 Beetles exclude 30,742 Nether Wart).
+
+Divide each nonnegative remaining collection by its factor. Let T be the sum including
+Mushroom and D the Cactus and Sugar Cane subtotal. Replace Mushroom with
+`raw mushroom / 90944.27 × (1 − D / (2 × T))`, or zero when T is zero. Slug drops
+therefore affect only T. Recompute all crops on each change. Decimal divisions use
+DECIMAL64. Round displayed values half up to two places.
+
+| Bonus | Weight |
+| --- | ---: |
+| Farming 50–59 / 60 | 100 / 250 |
+| Anita tier | 2 |
+| Each crafted XII | 5 |
+| Claimed diamond / platinum / gold | 0.75 / 0.5 / 0.25 |
+
+Count the best 1,000 medals in that order. The twelve minions are Wheat, Carrot, Potato,
+Pumpkin, Melon, Mushroom, Cocoa Beans, Cactus, Sugar Cane, Nether Wart, Flower and Sunflower.
+Add the bonus to the corrected crop sum.
+
+### Settings and history
+
+Under `garden.weight.`, `card` and `pests` default on. Turning pests off uses plain
+collections and removes the bestiary requirement. `collections` defaults to `own` and
+can use `profile`. `islands` accepts comma-separated ids and defaults to `garden`.
+Leave `costs` empty for bundled constants or enter one CSV id per line, such as
+`WHEAT=100000`, `Beetle@50=853.9207` or `diamond=0.75`. An invalid line restores the
+bundled table and appears in details. `milestone_step` defaults to 100 (0–1000, zero off).
+`history_days` defaults to 30 (7–90).
+
+Each profile keeps inputs and daily closing hundredths. The first score with crops
+starts the session and local day. Warps preserve the session. A profile switch starts
+a new session. Menu corrections affect session and day changes. Only live tool gains
+feed the hourly rate. [Values and triggers](customization.md#farming-weight) expose
+the score, subtotals, gains, top crop and missing steps. Milestones and first completion
+fire once per profile, with no trigger on baseline.
+
+### Not verified yet
+
+Record the Garden bestiary title, names and kills, solo collection lore, Anita at tier
+zero and maximum, numeric Farming levels, level 60 and capped 50, and the max XP bar.
+Check whether Jacob lists lifetime contests. The current calculation treats a complete
+visit as lifetime coverage. If the menu is recent-only, mark medals approximate.
+Compare the same profile with a player-provided Elite reading, allowing for refresh lag.

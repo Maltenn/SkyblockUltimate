@@ -1,0 +1,72 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+final class FarmWeightHistory {
+    record Gains(double session, double today, double hourly) {}
+    private final Tracker tracker;
+    private final NavigableMap<LocalDate, Long> closes = new TreeMap<>();
+    private LocalDate date;
+    private BigDecimal start;
+    private BigDecimal sessionStart;
+    private long saved = -60000;
+
+    FarmWeightHistory(Tracker tracker) {
+        this.tracker = tracker;
+        tracker.label("history").ifPresent(text -> text.lines().forEach(line -> {
+            int split = line.indexOf('=');
+            if (split <= 0) return;
+            try {
+                closes.put(LocalDate.parse(line.substring(0, split)), Long.parseLong(line.substring(split + 1)));
+            } catch (DateTimeException | NumberFormatException ignored) {
+                // A damaged day does not invalidate the other daily closes.
+            }
+        }));
+    }
+
+    Gains update(LocalDate day, long now, BigDecimal total, int days, double live) {
+        // The tracker session survives island restarts. Keep the unrounded decimal alongside it.
+        if (tracker.session("baseline") == 0) {
+            tracker.add("baseline", 1);
+            tracker.setLabel("session_start", total.toPlainString());
+            sessionStart = total;
+        } else if (sessionStart == null) {
+            sessionStart = tracker.label("session_start").map(BigDecimal::new).orElse(total);
+        }
+        if (live > 0) tracker.add("live", live);
+        if (!day.equals(date)) {
+            date = day;
+            String prefix = day + "=";
+            start = total;
+            try {
+                start = tracker.label("day").filter(s -> s.startsWith(prefix))
+                        .map(s -> new BigDecimal(s.substring(prefix.length()))).orElse(total);
+            } catch (NumberFormatException ignored) {
+                // Replace an unreadable baseline.
+            }
+            tracker.setLabel("day", prefix + start);
+        }
+        closes.put(day, FarmWeightMath.round(total).movePointRight(2).longValue());
+        while (closes.size() > days) closes.pollFirstEntry();
+        if (now - saved >= 60000) {
+            save();
+            saved = now;
+        }
+        return new Gains(total.subtract(sessionStart).doubleValue(),
+                total.subtract(start).doubleValue(), tracker.perHour("live"));
+    }
+
+    void save() {
+        if (!closes.isEmpty()) tracker.setLabel("history",
+                closes.entrySet().stream().map(Object::toString).collect(Collectors.joining("\n")));
+    }
+
+    List<String> recent() {
+        return closes.descendingMap().entrySet().stream().limit(7)
+                .map(e -> e.getKey() + "  " + BigDecimal.valueOf(e.getValue(), 2)).toList();
+    }
+}

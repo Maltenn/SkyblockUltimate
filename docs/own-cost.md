@@ -418,3 +418,9 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
+
+### Farming weight
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `garden.weight` | First menu contents only, gated by type or Anita title, then crop id or item name before lore. Farming XP checks skill first. Held items check tool mapping before counters. Recompute on changes, update the HUD through values, save closes at most once a minute and on deactivate. | No tick listener or network |

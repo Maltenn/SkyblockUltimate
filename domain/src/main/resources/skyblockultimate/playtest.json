@@ -4012,7 +4012,8 @@
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
             "Slot tiers show for Roman item names (Wheat XXIII)",
-            "Wrong tool warning fires"
+            "Wrong tool warning fires",
+            "Weight card total is close to elitebot.dev for this profile"
           ],
           "features": [
             "farm-rate",
@@ -4022,9 +4023,11 @@
             "farm-milestones",
             "farm-best-crop",
             "farm-speed",
-            "farm-tool"
+            "farm-tool",
+            "farm-weight"
           ],
           "enable": [
+            "garden.weight",
             "garden.farming",
             "garden.bps",
             "garden.best_crop",
