@@ -225,6 +225,7 @@ public final class CardIcons {
             Map.entry("world.mcgrubber", new Icon("minecraft:cooked_beef", 0xFF9F6B)),
             Map.entry("world.mirror_routes", new Icon("minecraft:glass", 0x8FE6FF)),
             Map.entry("world.ordered_route", new Icon("minecraft:compass", 0x8FE6FF)),
+            Map.entry("world.races", new Icon("minecraft:golden_boots", 0x8FE6FF)),
             Map.entry("world.rift_berberis", new Icon("minecraft:dead_bush", 0xC89B5A)),
             Map.entry("world.rift_crafting", new Icon("minecraft:player_head", 0xB04FE0)),
             Map.entry("world.rift_crux", new Icon("minecraft:amethyst_cluster", 0xB04FE0)),

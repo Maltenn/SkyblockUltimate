@@ -101,7 +101,14 @@ public final class ActionBarState {
             "(?:.{0,32} )?(?<state>CASTING IN|CASTING|CANCELLED)(?:[ !:].{0,32})?",
             "CASTING IN 3s", "CASTING IN 1", "CASTING", "CANCELLED", "CANCELLED!");
 
+    /** Source: SkyHanni DungeonsRaceGuide.kt (dungeon.race.active); OBSERVED */
+    public static final TextPattern RACE = TextPattern.of("actionbar.race",
+            "(?<race>[A-Z][A-Z' ]*?[A-Z]) RACE (?<time>(?:\\d+:)?\\d{1,2}:\\d{2}\\.\\d{3})",
+            "PRECURSOR RUINS RACE 00:05.443");
+
     private final PublishedValues values;
+    private String lastRace = "";
+    private int missingRace = 3;
     private long lastRift = -1;
     private int missingRift;
     private int missingVitality = 3;
@@ -130,6 +137,7 @@ public final class ActionBarState {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
+        catalog.observed("SkyHanni DungeonsRaceGuide.kt", RACE);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -140,6 +148,7 @@ public final class ActionBarState {
         boolean sawSkyblock = false;
         boolean sawAbility = false;
         String ragnarock = "";
+        boolean sawRace = false;
         long rift = -1;
         for (String segment : segments(plain)) {
             Matcher m;
@@ -163,6 +172,21 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.ARMOR_STACKS, m.group("count"));
             } else if ((m = match(TREASURE, segment)) != null) {
                 events.post(new TreasureDistance(CleanText.amount(m.group("distance"))));
+            } else if ((m = match(RACE, segment)) != null) {
+                long millis = raceTime(m.group("time"));
+                if (millis >= 0) {
+                    sawRace = true;
+                    String name = m.group("race");
+                    if (!lastRace.equals(name)) {
+                        StringBuilder title = new StringBuilder(name);
+                        for (int i = 1; i < name.length(); i++)
+                            if (name.charAt(i - 1) != ' ') title.setCharAt(i, Character.toLowerCase(name.charAt(i)));
+                        values.clear(SkyblockValues.RACE_MILLIS);
+                        values.set(SkyblockValues.RACE, title.toString());
+                        lastRace = name;
+                    }
+                    values.set(SkyblockValues.RACE_MILLIS, millis);
+                }
             } else if ((m = match(RIFT_TIME, segment)) != null) {
                 long minutes = m.group("minutes") == null ? 0 : numberOr(m.group("minutes"));
                 long seconds = numberOr(m.group("seconds"));
@@ -209,6 +233,12 @@ public final class ActionBarState {
             values.withdraw(SkyblockValues.ARMOR_STACKS);
             values.withdraw(SkyblockValues.ARMOR_STACK_SYMBOL);
         }
+        if (sawRace) missingRace = 0;
+        else if (missingRace < 3 && ++missingRace == 3) {
+            lastRace = "";
+            values.withdraw(SkyblockValues.RACE);
+            values.withdraw(SkyblockValues.RACE_MILLIS);
+        }
         if (rift >= 0) {
             missingRift = 0;
             values.set(SkyblockValues.RIFT_SECONDS, rift);
@@ -236,6 +266,8 @@ public final class ActionBarState {
         lastSkyblockSegment = "";
         lastAbilitySegment = "";
         lastRagnarock = "";
+        lastRace = "";
+        missingRace = 3;
         values.withdrawAll();
         missingVitality = 3;
         missingStacks = 3;
@@ -355,5 +387,19 @@ public final class ActionBarState {
 
     private static OptionalDouble optional(String digits) {
         return digits == null ? OptionalDouble.empty() : OptionalDouble.of(CleanText.amount(digits));
+    }
+
+    private static long raceTime(String time) {
+        int last = time.lastIndexOf(':');
+        int first = time.indexOf(':');
+        try {
+            long hours = first == last ? 0 : Long.parseLong(time, 0, first, 10);
+            long minutes = Long.parseLong(time, first == last ? 0 : first + 1, last, 10);
+            long seconds = Long.parseLong(time, last + 1, last + 3, 10);
+            long ms = Long.parseLong(time, last + 4, time.length(), 10);
+            return Math.addExact(Math.multiplyExact(hours, 3600000L), minutes * 60000 + seconds * 1000 + ms);
+        } catch (ArithmeticException | NumberFormatException ignored) {
+            return -1;
+        }
     }
 }

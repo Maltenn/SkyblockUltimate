@@ -3045,6 +3045,29 @@
           "optional": true
         },
         {
+          "id": "deep_caverns",
+          "title": "Deep Caverns descent",
+          "where": "Deep Caverns, Gunpowder Mines",
+          "todo": [
+            "Start /sbu record, talk to the Lift Operator",
+            "Open the Lift menu",
+            "Walk down to the bottom layer"
+          ],
+          "judge": [
+            "Descent starts without a chat line",
+            "Layer and next layer are right",
+            "Bottom reached line shows once",
+            "Note where Rhys stands"
+          ],
+          "features": [
+            "nav-races"
+          ],
+          "enable": [
+            "world.races"
+          ],
+          "optional": true
+        },
+        {
           "id": "night_vision",
           "title": "Night Vision strength",
           "where": "Hub, then Crystal Hollows or a Mineshaft",
@@ -4072,6 +4095,32 @@
             "dungeons.stats",
             "dungeons.rare_rewards"
           ]
+        },
+        {
+          "id": "races",
+          "title": "Dungeon Hub races",
+          "where": "Dungeon Hub",
+          "todo": [
+            "Start /sbu record, then start any race",
+            "Finish the race once",
+            "Run it again, then cancel one run",
+            "Try another race category"
+          ],
+          "judge": [
+            "No card before the race timer shows",
+            "Time matches Hypixel's timer",
+            "Second run follows your route",
+            "Ahead or behind shown at each stop",
+            "Cancelled run gives no line",
+            "Note the finish and cancel lines"
+          ],
+          "features": [
+            "nav-races"
+          ],
+          "enable": [
+            "world.races"
+          ],
+          "optional": true
         },
         {
           "id": "run",

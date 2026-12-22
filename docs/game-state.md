@@ -488,6 +488,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.crop_milestones` | observed | SkyHanni GardenCropMilestoneInventory.kt · `Crop Milestones` |
 | `menu.heart_of_the_forest` | verified | testkit recordings/live · `Heart of the Forest` |
 | `menu.heart_of_the_mountain` | observed | `Heart of the Mountain` (SkyHanni HotmData.kt (inventory)) |
+| `menu.lift` | observed | `Lift` (SkyHanni DeepCavernsGuide.kt) |
 | `menu.melody` | verified | testkit recordings/live · `Melody ♫` |
 | `menu.harp` | verified | testkit recordings/live · `Harp - Hymn to the Joy` |
 | `menu.loadouts` | verified | testkit recordings/live · `(1/3) Loadouts`, `(1/3) Loadout` · SBO LoadoutKeybinds.kt |
@@ -536,6 +537,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.mana` | verified | testkit recordings/live · `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.armor_stack` | observed | SkyHanni ArmorStackDisplay.kt · `10ᝐ` |
 | `actionbar.ragnarock` | observed | SkyHanni ItemAbilityCooldown.kt · `CASTING IN 3s`, `CASTING`, `CANCELLED` (posts `RagnarockCast` on change) |
+| `actionbar.race` | observed | SkyHanni DungeonsRaceGuide.kt · `PRECURSOR RUINS RACE 00:05.443` sets `skyblock.race` and `skyblock.race_millis` until three missed bars or leaving SkyBlock. No reference reads Dungeon Hub race finish or cancel lines. |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -2185,6 +2187,7 @@ locally against the parsed mob name.
 | Pattern | Confidence | Source | Example |
 | --- | --- | --- | --- |
 | `chat.world.treasure_hunter_hint` | observed | Skyblocker TreasureHunter.java | `[NPC] Treasure Hunter: I saw some treasure by a cow skull near the village.` |
+| `chat.world.lift_operator_locked` | observed | SkyHanni DeepCavernsGuide.kt | `[NPC] Lift Operator: Venture down into the Lapis Quarry to unlock my Lift Menu!` |
 | `chat.world.hungry_hiker_want` | observed | Skyblocker HungryHiker.java | `[NPC] Hungry Hiker: The food I want is from a cow.` |
 
 Both accept ✆ after the colon and trailing spaces. The Hiker can also remind

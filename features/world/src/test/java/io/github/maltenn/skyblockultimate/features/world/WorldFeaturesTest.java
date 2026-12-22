@@ -26,6 +26,8 @@ class WorldFeaturesTest {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
         ReplayHarness harness = ReplayHarness.withServices(folder,
                 (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"), modules.toArray(ModuleDescriptor[]::new));
+        harness.services().waypoints().put("hub", new Waypoint("Race Test 1", 1, 70, 0, -1));
+        harness.services().waypoints().put("hub", new Waypoint("Race Test 2", 8, 70, 0, -1));
         harness.services().waypoints().put("hub", new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF));
         harness.services().waypoints().put("garden", new Waypoint("Desk", 0, 72, 0, 0xFFFF5555));
         harness.accept(new Facts.HypixelHello("PRODUCTION"));

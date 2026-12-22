@@ -74,6 +74,10 @@ public final class SkyblockValues {
     public static final ValueKey<String> ARMOR_STACK_SYMBOL = ValueKey.of("skyblock.armor_stack_symbol", String.class);
     /** Rift seconds remaining on the latest readable bar. */
     public static final ValueKey<Long> RIFT_SECONDS = ValueKey.of("skyblock.rift_seconds", Long.class);
+    /** Title-cased race name while the timer is visible. */
+    public static final ValueKey<String> RACE = ValueKey.of("skyblock.race", String.class);
+    /** Elapsed milliseconds shown on the race timer. */
+    public static final ValueKey<Long> RACE_MILLIS = ValueKey.of("skyblock.race_millis", Long.class);
     public static final ValueKey<Long> HEALTH = ValueKey.of("skyblock.health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("skyblock.max_health", Long.class);
     /** Current Vitality reported on the action bar. */
