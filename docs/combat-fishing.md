@@ -5524,7 +5524,8 @@ to re-sync in either direction. A quick pass won't pull you off course.
 Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
-completes a lap. Turn looping off to finish at the end. A jump, restart or
+completes a lap. Turn looping off to finish at the end. Starting over from the first stop
+after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
 using the sidebar server id. Returning restores the target, counters and timing.
