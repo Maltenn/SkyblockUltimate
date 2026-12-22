@@ -5,6 +5,10 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -35,6 +39,7 @@ public final class RiftMetal implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 6, 32);
     public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 8, 1, 16);
     public static final Setting<Long> SHOW_SECONDS = Setting.wholeNumber(PREFIX + "show_seconds", 4, 1, 15);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", true);
 
     static final ValueKey<Long> DEFENSE_BLOCKS = ValueKey.of("world.defense_blocks", Long.class);
     static final ValueKey<Double> DEFENSE_DISTANCE = ValueKey.of("world.defense_distance", Double.class);
@@ -61,6 +66,15 @@ public final class RiftMetal implements Feature {
     private long seen;
     private List<LivingMetalWatch.Move> drawnMoves = List.of();
     private List<DefenseBlockWatch.Mark> drawnMarks = List.of();
+    private static final double PARTICLE_RADIUS = 3;
+    private static final int METAL_SLIDE = 400;
+    private final DefenseTrail trail = new DefenseTrail();
+    private List<DefenseTrail.Moving> drawnTrails = List.of();
+    private Particles particles;
+    private RenderLimits.Handle limits;
+    private Set<Spot> covered = Set.of();
+    private boolean dirty;
+    private int beat;
 
     @Override
     public void activate(FeatureContext context) {
@@ -71,6 +85,8 @@ public final class RiftMetal implements Feature {
         changes = context.service(BlockChanges.class);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
+        particles = context.service(Particles.class);
+        limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         blocks = context.own(values.publish(DEFENSE_BLOCKS));
         distance = context.own(values.publish(DEFENSE_DISTANCE));
@@ -82,7 +98,9 @@ public final class RiftMetal implements Feature {
             context.own(settings.onChange(setting, ignored -> configure(context, false)));
         for (var setting : List.of(OWNER_LINE, RANGE, MAX_MARKS, SHOW_SECONDS))
             context.own(settings.onChange(setting, ignored -> refresh()));
+        context.own(settings.onChange(HIDE_PARTICLES, ignored -> cover(drawnMoves, drawnMarks, drawnTrails)));
         context.on(BlockChanged.class, this::change);
+        context.on(ParticleSent.class, this::spark);
         context.on(MobsUpdated.class, ignored -> {
             if (defense != null && !defense.empty()) refresh();
         });
@@ -97,6 +115,7 @@ public final class RiftMetal implements Feature {
     private void configure(FeatureContext context, boolean reset) {
         release();
         if (reset) {
+            trail.clear();
             metal = null;
             defense = null;
         }
@@ -116,12 +135,20 @@ public final class RiftMetal implements Feature {
             ids.addAll(DefenseBlockWatch.IDS);
             watches.add(mobs.need());
             watches.add(mobs.watchBodies(Set.of("minecraft:player")));
-        } else defense = null;
+            watches.add(particles.watchSent(Set.of(DefenseTrail.SPARK)));
+        } else {
+            defense = null;
+            trail.clear();
+        }
         if (!ids.isEmpty()) {
             watches.add(changes.watch(Set.copyOf(ids)));
-            watches.add(context.scheduler().every(5, () -> {
+            watches.add(context.scheduler().every(1, () -> {
+                // Sparks come several to a tick. One drawing per tick is enough to look smooth.
+                if (dirty) refresh();
+                if (++beat % 5 != 0) return;
                 if (!changes.available()) configure(context, true);
-                else if ((metal != null && !metal.empty()) || (defense != null && !defense.empty())) refresh();
+                else if ((metal != null && !metal.empty()) || (defense != null && !defense.empty())
+                        || !trail.empty() || !drawnTrails.isEmpty()) refresh();
             }));
         }
         refresh();
@@ -140,6 +167,7 @@ public final class RiftMetal implements Feature {
         long range = settings.get(RANGE);
         var move = ore && metal != null ? metal.change(event, feet, range) : null;
         boolean added = block && defense != null && defense.change(event, feet, range);
+        if (added) trail.landed(event.position(), event.atMillis()).ifPresent(id -> defense.owner(event.position(), id));
         if (move != null) moves.set(++seen);
         refresh();
         if (move != null)
@@ -148,9 +176,36 @@ public final class RiftMetal implements Feature {
             triggers.fire(DEFENSE_BLOCK, Map.of("count", (long) drawnMarks.size()));
     }
 
+    private void spark(ParticleSent event) {
+        if (defense == null || !DefenseTrail.SPARK.equals(event.type())) return;
+        Vec3 at = event.position(), feet = feet();
+        if (feet == null || at.distanceTo(feet) > settings.get(RANGE)
+                || defense.near(at.add(-.5, 0, -.5), PARTICLE_RADIUS)) return;
+        if (trail.spark(at, event.atMillis(), mobs.bodies(), mobs::npcName)) dirty = true;
+    }
+
+    /** What the marks already show needs no sparks around it. */
+    private void cover(List<LivingMetalWatch.Move> active, List<DefenseBlockWatch.Mark> marks,
+            List<DefenseTrail.Moving> moving) {
+        Set<Spot> next = new HashSet<>();
+        if (settings.get(HIDE_PARTICLES)) {
+            for (var move : active) next.add(spot(move.to()));
+            for (var mark : marks) next.add(spot(mark.corner()));
+            for (var block : moving) next.add(spot(block.to()));
+        }
+        if (next.equals(covered)) return;
+        covered = Set.copyOf(next);
+        limits.set(covered.isEmpty() ? Limits.NONE : Limits.of(Local.particles(covered)));
+    }
+
+    private static Spot spot(Vec3 corner) {
+        return new Spot(corner.add(.5, .5, .5), PARTICLE_RADIUS, Set.of());
+    }
+
     private static double tenth(double d) { return Math.round(d * 10) / 10.0; }
 
     private void refresh() {
+        dirty = false;
         Vec3 feet = watches.isEmpty() ? null : feet();
         long now = clock.millis();
         long range = settings.get(RANGE);
@@ -166,15 +221,20 @@ public final class RiftMetal implements Feature {
             blocks.set((long) marks.size());
             distance.set(tenth(marks.getFirst().distance()));
         }
-        if (active.equals(drawnMoves) && sameTargets(marks)) return;
+        List<DefenseTrail.Moving> moving = defense == null || feet == null ? List.of() : trail.shown(now);
+        if (active.equals(drawnMoves) && sameTargets(marks) && moving.equals(drawnTrails)) return;
+        cover(active, marks, moving);
+        drawnTrails = moving;
         drawnMoves = active;
         drawnMarks = marks;
         List<Shape> result = new ArrayList<>();
         for (var move : active) {
             Box box = block(move.to());
-            result.add(new Shape.Outline(box, MOVE_COLOR, false, false));
+            result.add(new Shape.Slide(block(move.from()), box, move.started(), METAL_SLIDE, MOVE_COLOR, false));
             result.add(new Shape.Line(block(move.from()).center(), box.center(), MOVE_COLOR, false));
         }
+        for (var block : moving) result.add(new Shape.Slide(block(block.from()), block(block.to()), block.since(),
+                DefenseTrail.SLIDE_MILLIS, DEFENSE_COLOR, false));
         for (var mark : marks) {
             Box box = block(mark.corner());
             int color = mark == marks.getFirst() ? NEAREST : DEFENSE_COLOR;
