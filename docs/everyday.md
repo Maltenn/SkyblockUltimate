@@ -2561,3 +2561,44 @@ An island inherits held cards from everywhere unless you edit them for that isla
 
 - A visible editor control for the layer and a dedicated player-list hold option.
 - A synthetic `hud.held` value for card content and multiple held layers.
+
+## Tab widgets (`everyday.tab_widgets`)
+
+Open `/sbu hud`, select a tab section and press **H** to pin it. Drag it into place.
+Press **E** before editing for this island only. Use **G** to edit the held layer
+and put Commissions and Powders there to see them only while holding your HUD layer key.
+The feature is on by default and every card starts hidden. It reads your current tab
+without opening it or changing your Hypixel settings.
+
+Run `/sbu tab` to list the current keys and numbered lines in local chat.
+The card shows the header value and the first two lines. Hold the details key for the rest.
+
+- `/sbu tab lines commissions 1,3` shows those lines in that order.
+- `/sbu tab lines powders Gemstone,Mithril` follows labels even if the rows move.
+- `/sbu tab lines skills all` uses up to `max_lines` (6 by default, 1–15).
+- `/sbu tab lines skills default` returns to the compact view.
+
+Turn off `meters` to hide progress bars. With `groups` enabled you also get Profile
+(including level, bank, interest, Soulflow, Fairy Souls and Gems), Pest traps (including Full
+Traps and No Bait), Pet (including training, sitter and Kat), Area (including Dungeon and
+Server) and Dungeon party (players 1–5). Each member stays available separately.
+Mining Event and Event keep their following timer. Duplicate names get suffixes like `_2`.
+
+Missing sections, blank sections, advertisements, players columns and the footer stay off
+the HUD. `hide_none` also skips cards containing only None or Not announced. The editor
+shows where a section appeared this session, how to add it in `/tab` when missing and
+whether another card covers it. You can show both. Streamer mode hides party and dungeon
+player details. The saved list contains keys and titles only. It remembers 48 cards by
+default (`max_sections`, 16–80), dropping the oldest absent cards first. A fingerprint of an
+evicted key prevents repeat discovery events without keeping its title or rows.
+
+Dedicated readers include `everyday.extra_stats`, `combat.stacks`, `foraging.sweep`,
+`everyday.pet`, `everyday.mayor`, `everyday.effects`, `combat.bestiary`, `items.essence`,
+`items.minion_helper`, `garden.composter_cost`, `garden.best_crop`, `garden.contest_medals`,
+`garden.pest_finder`, `mining.commissions`, `mining.powder` and `mining.events`.
+
+### Not verified yet
+
+Use the optional Hub playtest step `tab_widgets`. Record Hub, Dwarven Mines during a
+Mining Event, Garden with empty traps, a dungeon with masked party members and the Rift.
+Check indentation, timers, empty values, groups and quiet warps against the real tab.

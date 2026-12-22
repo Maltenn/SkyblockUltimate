@@ -62,4 +62,9 @@ public interface DisplayMasks {
     void invalidate();
     /** Masked cache misses across surfaces since startup. */
     long masked();
+
+    /** Active replacements for plain local output, applied before splitting a line into UI cells. */
+    default List<Mask> masks(Surface surface, String line) {
+        return List.of();
+    }
 }

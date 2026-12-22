@@ -364,7 +364,18 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.info_header` | verified | testkit recordings/live · `Info` |
 | `bossbar.passive_event` | observed | SkyHanni MiningEventsApi.kt · `PASSIVE EVENT 2X POWDER RUNNING FOR 06:34` |
 | `bossbar.event` | observed | SkyHanni MiningEventsApi.kt · `EVENT RAFFLE ACTIVE IN DIVAN'S GATEWAY for 01:06` |
-| `tab.known_widget` | verified | testkit recordings/live · SkyHanni TabWidget.kt · `Skills`, plus Good to know · fixed · Recognize standalone spawn and egg headers |
+| `tab.known_widget` | verified | Live recordings and SkyHanni TabWidget.kt, including Good to know, spawn and egg headers. Mining Event extension observed in SkyHanni MiningEventsApi.kt and Skyblocker PlayerListManager.java. |
+| `tab.section.continuation` | observed | Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime · `Ends in: 5m 30s` |
+| `tab.section.empty_value` | observed | SkyHanni TabWidget.kt FULL_TRAPS and MiningEventsApi.kt · `None` |
+| `tab.section.never` | observed | SkyHanni TabWidget.kt ADVERTISEMENT · `Advertisement` |
+| `tab.section.header_count` | observed | SkyHanni TabWidget.kt ACTIVE_EFFECTS, VISITORS, DUNGEON_PUZZLE, DRAGON · `Active Effects: (2)` |
+| `tab.section.key_value` | observed | Skyblocker CommsWidget.java and ForgeWidget.java, SkyHanni HotmData.kt · `Goblin Slayer: 40%` |
+| `tab.section.progress` | observed | Skyblocker CommsWidget.java and SkyHanni TabWidget.kt PEST_TRAPS · `40%` |
+| `tab.section.group_profile` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt FULL_PROFILE_WIDGET · `Profile` |
+| `tab.section.group_traps` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PEST_TRAPS · `Pest Traps` |
+| `tab.section.group_pet` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PET_TRAINING · `Pet` |
+| `tab.section.group_area` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt AREA, SERVER · `Area` |
+| `tab.section.group_dungeon_party` | observed | Skyblocker DungeonPlayerWidget.java · `Dungeon Player 1` |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
 | `tab.fishing.event_ends` | observed | SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |

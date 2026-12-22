@@ -44,6 +44,31 @@
           ]
         },
         {
+          "id": "tab_widgets",
+          "title": "Tab widgets",
+          "where": "Hub, then Dwarven Mines, then the Garden",
+          "optional": true,
+          "todo": [
+            "Open /sbu hud, show the Skills and Profile cards (H)",
+            "Press E and show Commissions only in the Dwarven Mines",
+            "Pick two Commission lines with /sbu tab lines",
+            "Warp to the Garden and back"
+          ],
+          "judge": [
+            "Cards match the tab",
+            "No card for a missing or None section",
+            "Commissions only in the Mines",
+            "Mining Event shows its Ends in line",
+            "No alert after warping"
+          ],
+          "features": [
+            "hud-tab-widgets"
+          ],
+          "enable": [
+            "everyday.tab_widgets"
+          ]
+        },
+        {
           "id": "craft_cost",
           "title": "Craft cost and sale profit",
           "todo": [

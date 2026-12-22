@@ -21,11 +21,11 @@ public final class TabPatterns {
             "tab.info_header",
             "(?:Account |Island |Server |Dungeon )?Info",
             "Info", "Account Info");
-    /** Names of the widgets the mod knows. Anything else is still read, as an unknown widget. Source: live recording 2026-12-14; SkyHanni TabWidget.kt, Skyblocker PlayerListManager.java; VERIFIED */
+    /** Names of the widgets the mod knows. Anything else is still read, as an unknown widget. Source: live recording 2026-12-14; SkyHanni TabWidget.kt, Skyblocker PlayerListManager.java; VERIFIED except Mining Event (SkyHanni MiningEventsApi.kt; OBSERVED) */
     public static final TextPattern KNOWN_WIDGET = TextPattern.of(
             "tab.known_widget",
             "(?:Area|Dungeon|Server|Gems|Fairy Souls|Profile|SB Level|Bank|Interest|Soulflow|Pet|Pet Training"
-                    + "|Pet Sitter|Kat|Fire Sales|Election|Event|Skills|Stats|Island|Minions|Island closes in"
+                    + "|Pet Sitter|Kat|Fire Sales|Election|Mining Event|Event|Skills|Stats|Island|Minions|Island closes in"
                     + "|North Stars|Collection|Jacob's Contest|Slayer|Daily Quests|Active Effects|Bestiary"
                     + "|Essence|Forges|Timers|Opened Rooms|Party|Trapper|Commissions|Powders|Crystals"
                     + "|Unclaimed chests|Rain|Thunder|Dragon spawned!|Egg respawning!|Broodmother|Eyes placed|Protector|Dragon|Volcano|(?:Mage |Barbarian )?Reputation"
@@ -35,7 +35,7 @@ public final class TabPatterns {
                     + "|Salts|\\w+ Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs"
                     + "|Good to know|Shen|Advertisement|Puzzles|Player Stats|Shard Traps|Starborn Temple|Pity|Pickaxe Ability"
                     + "|Dungeon (?:Stats|Buffs|Deaths|Downed|Puzzles|Discoveries|Player [1-5]))",
-            "Good to know", "Pity", "Dragon spawned!", "Egg respawning!",
+            "Mining Event", "Good to know", "Pity", "Dragon spawned!", "Egg respawning!",
             "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Deaths", "Dungeon Player 1", "Area", "Skills", "Commissions", "Jacob's Contest");
 
     /** Source: live recording 2026-12-14; SkyHanni TabWidget.kt; VERIFIED */

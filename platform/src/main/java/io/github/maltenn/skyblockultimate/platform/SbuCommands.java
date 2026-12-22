@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
+import io.github.maltenn.skyblockultimate.features.everyday.TabWidgets;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
 import io.github.maltenn.skyblockultimate.features.world.WaypointStyleCommand;
@@ -184,6 +185,13 @@ final class SbuCommands {
                     mod.requestSettings(StringArgumentType.getString(ctx, "search"));
                     return 1;
                 })))
+                .then(ClientCommands.literal("tab").executes(ctx -> tab(mod, ""))
+                        .then(ClientCommands.argument("selection", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    if ("lines ".startsWith(builder.getRemainingLowerCase())) builder.suggest("lines ");
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> tab(mod, StringArgumentType.getString(ctx, "selection")))))
                 .then(ClientCommands.literal("practice").executes(ctx -> practice(ctx, mod, ""))
                         .then(ClientCommands.argument("terminal", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
@@ -411,6 +419,12 @@ final class SbuCommands {
     private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
         KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static int tab(SkyblockUltimateClient mod, String args) {
+        mod.kernel().scheduler().scopedTo(TabWidgets.COMMAND).after(1, () ->
+                mod.services().triggers().fire(TabWidgets.COMMAND, java.util.Map.of("args", args)));
+        return 1;
     }
 
     private static int practice(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {

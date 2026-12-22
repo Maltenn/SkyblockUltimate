@@ -169,11 +169,26 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     @Override
     public Subscription add(HudWidget widget) {
+        return add(widget, null);
+    }
+
+    @Override
+    public void invalidate(Id widget) {
+        Slot slot = slots.get(widget);
+        if (slot != null) {
+            slot.dirty = true;
+            slot.previewDirty = true;
+        }
+    }
+
+    @Override
+    public Subscription add(HudWidget widget, java.util.function.Consumer<Boolean> visibility) {
         clientThread.check("Hud.add");
         if (slots.containsKey(widget.id())) {
             throw new IllegalStateException("HUD widget " + widget.id() + " is already shown");
         }
         Slot slot = new Slot(widget, !added.add(widget.id()));
+        slot.visibility = visibility;
         slots.put(widget.id(), slot);
         order.add(slot);
         sharePlaces();
@@ -562,7 +577,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.glideY = new Tween(clock, slot.drawY);
         }
         if (want != slot.shown) {
-            slot.shown = want;
+            slot.report(want);
             if (want && slot.presence.value() <= 0) {
                 // Appearing from nothing: start where it belongs, no glide from an old place.
                 slot.glideX.set(slot.drawX);
@@ -826,6 +841,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
             slot.scale = focused(slot) ? 1 : entries.get(id).placement().scale();
+        }
+        if (clock == null) {
+            for (Slot slot : order) {
+                if (slot.visibility != null && slot.shown != onScreen(slot.widget.id())) slot.report(!slot.shown);
+            }
         }
         for (List<Slot> group : joined) {
             group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
@@ -1102,7 +1122,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Tween presence;
         Tween glideX;
         Tween glideY;
+        java.util.function.Consumer<Boolean> visibility;
         boolean shown;
+
+        void report(boolean visibleNow) {
+            shown = visibleNow;
+            if (visibility != null) {
+                try {
+                    visibility.accept(visibleNow);
+                } catch (RuntimeException e) {
+                    errors.report(widget.id(), "reporting HUD visibility", e);
+                }
+            }
+        }
         final DrawList previewList = new DrawList();
         final Map<Id, Subscription> dependencies = new HashMap<>();
         WidgetStyle style = WidgetStyle.NONE;

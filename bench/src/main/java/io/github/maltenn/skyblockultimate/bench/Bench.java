@@ -232,6 +232,12 @@ public final class Bench {
                 }
             }
             measure(costs, "fact " + name(timed.fact()), () -> harness.accept(timed.fact()));
+            if (timed.fact() instanceof Facts.Location && harness.session().context().onSkyblock()) {
+                var tab = new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                        List.of(GameText.of("Info"), GameText.of("Skills: 55.3"),
+                                GameText.of("Commissions:"), GameText.of(" Goblin Slayer: 40%")));
+                measure(costs, "fact tab list", () -> harness.accept(tab));
+            }
         }
     }
 

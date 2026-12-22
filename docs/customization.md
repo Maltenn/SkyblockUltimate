@@ -344,6 +344,20 @@ Drop values are `drop.session_count`, `drop.session_value`, `drop.total_count`,
 Times count active play only: a gap of more than three minutes between gains pauses the clock, so
 a break does not lower your rate.
 
+### Tab sections
+
+Use [Tab widgets](everyday.md#tab-widgets-everydaytab_widgets) for line selection.
+Counts are whole numbers and absent when zero or unknown.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `everyday.tab_widgets_shown` | Visible tab cards, including groups and the active held layer |
+| `everyday.tab_sections` | Current sections before adding groups, excluding advertisements and attached timers |
+| `everyday.tab_unknown` | Current sections outside the known header list |
+| `everyday.tab_section_new` | First discovery of a card after the initial tab on each island. Fields are `key` and `title`. Remembered keys stay quiet across sessions. |
+
+Per-line template access in `/sbu widget` remains a follow-up.
+
 ### Your own widgets
 
 `everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel

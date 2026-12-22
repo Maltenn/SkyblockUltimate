@@ -16,4 +16,12 @@ public interface Hud {
      * @throws IllegalStateException if a widget with the same id is already shown
      */
     Subscription add(HudWidget widget);
+
+    /** Reports changes to actual visibility, including held and island layouts. */
+    default Subscription add(HudWidget widget, java.util.function.Consumer<Boolean> visibility) {
+        return add(widget);
+    }
+
+    /** Rebuild live and editor content after an external dependency changes. */
+    default void invalidate(io.github.maltenn.skyblockultimate.api.Id widget) {}
 }
