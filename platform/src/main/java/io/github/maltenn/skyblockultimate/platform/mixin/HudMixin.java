@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,6 +14,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -95,6 +97,19 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
         if (VanillaStyle.effectsHidden()) {
             ci.cancel();
         }
+    }
+
+    /** The number over the experience bar follows the fill of {@link ExperienceBarMixin}. */
+    @ModifyExpressionValue(method = "extractHotbarAndDecorations", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/player/LocalPlayer;experienceLevel:I", ordinal = 0), require = 0)
+    private int sbu$showsLevel(int vanilla) {
+        return XpBarHook.shows(vanilla);
+    }
+
+    @ModifyExpressionValue(method = "extractHotbarAndDecorations", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/player/LocalPlayer;experienceLevel:I", ordinal = 1), require = 0)
+    private int sbu$drawsLevel(int vanilla) {
+        return XpBarHook.draws(vanilla);
     }
 
     /** The hearts become the health bar in SkyBlock while the action bar shows health. */
