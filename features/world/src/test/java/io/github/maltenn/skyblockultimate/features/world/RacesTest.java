@@ -135,11 +135,13 @@ class RacesTest {
         end();
         assertEquals(2, learned.size());
         assertEquals(10000L, card().best());
+        assertEquals(-5000L, card().delta(), "the finish shows the time against the old best");
         move(0, 1);
         bar(0);
         walk(3);
         assertEquals(2, learned.size());
         assertEquals(5000L, finishes.getLast().get("delta"));
+        assertEquals(5000L, card().delta());
         settings.set(RECORD, "next_run");
         move(0, 1);
         bar(0);

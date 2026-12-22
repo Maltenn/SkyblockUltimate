@@ -30,7 +30,7 @@ def kc(trigger, field=None, match=None, label="Kills"):
 
 
 SLAYER = "slayer.boss_slain"
-FLOOR = "dungeon.run_finished"
+FLOOR = "dungeon.boss_defeated"
 SC = "fishing.species_caught"
 CORPSE = "mining.corpse_looted"
 PEST = "garden.pest_kill"

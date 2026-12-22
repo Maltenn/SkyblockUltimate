@@ -151,6 +151,24 @@ class DungeonsTest {
     }
 
     @Test
+    void onlyAWonRunFiresBossDefeated() {
+        var finished = new java.util.ArrayList<Map<String, Object>>();
+        var defeated = new java.util.ArrayList<Map<String, Object>>();
+        harness.services().triggers().listen(io.github.maltenn.skyblockultimate.api.Id.of("dungeon.run_finished"), finished::add);
+        harness.services().triggers().listen(io.github.maltenn.skyblockultimate.api.Id.of("dungeon.boss_defeated"), defeated::add);
+        harness.accept(sidebar("02m 00s", "30% (90)"));
+        harness.ticks(10);
+        harness.accept(chat("Team Score: 104 (C)"));
+        assertEquals(1, finished.size());
+        assertEquals(0, defeated.size());
+        harness.accept(chat(" ☠ Defeated Necron in 2m 0s"));
+        assertEquals(java.util.List.of(Map.of("floor", "F7")), defeated, "the defeat line can follow the score");
+        harness.accept(chat("Team Score: 300 (S+)"));
+        harness.accept(chat(" ☠ Defeated Necron in 2m 0s"));
+        assertEquals(2, defeated.size(), "once per run");
+    }
+
+    @Test
     void clockUsesPlainDigitsInEveryLanguage() {
         var before = java.util.Locale.getDefault();
         try {

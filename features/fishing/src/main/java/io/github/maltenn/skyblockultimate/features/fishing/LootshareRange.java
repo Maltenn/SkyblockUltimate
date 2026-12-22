@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -290,7 +291,7 @@ public final class LootshareRange implements Feature {
         tracker.add("shared", 1);
         if (match.isEmpty()) tracker.add("unmatched", 1);
         else {
-            double best = tracker.label("farthest").map(Double::parseDouble).orElse(-1.0);
+            double best = tracker.label("farthest").flatMap(SavedNumbers::decimal).orElse(-1.0);
             if (book.farthestConfirmed() > best) tracker.setLabel("farthest", Double.toString(book.farthestConfirmed()));
         }
         triggers.fire(Id.of("fishing.lootshare_received"), Map.of("matched", match.isPresent(),

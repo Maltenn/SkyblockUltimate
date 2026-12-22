@@ -128,6 +128,8 @@ class SackContentsTest {
         assertEquals(List.of(Map.of("sack", "Mining Sack", "items", 1L, "value", 80624L, "full", 0L)), reads);
         assertEquals(1L, values.get(NEAR_FULL).orElseThrow());
         hub();
+        // The next summary reports nothing from before this reading.
+        now += 31_000;
         game.kernel().settings().set(FULL_SOUND, true);
         var before = values.get(SackStock.STOCK).orElseThrow();
         String add = "[Sacks] +4 items. (Last 30s.)";
@@ -231,6 +233,8 @@ class SackContentsTest {
         assertEquals(40.0, values.get(VALUE).orElseThrow());
         assertEquals(1L, values.get(KNOWN).orElseThrow());
         hub();
+        // The next summary reports nothing from before this reading.
+        now += 31_000;
         chat("[Sacks] +3 items. (Last 30s.)", "+3 Blue Ore (Mining Sack)");
         assertTrue(tips("BLUE").getFirst().contains("↻23"));
         assertEquals(46.0, values.get(VALUE).orElseThrow());

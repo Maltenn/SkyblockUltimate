@@ -112,6 +112,15 @@ class LootshareRangeTest {
     }
 
     @Test
+    void aDamagedSavedBestIsReplaced() {
+        tracker.setLabel("farthest", "far");
+        read(20, Facts.SeenEntity.MOB);
+        read(38, Facts.SeenEntity.DEAD);
+        chat(SHARE);
+        assertEquals("20.0", tracker.label("farthest").orElseThrow());
+    }
+
+    @Test
     void matchAndReset() {
         read(20, Facts.SeenEntity.MOB);
         read(38, Facts.SeenEntity.DEAD);

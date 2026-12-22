@@ -24,7 +24,7 @@ final class MuseumMenuRead {
         if (result.panel && !home) result.category = page.group("category");
         if (result.panel || confirm) {
             for (var slot : menu.items()) {
-                if (home) result.summary(slot, true);
+                if (home) result.summary(slot);
                 else if (!confirm || slot.slot() < 18) result.entry(slot, chains, prices, confirm);
             }
         } else if (CORE.compiled().matcher(menu.title()).matches()) {
@@ -41,11 +41,8 @@ final class MuseumMenuRead {
                 }
             }
         } else {
-            // Profile slot 34. Require both Museum counters on the same icon for unknown titles.
-            if (!menu.type().equals(Menu.UNKNOWN) && !menu.type().equals("profile_management")
-                    && !menu.type().equals("skyblock_menu")) return null;
-            menu.item(34).ifPresent(slot -> result.summary(slot, false));
-            if (result.special == null || result.done == null) return null;
+            // Another player's profile shows the same Museum counters in slot 34. They are not ours.
+            return null;
         }
         return result;
     }
@@ -54,9 +51,11 @@ final class MuseumMenuRead {
         if (slot.itemId().endsWith("_pane")) return;
         boolean dye = slot.itemId().equals("minecraft:gray_dye");
         if (confirm && dye) return;
+        var label = SLOT.compiled().matcher(slot.name().strip());
+        String name = label.matches() ? label.group("name") : slot.name();
         String set = dye || slot.lore().stream().anyMatch(line -> ARMOR.compiled().matcher(line).matches())
-                ? chains.set(slot.name()) : null;
-        String id = (dye ? prices.idForName(slot.name()) : slot.skyblockId()).orElse("");
+                ? chains.set(name, prices) : null;
+        String id = (dye ? prices.idForName(name) : slot.skyblockId()).orElse("");
         var keys = chains.keys(id);
         if (set == null && keys.size() != 1) return; // a shared piece cannot prove which set
         String key = set != null ? set : keys.getFirst();
@@ -65,8 +64,8 @@ final class MuseumMenuRead {
         states.put(key, confirm ? PENDING : dye ? MISSING : DONATED);
     }
 
-    private void summary(MenuItem item, boolean home) {
-        boolean rewards = home && REWARDS.compiled().matcher(item.name()).matches();
+    private void summary(MenuItem item) {
+        boolean rewards = REWARDS.compiled().matcher(item.name()).matches();
         for (String text : item.lore()) {
             String line = text.strip();
             var count = COUNTS.compiled().matcher(line);
@@ -74,7 +73,7 @@ final class MuseumMenuRead {
                 if (count.group("done") != null) {
                     done = number(count, "done");
                     total = number(count, "total");
-                } else if (home) complete.put(item.name(), Double.parseDouble(count.group("percent")) == 100);
+                } else complete.put(item.name(), Double.parseDouble(count.group("percent")) == 100);
             }
             var extra = SPECIAL.compiled().matcher(line);
             if (extra.matches()) special = number(extra, "count");

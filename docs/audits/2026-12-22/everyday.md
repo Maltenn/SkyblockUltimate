@@ -45,8 +45,8 @@ catalogue example.
 
 - **Decision:** the everyday chat filter has no Lottery category (the general "Hide Sky Mall" fold covers it).
 - **Decision:** the collection log counts every caught species as a kill for all fishing sources.
-- **Pet panel:** swapping between two pets with the same name can look like a level-up and print a
-  false "reached max level". Needs a pet id in `PetReading`.
+- **Pet panel:** swapping between two pets with the same name looked like a level-up and could print a
+  false "reached max level". Fixed: an equip message with another level is another pet, not a level-up.
 - **Party panel:** the "joined" and "leader changed" rule triggers can fire again after a warp. No alert is shown.
 - **Outside this area:** other modules also call `resetSession()` on profile events and may lose
   sessions on warps the same way. Seen by search only, not confirmed: `ShardTracker`, `QueenAnt`,

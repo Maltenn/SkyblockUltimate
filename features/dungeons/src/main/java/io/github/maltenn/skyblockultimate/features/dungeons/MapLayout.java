@@ -61,11 +61,17 @@ record MapLayout(int x, int y, int size) {
                 int size = end - left;
                 if ((size == 16 || size == 18) && pixel(p, left, top + size - 1) == GREEN
                         && pixel(p, end - 1, top + size - 1) == GREEN) {
-                    return new MapLayout(left % (size + 4), top % (size + 4), size);
+                    return new MapLayout(first(left, size + 4), first(top, size + 4), size);
                 }
             }
         }
         return null;
+    }
+
+    /** No floor starts at the very edge: the Entrance and F1 leave one full tile free, as in {@link #guess}. */
+    private static int first(int edge, int pitch) {
+        int rest = edge % pitch;
+        return rest == 0 ? pitch : rest;
     }
 
     /** UNVERIFIED Odin DungeonScan.initClient, only when the entrance is missing. */

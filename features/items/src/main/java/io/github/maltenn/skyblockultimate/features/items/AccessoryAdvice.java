@@ -29,11 +29,13 @@ final class AccessoryAdvice {
     int upgradable;
     private final Prices prices;
     private final ItemUpgrades items;
+    private final long tax;
     private final AccessoryChains chains = AccessoryChains.bundled();
 
-    AccessoryAdvice(AccessoryBook book, Prices prices, ItemUpgrades items, boolean recombs) {
+    AccessoryAdvice(AccessoryBook book, Prices prices, ItemUpgrades items, boolean recombs, long tax) {
         this.prices = prices;
         this.items = items;
+        this.tax = tax;
         npc = prices.valuation() == Valuation.NPC;
         for (var page : book.pages.values()) {
             for (var item : page.owned()) owned.put(item.id(), item);
@@ -86,11 +88,21 @@ final class AccessoryAdvice {
         var choices = new ArrayList<Candidate>();
         if (!item.hint().isEmpty()) {
             for (String target : higher) {
-                int gain = AccessoryPower.forecast(items, target) - item.mp();
-                if (gain > 0 && (!item.estimated() || item.mp() > 0)) {
-                    choices.add(new Candidate(pos, Kind.UPGRADE, target, name(target), gain,
-                            cost(id, target, new HashSet<>()), item.hint()));
+                if (item.estimated() && item.mp() <= 0) continue;
+                Candidate best = null;
+                if (item.recomb()) {
+                    // Crafting keeps the recombobulator, buying the higher tier does not.
+                    int gain = AccessoryPower.forecastRecombed(items, target) - item.mp();
+                    if (gain > 0 && crafted(id, target, new HashSet<>())) best = new Candidate(pos, Kind.UPGRADE,
+                            target, name(target), gain, craftOnly(id, target, new HashSet<>()), item.hint());
                 }
+                int gain = AccessoryPower.forecast(items, target) - item.mp();
+                if (gain > 0) {
+                    var plain = new Candidate(pos, Kind.UPGRADE, target, name(target), gain,
+                            cost(id, target, new HashSet<>()), item.hint());
+                    if (best == null || ORDER.compare(plain, best) < 0) best = plain;
+                }
+                if (best != null) choices.add(best);
             }
             if (choices.isEmpty()) choices.add(new Candidate(pos, Kind.HINT_ONLY, id, name(id), 0,
                     OptionalDouble.empty(), item.hint()));
@@ -121,7 +133,10 @@ final class AccessoryAdvice {
         return price.isPresent() ? price : prices.lowestBin(id);
     }
 
-    private OptionalDouble sell(String id) { return npc ? OptionalDouble.empty() : prices.worthOf(id); }
+    private OptionalDouble sell(String id) {
+        double sale = npc ? 0 : CraftCost.sale(prices, tax, id, 1);
+        return sale > 0 ? OptionalDouble.of(sale) : OptionalDouble.empty();
+    }
 
     private OptionalDouble craft(AccessoryChains.Step step) {
         if (step.coins() == 0 && step.inputs().isEmpty()) return OptionalDouble.empty();
@@ -132,6 +147,29 @@ final class AccessoryAdvice {
             total += price.getAsDouble() * input.getValue();
         }
         return OptionalDouble.of(total);
+    }
+
+    /** Whether crafting steps alone lead from one tier to the other. */
+    private boolean crafted(String from, String to, Set<String> path) {
+        if (!path.add(to)) return false;
+        for (String prev : chains.previous(to)) {
+            if (chains.step(prev, to).kind().equals("crafting")
+                    && (prev.equals(from) || crafted(from, prev, path))) return true;
+        }
+        return false;
+    }
+
+    private OptionalDouble craftOnly(String from, String to, Set<String> path) {
+        if (npc || !path.add(to)) return OptionalDouble.empty();
+        double best = Double.POSITIVE_INFINITY;
+        for (String prev : chains.previous(to)) {
+            var step = chains.step(prev, to);
+            if (!step.kind().equals("crafting")) continue;
+            double before = prev.equals(from) ? 0 : craftOnly(from, prev, path).orElse(Double.POSITIVE_INFINITY);
+            best = Math.min(best, before + craft(step).orElse(Double.POSITIVE_INFINITY));
+        }
+        path.remove(to);
+        return Double.isFinite(best) ? OptionalDouble.of(best) : OptionalDouble.empty();
     }
 
     // Walk backwards to the owned item or a purchasable root, rejecting cycles.

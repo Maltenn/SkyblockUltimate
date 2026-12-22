@@ -161,6 +161,7 @@ public final class DianaBurrows implements Feature {
     private boolean baseline = true;
     private BurrowRoute.Rules rules;
     private List<HubLandings.Landing> landings;
+    private List<HubLandings.Landing> warpPoints = List.of();
     private ValuePublisher<Long> stops, length, saving;
     private ValuePublisher<String> warp;
     private String firstWarp;
@@ -206,6 +207,7 @@ public final class DianaBurrows implements Feature {
             if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
+        guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith("guess/")));
         context.own(() -> {
             if (!settings.get(ENABLED)) chains.clear();
             reset();
@@ -215,8 +217,8 @@ public final class DianaBurrows implements Feature {
         });
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            id.ifPresent(this::identify);
-            reset();
+            // The id comes a moment after landing. What was found until then belongs to this profile.
+            id.ifPresentOrElse(this::identify, this::reset);
             loadTimes();
         }));
         context.own(values.observe(DianaRare.DISTANCE, distance -> {
@@ -326,7 +328,7 @@ public final class DianaBurrows implements Feature {
             return;
         }
         Vec3 feet = position.feet().orElse(null);
-        if (feet != null) trip.sample(feet, now, landings);
+        if (feet != null) trip.sample(feet, now, warpPoints);
     }
 
     private void configure() {
@@ -338,6 +340,8 @@ public final class DianaBurrows implements Feature {
                 time && settings.get(ROUTE_AGE) ? settings.get(ROUTE_AGE_DOUBLE).intValue() : 0);
         var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
         book.manual(settings.get(WarpSuggest.LANDINGS));
+        // A warp the player types counts too, or it would pass for a very fast flight.
+        warpPoints = HubLandings.all(book);
         landings = settings.get(ROUTE_WARPS) ? HubLandings.usable(settings.get(ROUTE_WARP_LIST), book) : List.of();
         refresh();
     }

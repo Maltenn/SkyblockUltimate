@@ -18,7 +18,7 @@ final class MuseumPatterns {
     static final TextPattern COUNTS = TextPattern.of("menu.items.museum_items_donated",
             "Items Donated: (?:" + PERCENT + "|(?<done>" + NUM + ")/(?<total>" + NUM + "))",
             "Items Donated: 100%", "Items Donated: 37.5%", "Items Donated: 12/647");
-    /** Source: 2026-12-14_09-51-05 slot 34; VERIFIED. */
+    /** Source: 2026-12-14_09-51-05 slot 34 of another player's profile; VERIFIED wording. */
     static final TextPattern SPECIAL = TextPattern.of("menu.items.museum_special_donated",
             "Special Items Donated: (?<count>" + NUM + ")", "Special Items Donated: 1", "Special Items Donated: 14");
     /** Source: SkyHanni BitsApi.kt museumrewardstack; OBSERVED. */
@@ -37,5 +37,13 @@ final class MuseumPatterns {
     /** Source: SkyHanni EstimatedItemValue.kt; OBSERVED. */
     static final TextPattern ARMOR = TextPattern.of("menu.items.museum_armor_set",
             ".*Armor Set\\b.*", "Armor Set", "Full Armor Set");
-    static final List<TextPattern> ALL = List.of(PAGE, CONFIRM, COUNTS, SPECIAL, REWARDS, MILESTONE, XP, TASK, CORE, ARMOR);
+    /** Source: SkyOcean MuseumRepoData.kt prefixRegex; OBSERVED marks, SBU examples. */
+    static final TextPattern SLOT = TextPattern.of("menu.items.museum_slot_name",
+            "(?:[✖✔] *)?(?<name>.+)", "✖ Necron's Armor", "✔ Aspect of the End", "Aspect of the End");
+    /** Source: SkyOcean MuseumRepoData.kt armorNames, Skyblocker MuseumUtils.java formatArmorName; OBSERVED. */
+    static final TextPattern SET = TextPattern.of("menu.items.museum_set_name",
+            "Armor of (?<of>.+)|(?<stem>.+?)(?:'s Special)? (?:Armor|Equipment|Set|Suit|Outfit|Tuxedo)",
+            "Necron's Armor", "Salmon Armor", "Vanquisher Set", "Prospector's Outfit");
+    static final List<TextPattern> ALL = List.of(PAGE, CONFIRM, COUNTS, SPECIAL, REWARDS, MILESTONE, XP, TASK, CORE,
+            ARMOR, SLOT, SET);
 }

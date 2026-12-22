@@ -111,8 +111,13 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     }
 
     static double sale(Prices prices, Settings settings, String key, int count) {
+        return sale(prices, settings.get(SellMethod.TAX_PERCENT), key, count);
+    }
+
+    /** What selling pays after Bazaar tax or auction fees, 0 without a price. */
+    static double sale(Prices prices, long tax, String key, int count) {
         var sell = prices.bazaarSell(key);
-        if (sell.isPresent()) return sell.getAsDouble() * count * (1 - settings.get(SellMethod.TAX_PERCENT) / 10000.0);
+        if (sell.isPresent()) return sell.getAsDouble() * count * (1 - tax / 10000.0);
         var clean = prices.cleanBin(key);
         var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : prices.lowestBin(key);
         return ListingQuote.quote(bin, OptionalDouble.empty(), OptionalDouble.empty(),

@@ -6,9 +6,13 @@ import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Counts come from the summary even if Hypixel omits some or all detail. */
+/**
+ * Counts come from the summary even if Hypixel omits some or all detail.
+ *
+ * @param seconds how far back the summary reaches, 0 if unknown
+ */
 record SackMessage(long added, long removed, List<Row> rows, long moreAdded, long moreRemoved,
-                   double addedValue, double removedValue, double netValue, long unpriced) {
+                   double addedValue, double removedValue, double netValue, long unpriced, long seconds) {
     record Row(String name, String id, long delta, String sacks, double eachValue) {
         boolean priced() {
             return Double.isFinite(eachValue);
@@ -26,6 +30,8 @@ record SackMessage(long added, long removed, List<Row> rows, long moreAdded, lon
     static SackMessage parse(TextMatch summary, List<String> hover, Prices prices, String priceMode) {
         long added = summary.group("added") == null ? 0 : summary.number("added");
         long removed = summary.group("removed") == null ? 0 : summary.number("removed");
+        // A remote correction of the pattern may lack the group.
+        long seconds = summary.result().namedGroups().containsKey("seconds") ? summary.number("seconds") : 0;
         List<Row> rows = new ArrayList<>();
         long moreAdded = 0;
         long moreRemoved = 0;
@@ -62,6 +68,6 @@ record SackMessage(long added, long removed, List<Row> rows, long moreAdded, lon
                 else in += row.value();
             }
         }
-        return new SackMessage(added, removed, List.copyOf(rows), moreAdded, moreRemoved, in, out, in - out, unpriced);
+        return new SackMessage(added, removed, List.copyOf(rows), moreAdded, moreRemoved, in, out, in - out, unpriced, seconds);
     }
 }

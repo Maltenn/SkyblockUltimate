@@ -44,6 +44,9 @@ final class RaceBook {
         splits.clear();
     }
 
+    /** After the finish the new best counts, and the difference of this run stays. */
+    void saved(Best best) { previous = best; }
+
     void split(int index, long millis) {
         if (closed || splits.putIfAbsent(index, millis) != null) return;
         Long against = previous.splits().get(index);
@@ -64,6 +67,7 @@ final class RaceBook {
                   long radius, boolean learn, boolean force) {
         if (closed || partial) return cancel(millis);
         closed = true;
+        delta = previous.millis() == 0 ? null : millis - previous.millis();
         boolean best = previous.millis() == 0 || millis < previous.millis();
         boolean save = points.size() >= 6 && (force || learn && (route == null
                 || best && nearEnd(points.getLast().block().center(), route, radius)));

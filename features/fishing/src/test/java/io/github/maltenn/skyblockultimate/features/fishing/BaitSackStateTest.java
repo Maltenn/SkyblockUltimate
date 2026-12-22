@@ -20,6 +20,7 @@ class BaitSackStateTest {
         var sack = new BaitSackState(store);
         var now = Instant.EPOCH;
         assertTrue(sack.state().isEmpty());
+        store.set("bait_sack_at", "yesterday");
         sack.chat(false, now);
         assertTrue(sack.changed());
         assertFalse(sack.state().orElseThrow());

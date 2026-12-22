@@ -126,10 +126,10 @@ public final class BlazeOrder implements Feature {
         context.own(settings.onChange(ORDER, order -> redraw()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DungeonCallouts.PUZZLE_FAIL, match -> {
-            if (CluePatterns.BLAZE.compiled().matcher(match.group("rest")).matches()) finish("failed");
+            if (CluePatterns.BLAZE.compiled().matcher(match.group("rest")).matches()) finish("failed", true);
         }));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finish(null)));
-        context.own(chat.on(context.featureId(), SplitCues.END, match -> finish(null)));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finish(null, false)));
+        context.own(chat.on(context.featureId(), SplitCues.END, match -> finish(null, false)));
         clock.update(DungeonText.lines(game.sidebar()));
         context.on(SidebarChanged.class, change -> {
             boolean hadFloor = clock.floor() != null;
@@ -156,10 +156,12 @@ public final class BlazeOrder implements Feature {
         if (previous != tab) {
             previous = tab;
             tabSeen |= !tab.equals(TabList.EMPTY);
+            // A result already there when we (re)join is no news.
+            boolean seen = listed || roster.total() > 0;
             listed = false;
             for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), puzzleName)) {
                 if (!statusLine.equals("✦")) {
-                    finish(statusLine.equals("✔") ? "done" : "failed");
+                    finish(statusLine.equals("✔") ? "done" : "failed", seen);
                     return;
                 }
                 listed = true;
@@ -210,7 +212,7 @@ public final class BlazeOrder implements Feature {
         triggers.fire(Id.of("dungeon.blaze_killed"), Map.of("left", (long) roster.left(),
                 "in_order", known ? Boolean.toString(!wrong) : "unknown"));
         if (roster.left() == 0) {
-            finish("done");
+            finish("done", true);
             return;
         }
         publish(false);
@@ -303,10 +305,10 @@ public final class BlazeOrder implements Feature {
         }
     }
 
-    private void finish(String result) {
+    private void finish(String result, boolean news) {
         if (finished) return;
         finished = true;
-        if (result != null) triggers.fire(Id.of("dungeon.blaze_" + result), Map.of());
+        if (news) triggers.fire(Id.of("dungeon.blaze_" + result), Map.of());
         reset();
         if (result != null) {
             state.set(result);

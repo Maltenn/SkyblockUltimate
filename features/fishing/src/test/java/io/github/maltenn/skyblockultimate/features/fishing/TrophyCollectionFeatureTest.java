@@ -50,6 +50,14 @@ class TrophyCollectionFeatureTest {
         game.accept(new Facts.Chat(GameText.of(line), false));
     }
 
+    @Test
+    void aDamagedSyncTimeReadsAsNeverSynced() {
+        game.services().trackers().tracker(TRACKER).setLabel("synced_at", "yesterday");
+        chat(LINE);
+        game.ticks(1200);
+        assertFalse(values.get(SYNCED).orElseThrow());
+    }
+
     private void profile(int id) {
         chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
         chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);

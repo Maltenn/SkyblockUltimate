@@ -34,6 +34,9 @@ class SkillReadersTest {
         var xp = new SkillXpGained("Mining", 2, OptionalDouble.of(5), OptionalDouble.of(10), OptionalDouble.empty());
         assertEquals(-1, SkillReaders.action(xp, null).level());
         assertEquals(50, SkillReaders.action(xp, menu("Mining II")).percent());
+        // Taming at its cap reads 6,428.9% in the live recording of 2026-12-14
+        var capped = new SkillXpGained("Taming", 2, OptionalDouble.empty(), OptionalDouble.empty(), OptionalDouble.of(6428.9));
+        assertEquals(100, SkillReaders.action(capped, menu("Taming LI")).percent());
         var skills = new HashMap<String, SkillReaders.Skill>();
         skills.put("Social", menu("Social X"));
         for (String name : SkillReaders.COUNTED) {
@@ -41,5 +44,8 @@ class SkillReadersTest {
             skills.put(name, menu(name + " II", "50/100"));
         }
         assertEquals(2.5, SkillReaders.average(skills).orElseThrow());
+        // one skill at its cap: level 2 with a full bar counts as 2, not 3
+        skills.put("Taming", menu("Taming II", "100/100"));
+        assertEquals(2.45, SkillReaders.average(skills).orElseThrow(), 1e-9);
     }
 }

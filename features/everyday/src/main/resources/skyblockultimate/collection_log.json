@@ -495,7 +495,7 @@
      "name": "Floor 1 · Bonzo",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F1|M1"
      },
@@ -535,7 +535,7 @@
      "name": "Floor 2 · Scarf",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F2|M2"
      },
@@ -570,7 +570,7 @@
      "name": "Floor 3 · The Professor",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F3|M3"
      },
@@ -615,7 +615,7 @@
      "name": "Floor 4 · Thorn",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F4|M4"
      },
@@ -685,7 +685,7 @@
      "name": "Floor 5 · Livid",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F5|M5"
      },
@@ -760,7 +760,7 @@
      "name": "Floor 6 · Sadan",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F6|M6"
      },
@@ -845,7 +845,7 @@
      "name": "Floor 7 · Necron",
      "kc": {
       "label": "Runs",
-      "trigger": "dungeon.run_finished",
+      "trigger": "dungeon.boss_defeated",
       "field": "floor",
       "match": "F7|M7"
      },

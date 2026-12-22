@@ -72,6 +72,8 @@ class SackPinsTest {
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:coal", "COAL", 1,
                 GameText.of("Coal"), List.of(GameText.of("Stored: " + amount + "/40,320"))))));
         game.accept(new Facts.MenuOpened(2, GameText.of("Sacks"), 54));
+        // The next summary reports nothing from before this reading.
+        now += 31_000;
     }
 
     private void move(String delta) {
@@ -128,6 +130,17 @@ class SackPinsTest {
         move("+4");
         assertEquals(2, goals.size());
         assertTrue(game.alerts().contains("sound PING"));
+    }
+
+    @Test
+    void takingItemsOutOfTheOpenSackCountsOnce() {
+        mining(20);
+        mining(6);
+        now -= 29_000;
+        move("-14");
+        assertEquals("Coal ↻6", values.get(TEXT).orElseThrow());
+        assertEquals(-14L, changes.getLast().get("delta"));
+        assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "amount", 6L, "low", 10L)), lows);
     }
 
     @Test

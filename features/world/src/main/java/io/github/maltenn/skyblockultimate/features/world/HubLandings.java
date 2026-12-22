@@ -27,12 +27,22 @@ final class HubLandings {
         for (String name : allowed.split(",")) {
             var warp = WarpList.BUNDLED.resolve(name).orElse(null);
             if (warp == null || !warp.island().equals("hub")) continue;
-            String id = warp.id();
-            if (book.access(id) == LandingBook.Access.LOCKED) continue;
-            var known = book.landing(id);
-            Vec3 point = known == null ? FALLBACK.get(id) : known.center();
-            if (point != null) result.add(new Landing(id, point, id.equals("crypt") ? 10 : 0));
+            if (book.access(warp.id()) == LandingBook.Access.LOCKED) continue;
+            add(result, warp.id(), book);
         }
         return List.copyOf(result);
+    }
+
+    /** Every Hub warp we can recognise, also those the route may not suggest. */
+    static List<Landing> all(LandingBook book) {
+        var result = new ArrayList<Landing>();
+        for (var warp : WarpList.BUNDLED.on("hub")) add(result, warp.id(), book);
+        return List.copyOf(result);
+    }
+
+    private static void add(List<Landing> result, String id, LandingBook book) {
+        var known = book.landing(id);
+        Vec3 point = known == null ? FALLBACK.get(id) : known.center();
+        if (point != null) result.add(new Landing(id, point, id.equals("crypt") ? 10 : 0));
     }
 }

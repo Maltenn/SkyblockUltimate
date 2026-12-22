@@ -25,7 +25,8 @@ import java.util.Map;
  *
  * <p>Publishes {@code dungeon.best_seconds} (the current floor's best), {@code dungeon.runs_session}
  * and {@code dungeon.last_score}; fires {@code dungeon.run_finished} (fields {@code floor},
- * {@code score}, {@code rank}, {@code seconds}, {@code best}). The best time is kept as the setting
+ * {@code score}, {@code rank}, {@code seconds}, {@code best}) and, once per won run,
+ * {@code dungeon.boss_defeated} (field {@code floor}). The best time is kept as the setting
  * {@code dungeons.stats.best.<floor>} (seconds, 0 for none), so it survives restarts.
  */
 @RegisterFeature(id = "dungeons.stats", islands = {"dungeon"})
@@ -35,6 +36,9 @@ public final class DungeonStats implements Feature {
     public static final ValueKey<Long> LAST_SCORE = ValueKey.of("dungeon.last_score", Long.class);
     public static final Id TRACKER = Id.of("dungeons");
     public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.stats.pb_alert", true);
+
+    /** A run that ended with its boss dead; {@code dungeon.run_finished} also fires for failed runs. */
+    static final Id BOSS_DEFEATED = Id.of("dungeon.boss_defeated");
 
     /** Source: Skyblocker DungeonManager.java, Odin ExtraStats.kt; OBSERVED */
     public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
@@ -50,7 +54,7 @@ public final class DungeonStats implements Feature {
     private Alerts alerts;
     /** The defeat line came before the score. */
     private boolean defeated;
-    /** Saves a low-scored run's time once the defeat line proves it was a win. */
+    /** What a low-scored run still owes until the defeat line proves it was a win. */
     private Runnable unproven;
 
     @Override
@@ -95,10 +99,14 @@ public final class DungeonStats implements Feature {
             // A failed run also ends with a Team Score, but 30% lower: never an S.
             boolean won = defeated || rank.startsWith("S");
             defeated = false;
-            unproven = won ? null : () -> saveBest(floor, seconds, best);
+            unproven = won ? null : () -> {
+                saveBest(floor, seconds, best);
+                triggers.fire(BOSS_DEFEATED, Map.of("floor", floor));
+            };
             boolean newBest = won && saveBest(floor, seconds, best);
             triggers.fire(Id.of("dungeon.run_finished"), Map.of("floor", floor, "score", score, "rank", rank,
                     "seconds", seconds, "best", newBest));
+            if (won) triggers.fire(BOSS_DEFEATED, Map.of("floor", floor));
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SplitCues.END, m -> {
             defeated = unproven == null;

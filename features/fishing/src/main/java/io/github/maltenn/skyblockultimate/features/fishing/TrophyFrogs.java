@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -278,10 +279,10 @@ public final class TrophyFrogs implements Feature {
     private void freshness() {
         sessionNew.set(Math.round(tracker.session("new_cells")));
         recent.set(clock.millis() < recentUntil);
-        var stamp = tracker.label("synced_at");
+        var stamp = tracker.label("synced_at").flatMap(SavedNumbers::whole);
         synced.set(stamp.isPresent());
         if (stamp.isEmpty()) syncedMinutes.clear();
-        else syncedMinutes.set(Math.max(0, clock.millis() - Long.parseLong(stamp.get())) / 60_000);
+        else syncedMinutes.set(Math.max(0, clock.millis() - stamp.get()) / 60_000);
     }
 
     private void publish() {
