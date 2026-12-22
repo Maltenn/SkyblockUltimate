@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature.Where;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -19,7 +20,6 @@ import java.util.stream.Collectors;
 public final class RecipeViewer implements Feature {
     public static final Setting<String> KINDS = Setting.text("items.recipes.kinds", "crafting,forge,npc_shop,kat_upgrade");
     public static final Setting<Boolean> COST = Setting.toggle("items.recipes.cost", true);
-    private Subscription active;
 
     /** A partial estimate would understate the cost when any ingredient is missing. */
     public static String value(Prices prices, List<RecipeStack> parts, long coins) {
@@ -39,17 +39,13 @@ public final class RecipeViewer implements Feature {
         Settings settings = context.service(Settings.class);
         settings.get(COST);
         Runnable apply = () -> {
-            if (active != null) active.close();
-            String kinds = settings.get(KINDS);
-            active = recipes.load(() -> {
-                var selected = Arrays.stream(kinds.toUpperCase(Locale.ROOT).split(","))
-                        .map(String::strip).collect(Collectors.toSet());
-                return RecipeData.bundled().recipes().stream()
-                        .filter(r -> selected.contains(r.kind().name())).toList();
-            });
+            var selected = Arrays.stream(settings.get(KINDS).toUpperCase(Locale.ROOT).split(","))
+                    .map(String::strip).collect(Collectors.toSet());
+            recipes.viewerKinds(Arrays.stream(RecipeKind.values())
+                    .filter(kind -> selected.contains(kind.name())).collect(Collectors.toSet()));
         };
         apply.run();
-        context.own((Subscription) () -> active.close());
+        context.own((Subscription) () -> recipes.viewerKinds(java.util.Set.of()));
         context.own(settings.onChange(KINDS, ignored -> apply.run()));
     }
 }

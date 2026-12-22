@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.api.item.MenuScale;
 import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
@@ -327,6 +330,7 @@ public final class StandardServices {
         services.register(MenuButtons.class, menuButtons);
         services.register(RadialMenus.class, radialMenus);
         recipes = new RecipeRegistry(io);
+        recipes.loadBundled();
         services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
@@ -455,6 +459,20 @@ public final class StandardServices {
     public CommandAliasRegistry commandAliases() { return commandAliases; }
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
+    public void registerPrices(Kernel kernel, Prices prices) {
+        kernel.services().register(Prices.class, prices);
+        var graph = new CraftGraph(recipes, prices);
+        kernel.services().register(CraftCosts.class, graph);
+        var settings = kernel.settings();
+        Runnable apply = () -> graph.configure(settings.get(CraftCosts.BUY).equals("order"),
+                settings.get(CraftCosts.DEPTH).intValue(), settings.get(CraftCosts.FORGE));
+        apply.run();
+        settings.onChange(CraftCosts.BUY, ignored -> apply.run());
+        settings.onChange(CraftCosts.DEPTH, ignored -> apply.run());
+        settings.onChange(CraftCosts.FORGE, ignored -> apply.run());
+        kernel.events().subscribe(OWNER, PricesUpdated.class, EventPriority.NORMAL, ignored -> graph.invalidate());
+    }
+
     public RecipeRegistry recipes() { return recipes; }
 
     public MenuPanelRegistry menuPanels() {

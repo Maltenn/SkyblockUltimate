@@ -27,7 +27,7 @@ def build(recipes, catalog):
 
 
 if __name__ == "__main__":
-    data = build(json.loads((ROOT / "recipes.json").read_bytes()), json.loads(Path(sys.argv[1]).read_bytes()))
+    data = build(json.loads((Path(__file__).resolve().parents[2] / "core/src/main/resources/skyblockultimate/recipes.json").read_bytes()), json.loads(Path(sys.argv[1]).read_bytes()))
     if not data["edges"]:
         sys.exit("No accessory upgrades found")
     (ROOT / "accessory-upgrades.json").write_text(json.dumps(data, separators=(",", ":")) + "\n",

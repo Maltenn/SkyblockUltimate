@@ -74,15 +74,21 @@ class ItemsTest {
         var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA).asDetail(),
                 new TooltipLine("To next: 38 XP", TooltipLine.GRAY),
                 new TooltipLine("To max: 5.6M XP", TooltipLine.GRAY));
-        assertEquals(expected, registry.lines(pet));
+        var cost = new TooltipLine("Craft cost 4k", TooltipLine.AQUA);
+        var withCost = new java.util.ArrayList<>(expected);
+        withCost.addFirst(cost);
+        assertEquals(withCost, registry.lines(pet));
         assertEquals(expected, registry.lines(pet("BINGO", "EPIC", 62)));
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(PetXp.SHIFT_ONLY, true);
-        assertTrue(registry.lines(pet).isEmpty());
-        assertEquals(expected, registry.lines(pet, true));
+        assertEquals(List.of(cost), registry.lines(pet));
+        var expanded = new java.util.ArrayList<>(withCost);
+        expanded.add(1, new TooltipLine("256× Rabbit · NPC shop", TooltipLine.GRAY, true));
+        expanded.add(2, new TooltipLine("Enchanted Egg · craft", TooltipLine.GRAY, true));
+        assertEquals(expanded, registry.lines(pet, true));
         settings.reset(PetXp.SHIFT_ONLY);
-        assertEquals(expected, registry.lines(pet));
-        assertTrue(tooltip(pet("RABBIT", "COMMON", -1)).isEmpty());
+        assertEquals(withCost, registry.lines(pet));
+        assertEquals(List.of("Craft cost 4k"), tooltip(pet("RABBIT", "COMMON", -1)));
     }
 
     @Test
@@ -93,9 +99,9 @@ class ItemsTest {
         assertEquals("To 200: 188.7M XP", hatched.getLast());
         assertEquals(List.of("Max level 200"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 214_023_230)));
         SkyblockItem maxed = pet("RABBIT", "COMMON", 9_024_785);
-        assertEquals(List.of("Max +3.4M XP"), tooltip(maxed));
+        assertEquals(List.of("Craft cost 4k", "Max +3.4M XP"), tooltip(maxed));
         harness.kernel().services().get(Settings.class).set(PetXp.SHOW_OVERFLOW, false);
-        assertEquals(List.of("Max level 100"), tooltip(maxed));
+        assertEquals(List.of("Craft cost 4k", "Max level 100"), tooltip(maxed));
     }
 
     @Test
@@ -105,10 +111,10 @@ class ItemsTest {
         values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
         values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
         values.publish(ValueKey.of("pet.rarity", String.class)).set("COMMON");
-        assertEquals("To next: 38 XP · 3.6k XP/h · 38s", tooltip(pet("BLUE_WHALE", "COMMON", 62)).get(1));
-        assertEquals("To next: 38 XP", tooltip(pet("RABBIT", "COMMON", 62)).get(1));
-        assertEquals("To next: 113 XP", tooltip(pet("BLUE_WHALE", "UNCOMMON", 62)).get(1));
-        assertEquals("To next: 110 XP", tooltip(pet("BLUE_WHALE", "COMMON", 100)).get(1));
+        assertEquals("To next: 38 XP · 3.6k XP/h · 38s", tooltip(pet("BLUE_WHALE", "COMMON", 62)).get(2));
+        assertEquals("To next: 38 XP", tooltip(pet("RABBIT", "COMMON", 62)).get(2));
+        assertEquals("To next: 113 XP", tooltip(pet("BLUE_WHALE", "UNCOMMON", 62)).get(2));
+        assertEquals("To next: 110 XP", tooltip(pet("BLUE_WHALE", "COMMON", 100)).get(2));
     }
 
     private Optional<String> slotText(SkyblockItem item) {

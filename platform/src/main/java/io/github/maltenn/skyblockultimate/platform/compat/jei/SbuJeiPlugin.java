@@ -82,7 +82,7 @@ public final class SbuJeiPlugin implements IModPlugin {
 
     private void update() {
         if (manager == null) return;
-        long current = RecipeAccess.visible() ? RecipeAccess.recipes().version() : 0;
+        long current = RecipeAccess.visible() ? RecipeAccess.recipes().viewerVersion() : 0;
         if (current == version) return;
         version = current;
         types.forEach((kind, type) -> {

@@ -90,7 +90,7 @@ def build(root):
             except (KeyError, ValueError) as error:
                 skipped["invalid " + kind] += 1
                 print(file.name, error)
-    target = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/skyblockultimate/recipes.json"
+    target = Path(__file__).resolve().parents[2] / "core/src/main/resources/skyblockultimate/recipes.json"
     for row in rows:
         for part in [row[1], *row[2]]:
             part[0] = price_key(part[0], books)

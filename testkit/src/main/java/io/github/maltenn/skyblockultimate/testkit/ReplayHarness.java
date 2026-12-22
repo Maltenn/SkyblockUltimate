@@ -113,7 +113,7 @@ public final class ReplayHarness {
                 }
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
-            kernel.services().register(Prices.class, prices);
+            standard.registerPrices(kernel, prices);
             kernel.services().register(Links.class, links);
             kernel.services().register(Election.class, () -> election);
         } else {

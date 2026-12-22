@@ -27,6 +27,16 @@ public final class RecipeRegistry implements Recipes {
     private volatile Snapshot snapshot = Snapshot.empty(0);
     private volatile boolean available;
     private Object owner;
+    private volatile java.util.Set<RecipeKind> visible = java.util.Set.of();
+    private volatile long changes;
+
+    public void viewerKinds(java.util.Set<RecipeKind> kinds) {
+        visible = java.util.Set.copyOf(kinds);
+        changes++;
+    }
+
+    public boolean visible(RecipeKind kind) { return available && visible.contains(kind); }
+    public long viewerVersion() { return changes + version(); }
 
     public RecipeRegistry(Executor io) { this.io = io; }
 
@@ -39,20 +49,34 @@ public final class RecipeRegistry implements Recipes {
     public List<Recipe> producing(String key) { return snapshot.outputs().getOrDefault(key, List.of()); }
     public List<Recipe> using(String key) { return snapshot.inputs().getOrDefault(key, List.of()); }
 
-    public synchronized Subscription load(Supplier<List<Recipe>> source) {
+    // The bundled data is immutable across sessions. Initialize lazily on the IO worker.
+    private static final class Bundle {
+        static final Snapshot INDEX = build(RecipeData.bundled().recipes());
+    }
+
+    public void loadBundled() { install(() -> Bundle.INDEX); }
+
+    public Subscription load(Supplier<List<Recipe>> source) {
+        return install(() -> build(source.get()));
+    }
+
+    private static Snapshot build(List<Recipe> recipes) {
+        var ids = new HashSet<String>();
+        var rows = recipes.stream().filter(r -> ids.add(r.id())).toList();
+        var kinds = Map.copyOf(rows.stream().collect(
+                Collectors.groupingBy(Recipe::kind, Collectors.toUnmodifiableList())));
+        return new Snapshot(0, rows, index(rows, Recipe::outputs), index(rows, Recipe::inputs), kinds);
+    }
+
+    private synchronized Subscription install(Supplier<Snapshot> source) {
         if (owner != null) throw new IllegalStateException("Recipe catalogue already registered");
         Object token = new Object();
         owner = token;
         io.execute(() -> {
-            var ids = new HashSet<String>();
-            var rows = source.get().stream().filter(r -> ids.add(r.id())).toList();
-            var outputs = index(rows, Recipe::outputs);
-            var inputs = index(rows, Recipe::inputs);
-            var kinds = Map.copyOf(rows.stream().collect(
-                    Collectors.groupingBy(Recipe::kind, Collectors.toUnmodifiableList())));
+            var next = source.get();
             synchronized (this) {
-                if (owner == token && !rows.isEmpty())
-                    snapshot = new Snapshot(version() + 1, rows, outputs, inputs, kinds);
+                if (owner == token && !next.all.isEmpty())
+                    snapshot = new Snapshot(version() + 1, next.all, next.outputs, next.inputs, next.kinds);
             }
         });
         return () -> release(token);

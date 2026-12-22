@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -26,7 +27,7 @@ class RecipeViewerTest {
     }
 
     @Test
-    void inertWithoutViewerAndOwnedAcrossChanges(@TempDir Path folder) {
+    void viewerPreferencesPreserveCatalogue(@TempDir Path folder) {
         var module = new GeneratedModule().modules().iterator().next();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("items.recipes"))).toList());
@@ -34,21 +35,25 @@ class RecipeViewerTest {
         var registry = game.services().recipes();
         var settings = game.kernel().settings();
         var enabled = Setting.toggle("items.recipes.enabled", true);
-        assertEquals(0, registry.version());
+        assertEquals(1, registry.version());
+        assertFalse(registry.available());
         settings.set(enabled, false);
         game.kernel().features().refresh();
         registry.setAvailable(true);
         settings.set(enabled, true);
         game.kernel().features().refresh();
-        assertEquals(RecipeDataTest.SIZE, registry.size());
+        assertEquals(4242, registry.size());
         assertTrue(registry.using("ENCHANTED_DIAMOND").containsAll(registry.producing("ASPECT_OF_THE_END")));
         assertFalse(registry.producing("ASPECT_OF_THE_END").isEmpty());
         settings.set(RecipeViewer.KINDS, "forge");
-        assertTrue(registry.size() > 0);
-        assertTrue(registry.producing("ASPECT_OF_THE_END").isEmpty());
+        assertEquals(4242, registry.size());
+        assertFalse(registry.visible(RecipeKind.CRAFTING));
+        assertTrue(registry.visible(RecipeKind.FORGE));
+        assertFalse(registry.producing("ASPECT_OF_THE_END").isEmpty());
         settings.set(enabled, false);
         game.kernel().features().refresh();
-        assertEquals(0, registry.size());
+        assertFalse(registry.visible(RecipeKind.FORGE));
+        assertEquals(4242, registry.size());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 }

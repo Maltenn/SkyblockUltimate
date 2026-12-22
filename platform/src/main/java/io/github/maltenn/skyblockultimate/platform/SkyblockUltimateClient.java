@@ -429,7 +429,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 items::catalog, kernel.events()::post, valuation::current);
         valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
         valuationValue.set("market");
-        kernel.services().register(Prices.class, prices);
+        services.registerPrices(kernel, prices);
         AliasHost.register(session, services.commandAliases());
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);

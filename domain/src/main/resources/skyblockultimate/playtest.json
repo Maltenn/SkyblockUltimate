@@ -44,6 +44,25 @@
           ]
         },
         {
+          "id": "craft_cost",
+          "title": "Craft cost and sale profit",
+          "todo": [
+            "Hover Enchanted Diamond Block and Super Compactor 3000",
+            "Hold Shift on each",
+            "Hover a non-craftable item with no shop recipe",
+            "Record pets, enchanted books, runes and shards",
+            "Optional on Ironman, try shop and market-only crafts"
+          ],
+          "judge": [
+            "Both costs appear and Shift routes and counts make sense",
+            "No line appears without a recipe",
+            "NEU and Hypixel price keys match for all four families",
+            "Ironman shows only complete NPC and crafting routes."
+          ],
+          "features": ["price-craft"],
+          "enable": ["items.craft_cost"]
+        },
+        {
           "id": "recipe_viewer",
           "title": "Recipe viewer",
           "optional": true,

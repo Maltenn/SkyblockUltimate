@@ -3209,7 +3209,7 @@ Crafting preserves the grid. Forge and Kat show the duration, shops name the mer
 coin charges appear alongside the items. The viewer owns the keys. The mod sends no clicks,
 keeps vanilla entries and hides its categories when you leave SkyBlock.
 
-- `items.recipes.enabled` defaults on. Without either viewer the catalogue stays unloaded.
+- `items.recipes.enabled` defaults on. Core loads the full catalogue even without a viewer. The switch and kinds only affect viewer results.
 - `items.recipes.kinds` accepts comma-separated names. The default is
   `crafting,forge,npc_shop,kat_upgrade`.
 - `items.recipes.cost` defaults on. Cost includes the coin charge and all input quantities.
@@ -3225,3 +3225,28 @@ placeholders. A fractional shop price is shown as the smallest whole-coin bundle
 
 No EMI, viewer item-list additions, info pages, mob drops, trades, transfer handler or automatic
 confirmation from viewed menus. The optional Hub playtest covers both viewers separately.
+
+## Craft cost (#932, `items.craft_cost`)
+
+On by default anywhere on SkyBlock. Hover for the cheapest complete recipe per output,
+scaled to the stack when `items.price_tooltips.stack` is on. Shift shows quantities, routes,
+Forge time and requirements. “Rough” means an alternative could not be priced. An unknown
+ingredient never counts as free. If every recipe is incomplete, the line disappears.
+
+- `buy` defaults to `instant`. Set `order` to use the top buy order instead. Orders may take time.
+  Each ingredient competes with clean BIN (lowest BIN if unavailable), NPC shops and crafting.
+  Ironman, Stranded and Bingo allow only shop and production routes under NPC valuation.
+- `depth` defaults to 6 (1–10). Each search visits at most 512 nodes. Cycles and the depth
+  boundary permit purchases only. `forge` defaults on and includes the coin charge. Kat is excluded.
+- `min_saving` defaults to 3 percent of the cheapest direct buy. Savings below that stay off
+  the tooltip. `profit` defaults on and shows positive returns at Bazaar instant sell after
+  the Sell Method tax setting, or a one-coin BIN undercut after listing and claim fees.
+  Duration fees, waiting time, market movement and leftover batch quantities can change actual returns.
+- The profitable trigger uses the same percentage against production cost. Each item starts
+  silently after a server or island change and only a new crossing fires on a price update.
+
+The shared `CraftCosts.quote` chooses the cheapest acquisition. `production` keeps the recipe
+even if buying wins, and `direct` supplies the comparison. `rawMaterials` follows the chosen
+acquisition and rounds intermediate batches up. Consumers can cache against `version()`.
+The viewer's kind filter has no effect on prices. Live Hub recordings are still needed to
+compare NEU keys with pet, enchanted book, rune and shard price keys.
