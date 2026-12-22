@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Items;
 
@@ -131,7 +131,7 @@ final class BarsGameTest {
             check.accept("a combination on a game key runs instead of it " + sent, sent.equals(List.of("sbutest three"))
                     && client(() -> screen() == null));
             press(InputConstants.KEY_E);
-            check.accept("the game keeps the key without the modifier", client(() -> screen() instanceof InventoryScreen));
+            check.accept("the game keeps the key without the modifier", client(() -> screen() instanceof AbstractContainerScreen<?>));
             context.setScreen(() -> null);
             context.waitTicks(5);
 
@@ -177,14 +177,14 @@ final class BarsGameTest {
         var settings = mod.kernel().settings();
         try {
             context.waitTicks(10);
-            context.takeScreenshot("sbu-waypoints");
+            SbuClientGameTest.frameShot(context, "sbu-waypoints");
             context.runOnClient(c -> {
                 settings.set(WaypointStyle.LABEL_SHADOW, "on");
                 settings.set(WaypointStyle.LINE_WIDTH, 6.0);
                 settings.set(WaypointStyle.LABEL_OPACITY, 60L);
             });
             context.waitTicks(10);
-            context.takeScreenshot("sbu-waypoints-shadow");
+            SbuClientGameTest.frameShot(context, "sbu-waypoints-shadow");
             context.runOnClient(c -> c.getConnection().sendCommand("sbu waypoint edit"));
             context.waitTicks(15);
             check.accept("/sbu waypoint edit opens the editor", client(() -> screen() instanceof WaypointsScreen));
@@ -211,21 +211,27 @@ final class BarsGameTest {
         try {
             check.accept("four mobs carry a bar " + client(() -> service(Values.class).get(MobHealth.HEALTH_BARS)),
                     client(() -> service(Values.class).get(MobHealth.HEALTH_BARS).orElse(0L) == 4));
-            context.takeScreenshot("sbu-health-bars");
+            SbuClientGameTest.frameShot(context, "sbu-health-bars");
+            // Losing health makes the nearest one the target.
+            run("data modify entity @e[tag=sbu_bars,type=armor_stand,x=5,y=151.6,z=0.5,distance=..1,limit=1] CustomName set value \"[Lv90] Zombie 800/2k❤\"");
+            context.waitTicks(20);
+            check.accept("the mob that lost health is the target", client(() ->
+                    service(Values.class).get(MobHealth.TARGET_HEALTH).orElse(0L) == 800));
+            SbuClientGameTest.frameShot(context, "sbu-health-target");
             context.runOnClient(c -> Looks.choose(settings, "lite"));
             context.waitTicks(10);
-            context.takeScreenshot("sbu-health-bars-lite");
+            SbuClientGameTest.frameShot(context, "sbu-health-bars-lite");
             context.runOnClient(c -> {
                 Looks.choose(settings, "overhaul");
                 settings.set(MobHealth.NUMBER, "health");
             });
-            run("tp @a 0.5 154 0.5 -90 40");
+            run("tp @a -1.5 154 0.5 -90 8");
             context.waitTicks(20);
-            context.takeScreenshot("sbu-health-bars-above");
+            SbuClientGameTest.frameShot(context, "sbu-health-bars-above");
             context.runOnClient(c -> settings.set(MobHealth.STYLE, "bar"));
             run("tp @a 0.5 150 0.5 -90 0");
             context.waitTicks(20);
-            context.takeScreenshot("sbu-health-bars-text");
+            SbuClientGameTest.frameShot(context, "sbu-health-bars-text");
         } finally {
             context.runOnClient(c -> {
                 settings.reset(MobHealth.STYLE);

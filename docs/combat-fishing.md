@@ -3335,7 +3335,7 @@ if a mob is damaged. Buffs and dungeon variants may make siblings differ. Changi
 clears the history.
 
 Settings under `combat.health` include `range` (4–48 blocks), `max` (1–40 labels),
-`target_range` (3–32, also limited by `range`), and `style`. The default `shape` is a rounded bar in the world, a dark track
+`target_range` (3–32, also limited by `range`), and `style`. The default `shape` is a framed bar in the world, a dark track
 with the fill lit from above, drawn as flat pieces that never overlap, with `number` beside it
 (`percent`, `health` or `off`). The older text styles stay: `percent`, `numbers` and `bar` (ten cells). `full` adds undamaged mobs. `own_boss` includes your slayer boss, already on
 the slayer card. `others` includes mobs tagged as someone else's. All three start off.
@@ -5925,8 +5925,8 @@ A typo names the offending key or value without changing anything. Use
 `/sbu waypoint style diana reset` to inherit everything again. `/sbu waypoint style all reset`
 restores the global settings including the switch and leaves category overrides intact.
 
-**One waypoint at a time.** `/sbu waypoint edit` opens the saved places on this island: marker (all,
-box, outline, beam or name only), opacity from 10 to 100%, colour and delete. Changes save at once and
+**One waypoint at a time.** `/sbu waypoint edit` opens the saved places on this island: marker (full,
+box, edges, beam or name only), opacity from 10 to 100%, colour and delete. Changes save at once and
 draw at once. Shares and exports carry the colour with its opacity, not the marker type.
 
 No tick work. Settings changes publish a new map only when the look changes. Each tagged group

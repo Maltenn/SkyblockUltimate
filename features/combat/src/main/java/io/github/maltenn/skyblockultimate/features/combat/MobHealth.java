@@ -360,7 +360,11 @@ public final class MobHealth implements Feature {
                     }
                 }
             }
-            return best < 0 ? head.add(0, ABOVE_BODY, 0) : tags.get(best).position().add(0, -BELOW_TAG, 0);
+            Vec3 above = head.add(0, ABOVE_BODY, 0);
+            if (best < 0) return above;
+            // A tag's own position is its stand's feet, which can sit right on the body, where the label would be hidden.
+            Vec3 below = tags.get(best).position().add(0, -BELOW_TAG, 0);
+            return below.y() >= above.y() ? below : new Vec3(below.x(), above.y(), below.z());
         }
     }
 

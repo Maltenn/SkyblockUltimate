@@ -425,11 +425,16 @@ public final class KeysPage extends Component {
             boolean selected = n == chosen;
             Marks.row(out, ctx.theme(), b, selected, isHovered() || focusVisible());
             String keys = valueText(), does = does();
-            boolean two = b.height() >= 22;
+            boolean two = b.height() >= 25;
             var strong = selected ? ThemeTokens.TEXT : does.isEmpty() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_SECONDARY;
             float x = b.x() + 7, width = b.width() - 12, y = b.y() + (two ? 3 : (b.height() - 9) / 2);
             text(out, ctx, Integer.toString(n), x, y, 14, TextStyle.BODY, strong);
-            text(out, ctx, does.isEmpty() ? "Empty" : does, x + 14, y, width - 14, TextStyle.BODY, strong);
+            // A short row has no second line, so the keys go to its right end.
+            float keysW = two || keys.isEmpty() ? 0
+                    : Math.min((width - 14) / 2, ctx.measurer().width(keys, TextStyle.CAPTION) + 1);
+            text(out, ctx, does.isEmpty() ? "Empty" : does, x + 14, y, width - 14 - (keysW > 0 ? keysW + 4 : 0),
+                    TextStyle.BODY, strong);
+            if (keysW > 0) text(out, ctx, keys, x + width - keysW, y + 1, keysW, TextStyle.CAPTION, ThemeTokens.ACCENT_TEXT);
             if (two) text(out, ctx, keys, x + 14, b.y() + 14, width - 14, TextStyle.CAPTION, ThemeTokens.ACCENT_TEXT);
         }
     }

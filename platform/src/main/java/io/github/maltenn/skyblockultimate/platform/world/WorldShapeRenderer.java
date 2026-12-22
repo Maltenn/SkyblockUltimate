@@ -136,12 +136,17 @@ public final class WorldShapeRenderer {
             BarMesh.build(bar.fill(), bar.argb(), bar.marked(), colors, (left, bottom, right, top, argb) ->
                     out.addQuad(facing.at(at, left * scale, top * scale), facing.at(at, left * scale, bottom * scale),
                             facing.at(at, right * scale, bottom * scale), facing.at(at, right * scale, top * scale),
-                            withAlpha(argb, alpha)));
+                            afterSky(withAlpha(argb, alpha))));
             if (bar.text().isEmpty()) return;
             Vec3 start = facing.at(at, (BarMesh.WIDTH / 2 + 0.05) * scale, text / 16 * 3.5);
             shadowed(out, start, bar.text(), new TextGizmo.Style(withAlpha(bar.argb() | 0xFF000000, alpha), text,
                     OptionalDouble.of(0)), facing);
         });
+    }
+
+    /** The game draws opaque quads before the sky, which then covers them. One step less than opaque goes after it. */
+    private static int afterSky(int argb) {
+        return argb >>> 24 == 0xFF ? argb & 0xFFFFFF | 0xFE000000 : argb;
     }
 
     /** The game's marker text has no shadow, so the same text goes one font pixel down and right behind it. */

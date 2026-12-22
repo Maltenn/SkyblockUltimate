@@ -1233,7 +1233,7 @@ still owns the plain key.
 **Combinations and sequences.** `/sbu key combo 1 ctrl+g` or `/sbu key combo 2 shift+r t` works beside
 the plain key. A combination has one to three presses, each with Ctrl, Shift or Alt if you like. One
 key without a modifier belongs in Controls and is refused, like Escape and the left and right mouse
-buttons. In the editor, click **Record** and press the keys.
+buttons. In the editor, click **Press keys** and press the keys.
 
 - The whole combination counts as one press and sends at most one command, through the same gap.
 - The combination with the most modifiers wins, then the lowest key. When one is the start of
