@@ -26,6 +26,7 @@ Nothing here was checked on the live server.
 | Fifth pass: items, minions, essence, Garden | [fifth-items-garden.md](fifth-items-garden.md) |
 | Fifth pass: Rift, Diana, foraging, fishing | [fifth-world-foraging-fishing.md](fifth-world-foraging-fishing.md) |
 | Fifth pass: keys, prompts, chat, drawing, Smart skip | [fifth-engine-everyday.md](fifth-engine-everyday.md) |
+| Fifth pass: Fire Sale, wormholes, tidy inventory, drop size, burrow faces | [fifth-drops-wormholes.md](fifth-drops-wormholes.md) |
 
 ## The lesson for every feature: a warp is a restart
 
