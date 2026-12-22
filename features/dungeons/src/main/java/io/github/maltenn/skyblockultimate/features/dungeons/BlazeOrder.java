@@ -81,6 +81,7 @@ public final class BlazeOrder implements Feature {
     private ValuePublisher<String> warning;
     private ValuePublisher<Boolean> show;
 
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean tabSeen;
     private boolean listed;
@@ -156,11 +157,9 @@ public final class BlazeOrder implements Feature {
             previous = tab;
             tabSeen |= !tab.equals(TabList.EMPTY);
             listed = false;
-            for (String line : DungeonText.lines(tab)) {
-                var match = DungeonText.PUZZLE.compiled().matcher(line);
-                if (!match.find() || !puzzleName.matcher(match.group("name")).matches()) continue;
-                if (!match.group("state").equals("✦")) {
-                    finish(match.group("state").equals("✔") ? "done" : "failed");
+            for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), puzzleName)) {
+                if (!statusLine.equals("✦")) {
+                    finish(statusLine.equals("✔") ? "done" : "failed");
                     return;
                 }
                 listed = true;

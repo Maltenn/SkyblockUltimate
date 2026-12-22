@@ -13,8 +13,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
+import java.util.OptionalDouble;
 
 /**
  * Live dungeon score (roadmap area 10, feature 1): floor, time, score estimate and rank, secrets
@@ -91,16 +91,17 @@ public final class DungeonRun implements Feature {
         };
         context.on(SidebarChanged.class, change -> updateClock(DungeonText.lines(change.sidebar())));
         updateClock(DungeonText.lines(state.sidebar()));
+        var tabScore = new TabScore();
         Runnable read = () -> {
             List<String> side = DungeonText.lines(state.sidebar());
-            List<String> tab = DungeonText.lines(state.tabList());
             String floor = clock.floor();
             if (floor == null || DungeonText.floor(side).isEmpty()) {
                 return;
             }
             long now = clock.seconds();
             int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
-            Optional<DungeonScore.Run> run = run(floor, now, side, tab, specialBonus);
+            tabScore.read(state.tabList());
+            var cleared = DungeonText.percent(side, DungeonText.CLEARED);
             floorValue.set(floor);
             seconds.set(now);
             if (now > 0) {
@@ -109,10 +110,13 @@ public final class DungeonRun implements Feature {
                 host.clear();
             }
             fullSpeed.set(DungeonScore.fullSpeedLeft(floor, now));
-            if (run.isEmpty()) {
+            if (cleared.isEmpty() && tabScore.percent.isEmpty()) {
                 return;
             }
-            DungeonScore.Run r = run.get();
+            var p = tabScore.puzzles;
+            var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms,
+                    tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
+                    p.failed(), p.open(), specialBonus);
             int total = DungeonScore.of(r).total();
             score.set((long) total);
             rank.set(DungeonScore.rank(total));
@@ -124,7 +128,6 @@ public final class DungeonRun implements Feature {
             }
             crypts.set((long) r.crypts());
             deaths.set((long) r.deaths());
-            DungeonText.Puzzles p = DungeonText.puzzles(tab);
             int all = p.solved() + p.failed() + p.open();
             if (all > 0) {
                 puzzles.set(p.solved() + "/" + all);
@@ -189,23 +192,32 @@ public final class DungeonRun implements Feature {
         }
     }
 
-    /** The run's numbers, or empty before the tab list shows the dungeon lines. */
-    static Optional<DungeonScore.Run> run(String floor, long seconds, List<String> side, List<String> tab,
-            int specialBonus) {
-        var cleared = DungeonText.percent(side, DungeonText.CLEARED);
-        var secretsPct = DungeonText.percent(tab, DungeonText.SECRETS_PCT);
-        if (cleared.isEmpty() && secretsPct.isEmpty()) {
-            return Optional.empty();
-        }
-        DungeonText.Puzzles p = DungeonText.puzzles(tab);
-        return Optional.of(new DungeonScore.Run(floor, seconds, cleared.orElse(0), or(tab, DungeonText.ROOMS),
-                secretsPct.orElse(0), or(tab, DungeonText.SECRETS), or(tab, DungeonText.CRYPTS),
-                or(tab, DungeonText.DEATHS), p.failed(), p.open(), specialBonus));
-    }
+    /** Keep only tab-derived inputs. Time, clearance and special bonuses can change independently. */
+    private static final class TabScore {
+        private TabList last;
+        private List<java.util.regex.Pattern> patterns;
+        private DungeonText.Puzzles puzzles;
+        private OptionalDouble percent;
+        private int rooms;
+        private int secrets;
+        private int crypts;
+        private int deaths;
 
-    private static int or(List<String> lines, TextPattern pattern) {
-        OptionalInt n = DungeonText.integer(lines, pattern);
-        return n.orElse(0);
+        void read(TabList tab) {
+            var live = List.of(DungeonText.PUZZLE.compiled(), DungeonText.SECRETS_PCT.compiled(),
+                    DungeonText.ROOMS.compiled(), DungeonText.SECRETS.compiled(),
+                    DungeonText.CRYPTS.compiled(), DungeonText.DEATHS.compiled());
+            if (tab.equals(last) && live.equals(patterns)) return;
+            var lines = DungeonText.lines(tab);
+            puzzles = DungeonText.puzzles(lines);
+            percent = DungeonText.percent(lines, DungeonText.SECRETS_PCT);
+            rooms = DungeonText.integer(lines, DungeonText.ROOMS).orElse(0);
+            secrets = DungeonText.integer(lines, DungeonText.SECRETS).orElse(0);
+            crypts = DungeonText.integer(lines, DungeonText.CRYPTS).orElse(0);
+            deaths = DungeonText.integer(lines, DungeonText.DEATHS).orElse(0);
+            last = tab;
+            patterns = live;
+        }
     }
 
     static String clock(long seconds) {
@@ -247,15 +259,16 @@ public final class DungeonRun implements Feature {
 
     static Element content(ValueReader values) {
         Optional<String> floor = values.get(FLOOR);
-        String stage = values.get(DungeonCard.STAGE).orElse("");
-        boolean boss = !stage.isEmpty();
-        if (floor.isPresent() && values.get(SECONDS).orElse(0L) == 0) {
+        var elapsed = floor.isPresent() ? values.get(SECONDS) : Optional.<Long>empty();
+        if (floor.isPresent() && elapsed.orElse(0L) == 0) {
             return Element.EMPTY; // the start room: nothing to act on
         }
+        String stage = values.get(DungeonCard.STAGE).orElse("");
+        boolean boss = !stage.isEmpty();
         // What counts all run long, as one block: it never folds away.
         List<Element> core = new ArrayList<>();
         floor.ifPresent(f -> core.add(Ui.header("Catacombs " + f + (stage.isEmpty() ? "" : ", " + stage),
-                values.get(SECONDS).map(s -> Ui.value(clock(s))).orElse(Element.EMPTY))));
+                elapsed.map(s -> Ui.value(clock(s))).orElse(Element.EMPTY))));
         values.get(SCORE).ifPresent(n -> core.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (!boss) {
@@ -267,9 +280,7 @@ public final class DungeonRun implements Feature {
             core.add(facts);
         }
         List<Element> now = new ArrayList<>(DungeonCard.now(values));
-        if (values.get(TicTacToe.MOVE).isPresent()) {
-            now.add(Ui.row("Tic Tac Toe", values.get(TicTacToe.MOVE).get().replace('_', ' ')));
-        }
+        values.get(TicTacToe.MOVE).ifPresent(move -> now.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
         values.get(BlazeOrder.STATE).filter(s -> values.get(BlazeOrder.SHOW).orElse(true) && !s.equals("done"))
                 .ifPresent(s -> now.add(blazeRow(values, s)));
         if (values.get(ThreeWeirdos.SHOW).orElse(true)) {

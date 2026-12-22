@@ -71,7 +71,7 @@ public final class StarredMobs implements Feature {
     private final RunClock clock = new RunClock();
     private final RoomCount room = new RoomCount();
     private final Set<Integer> announced = new HashSet<>();
-    private final Map<Integer, Classified> cache = new HashMap<>();
+    private final MobClass classifier = new MobClass();
     private List<Mob> current = List.of();
     private Map<Integer, Marker> drawn = Map.of();
     private Subscription demand;
@@ -117,9 +117,7 @@ public final class StarredMobs implements Feature {
         for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, RANGE, DANGER_NAMES, DANGER_HEALTH,
                 LAST_HINT, HUD, COLOR_STARRED, COLOR_MINIBOSS, COLOR_FEL, COLOR_DANGER)) {
             context.own(settings.onChange(setting, ignored -> {
-                Rules next = readRules();
-                if (!next.equals(rules)) cache.clear();
-                rules = next;
+                rules = readRules();
                 refresh();
             }));
         }
@@ -187,39 +185,32 @@ public final class StarredMobs implements Feature {
                 "name", death.name(), "kills", kills, "last", wasLast));
     }
 
-    private Classified classify(Mob mob) {
-        var old = cache.get(mob.id());
-        Kind kind = old != null && old.mob().lines().equals(mob.lines())
-                ? old.kind() : MobClass.classify(mob, rules);
-        var entry = new Classified(mob, kind);
-        cache.put(mob.id(), entry);
-        return entry;
-    }
-
     private void refresh() {
         Vec3 player = mobs.player().orElse(null);
         double range = settings.get(RANGE);
         var entries = new ArrayList<Classified>();
-        var ids = new HashSet<Integer>();
+        classifier.begin();
         if (player != null) {
             for (Mob mob : current) {
-                ids.add(mob.id());
-                entries.add(classify(mob));
+                Kind kind = classifier.read(mob, rules);
+                if (kind == Kind.NONE) room.ignore(mob.id());
+                else entries.add(new Classified(mob, kind));
             }
         }
-        cache.keySet().retainAll(ids);
         room.update(entries, player, range, time.millis());
         boolean hint = settings.get(LAST_HINT) && room.lastStarredNear();
         boolean outline = settings.get(OUTLINE);
         boolean labels = settings.get(LABELS);
+        boolean fels = settings.get(FELS);
+        boolean minibosses = settings.get(MINIBOSSES);
         var markers = new HashMap<Integer, Marker>();
         Mob nearest = null;
         for (var entry : entries) {
             Mob mob = entry.mob();
             Kind kind = entry.kind();
-            if (kind == Kind.NONE || kind == Kind.FEL && !settings.get(FELS)) continue;
+            if (kind == Kind.FEL && !fels) continue;
             if (kind == Kind.MINIBOSS) {
-                if (!settings.get(MINIBOSSES)) continue;
+                if (!minibosses) continue;
                 double distance = mob.position().distanceTo(player);
                 if (distance <= range) {
                     if (nearest == null) nearest = mob; // MobsUpdated is nearest first.

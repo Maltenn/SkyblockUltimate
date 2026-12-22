@@ -72,7 +72,7 @@ public final class ArrowAlign implements Feature {
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Arrow Align")
                 .placement(Placement.below(Id.of("dungeons.simon_says"), 4)).show(Show.ALWAYS)
-                .content(v -> DungeonCard.alone(v, v.get(CARD).map(Card::render).orElse(Element.EMPTY)))
+                .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card("12 clicks", "5 frames left", "Solved", Tone.ACCENT)).build()));
         context.own(this::release);
         memory = new ArrowMemory(settings.get(LEARNED));

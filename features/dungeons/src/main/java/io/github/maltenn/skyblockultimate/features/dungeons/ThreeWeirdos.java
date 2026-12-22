@@ -68,6 +68,7 @@ public final class ThreeWeirdos implements Feature {
     private ValuePublisher<String> candidates;
     private ValuePublisher<Long> heard;
     private ValuePublisher<Boolean> show;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean listed;
     private boolean tabSeen;
@@ -152,22 +153,19 @@ public final class ThreeWeirdos implements Feature {
         }
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
-        for (String line : DungeonText.lines(current)) {
-            var match = DungeonText.PUZZLE.compiled().matcher(line);
-            if (match.find() && CluePatterns.WEIRDOS.compiled().matcher(match.group("name")).matches()) {
-                if (!match.group("state").equals("✦")) {
-                    finish();
-                } else {
-                    listed = true;
-                    if (watching == null) {
-                        watching = mobs.need();
-                    }
-                    if (result == null) {
-                        solve();
-                    }
+        for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.WEIRDOS.compiled())) {
+            if (!statusLine.equals("✦")) {
+                finish();
+            } else {
+                listed = true;
+                if (watching == null) {
+                    watching = mobs.need();
                 }
-                return;
+                if (result == null) {
+                    solve();
+                }
             }
+            return;
         }
         if (tabSeen) {
             if (result != null) {

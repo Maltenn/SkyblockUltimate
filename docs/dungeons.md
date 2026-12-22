@@ -3,6 +3,24 @@
 Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
+## Client cost, 2026-12-21
+
+The [dungeon measurements](own-cost.md#dungeon-results) cover a synthetic F7 run because the
+live benchmark does not exercise a dungeon run. Keep these boundaries when changing readers.
+
+- Each run clock owns its floor and time matchers. It still reads every sidebar, including time
+  resets between score polls. The score keeps only the tab inputs across equal snapshots.
+  Clearance, elapsed time and bonus points remain live.
+- Puzzle solvers reuse the last matching states, in tab order, while the tab and both patterns
+  agree. A new snapshot still reaches the solver even when its text is unchanged. The combined
+  card checks whether it hosts a part before the standalone widget reads or renders that part.
+- Starred mobs and Shadow Assassin remember text matches for two scans. Positions, health,
+  danger settings and sighting times are evaluated again. Teammates still count each health
+  sample and keep the first teammate in display order on a tie.
+- Kuudra rewards compare complete net profits once per menu, sharing results for equal lore.
+  Ties still highlight every winner. Menu and price updates discard the comparison. Changes to
+  valuation or the active lore patterns also force a fresh comparison.
+
 ## Text audit, 2026-12-17
 
 [Game state](game-state.md#additional-dungeon-patterns) records a source and confidence for

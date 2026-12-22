@@ -49,9 +49,9 @@ final class LeapRoster {
 
     void tab(List<String> lines) {
         current.clear();
+        var match = LeapPatterns.TEAMMATE.compiled().matcher("");
         for (String line : lines) {
-            var match = LeapPatterns.TEAMMATE.compiled().matcher(line.strip());
-            if (!match.matches() || match.group("role").equals("EMPTY")) continue;
+            if (!match.reset(line.strip()).matches() || match.group("role").equals("EMPTY")) continue;
             String name = match.group("name");
             String key = id(name);
             String role = match.group("role");

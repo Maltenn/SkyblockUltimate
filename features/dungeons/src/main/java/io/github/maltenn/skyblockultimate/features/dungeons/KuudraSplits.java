@@ -176,7 +176,8 @@ public final class KuudraSplits implements Feature {
         var reading = ticks.since(run.start, now);
         if (delivery) run.delivered(now, reading);
         run.advance(now, cue, reading);
-        measured = ticks.lagMillis(run.start, now).stream().map(ms -> ms / 1000).findFirst();
+        var delay = ticks.lagMillis(run.start, now);
+        measured = delay.isPresent() ? OptionalDouble.of(delay.getAsDouble() / 1000) : OptionalDouble.empty();
         sidebar = DungeonText.seconds(lines).orElse(-1);
         boolean done = run.index == run.marks.length;
         if (done) {

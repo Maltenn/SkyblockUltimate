@@ -58,6 +58,7 @@ public final class IceFill implements Feature {
     private ValuePublisher<Long> left;
     private ValuePublisher<Boolean> read;
     private ValuePublisher<Card> card;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
     private Subscription watching;
@@ -94,7 +95,7 @@ public final class IceFill implements Feature {
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.ice_fill").takesTurns("dungeons.score", 50).name("Ice Fill")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
-                .content(v -> DungeonCard.alone(v, v.get(CARD).map(Card::render).orElse(Element.EMPTY)))
+                .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card(2, "14 cells left", "route", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(ROUTE, AHEAD, FULL_ROUTE, TURN_MARKS, HUD, COLOR_ROUTE, COLOR_NEXT)) {
@@ -123,10 +124,8 @@ public final class IceFill implements Feature {
         var tab = game.tabList();
         if (previous == tab) return;
         previous = tab;
-        for (String line : DungeonText.lines(tab)) {
-            var match = DungeonText.PUZZLE.compiled().matcher(line);
-            if (!match.find() || !name.matcher(match.group("name")).matches()) continue;
-            if (!match.group("state").equals("✦")) {
+        for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), name)) {
+            if (!statusLine.equals("✦")) {
                 boolean active = watching != null;
                 if (active && board != null && remaining == 0 && board.exit().equals(standing)) complete();
                 finishRun();

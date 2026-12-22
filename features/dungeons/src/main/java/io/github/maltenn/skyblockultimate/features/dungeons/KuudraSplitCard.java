@@ -29,17 +29,16 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
 
     static String clock(long millis) {
         long tenths = Math.round(millis / 100.0);
-        return String.format(Locale.ROOT, "%d:%02d.%d", tenths / 600, tenths / 10 % 60, tenths % 10);
+        return SplitTime.clock(tenths / 10) + "." + tenths % 10;
     }
 
     private static String shortTime(long millis) {
-        return millis <= 0 ? "–" : String.format(Locale.ROOT, "%d:%02d", millis / 60000, millis / 1000 % 60);
+        return millis <= 0 ? "–" : SplitTime.clock(millis / 1000);
     }
 
     static String difference(long time, long best, boolean precise) {
         if (best == 0) return "first";
-        return String.format(Locale.ROOT, precise ? "%+.2f" : "%+.1f", (time - best) / 1000.0)
-                .replace('-', '−');
+        return SplitTime.signed(time - best, precise, "−");
     }
 
     private Element result() {
@@ -58,7 +57,7 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
     private Element phase(int i, boolean live) {
         var row = table.rows().get(i);
         if (!live && row.time() == 0) return Ui.row(row.name(), "–");
-        String time = String.format(Locale.ROOT, live ? "%.1fs" : "%.2fs", row.time() / 1000.0);
+        String time = SplitTime.seconds(row.time(), !live) + "s";
         if (!live && i < ticks.size() && ticks.get(i) >= 0) {
             time += String.format(Locale.ROOT, " · %.2fs ticks", ticks.get(i));
         }

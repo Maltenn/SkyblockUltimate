@@ -33,6 +33,7 @@ public final class PuzzleStatus implements Feature {
 
     private final PuzzleLedger ledger = new PuzzleLedger();
     private final RunClock run = new RunClock();
+    private TabList snapshot;
     private List<String> last = List.of();
     private boolean started;
     private long nextHide = Long.MAX_VALUE;
@@ -101,12 +102,16 @@ public final class PuzzleStatus implements Feature {
         started = false;
         nextHide = Long.MAX_VALUE;
         // A previous run's tab can still be visible until the next server refresh.
-        last = DungeonText.lines(game.tabList());
+        snapshot = game.tabList();
+        last = DungeonText.lines(snapshot);
         for (var publisher : List.of(total, open, solved, failed, names, state, card)) publisher.clear();
     }
 
     private void read() {
-        var lines = DungeonText.lines(game.tabList());
+        var tab = game.tabList();
+        if (tab.equals(snapshot)) return;
+        snapshot = tab;
+        var lines = DungeonText.lines(tab);
         if (lines.equals(last)) return;
         last = lines;
         var count = PuzzleBoard.declared(lines);

@@ -228,7 +228,7 @@ public final class Terracotta implements Feature {
     }
 
     private static String duration(long seconds) {
-        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
+        return SplitTime.clock(seconds);
     }
 
     private static Element render(Card card) {
