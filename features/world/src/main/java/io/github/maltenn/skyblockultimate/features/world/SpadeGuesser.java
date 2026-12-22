@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
+import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +121,16 @@ final class SpadeGuesser {
         return true;
     }
 
+    private Consumer<SpadeGuess> installed = ignored -> {};
+
+    void onInstall(Consumer<SpadeGuess> listener) { installed = listener; }
+
     private void install(SpadeGuess next) {
+        display(next);
+        installed.accept(next);
+    }
+
+    private void display(SpadeGuess next) {
         hintUntil = 0;
         guess = next;
         if (next.chain != null) {
@@ -159,8 +169,9 @@ final class SpadeGuesser {
                     hintUntil = now + 10_000;
                     return null;
                 }
-                install(new SpadeGuess(chain, old.source, old.points, old.stop.first()));
+                display(new SpadeGuess(chain, old.source, old.points, old.stop.first()));
                 announce(player, null);
+                installed.accept(guess);
                 reason = guess.confirm(known);
             } else if (pruned) {
                 chain.close();

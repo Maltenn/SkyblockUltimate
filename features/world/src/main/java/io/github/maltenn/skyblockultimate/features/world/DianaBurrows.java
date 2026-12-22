@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -35,6 +36,7 @@ import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Event;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -66,6 +68,24 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
 
+    public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true);
+    public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true);
+    public static final Setting<String> COLOR_CHAIN_END = Setting.text(PREFIX + "color_chain_end", "");
+    static final int CHAIN_END_COLOUR = 0xFF7DCFFF;
+
+    static final ValueKey<Long> CHAINS_ACTIVE = ValueKey.of("diana.chains_active", Long.class);
+    static final ValueKey<Long> CHAIN_NEXT_STEP = ValueKey.of("diana.chain_next_step", Long.class);
+    static final ValueKey<Long> CHAIN_NEXT_LENGTH = ValueKey.of("diana.chain_next_length", Long.class);
+    static final ValueKey<Boolean> CHAIN_NEXT_END = ValueKey.of("diana.chain_next_end", Boolean.class);
+    static final Id CHAIN_DUG = Id.of("diana.chain_dug");
+    static final Id CHAIN_FINISHED = Id.of("diana.chain_finished");
+    static final Id CHAIN_FAILED = Id.of("diana.chain_failed");
+
+    private final BurrowChains chains = new BurrowChains();
+    private final BurrowChains.Step[] routeSteps = new BurrowChains.Step[30];
+    private ValuePublisher<Long> count, nextStep, nextLength;
+    private ValuePublisher<Boolean> nextEnd;
+    private Subscription expiry;
     private SpadeGuesser guesser;
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("diana.burrows_known", Long.class);
@@ -113,7 +133,36 @@ public final class DianaBurrows implements Feature {
         next = context.own(values.publish(NEXT));
         distance = context.own(values.publish(DISTANCE));
         guesser = new SpadeGuesser(context, values, particles, position);
-        context.own(this::reset);
+        count = context.own(values.publish(CHAINS_ACTIVE));
+        nextStep = context.own(values.publish(CHAIN_NEXT_STEP));
+        nextLength = context.own(values.publish(CHAIN_NEXT_LENGTH));
+        nextEnd = context.own(values.publish(CHAIN_NEXT_END));
+        chains.onFailure((chain, reason) -> context.service(Triggers.class).fire(CHAIN_FAILED,
+                Map.of("reason", reason, "index", chain.index(), "length", chain.length(), "active", chains.active())));
+        guesser.onInstall(guess -> {
+            Burrow b = guess.stop;
+            if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
+            else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
+        });
+        context.own(() -> {
+            chains.clear();
+            reset();
+        });
+        context.on(ProfileChanged.class, ignored -> clearSession());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> clearSession()));
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), RarePatterns.DUG, match -> {
+            if (active()) position.feet().ifPresent(feet -> chains.mob(feet, clock.millis()));
+        }));
+        context.own(chat.on(context.featureId(), BurrowPatterns.DEATH, match -> {
+            if (active()) {
+                chains.death(clock.millis());
+                refresh();
+            }
+        }));
+        context.own(chat.on(context.featureId(), BurrowPatterns.POOF, match -> {
+            if (active()) clearSession();
+        }));
         context.on(ItemUsed.class, use -> {
             if (active() && guessing()) {
                 guesser.use(use);
@@ -124,13 +173,22 @@ public final class DianaBurrows implements Feature {
             if (guesser.watching() && guessing() && guesser.sent(packet, tracker, this::guessAlert)) refresh();
         });
         context.on(ParticleSeen.class, this::particle);
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), BurrowPatterns.DUG, match -> {
+        context.own(chat.on(context.featureId(), BurrowPatterns.DUG, match -> {
             if (active()) position.feet().ifPresent(player -> {
                 flush(player);
                 long now = clock.millis();
                 Event event = tracker.dug(player, now);
-                boolean more = match.group("index") == null || match.number("index") < match.number("length");
-                guesser.dug(player, event == null ? null : event.burrow(), now, more && guessing() && settings.get(ARROW));
+                Burrow b = event == null ? null : event.burrow();
+                Vec3 at = b == null ? player : new Vec3(b.x(), b.y(), b.z());
+                boolean more = true;
+                if (match.group("index") != null && match.group("length") != null) {
+                    int index = (int) match.number("index"), length = (int) match.number("length");
+                    counted(index, length, at, now);
+                    more = index < length;
+                } else {
+                    chains.resolveMob(at);
+                }
+                guesser.dug(player, b, now, more && guessing() && settings.get(ARROW));
                 if (event == null) refresh();
                 else change(event, player);
             });
@@ -143,7 +201,8 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
-                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR))
+                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
+                CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END))
             context.own(settings.onChange(setting, ignored -> refresh()));
         refresh();
     }
@@ -155,16 +214,41 @@ public final class DianaBurrows implements Feature {
 
     private boolean guessing() { return settings.get(GUESS) && particles.sentAvailable(); }
 
+    private void counted(int index, int length, Vec3 at, long now) {
+        if (index < 1 || index > length || (length != 4 && length != 8)) return;
+        var dig = chains.dug(index, length, at, now);
+        Triggers triggers = context.service(Triggers.class);
+        triggers.fire(CHAIN_DUG, Map.of("index", index, "length", length, "active", dig.active(), "started", dig.started()));
+        if (dig.finished()) {
+            triggers.fire(CHAIN_FINISHED, Map.of("length", length, "minutes", dig.minutes(), "active", dig.active()));
+            notice("Chain done");
+        }
+    }
+
+    private void clearSession() {
+        chains.clear();
+        reset();
+        refresh();
+    }
+
     private void guessAlert(long blocks) {
+        notice((guesser.arrow() ? "Arrow guess " : "Spade guess ") + blocks + " m");
+    }
+
+    private void notice(String message) {
         long now = clock.millis();
         if (!settings.get(ALERT) || now - lastNotice < 2000) return;
         lastNotice = now;
         Alerts alerts = context.service(Alerts.class);
-        alerts.line((guesser.arrow() ? "Arrow guess " : "Spade guess ") + blocks + " m", 2);
+        alerts.line(message, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
     private void reset() {
+        chains.forgetLobby();
+        Arrays.fill(routeSteps, null);
+        if (expiry != null) expiry.close();
+        expiry = null;
         guesser.reset();
         if (watch != null) watch.close();
         if (timer != null) timer.close();
@@ -182,6 +266,8 @@ public final class DianaBurrows implements Feature {
     private void refresh() {
         if (!active()) {
             reset();
+            count.clear();
+            publishStep(null);
             known.clear();
             start.clear();
             mob.clear();
@@ -198,8 +284,9 @@ public final class DianaBurrows implements Feature {
             since = -1;
             putAway = now;
         }
+        boolean grace = putAway >= 0 && now - putAway < 3000;
         boolean available = particles.available();
-        if (available && (held || (putAway >= 0 && now - putAway < 3000))) {
+        if (available && (held || grace)) {
             if (watch == null) watch = particles.watch(BurrowParticles.ALL);
         } else if (watch != null) {
             watch.close();
@@ -240,8 +327,18 @@ public final class DianaBurrows implements Feature {
             all = new ArrayList<>(all);
             all.add(guess);
         }
+        chains.prune(all, now);
+        if (chains.active() == 0) count.clear();
+        else count.set((long) chains.active());
+        if (expiry != null) expiry.close();
+        expiry = null;
+        if (!needed && chains.active() > 0)
+            expiry = context.scheduler().after((int) Math.max(1, (chains.nextExpiry() - now + 49) / 50), this::refresh);
         List<Burrow> order = player == null ? List.of()
                 : BurrowOrder.order(all, player, previous, settings.get(MAX_MARKERS).intValue());
+        Arrays.fill(routeSteps, null);
+        for (int i = 0; i < order.size(); i++) routeSteps[i] = chains.stepAt(order.get(i));
+        publishStep(routeSteps[0]);
         if (order.isEmpty()) {
             previous = null;
             next.clear();
@@ -253,8 +350,20 @@ public final class DianaBurrows implements Feature {
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
         draw(order, player);
-        updateWidget(settings.get(HUD) && (failed || held || putAway >= 0 || !all.isEmpty()),
+        updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)),
                 failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
+    }
+
+    private void publishStep(BurrowChains.Step step) {
+        if (step == null) {
+            nextStep.clear();
+            nextLength.clear();
+            nextEnd.clear();
+        } else {
+            nextStep.set((long) step.step());
+            nextLength.set((long) step.length());
+            nextEnd.set(step.end());
+        }
     }
 
     private void particle(ParticleSeen event) {
@@ -294,6 +403,8 @@ public final class DianaBurrows implements Feature {
     private void found(Burrow b, Vec3 player, boolean upgraded) {
         var fields = fields(b);
         fields.put("distance", Math.round(b.centre().distanceTo(player)));
+        var step = chains.stepAt(b);
+        if (step != null) fields.put("step", step.step());
         if (upgraded) fields.put("from", "unknown");
         context.service(Triggers.class).fire(FOUND, fields);
         long now = clock.millis();
@@ -318,7 +429,8 @@ public final class DianaBurrows implements Feature {
         int number = 0;
         for (Burrow b : order) {
             number++;
-            int colour = colour(b.kind());
+            var step = routeSteps[number - 1];
+            int colour = colour(b.kind(), step != null && step.end());
             Vec3 top = b.centre();
             boolean guess = b.kind() == BurrowKind.GUESS;
             int radius = guess ? guesser.radius() : 0;
@@ -331,6 +443,7 @@ public final class DianaBurrows implements Feature {
             if (settings.get(LABELS)) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
                 if (guess) label += guesser.suffix();
+                if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
                 if (radius > 0) label += " ~" + radius;
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
@@ -343,19 +456,21 @@ public final class DianaBurrows implements Feature {
         }
     }
 
-    private int colour(BurrowKind kind) {
-        String hex = settings.get(switch (kind) {
+    private int colour(BurrowKind kind, boolean end) {
+        boolean highlight = end && settings.get(CHAIN_END);
+        int fallback = highlight ? CHAIN_END_COLOUR : kind.colour;
+        String hex = settings.get(highlight ? COLOR_CHAIN_END : switch (kind) {
             case START -> COLOR_START;
             case MOB -> COLOR_MOB;
             case TREASURE -> COLOR_TREASURE;
             case UNKNOWN -> COLOR_UNKNOWN;
             case GUESS -> GUESS_COLOR;
         }).strip();
-        if (hex.length() != 6 && hex.length() != 8) return kind.colour;
+        if (hex.length() != 6 && hex.length() != 8) return fallback;
         try {
             return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
         } catch (NumberFormatException invalid) {
-            return kind.colour;
+            return fallback;
         }
     }
 
@@ -374,8 +489,10 @@ public final class DianaBurrows implements Feature {
         long blocks = reader.get(DISTANCE).orElse(Long.MAX_VALUE);
         Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.ACCENT;
         reader.get(NEXT).ifPresent(value -> {
+            String suffix = settings.get(CHAIN_STEP) && reader.get(CHAIN_NEXT_STEP).isPresent()
+                    ? " " + reader.get(CHAIN_NEXT_STEP).orElseThrow() + "/" + reader.get(CHAIN_NEXT_LENGTH).orElseThrow() : "";
             for (var kind : BurrowKind.values())
-                if (kind.value.equals(value)) rows.add(Ui.row(kind.word, blocks + " m", tone));
+                if (kind.value.equals(value)) rows.add(Ui.row(kind.word + suffix, blocks + " m", tone));
         });
         long starts = reader.get(START).orElse(0L);
         long mobs = reader.get(MOB).orElse(0L);
@@ -387,6 +504,7 @@ public final class DianaBurrows implements Feature {
         if (treasures > 0) counts.add(treasures + " Treasure");
         if (unknown > 0) counts.add(unknown + " Burrow");
         if (counts.length() > 0) rows.add(Ui.row("", counts.toString(), tone));
+        reader.get(CHAINS_ACTIVE).ifPresent(n -> rows.add(Ui.row("Chains", n + "/" + BurrowChains.MAX_CHAINS, tone)));
         if (!hint.isEmpty()) rows.add(Ui.hint(hint));
         return Ui.card("Burrows", rows.toArray(Element[]::new));
     }

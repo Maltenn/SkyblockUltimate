@@ -2006,6 +2006,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `chat.diana.burrows_cleared` | observed | SkyHanni GriffinBurrowHelper.kt — Poof! You have cleared your griffin burrows! |
+| `chat.diana.own_death` | observed | SBO BurrowDetector.kt, SkyHanni GriffinBurrowHelper.kt — ☠ You were killed by Minos Hunter. |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
 | `chat.diana.coins_dug` | observed | SkyHanni DianaProfitTracker.kt `diana.chat.coins.colorless` — `Wow! You dug out 1,000 coins!` |
 | `chat.diana.dye_found` | unverified | SBO Tracker.kt, no example strings. Check the player against the local name. |
