@@ -137,6 +137,28 @@ class CrystalNucleusTest {
     }
 
     @Test
+    void crystalsFoundBeforeArrivingAreNotAnnounced() {
+        List<Id> fired = new ArrayList<>();
+        harness.services().triggers().listenAll((id, fields) -> fired.add(id));
+        crystals("✔ Found");
+        assertEquals(5L, values.get(CrystalNucleus.FOUND).orElseThrow());
+        assertTrue(fired.stream().noneMatch(id -> id.toString().contains("nucleus_crystal")
+                || id.equals(Id.of("mining.nucleus_ready"))), fired.toString());
+        harness.accept(new Facts.Location("mini13A", "SKYBLOCK", null, "hub", null));
+        harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, ISLAND, null));
+        crystals("✖ Not Found");
+        crystals("✔ Found");
+        assertEquals(1, fired.stream().filter(Id.of("mining.nucleus_ready")::equals).count());
+    }
+
+    private void crystals(String jade) {
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
+                "Area: Crystal Hollows", " Server: mini12B", "Crystals:", " Jade: " + jade,
+                " Amber: ✔ Found", " Topaz: ✔ Found", " Amethyst: ✔ Found", " Sapphire: ✔ Found")
+                .stream().map(GameText::of).toList()));
+    }
+
+    @Test
     void readyThenBundle() {
         List<Id> fired = new ArrayList<>();
         harness.services().triggers().listenAll((id, fields) -> fired.add(id));

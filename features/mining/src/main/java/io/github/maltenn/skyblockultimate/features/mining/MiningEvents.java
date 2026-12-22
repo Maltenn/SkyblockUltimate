@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -16,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Mining events (roadmap area 7, feature 5) in the Dwarven Mines and Crystal Hollows: the event
@@ -86,8 +90,13 @@ public final class MiningEvents implements Feature {
             new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
+    /** How long each event runs. Source: SkyHanni MiningEventsApi.kt. */
+    private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
+            "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
+
     private String event;
     private long startedAt;
+    private long soonAt;
 
     @Override
     public void activate(FeatureContext context) {
@@ -103,9 +112,15 @@ public final class MiningEvents implements Feature {
         event = null;
 
         Id eventTrigger = Id.of("mining.event");
+        Runnable forget = () -> {
+            event = null;
+            current.clear();
+            elapsed.clear();
+        };
         context.own(chat.on(context.featureId(), SOON_LINE, m -> {
             String name = MiningTab.titleCase(m.group("event"));
             soon.set(name);
+            soonAt = clock.instant().getEpochSecond();
             triggers.fire(eventTrigger, Map.of("name", name, "state", "soon"));
             if (settings.get(EVENT_ALERTS)) {
                 alerts.notice("minecraft:clock", name + " in 20s", 2);
@@ -124,11 +139,17 @@ public final class MiningEvents implements Feature {
             String name = MiningTab.titleCase(m.group("event"));
             triggers.fire(eventTrigger, Map.of("name", name, "state", "ended"));
             if (name.equals(event)) {
-                event = null;
-                current.clear();
-                elapsed.clear();
+                forget.run();
             }
         }));
+        // The end is only announced where the event runs, so a server change or a trip into a
+        // mineshaft can miss it. The tab list knows better; without it the event's length decides.
+        var state = context.service(SkyblockState.class);
+        context.on(TabWidgetChanged.class, e -> {
+            if (event != null && clock.instant().getEpochSecond() - startedAt >= 5 && over(state.tabList())) {
+                forget.run();
+            }
+        });
         for (Rare rare : RARES) {
             context.own(chat.on(context.featureId(), rare.pattern(), m -> {
                 String title = rare.title();
@@ -145,9 +166,30 @@ public final class MiningEvents implements Feature {
             }));
         }
         context.scheduler().every(20, () -> {
-            if (event != null) {
-                elapsed.set(clock.instant().getEpochSecond() - startedAt);
+            long now = clock.instant().getEpochSecond();
+            if (values.get(SOON).isPresent() && now - soonAt > 30) {
+                soon.clear();
+            }
+            if (event == null) {
+                return;
+            }
+            if (now - startedAt > MINUTES.getOrDefault(event, Long.MAX_VALUE / 60) * 60 + 10) {
+                forget.run();
+            } else {
+                elapsed.set(now - startedAt);
             }
         });
+    }
+
+    /** Whether the tab list says that no event, or another one, is running. */
+    private boolean over(TabList tab) {
+        for (var widget : tab.widgets()) {
+            for (String row : Stream.concat(Stream.of(widget.header()), widget.lines().stream()).toList()) {
+                if (GoblinPatterns.EVENT_NONE.compiled().matcher(row.strip()).matches()) return true;
+                var running = GoblinPatterns.EVENT_WIDGET.compiled().matcher(row.strip());
+                if (running.matches()) return !running.group("event").strip().equalsIgnoreCase(event);
+            }
+        }
+        return false;
     }
 }

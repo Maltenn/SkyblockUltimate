@@ -147,6 +147,28 @@ class ComposterCostTest {
         assertFalse(values.get(ComposterCost.LOW).orElseThrow());
     }
 
+    @Test
+    void returningToTheGardenDoesNotRepeatAlerts() {
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        var low = listen("running_low");
+        var losses = listen("unprofitable");
+        harness.prices().bazaar("ENCHANTED_SEEDS", 160, 80).bazaar("BIOFUEL", 3000, 2400);
+        prices(5000);
+        tab(12000, 20000, "4m");
+        for (String island : List.of("hub", "garden")) {
+            harness.accept(new Facts.Location(island + "1A", "SKYBLOCK", null, island, null));
+            harness.ticks(40);
+        }
+        prices(5000);
+        tab(11000, 20000, "3m");
+        assertTrue(values.get(ComposterCost.LOW).orElseThrow());
+        assertEquals(1, low.size());
+        assertEquals(1, losses.size());
+        tab(40000, 20000, "10m");
+        tab(40000, 4000, "2m");
+        assertEquals(2, low.size());
+    }
+
     private void chat(String line) {
         harness.accept(new Facts.Chat(GameText.of(line), false));
     }

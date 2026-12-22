@@ -21,21 +21,25 @@ class PhantomleafFieldTest {
         var hunt = new PhantomleafHunt();
         hunt.start(0);
         assertTrue(hunt.hear(drum(A, 0), Optional.of(A), .01));
-        assertTrue(hunt.spots().contains(TARGET));
-        assertTrue(hunt.spots().size() > 1);
         assertFalse(hunt.hear(drum(A, 79), Optional.of(A), .01));
         assertTrue(hunt.hear(drum(A, 80), Optional.of(A), .01));
+        assertTrue(hunt.spots().contains(TARGET));
+        assertTrue(hunt.spots().size() > 1);
         assertTrue(hunt.hear(drum(B, 81), Optional.of(B), .01));
-        assertTrue(hunt.hear(drum(C, 200), Optional.of(C), .01));
+        assertTrue(hunt.hear(drum(B, 161), Optional.of(B), .01));
+        assertTrue(hunt.hear(drum(C, 162), Optional.of(C), .01));
+        assertTrue(hunt.hear(drum(C, 242), Optional.of(C), .01));
         assertEquals(Set.of(TARGET), hunt.spots());
-        assertEquals(drum(C, 200).position(), hunt.reading().sound());
+        assertEquals(drum(C, 242).position(), hunt.reading().sound());
         assertTrue(hunt.firstLocation());
         assertFalse(hunt.firstLocation());
         hunt.hear(drum(A, 300), Optional.of(new Vec3(0.5, 1, 0.5)), .01);
+        assertEquals(Set.of(TARGET), hunt.spots());
+        hunt.hear(drum(A, 380), Optional.of(new Vec3(0.5, 1, 0.5)), .01);
         assertFalse(hunt.spots().contains(TARGET));
         assertFalse(hunt.spots().isEmpty());
-        assertTrue(hunt.restarted(5299));
-        assertFalse(hunt.restarted(5300));
+        assertTrue(hunt.restarted(5379));
+        assertFalse(hunt.restarted(5380));
     }
 
     @Test void ringMatchesFullSquare() {

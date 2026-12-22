@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -81,6 +82,8 @@ public final class ComposterCost implements Feature {
     private Element panel = Element.EMPTY;
     private boolean menuOpen;
     private ComposterQuote quote;
+    /** The profile's tracker, once the profile is known. */
+    private Tracker saved;
     private boolean lossSent;
     private boolean lowSent;
     private long lastMatter = -1;
@@ -105,14 +108,13 @@ public final class ComposterCost implements Feature {
         levelsKnown = context.own(values.publish(LEVELS_KNOWN));
         low = context.own(values.publish(LOW));
         var tracker = context.service(Trackers.class).tracker(context.featureId());
-        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> levels.attach(tracker));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> attach(tracker));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            id.ifPresentOrElse(key -> levels.attach(tracker), levels::detach);
+            id.ifPresentOrElse(key -> attach(tracker), this::detach);
             refresh();
         }));
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
-            levels.detach();
-            lowSent = false;
+            detach();
             refresh();
         }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
@@ -136,6 +138,39 @@ public final class ComposterCost implements Feature {
         }));
         menu(context.service(SkyblockState.class).menu());
         reprice();
+    }
+
+    /** A new visit to the Garden must not repeat an alert, so the profile remembers both. */
+    private void attach(Tracker tracker) {
+        if (saved != null) detach();
+        saved = tracker;
+        levels.attach(tracker);
+        lossSent(lossSent || flag("loss_sent"));
+        lowSent(lowSent || flag("low_sent"));
+    }
+
+    private void detach() {
+        saved = null;
+        levels.detach();
+        lossSent = lowSent = false;
+    }
+
+    private boolean flag(String key) {
+        return saved.label(key).filter("true"::equals).isPresent();
+    }
+
+    private void lossSent(boolean sent) {
+        lossSent = sent;
+        remember("loss_sent", sent);
+    }
+
+    private void lowSent(boolean sent) {
+        lowSent = sent;
+        remember("low_sent", sent);
+    }
+
+    private void remember(String key, boolean sent) {
+        if (saved != null && flag(key) != sent) saved.setLabel(key, Boolean.toString(sent));
     }
 
     private static boolean isComposter(Menu menu) {
@@ -214,9 +249,9 @@ public final class ComposterCost implements Feature {
                 profitPerCompost.set(profit);
                 profitPerHour.set(hourly);
                 if (profit > cost * 0.05) {
-                    lossSent = false;
+                    lossSent(false);
                 } else if (profit < 0 && !lossSent) {
-                    lossSent = true;
+                    lossSent(true);
                     triggers.fire(Id.of("garden.composter_unprofitable"), Map.of("profit_per_hour", hourly,
                             "matter", organic.name(), "fuel", energy.name()));
                     if (settings.get(LOSS_ALERT)) {
@@ -254,9 +289,9 @@ public final class ComposterCost implements Feature {
         boolean warning = !stopped && seconds < threshold;
         low.set(warning);
         if (refill && seconds > 2 * threshold) {
-            lowSent = false;
+            lowSent(false);
         } else if (warning && !lowSent) {
-            lowSent = true;
+            lowSent(true);
             triggers.fire(Id.of("garden.composter_running_low"), Map.of("minutes", seconds / 60, "limit", run.limit()));
             alert("Composter low on " + run.limit());
         }

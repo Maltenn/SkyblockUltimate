@@ -203,7 +203,10 @@ public final class Hotf implements Feature {
     private void tab(TabWidget widget) {
         find(widget.lines(), TAB).or(() -> find(List.of(widget.header()), TAB)).ifPresent(n -> {
             try {
-                updateBalance(expand(n));
+                String next = expand(n);
+                // The tab list rounds down ("17.5k"), so keep an exact balance from the menu.
+                if (rounded(n, Long.parseLong(next))) return;
+                updateBalance(next);
             } catch (ArithmeticException | NumberFormatException invalid) {
                 return;
             }
@@ -214,6 +217,14 @@ public final class Hotf implements Feature {
             publishBalance();
             checkUpgrade();
         });
+    }
+
+    private boolean rounded(String n, long next) {
+        if (Character.isDigit(n.charAt(n.length() - 1)) || balance <= next) return false;
+        int dot = n.indexOf('.');
+        long step = Long.parseLong(expand("1" + n.charAt(n.length() - 1)));
+        for (int digits = dot < 0 ? 0 : n.length() - dot - 2; digits > 0; digits--) step /= 10;
+        return balance - next < step;
     }
 
     private static String expand(String n) {

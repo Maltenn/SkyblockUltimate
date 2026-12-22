@@ -11,7 +11,7 @@ final class PhantomleafCard {
         if (count == 1) {
             rows.add(Ui.value("1 spot \u00b7 " + (distance < 0.5 ? "<1" : Math.round(distance)) + " m", Tone.SUCCESS));
         } else if (count > 1) {
-            rows.add(Ui.value((count > cap ? cap + "+" : Long.toString(count)) + " spots \u00b7 walk to narrow"));
+            rows.add(Ui.value((count > cap ? cap + "+" : Long.toString(count)) + " spots \u00b7 walk and stop"));
         }
         if (restart) rows.add(Ui.hint("Moved spot? Starting over"));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Phantomleaf"), rows);
