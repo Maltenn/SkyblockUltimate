@@ -2088,6 +2088,22 @@ locally against the parsed mob name.
 | `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
 | `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
 
+## Rescue missions
+
+| Key | Confidence | Example | SkyHanni source |
+| --- | --- | --- | --- |
+| `chat.combat.rescue_recruiter` | observed | `[NPC] Rescue Recruiter: You want to help us rescue a hostage from those filthy brutes over there?` | RescueMissionWaypoints.kt crimson.rescue.recruiter |
+| `chat.combat.rescue_start` | observed | `[NPC] Undercover Agent: Here's what you need to do.` | RescueMissionWaypoints.kt crimson.rescue.start |
+| `chat.combat.rescue_caught` | observed | `The guards captured you and threw you out.` | RescueMissionWaypoints.kt crimson.rescue.caught |
+| `chat.combat.rescue_timeout` | observed | `You took too long and the agents found someone else.` | RescueMissionWaypoints.kt crimson.rescue.cancel.timeout |
+| `chat.combat.rescue_afraid` | observed | `[NPC] Undercover Agent: It's too dangerous for you?` | RescueMissionWaypoints.kt crimson.rescue.cancel.afraid |
+| `chat.combat.rescue_left` | observed | `You left the area and failed your rescue mission.` | RescueMissionWaypoints.kt crimson.rescue.cancel.run-away |
+| `chat.combat.faction_quest_done` | observed | `You completed your rescue quest! Visit the Town Board to claim the rewards,` | DailyQuestHelper.kt crimson.reputationhelper.quest.chat.completed |
+| `menu.combat.rescue_title` | observed | `Rescue` | RescueMissionWaypoints.kt crimson.rescue.menu |
+| `menu.combat.rescue_tier` | observed | `Ⓒ Rescue Mission` | RescueMissionWaypoints.kt crimson.rescue.tier |
+| `tab.combat.rescue_quest` | observed | `✖ Rescue Mission` or `✔ Rescue Mission` | CrimsonIsleReputationHelper.kt crimson.reputationhelper.tablist.quest-no-color |
+
+
 ## Matriarch (crimson-matriarch)
 
 | Pattern | Confidence | Expected text or form |

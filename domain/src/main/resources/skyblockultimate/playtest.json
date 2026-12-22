@@ -4153,6 +4153,29 @@
           "optional": true
         },
         {
+          "id": "rescue",
+          "title": "Rescue mission",
+          "where": "Crimson Isle, your faction town",
+          "todo": [
+            "Open the Rescue menu for your rescue quest",
+            "Talk to the Rescue Recruiter",
+            "Follow the beam to the Undercover Agent",
+            "Do the rescue, get caught once",
+            "Finish the rescue"
+          ],
+          "judge": [
+            "Beam marks the right agent",
+            "Card shows the tier and the stop",
+            "Capture sends the guide back to stop 1",
+            "Route saved line after the finish",
+            "Note the Rescue menu slot and tier symbol",
+            "Note every line from recruiter to finish"
+          ],
+          "features": ["crimson-rescue"],
+          "enable": ["combat.rescue"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",

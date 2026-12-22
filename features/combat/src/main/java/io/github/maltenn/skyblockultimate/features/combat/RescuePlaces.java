@@ -1,0 +1,33 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
+import java.util.List;
+
+record RescuePlaces(String kind, String faction, Vec3 point, String place) {
+    static final List<RescuePlaces> ALL = rows("places").stream().map(c -> new RescuePlaces(c[0], c[1],
+            new Vec3(Double.parseDouble(c[2]), Double.parseDouble(c[3]), Double.parseDouble(c[4])), c[5])).toList();
+
+    static List<String[]> rows(String name) {
+        var input = RescuePlaces.class.getResourceAsStream("/data/combat/rescue_" + name + ".csv");
+        try (var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+            return reader.lines().filter(s -> !s.startsWith("#") && !s.isBlank()).skip(1)
+                    .map(s -> s.split(",", -1)).toList();
+        } catch (IOException error) {
+            throw new ExceptionInInitializerError(error);
+        }
+    }
+
+    static RescuePlaces agent(String faction) {
+        return ALL.stream().filter(p -> p.kind.equals("agent") && p.faction.equals(faction)).findFirst().orElse(null);
+    }
+
+    static String nearest(Vec3 feet) {
+        return ALL.stream().filter(p -> p.kind.equals("recruiter") && feet.distanceTo(p.point) <= 16)
+                .min(Comparator.comparingDouble(p -> feet.distanceTo(p.point))).map(RescuePlaces::faction).orElse("");
+    }
+}

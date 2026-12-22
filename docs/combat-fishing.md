@@ -1013,6 +1013,73 @@ those messages drive detection. Record a death and confirm reset time and zone.
 No exit route, profile API lookup, Perfume item or menu detection, price card,
 commands, clicks, camera movement or automatic actions.
 
+### Rescue missions (`combat.rescue`)
+
+Talk to the Rescue Recruiter to show the card and a distance beam at the Undercover Agent.
+The reputation header supplies your faction. If unknown, a recruiter within 16 blocks
+identifies it. The Rescue menu supplies the circled tier from any slot. Faction and
+tier are remembered per profile. Completion or a new UTC day clears the tier.
+Missing information gets a short tab or menu hint.
+
+The [Crimson Isle NPC table](https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle)
+by Hypixel SkyBlock Wiki contributors (CC BY-SA) supplies all four positions in
+`rescue_places.csv`. Dragontail sends Barbarians to the Cathedral. The Community
+Center sends Mages to The Bastion.
+
+The agent briefing starts the route. A filled block marks the target, with lighter
+stops and connecting lines ahead, all respecting walls. A nearer later stop within
+8 blocks lets you pick up partway. The last target stays until completion.
+A capture returns to stop 1 and drops the failed attempt. Leaving the area, declining
+or timing out ends the guide silently. A world or island change clears it too.
+
+On the first run, find the hostage yourself. Every 10 ticks the guide keeps a point
+if you moved at least 3 blocks. Completion saves 4–149 stops from the latest clean
+attempt with known faction and tier. Hitting 150 discards the attempt. A replacement
+must cut total segment length by at least 10% unless you choose record. A save gives
+one small line. Learned integer routes take priority over bundled ones. There is one
+slot per faction and tier, including Mage S and Barbarian S.
+
+#### Settings
+
+| Under `combat.rescue` | Default | Effect |
+| --- | --- | --- |
+| `enabled`, `hud`, `agent`, `route` | on | Guide, card, agent marker and route display |
+| `ahead` | 2 | Additional stops, 0–10 |
+| `radius` | 3 | Reach distance, 1–6 blocks |
+| `learn` | on | Save clean runs automatically |
+| `bundled` | on | Fall back to recorded routes in the jar |
+| `record` | off | Replace on the next completed run, then switch off |
+| `forget` | off | Remove a faction and tier or all learned routes, then reset |
+| `color` | FFFF8A94 | ARGB target colour, half opacity ahead |
+| `learned`, `profiles` | empty | Hidden route and profile memory |
+
+Under `combat.rescue_`, values include `active`, `phase` (agent or route), `faction`,
+`tier`, `stop`, `stops`, `caught` when positive, `distance` in blocks and `source`
+(learned, bundled, recording or none). The Faction Quests widget alone sets `open`
+(✖ true, ✔ false, absent when missing). It never starts the guide.
+
+Triggers with that prefix are `start` (faction, tier, source) at the briefing,
+`caught` (previous stop, caught), `failed` (reason timeout, afraid or left),
+`done` (faction, tier, seconds since recruitment, caught) and `learned`
+(faction, tier, stops, how run or record).
+
+Cost stays event driven with anchored chat, changed tab text, title-gated menu scans
+and two CSVs loaded once. Only active missions sample position. Shapes change with
+the guide or settings. Distance labels update in the renderer.
+
+#### Not verified yet
+
+Record where Rescue opens (Town Board or recruiter), slot and glyph, all chat in order,
+whether completion happens at the hostage or agent, where capture sends you and the
+timeout duration. Check all four wiki positions, both tab marks and both reported
+Barbarian S layouts. A learned route describes the layout you ran.
+
+#### Not done yet
+
+The bundled CSV awaits our recordings. No hostage name-tag detection, terrain routing,
+timeout guide to the Quest Board, clickable retry, clicks, warps or other faction quests.
+
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
