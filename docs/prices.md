@@ -1620,7 +1620,11 @@ Search covers name, ID and the first 12 lore lines (256 characters total). Try
 `/sbu storage hyperion -cake >1m`. Price tests use each stack before merging. Missing prices
 fail price tests. NPC profiles use NPC values. Older v1 snapshots remain searchable without lore.
 
-Click a tab, a cached stack or the page information item to request one real page. For merged
+On narrow screens with tabs on the right, the preview and search results can stack on the left.
+The preview takes priority if the results would be too small to read. Both draw beneath tooltips.
+Storage adds no default HUD card.
+
+Left-click a tab, a cached stack or the page information item to request one real page. For merged
 stacks the tooltip names the first destination. Only the platform can send the command, once
 through the shared Hypixel gate. Nothing moves items or clicks server slots. Rift pages are
 view-only, with no tabs. While in the Rift all opening is disabled. The browser is SAFE and on

@@ -1056,7 +1056,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var hud = mod.hud().runtime();
         var settings = mod.kernel().settings();
         world.getServer().runCommand("title @a clear"); // the measuring title is not part of the HUD
+        var reminders = io.github.maltenn.skyblockultimate.features.everyday.EventTimers.REMIND;
+        boolean previousReminders = context.computeOnClient(client -> settings.get(reminders));
         context.computeOnClient(client -> {
+            // SOON_MINUTES controls the clock card, not the independent wall-clock reminder toast.
+            settings.set(reminders, false);
             settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
             // The mayor card shows for minutes around an election moment (the booth opening, a
             // new mayor); off here too, or a run in such a window finds the idle HUD not empty.
@@ -1178,6 +1182,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> {
             hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES);
+            settings.set(reminders, previousReminders);
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.MayorPanel.SOON_MINUTES);
             return null;
         });

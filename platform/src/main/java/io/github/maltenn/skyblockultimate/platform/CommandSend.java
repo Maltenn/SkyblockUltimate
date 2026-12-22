@@ -23,10 +23,15 @@ public final class CommandSend {
 
     public boolean send(String command, String source, String suffix) {
         String text = CommandKeys.normalize(command);
-        if (text.isEmpty() || !onHypixel.getAsBoolean() || Minecraft.getInstance().player == null
-                || !gate.allow(System.currentTimeMillis())) return false;
-        sink.accept(text);
+        if (!onHypixel.getAsBoolean() || Minecraft.getInstance().player == null
+                || !deliver(gate, System.currentTimeMillis(), text, sink)) return false;
         log.info("{} sent /{}{}", source, text, suffix);
+        return true;
+    }
+
+    static boolean deliver(KeyGate gate, long now, String text, Consumer<String> destination) {
+        if (text.isEmpty() || !gate.allow(now)) return false;
+        destination.accept(text);
         return true;
     }
 }

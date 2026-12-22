@@ -9,7 +9,36 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class StorageBrowserTest extends StorageReplay {
-    @Test void browserNavigationAndRift() {
+    @Test void enderOnlyPageNeverLeaksIntoBackpacks() {
+        start();
+        ClientMenus.Model[] open = new ClientMenus.Model[1];
+        game.kernel().services().register(ClientMenus.class, (owner, model) -> {
+            open[0] = model;
+            return Optional.of(model::closed);
+        });
+        profile("Apple", 1);
+        open("Ender Chest (1/9)", 27, diamonds(1));
+        game.services().triggers().fire(Id.of("items.storage_open"), Map.of("query", ""));
+        var browser = open[0];
+        assertEquals("enderchest 1", browser.command(9).orElseThrow());
+        for (String query : java.util.List.of("", "dia")) {
+            game.services().menuSearch().set(query);
+            browser.tick();
+            browser.click(2, 0);
+            assertTrue(browser.items().stream().noneMatch(item -> item.slot() >= 9));
+            assertTrue(browser.command(7).isEmpty());
+            assertTrue(browser.command(9).isEmpty());
+            browser.click(1, 0);
+            assertEquals("enderchest 1", browser.command(9).orElseThrow());
+        }
+        browser.closed();
+        open("Storage", 27, icon(9, "ender_chest"));
+        assertEquals(1, tabs().size());
+        assertEquals("enderchest 1", tabs().getFirst().command());
+        assertTrue(panel().contains("Diamond"));
+    }
+
+    @Test void mergedNavigationAndRift() {
         start();
         ClientMenus.Model[] open = new ClientMenus.Model[1];
         game.kernel().services().register(ClientMenus.class, (owner, model) -> {

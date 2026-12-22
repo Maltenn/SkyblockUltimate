@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.menu;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
+import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,6 +33,7 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
     private final ClientMenuHost.Handle handle;
     final int rows;
     private int lastSlot = -1;
+    private int lastButton = -1;
 
     ClientMenuScreen(ClientMenuHost.Handle handle, Inventory inventory, int rows, String title) {
         super(new ChestMenu(TYPES.get(rows - 1), 0, inventory, new SimpleContainer(rows * 9), rows),
@@ -64,19 +66,21 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int button = MouseButtons.toolkit(event);
         int previous = lastSlot;
         lastSlot = -1;
         // Some input sources report held keys separately from mouse modifiers.
         if (event.hasShiftDown() || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
                 || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT)
-                || event.button() < 0 || event.button() > 1) return true;
+                || button < 0 || button > 1) return true;
         for (var widget : SlotWidgets.of(this)) {
             var slot = widget.slot();
             if (slot.container == menu.getContainer() && widget.isMouseOver(event.x(), event.y())) {
                 // MouseHandler flags even rapid clicks on different slots as double clicks.
-                lastSlot = slot.index;
-                if (doubleClick && previous == lastSlot) return true;
-                handle.click(slot.index, event.button());
+                lastSlot = slot.getContainerSlot();
+                if (doubleClick && previous == lastSlot && lastButton == button) return true;
+                lastButton = button;
+                handle.click(lastSlot, button);
                 break;
             }
         }

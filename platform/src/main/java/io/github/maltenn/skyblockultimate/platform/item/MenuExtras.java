@@ -285,6 +285,17 @@ public final class MenuExtras {
         if (item.isEmpty()) return false;
         Size size = panels.hover(menu, item.get(), Minecraft.getInstance().hasShiftDown(), theme, layout);
         if (size.width() <= 0) return false;
+        // At GUI scale 4 the nine-column preview is wider than the left margin.
+        // Keep the right rail clickable and reserve the space below the preview for results.
+        if (buttons.lastLayout().side().equals("right") && minX - 8 - PANEL_GAP - size.width() < 2) {
+            float top = boxShown && boxX < minX ? boxY + BOX_HEIGHT + PANEL_GAP : 2;
+            previewBounds = MenuButtonsLayout.leftCard(minX - 8 - PANEL_GAP, top, graphics.guiHeight(), size);
+            if (previewBounds.width() == 0) return false;
+            painter.pushTransform(previewBounds.x(), previewBounds.y(), previewBounds.width() / size.width());
+            panels.hoverDrawList().replay(painter);
+            painter.popTransform();
+            return false;
+        }
         float x = minX - 8 - PANEL_GAP - size.width();
         boolean right = x < 2;
         if (right) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
@@ -318,10 +329,16 @@ public final class MenuExtras {
         }
         float y = Math.max(2, minY - 18);
         var candidate = new Rect(x, y, size.width(), size.height());
+        if (x < minX && buttons.lastLayout().side().equals("right")) {
+            float top = Math.max(y, previewBounds.bottom() + PANEL_GAP);
+            if (boxShown && boxX < minX) top = Math.max(top, boxY + BOX_HEIGHT + PANEL_GAP);
+            candidate = MenuButtonsLayout.leftCard(minX - 8 - PANEL_GAP, top, graphics.guiHeight(), size);
+            if (candidate.width() == 0) return;
+        }
         if (buttons.lastLayout().occupied().intersects(candidate) || previewBounds.intersects(candidate)
                 || x < minX && candidate.right() > minX - 8) return;
         panelBounds = candidate;
-        painter.pushTransform(x, y, 1);
+        painter.pushTransform(candidate.x(), candidate.y(), candidate.width() / size.width());
         panels.drawList().replay(painter);
         painter.popTransform();
     }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,6 +98,14 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
             return new MenuButtonsLayout(right ? "right" : "left", area, List.copyOf(out));
         }
         return null;
+    }
+
+    static Rect leftCard(float right, float top, int height, Size size) {
+        if (size.width() <= 0 || size.height() <= 0) return Rect.EMPTY;
+        float scale = Math.min(1, Math.min((right - 2) / size.width(), (height - 2 - top) / size.height()));
+        if (scale < 0.65f) return Rect.EMPTY;
+        float width = size.width() * scale;
+        return new Rect(right - width, top, width, size.height() * scale);
     }
 
     private static Rect around(List<Rect> rects) {

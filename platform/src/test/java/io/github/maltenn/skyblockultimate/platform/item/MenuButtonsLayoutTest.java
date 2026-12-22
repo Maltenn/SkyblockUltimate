@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,22 @@ class MenuButtonsLayoutTest {
         var left = MenuButtonsLayout.fit(CHEST, 960, 540, 14, List.of(new Rect(580, 190, 100, 100)), "side");
         assertEquals("left", left.side());
         assertFalse(left.occupied().intersects(CHEST));
+    }
+
+    @Test void storagePreviewAndResultsShareTheNarrowMargin() {
+        var rail = MenuButtonsLayout.fit(TALL, 480, 270, 1, List.of(), "side");
+        var preview = MenuButtonsLayout.leftCard(146, 44, 270, new Size(178, 114));
+        var panel = MenuButtonsLayout.leftCard(146, preview.bottom() + 6, 270, new Size(150, 86));
+        var tooltip = new Rect(180, 63, 80, 14);
+        assertFalse(preview.intersects(panel));
+        for (var card : List.of(preview, panel, rail.tabs().getFirst())) {
+            assertTrue(card.width() > 0 && card.x() >= 2 && card.bottom() <= 268);
+            assertFalse(card.intersects(TALL));
+            assertFalse(card.intersects(tooltip));
+        }
+        assertFalse(rail.occupied().intersects(preview));
+        assertFalse(rail.occupied().intersects(panel));
+        assertEquals(Rect.EMPTY, MenuButtonsLayout.leftCard(146, 260, 270, new Size(150, 86)));
     }
 
     @Test void allStoragePagesFitInColumns() {

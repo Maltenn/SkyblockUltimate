@@ -272,11 +272,15 @@ final class InputGameTest {
     }
 
     private void storageClick(double[] point) {
+        storageClick(point, InputConstants.MOUSE_BUTTON_LEFT);
+    }
+
+    private void storageClick(double[] point, int button) {
         check.accept("storage target exists", point != null);
         if (point == null) return;
         context.getInput().setCursorPos(point[0], point[1]);
         context.waitTicks(2);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().pressMouse(button);
         context.waitTicks(3);
     }
 
@@ -305,6 +309,9 @@ final class InputGameTest {
             context.waitTicks(6);
             context.runOnClient(c -> mod.services().triggers().fire(Id.of("items.storage_open"), Map.of("query", "")));
             context.waitTicks(5);
+            check.accept("storage browser owns the local chest", context.computeOnClient(c ->
+                    c.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen local
+                            && local.owner().equals(Id.of("items.storage"))));
             storageClick(SbuClientGameTest.slotCentre(context, 2, false));
             check.accept("Backpacks hides the cached ender page", storageEmpty(9));
             storageClick(SbuClientGameTest.slotCentre(context, 1, false));
@@ -317,28 +324,33 @@ final class InputGameTest {
             }
             check.accept("box filters the local chest", !storageEmpty(9) && storageEmpty(10)
                     && context.computeOnClient(c -> mod.menuExtras().searchText().equals("tor")));
+            storageClick(SbuClientGameTest.slotCentre(context, 9, false), InputConstants.MOUSE_BUTTON_RIGHT);
+            check.accept("right click does not request a page", sent.isEmpty());
             storageClick(SbuClientGameTest.slotCentre(context, 9, false));
             check.accept("browser sends once " + sent, sent.equals(List.of("enderchest 1")));
 
+            check.accept("page click closes the local browser", context.computeOnClient(c -> c.gui.screen() == null));
             var overview = new SimpleContainer(27);
             overview.setItem(9, new ItemStack(Items.ENDER_CHEST));
             openChest("Storage", overview);
             var at = SbuClientGameTest.slotCentre(context, 9, false);
             if (at != null) context.getInput().setCursorPos(at[0], at[1]);
             context.waitTicks(6);
-            var target = context.computeOnClient(c -> {
+            boolean clear = context.computeOnClient(c -> {
                 var panel = mod.menuExtras().panelBounds();
                 var preview = mod.menuExtras().previewBounds();
                 var tab = mod.menuButtons.bounds("storage_ender_1").orElse(Rect.EMPTY);
                 int[] tip = TooltipScrollHost.lastPlaced();
                 var tooltip = new Rect(tip[0], tip[1], tip[2], tip[3]);
+                report.accept("Storage geometry " + tab + " panel " + panel + " preview " + preview + " tip " + tooltip);
                 if (tooltip.width() == 0 || panel.width() == 0 || preview.width() == 0 || tab.width() == 0
                         || panel.intersects(preview) || tab.intersects(preview) || tab.intersects(panel)
-                        || tab.intersects(tooltip) || panel.intersects(tooltip)) return null;
-                return centre(tab, c.getWindow().getGuiScale());
+                        || tab.intersects(tooltip) || panel.intersects(tooltip)) return false;
+                return true;
             });
-            check.accept("storage tab and panel clear the preview and tooltip", target != null);
-            storageClick(target);
+            check.accept("storage tab and panel clear the preview and tooltip", clear);
+            storageClick(context.computeOnClient(c -> mod.menuButtons.bounds("storage_ender_1")
+                    .map(tab -> centre(tab, c.getWindow().getGuiScale())).orElse(null)));
             check.accept("tab sends once " + sent, sent.equals(List.of("enderchest 1", "enderchest 1")));
         } finally {
             context.setScreen(() -> null);
