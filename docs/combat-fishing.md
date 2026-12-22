@@ -6941,6 +6941,38 @@ party reports its state before the first share, and both key presses on Hypixel.
 
 Lootshare call key and hotspot sharing.
 
+## Creature routes (`fishing.creature_routes`)
+
+On Galatea (`foraging_2`), keep watching for Nessie for five minutes after your
+bobber disappears. A named Nessie at 49–51% health must shrink below 95% of her
+widest observed size when both sizes are known. Within five blocks of either
+entrance, a bell and notice name Driptoad Delve or Dragon's Lair. The distance
+label marks only the fixed entrance for up to 90 seconds. The Share key offers
+the party a line for one minute. Only a press sends it. Arriving mid-flight at
+the entrance gives the label silently. A quiet line replaces the label when
+her size recovers or health drops below 49%. Without a large size for comparison,
+wait for health. Death, a minute unseen or six minutes since first sight ends tracking.
+
+On Lotus Atoll, switch to loot gear on the Puddle Jumper notice. Your catch starts
+a one-minute watch. Five distinct hops followed by a landing, or the final hook
+line, predict loot within 13 seconds. Overlapping rides or widely separated tags
+make hop counts unreliable. A fallback warns at 40 seconds even without tags.
+Only the first warning sounds. A perfect finish ends the oldest ride.
+Both trackers keep up to four encounters and start fresh after every warp.
+
+Under `fishing.creature_routes.`, `enabled`, `nessie`, `nessie_marker`, `nessie_ready`
+(line), `share`, `puddle` and `sound` default on. Set `puddle_seconds` to 30–50.
+Rules can read `fishing.nessie_destination` during a known flight,
+`fishing.puddle_seconds` since the oldest catch and `fishing.puddle_hops` when
+counted (1–5). Triggers are `fishing.nessie_destination` and `fishing.nessie_ready`
+with `destination`, and `fishing.puddle_soon` with elapsed `seconds` and
+`source` (`landing` or `timer`).
+
+**Needs recording.** Check the fleeing tag, half health, both widths, the 26.4
+entrances and whether players call Dragon's Lair “Jade Dragon”. Capture all four
+frog texts with prefixes, the initial five-second wait tag, hop count and time
+from last landing to loot. The 13-second prediction is provisional.
+
 ## Volcano (`fishing.volcano`)
 
 On the Crimson Isle, enable Volcano in `/tab` if it is missing. The card shows the whole

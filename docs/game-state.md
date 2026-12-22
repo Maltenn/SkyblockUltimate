@@ -1393,6 +1393,15 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
 
+## Creature routes
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `mob.fishing.puddle_hop` | UNVERIFIED | no reference | `RIBBIT` |
+| `mob.fishing.puddle_wait` | UNVERIFIED | no reference | `COME AND GET ME!` |
+| `chat.fishing.puddle_last_hook` | UNVERIFIED | no reference | `Wow! You caught me!` |
+| `chat.fishing.puddle_perfect` | UNVERIFIED | no reference | `Wow! You're a master jumper! Here's a bonus; on me!` |
+
 ## Trophy frogs (#640)
 
 | Key | Confidence | Source | Examples |

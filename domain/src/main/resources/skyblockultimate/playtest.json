@@ -3155,6 +3155,32 @@
           "optional": true
         },
         {
+          "id": "creature_routes",
+          "title": "Nessie and Puddle Jumper",
+          "where": "Moonglade Marsh, then Lotus Atoll",
+          "todo": [
+            "Start /sbu record, fish until a Nessie appears",
+            "Bring her to half health and follow her",
+            "On the Atoll, catch a Puddle Jumper and ride along",
+            "Let one hop away without hooking it"
+          ],
+          "judge": [
+            "Cave named only after she shrinks, and it is right",
+            "Marker sits at the cave mouth",
+            "Line comes when she can be hit again",
+            "Loot comes within 13 s of the frog alert",
+            "Note every frog line and tag, with symbols",
+            "Note the seconds from frog catch to loot"
+          ],
+          "features": [
+            "fish-creature-routes"
+          ],
+          "enable": [
+            "fishing.creature_routes"
+          ],
+          "optional": true
+        },
+        {
           "id": "consumables",
           "title": "Moby-Duck and Salts",
           "where": "Anywhere, with a Moby-Duck, a Collector's Edition or a Salt",
