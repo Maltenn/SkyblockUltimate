@@ -1683,6 +1683,15 @@ requires registration in the domain catalogue.
 | `chat.rift.lava_maze_fail` | observed | SkyHanni RiftLavaMazeParkour.kt · `EEK! THE LAVA OOFED YOU!` |
 | `chat.rift.upside_down_fail` | observed | SkyHanni RiftUpsideDownParkour.kt, Fandom · `OH NO! THE LAVA OOFED YOU BACK TO THE START!` |
 
+## Kloon terminals
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.rift.kloon_hacking` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacking`, `Hacking (As seen on CSI)` |
+| `menu.rift.kloon_color_picker` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacked Terminal Color Picker` |
+| `chat.rift.kloon_color_set` | OBSERVED | SkyHanni KloonHacking.kt rift.area.westvillage.kloon.color and KloonTerminal.kt names | `You've set the color of this terminal to RED!` |
+| `lore.rift.kloon_color` | UNVERIFIED | no reference example, KloonHacking.kt checks for a colour in lore | Guesses `Click to select RED!`, `Red` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.

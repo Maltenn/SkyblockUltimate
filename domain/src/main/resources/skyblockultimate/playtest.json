@@ -4515,6 +4515,30 @@
           "enable": [
             "world.mirror_routes"
           ]
+        },
+        {
+          "id": "kloon",
+          "title": "Kloon terminals",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Wear the Retro-Encabulating Visor",
+            "Hack a terminal and pick its colour",
+            "Do two more terminals"
+          ],
+          "judge": [
+            "Green mark only on a lined-up button",
+            "Clicks and tooltips act as normal",
+            "Note the colour picker item names and lore",
+            "Line says Red terminal done with count",
+            "Markers only on unfinished terminals"
+          ],
+          "features": [
+            "rift-kloon"
+          ],
+          "enable": [
+            "world.rift_kloon"
+          ]
         }
       ]
     },

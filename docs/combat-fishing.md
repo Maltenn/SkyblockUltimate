@@ -3804,6 +3804,59 @@ The manager will fill the CSV after the playtest. Other work outside this run in
 hiding players (a render hook with unclear rules), levers, crafting, the Big Brain mirror
 puzzle, the skip-button hint, Gunther's race, Wizardman trials and data-repository overrides.
 
+## Kloon terminals (world.rift_kloon)
+
+In West Village, open a terminal and watch the diagonal buttons. This guide only draws
+marks. It leaves clicks and tooltips alone and sends nothing to the server.
+
+- **Hacking.** SkyHanni `KloonHacking.kt` identifies both titles and the layout. Each
+  server snapshot supplies five targets in slots 2–6. A button turns green when its
+  stripped name equals its target. Blue marks follow matching items elsewhere in the
+  row. Missing targets skip just their row. The overlay looks up the cached marks.
+- **Colour picker.** The same file identifies the picker and checks lore. Within eight
+  blocks of a known terminal we mark matching colour words in names or lore and say
+  “Pick Red” once per opening. The wording still needs a recording.
+- **Progress.** SkyHanni's `rift.area.westvillage.kloon.color` chat example and the
+  eight names in `KloonTerminal.kt` identify completions. Each new colour gives a
+  line such as “Red terminal done · 3/8” even without a visor or nearby known point.
+  The eighth gives one notice. Restoring a profile stays quiet.
+- **Visor.** The helmet id comes from `KloonHacking.kt`. While wearing it, the card
+  shows progress, the nearest known unfinished colour and distance, and how many
+  remaining positions are unknown. Known unfinished points get coloured outlines
+  with depth testing. The nearest gets a distance label and beam. Finishing all
+  eight or taking off the visor clears the card and markers.
+
+Under `world.rift_kloon.`, `enabled`, `solver`, `color_guide`, `markers`, `hud` and
+`done_alert` default on. Hidden `done` keeps sets by profile, including a separate
+empty id. Hidden `learned` shares positions across profiles.
+
+Under `world.kloon_`, `done` appears after the first colour, `visor` reports the
+helmet, and `left` appears while wearing it. For a known next stop, `next` gives the
+colour and `next_distance` updates at half-block changes or on a new target.
+`rows_aligned` counts 0–5 during hacking. Triggers under the same prefix are
+`aligned` (row 1–5, after the first populated snapshot), `terminal` (color, done,
+left) and `all_done` (no fields).
+
+Positions are never copied from other mods. `data/world/kloon_terminals.csv` starts
+empty. On confirmation we save the first available feet position for that colour
+to 0.1 block when the area is West Village or unavailable. These are approximate
+interaction points. The file takes precedence. Unknown points give no picker hint
+or world marker.
+
+### Not verified yet
+
+Record both hacking titles, 54-slot size, target and row names, scrolling and the
+appearance of finished rows (including glint). Capture picker names and lore, each
+of the eight confirmation lines, and check that `SkyblockValues.AREA` reads
+`West Village`. Check all eight learned positions in the world.
+
+### Not done yet
+
+After Marc completes all eight, the manager can transcribe the checked
+`COLOR@x,y,z` entries from `world.rift_kloon.learned` into the CSV as `RECORDED`.
+Only our captures or attributed wiki transcriptions (`WIKI`) belong there. Other
+Kloon dialogue, Okron glyphs, Gunther's race and a position command are outside this feature.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.

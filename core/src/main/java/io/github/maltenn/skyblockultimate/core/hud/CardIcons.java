@@ -220,6 +220,7 @@ public final class CardIcons {
             Map.entry("world.rift_dance", new Icon("minecraft:jukebox", 0xFF8EE0)),
             Map.entry("world.rift_effigies", new Icon("minecraft:redstone_lamp", 0xE0525F)),
             Map.entry("world.rift_guide", new Icon("minecraft:book", 0xB04FE0)),
+            Map.entry("world.rift_kloon", new Icon("minecraft:observer", 0x55D8F0)),
             Map.entry("world.rift_motes", new Icon("minecraft:popped_chorus_fruit", 0xB04FE0)),
             Map.entry("world.rift_time", new Icon("minecraft:clock", 0xB04FE0)),
             Map.entry("world.rift_vermin", new Icon("minecraft:silverfish_spawn_egg", 0xB04FE0)),
