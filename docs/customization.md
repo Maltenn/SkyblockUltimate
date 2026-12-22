@@ -62,6 +62,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) | Waiting rewards, estimated medals and crop history | `garden.contest_rewards` with `enabled`, `panel`, `hover`, `tint`, `slot_text`, `rows`, `guess` |
+| [Contest medal pace](garden.md#contest-medal-pace-gardencontest_medals) | Live placement, projected bracket, required pace and saved targets | `garden.contest_medals` with `enabled`, `card`, `target`, `reached_line`, `panel`, `history` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
@@ -161,6 +162,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
+| [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
@@ -320,6 +322,8 @@ and `world.guide_line_eta` (seconds when closing fast enough). Only the active f
 Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
 
 [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) publishes `garden.contest_unclaimed`, waiting medals, likely entries, history and claimed totals, with triggers `garden.contest_rewards_waiting`, `garden.contest_claimed`, `garden.contest_personal_best` and `garden.contest_likely`.
+
+[Contest medal pace](garden.md#contest-medal-pace-gardencontest_medals) publishes `garden.contest_now_` values `crop`, `seconds_left`, `collected`, `placement`, `top_percent`, `pace`, `projected`, `projected_bracket`, `target`, `target_score`, `to_target`, `need_per_min`, `card` and fires `garden.contest_bracket_reached`.
 
 For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
 and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
@@ -685,6 +689,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) publishes `mining.king_today`, `mining.king_met_today`, `mining.king_left_seconds`, `mining.king_next_missing`, `mining.king_next_missing_seconds`, `mining.kings_met`, `mining.king_talisman`, `mining.king_show`, `mining.cult_active`, `mining.cult_seconds`, `mining.cult_meetings`, `mining.cult_show`, `mining.gourmand_left`, `mining.gourmand_yours`, `mining.gourmand_carried`, `mining.gourmand_show`. Listen for `mining.king_met`, `mining.king_new_day`, `mining.king_talisman`, `mining.cult_soon`, `mining.cult_started`, `mining.cult_attended` and `mining.don_full`. Fire `mining.kings_reset` to clear this profile's visits and talisman flag.
 
 [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) publishes `mining.raid_active`, `mining.raid_show`, `mining.raid_zone`, `mining.raid_in_zone`, `mining.raid_left_seconds`, `mining.raid_remaining`, `mining.raid_progress`, `mining.raid_kills`, `mining.raid_kills_per_minute`, `mining.raid_goal_left`, `mining.raid_superprotectrons`, `mining.raids_session`, `mining.raid_last_kills`, `mining.goblin_own`, `mining.goblin_own_seconds`, `mining.goblin_own_distance`, `mining.goblin_own_show`. Listen for `mining.raid`, `mining.raid_goal`, `mining.raid_ending`, `mining.goblin_own` and `mining.goblin_own_gone`.
+
+[Mineshaft markers](mining.md#mineshaft-markers-miningmineshaft_marks) publishes `mining.mineshaft_corpses_found`, `mining.mineshaft_corpses_looted`, `mining.mineshaft_corpses_total`, `mining.mineshaft_corpses_left`, `mining.mineshaft_corpse_next`, `mining.mineshaft_corpse_distance`, `mining.mineshaft_exit_distance` and `mining.mineshaft_ladder_confirmed`. Listen for `mining.mineshaft_corpse_found` and `mining.mineshaft_corpses_complete`.
 
 [Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
@@ -1199,6 +1205,12 @@ Century Raffle publishes positive counts in `everyday.raffle_tasks_left`,
 `everyday.raffle_tasks_done` and `everyday.raffle_prizes_waiting`. Use
 `everyday.raffle_task_done` (`task`) and `everyday.raffle_prize_revealed` (`raffle`)
 for changes seen between reads of the same menu without travel or a profile switch.
+
+New Year Cakes publishes Long values `everyday.cakes_owned` (positive only),
+`everyday.cakes_missing`, `everyday.cakes_newest` and `everyday.cakes_in_bag` (lore bonus).
+Boolean `everyday.cake_claimed` is available during the celebration. Rules can use
+`everyday.cake_added` (`year`, `place`) after each place's initial read and
+`everyday.cake_claimed` (`year`) on the first claim that year.
 
 Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
 `winter.reindrake` (`player`, `double`, `own`) even for muted catches and

@@ -149,7 +149,7 @@ public final class GardenHud implements Feature {
             }
             lines.add(profit);
         });
-        if (inContest(values)) {
+        if (inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
         }
         values.get(FarmingRate.TIER).ifPresent(tier -> {

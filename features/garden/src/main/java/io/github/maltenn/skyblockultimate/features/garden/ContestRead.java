@@ -71,6 +71,15 @@ final class ContestRead {
         return raw == null ? 1 : Long.parseLong(raw.replace(",", ""));
     }
 
+    static Map<Bracket, Integer> percents(MenuItem item) {
+        var result = new EnumMap<Bracket, Integer>(Bracket.class);
+        for (String line : item.lore()) {
+            var m = THRESHOLD.compiled().matcher(line);
+            if (m.matches()) result.put(Bracket.valueOf(m.group("bracket")), Integer.parseInt(m.group("percent")));
+        }
+        return Map.copyOf(result);
+    }
+
     static Optional<Entry> read(MenuItem item) {
         var name = DATE.compiled().matcher(item.name());
         if (!name.matches()) return Optional.empty();

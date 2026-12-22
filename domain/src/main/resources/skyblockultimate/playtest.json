@@ -2760,6 +2760,34 @@
           "optional": true
         },
         {
+          "id": "mineshaft-marks",
+          "title": "Mineshaft markers",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Turn on the Frozen Corpses widget in /tab",
+            "Enter a Glacite Mineshaft, note where you land",
+            "Climb down the ladder, walk 10 blocks away",
+            "Find every corpse, loot one with a key",
+            "Relog into the same shaft if you can",
+            "Leave through the exit"
+          ],
+          "judge": [
+            "Exit marker is where you landed",
+            "Ladder marker snaps to the ladder bottom",
+            "Corpses marked only after you saw them",
+            "Looted corpse dims with a check",
+            "Left count and the all-found line match the tab",
+            "Note if looted stands vanish or change"
+          ],
+          "features": [
+            "mine-mineshaft"
+          ],
+          "enable": [
+            "mining.mineshaft_marks"
+          ],
+          "optional": true
+        },
+        {
           "id": "puzzler",
           "title": "Puzzler",
           "where": "Dwarven Mines, Puzzler",
@@ -3691,6 +3719,30 @@
           ],
           "features": ["farm-contest-rewards"],
           "enable": ["garden.contest_rewards", "garden.contest"],
+          "optional": true
+        },
+        {
+          "id": "contest_medals",
+          "title": "Contest medal pace",
+          "where": "Your Garden during a Jacob's contest",
+          "todo": [
+            "Open Your Contests at Jacob once before",
+            "Farm a contest crop for two minutes",
+            "Hold the HUD details key",
+            "Keep farming past one bracket number",
+            "Change island and come back"
+          ],
+          "judge": [
+            "Card shows only once you farm the crop",
+            "Pace and time left look right",
+            "Bracket numbers match your past contests",
+            "One small line when a bracket is reached",
+            "No line again after the island change",
+            "Note the sidebar Collected and bracket lines",
+            "Note the tab Top % line"
+          ],
+          "features": ["farm-medal"],
+          "enable": ["garden.contest_medals", "garden.farming"],
           "optional": true
         },
         {
@@ -5019,6 +5071,32 @@
           ],
           "enable": [
             "everyday.raffle"
+          ],
+          "optional": true
+        },
+        {
+          "id": "cakes",
+          "title": "New Year Cakes",
+          "where": "Cake Bag, Ender Chest, AH; Baker at New Year",
+          "todo": [
+            "Open your New Year Cake Bag",
+            "Open an Ender Chest page and a backpack",
+            "Search the AH for New Year Cake",
+            "At New Year, talk to the Baker"
+          ],
+          "judge": [
+            "Bag panel count matches the bag",
+            "Only missing years are tinted in the AH",
+            "Tinted slots still show the year",
+            "One reminder line at New Year, no repeats",
+            "Note the Baker chat line word for word",
+            "Note the line when already claimed"
+          ],
+          "features": [
+            "event-anniversary"
+          ],
+          "enable": [
+            "everyday.cakes"
           ],
           "optional": true
         }

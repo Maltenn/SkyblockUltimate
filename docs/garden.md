@@ -1172,10 +1172,63 @@ and fortune glyph, `garden.crop` against the tab crops, and both cards beside th
 
 ### Not in this run
 
-`garden.shops` owns balances and Anita. `farm-medal` covers threshold averages, fortune
-and time needed. No chat changes, Finnegan mark, speed summary, upcoming list, calendar
+`garden.shops` owns balances and Anita. See [Contest medal pace](#contest-medal-pace-gardencontest_medals)
+for thresholds and time needed. No chat changes, Finnegan mark, speed summary, upcoming list, calendar
 or sidebar changes, website, click, claim, warp, key, command, input field, sign, title,
 sound or API addition.
+
+## Contest medal pace (`garden.contest_medals`)
+
+Open **Your Contests** at Jacob to learn thresholds for this profile. In a live Garden
+contest, the card appears once you participate and have history for that crop. It shows
+time left, placement and the crops per minute still needed. Hold details for the count,
+projected finish, higher brackets, sample size and newest date. The sidebar bracket
+takes priority, then the tab's Top %, then an estimate from your count. A ≈ marks
+estimates. Each live crossing can give one small line. Arrival and server changes
+silently establish the starting point. The card clears when the contest ends.
+
+Each crop keeps the newest 20 dated contests across restarts. Each bracket uses the
+median of up to `history` recent results. **Safe** is the highest of the latest five.
+The mayor or minister's GOATed perk selects Gold Top 20% history, otherwise Top 10%.
+While election data is missing the newest result decides. Fewer than three matching
+contests uses both groups and shows **mixed**. See the [bracket table](game/guides/jacobs-contests.md).
+
+Pace uses up to 60 seconds of counts, starting after 10 seconds. After 20 seconds
+without a rise the projection stops adding crops until farming resumes. Without a
+count, a matching tool's hourly rate supplies pace. **Medal targets** in Your Contests
+shows up to five crops, newest first. A saved pace adds time to the target or the
+speed multiplier needed for a 20-minute contest. A crop without pace shows only the score.
+
+Settings under `garden.contest_medals` are `enabled`, `card`, `panel`, `reached_line`
+(all on), `history` (10, range 3–20) and `target` (any bracket or the default `next`).
+Next means one above the projection on the HUD and one above your best saved placement
+in the menu. A Diamond projection shows **Top bracket**.
+While Contest rewards is enabled, its panel switch also hides Medal targets. With
+Contest rewards disabled, the medal panel has its own independent switch.
+
+Values under `garden.contest_now_` are `crop`, `seconds_left`, `collected`, `placement`,
+`top_percent`, `pace`, `projected`, `projected_bracket`, `target`, `target_score`,
+`to_target`, `need_per_min` and `card`. The `garden.contest_bracket_reached` trigger
+carries `crop`, `bracket`, `collected`, `threshold` and `estimated`.
+
+The calendar gates sidebar and tab parsing. Only the Jacob widget and up to three
+lines under the exact sidebar heading are read. Menu contents are parsed on change.
+Estimates are cached per crop. Saved rates update at most once a minute per crop.
+The card reads changed values and works with everyday timers and Contest rewards off.
+
+### Not verified yet
+
+Record the sidebar crop glyph, cleaned spacing, timer, optional colon in Collected
+and whether GOLD with a count appears and whose score it gives. Record the tab Top %
+and its crop, and the threshold lore including `GOLD (Top 10%): …` and GOATed percents.
+Confirm GOATed Platinum and Diamond cutoffs, tooltip clearance and whether Hub or
+Farming Islands participation should count.
+
+### Not in this run
+
+Garden only. Fortune needed requires a total-fortune reader. Community records need
+consent and a cached, opt-in core service. No upcoming planning, calendar marks,
+Zorro's Cape or claim guards, chat changes, commands, network or input handling.
 
 ## Composter upgrades (garden.composter_upgrade)
 

@@ -64,6 +64,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
+import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
@@ -277,7 +278,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
-        entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash));
+        entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash),
+                stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
@@ -315,6 +317,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         Raffle.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
+        Cakes.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             party = new PartyClient(() -> session.context().onHypixel(), LOG);
             services.setParty(party);

@@ -161,6 +161,9 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
         public static final String ITEM_FRAME = "item_frame";
+        /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
+         * Age counts client ticks. */
+        public static final String WORN_ITEM = "worn_item";
         /** Button near a map frame at its integer block position, name is null. */
         public static final String BUTTON = "button";
         /** Vanilla block id in name, corner for placed blocks or feet for holders.

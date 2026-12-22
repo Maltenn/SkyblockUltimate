@@ -40,6 +40,7 @@ class MiningPatternAuditTest {
                 MiningPatterns.COLLECTOR, MiningPatterns.BUFF_KIND,
                 MetalPatterns.FOUND, SackPatterns.SUMMARY, SackPatterns.ROW, SackPatterns.HEADER, SackPatterns.MORE));
         patterns.addAll(CorpsePatterns.ALL);
+        patterns.addAll(ShaftMarkPatterns.ALL);
         patterns.addAll(NucleusPatterns.ALL);
         patterns.addAll(NucleusProfitPatterns.ALL);
         patterns.addAll(FossilPatterns.ALL);

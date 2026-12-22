@@ -140,6 +140,7 @@ public final class GameSession {
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
         patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
+        patterns.observed("SkyHanni CorpseFinder.kt mining.glacitemineshaft.tabwidgetcorpse", CorpsePatterns.STATUS);
         patterns.observed("SkyHanni CorpseLoot.kt, Skyblocker CorpseProfitTracker.java", CorpsePatterns.ALL.toArray(TextPattern[]::new));
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.HEADER, NucleusPatterns.NAME,
                 NucleusPatterns.PLACED, NucleusPatterns.KEEPER, NucleusPatterns.NPC);
@@ -259,6 +260,7 @@ public final class GameSession {
                     kernel.events().post(new ServerChanged());
                     guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
+                    guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
                 }
                 location = newLocation;
                 updateContext();
@@ -363,6 +365,7 @@ public final class GameSession {
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
             guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
+            guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
             guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
         } else {
             profile.enterSkyblock();

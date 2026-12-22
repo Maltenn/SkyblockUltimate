@@ -60,6 +60,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
+| `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
@@ -378,8 +379,54 @@ the shaft server ID. Look for a closure title or chat line to key later and lear
 Record with `count_breaks` on to see whether `BlockBroken` fires in the Tunnels.
 
 Outside #334 are shaft type and counts since each type (record sidebar or instance ID first),
-corpse and entrance markers (`mine-mineshaft`), and independent block counting (needs a
+[Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), and independent block counting (needs a
 server-side block signal in platform).
+
+## Mineshaft markers (`mining.mineshaft_marks`)
+
+Exit remembers the first feet position and cardinal facing within five seconds of entry.
+Ladder starts seven blocks forward, two right and fifteen down, following SkyHanni's
+MineshaftWaypointManager. A placed `minecraft:ladder` within three horizontal blocks
+confirms the column. The check follows the lowest block seen there as you descend.
+Both markers show distance and hide within eight blocks.
+
+An unnamed, visible stand must wear a known helmet and pass two consecutive line-of-sight
+reads before its corpse gets a marker. Looting it also establishes discovery. Only then can
+a marker show through walls. Blue Lapis is free. Gold Umber, gray Tungsten and aqua Vanguard
+carry a key hint. The loot header selects the nearest matching type within six blocks.
+If Frozen Corpses shows more looted for that type, only a single remaining seen candidate
+can inherit the check. Tab rows alone never reveal positions.
+
+Each matching widget row counts toward the total, including unfamiliar types. A positive
+unfound count appears above the distant Exit while corpse markers are enabled. The last
+live sighting can show one four-second line with the remaining loot count. The hidden
+`state` setting keeps the exit, ladder, up to eight discoveries, loot checks and completion
+flag for the latest sidebar server ID. Restoring that ID is silent, including after a restart.
+Without a server ID, discoveries stay in memory until identification.
+
+Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `through_walls`, `exit`, `ladder` and
+`all_found_line` default on. Set `looted` to `dim` (gray check with normal occlusion),
+`show` (full marker with check) or `hide`. No card, chat posts or automatic sharing.
+
+Values under `mining.mineshaft_` include `corpses_found`, `corpses_looted`, `corpses_total`
+(widget required), `corpses_left` (positive only), `corpse_next` and `corpse_distance`
+(nearest seen unlooted), `exit_distance` and `ladder_confirmed`. Triggers are
+`mining.mineshaft_corpse_found` (type, x, y, z, found, total with zero for unknown)
+and `mining.mineshaft_corpses_complete` (total, unlooted).
+
+Only shafts request the four helmets and a 16-block horizontal, 12-block vertical ladder scan.
+Sight checks run only for those helmets. One retained group refreshes on change or every ten
+reads. Widget changes and one anchored chat listener handle loot.
+
+**Not verified yet** — Record the ladder block ID and bottom offset for each facing, stand
+visibility, base plate, name, equipped item IDs and changes after loot. Check tab spacing and
+one row per corpse, whether a teleport follows the first feet read, and whether `ServerChanged`
+fires between the Tunnels and shaft.
+
+**Not done yet** — Click-to-mark needs an entity-click event. Shaft variants, counts by type,
+inventory and sack key reminders and Organ Donor mute are separate work. Coordinate sharing
+and received waypoints stay with `world.coord_share` and `world.chat_coords`. Unseen corpse
+locations are deliberately excluded.
 
 ## Glacite cold (#214)
 

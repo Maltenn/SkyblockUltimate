@@ -267,6 +267,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.nucleus_bundle` | observed | SkyHanni CrystalNucleusApi.kt · `You've earned a Crystal Loot Bundle!` · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.structure_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
 | `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates (no reference) |
+| `tab.mining.corpse_status` | observed | SkyHanni CorpseFinder.kt · Frozen Corpses widget · ` Lapis: NOT LOOTED`, ` Tungsten: LOOTED` |
 | `tab.mining.crystal_status` | observed | Skyblocker WishingCompassSolver.java · Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` · Skyblocker WishingCompassSolver.java |
 | `chat.mining.campfire` | observed | `The warmth of the campfire reduced your ❄ Cold to 0!` · SkyHanni MiningApi.kt |
@@ -3065,6 +3066,19 @@ Key | Confidence | Source · example
 | `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
 | `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
 
+### Contest pace
+
+Only the Jacob's Contest sidebar section and the matching tab widget are read during the calendar window.
+The sidebar crop time comes from examples. The tab examples are constructed from Skyblocker's pattern.
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `sidebar.garden.contest_title` | OBSERVED | SkyHanni ScoreboardPattern.kt farming.jacobscontest and Skyblocker GardenGlowAdder.java · `Jacob's Contest` |
+| `sidebar.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt sidebarcrop.colorless and ScoreboardEventJacobContest.kt, Skyblocker GardenGlowAdder.java · ` ○ Cocoa Beans 15m14s`, cleaned glyph variant `  Wheat 18m17s` |
+| `sidebar.garden.contest_collected` | UNVERIFIED | no reference · SkyHanni ScoreboardEventJacobContest.kt display sample only · ` Collected 8,264` |
+| `sidebar.garden.contest_bracket` | UNVERIFIED | no reference · constructed · ` GOLD with 1,240,000` |
+| `tab.garden.contest_top` | OBSERVED | Skyblocker JacobsContestWidget.java CROP_PATTERN · `○ Wheat ◆ Top 1.5%` |
+
 ## Composter upgrade costs
 
 | Key | Confidence | Source · example |
@@ -3236,3 +3250,19 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `minecraft:purple_stained_glass_pane` (Obsolite) | UNVERIFIED | no reference, check in Timite mining |
 | Highlite from 32 Youngite, 32 Timite and 16 Obsolite | UNVERIFIED | no reference in code, check recipe |
 | Holds 2000 and 1800 ms, expiry 31000 ms | OBSERVED defaults, learned locally | SkyHanni TimiteHelper.kt |
+## New Year Cakes
+
+Recording evidence uses the observed registration path. The bag bonus was read in
+slot 28 of `(2/6) Accessory Bag`. The Health glyph may disappear during cleaning.
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `item.everyday.cake_name` | OBSERVED | SkyHanni CakeTracker.kt cake.name, Skyblocker NewYearCakesHelper.java | `New Year Cake (Year 360)` |
+| `chat.everyday.cake_purchased` | OBSERVED | SkyHanni CakeTracker.kt cake.purchased, Skyblocker NewYearCakesHelper.java | `You purchased New Year Cake (Year 143) for 2,000,000 coins!` |
+| `chat.everyday.cake_claimed` | OBSERVED | SkyHanni CakeTracker.kt cake.baker.claimed, NewYearCakeReminder.kt | `You claimed a New Year Cake!` |
+| `menu.everyday.cake_bag_title` | OBSERVED | Skyblocker NewYearCakeBagHelper.java, SkyHanni CakeTracker.kt cake.container | `New Year Cake Bag` |
+| `menu.everyday.cake_ender_page` | VERIFIED | SBU 2026-12-14-menus, SkyHanni StorageApi.kt, CakeTracker.kt cake.container | `Ender Chest (5/5)` |
+| `menu.everyday.cake_backpack` | VERIFIED | SBU 2026-12-14-menus, SkyHanni StorageApi.kt, CakeTracker.kt cake.container | `Jumbo Backpack (Slot #3)` |
+| `menu.everyday.cake_chest` | OBSERVED | SkyHanni CakeTracker.kt cake.container | `Chest` |
+| `menu.everyday.baker_title` | OBSERVED | SkyHanni NewYearCakeReminder.kt | `Baker` |
+| `lore.everyday.cake_bag_bonus` | VERIFIED | SBU 2026-12-14-menus tick 12019 NEW_YEAR_CAKE_BAG | `Current Bonus: +51 Health` |

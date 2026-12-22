@@ -134,7 +134,11 @@ public final class EntityCapture {
         }
     }
 
-    public EntityCapture(FactQueue queue, MobState mobs, Function<String, Optional<String>> resolver) {
+    private final Function<ItemStack, Optional<String>> skyblockId;
+
+    public EntityCapture(FactQueue queue, MobState mobs, Function<String, Optional<String>> resolver,
+                         Function<ItemStack, Optional<String>> skyblockId) {
+        this.skyblockId = skyblockId;
         this.resolver = resolver;
         this.queue = queue;
         this.mobs = mobs;
@@ -188,6 +192,23 @@ public final class EntityCapture {
         cached.hash().ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), kind,
                 resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
                 stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
+    }
+
+    private void captureWorn(ArmorStand stand, Set<String> watched, LocalPlayer player, List<Facts.SeenEntity> seen) {
+        try {
+            if (stand.isInvisible()) return;
+            var head = stand.getItemBySlot(EquipmentSlot.HEAD);
+            if (head.isEmpty()) return;
+            String id = skyblockId.apply(head).orElse(null);
+            if (id == null || !watched.contains(id)) return;
+            seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.WORN_ITEM, id,
+                    stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
+                    player.hasLineOfSight(stand) ? "sight" : null, (long) stand.tickCount));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.wornItemsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Worn items unavailable this session", failure);
+        }
     }
 
     private void captureFrame(Entity entity, Set<String> watched, List<Facts.SeenEntity> seen) {
@@ -295,6 +316,7 @@ public final class EntityCapture {
         var ids = mobs.watchedBlocks();
         var types = mobs.watchedBodies();
         var frameItems = mobs.watchedFrames();
+        var worn = mobs.watchedWorn();
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -341,6 +363,9 @@ public final class EntityCapture {
                 } else {
                     if (!ids.isEmpty()) blocks.worn(stand, ids, seen);
                     if (readHeads) captureHead(stand, seen);
+                    if (name == null && !worn.isEmpty() && mobs.wornItemsAvailable()) {
+                        captureWorn(stand, worn, player, seen);
+                    }
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {
                 if (!ids.isEmpty()) blocks.carried(living, ids, seen);
