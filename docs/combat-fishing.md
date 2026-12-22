@@ -4258,7 +4258,8 @@ health, ground tentacle count and nearest distance. A growth announcement can ad
 the phase immediately. After five seconds without a fresh reading the fight clears.
 Only a run that starts with B appearing after the initial scan gets a clock.
 A confirmed death of the final body counts once. Hold Details for profile kills and best
-time, stored in `world_rift_bacte` as `kills` and `best_ms`. Warping resets the fight.
+time, stored in `world_rift_bacte` as `kills` and `best_ms`. Stepping between the two areas keeps
+the fight; leaving both or warping resets it.
 
 The nearest six ground tentacles get outlines, brightest first, hidden by walls.
 The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three
