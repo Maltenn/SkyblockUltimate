@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -94,18 +95,29 @@ public final class BitsStatus implements Feature {
             refresh();
         }));
 
-        values.get(SkyblockValues.PROFILE).ifPresent(name -> profiles.put(name, pool));
+        values.get(SkyblockValues.PROFILE).ifPresent(name -> profiles.put(Profiles.nameKey(values, name), pool));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.on(ProfileChanged.class, change -> {
+            String networkKey = Profiles.nameKey(values, change.current());
             if (change.previous().isEmpty()) {
-                profiles.put(change.current(), pool);
+                profiles.put(networkKey, pool);
                 purse = null;
             } else {
-                pool = profiles.computeIfAbsent(change.current(), key -> new BitsPool());
+                pool = profiles.computeIfAbsent(networkKey, key -> new BitsPool());
                 pool.detach();
                 reset();
             }
         });
+        // A late network signal can change the fallback before the ID arrives.
+        context.own(values.observe(SkyblockValues.ALPHA, network -> {
+            if (network.orElse(false) && values.get(SkyblockValues.PROFILE_ID).isEmpty()) {
+                Profiles.key(values).ifPresent(key -> {
+                    pool = profiles.computeIfAbsent(key, ignored -> new BitsPool());
+                    pool.detach();
+                    reset();
+                });
+            }
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
         purse = values.get(SkyblockValues.BITS).orElse(null);
         context.own(values.observe(SkyblockValues.BITS, bits -> sidebar(bits.orElse(null))));

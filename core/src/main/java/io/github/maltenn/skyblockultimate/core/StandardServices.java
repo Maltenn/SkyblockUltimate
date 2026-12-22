@@ -267,6 +267,7 @@ public final class StandardServices {
         pets = new PetStore(configDir.resolve("pets.json"), io, problems);
         services.register(PetHistory.class, pets);
         // Trackers are per profile: follow the profile id from the tab list and chat.
+        values.observe(SkyblockValues.ALPHA, network -> network.ifPresent(trackers::setNetwork));
         values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent()) {
                 trackers.setProfile(id);

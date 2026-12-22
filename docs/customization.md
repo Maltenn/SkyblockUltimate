@@ -126,6 +126,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
+| Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -1139,11 +1140,15 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
+Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`
+(the reported `production`, `beta` or `test`). They work in lobbies too.
+
 Profile icons publish lobby counts `chat.profile_icons_ironman`, `chat.profile_icons_bingo`,
 `chat.profile_icons_stranded` and session insert count `chat.profile_icons_decorated`.
 The first sighting per name fires `chat.profile_mode_seen` with `name` and `mode`.
 
-Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
+Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a hello),
+`event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `chat_compact.bestiary` (`line`, `from`, `to`, `closed_by`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, clean `item`, `magic_find`, `rarity`,
 `count`, `bonus`, `item_id`, `price`, `value`, `total`, `ls_total`, `session`, `lootshare`, `first`,

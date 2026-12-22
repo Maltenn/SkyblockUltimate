@@ -55,6 +55,7 @@ import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.time.InstantSource;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -92,6 +93,12 @@ public final class GameSession {
     private final ActionBarState actionBarState;
     private final MobState mobs;
     private final PublishedValues contextValues;
+    private final PublishedValues networkValues;
+    private String environment;
+    private boolean alpha;
+    private boolean footerChecked;
+    private boolean sidebarAlpha;
+    private int alphaFromFooter;
 
     private boolean fresh = true;
     private PartyInfo party;
@@ -166,6 +173,7 @@ public final class GameSession {
         this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
         this.actionBarState = new ActionBarState(patterns, new PublishedValues(values), kernel.events());
         this.contextValues = new PublishedValues(values);
+        this.networkValues = new PublishedValues(values);
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
         kernel.services().register(Mobs.class, mobs);
         profile.listen(chat);
@@ -232,6 +240,12 @@ public final class GameSession {
                 guard(MENU, "menu", menus::close);
                 updateContext();
                 profile.disconnect();
+                networkValues.withdrawAll();
+                environment = null;
+                alpha = false;
+                footerChecked = false;
+                sidebarAlpha = false;
+                scoreboard = new Facts.Scoreboard(GameText.EMPTY, List.of());
             }
             case Facts.PartyInfo info -> {
                 if (onHypixel) {
@@ -242,6 +256,9 @@ public final class GameSession {
                 }
             }
             case Facts.HypixelHello hello -> {
+                environment = hello.environment();
+                networkValues.set(SkyblockValues.ENVIRONMENT, environment.toLowerCase(Locale.ROOT));
+                setNetwork(sidebarAlpha || !"PRODUCTION".equals(environment));
                 onHypixel = true;
                 updateContext();
             }
@@ -296,6 +313,7 @@ public final class GameSession {
             case Facts.Scoreboard board -> {
                 scoreboard = board;
                 if (context.onSkyblock()) {
+                    checkFooter(board);
                     guard(SIDEBAR, "sidebar", () -> sidebar.accept(board));
                 }
             }
@@ -336,6 +354,35 @@ public final class GameSession {
         }
     }
 
+    private void setNetwork(boolean onAlpha) {
+        alpha = onAlpha;
+        networkValues.set(SkyblockValues.ALPHA, alpha);
+        profile.network(alpha);
+    }
+
+    private void checkFooter(Facts.Scoreboard board) {
+        if (alpha || footerChecked) return;
+        Pattern alphaFooter = patterns.compiled(SidebarPatterns.FOOTER_ALPHA);
+        Pattern footer = patterns.compiled(SidebarPatterns.FOOTER);
+        for (GameText line : board.lines()) {
+            String text = line.plain().strip().toLowerCase(Locale.ROOT);
+            if (alphaFooter.matcher(text).matches()) {
+                sidebarAlpha = true;
+                alphaFromFooter++;
+                setNetwork(true);
+                return;
+            }
+            if (footer.matcher(text).matches()) footerChecked = true;
+        }
+    }
+
+    /** Network diagnostics for the local status command. */
+    public String networkStatus() {
+        String network = sidebarAlpha ? "alpha (sidebar)" : alpha ? "alpha (" + environment + ")"
+                : environment == null ? "unknown" : "production";
+        return network + " | alphaFromFooter=" + alphaFromFooter;
+    }
+
     private void updateContext() {
         GameContext next;
         if (!onHypixel) {
@@ -370,6 +417,7 @@ public final class GameSession {
             guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
             guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
         } else {
+            checkFooter(scoreboard);
             profile.enterSkyblock();
         }
         kernel.features().setContext(next);

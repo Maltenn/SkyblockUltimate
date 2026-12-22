@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.profile;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -39,6 +40,7 @@ public final class ProfileState {
     private String name;
     private String id;
     private boolean onSkyblock;
+    private boolean alpha;
 
     public ProfileState(PublishedValues values, SimpleEventBus events) {
         this.values = Objects.requireNonNull(values);
@@ -54,9 +56,7 @@ public final class ProfileState {
         chat.on(OWNER, JOINED, match -> seen(match.group("profile")));
         chat.on(OWNER, PROFILE_ID, match -> {
             id = match.group("id");
-            if (onSkyblock) {
-                values.set(SkyblockValues.PROFILE_ID, id);
-            }
+            publishId();
         });
     }
 
@@ -87,8 +87,19 @@ public final class ProfileState {
         if (name != null) {
             values.set(SkyblockValues.PROFILE, name);
         }
-        if (id != null) {
-            values.set(SkyblockValues.PROFILE_ID, id);
+        publishId();
+    }
+
+    public void network(boolean alpha) {
+        if (this.alpha != alpha) {
+            this.alpha = alpha;
+            publishId();
+        }
+    }
+
+    private void publishId() {
+        if (onSkyblock && id != null) {
+            values.set(SkyblockValues.PROFILE_ID, alpha ? Profiles.ALPHA_PREFIX + id : id);
         }
     }
 
@@ -101,6 +112,7 @@ public final class ProfileState {
     public void disconnect() {
         leaveSkyblock();
         name = null;
+        alpha = false;
         id = null;
     }
 }

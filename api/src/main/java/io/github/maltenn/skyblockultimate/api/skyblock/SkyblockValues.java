@@ -6,13 +6,18 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 
 /**
  * Keys of the core SkyBlock values, readable through {@code Values} by features, custom HUD
- * widgets and rules. Each is present only while the player is on SkyBlock and the game shows it.
+ * widgets and rules. Except for network values, each is present only while the player is on SkyBlock and the game shows it.
  *
  * <p>Where a value comes from is listed in docs/game-state.md, together with the exact text it is
  * read from and whether that text has been confirmed in a live recording.
  */
 @Experimental
 public final class SkyblockValues {
+    /** On Hypixel from hello to disconnect, even outside SkyBlock. The sidebar can also confirm Alpha. */
+    public static final ValueKey<Boolean> ALPHA = ValueKey.of("skyblock.alpha", Boolean.class);
+    /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */
+    public static final ValueKey<String> ENVIRONMENT = ValueKey.of("skyblock.environment", String.class);
+
     /** The island id from the Hypixel Mod API, such as {@code hub} or {@code garden}. */
     public static final ValueKey<String> ISLAND = ValueKey.of("skyblock.island", String.class);
 
@@ -51,7 +56,7 @@ public final class SkyblockValues {
     public static final ValueKey<String> TAB_AREA = ValueKey.of("skyblock.tab.area", String.class);
     /** Profile name, for example {@code Banana}. Also read from chat when joining. */
     public static final ValueKey<String> PROFILE = ValueKey.of("skyblock.profile", String.class);
-    /** Profile UUID from the {@code Profile ID:} chat line. */
+    /** Profile UUID from chat, published as {@code alpha-<uuid>} on Alpha. */
     public static final ValueKey<String> PROFILE_ID = ValueKey.of("skyblock.profile_id", String.class);
     /** SkyBlock level. */
     public static final ValueKey<Long> SKYBLOCK_LEVEL = ValueKey.of("skyblock.level", Long.class);

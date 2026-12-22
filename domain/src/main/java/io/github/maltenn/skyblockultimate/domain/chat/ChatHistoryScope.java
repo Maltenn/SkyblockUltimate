@@ -10,7 +10,7 @@ public record ChatHistoryScope(UUID account, String host) {
         if (host.endsWith(":25565") && (host.startsWith("[") || host.indexOf(':') == host.lastIndexOf(':'))) {
             host = host.substring(0, host.length() - 6);
         }
-        if (host.endsWith(".hypixel.net")) host = "hypixel.net";
+        if (!host.equals("alpha.hypixel.net") && host.endsWith(".hypixel.net")) host = "hypixel.net";
         if (host.equals("realms") || host.equals("singleplayer")) host += ":25565";
         return new ChatHistoryScope(account, host);
     }

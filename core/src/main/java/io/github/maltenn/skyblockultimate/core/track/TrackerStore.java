@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -49,6 +50,8 @@ public final class TrackerStore implements Trackers {
     private final Consumer<String> problems;
     private final Map<Id, Handle> handles = new LinkedHashMap<>();
     private String profile = UNKNOWN;
+    private String lastMain = UNKNOWN;
+    private boolean alpha;
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
@@ -74,13 +77,27 @@ public final class TrackerStore implements Trackers {
         return handles.computeIfAbsent(id, Handle::new);
     }
 
+    /** Keep early counters apart until chat identifies the copied profile. */
+    public void setNetwork(boolean onAlpha) {
+        thread.check("TrackerStore.setNetwork");
+        alpha = onAlpha;
+        if (alpha && !Profiles.alpha(profile)) {
+            lastMain = profile;
+            setProfile(Optional.empty());
+        } else if (!alpha && Profiles.alpha(profile)) {
+            setProfile(Optional.of(lastMain));
+        }
+    }
+
     /**
      * Switches to another profile (its id, or empty when unknown): saves the current one, loads the
      * other and starts new sessions.
      */
     public void setProfile(Optional<String> profileId) {
         thread.check("TrackerStore.setProfile");
-        String next = profileId.filter(p -> SAFE_NAME.matcher(p).matches()).orElse(UNKNOWN);
+        String next = profileId.orElse(UNKNOWN);
+        if (alpha && !Profiles.alpha(next)) next = Profiles.ALPHA_PREFIX + next;
+        if (!SAFE_NAME.matcher(next).matches()) next = alpha ? Profiles.ALPHA_PREFIX + UNKNOWN : UNKNOWN;
         if (next.equals(profile)) {
             return;
         }

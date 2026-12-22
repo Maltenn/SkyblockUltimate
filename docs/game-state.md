@@ -13,6 +13,12 @@ All through `api`, never by reading Minecraft or raw text:
   gems, fairy souls, bank (tab list and chat); the open menu's type. Present only on SkyBlock and
   only once the game has shown them; a line missing from one update keeps its last value, because
   the sidebar flickers while Hypixel rewrites it.
+- **Network** values survive island and lobby changes until disconnect. The Hypixel hello sets
+  `skyblock.environment` to `production`, `beta` or `test`. Any non-production environment sets
+  `skyblock.alpha` true. An Alpha footer can also set it true without changing the reported environment.
+- **Profile keys** use the plain UUID on main and `alpha-<uuid>` on Alpha. A late hello updates
+  `SkyblockValues.PROFILE_ID` immediately. Use `Profiles.key(values)` for a profile-name fallback
+  with the same prefix while waiting for the ID.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
 - **Store** (`SkyblockState` service): the current `Sidebar` (lines, blank-line sections, unparsed
@@ -216,6 +222,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
 | `sidebar.footer` | verified | testkit recordings/live · `www.hypixel.net` |
+| `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
 | `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
 | `mob.combat.hellion_shield` | observed | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) · Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |

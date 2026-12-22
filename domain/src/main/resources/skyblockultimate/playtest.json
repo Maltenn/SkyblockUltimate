@@ -1288,6 +1288,30 @@
             "everyday.extra_stats"
           ],
           "optional": true
+        },
+        {
+          "id": "alpha_network",
+          "title": "Alpha Network data",
+          "where": "alpha.hypixel.net, when it is open",
+          "todo": [
+            "Note a tracker total on the main network",
+            "Join alpha.hypixel.net and enter SkyBlock",
+            "Gain some coins or a drop, run /sbu status",
+            "Rejoin the main network, check the total"
+          ],
+          "judge": [
+            "One small line on Alpha, no chat message",
+            "Alpha trackers start empty",
+            "Status shows the Alpha network",
+            "Main totals unchanged after Alpha"
+          ],
+          "optional": true,
+          "features": [
+            "qol-alpha"
+          ],
+          "enable": [
+            "everyday.alpha_notice"
+          ]
         }
       ]
     },
