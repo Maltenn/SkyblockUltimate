@@ -555,6 +555,12 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `reforge.rolls`, `reforge.coins_spent` and `reforge.rolls_expected`.
 Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_overwrite`.
 
+[Auctions Browser](prices.md#auctions-browser-itemsah_browser) publishes `items.ah_browser_open`,
+`_dim` (slot list), `_page`, `_pages`, `_sort`, `_seen`, `_dimmed`, `_best` and `_best_percent`
+(positive saving). All clear on close. A positive minimum discount enables
+`items.ah_browser_match` once per matching listing per browse after the world-change baseline,
+with `item`, `item_id`, `price`, `typical`, `percent` (negative saving), `page`, `seller` and `kind`.
+
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,
 `items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and

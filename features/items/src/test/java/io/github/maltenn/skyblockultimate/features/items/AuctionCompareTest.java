@@ -185,7 +185,29 @@ class AuctionCompareTest {
         assertTrue(mark(17).isEmpty());
         assertEquals(0L, value("over", Long.class).orElseThrow());
         settings.set(AuctionCompare.PANEL, false);
+        settings.set(AuctionBrowser.PANEL, false);
         assertEquals(Size.ZERO, draw());
+    }
+
+    @Test
+    void browserOwnsSummaryAndDimmedSlotsOnly() {
+        open("Auctions Browser", null, item("Deal", "Buy it now: 500 coins"));
+        var canvas = new TextCanvas(180, 80);
+        game.services().menuPanels().drawList().replay(canvas);
+        assertTrue(canvas.toString().contains("Browser"));
+        assertFalse(canvas.toString().contains("Auctions"));
+        settings.set(AuctionBrowser.MAX_PRICE, 400L);
+        assertTrue(mark(17).orElseThrow().text().isEmpty());
+        assertTrue(lines().stream().anyMatch(line -> line.contains("under 3d")));
+        settings.set(AuctionBrowser.MAX_PRICE, 0L);
+        assertEquals("-50%", mark(17).orElseThrow().text().orElseThrow());
+        settings.set(AuctionBrowser.PANEL, false);
+        redraw();
+        canvas = new TextCanvas(180, 80);
+        game.services().menuPanels().drawList().replay(canvas);
+        assertTrue(canvas.toString().contains("Auctions"));
+        view();
+        assertEquals("over", value("view", String.class).orElseThrow());
     }
 
     @Test

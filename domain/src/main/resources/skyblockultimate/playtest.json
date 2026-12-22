@@ -358,6 +358,33 @@
           ]
         },
         {
+          "id": "ah_browser",
+          "title": "Auctions Browser card",
+          "where": "Hub, Auction House",
+          "todo": [
+            "Open Auctions Browser, Tools & Misc",
+            "Switch Sort to Lowest Price",
+            "Turn three pages",
+            "Hover a listing with Shift held",
+            "Set items.ah_browser.max_price low",
+            "Open a classic auction listing"
+          ],
+          "judge": [
+            "Card lists deals from all pages seen",
+            "Sort, tier and BIN buttons show labels",
+            "Dimmed slots match the filter",
+            "Hover card sits beside, not over tooltip",
+            "Note the Bids line wording on auctions"
+          ],
+          "features": [
+            "ah-browser"
+          ],
+          "enable": [
+            "items.ah_browser",
+            "items.ah_compare"
+          ]
+        },
+        {
           "id": "auction_sell",
           "title": "List an item",
           "where": "Hub, Auction House",
