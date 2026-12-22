@@ -157,7 +157,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.dungeon_salvage` | Safe-to-salvage and keep marks on dungeon drops in Salvage, Ophelia and Booster Cookie, guard on keepers, value `dungeon_salvage.blocked` | `dungeon_salvage.marks`, `.tooltip`, `.guard`, `.safe_value`, `.keep_quality`, `.keep_starred`, `.keep_shiny` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
-| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels | `slot_text.<kind>` |
+| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels, Garden chips, essence shop perks and essence owned, pets in Choose Pet, Bingo goal ranks; also dungeon head floors and edition numbers; top left: a short book name and a Hunting Toolkit mark | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
@@ -2204,7 +2204,8 @@ id and name, then the first unused matching id.
 ## Specialized slot labels (#432)
 
 `items.slot_text` remains SAFE and on by default. It draws one short label in the bottom-right
-corner and never sends anything to the server. Existing item labels still win. Menu labels
+corner, and for books and Hunting Toolkit tools a smaller one in the top-left corner. It never sends
+anything to the server. Existing item labels still win. Menu labels
 apply only to the menu's own slots and can cover an item label there.
 
 ### Kinds and colours
@@ -2224,7 +2225,16 @@ apply only to the menu's own slots and can cover an item label there.
 | Stats Tuning | Assigned points in white, unassigned points in gold. Zero stays blank |
 | SkyBlock Guide / Power Stones Guide | Green ✔ for completed or learned, red ✖ otherwise when an explicit mark or learned line is present |
 | Community Shop | Account upgrade level in white, gold `Max`, aqua `...` while upgrading or green ✔ to claim. The current menu must have a lime pane directly below the account tab |
-| Dungeon Classes / Catacombs | Class and Catacombs levels in white |
+| Dungeon Classes / Catacombs / Ready Up | Class and Catacombs levels in white |
+| Manage Chips | Garden chip level in white, aqua at the maximum of its rarity (10 or 15), gold at 20. Grey dye chips stay blank |
+| Essence shops | The perk level you have: the name shows the next one, so the label is one lower, in white. Finished perks in gold, level 0 blank. The essence icon shows your amount |
+| Your Essence / Essence Guide | Amount owned in aqua, for example `2.3k` |
+| Choose Pet | Pet level in white, gold from 100. An autopet rule shows the pet it equips. A rule with exceptions stays blank |
+| Bingo Card | Your place on a finished goal in gold, up to 9999 |
+| Gold / diamond dungeon head | Floor 1–7 of the boss, gold or aqua like the head |
+| Edition number | Up to 9999 and never rounded, gold below 1000 |
+| Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
+| Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
 ### Settings
@@ -2232,22 +2242,30 @@ apply only to the menu's own slots and can cover an item label there.
 Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `kuudra_key`,
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
-`community_upgrades` and `dungeon_levels`. Bazaar books share `book_level`. Only `community_upgrades`
+`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`
+and `bingo_rank`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
 
-A second corner or position setting needs a SlotDecoration API change. This run excludes chips,
-edition numbers, dungeon head floors, dungeon item quality, Bingo goal ranks and autopet chooser
-levels. Essence amounts belong to `items.essence`. HotM, HotF and crop milestones already have
-their own modules. The manager owns the Prices and items comparison summary.
+The top-left corner is `SlotDecoration.corner`, drawn at three quarters of the text size. A stack keeps
+its count bottom right and our label top left, so the corner text is then left out. An overlay that only
+fills the corner leaves the main text and the tint to the next feature. A position setting is still
+missing. Book names follow one rule (`EnchantShort`: the first three letters of one word, else the
+initials, `T` plus the crop for Turbo books) with a small table for clashes; a test keeps all 144 known
+enchantments apart. A new enchantment gets a name by the rule and could clash until it is added.
+
+Dungeon item quality (`items.dungeon_quality`), HotM, HotF and crop milestones have their labels in
+their own features. The manager owns the Prices and items comparison summary.
 
 ### Not verified yet
 
 Record `ranchers_speed` and `blocks_walked`, the item IDs, and the exact lore on Rancher's Boots,
 evolving items, the egg, Larva Hook and vacuums including auction and trade markers. Confirm the
 titles, slots and marker items for Bestiary, guides, Garden upgrades, Stats Tuning, dungeon menus
-and Community Shop, especially the selected tab and final upgrade line. Check whether the SkyBlock
-Menu leveling icon and Bazaar books carry SkyBlock IDs. Check ✔ and ✖ in the actual slot font.
+and Community Shop, Manage Chips, the essence menus, Choose Pet, Ready Up and Bingo Card, especially the selected tab and final upgrade line. Check whether the SkyBlock
+Menu leveling icon and Bazaar books carry SkyBlock IDs. Check ✔, ✖ and ❒ in the actual slot font. Check that the book name stays readable over the book at GUI scales 2 to 4.
+The reference mods give no full example for the "You currently own" and Bingo rank lines, so our amounts and ranks are made up.
 The replay fixtures use synthetic examples.
 
 ## Minion helper (#481, `items.minion_helper`)

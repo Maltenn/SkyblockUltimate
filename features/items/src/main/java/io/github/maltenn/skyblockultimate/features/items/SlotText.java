@@ -18,7 +18,7 @@ import java.util.regex.Matcher;
 /**
  * A short number on item slots in menus (roadmap M2, items 2): dungeon stars, pet level, the level
  * of a single-enchantment book, minion tier, potion level and the year of a New Year Cake. Each kind
- * has its own switch.
+ * has its own switch. The top left corner names a single-enchantment book and marks Hunting Toolkit tools.
  */
 @RegisterFeature(id = "items.slot_text")
 public final class SlotText implements Feature {
@@ -49,12 +49,22 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> GUIDE_MARKS = Setting.toggle("items.slot_text.guide_marks", true);
     public static final Setting<Boolean> COMMUNITY_UPGRADES = Setting.toggle("items.slot_text.community_upgrades", false);
     public static final Setting<Boolean> DUNGEON_LEVELS = Setting.toggle("items.slot_text.dungeon_levels", true);
+    public static final Setting<Boolean> CHIP_LEVELS = Setting.toggle("items.slot_text.chip_level", true);
+    public static final Setting<Boolean> ESSENCE_PERKS = Setting.toggle("items.slot_text.essence_shop", true);
+    public static final Setting<Boolean> ESSENCE_AMOUNT = Setting.toggle("items.slot_text.essence_owned", true);
+    public static final Setting<Boolean> AUTOPET_LEVEL = Setting.toggle("items.slot_text.autopet_level", true);
+    public static final Setting<Boolean> DUNGEON_HEAD = Setting.toggle("items.slot_text.dungeon_head", true);
+    public static final Setting<Boolean> EDITION = Setting.toggle("items.slot_text.edition", true);
+    public static final Setting<Boolean> BINGO_PLACE = Setting.toggle("items.slot_text.bingo_rank", true);
+    public static final Setting<Boolean> BOOK_NAME = Setting.toggle("items.slot_text.book_name", true);
+    public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true);
 
     static final int GOLD = 0xFFAA00;
     static final int RED = 0xFF5555;
     static final int WHITE = 0xFFFFFF;
     static final int AQUA = 0x55FFFF;
     static final int GREEN = 0x55FF55;
+    static final int PINK = 0xFF55FF;
 
     @Override
     public void activate(FeatureContext context) {
@@ -77,6 +87,15 @@ public final class SlotText implements Feature {
     }
 
     static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings) {
+        Optional<SlotDecoration> label = label(item, settings);
+        Optional<SlotDecoration> corner = SlotLabels.corner(item, settings);
+        if (label.isEmpty() || corner.isEmpty()) {
+            return label.isEmpty() ? corner : label;
+        }
+        return Optional.of(label.get().withCorner(corner.get().corner().orElseThrow(), corner.get().cornerRgb()));
+    }
+
+    private static Optional<SlotDecoration> label(SkyblockItem item, Settings settings) {
         if (item.pet().isPresent() && settings.get(PET_LEVEL)) {
             PetInfo pet = item.pet().get();
             if (pet.level().isPresent()) {

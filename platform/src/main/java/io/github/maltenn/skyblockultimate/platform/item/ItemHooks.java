@@ -55,6 +55,8 @@ import org.slf4j.LoggerFactory;
  */
 public final class ItemHooks {
     private static final Id COST = Id.of("drawing.slot_marks");
+    /** Three characters then cover about two thirds of the item's width and leave its picture readable. */
+    private static final float CORNER_SCALE = 0.75f;
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static ItemHooks installed;
 
@@ -471,6 +473,19 @@ public final class ItemHooks {
                              SlotDecoration decoration) {
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
+        }
+        // A stack's own text already sits top left.
+        if (decoration.corner().isPresent() && (count <= 1 || decoration.text().isEmpty())) {
+            SlotTextFit fit = SlotTextFit.of(decoration.corner().get(), font::width);
+            float scale = Math.min(CORNER_SCALE, fit.scale());
+            graphics.pose().pushMatrix();
+            try {
+                graphics.pose().translate(x, y);
+                graphics.pose().scale(scale, scale);
+                graphics.text(font, fit.text(), 0, 0, 0xFF000000 | decoration.cornerRgb(), true);
+            } finally {
+                graphics.pose().popMatrix();
+            }
         }
         if (decoration.text().isPresent()) {
             String text = decoration.text().get();

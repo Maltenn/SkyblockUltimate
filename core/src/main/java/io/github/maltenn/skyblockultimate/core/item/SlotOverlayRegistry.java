@@ -467,8 +467,11 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(item, menu);
                 if (decoration != null && decoration.isPresent()) {
-                    result = decoration;
-                    break;
+                    // A corner alone leaves the text and tint to the next provider.
+                    result = result.isEmpty() ? decoration : Optional.of(withCornerOf(decoration.get(), result.get()));
+                    if (!result.get().cornerOnly()) {
+                        break;
+                    }
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "slot overlay for " + item.id(), e);
@@ -479,6 +482,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         cache.put(item, result);
         drawn.put(item, result);
         return result;
+    }
+
+    private static SlotDecoration withCornerOf(SlotDecoration found, SlotDecoration corner) {
+        return found.corner().isPresent() ? found : found.withCorner(corner.corner().orElseThrow(), corner.cornerRgb());
     }
 
     public boolean isEmpty() {
