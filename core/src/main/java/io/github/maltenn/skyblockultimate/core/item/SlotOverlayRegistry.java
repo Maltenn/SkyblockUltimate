@@ -49,6 +49,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     private final List<BarEntry> bars = new ArrayList<>();
+    /** Replaced on change, so asking every frame neither copies nor locks. */
+    private List<BarEntry> movingBars = List.of();
     // ItemBridge reuses the same snapshot per stack. Avoid hashing its lore and attributes each frame.
     private final Map<SkyblockItem, Optional<ItemBar>> barCache = new IdentityHashMap<>();
 
@@ -299,12 +301,62 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         };
     }
 
-    public boolean hasBarProviders() {
-        return !bars.isEmpty();
+    @Override
+    public Subscription addMovingBar(Id owner, BarProvider provider) {
+        thread.check("SlotOverlays.addMovingBar");
+        BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        List<BarEntry> added = new ArrayList<>(movingBars);
+        added.add(entry);
+        movingBars = List.copyOf(added);
+        return () -> movingBars = movingBars.stream().filter(other -> other != entry).toList();
     }
 
-    /** Independent of menu overlays. Cache misses too, including for ordinary undamaged items. */
+    @Override
+    public void refreshMarks() {
+        thread.check("SlotOverlays.refreshMarks");
+        cache.clear();
+        drawn.clear();
+    }
+
+    public boolean hasMovingBars() {
+        return !movingBars.isEmpty();
+    }
+
+    /** The bar that moves with time, asked fresh on every call. */
+    public Optional<ItemBar> movingBar(SkyblockItem item) {
+        List<BarEntry> asked = movingBars;
+        for (int i = 0; i < asked.size(); i++) {
+            BarEntry entry = asked.get(i);
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                Optional<ItemBar> answer = entry.provider().bar(item);
+                if (answer.isPresent()) {
+                    return answer;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "moving bar for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public boolean hasBarProviders() {
+        return !bars.isEmpty() || !movingBars.isEmpty();
+    }
+
+    /**
+     * Independent of menu overlays. A moving bar is asked fresh; the rest is cached, misses too,
+     * including for ordinary undamaged items.
+     */
     public Optional<ItemBar> bar(SkyblockItem item) {
+        if (!movingBars.isEmpty()) {
+            Optional<ItemBar> moving = movingBar(item);
+            if (moving.isPresent()) {
+                return moving;
+            }
+        }
         if (bars.isEmpty()) {
             return Optional.empty();
         }

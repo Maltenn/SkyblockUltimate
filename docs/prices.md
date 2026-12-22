@@ -127,6 +127,11 @@ for menu icons that are not SkyBlock items, such as skills and collections) puts
 on stacks) or a colour tint on slots of container screens; answers are cached per item and menu
 and refreshed once a second. A provider that throws is reported against its feature and skipped.
 
+`SlotOverlays.addMovingBar(owner, item -> bar)` is for a bar that moves with time: asked every frame,
+uncached, and it wins over `addBar`. Keep it registered only while something moves.
+`SlotOverlays.refreshMarks()` asks the `add` providers again in the next frame; call it when a shown
+text changes, not every tick.
+
 `SlotOverlays.addPlayerSlotTints` draws over player slots after their mark, so the mark stays visible.
 
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
@@ -1598,7 +1603,11 @@ Holding the tool above the threshold re-arms it. Tools without UUIDs share warni
 the same deadlines, including server corrections. Lore supplies durations for new and
 rebalanced items. Mana use confirms a cast, while a mana-free click can start an estimate.
 
-The durability bar fills as the next ability recovers, including on the hotbar.
+The durability bar fills as the next ability recovers, including on the hotbar. It is asked for
+every drawn frame and drawn as fine as the screen's own pixels, so it glides instead of stepping:
+at GUI scale 3 it has 39 positions where the game's own bar has 13. A cast, a server correction or
+a setting change shows in the next frame, and the time text changes within a tenth of a second.
+With nothing recovering the feature does no work per frame or tick.
 Inventory and menu slots show time rounded up to seconds, minutes or hours. Gold turns
 red with three seconds left. Earlier slot providers take priority. Hover to see every
 cooling ability, soonest first. After the last one ends, a full green bar and a green
@@ -1640,11 +1649,9 @@ Use `/sbu record` with a long cooldown such as Giant's Sword or a staff and an i
 with two abilities. Check the hotbar, open inventory and menus. Verify durability
 placement and readability, and list any items where `SlotText` or another provider
 wins the text slot. Try two item IDs with the same ability name to see whether they
-share a cooldown. Check a five-second recovery for visible stepping. The slot cache
-refreshes once a second, so starts and setting changes can appear up to a second late.
+share a cooldown. Watch a five-second recovery on the hotbar: the bar should glide. `itemBar` in
+`GuiGraphicsExtractorMixin` draws it; if that hook is missing the game draws the same value in 13 steps.
 
-Instant updates and a smooth sweep would need a later API, core and platform change,
-such as `@Experimental SlotOverlays.invalidate(Id owner)` or a per-frame `ProgressProvider`.
 The API only supports text in inventories and menus. Matching names across items awaits
 recording evidence. Ragnarok phases and other ability-specific handling are outside
 this feature. The tracker owns sounds and alerts.

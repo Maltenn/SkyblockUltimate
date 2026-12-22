@@ -174,6 +174,44 @@ public final class ItemHooks {
         return Optional.empty();
     }
 
+    /**
+     * Draws a bar that moves with time in the game's place and size, but as fine as the screen's own
+     * pixels: the game rounds to 13 steps. Returns false when the game should draw the bar, which
+     * then shows the same value through {@link #bar}.
+     */
+    public static boolean movingBar(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y) {
+        ItemHooks hooks = installed;
+        if (hooks == null || hooks.barFailed || !hooks.overlays.hasMovingBars()) {
+            return false;
+        }
+        try {
+            if (!Minecraft.getInstance().isSameThread() || !hooks.onSkyblock.getAsBoolean()) {
+                return false;
+            }
+            Optional<SkyblockItem> item = hooks.bridge.read(stack);
+            Optional<ItemBar> bar = item.isPresent() ? hooks.overlays.movingBar(item.get()) : Optional.empty();
+            if (bar.isEmpty()) {
+                return false;
+            }
+            graphics.fill(x + 2, y + 13, x + 15, y + 15, 0xFF000000);
+            if (bar.get().fill() > 0) {
+                graphics.pose().pushMatrix();
+                try {
+                    graphics.pose().translate(x + 2, y + 13);
+                    graphics.pose().scale(bar.get().fill(), 1);
+                    graphics.fill(0, 0, 13, 1, 0xFF000000 | bar.get().rgb());
+                } finally {
+                    graphics.pose().popMatrix();
+                }
+            }
+            return true;
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            hooks.barFailed = true;
+            LOG.error("Skyblock Ultimate could not draw a moving item bar", e);
+            return false;
+        }
+    }
+
     public static String backgroundStatus() {
         return "Slot backgrounds: menus " + health(MenuApplied.class.isAssignableFrom(SlotWidget.class), menuSeen)
                 + ", hotbar " + health(HotbarApplied.class.isAssignableFrom(Hud.class), hotbarSeen);

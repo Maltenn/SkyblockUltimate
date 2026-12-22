@@ -88,6 +88,49 @@ class CooldownSlotsTest {
     }
 
     @Test
+    void barMovesEveryFrameAndTextFollowsWithoutWaitingForTheCache() {
+        var slots = harness.services().slotOverlays();
+        assertEquals("10s", slots.decoration(staff, Optional.empty()).orElseThrow().text().orElseThrow());
+        // No tick between these frames.
+        for (long frame : new long[] {16, 33, 50}) {
+            now = frame;
+            assertEquals(frame / 10_000f, slots.movingBar(staff).orElseThrow().fill());
+        }
+        now = 1000;
+        harness.ticks(2);
+        assertEquals("9s", slots.decoration(staff, Optional.empty()).orElseThrow().text().orElseThrow());
+        // A new cast shows in the next frame.
+        now = 1010;
+        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 1010, 31010))));
+        assertEquals("30s", slots.decoration(staff, Optional.empty()).orElseThrow().text().orElseThrow());
+        assertEquals(0, slots.bar(staff).orElseThrow().fill());
+    }
+
+    @Test
+    void nothingRecoveringAsksNothingPerFrame() {
+        var slots = harness.services().slotOverlays();
+        assertTrue(slots.hasMovingBars());
+        now = 10_000;
+        harness.ticks(2);
+        assertEquals(new ItemBar(1, SlotText.GREEN), slots.movingBar(staff).orElseThrow());
+        now = 11_500;
+        harness.ticks(2);
+        assertTrue(!slots.hasMovingBars());
+        now = 20_000;
+        timers.set(new AbilityCooldowns(List.of(new Entry("Swing", "STAFF", 20_000, 20_500))));
+        assertTrue(!slots.hasMovingBars(), "below min_seconds");
+        timers.set(new AbilityCooldowns(List.of(new Entry("Wave", "STAFF", 20_000, 25_000))));
+        assertTrue(slots.hasMovingBars());
+        harness.kernel().settings().set(CooldownSlots.BAR, false);
+        assertTrue(!slots.hasMovingBars());
+        harness.kernel().settings().reset(CooldownSlots.BAR);
+        assertTrue(slots.hasMovingBars());
+        timers.clear();
+        assertTrue(!slots.hasMovingBars());
+        assertTrue(harness.errors().isEmpty());
+    }
+
+    @Test
     void independentSwitchesAndBadColors() {
         var settings = harness.kernel().settings();
         var slots = harness.services().slotOverlays();
@@ -148,6 +191,7 @@ class CooldownSlotsTest {
         dropCache();
         var slots = harness.services().slotOverlays();
         assertTrue(slots.bar(staff).isEmpty());
+        assertTrue(!slots.hasMovingBars());
         assertTrue(slots.decoration(staff, Optional.empty()).isEmpty());
         assertTrue(harness.services().tooltips().lines(staff).isEmpty());
         assertTrue(values.get(CooldownSlots.HELD).isEmpty());

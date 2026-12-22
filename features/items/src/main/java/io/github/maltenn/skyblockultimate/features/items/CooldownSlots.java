@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -43,11 +44,16 @@ public final class CooldownSlots implements Feature {
     private final Map<String, String> names = new LinkedHashMap<>();
     private List<Entry> previous;
     private AbilityCooldowns observed;
+    private AbilityCooldowns current;
     private CooldownView.Options options;
     private InstantSource clock;
     private Values values;
     private Scheduler scheduler;
     private Subscription ticking;
+    private SlotOverlays overlays;
+    private Id owner;
+    private Subscription moving;
+    private long nextText;
     private ValuePublisher<String> held;
     private ValuePublisher<Double> left;
     private ValuePublisher<Boolean> ready;
@@ -56,7 +62,11 @@ public final class CooldownSlots implements Feature {
     public void activate(FeatureContext context) {
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
+        overlays = context.service(SlotOverlays.class);
+        owner = context.featureId();
         ticking = null;
+        moving = null;
+        current = null;
         previous = List.of();
         justReady.clear();
         names.clear();
@@ -69,13 +79,15 @@ public final class CooldownSlots implements Feature {
                 COLOR_COOLING, COLOR_SOON, COLOR_READY)) {
             context.own(settings.onChange(setting, ignored -> configure(settings)));
         }
+        context.own(() -> {
+            if (moving != null) moving.close();
+            moving = null;
+        });
         configure(settings);
-        context.own(values.observe(AbilityCooldowns.COOLDOWNS, ignored -> refresh()));
+        context.own(values.observe(AbilityCooldowns.COOLDOWNS, ignored -> restart()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
-        SlotOverlays overlays = context.service(SlotOverlays.class);
-        context.own(overlays.addBar(context.featureId(), item -> view(item).bar()));
-        context.own(overlays.add(context.featureId(), (item, menu) -> view(item).slot()));
-        context.own(context.service(Tooltips.class).add(context.featureId(), item -> view(item).tooltip()));
+        context.own(overlays.add(owner, (item, menu) -> view(item).slot()));
+        context.own(context.service(Tooltips.class).add(owner, item -> view(item).tooltip()));
     }
 
     private void configure(Settings settings) {
@@ -88,6 +100,12 @@ public final class CooldownSlots implements Feature {
                 settings.get(TOOLTIP), settings.get(READY_FLASH), settings.get(MIN_SECONDS) * 1000,
                 rgb(settings.get(COLOR_COOLING), SlotText.GOLD), rgb(settings.get(COLOR_SOON), SlotText.RED),
                 rgb(settings.get(COLOR_READY), SlotText.GREEN));
+        restart();
+    }
+
+    /** Timers or settings changed: the slots follow in the next frame. */
+    private void restart() {
+        nextText = 0;
         refresh();
     }
 
@@ -96,7 +114,7 @@ public final class CooldownSlots implements Feature {
     }
 
     private CooldownView view(SkyblockItem item) {
-        AbilityCooldowns state = values.get(AbilityCooldowns.COOLDOWNS).orElse(null);
+        AbilityCooldowns state = current;
         if (state == null || (state.entries().isEmpty() && justReady.isEmpty())) return CooldownView.EMPTY;
         return CooldownView.of(state, item.id(), clock.millis(), justReady, names, options);
     }
@@ -104,6 +122,7 @@ public final class CooldownSlots implements Feature {
     private void refresh() {
         long now = clock.millis();
         AbilityCooldowns state = values.get(AbilityCooldowns.COOLDOWNS).orElse(null);
+        current = state;
         if (state == null || !options.flash()) {
             observed = null;
             justReady.clear();
@@ -125,11 +144,24 @@ public final class CooldownSlots implements Feature {
             if (view.readyName() != null) ready.set(true);
             else ready.clear();
         }
-        if (view == CooldownView.EMPTY && ticking != null) {
+        if (now >= nextText) {
+            overlays.refreshMarks();
+            nextText = state == null ? Long.MAX_VALUE : CooldownView.nextText(state, now, options);
+        }
+        // Nothing recovering costs nothing: no ticks and no question per drawn stack.
+        boolean busy = nextText != Long.MAX_VALUE || !justReady.isEmpty();
+        if (!busy && ticking != null) {
             ticking.close();
             ticking = null;
-        } else if (view != CooldownView.EMPTY && ticking == null) {
+        } else if (busy && ticking == null) {
             ticking = scheduler.every(2, this::refresh);
+        }
+        boolean moves = busy && options.bar();
+        if (!moves && moving != null) {
+            moving.close();
+            moving = null;
+        } else if (moves && moving == null) {
+            moving = overlays.addMovingBar(owner, drawn -> view(drawn).bar());
         }
     }
 
