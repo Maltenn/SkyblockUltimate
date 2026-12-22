@@ -159,4 +159,42 @@ class OrderedRouteTest {
         assertTrue(values.get(OrderedRoute.STOP).isEmpty());
         assertTrue(values.get(OrderedRoute.DISTANCE).isEmpty());
     }
+
+    private String type(String text) {
+        return game.services().modCommands().run(("route " + text).strip()).text();
+    }
+
+    @Test
+    void typedRouteCommands() {
+        assertEquals("Routes here: gem", type(""));
+        assertEquals("No route is active. /sbu route use <name>", type("next"));
+        visit(1, 10);
+        assertEquals("gem: stop 2 of 4", type(""));
+        int before = hits.size();
+        assertEquals("gem: stop 3 of 4", type("next"));
+        assertEquals("jump", hits.getLast().get("how"));
+        assertEquals(before + 1, hits.size());
+        assertEquals("gem: stop 2 of 4", type("back"));
+        assertEquals("gem: stop 4 of 4", type("skip 2"));
+        assertEquals("gem: stop 2 of 4", type("jump 2"));
+        assertEquals("No stop 9 or later", type("jump 9"));
+        assertEquals(0, values.get(OrderedRoute.SKIPPED).orElseThrow());
+        assertEquals("Routes end at the last stop", type("loop"));
+        type("jump 4");
+        assertEquals("The route ends there", type("next"));
+    }
+
+    @Test
+    void choosesRoutesByName() {
+        for (int i = 1; i <= 2; i++) points.put("hub", new Waypoint("Race hub " + i, i * 10, 90, 0, -1));
+        feet = new Vec3(500, 70, 0);
+        game.ticks(10);
+        assertEquals("No route \"ore\" here. Here: gem", type("ore"));
+        assertEquals("", settings.get(OrderedRoute.ROUTE));
+        assertEquals("gem: stop 4 of 4", type("GEM"));
+        assertEquals("Race hub: stop 2 of 2", type("use race hub"));
+        type("auto");
+        assertEquals("", settings.get(OrderedRoute.ROUTE));
+        assertTrue(game.services().modCommands().suggest("route u").contains("route use gem"));
+    }
 }

@@ -327,4 +327,62 @@ class TimersTest {
         assertTrue(open.toString().contains("start_on: unknown name"));
         assertTrue(open.toString().contains("double-click reset"));
     }
+
+    private String type(String text) {
+        return game.services().modCommands().run("timer" + (text.isEmpty() ? "" : " " + text)).text();
+    }
+
+    @Test
+    void typedCommandsRunTheSlots() {
+        assertEquals("Timer A ready · Timer B ready · Timer C ready", type(""));
+        assertEquals("Timer B 4:00", type("4m"));
+        assertEquals("countdown", settings.get(B_MODE));
+        assertEquals(240, settings.get(B_SECONDS));
+        assertEquals("command", fields.getLast().get("source"));
+        advance(30);
+        assertEquals("Timer B 3:30 (paused)", type("pause"));
+        assertEquals("Timer B 3:30", type("pause"));
+        assertEquals("Timer B 1:30", type("start b 90s"));
+        assertEquals("Timer B reset", type("reset"));
+        assertEquals("No timer is running", type("pause"));
+        assertEquals("Timer A is not running", type("pause a"));
+        assertEquals("idle", value("a_state"));
+    }
+
+    @Test
+    void namesWithSpacesAndLengthsInTheirName() {
+        settings.set(A_NAME, "Gem run");
+        settings.set(C_NAME, "5m");
+        assertEquals("Gem run 0:00", type("start gem run"));
+        advance(12);
+        assertEquals("Gem run is already running", type("start gem run"));
+        assertEquals("", type("finish gem run"));
+        assertEquals(120L, value("a_last_tenths"));
+        assertEquals("5m 0:00", type("start 5m"));
+        assertEquals("stopwatch", settings.get(C_MODE));
+        assertEquals("Gem run 1:00", type("start gem run 1:00"));
+        assertEquals("countdown", settings.get(A_MODE));
+        assertEquals("Which timer? Add a, b, c or its name", type("reset"));
+    }
+
+    @Test
+    void aBusyCountdownIsNeverTakenOver() {
+        type("4m");
+        assertEquals("No free countdown. Name one: /sbu timer start a 2m", type("2m"));
+        assertEquals("Timer B 4:00 · ", type("").replaceAll(".*(Timer B 4:00 · ).*", "$1"));
+        assertTrue(type("start nope").startsWith("No timer \"nope\""));
+        assertEquals("A timer runs from 1s to 24h", type("25h"));
+    }
+
+    @Test
+    void theWordFollowsTheFeature() {
+        assertTrue(game.services().modCommands().suggest("timer start").contains("timer start a"));
+        settings.set(ENABLED, false);
+        game.kernel().features().refresh();
+        assertEquals("/sbu timer is not on here. See /sbu settings everyday.timers", type("4m"));
+        assertEquals(List.of(), game.services().modCommands().suggest("timer "));
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        assertEquals("Timer B 4:00", type("4m"));
+    }
 }

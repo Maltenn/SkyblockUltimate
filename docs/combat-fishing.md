@@ -5465,6 +5465,19 @@ The card shows the target number, stop count, progress, distance and last lap.
 Hold the HUD details key for best lap, skipped stops and stops per minute over
 the latest ten reaches, available after three.
 
+### Commands
+
+| Command | Does |
+| --- | --- |
+| `/sbu route` | The stop you are on, or the routes on this island |
+| `/sbu route use <name>` | Follow that route. `/sbu route <name>` works too, `use` is for names like `next` |
+| `/sbu route next [n]`, `back [n]`, `jump <stop>` | Move the target without counting stops as skipped |
+| `/sbu route restart` | Forget this walk and begin again |
+| `/sbu route reverse`, `loop` | Switch the settings of the same name |
+| `/sbu route auto` | Back to the nearest route |
+
+`/sbu key set 1 sbu route next` makes a skip key. A name that is not on this island changes nothing.
+
 ### Settings
 
 Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
@@ -5506,8 +5519,7 @@ a 300-stop route with `/sbu perf`.
 
 ### Not in this run
 
-`/sbu route load|skip|back` awaits the feature command API (#502). A skip key
-needs a feature key API because command keys can only send commands. Renumber
+Renumber
 by hand for inserts. Mineshaft coordinates change per shaft, so there is no
 per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
 and progress across restarts are separate work. Segment lines cover the path

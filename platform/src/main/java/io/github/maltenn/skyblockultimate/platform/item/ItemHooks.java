@@ -57,6 +57,7 @@ public final class ItemHooks {
     private static final Id COST = Id.of("drawing.slot_marks");
     /** Three characters then cover about two thirds of the item's width and leave its picture readable. */
     private static final float CORNER_SCALE = 0.75f;
+    private static final int BAR_ROWS = 4;
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static ItemHooks installed;
 
@@ -110,7 +111,7 @@ public final class ItemHooks {
             for (int slot = 0; slot < 9; slot++) {
                 if (player.getInventory().getItem(slot) == stack) {
                     var mark = hooks.overlays.playerSlotDecoration(slot, hooks.bridge.read(stack), SlotSurface.HOTBAR);
-                    if (mark.isPresent()) draw(graphics, Minecraft.getInstance().font, x, y, stack.getCount(), mark.get());
+                    if (mark.isPresent()) draw(graphics, Minecraft.getInstance().font, x, y, stack, mark.get());
                     return;
                 }
             }
@@ -420,7 +421,7 @@ public final class ItemHooks {
                     var overlay = menu.get().item(widget.slot().index)
                             .flatMap(slot -> overlays.menuSlotDecoration(slot, menu.get()));
                     if (overlay.isPresent()) {
-                        draw(graphics, font, widget, stack.getCount(), overlay.get());
+                        draw(graphics, font, widget, stack, overlay.get());
                         continue;
                     }
                 }
@@ -432,17 +433,17 @@ public final class ItemHooks {
                         ? overlays.playerSlotDecoration(slot, item, SlotSurface.INVENTORY)
                         : Optional.<SlotDecoration>empty();
                 if (mark.isPresent()) {
-                    draw(graphics, font, widget, stack.getCount(), mark.get());
+                    draw(graphics, font, widget, stack, mark.get());
                 } else if (item.isEmpty()) {
                     if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {
                         ItemBridge.Plain plain = bridge.plainOf(stack);
                         overlays.iconDecoration(plain.name(), plain.lore(), menu)
-                                .ifPresent(d -> draw(graphics, font, widget, stack.getCount(), d));
+                                .ifPresent(d -> draw(graphics, font, widget, stack, d));
                     }
                 } else {
                     Optional<SlotDecoration> decoration = overlays.decoration(item.get(), menu);
                     if (decoration.isPresent()) {
-                        draw(graphics, font, widget, item.get().count(), decoration.get());
+                        draw(graphics, font, widget, stack, decoration.get());
                     }
                 }
                 if (playerSlot && menu.isPresent() && item.isPresent() && overlays.hasPlayerSlotTints()) {
@@ -461,16 +462,17 @@ public final class ItemHooks {
         }
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, int count,
+    private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, ItemStack stack,
                              SlotDecoration decoration) {
         // The item sits 1 px inside the 18 px slot widget.
         int x = widget.getX() + 1;
         int y = widget.getY() + 1;
-        draw(graphics, font, x, y, count, decoration);
+        draw(graphics, font, x, y, stack, decoration);
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, Font font, int x, int y, int count,
+    private static void draw(GuiGraphicsExtractor graphics, Font font, int x, int y, ItemStack stack,
                              SlotDecoration decoration) {
+        int count = stack.getCount();
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
         }
@@ -494,7 +496,9 @@ public final class ItemHooks {
             // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
             SlotTextFit fit = SlotTextFit.of(text, font::width);
             float left = count > 1 ? x : x + 17 - fit.width(font::width);
-            float top = count > 1 ? y : y + 18 - font.lineHeight * fit.scale();
+            // A bar takes the two rows the letters would stand in, so they move above it.
+            int bottom = stack.isBarVisible() ? BAR_ROWS : 0;
+            float top = count > 1 ? y : y + 18 - bottom - font.lineHeight * fit.scale();
             if (fit.scale() == 1f) {
                 graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {
