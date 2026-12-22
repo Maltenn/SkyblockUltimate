@@ -1755,3 +1755,20 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `everyday.rabbit_found` | `name`, `rarity`, `source`, `outcome`, `chocolate`, `multiplier`, `duplicate_number`, `capped` | One live result, including crushed and unknown |
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
+
+### Starlyn coupon shops
+
+[Coupons](foraging.md#starlyn-coupon-shops) publishes these while the matching shop is open.
+Unknown values are absent. The panel and baseline switches affect display only.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.coupon_shop` | String | `agatha` or `miria` |
+| `foraging.coupon_best` | String | Highest priced return per coupon among rewards |
+| `foraging.coupon_best_rate` | Double | Coins per coupon for that reward |
+| `foraging.coupon_sell_rate` | Double | Bazaar proceeds per coupon after tax, market only |
+| `foraging.coupon_owned` | Long | Inventory plus exact sack count |
+| `foraging.coupon_affordable` | Long | Positive trades with a purchase prompt and enough coupons |
+
+`foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
+`shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).

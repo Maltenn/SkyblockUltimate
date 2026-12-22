@@ -1205,6 +1205,10 @@ feed into `items.value`.
 
 ## NPC shop resale (#603, `items.npc_shop`)
 
+In Agatha's Shop and Miria's Shop, [Coupons](foraging.md#starlyn-coupon-shops) replaces
+the Resale card while `foraging.coupons.enabled` and `foraging.coupons.panel` are on.
+Resale still provides slot numbers, tooltips and values using its own per-trade calculation.
+
 The Resale card ranks trades by profit for one click. The number on a priced slot takes
 precedence over SlotText enchantment and pet levels in these shops. Hover for profit and hold
 Shift for each cost and the sale source. The feature is SAFE, on by default and display only.

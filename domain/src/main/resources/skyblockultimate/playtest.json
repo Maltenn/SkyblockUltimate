@@ -3785,6 +3785,28 @@
       "minutes": 15,
       "steps": [
         {
+          "id": "coupon_shop",
+          "title": "Coupon shops",
+          "where": "Galatea: Agatha; Torrhus Canyon: Miria",
+          "todo": [
+            "Record with /sbu record, carry some coupons",
+            "Open Agatha's Shop, then Miria's Shop",
+            "Hover a reward you can buy and one you cannot",
+            "Hover both shard rewards",
+            "Compare Sell coupons with the Bazaar"
+          ],
+          "judge": [
+            "Only one card, ranked by coins per coupon",
+            "Coupon count matches your inventory",
+            "Costs match the lore",
+            "x and need amounts are right",
+            "Card is gone after closing"
+          ],
+          "features": ["hunt-coupon"],
+          "enable": ["foraging.coupons", "items.npc_shop"],
+          "optional": true
+        },
+        {
           "id": "trees",
           "title": "Cut trees",
           "todo": [
