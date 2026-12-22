@@ -44,6 +44,8 @@ class DianaShareTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new GeneratedModule().modules().getFirst());
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
+        // With nothing to say about Diana the key would offer your own spot, which CoordShareTest covers.
+        settings.set(CoordShare.KEY, false);
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }

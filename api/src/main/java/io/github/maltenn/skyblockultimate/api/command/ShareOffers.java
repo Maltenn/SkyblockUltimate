@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -25,6 +26,17 @@ public interface ShareOffers {
      * @param sent told after the player sent an offer
      */
     Handle open(Id owner, Consumer<Offer> sent);
+
+    /**
+     * Asked when the player presses the key while nothing waits, so a feature can offer what is worth sharing
+     * right then. The first one that sets an offer wins. The player sees the line first and sends it with the
+     * next press.
+     *
+     * @param ask sets an offer if it has one, and answers whether the player chose to send it with this same press
+     */
+    default Subscription whenIdle(Id owner, BooleanSupplier ask) {
+        return () -> { };
+    }
 
     @Experimental
     interface Handle extends Subscription {
