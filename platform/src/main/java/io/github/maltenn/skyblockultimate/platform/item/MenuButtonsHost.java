@@ -86,6 +86,13 @@ public final class MenuButtonsHost {
         return true;
     }
 
+    /** One command for a left click on a panel's part, under the rules of the buttons themselves. */
+    void press(MenuButton button, MouseButtonEvent event) {
+        if (enabled() && MouseButtons.toolkit(event) == 0 && button.state() == State.NORMAL && !button.confirm()) {
+            sender.send(button.command(), "Menu button " + button.id(), "");
+        }
+    }
+
     /** Reads the buttons and places them, before the search box and the panels take their places. */
     MenuButtonsLayout arrange(Screen target, Optional<Menu> current, Rect frame, int width, int height) {
         if (!enabled()) {

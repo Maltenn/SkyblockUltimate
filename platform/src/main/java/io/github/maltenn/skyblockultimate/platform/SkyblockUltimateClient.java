@@ -525,6 +525,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
+        itemHooks.extras(menuExtras);
         new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         new io.github.maltenn.skyblockultimate.platform.chat.InputHints(services.textInputs(),

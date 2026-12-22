@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -33,4 +34,13 @@ public interface SkyblockState {
 
     /** The open menu, if any. */
     Optional<Menu> menu();
+
+    /**
+     * What the item in a slot of the open menu says, its name first and then its lore, as the game
+     * wrote it: with colour codes and Hypixel's own symbols. Empty for an empty slot. To keep and
+     * show, never to parse; {@link Menu#item} is for that.
+     */
+    default List<String> menuTooltip(int slot) {
+        return List.of();
+    }
 }

@@ -18,12 +18,14 @@ class FillModelTest {
     private double price = 5;
     private long amount = 100;
     private OptionalDouble rate = OptionalDouble.of(40);
+    private OptionalDouble market = OptionalDouble.empty();
+    private boolean live;
     private Depth depth = new Depth("W", true, List.of(new Level(6, 10, 1), new Level(5, 85, 2)), now);
     private Tuning tuning = new Tuning(60000, .5, 1.5, 6 * HOUR);
 
     private Estimate run(double top) {
         return estimate(new Input(buy, price, amount, 20, knownAt, top == 0 ? OptionalDouble.empty()
-                : OptionalDouble.of(top), bestAt, placed, Optional.ofNullable(depth), rate, 0, tuning), now);
+                : OptionalDouble.of(top), bestAt, placed, Optional.ofNullable(depth), live, rate, market, 0, tuning), now);
     }
 
     @Test void readingWinsAndOldPricesCannotProveAnything() {
@@ -89,5 +91,31 @@ class FillModelTest {
         price = 5;
         amount = 0;
         assertEquals(unknown, run(4));
+    }
+
+    @Test void marketVolumeDrivesTheRateAndOwnReadingsWidenIt() {
+        rate = OptionalDouble.empty();
+        market = OptionalDouble.of(40);
+        assertEquals(new Estimate(Status.FILLING, 35, 80, 0, 5, HOUR / 3, 7 * HOUR / 2), run(5));
+        rate = OptionalDouble.of(20);
+        var wide = run(5);
+        assertEquals(80, wide.high());
+        assertEquals(25, wide.low());
+        assertTrue(wide.etaHighMillis() > 7 * HOUR / 2);
+    }
+
+    @Test void liveBookProvesFillsOnceTheFeedHasCaughtUp() {
+        rate = OptionalDouble.empty();
+        depth = new Depth("W", true, List.of(new Level(6, 10, 1), new Level(5, 30, 2)), now);
+        assertEquals(20, run(6).low());
+        live = true;
+        assertEquals(new Estimate(Status.QUEUED, 70, 100, 10, 10, -1, -1), run(6));
+        depth = new Depth("W", true, List.of(new Level(6, 10, 1), new Level(4.9, 30, 2)), now);
+        assertEquals(Status.LIKELY_FILLED, run(6).status());
+        knownAt = now - 61_000;
+        assertEquals(Status.QUEUED, run(6).status());
+        knownAt = now - HOUR;
+        depth = new Depth("W", true, List.of(new Level(6, 10, 1)), now);
+        assertEquals(Status.QUEUED, run(6).status());
     }
 }

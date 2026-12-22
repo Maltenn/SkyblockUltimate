@@ -189,4 +189,30 @@ class SuperpairsTest {
         open(TITLE);
         assertEquals(2L, values.get(Superpairs.GAMES).orElseThrow());
     }
+
+    private Optional<String> picture(int slot) {
+        return game.services().slotOverlays().menuPicture(menu().item(slot).orElseThrow(), menu()).map(i -> i.name());
+    }
+
+    @Test void turnedCardsKeepTheirPictureOnlyWhileFaceDown() {
+        open(TITLE);
+        show(13, "Click a second button!", Map.of(10, "Apple"));
+        assertTrue(picture(10).isEmpty());
+        show(12, ANY, Map.of(10, "Apple", 11, "Pear"));
+        show(12, ANY, Map.of());
+        assertEquals(Optional.of("Apple"), picture(10));
+        assertEquals(Optional.of("Pear"), picture(11));
+        assertTrue(picture(12).isEmpty());
+        // Pictures only: what the slot really holds stays what it is.
+        assertEquals("minecraft:cyan_stained_glass", menu().item(10).orElseThrow().itemId());
+        show(11, "Click a second button!", Map.of(10, "Apple"));
+        assertTrue(picture(10).isEmpty());
+        settings.set(Superpairs.ITEMS, false);
+        assertFalse(game.services().slotOverlays().hasMenuPictures());
+        assertTrue(picture(11).isEmpty());
+        settings.set(Superpairs.ITEMS, true);
+        assertEquals(Optional.of("Pear"), picture(11));
+        game.accept(new Facts.MenuClosed(1));
+        assertFalse(game.services().slotOverlays().hasMenuPictures());
+    }
 }

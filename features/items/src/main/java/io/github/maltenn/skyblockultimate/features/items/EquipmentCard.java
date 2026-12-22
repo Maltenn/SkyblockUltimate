@@ -4,11 +4,13 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
+import java.util.Map;
 
 final class EquipmentCard {
     private EquipmentCard() {}
 
-    static Element build(WornBook book, String context, long now, long staleHours) {
+    /** @param parts filled with each slot's row, to answer for it under the pointer */
+    static Element build(WornBook book, String context, long now, long staleHours, Map<Element, WornSlot> parts) {
         String title = context.equals("main") ? "Equipment"
                 : "Equipment · " + Character.toUpperCase(context.charAt(0)) + context.substring(1).replace('_', ' ');
         long oldest = Long.MAX_VALUE;
@@ -17,11 +19,13 @@ final class EquipmentCard {
             var slot = book.slot(context, kind);
             if (slot.state() != WornSlot.State.UNKNOWN) oldest = Math.min(oldest, slot.seenMillis());
             String label = kind.label(slot.typeWord());
-            rows.add(switch (slot.state()) {
+            Element row = switch (slot.state()) {
                 case UNKNOWN -> Ui.row(label, "?", Tone.NEUTRAL);
                 case EMPTY -> Ui.row(label, "Empty", Tone.NEUTRAL);
                 case WORN -> Ui.itemRow(slot.skyblockId().orElseThrow(), label, slot.name());
-            });
+            };
+            rows.add(row);
+            parts.put(row, slot);
         }
         if (oldest == Long.MAX_VALUE) return Element.EMPTY;
         long age = now - oldest;

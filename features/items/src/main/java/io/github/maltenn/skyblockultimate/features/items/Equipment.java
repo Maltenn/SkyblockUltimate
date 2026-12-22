@@ -6,8 +6,12 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -25,12 +29,16 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,15 +46,23 @@ import java.util.stream.Collectors;
 public final class Equipment implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("items.equipment.panel", true);
     public static final Setting<Boolean> FROM_CHAT = Setting.toggle("items.equipment.from_chat", true);
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.equipment.tooltip", true);
+    public static final Setting<Boolean> CLICK = Setting.toggle("items.equipment.click", true);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber("items.equipment.stale_hours", 24, 1, 720);
     public static final Setting<String> SEPARATE_ISLANDS = Setting.text("items.equipment.separate_islands", "rift");
     public static final ValueKey<Long> KNOWN = ValueKey.of("items.equipment_known", Long.class);
     private static final Id CHANGED = Id.of("items.equipment_changed");
 
+    /** The same command as the Equipment button of quick navigation. */
+    private static final Optional<MenuButton> OPEN = Optional.of(new MenuButton("open_equipment", "Equipment menu",
+            "minecraft:iron_chestplate", "equipment", MenuButtons.State.NORMAL, false));
+
     private final WornReader reader = new WornReader();
     private final Map<WornKind, ValuePublisher<String>> names = new EnumMap<>(WornKind.class);
     private final Map<String, EnumSet<WornKind>> observed = new HashMap<>();
     private ValuePublisher<Long> known;
+    private final Map<Element, WornSlot> parts = new IdentityHashMap<>();
+    private SkyblockState game;
     private WornBook book = new WornBook();
     private EquipCatch inventory = new EquipCatch();
     private InstantSource clock;
@@ -56,12 +72,13 @@ public final class Equipment implements Feature {
     private String island;
     private String active;
     private Set<String> separate;
-    private boolean panel, fromChat;
+    private boolean panel, fromChat, tooltip, click;
     private long staleHours;
 
     @Override
     public void activate(FeatureContext context) {
         clock = context.service(InstantSource.class);
+        game = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
@@ -72,11 +89,15 @@ public final class Equipment implements Feature {
         }
         Settings settings = context.service(Settings.class);
         panel = settings.get(PANEL);
+        tooltip = settings.get(TOOLTIP);
+        click = settings.get(CLICK);
         staleHours = settings.get(STALE_HOURS);
         fromChat = settings.get(FROM_CHAT);
         island = values.get(SkyblockValues.ISLAND).orElse("");
         islands(settings.get(SEPARATE_ISLANDS));
         context.own(settings.onChange(PANEL, value -> panel = value));
+        context.own(settings.onChange(TOOLTIP, value -> tooltip = value));
+        context.own(settings.onChange(CLICK, value -> click = value));
         context.own(settings.onChange(STALE_HOURS, value -> staleHours = value));
         context.own(settings.onChange(FROM_CHAT, value -> {
             fromChat = value;
@@ -101,7 +122,7 @@ public final class Equipment implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
-        context.service(SkyblockState.class).menu().ifPresent(this::read);
+        game.menu().ifPresent(this::read);
         context.on(InventorySnapshot.class, event -> {
             if (fromChat) inventory.snapshot(event, clock.millis());
         });
@@ -110,7 +131,7 @@ public final class Equipment implements Feature {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), EquipmentPatterns.EQUIPPED,
                 match -> equipped(match.group("item"))));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel, this::part));
     }
 
     private void islands(String input) {
@@ -147,15 +168,18 @@ public final class Equipment implements Feature {
     }
 
     private void read(Menu menu) {
-        reader.read(menu).ifPresent(this::apply);
+        reader.read(menu, game::menuTooltip).ifPresent(this::apply);
     }
 
     private void equipped(String name) {
         if (!fromChat) return;
         inventory.find(name, clock.millis()).ifPresent(item -> {
+            var tip = new ArrayList<String>();
+            tip.add(item.name());
+            tip.addAll(item.lore());
             String word = WornKind.word(item.type().isBlank() ? item.name() : item.type());
             WornKind.ofType(word).ifPresent(kind -> apply(new WornReading("chat",
-                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word)))));
+                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word).withTip(tip)))));
         });
     }
 
@@ -187,7 +211,17 @@ public final class Equipment implements Feature {
     }
 
     Element panel(MenuContents contents) {
+        parts.clear();
         return panel && contents.menu().isEmpty()
-                ? EquipmentCard.build(book, active, clock.millis(), staleHours) : Element.EMPTY;
+                ? EquipmentCard.build(book, active, clock.millis(), staleHours, parts) : Element.EMPTY;
+    }
+
+    Optional<PanelPart> part(Element element) {
+        var slot = parts.get(element);
+        if (slot == null || !tooltip && !click) return Optional.empty();
+        var lines = tooltip ? slot.tip() : List.<String>of();
+        return Optional.of(new PanelPart(lines.isEmpty() ? Optional.empty()
+                : Optional.of(new ItemTip(slot.skyblockId().orElse(""), lines.getFirst(), lines.subList(1, lines.size()))),
+                click ? OPEN : Optional.empty()));
     }
 }

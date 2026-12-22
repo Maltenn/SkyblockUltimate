@@ -3,11 +3,13 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.features.items.DepthBook.Depth;
 import io.github.maltenn.skyblockultimate.features.items.FillModel.Estimate;
 import io.github.maltenn.skyblockultimate.features.items.FillModel.Status;
 import io.github.maltenn.skyblockultimate.features.items.OrderBook.Tracked;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean active) {
     record Row(String name, String detail, Tone tone) {
@@ -19,7 +21,7 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
     static FillCard preview() {
         return new FillCard(List.of(new Row("Wheat", "~64/64 filled · Likely done", Tone.SUCCESS),
                 new Row("Clay", "~40–65% filled · ~2h–5h left", Tone.SUCCESS),
-                new Row("Coal", "~10–35% filled · Queued", Tone.WARNING)),
+                new Row("Coal", "~10–35% filled · ~1.2k ahead", Tone.WARNING)),
                 "Prices 3m old", Tone.NEUTRAL, "read 2h ago · open Manage Orders", true);
     }
 
@@ -30,13 +32,22 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
         return "~" + (long) (100.0 * e.low() / amount) + "–" + (long) Math.ceil(100.0 * e.high() / amount) + "%";
     }
 
-    static Row row(Tracked order, Estimate e) {
+    /** Items before the order: those at better prices, up to those sharing its price. */
+    static String ahead(Depth depth, Tracked o) {
+        long better = depth.amountBetter(o.price);
+        long upper = DepthBook.sum(better, Math.max(0, depth.amountAt(o.price) - o.remaining()));
+        return Format.shortNumber(better) + (!depth.covers(o.price) ? "+"
+                : upper > better ? "–" + Format.shortNumber(upper) : "");
+    }
+
+    static Row row(Tracked order, Estimate e, Optional<Depth> depth, long now) {
         String value = range(e, order.amount, order.amount >= 100);
         String label = switch (e.status()) {
             case READ -> "Read";
             case LIKELY_FILLED -> "Likely done";
             case FILLING -> "";
-            case QUEUED -> "Queued";
+            case QUEUED -> depth.map(d -> "~" + ahead(d, order) + " ahead"
+                    + (now - d.at() > 900_000 ? " " + OrderCard.age(now - d.at()) + " ago" : "")).orElse("Queued");
             case UNKNOWN -> "Unknown";
         };
         Tone color = switch (e.status()) {

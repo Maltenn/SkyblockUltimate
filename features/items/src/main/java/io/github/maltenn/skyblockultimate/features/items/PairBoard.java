@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.*;
 
 final class PairBoard {
@@ -9,6 +10,8 @@ final class PairBoard {
     private final SuperpairsTier tier;
     private final Set<Integer> slots = new TreeSet<>();
     private final Map<Integer, Card> memory = new LinkedHashMap<>();
+    /** The remembered cards as the menu showed them, for their pictures. */
+    private final Map<Integer, MenuItem> faces = new HashMap<>();
     private final Map<CardKey, String> letters = new HashMap<>();
     private final Set<Integer> hidden = new HashSet<>();
     private final Set<Integer> collected = new HashSet<>();
@@ -29,6 +32,7 @@ final class PairBoard {
         slots.clear();
         slots.addAll(tier.grid());
         memory.clear();
+        faces.clear();
         letters.clear();
         hidden.clear();
         collected.clear();
@@ -88,6 +92,7 @@ final class PairBoard {
             } else if (wasHidden || !memory.containsKey(slot) || !memory.get(slot).key().equals(key.get())) {
                 Card card = key.get().card(slot, seq);
                 memory.put(slot, card);
+                faces.put(slot, item.get());
                 if (!card.powerup()) letters.computeIfAbsent(card.key(), ignored -> nextLetter());
             }
         }
@@ -154,6 +159,7 @@ final class PairBoard {
 
     Collection<Card> cards() { return Collections.unmodifiableCollection(memory.values()); }
     Card card(int slot) { return memory.get(slot); }
+    MenuItem face(int slot) { return faces.get(slot); }
     Card open() { return open; }
     Phase phase() { return phase; }
     SuperpairsTier tier() { return tier; }
