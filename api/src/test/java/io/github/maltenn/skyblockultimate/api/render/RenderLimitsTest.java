@@ -26,6 +26,17 @@ import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
     @Test
+    void itemDisplays() {
+        assertFalse(RenderLimits.ItemDisplays.NONE.active());
+        assertFalse(new RenderLimits.ItemDisplays(Set.of(), Set.of("a"), 0).active());
+        var near = new RenderLimits.ItemDisplays(Set.of(), Set.of("a"), 2);
+        assertTrue(near.active());
+        assertEquals(Set.of("A"), near.near());
+        assertTrue(new Props(Set.of(), Set.of(), Set.of(), Set.of(), false, near).active());
+        assertThrows(IllegalArgumentException.class, () -> new RenderLimits.ItemDisplays(Set.of(), Set.of(), Double.NaN));
+    }
+
+    @Test
     void damageNumbersAloneActivateProps() {
         assertFalse(new Props(Set.of(), Set.of(), Set.of(), Set.of()).damageNumbers());
         assertTrue(new Props(Set.of(), Set.of(), Set.of(), Set.of(), true).active());

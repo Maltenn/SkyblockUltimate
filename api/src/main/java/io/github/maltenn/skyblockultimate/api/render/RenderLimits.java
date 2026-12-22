@@ -250,10 +250,16 @@ public interface RenderLimits {
 
     /** Explicit ids, invisible stand head textures and dropped item ids.
      * @param damageNumbers hide floating damage numbers
+     * @param displays      items shown in the air
      */
     @Experimental
     record Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems,
-            boolean damageNumbers) {
+            boolean damageNumbers, ItemDisplays displays) {
+        public Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems,
+                boolean damageNumbers) {
+            this(ids, wornHeads, heldHeads, groundItems, damageNumbers, ItemDisplays.NONE);
+        }
+
         public Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems) {
             this(ids, wornHeads, heldHeads, groundItems, false);
         }
@@ -265,6 +271,7 @@ public interface RenderLimits {
             wornHeads = normalize(wornHeads, false);
             heldHeads = normalize(heldHeads, false);
             groundItems = normalize(groundItems, true);
+            Objects.requireNonNull(displays, "displays");
         }
 
         private static Set<String> normalize(Set<String> values, boolean items) {
@@ -278,7 +285,27 @@ public interface RenderLimits {
         }
 
         public boolean active() {
-            return !ids.isEmpty() || !wornHeads.isEmpty() || !heldHeads.isEmpty() || !groundItems.isEmpty() || damageNumbers;
+            return !ids.isEmpty() || !wornHeads.isEmpty() || !heldHeads.isEmpty() || !groundItems.isEmpty() || damageNumbers
+                    || displays.active();
+        }
+    }
+
+    /** Item displays to hide by SkyBlock item id.
+     * @param always   hidden at any distance
+     * @param near     hidden only within {@code distance} blocks of the camera
+     */
+    @Experimental
+    record ItemDisplays(Set<String> always, Set<String> near, double distance) {
+        public static final ItemDisplays NONE = new ItemDisplays(Set.of(), Set.of(), 0);
+
+        public ItemDisplays {
+            always = Props.normalize(always, true);
+            near = Props.normalize(near, true);
+            if (!(distance >= 0)) throw new IllegalArgumentException("distance: " + distance);
+        }
+
+        public boolean active() {
+            return !always.isEmpty() || !near.isEmpty() && distance > 0;
         }
     }
 
