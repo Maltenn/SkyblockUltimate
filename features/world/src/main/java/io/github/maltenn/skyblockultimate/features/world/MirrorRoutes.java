@@ -375,7 +375,7 @@ public final class MirrorRoutes implements Feature {
             String id = completed.id();
             tracker.add("done." + id, 1);
             long millis = Math.max(1, run.update(now));
-            if (bestMillis() == 0 || millis < bestMillis()) tracker.replace("best_ms." + id, millis);
+            if (fullRun && (bestMillis() == 0 || millis < bestMillis())) tracker.replace("best_ms." + id, millis);
             publish();
             triggers.fire(DONE, Map.of("room", id, "seconds", run.seconds(), "falls", run.falls(),
                     "best", bestMillis() / 1000));
