@@ -6497,3 +6497,45 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
 shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
+
+## Dojo (combat.dojo)
+
+On by default, SAFE and display only. In the Crimson Isle Dojo, Master Tao's start line arms
+the helper. Each objectives line starts a fresh test. The sidebar can start one on its own and
+wins a disagreement. The first score is silent, including after a warp. Leaving, a protection
+departure message or five seconds with neither challenge nor points abandons the test.
+
+The HUD shows the test, points, current rank and gap to the next rank, remaining time, personal
+best and any unfinished Faction goal for this test. The quest turns green when met. A higher
+rank gives one short line per rank, replaced by the quest line when applicable. Hold details
+for difficulty, last gain, seven bests and the latest menu total and belt. Completion and failure
+use the last score, update that profile's best and show the result for eight seconds. Abandonment
+saves nothing. Opening a menu hides the HUD card.
+
+In **Challenges**, the menu panel shows each test, a dash for untried tests, total points, belt
+and the gap to the next belt. Best gain picks the cheapest next rank, breaking ties in test order.
+Thresholds are bundled. The panel uses the shared menu layout so item tooltips keep priority.
+
+| Test | Display | Limits |
+| --- | --- | --- |
+| Force | Life above tagged zombies, red outline on negatives | Visible tags only. Movement over 1.5 blocks approximates a knock. No hit order. |
+| Stamina | Fill walkable gaps, brightest at the closest opening in the nearest wall | Two layers of visible blocks, no movement or path. |
+| Mastery | Time left minus connection ping and arrow travel. Oldest label has arrows and gold emphasis, expired labels turn red. | No cursor line or release. Labels use the shared fixed size. |
+| Discipline | Sword colour outlines and held material with matching target count | Visible Undead tags and held sword only, no swap. |
+| Swiftness | Fill the newest green block and outline its predecessor | No route. |
+| Control | Current head box turns green under the crosshair. Accuracy counts four-tick samples. | No lead, aim adjustment or camera movement. |
+| Tenacity | Red squares for two seconds where descending flame trails meet the starting floor | Visible particles only, at least two in 250 ms, 1.5 blocks apart or closer, projection up to 20 blocks. No stand reads. |
+
+All shapes respect depth. Under `combat.dojo.`, `card`, `menu_panel`, `rank_line` and each
+lowercase test switch default on. Sound defaults off. Arrow speed defaults to 60 (30–90),
+Force lifetime to 101 tenths (50–200), Mastery to 66 tenths (30–120, default uses the reference
+6.55 seconds), and result duration to 8 seconds (0–30). [Customization](customization.md)
+lists the live score, quest, best, belt, card and recent values plus start, end, rank and belt triggers.
+
+### Not verified yet
+
+Use the optional Dojo tests recording step. Check the end grade, whether failed runs really count,
+negative Force tags and scores, minutes, difficulty names, Dojo Arena and protection messages.
+Check estimated knock resets, wall geometry, wool timing, standing eye height, fireball paths and
+belt boundaries. Mastery and Swiftness use observed changes, so targets already present on a warp
+need a fresh change before they can be timed or ordered.

@@ -30,7 +30,7 @@ enum MobType {
     SKELETAL("\uE081", "Skeletal", "Skel", "Smite", false),
     SPOOKY("\uE082", "Spooky", "Spky", null, false),
     SUBTERRANEAN("\uE083", "Subterranean", "Sub", null, false),
-    UNDEAD("\uE084", "Undead", "Und", "Smite", true),
+    UNDEAD(io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns.UNDEAD, "Undead", "Und", "Smite", true),
     WITHER("\uE085", "Wither", "Wthr", "Smite", false),
     WOODLAND("\uE086", "Woodland", "Wood", "Woodsplitter · axe", false);
 

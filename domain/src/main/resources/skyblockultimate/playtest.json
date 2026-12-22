@@ -5176,6 +5176,31 @@
           "optional": true
         },
         {
+          "id": "dojo",
+          "title": "Dojo tests",
+          "where": "Crimson Isle, Dojo (Master Tao)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Master Tao's Challenges menu",
+            "Start Force, then Discipline, then Mastery",
+            "Do Stamina, Swiftness, Control and Tenacity once each",
+            "Fail one test on purpose with the Cancel item",
+            "Warp out and back during a test"
+          ],
+          "judge": [
+            "Card shows test, points, rank and time",
+            "Rank line once per rank",
+            "Menu panel matches the lore and belt",
+            "Guides line up with zombies, wool, holes and fireballs",
+            "No alert after the warp",
+            "Note the end grade, Time format and negative Force tags",
+            "Note Difficulty names and the protection lines"
+          ],
+          "features": ["crimson-dojo"],
+          "enable": ["combat.dojo"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",

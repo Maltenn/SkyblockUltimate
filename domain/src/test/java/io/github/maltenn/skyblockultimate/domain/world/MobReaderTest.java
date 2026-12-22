@@ -22,6 +22,17 @@ class MobReaderTest {
     private final MobReader reader;
 
     @Test
+    void forceNeedsAVisibleBodyUnderTheScore() {
+        var seen = new Facts.Entities("Me", 0, 64, 0, List.of(
+                tag(1, "-10 pts", 1, 66, 0), tag(2, "20 pts", 5, 66, 0),
+                new SeenEntity(3, SeenEntity.MOB, null, 1, 64, 0, .6, 2)));
+        var mobs = reader.read(seen);
+        assertEquals(1, mobs.size());
+        assertEquals(List.of("-10 pts"), mobs.getFirst().lines());
+        assertTrue(mobs.getFirst().box().isPresent());
+    }
+
+    @Test
     void blockHoldersNeverProvideBodiesAndWatchesOverlap() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

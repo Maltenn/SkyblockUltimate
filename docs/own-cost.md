@@ -378,6 +378,10 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 ## Rules that keep it fast
 
+| Feature | Idle work | Active limit |
+| --- | --- | --- |
+| Dojo | Check island, area and literal chat anchors before matching. No world watches outside the selected test. | Guides every two ticks, Control and Stamina every four. Centre search stops before two 30 × 1 × 30 slices (1,800 cells). Tenacity retains 64 samples for 250 ms. At most 24 depth-tested marks, published only on change. |
+
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first

@@ -7,7 +7,7 @@ record FactionQuest(Category category, String name, int amount, int progress, St
     enum Category { Fetch, Fishing, Miniboss, Rescue, Dojo, Kuudra }
     enum State { TODO, READY, CLAIMED }
 
-    static final Set<String> TESTS = Set.of("Force", "Stamina", "Mastery", "Discipline", "Swiftness", "Control", "Tenacity");
+    static final Set<String> TESTS = io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns.TESTS;
     private static final Set<String> FISH = Set.of("Blobfish", "Flyfish", "Golden Fish", "Gusher", "Karate Fish",
             "Lavahorse", "Mana Ray", "Moldfin", "Skeleton Fish", "Slugfish", "Soul Fish", "Steaming-Hot Flounder",
             "Sulphur Skitter", "Vanille", "Volcanic Stonefish", "Obfuscated 1", "Obfuscated 2", "Obfuscated 3");
