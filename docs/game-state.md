@@ -2115,6 +2115,24 @@ locally against the parsed mob name.
 | `tab.combat.rescue_quest` | observed | `✖ Rescue Mission` or `✔ Rescue Mission` | CrimsonIsleReputationHelper.kt crimson.reputationhelper.tablist.quest-no-color |
 
 
+## Trevor hunts
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `chat.combat.trevor_start` | observed | SkyHanni TrevorFeatures.kt and TrevorTracker.kt | `[NPC] Trevor: You can find your TRACKABLE animal near the Desert Mountain.` |
+| `chat.combat.trevor_returned` | observed | SkyHanni TrevorFeatures.kt and Skyblocker CallTrevor.java | `Return to the Trapper soon to get a new animal to hunt!` |
+| `chat.combat.trevor_timeout` | observed | SkyHanni TrevorFeatures.kt | `You ran out of time and the animal disappeared!` |
+| `chat.combat.trevor_kill` | observed | SkyHanni TrevorTracker.kt | `Killing the animal rewarded you 3 pelts.` |
+| `chat.combat.trevor_self_kill` | observed | SkyHanni TrevorTracker.kt | `Your mob died randomly, you are rewarded 3 pelts.` |
+| `chat.combat.theodolite_above` | observed | SkyHanni TrevorFeatures.kt | `The target is around 40 blocks above, at a 45 degrees angle!` |
+| `chat.combat.theodolite_below` | observed | SkyHanni TrevorFeatures.kt | `The target is around 15 blocks below, at a 30 degrees angle!` |
+| `chat.combat.theodolite_level` | observed | SkyHanni TrevorFeatures.kt | `You are at the exact height!` |
+| `tab.combat.trevor_zone` | observed | SkyHanni TrevorFeatures.kt and TrapperMobArea.kt | `Location: Mushroom Gorge` or `Oasis` |
+| `tab.combat.trevor_time_left` | unverified | SkyHanni TrevorFeatures.kt checks only the prefix | `Time Left: 4m 12s` (guess) |
+| `sidebar.combat.trevor_pelts` | observed | SkyHanni ScoreboardPattern.kt | `Pelts: 1,711` |
+| `sidebar.combat.trevor_location` | observed | SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
+| `mob.combat.trevor_animal` | observed | Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt | `Elusive Horse` |
+
 ## Matriarch (crimson-matriarch)
 
 | Pattern | Confidence | Expected text or form |
@@ -3169,3 +3187,14 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `sidebar.winter.magma_left` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Magma Cubes Left: -4` |
 | `sidebar.winter.total_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Total Damage: 13,804 (#` |
 | `sidebar.winter.cube_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Cube Damage: 303` |
+
+## Wilted Berberis
+
+| Area or signal | Confidence | Source |
+| --- | --- | --- |
+| `Dreadfarm` | OBSERVED | SkyHanni RiftApi.kt inDreadfarm |
+| `West Village`, `Infested House` | OBSERVED | SkyHanni RiftApi.kt inWestVillage |
+| `FARMING_WAND`, `WILTED_BERBERIS` | needs recording | Skysoft items.json, SkyHanni RiftApi.kt for the wand |
+| `minecraft:firework`, `minecraft:happy_villager` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
+| `minecraft:dead_bush` and `minecraft:air` transitions | needs recording | SkyHanni RiftWiltedBerberisHelper.kt for breaks, regrowth assumed |
+| `minecraft:entity.donkey.death`, `minecraft:entity.donkey.hurt` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |

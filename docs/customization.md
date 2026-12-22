@@ -187,6 +187,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail` |
 | [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.color_target`, `.color_ahead` |
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
+| [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hud`, `.tracker` |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -257,6 +258,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Wrong quest](combat-fishing.md#wrong-quest-warnings-570-combatslayer_wrong) | Wrong area, wrong target, kills not counting and no-quest warnings, Maddox menu marks | `combat.slayer_wrong` with `.title`, `.sound`, `.chat`, `.arrival`, `.row`, `.wrong_target`, `.uncounted`, `.no_quest`, `.menu_marks`, `.kills`, `.uncounted_kills`, `.cooldown_seconds`, `.grace_seconds`, `.learned` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
+| [Trevor hunts](combat-fishing.md#trevor-hunts-combattrevor) | Hunt card, learned zone pointer, Theodolite estimate, animal outline and pelts | `combat.trevor.enabled`, `.hud`, `.outline`, `.zone`, `.rings`, `.spot`, `.seen_line`, `.ready_line`, `.cooldown`, `.learn`, `.bundled`, `.forget`, `.color` |
 | [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
@@ -860,6 +862,11 @@ and `world.kloon_visor` (Boolean). With the visor, `world.kloon_left` counts rem
 terminals (Long). A known destination adds `world.kloon_next` (String) and
 `world.kloon_next_distance` (Double, metres).
 
+Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gathered`
+(positive Long), `world.berberis_per_hour` (measured Double), `world.berberis_target`
+(one-based Long), `world.berberis_spots` (Long) and `world.berberis_distance`
+(Double, metres, updates on changes of at least 0.5 m).
+
 ### Rules
 
 ```
@@ -894,6 +901,10 @@ Rescue missions fire `combat.rescue_start` (faction, tier, source), `combat.resc
 caught) and `combat.rescue_learned` (faction, tier, stops, how).
 
 Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source`, `belly_seconds`, `state`, `ready_in`, `pearls_today`, `pearls_session` and `value_session` when known and fires `entered`, `pearl`, `bonus`, `done`, `died` and `ready`.
+
+Trevor fires `combat.trevor_start` (rarity, zone), `combat.trevor_seen` (rarity, animal, distance),
+`combat.trevor_end` (rarity, zone, how, pelts, seconds) and `combat.trevor_ready`.
+A hunt recovered from the tab or sidebar skips start and ready notifications.
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
@@ -1147,6 +1158,7 @@ Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `dist
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Kloon terminals supply `world.kloon_aligned` (`row` from 1 to 5), `world.kloon_terminal` (`color`, `done`, `left`) and `world.kloon_all_done` (no fields).
+Wilted Berberis supplies `world.berberis_order_learned` (`spots`, `confirmed`) and `world.berberis_gathered` (`count`, `session`).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).
