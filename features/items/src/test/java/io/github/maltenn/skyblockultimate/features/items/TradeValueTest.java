@@ -125,6 +125,22 @@ class TradeValueTest {
     }
 
     @Test
+    void sessionRunsOnAcrossWarps() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1", "hub", "Apple", id);
+        open();
+        offer("B");
+        game.accept(new Facts.MenuClosed(1));
+        chat("Trade completed with Player!");
+        assertEquals(1L, value("session_count", Long.class).orElseThrow());
+        game.warp("mini2", "dynamic", "Apple", id);
+        assertEquals(1L, value("session_count", Long.class).orElseThrow());
+        assertEquals(3000000d, value("session_net", Double.class).orElseThrow());
+        game.warp("mini3", "dynamic", "Banana", id.replace('1', '2'));
+        assertEquals(0L, value("session_count", Long.class).orElseThrow());
+    }
+
+    @Test
     void verdicts() {
         check(12000000, "+2M (+20%)", Tone.SUCCESS);
         check(9500000, "-500k (-5%)", Tone.WARNING);

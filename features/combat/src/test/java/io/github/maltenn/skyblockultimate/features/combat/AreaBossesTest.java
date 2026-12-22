@@ -223,6 +223,10 @@ class AreaBossesTest {
         chat("Alex placed an Arachne Crystal! Something is awakening!");
         assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
         tab("Broodmother: Soon");
+        // The first profile line says nothing new about this server; another profile does.
+        chat("Profile ID: 11111111-1111-1111-1111-111111111111");
+        assertEquals("soon", values.get(AreaBosses.BROOD_STAGE).orElseThrow());
+        assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
         chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
         assertCleared();
     }

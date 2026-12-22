@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
@@ -22,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RegisterFeature(id = "fishing.bait")
@@ -71,7 +74,10 @@ public final class FishingBait implements Feature {
         }
     }
 
-    private final Map<String, Profile> profiles = new HashMap<>();
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.bait.enabled", true);
+    /** Every island change restarts the feature. Storage readings, pace and shown warnings must not go with it. */
+    private static final AcrossWarps<Map<String, Profile>> PROFILES = new AcrossWarps<>(HashMap::new);
+    private Map<String, Profile> profiles;
     private Profile profile;
     private Map<Integer, SkyblockItem> slots = Map.of();
     private final Map<String, Long> gains = new HashMap<>();
@@ -105,9 +111,15 @@ public final class FishingBait implements Feature {
         rate = context.own(values.publish(RATE));
         minutes = context.own(values.publish(MINUTES));
         low = context.own(values.publish(LOW));
+        profiles = PROFILES.of(values);
+        var kept = profiles;
+        context.own(() -> {
+            if (!settings.get(ENABLED)) kept.clear();
+        });
         switchProfile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> switchProfile()));
-        context.own(values.observe(SkyblockValues.PROFILE, ignored -> {
+        // Alpha can be recognised after the profile name, which changes the name's key.
+        for (var key : List.of(SkyblockValues.PROFILE, SkyblockValues.ALPHA)) context.own(values.observe(key, ignored -> {
             if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) switchProfile();
         }));
         context.on(InventorySnapshot.class, inventory -> {
@@ -149,7 +161,7 @@ public final class FishingBait implements Feature {
     }
 
     private void switchProfile() {
-        String key = values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE)).orElse("");
+        String key = Profiles.key(values).orElse("");
         profile = profiles.computeIfAbsent(key, ignored -> new Profile());
         slots = Map.of();
         gains.clear();

@@ -149,9 +149,10 @@ class PetPanelTest {
     void percentOnlyReadingsUseTheTableAndADragonCanPassLevel100() {
         tab(99, "Golden Dragon", "50%");
         now = now.plusSeconds(60);
-        tab(100, "Golden Dragon", "0%");
-        assertEquals(60L * 943_350, values.get(PetPanel.RATE).orElseThrow());
-        assertEquals(120L, values.get(PetPanel.ETA).orElseThrow());
+        // A dragon hatches at level 101, and level 102 costs only 5,555.
+        tab(102, "Golden Dragon", "0%");
+        assertEquals(60L * (943_350 + 5_555), values.get(PetPanel.RATE).orElseThrow());
+        assertEquals(119L, values.get(PetPanel.ETA).orElseThrow());
         assertTrue(game.alerts().isEmpty());
     }
 

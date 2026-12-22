@@ -144,12 +144,12 @@ public final class ChatPatterns {
                     + "|(?i)(?:(?:i|im|i am|i'm|(?:is )?any(?: ?one|1)) )?(?:buy|sell|lowball|trade|trading)\\b.*"
                     + "|.*(.)\\1{7,}.*",
             "I am trading", "on my bin", ">>>>>>>>", "visit me", "/visit Name", "visit my island", "LOWBALLING", "buying", "Selling items", "check my ah", "party finder");
-    /** Source: Skyblocker SkyMallFilterTest.java; live recording 2026-12-14; VERIFIED */
+    /** Source: Skyblocker SkyMallFilterTest.java, LotteryFilterTest.java; live recording 2026-12-14; VERIFIED */
     public static final TextPattern SKY_MALL = TextPattern.of(
             "chat.fold.sky_mall",
             "New day! Your (?:Sky Mall|Lottery) buff changed!|New buff: .+"
-                    + "|You can disable this messaging by toggling Sky Mall in your /hotm!",
-            "New day! Your Sky Mall buff changed!", "New buff: Gain +100 ⸕ Mining Speed.",
+                    + "|You can disable this messaging by toggling (?:Sky Mall in your /hotm|Lottery in your /hotf)!",
+            "You can disable this messaging by toggling Lottery in your /hotf!", "New day! Your Sky Mall buff changed!", "New buff: Gain +100 ⸕ Mining Speed.",
             "New day! Your Lottery buff changed!", "New buff: Gain +20 Helix Fortune.", "New buff: Gain +50 Helix Fortune.",
             "New buff: -20% Pickaxe Ability cooldowns.", "New buff: 10x chance to find Golden and Diamond Goblins.", "New buff: Gain 5x Titanium drops",
             "You can disable this messaging by toggling Sky Mall in your /hotm!");

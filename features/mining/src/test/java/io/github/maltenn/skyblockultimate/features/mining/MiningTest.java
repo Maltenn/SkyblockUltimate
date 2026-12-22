@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -403,6 +404,53 @@ class MiningTest {
         int before = harness.alerts().size();
         tab("Forges:\n 1) Refined Diamond: Ready!\n 3) Refined Mithril: Ready!");
         assertEquals(before, harness.alerts().size());
+    }
+
+    @Test
+    void forgeSlotsBelongToTheirProfile() {
+        String first = "Profile ID: 00000000-0000-0000-0000-000000000001";
+        chat("You are playing on profile: Apple");
+        chat(first);
+        tab("Forges:\n 1) Refined Diamond: 5m\n 2) Refined Mithril: 1m 30s");
+        chat("You are playing on profile: Banana");
+        assertEquals(Optional.of(""), values.get(Forge.SLOTS));
+        tab("Info");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000002");
+        later(100);
+        assertEquals(Optional.of(""), values.get(Forge.SLOTS));
+        assertFalse(harness.alerts().contains("title Refined Mithril ready"));
+        tab("Forges:\n 1) Titanium: 2h");
+        chat("You are playing on profile: Apple");
+        tab("Info");
+        chat(first);
+        assertEquals(Optional.of("Refined Diamond: 3m 20s\nRefined Mithril: Ready"), values.get(Forge.SLOTS));
+        assertTrue(harness.alerts().contains("title Refined Mithril ready"));
+    }
+
+    @Test
+    void endedEventDoesNotStayWhenItsChatLineWasMissed() {
+        chat("⚑ The 2X Powder event starts in 20 seconds!");
+        later(60);
+        assertEquals(Optional.empty(), values.get(MiningEvents.SOON));
+        chat("GOBLIN RAID STARTED!");
+        tab("Mining Event: Goblin Raid\nEnds in: 4m 30s");
+        assertEquals(Optional.of("Goblin Raid"), values.get(MiningEvents.EVENT));
+        later(10);
+        tab("Mining Event: Not announced");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        assertEquals(Optional.empty(), values.get(MiningEvents.ELAPSED));
+        chat("GONE WITH THE WIND STARTED!");
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 19m 30s");
+        assertTrue(values.get(MiningEvents.EVENT).isPresent());
+        later(10);
+        tab("Event:\n Mining Event: Raffle\n Ends in: 2m");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        tab("Info");
+        chat("MITHRIL GOURMAND STARTED!");
+        later(590);
+        assertTrue(values.get(MiningEvents.EVENT).isPresent());
+        later(30);
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
     }
 
     @Test

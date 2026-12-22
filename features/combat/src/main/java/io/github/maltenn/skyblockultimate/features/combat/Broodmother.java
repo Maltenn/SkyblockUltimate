@@ -71,11 +71,14 @@ public final class Broodmother implements Feature {
     private Instant nest;
     private long tabSecond;
     private boolean arrived;
+    private boolean profiled;
+    private FeatureContext context;
     private boolean counted;
     private String server;
 
     @Override
     public void activate(FeatureContext context) {
+        this.context = context;
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -115,8 +118,9 @@ public final class Broodmother implements Feature {
         publish(context, LAST_KILL_AGO_SECONDS, now -> book.lastKill()
                 .map(last -> Math.max(0, now.getEpochSecond() - last)).orElse(null));
 
-        load();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
+        load(false);
+        profiled = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> identified())));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> travel()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         context.own(settings.onChange(LEARN, enabled -> {
@@ -164,20 +168,32 @@ public final class Broodmother implements Feature {
     private static String id(Source source) { return source.name().toLowerCase(Locale.ROOT); }
     private boolean atNest(Instant now) { return nest != null && !now.isAfter(nest.plusSeconds(10)); }
 
-    private void load() {
+    /** The tab list often comes before the profile line and does not repeat itself. */
+    private void identified() {
+        load(!profiled && !server.isBlank());
+        if (!profiled) context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        profiled = true;
+    }
+
+    private void load(boolean sameVisit) {
         times = BroodTimes.decode(tracker.label("times").orElse(""));
         times.learn(settings.get(LEARN));
         cycle = new BroodCycle(times);
         cycle.forgetMinutes(settings.get(FORGET_MINUTES));
         tracker.label("lobbies").ifPresent(text -> cycle.restore(text, time.instant()));
-        travel();
+        travel(sameVisit);
     }
 
     private void travel() {
+        travel(false);
+    }
+
+    private void travel(boolean sameVisit) {
         Instant now = time.instant();
         server = here() ? values.get(SkyblockValues.SERVER).orElse("") : "";
         cycle.server(server, now);
-        arrived = counted = false;
+        arrived &= sameVisit;
+        counted = false;
         tabSecond = Long.MIN_VALUE;
         deadId = null;
         death = nest = null;

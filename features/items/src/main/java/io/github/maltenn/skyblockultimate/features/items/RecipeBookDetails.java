@@ -1,0 +1,86 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.*;
+
+record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Settings settings,
+                         Values values, InventoryQuery inventory) {
+    private double unit(String key) {
+        if (prices.valuation() == Valuation.NPC) return prices.worthOf(key).orElse(-1);
+        boolean order = settings.get(RecipeBook.PRICE).equals("order");
+        var direct = ShoppingListPrice.read(prices, recipes, key).unit(order);
+        if (direct > 0) return direct;
+        return costs.quote(key).filter(q -> q.route() == CraftQuote.Route.NPC_SHOP
+                || q.route() == CraftQuote.Route.CRAFT && settings.get(CraftCosts.BUY).equals(settings.get(RecipeBook.PRICE)))
+                .map(CraftQuote::unitCost).orElse(-1.0);
+    }
+
+    Map<String, Object> describe(Recipe recipe, List<String> lore) {
+        var fields = new HashMap<String, Object>();
+        var out = recipe.outputs().getFirst();
+        fields.put("item", out.key());
+        fields.put("kind", recipe.kind().name().toLowerCase(Locale.ROOT));
+        recipe.where().ifPresent(lore::add);
+        if (recipe.coins() > 0) lore.add(Format.coins(recipe.coins()) + " coins");
+        recipe.time().filter(t -> !t.isZero()).ifPresent(t ->
+                lore.add(t.toString().substring(2).toLowerCase(Locale.ROOT)));
+        recipe.requirement().ifPresent(lore::add);
+        var parts = new LinkedHashMap<String, Long>();
+        for (var input : recipe.inputs()) parts.merge(input.key(), input.count(), Long::sum);
+        double cost = recipe.coins();
+        for (var part : parts.entrySet()) {
+            double unit = unit(part.getKey());
+            if (unit <= 0) {
+                cost = -1;
+                break;
+            }
+            cost += unit * part.getValue();
+        }
+        boolean npc = prices.valuation() == Valuation.NPC;
+        double value = prices.worthOf(out.key()).orElse(-1) * out.count();
+        if (npc) lore.add("NPC prices");
+        if (cost >= 0) fields.put("cost", cost);
+        if (value > 0) fields.put("value", value);
+        if (cost != 0) lore.add("Cost " + (cost < 0 ? "?" : Format.coins(cost)));
+        lore.add("Sells " + (value <= 0 ? "?" : Format.coins(value)));
+        if (cost >= 0 && value > 0) {
+            double net = npc || prices.bazaarSell(out.key()).isEmpty() && prices.lowestBin(out.key()).isEmpty()
+                    ? value : CraftCost.sale(prices, settings, out.key(), Math.toIntExact(out.count()));
+            if (net > 0) {
+                fields.put("profit", net - cost);
+                if (net != cost) lore.add("Profit " + Format.coins(net - cost));
+            }
+        }
+        if (settings.get(RecipeBook.CAN_MAKE)) {
+            var stock = new HashMap<String, Long>();
+            inventory.contains(item -> {
+                stock.merge(prices.priceKey(item), (long) item.count(), Long::sum);
+                return false; // Visit every inventory slot once.
+            });
+            values.get(SackStock.STOCK).ifPresent(sacks -> parts.keySet().forEach(key ->
+                    sacks.forItem(key).or(() -> sacks.forName(ShoppingListBook.name(prices, key)))
+                            .ifPresent(e -> stock.merge(key, e.amount(), Long::sum))));
+            long missing = missing(parts, stock);
+            boolean funded = recipe.coins() <= values.get(SkyblockValues.PURSE).orElse(0L);
+            fields.put("craftable", missing == 0 && funded);
+            if (missing > 0) lore.add("Missing: " + missing + (missing == 1 ? " item" : " items"));
+            if (!funded) lore.add("Check purse");
+            if (missing == 0 && funded) lore.add("Can make now");
+        }
+        return Map.copyOf(fields);
+    }
+
+    // Check the selected row's immediate ingredients only. A cheaper alternative must not count.
+    long missing(Map<String, Long> parts, Map<String, Long> stock) {
+        long missing = 0;
+        for (var part : parts.entrySet()) {
+            var plan = RecipePlan.plan(recipes, part.getKey(), part.getValue(), stock, k -> -1, 0);
+            missing += plan.rawMissing().getOrDefault(part.getKey(), 0L);
+        }
+        return missing;
+    }
+}

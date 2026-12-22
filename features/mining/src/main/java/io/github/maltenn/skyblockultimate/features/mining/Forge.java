@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -10,7 +11,11 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -25,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 
 /**
@@ -51,7 +57,13 @@ public final class Forge implements Feature {
     record Slot(String item, long readyAt, boolean alerted) {
     }
 
+    /** After a warp the tab list can be read before the profile, whose saved slots say what was announced. */
+    private static final long PROFILE_WAIT = 15;
+    /** Whether this game has seen a profile, so that another one can be expected after a warp. */
+    private static final AcrossWarps<AtomicBoolean> IDENTIFIED = new AcrossWarps<>(AtomicBoolean::new);
+
     private final Map<Integer, Slot> slots = new TreeMap<>();
+    private boolean known;
 
     @Override
     public void activate(FeatureContext context) {
@@ -63,8 +75,29 @@ public final class Forge implements Feature {
         ValuePublisher<String> text = context.own(values.publish(SLOTS));
         ValuePublisher<Long> ready = context.own(values.publish(READY));
         ValuePublisher<Long> next = context.own(values.publish(NEXT));
+        // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
+        Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         slots.clear();
         slots.putAll(decode(settings.get(SAVED)));
+        known = false;
+        AtomicBoolean identified = IDENTIFIED.of(values);
+        long quietUntil = identified.get() ? clock.instant().getEpochSecond() + PROFILE_WAIT : 0;
+        Runnable save = () -> {
+            if (known) tracker.setLabel("slots", encode(slots));
+            else settings.set(SAVED, encode(slots));
+        };
+        Runnable load = () -> {
+            known = true;
+            identified.set(true);
+            String saved = tracker.label("slots").orElseGet(() -> settings.get(SAVED));
+            slots.clear();
+            slots.putAll(decode(saved));
+            settings.reset(SAVED);
+            context.service(SkyblockState.class).tabList().widget("Forges")
+                    .ifPresent(widget -> read(widget, clock.instant()));
+            save.run();
+        };
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load.run();
 
         Runnable tick = () -> {
             if (slots.isEmpty()) {
@@ -84,7 +117,7 @@ public final class Forge implements Feature {
                     continue;
                 }
                 finished++;
-                if (!slot.alerted()) {
+                if (!slot.alerted() && (known || now >= quietUntil)) {
                     e.setValue(new Slot(slot.item(), slot.readyAt(), true));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
@@ -95,7 +128,7 @@ public final class Forge implements Feature {
                 }
             }
             if (changed) {
-                settings.set(SAVED, encode(slots));
+                save.run();
             }
             text.set(text(now));
             ready.set(finished);
@@ -104,10 +137,19 @@ public final class Forge implements Feature {
         };
         MiningTab.watch(context, "Forges", widget -> {
             if (widget.isPresent() && read(widget.get(), clock.instant())) {
-                settings.set(SAVED, encode(slots));
+                save.run();
             }
             tick.run();
         });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isPresent()) {
+                load.run();
+            } else {
+                known = false;
+                slots.clear();
+            }
+            tick.run();
+        }));
         // watch publishes the initial snapshot, including an empty forge.
         context.scheduler().every(20, () -> {
             if (!slots.isEmpty()) tick.run();

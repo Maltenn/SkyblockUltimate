@@ -27,6 +27,11 @@ final class PinBoard {
     private long windowMillis;
     private long nextExpiry = Long.MAX_VALUE;
 
+    void forget() {
+        history.clear();
+        slots.clear();
+    }
+
     void changed(Map<String, Long> deltas, long now) {
         deltas.forEach((key, delta) -> {
             if (delta == 0) return;

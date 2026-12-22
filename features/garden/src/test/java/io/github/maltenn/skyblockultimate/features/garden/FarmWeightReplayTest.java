@@ -91,11 +91,13 @@ class FarmWeightReplayTest {
         String hoe = "THEORETICAL_HOE_WHEAT_3";
         held.set(ToolCheckTest.tool(hoe, 100));
         assertTrue(steps.isEmpty());
-        double session = weight("_session");
+        // Everything so far came from menus. That is what the weight always was, not a gain of today.
+        assertTrue(values.get(ValueKey.of("garden.weight_session", Double.class)).isEmpty());
+        assertTrue(values.get(ValueKey.of("garden.weight_today", Double.class)).isEmpty());
         now = now.plusSeconds(30);
         held.set(ToolCheckTest.tool(hoe, 20100));
         assertEquals(100.10, weight(""));
-        assertEquals(session + .2, weight("_session"), 1e-9);
+        assertEquals(.2, weight("_session"), 1e-9);
         assertEquals(weight("_session"), weight("_today"));
         assertEquals(24, weight("_per_hour"));
         assertEquals(1, steps.size());
@@ -111,8 +113,17 @@ class FarmWeightReplayTest {
         assertEquals(1, steps.size());
         var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("garden_weight"));
         assertEquals(.2, tracker.session("live"), 1e-9);
+        assertEquals(.2, weight("_today"), 1e-9);
         // The next collection reading absorbs the same gain instead of stacking on top.
         open("Farming Collections", item(10, "WHEAT", "Wheat", "Total Collected: 8,885,000"));
+        assertEquals(100.10, weight(""));
+        assertEquals(.2, weight("_today"), 1e-9);
+        // A collection far above the estimate passes a step, but nothing was farmed for it now.
+        open("Farming Collections", item(10, "CARROT_ITEM", "Carrot", "Total Collected: 30,000,000"));
+        assertTrue(weight("") > 110, () -> "" + weight(""));
+        assertEquals(.2, weight("_today"), 1e-9);
+        assertEquals(1, steps.size());
+        open("Farming Collections", item(10, "CARROT_ITEM", "Carrot", "Total Collected: 0"));
         assertEquals(100.10, weight(""));
         held.set(ToolCheckTest.tool("THEORETICAL_HOE_CARROT_3", 1000000));
         held.set(ToolCheckTest.tool(hoe, 70000));

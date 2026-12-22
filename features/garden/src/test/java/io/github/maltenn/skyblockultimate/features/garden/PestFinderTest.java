@@ -314,6 +314,27 @@ class PestFinderTest {
         assertEquals("table", values.get(LAYOUT).orElseThrow());
     }
 
+    @Test
+    void correctedGridComesBackAfterAWarp() {
+        String id = "12345678-1234-1234-1234-123456789abc";
+        game.warp("mini70CE", "garden", "Apple", id);
+        boolean found = false;
+        for (var timed : recording("menus.jsonl.gz").facts()) {
+            if (timed.fact() instanceof Facts.MenuOpened open) {
+                found = CONFIGURE.compiled().matcher(open.title().plain()).matches();
+                if (found) game.accept(open);
+            } else if (found && timed.fact() instanceof Facts.MenuContents contents) {
+                game.accept(contents);
+                if (values.get(LAYOUT).orElseThrow().equals("corrected")) break;
+            }
+        }
+        assertEquals("corrected", values.get(LAYOUT).orElseThrow());
+        game.warp("mini71CE", "garden", "Apple", id);
+        assertEquals("corrected", values.get(LAYOUT).orElseThrow());
+        game.warp("mini72CE", "garden", "Pear", id.replace('1', '2'));
+        assertEquals("table", values.get(LAYOUT).orElseThrow());
+    }
+
     private static Recording recording(String suffix) {
         return Recording.read(Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-" + suffix));
     }

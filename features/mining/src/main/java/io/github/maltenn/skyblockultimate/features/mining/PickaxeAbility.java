@@ -53,6 +53,9 @@ public final class PickaxeAbility implements Feature {
     private String ability;
     private long usedAt = -1;
     private long readyAt = -1;
+    /** Chat and the tab list both say "ready", in either order and a few seconds apart. */
+    private static final long SAME_READY = 10;
+    private long announcedAt = -SAME_READY;
     private final Map<String, Long> learned = new LinkedHashMap<>();
 
     @Override
@@ -69,6 +72,7 @@ public final class PickaxeAbility implements Feature {
         ability = null;
         usedAt = -1;
         readyAt = -1;
+        announcedAt = -SAME_READY;
 
         Runnable publish = () -> {
             if (ability == null) {
@@ -79,6 +83,9 @@ public final class PickaxeAbility implements Feature {
             left.set(Math.max(0, readyAt - clock.instant().getEpochSecond()));
         };
         Runnable ready = () -> {
+            long now = clock.instant().getEpochSecond();
+            if (now - announcedAt < SAME_READY) return;
+            announcedAt = now;
             if (settings.get(READY_ALERT)) {
                 alerts.notice("minecraft:diamond_pickaxe", ability + " ready", 1.5);
                 alerts.sound(Alerts.Sound.PING);
@@ -87,6 +94,7 @@ public final class PickaxeAbility implements Feature {
         context.own(chat.on(context.featureId(), USED, m -> {
             ability = m.group("ability");
             usedAt = clock.instant().getEpochSecond();
+            announcedAt = -SAME_READY;
             readyAt = usedAt + cooldown(ability);
             publish.run();
         }));

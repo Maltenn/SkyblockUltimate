@@ -4,6 +4,8 @@ import static io.github.maltenn.skyblockultimate.features.items.MenuFocusRules.R
 import static io.github.maltenn.skyblockultimate.features.items.MenuFocusRules.reason;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,26 @@ class MenuFocusRulesTest {
             assertTrue(reason(product, type, "", ONLINE).isEmpty());
             assertTrue(reason(sword, type, "", OFFLINE).isEmpty());
         }
+    }
+
+    @Test
+    void booksAndShardsFollowTheirBazaarProduct() {
+        var market = new MenuFocus.Market(new FixedPrices().bazaar("ENCHANTMENT_SHARPNESS_5", 2, 1));
+        var loaded = new MenuFocusRules.PriceFacts() {
+            @Override public boolean loaded() { return true; }
+            @Override public boolean product(String id) { return market.product(id); }
+            @Override public String key(SkyblockItem item) { return market.key(item); }
+        };
+        assertTrue(reason(book(Map.of("sharpness", 5)), "bazaar_category", "", loaded).isEmpty());
+        assertEquals(Optional.of(NON_PRODUCT),
+                reason(book(Map.of("sharpness", 5, "smite", 5)), "bazaar_category", "", loaded));
+        assertTrue(reason(item("ATTRIBUTE_SHARD", ""), "bazaar_category", "", loaded).isEmpty());
+        assertEquals(Optional.of(NON_PRODUCT), reason(sword, "bazaar_category", "", loaded));
+    }
+
+    private static SkyblockItem book(Map<String, Integer> enchantments) {
+        return ItemReader.read(Map.of("id", "ENCHANTED_BOOK", "enchantments", enchantments),
+                "Enchanted Book", List.of(), 1).orElseThrow();
     }
 
     @Test

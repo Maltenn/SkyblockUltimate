@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.combat.SummonRoster.Summon;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Your summons' health, warnings before valuable ones die, death notices and soul labels. Read-only. */
 @RegisterFeature(id = "combat.summons")
@@ -57,7 +58,8 @@ public final class Summons implements Feature {
     private List<SoulWatch.Soul> labels = List.of();
     private long despawn = -1;
     private long recall = -1;
-    private long deaths;
+    private static final WarpMemory<AtomicLong> DEATHS_KEPT = new WarpMemory<>(AtomicLong::new, WarpMemory.SESSION);
+    private AtomicLong deaths;
     private boolean summonerSeen;
     private Settings settings;
     private Alerts alerts;
@@ -80,6 +82,10 @@ public final class Summons implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         Values values = context.service(Values.class);
         publish = publishers(context, values);
+        deaths = DEATHS_KEPT.open(context, fresh -> {
+            deaths = fresh;
+            publish.run();
+        });
         reset();
         criteria();
         textures = entries(settings.get(SOUL_TEXTURES));
@@ -240,7 +246,7 @@ public final class Summons implements Feature {
             triggers.fire(Id.of("summons.gone"), Map.of("name", gone.name(), "reason", reason.name().toLowerCase(Locale.ROOT)));
             return;
         }
-        deaths++;
+        deaths.incrementAndGet();
         String message = gone.name() + " died";
         alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max)");
         if (gone.wasValuable() && settings.get(DEATH_ALERT)) {
@@ -262,7 +268,7 @@ public final class Summons implements Feature {
         return () -> {
             count.set((long) live.size());
             souls.set((long) labels.size());
-            dead.set(deaths);
+            dead.set(deaths.get());
             hp.set(live.stream().mapToLong(Summon::health).sum());
             if (live.isEmpty()) {
                 lowest.clear();

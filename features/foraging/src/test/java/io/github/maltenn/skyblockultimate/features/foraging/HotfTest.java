@@ -170,6 +170,19 @@ class HotfTest {
     }
 
     @Test
+    void roundedTabBalanceIsNotADrop() {
+        var events = listen("upgrade_affordable");
+        open(HEART, icon(1, "Sweep", "Level 12/50"), icon(2, HEART, "Forest Whispers: 17,543"));
+        assertEquals(1, events.size());
+        tab("Forest Whispers: 17.5k (+50)");
+        assertEquals(1, events.size());
+        assertEquals(17543L, values.get(Hotf.WHISPERS).orElseThrow());
+        tab("Forest Whispers: 17.4k");
+        assertEquals(2, events.size());
+        assertEquals(17400L, values.get(Hotf.WHISPERS).orElseThrow());
+    }
+
+    @Test
     void priceChangeWarnsAndDropsLearnedSteps() {
         open(HEART, icon(1, "Collector", "Level 1/50", "Cost: 9 Forest Whispers"));
         open(HEART, icon(1, "Collector", "Level 2/50", "Cost: 17 Forest Whispers"));

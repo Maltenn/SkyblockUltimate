@@ -51,7 +51,9 @@ class AttributeBookTest {
         book.merge(page(1, 2, false, next), 3400);
         assertFalse(book.coverage(3400).stale());
         assertEquals(3, book.entries().iterator().next().spent());
-        book.boxRead();
+        book.boxRead(id -> true);
+        assertEquals(3, book.entries().iterator().next().spent());
+        book.boxRead(id -> false);
         assertEquals(0, book.entries().iterator().next().spent());
         assertTrue(book.syphon("Missing", 1, 1, 2, 3500).isEmpty());
         assertEquals(1, book.unmapped());

@@ -218,6 +218,25 @@ class RiftCreaturesTest {
     }
 
     @Test
+    void learnedSkinSurvivesAWarp() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini1A", "rift", "Apple", id);
+        equip("EMPTY_ODONATA_BOTTLE");
+        for (int i = 0; i < 3; i++) {
+            now += 5000;
+            read(bug(2, i), bug(3, 3), bug(4, 4));
+        }
+        assertEquals("ab", values.get(ODONATA_TEXTURE).orElseThrow());
+        game.warp("mini2B", "hub", "Apple", id);
+        game.warp("mini3C", "rift", "Apple", id);
+        read(bug(2, 0));
+        assertEquals("ab", values.get(ODONATA_TEXTURE).orElseThrow());
+        assertEquals(1L, values.get(ODONATAS).orElseThrow());
+        game.warp("mini4D", "rift", "Banana", "00000000-0000-0000-0000-000000000002");
+        assertTrue(values.get(ODONATA_TEXTURE).isEmpty());
+    }
+
+    @Test
     void serverIslandAndFeatureTransitionsClearMarks() {
         equip("LARVA_HOOK");
         read(larva);

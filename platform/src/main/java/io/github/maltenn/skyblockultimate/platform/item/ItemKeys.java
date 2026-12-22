@@ -32,15 +32,18 @@ public final class ItemKeys {
     private KeyMapping lock;
     private KeyMapping wiki;
     private KeyMapping history;
+    private KeyMapping recipe;
+    private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
     private boolean available;
 
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
-                    Consumer<ItemKeyPressed> post,
+                    BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
                     BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot) {
         this.slotsEnabled = slotsEnabled;
         this.postSlot = postSlot;
         this.bridge = bridge;
+        this.recipeEnabled = recipeEnabled;
         this.historyEnabled = historyEnabled;
         this.wikiEnabled = wikiEnabled;
         this.post = post;
@@ -66,6 +69,8 @@ public final class ItemKeys {
             });
             available = true;
             registerSlot(category);
+            recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
+                    InputConstants.UNKNOWN.getValue(), category));
             try {
                 // Vanilla 26.4 uses F6 for debug options.
                 history = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_history",
@@ -116,6 +121,7 @@ public final class ItemKeys {
                 return false;
             }
             if (!available) return true;
+            if (recipe != null && recipe.matches(key) && recipeEnabled.getAsBoolean()) return lookup(screen, "recipe");
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;
@@ -140,6 +146,12 @@ public final class ItemKeys {
             return false;
         }
         var stack = hovered.slot().getItem();
+        if (action.equals("recipe")) {
+            var item = bridge.read(stack);
+            if (item.isEmpty()) return true;
+            post.accept(new ItemKeyPressed(action, item, "", List.of(), Optional.empty()));
+            return false;
+        }
         if (stack.getItem() instanceof BlockItem block && block.getBlock() instanceof StainedGlassPaneBlock
                 || stack.is(net.minecraft.world.item.Items.GLASS_PANE)) return false;
         var plain = ItemBridge.plain(stack);

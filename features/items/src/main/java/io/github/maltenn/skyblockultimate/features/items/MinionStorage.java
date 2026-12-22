@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -57,7 +58,8 @@ public final class MinionStorage implements Feature {
     private static final Id FULL_EVENT = Id.of("items.minion_storage_full");
 
     private final XpRates rates = new XpRates();
-    private final Set<String> announced = new HashSet<>();
+    private static final AcrossWarps<Set<String>> ANNOUNCED = new AcrossWarps<>(HashSet::new);
+    private Set<String> announced = new HashSet<>();
     private ValuePublisher<Double> xp, actions, items, coins;
     private ValuePublisher<Long> minutes, learned;
     private ValuePublisher<String> skill;
@@ -112,7 +114,11 @@ public final class MinionStorage implements Feature {
         context.on(PricesUpdated.class, ignored -> {
             if (reading != null) refresh();
         });
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> reset(id.isPresent())));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> announced = ANNOUNCED.of(values, id));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            announced = id.map(profile -> ANNOUNCED.of(values, profile)).orElseGet(HashSet::new);
+            reset(id.isPresent());
+        }));
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) reset(false);
         });

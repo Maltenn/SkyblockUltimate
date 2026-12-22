@@ -159,4 +159,16 @@ class OrderedRouteTest {
         assertTrue(values.get(OrderedRoute.STOP).isEmpty());
         assertTrue(values.get(OrderedRoute.DISTANCE).isEmpty());
     }
+
+    @Test
+    void progressReturnsAfterAWarp() {
+        visit(1, 10);
+        for (int i : new int[] {2, 3, 4, 1}) visit(i, 2);
+        assertEquals(1L, values.get(OrderedRoute.LAP).orElseThrow());
+        game.warp("mini9Z", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        lobby("mini1A");
+        visit(2, 10);
+        assertEquals(1L, values.get(OrderedRoute.LAP).orElseThrow());
+    }
 }

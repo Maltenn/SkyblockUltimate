@@ -28,8 +28,22 @@ final class VisitorBook {
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
     private final Set<String> waiting = new LinkedHashSet<>();
-    private final Map<String, Set<String>> announced = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    private Map<String, Set<String>> announced = told();
     private String last;
+
+    /** Rewards already announced per visitor. The owner keeps them while the player is away. */
+    static Map<String, Set<String>> told() {
+        return new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+    }
+
+    void announced(Map<String, Set<String>> told) {
+        announced = told;
+    }
+
+    /** Forgets visitors who left while the player was away: they may come back with the same reward. */
+    void onlyStill(List<String> names) {
+        announced.keySet().removeIf(name -> names.stream().noneMatch(name::equalsIgnoreCase));
+    }
 
     void waiting(List<String> names) {
         for (String previous : waiting) {
@@ -79,7 +93,6 @@ final class VisitorBook {
     void clear() {
         waiting.clear();
         entries.clear();
-        announced.clear();
         last = null;
     }
 }

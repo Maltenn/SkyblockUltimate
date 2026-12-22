@@ -146,6 +146,8 @@ final class OrderBook {
         // can be net of tax, so compare the quantity as well as the coin amount.
         boolean inItems = buy || !Double.isFinite(order.price);
         long available = inItems ? order.claimable : Math.round(order.claimable / order.price);
+        // The payout the menu showed, claimed whole: the tax missing from it is not another fill.
+        if (!inItems && Math.abs(coins - order.claimable) <= 1) available = amount;
         if (!order.full && amount > available) {
             order.filled += Math.min(order.remaining(), amount - available);
             order.progressAt = now;

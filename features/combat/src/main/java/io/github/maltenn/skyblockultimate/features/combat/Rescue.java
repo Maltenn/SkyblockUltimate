@@ -85,6 +85,7 @@ public final class Rescue implements Feature {
     private Subscription timer;
     private final RescueBook book = new RescueBook();
     private RescueRoutes routes;
+    private boolean identified;
     private String profile = "", side = "", rank = "", header = "";
     private List<String> quests = List.of();
     private long day;
@@ -127,7 +128,14 @@ public final class Rescue implements Feature {
         context.own(this::cancel);
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reset();
+            if (id.isEmpty() || identified) return;
+            identified = true;
+            // The tab list often comes before the profile line and does not repeat itself.
+            context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
+        }));
         reset();
         context.on(TabWidgetChanged.class, e -> {
             if (e.widget().isPresent()) tab(e.widget().get());

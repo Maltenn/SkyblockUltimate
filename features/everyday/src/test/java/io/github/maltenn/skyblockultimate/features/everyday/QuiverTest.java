@@ -204,4 +204,54 @@ class QuiverTest {
         game.kernel().settings().set(Quiver.SHOW, "bow_in_inventory");
         assertNotEquals(Element.EMPTY, Quiver.content(values));
     }
+
+    /** Hypixel opens a new connection on every island change. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+    }
+
+
+    @Test
+    void warpDoesNotRepeatTheWarning() {
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        lore("100");
+        assertEquals(List.of(100L), warnings);
+        ninth.clear();
+        warp();
+        lore("99");
+        assertEquals(List.of(100L), warnings);
+        ninth.clear();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        // The arrow can arrive before the profile line.
+        lore("98");
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        lore("97");
+        assertEquals(List.of(100L), warnings);
+        lore("2,000");
+        lore("90");
+        assertEquals(List.of(100L, 90L), warnings);
+    }
+
+    @Test
+    void anotherProfileAfterAWarpWarnsAgain() {
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        lore("100");
+        ninth.clear();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        chat("You are playing on profile: Banana");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000002");
+        lore("80");
+        assertEquals(List.of(100L, 80L), warnings);
+    }
 }

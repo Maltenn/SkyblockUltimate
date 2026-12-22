@@ -59,6 +59,9 @@ final class BoxBook {
         }
     }
 
+    /** Where a shard was read when it came from a search: results have no page of their own. */
+    private static final int SEARCH = -2;
+
     private record Entry(BoxShard shard, long pending, long sentAt, int home) {}
     private final Map<String, Entry> entries = new TreeMap<>();
     private final Map<Integer, Long> reads = new TreeMap<>();
@@ -83,11 +86,20 @@ final class BoxBook {
                 reads.remove(reading.page());
             }
         }
+        // Results of a search have a place in the search, not on the page of that number.
+        if (searching) entries.replaceAll((id, e) -> e.shard.page() != SEARCH ? e
+                : new Entry(e.shard.onPage(e.home), e.pending, e.sentAt, e.home));
         for (var shard : reading.shards()) {
             var old = entries.get(shard.id());
             int home = searching ? (old == null ? -1 : old.home) : shard.page();
-            entries.put(shard.id(), new Entry(shard, 0, 0, home));
+            entries.put(shard.id(), new Entry(searching ? shard.onPage(SEARCH) : shard, 0, 0, home));
         }
+    }
+
+    /** Whether our copy of this shard comes from another page than the one just read. */
+    boolean elsewhere(String id, Object page) {
+        var entry = entries.get(id);
+        return entry != null && page instanceof Long read && entry.shard.page() != (searching ? SEARCH : read);
     }
 
     Coverage coverage(long now) {

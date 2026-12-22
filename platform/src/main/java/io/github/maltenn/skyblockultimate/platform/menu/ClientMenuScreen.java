@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -52,7 +53,9 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
             if (type == null && UNKNOWN.add(item.itemId())) {
                 LoggerFactory.getLogger("skyblockultimate").warn("Unknown client item {}", item.itemId());
             }
-            var stack = new ItemStack(type == null ? Items.BARRIER : type, item.count());
+            var stack = item.skyblockId().flatMap(handle::icon).map(MinecraftPainter::build)
+                    .filter(icon -> !icon.isEmpty()).orElseGet(() -> new ItemStack(type == null ? Items.BARRIER : type));
+            stack.setCount(item.count());
             stack.set(DataComponents.CUSTOM_NAME, Component.literal(item.name()));
             if (item.glint()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             if (!item.lore().isEmpty()) {

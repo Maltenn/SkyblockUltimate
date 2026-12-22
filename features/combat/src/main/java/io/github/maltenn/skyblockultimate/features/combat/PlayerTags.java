@@ -41,6 +41,8 @@ public final class PlayerTags implements Feature {
     private String self = "";
     private TabList last;
     private boolean baseline;
+    /** Polls left before a list with only the player in it counts as complete. */
+    private int alone;
     private Set<String> present = new HashSet<>();
     private Set<String> incoming = new HashSet<>();
     private final Set<String> seen = new HashSet<>();
@@ -66,7 +68,7 @@ public final class PlayerTags implements Feature {
         context.on(ServerChanged.class, ignored -> resetLobby());
         context.on(MobsUpdated.class, event -> {
             if (handle == null) return;
-            self = event.self();
+            if (!event.self().isBlank()) self = event.self();
             update();
         });
         context.on(TabWidgetChanged.class, ignored -> readTab());
@@ -174,6 +176,7 @@ public final class PlayerTags implements Feature {
     private void resetLobby() {
         last = state.tabList();
         baseline = false;
+        alone = 0;
         seen.clear();
         present.clear();
         incoming.clear();
@@ -186,8 +189,12 @@ public final class PlayerTags implements Feature {
         poll = null;
         if (handle == null || !settings.get(LOBBY_ALERT)) return;
         // Player-only changes do not post widget events. Compare snapshot identity before parsing.
-        poll = context.scheduler().every(10, this::readTab);
+        poll = context.scheduler().every(10, () -> {
+            if (alone > 0 && --alone == 0) baseline = true;
+            readTab();
+        });
         baseline = false;
+        alone = 0;
         last = null;
         readTab();
     }
@@ -212,7 +219,13 @@ public final class PlayerTags implements Feature {
             context.service(Alerts.class).chat(name + " is in your lobby", entry.note());
             context.service(Triggers.class).fire(JOIN, Map.of("name", name));
         }
-        if (!incoming.isEmpty()) baseline = true;
+        // A new lobby lists the player alone for about a second before everyone else (live recording 2026-12-14).
+        if (!baseline && incoming.size() == 1 && incoming.contains(self.toLowerCase(Locale.ROOT))) {
+            if (alone == 0) alone = 6;
+        } else if (!incoming.isEmpty()) {
+            baseline = true;
+            alone = 0;
+        }
         var previous = present;
         present = incoming;
         incoming = previous;

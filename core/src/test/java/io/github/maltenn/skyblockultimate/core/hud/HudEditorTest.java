@@ -94,6 +94,42 @@ class HudEditorTest {
         editor.pointerUp(at(x1, y1, mods));
     }
 
+    /** The wheel, an arrow key or Delete while the button is still down edits the same card. */
+    @Test
+    void anEditInTheMiddleOfADragEndsTheDrag() {
+        List<Runnable> edits = List.of(() -> editor.scaleSelected(1.1f),
+                () -> editor.key(new KeyEvent(Key.LEFT, Modifiers.NONE)),
+                () -> editor.key(new KeyEvent(Key.DELETE, Modifiers.NONE)));
+        for (Runnable edit : edits) {
+            editor.pointerDown(at(20, 15, Modifiers.ALT));
+            editor.pointerMove(at(120, 65, Modifiers.ALT));
+            edit.run();
+            float x = editor.rects().get(purse).x();
+            assertTrue(x > 100, "the move so far is kept");
+            assertFalse(editor.dragging());
+            editor.pointerMove(at(130, 65, Modifiers.ALT));
+            editor.pointerUp(at(130, 65, Modifiers.ALT));
+            assertEquals(x, editor.rects().get(purse).x());
+            assertTrue(editor.undo());
+            assertTrue(editor.undo());
+            assertTrue(layout.base().isEmpty(), "both edits can be undone");
+            editor.select();
+        }
+    }
+
+    /** Its feature was switched off in the settings, or by the kernel, while the editor was open. */
+    @Test
+    void aSelectedCardThatIsGoneIsLetGo() {
+        editor.rects();
+        editor.select(purse, bits);
+        catalog.forget(purse);
+        assertEquals(Set.of(bits), editor.selection());
+        assertEquals(Set.of(bits, timer), editor.rects().keySet());
+        editor.align(HudEditor.Edge.LEFT);
+        editor.toggleHidden();
+        assertTrue(editor.off(bits));
+    }
+
     /** Round 12: the canvas has one card for the place; the list keeps a switch for each part. */
     @Test
     void cardsThatTakeTurnsAreOneCardOnTheCanvas() {

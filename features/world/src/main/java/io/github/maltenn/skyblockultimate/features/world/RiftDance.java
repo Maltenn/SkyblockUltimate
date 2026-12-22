@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
@@ -117,7 +118,7 @@ public final class RiftDance implements Feature {
                         "Dancing", Tone.ACCENT)).build()));
         context.own(this::leave);
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, SkyblockValues.PROFILE_ID,
-                SkyblockValues.PROFILE)) context.own(values.observe(key, ignored -> location()));
+                SkyblockValues.PROFILE, SkyblockValues.ALPHA)) context.own(values.observe(key, ignored -> location()));
         for (var key : List.of(HUD, AHEAD, COUNTDOWN, SOUNDS, LEARN))
             context.own(settings.onChange(key, ignored -> refresh()));
         context.own(settings.onChange(LEARNED, ignored -> {
@@ -136,7 +137,7 @@ public final class RiftDance implements Feature {
         boolean here = values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isPresent()
                 && values.get(SkyblockValues.AREA).filter(area ->
                         skyblock.compiled(DancePatterns.AREA).matcher(area).matches()).isPresent();
-        String key = values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE)).orElse("");
+        String key = Profiles.key(values).orElse("");
         if (dance != null && (!here || !key.equals(profile))) leave();
         if (!here || dance != null) return;
         profile = key;

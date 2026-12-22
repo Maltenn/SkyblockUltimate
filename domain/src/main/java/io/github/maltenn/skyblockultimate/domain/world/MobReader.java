@@ -41,6 +41,8 @@ public final class MobReader {
             "Keeper of (?:Diamond|Lapis|Emerald|Gold)", "Keeper of Diamond", "Keeper of Lapis",
             "Keeper of Emerald", "Keeper of Gold");
 
+    /** Status icons after the health or hits. Source: Feesh EntityUtils.kt, SBO OverlayExamples.kt; OBSERVED */
+    private static final String STATUS = "(?: [\\p{S}\\p{P}\\p{M}\\p{Co}Ж&&[^﴿]]+)*";
     /**
      * A mob's name tag: level, icons, name, then health with a heart (or Hypixel's heart glyph). Prefixes such as
      * "Corrupted" or dungeon attributes ("Flaming") stay part of the name. Source: SkyHanni MobFilter.kt; OBSERVED
@@ -51,8 +53,8 @@ public final class MobReader {
                     + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
                     + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) [IV]+)?"
-                    + " (?:[0-9]+ Hits?|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
-                    + "[❤\\x{e000}-\\x{f8ff}](?: ҉)?))?(?: ﴿)?",
+                    + " (?:[0-9]+ Hits?" + STATUS + "|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
+                    + "[❤\\x{e000}-\\x{f8ff}]" + STATUS + "))?(?: ﴿)?",
             "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
             "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
             "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
@@ -63,7 +65,9 @@ public final class MobReader {
             "﴾ [Lv500] Arachne 100k/100k ﴿", "﴾ [Lv200] Barbarian Duke X 70M/70M ﴿",
             "﴾ [Lv100] Endstone Protector 4.6M/5M ﴿", "﴾ [Lv400] Thunder 29M/35M ﴿",
             "[Lv1] Zombie ᛤ 2.1K/3k❤", "[Lv1]  Graveyard Zombie 100/100❤", "[Lv30]  Crypt Ghoul 2,000/2,000❤",
-            "[Lv183] ☠ Voidling Fanatic 750k/750k❤", "[Lv1]  Throwpo's Green Jerry 3 Hits", "SHINY PIG");
+            "[Lv183] ☠ Voidling Fanatic 750k/750k❤", "[Lv1]  Throwpo's Green Jerry 3 Hits", "SHINY PIG",
+            "[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯", "[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯✯Ж",
+            "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A");
     /**
      * The owner line under a slayer boss or summon. Source: SkyHanni MobFilter.kt ("'s SLAYER BOSS"), feesh
      * DeployablesTimer.kt and Skyblocker SlayerManager.java (the "Spawned by:" stand); OBSERVED
@@ -135,7 +139,7 @@ public final class MobReader {
         catalog.unverified(DungeonTags.ORB); // SkyHanni gives only prefixes. Tails need recording.
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
-        catalog.observed("SkyHanni MobFilter.kt", NAME);
+        catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);

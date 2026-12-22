@@ -88,6 +88,9 @@ final class VisitorStockBook {
         return GardenTab.name(VisitorOffer.uncharm(name.strip()));
     }
 
+    /** Takes the next stock reading as given, without an alert. */
+    void baseline() { offers.values().forEach(offer -> offer.first = true); }
+
     void partial() {
         if (last != null) offers.get(last).stale = true;
     }

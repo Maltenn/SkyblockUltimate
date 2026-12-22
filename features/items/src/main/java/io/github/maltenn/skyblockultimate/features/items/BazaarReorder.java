@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -44,7 +45,9 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
     public static final ValueKey<Double> PRICE = ValueKey.of("items.bazaar_cancelled_price", Double.class);
     public static final ValueKey<Long> SIGN = ValueKey.of("items.bazaar_reorder_sign", Long.class);
 
-    private final ReorderBook book = new ReorderBook();
+    private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
+    private static final AcrossWarps<ReorderBook> KEPT = new AcrossWarps<>(ReorderBook::new);
+    private ReorderBook book = new ReorderBook();
     private CancelMatch match = new CancelMatch();
     private Settings settings;
     private MenuButtons buttons;
@@ -78,8 +81,12 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
         amount = context.own(values.publish(AMOUNT));
         price = context.own(values.publish(PRICE));
         sign = context.own(values.publish(SIGN));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            book.clear();
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> book = KEPT.of(values, id));
+        context.own(() -> {
+            if (!settings.get(ENABLED)) KEPT.of(values).clear();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            book = id.map(profile -> KEPT.of(values, profile)).orElseGet(ReorderBook::new);
             match = new CancelMatch();
             product = null;
             refresh();

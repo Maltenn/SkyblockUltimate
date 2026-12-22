@@ -63,7 +63,8 @@ final class LeapRoster {
                 if (level.isEmpty()) level = prior.level();
             }
             boolean dead = role.equals("DEAD");
-            if (!dead) deaths.remove(key);
+            // The tab can lag behind the death line, so only a shown death ends here.
+            if (!dead && prior != null && prior.dead()) deaths.remove(key);
             var member = new Member(name, cls, level, dead);
             history.put(key, member);
             current.put(key, member);

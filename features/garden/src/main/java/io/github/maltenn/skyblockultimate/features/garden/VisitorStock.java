@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.*;
@@ -48,8 +49,14 @@ public final class VisitorStock implements Feature {
     static final ValueKey<Element> CARD = ValueKey.of(ID + "_card", Element.class);
     private static final SackStock UNKNOWN = new SackStock(List.of());
 
-    private VisitorStockBook book;
-    private Map<String, Long> inventory;
+    // The list is for shopping in the Hub, so it must survive the way there.
+    private static final class Trip {
+        final VisitorStockBook book = new VisitorStockBook();
+        Map<String, Long> inventory = Map.of();
+    }
+
+    private static final Kept<Trip> KEPT = new Kept<>(Trip::new);
+    private Trip trip;
     private SackStock sacks;
     private Optional<Menu> menu;
     private String current;
@@ -64,6 +71,7 @@ public final class VisitorStock implements Feature {
     private Prices prices;
     private Recipes recipes;
     private boolean seenInventory, seenSacks;
+    private boolean arriving;
     private Map<String, VisitorStockBook.Visitor> previous = Map.of();
     private ValuePublisher<Long> craftable;
     private ValuePublisher<Double> craftCost;
@@ -97,31 +105,42 @@ public final class VisitorStock implements Feature {
         panels = context.service(MenuPanels.class);
         owner = context.featureId();
         context.own(this::closePanel);
-        reset();
+        start(KEPT.open(context));
+        arriving = !trip.book.empty();
         sacks = values.get(SackStock.STOCK).orElse(UNKNOWN);
-        book.names(values.get(Visitors.NAMES));
+        trip.book.names(values.get(Visitors.NAMES));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Shopping list")
                 .placement(Placement.below(Id.of("garden.visitor_log"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(reader -> reader.get(CARD).orElse(Element.EMPTY))
                 .preview(CARD, VisitorStockCard.preview()).build()));
-        context.on(ProfileChanged.class, ignored -> reset());
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isEmpty()) return;
+            KEPT.forget(values);
+            start(KEPT.of(values));
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            var now = KEPT.of(values);
+            if (now != trip) start(now);
+        }));
         context.on(MenuChanged.class, event -> read(event.menu()));
         context.on(InventorySnapshot.class, event -> {
-            inventory = VisitorStockBook.count(event);
-            if (!book.empty()) refresh(seenInventory);
+            trip.inventory = VisitorStockBook.count(event);
+            if (!seenInventory) settle();
+            if (!trip.book.empty()) refresh(seenInventory);
             seenInventory = true;
         });
         context.on(PricesUpdated.class, ignored -> {
-            book.pricesChanged();
+            trip.book.pricesChanged();
             refresh();
         });
         context.own(values.observe(Visitors.NAMES, names -> {
-            book.names(names);
+            trip.book.names(names);
             refresh();
         }));
         context.own(values.observe(SackStock.STOCK, stock -> {
             sacks = stock.orElse(UNKNOWN);
+            if (stock.isPresent() && !seenSacks) settle();
             refresh(seenSacks);
             seenSacks = stock.isPresent();
         }));
@@ -131,7 +150,7 @@ public final class VisitorStock implements Feature {
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(),
                 VisitorWorldPatterns.VISITOR_PARTIAL, match -> {
-                    book.partial();
+                    trip.book.partial();
                     refresh();
                 }));
         for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, CRAFT, DEPTH, INVENTORY, HOURS, SKIP, ALERT, SOUND,
@@ -139,10 +158,15 @@ public final class VisitorStock implements Feature {
         read(context.service(SkyblockState.class).menu());
     }
 
-    private void reset() {
+    /** After a warp the first inventory and the first sack reading are no news. */
+    private void settle() {
+        if (arriving) trip.book.baseline();
+    }
+
+    private void start(Trip next) {
+        trip = next;
+        arriving = false;
         seenInventory = seenSacks = false;
-        book = new VisitorStockBook();
-        inventory = Map.of();
         sacks = UNKNOWN;
         menu = Optional.empty();
         current = null;
@@ -156,7 +180,7 @@ public final class VisitorStock implements Feature {
     private void read(Optional<Menu> open) {
         menu = open;
         current = island().equals("garden") ? open.flatMap(m ->
-                VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(book::read).orElse(null) : null;
+                VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(trip.book::read).orElse(null) : null;
         refresh();
     }
 
@@ -178,7 +202,7 @@ public final class VisitorStock implements Feature {
     private void refresh() { refresh(false); }
 
     private void refresh(boolean stockChanged) {
-        if (book.empty()) {
+        if (trip.book.empty()) {
             previous = Map.of();
             closePanel();
             if (values.get(MISSING).isEmpty()) return;
@@ -187,7 +211,7 @@ public final class VisitorStock implements Feature {
             triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
             return;
         }
-        var result = book.calculate(settings.get(INVENTORY) ? inventory : Map.of(), sacks, prices,
+        var result = trip.book.calculate(settings.get(INVENTORY) ? trip.inventory : Map.of(), sacks, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
                 settings.get(HOURS), settings.get(SKIP), recipes,
                 settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0);

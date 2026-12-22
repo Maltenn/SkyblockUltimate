@@ -25,6 +25,15 @@ final class SlayerSpawn {
     private record Sample(long time, long xp, SlayerKillXp.Step step) {
     }
 
+    /** The quest that was warned about; it outlives an island change. */
+    static final class Warning {
+        private String boss;
+        private long xp;
+    }
+
+    private Warning warning = new Warning();
+    /** No reading since arriving: a quest already past the limit is a state, not news. */
+    private boolean first = true;
     private final Map<String, DoubleSummaryStatistics> steps = new HashMap<>();
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
     private final InstantSource clock;
@@ -100,6 +109,9 @@ final class SlayerSpawn {
         // A UUID can arrive after the first quest sidebar. Only a switch invalidates those samples.
         profile = values.get(SkyblockValues.PROFILE_ID);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) {
+                return;
+            }
             if (profile.isPresent() && !profile.equals(id)) {
                 resetProfile();
             }
@@ -117,10 +129,22 @@ final class SlayerSpawn {
     private void resetProfile() {
         steps.clear();
         mobs.reset(true);
-        reset();
+        clear();
+        first = true;
     }
 
+    void warning(Warning kept) {
+        warning = kept;
+    }
+
+    /** The quest started or ended. */
     void reset() {
+        first = false;
+        warning.boss = null;
+        clear();
+    }
+
+    private void clear() {
         boss = null;
         bar = null;
         mobs.reset(false);
@@ -151,7 +175,7 @@ final class SlayerSpawn {
 
     void sidebar(Optional<SlayerTracker.Quest> quest) {
         if (quest.isPresent() && !quest.get().boss().equals(boss)) {
-            reset();
+            clear();
             boss = quest.get().boss();
         }
         // A partial or missing sidebar hides the estimates without starting a new quest.
@@ -173,6 +197,11 @@ final class SlayerSpawn {
             warned = false;
         }
         bar = progress;
+        boolean arrival = first;
+        first = false;
+        if (arrival && boss.equals(warning.boss) && xp >= warning.xp) {
+            warned = true;
+        }
         SlayerKillXp.Step paired = null;
         DoubleSummaryStatistics mean = steps.computeIfAbsent(boss, key -> new DoubleSummaryStatistics());
         if (!samples.isEmpty()) {
@@ -194,7 +223,7 @@ final class SlayerSpawn {
         needed.set(progress.total());
         left.set(remaining);
         percent.set(completion);
-        estimate(now);
+        estimate(now, arrival);
     }
 
     private long updateKills(long now) {
@@ -233,6 +262,10 @@ final class SlayerSpawn {
     }
 
     private void estimate(long now) {
+        estimate(now, false);
+    }
+
+    private void estimate(long now, boolean arrival) {
         long count = updateKills(now);
         long seconds = updateEta(now);
         double completion = 100.0 * bar.current() / bar.total();
@@ -243,6 +276,11 @@ final class SlayerSpawn {
         boolean nearTime = seconds > 0 && seconds <= settings.get(SlayerTracker.SPAWN_SOON_SECONDS);
         if (nearKills || nearTime || completion >= settings.get(SlayerTracker.SPAWN_SOON_PERCENT)) {
             warned = true;
+            warning.boss = boss;
+            warning.xp = bar.current();
+            if (arrival) {
+                return;
+            }
             triggers.fire(Id.of("slayer.spawn_soon"), Map.of("boss", boss, "percent", completion,
                     "xp_left", remaining, "kills_left", count, "eta_seconds", seconds));
             String title = nearTime && !nearKills ? "Boss in ~" + seconds + "s"

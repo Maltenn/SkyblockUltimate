@@ -163,4 +163,11 @@ class DataRepoClientTest {
         Files.deleteIfExists(cache.resolve("bundle.json.gz.bak"));
         assertEquals(GameData.Origin.BUNDLED, client(key).current().origin());
     }
+
+    @Test
+    void aReleaseAppliesEvenWhenItCannotBeCached() throws Exception {
+        publish(3, KILL, key);
+        cache = Files.writeString(cache.resolve("a-file"), "x").resolve("below"); // no folder can be made here
+        assertInstanceOf(DataRepoClient.Result.Updated.class, client(key).refresh());
+    }
 }

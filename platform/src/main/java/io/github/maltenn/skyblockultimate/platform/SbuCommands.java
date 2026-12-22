@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBookCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.TabWidgets;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfilePatterns;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileViewer;
@@ -212,6 +214,14 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> tab(mod, StringArgumentType.getString(ctx, "selection")))))
+                .then(ClientCommands.literal("recipe").executes(ctx -> recipe(ctx, mod, ""))
+                        .then(ClientCommands.argument("query", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    if (recipeEnabled(mod)) RecipeBook.suggestions(mod.services().recipes(),
+                                            mod.prices(), builder.getRemaining()).forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> recipe(ctx, mod, StringArgumentType.getString(ctx, "query")))))
                 .then(ClientCommands.literal("practice").executes(ctx -> practice(ctx, mod, ""))
                         .then(ClientCommands.argument("terminal", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
@@ -465,6 +475,23 @@ final class SbuCommands {
         mod.kernel().scheduler().scopedTo(TabWidgets.COMMAND).after(1, () ->
                 mod.services().triggers().fire(TabWidgets.COMMAND, java.util.Map.of("args", args)));
         return 1;
+    }
+
+    private static boolean recipeEnabled(SkyblockUltimateClient mod) {
+        return mod.session().context().onSkyblock() && mod.kernel().features().state(RecipeBook.ID) == FeatureState.ACTIVE;
+    }
+
+    private static int recipe(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
+        var request = RecipeBookCommand.run(input);
+        if (!recipeEnabled(mod)) say(ctx, "Enable Recipe book on SkyBlock");
+        else if (!request.error().isEmpty()) say(ctx, request.error());
+        else if (!RecipeBook.matches(mod.services().recipes(), mod.prices(), input)) say(ctx, "No recipe for " + input);
+        else {
+            mod.kernel().scheduler().scopedTo(RecipeBook.OPEN).after(1, () ->
+                    mod.services().triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", input)));
+            return 1;
+        }
+        return 0;
     }
 
     private static int practice(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {

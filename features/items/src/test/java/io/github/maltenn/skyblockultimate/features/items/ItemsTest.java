@@ -93,11 +93,11 @@ class ItemsTest {
 
     @Test
     void dragonMilestonesAndOverflow() {
-        assertEquals("To 100: 25.4M · To 200: 214M XP", tooltip(pet("GOLDEN_DRAGON", "LEGENDARY", 0)).getLast());
+        assertEquals("To 100: 25.4M · To 200: 210.3M XP", tooltip(pet("GOLDEN_DRAGON", "LEGENDARY", 0)).getLast());
         var hatched = tooltip(pet("GOLDEN_DRAGON", "LEGENDARY", 25_353_230));
-        assertEquals("Level 100 → 101  0%  0/1.9M XP", hatched.getFirst());
-        assertEquals("To 200: 188.7M XP", hatched.getLast());
-        assertEquals(List.of("Max level 200"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 214_023_230)));
+        assertEquals("Level 101 → 102  0%  0/5.6k XP", hatched.getFirst());
+        assertEquals("To 200: 184.9M XP", hatched.getLast());
+        assertEquals(List.of("Max level 200"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 210_255_385)));
         SkyblockItem maxed = pet("RABBIT", "COMMON", 9_024_785);
         assertEquals(List.of("Craft cost 4k", "Max +3.4M XP"), tooltip(maxed));
         harness.kernel().services().get(Settings.class).set(PetXp.SHOW_OVERFLOW, false);

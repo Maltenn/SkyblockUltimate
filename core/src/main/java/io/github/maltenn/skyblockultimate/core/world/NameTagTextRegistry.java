@@ -4,18 +4,19 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class NameTagTextRegistry implements NameTagText {
     private final ClientThread thread;
     private final ErrorSink errors;
     private final Set<Id> reported = new HashSet<>();
-    private final List<Entry> entries = new ArrayList<>();
+    // A failing rewriter can be switched off, and so removed, in the middle of a loop over these.
+    private final List<Entry> entries = new CopyOnWriteArrayList<>();
     private long version;
 
     public NameTagTextRegistry(ClientThread thread, ErrorSink errors) {
@@ -85,7 +86,7 @@ public final class NameTagTextRegistry implements NameTagText {
         return Optional.empty();
     }
 
-    private final List<PlayerEntry> playerEntries = new ArrayList<>();
+    private final List<PlayerEntry> playerEntries = new CopyOnWriteArrayList<>();
 
     private final class PlayerEntry implements Handle {
         final Id owner;

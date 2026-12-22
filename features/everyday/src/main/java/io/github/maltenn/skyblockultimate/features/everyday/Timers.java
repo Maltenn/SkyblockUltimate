@@ -6,6 +6,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.TimerClock.St
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -30,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -92,6 +94,18 @@ public final class Timers implements Feature {
     public static final Setting<Boolean> C_FINISH = C.finish;
     public static final Setting<Boolean> C_RESET = C.reset;
 
+    private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
+    /** Longest gap between two Hypixel servers. Coming back later is a new visit. */
+    private static final long TRANSFER_MILLIS = 60_000;
+
+    private static final class Kept {
+        final Map<String, TimerClock> clocks = new HashMap<>();
+        final Map<String, Long> last = new HashMap<>();
+        long leftAt;
+    }
+
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
     private FeatureContext context;
     private Settings settings;
     private Values values;
@@ -113,6 +127,12 @@ public final class Timers implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
+        kept = KEPT.of(values);
+        if (time.millis() - kept.leftAt > TRANSFER_MILLIS) forget();
+        context.own(() -> {
+            kept.leftAt = time.millis();
+            if (!settings.get(ENABLED)) forget();
+        });
         slots = List.of(new Slot(A), new Slot(B), new Slot(C));
         slots.get(0).install(Placement.screen(Anchor.TOP_RIGHT, -8, 32));
         slots.get(1).install(Placement.below(Id.of("everyday.timer_a"), 4));
@@ -121,6 +141,11 @@ public final class Timers implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> slots.forEach(Slot::loadBest)));
         context.own(() -> { if (listening != null) listening.close(); });
         inputs();
+    }
+
+    private void forget() {
+        kept.clocks.clear();
+        kept.last.clear();
     }
 
     private <T> ValuePublisher<T> publish(ValueKey<T> key) {
@@ -219,7 +244,7 @@ public final class Timers implements Feature {
 
     private final class Slot {
         final TimerSlot spec;
-        final TimerClock clock = new TimerClock();
+        final TimerClock clock;
         final ValuePublisher<String> state, name;
         final ValuePublisher<Long> seconds, runs, last, best;
         final ValuePublisher<Card> card;
@@ -233,6 +258,7 @@ public final class Timers implements Feature {
 
         Slot(TimerSlot spec) {
             this.spec = spec;
+            clock = kept.clocks.computeIfAbsent(spec.letter, ignored -> new TimerClock());
             state = publish(spec.state);
             name = publish(spec.display);
             seconds = publish(spec.time);
@@ -240,6 +266,8 @@ public final class Timers implements Feature {
             last = publish(spec.last);
             best = publish(spec.recordTime);
             card = publish(cardKey(spec));
+            previous = kept.last.getOrDefault(spec.letter, -1L);
+            if (previous >= 0) last.set(previous);
         }
 
         void install(Placement placement) {
@@ -384,6 +412,7 @@ public final class Timers implements Feature {
             }
             previous = result.getAsLong() / 100;
             last.set(previous);
+            kept.last.put(spec.letter, previous);
             long old = record;
             improved = TimerBest.better(kind, previous, old);
             if (improved) {

@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.fishing.BottleCharge.*
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -20,6 +21,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
 import java.util.function.Supplier;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /** Reads only the item's own id, lore and data. The first inventory has no previous snapshot
@@ -50,7 +52,10 @@ public final class ChargeBottle implements Feature {
     private ValuePublisher<Long> charging;
     private Map<BottleKind, Counts> counts = Map.of();
     private InventorySnapshot previous;
-    private Instant lastReminder;
+    private static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
+    /** When the last reminder came, kept over the restart that every island change brings. */
+    private static final AcrossWarps<AtomicReference<Instant>> REMINDED = new AcrossWarps<>(AtomicReference::new);
+    private AtomicReference<Instant> lastReminder;
     private SkyblockItem cachedItem;
     private Reading cachedReading;
     private Optional<SlotDecoration> cached = Optional.empty();
@@ -66,9 +71,16 @@ public final class ChargeBottle implements Feature {
         kind = context.own(values.publish(KIND));
         full = context.own(values.publish(FULL));
         charging = context.own(values.publish(CHARGING));
+        lastReminder = REMINDED.of(values);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) REMINDED.forget(values);
+        });
         context.scheduler().every(200, this::remind);
         reset();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            id.ifPresent(profile -> lastReminder = REMINDED.of(values, profile));
+            reset();
+        }));
         context.on(InventorySnapshot.class, this::inventory);
 
         Id owner = context.featureId();
@@ -142,7 +154,6 @@ public final class ChargeBottle implements Feature {
 
     private void reset() {
         previous = null;
-        lastReminder = null;
         cachedItem = null;
         counts = Map.of();
         publish();
@@ -215,8 +226,9 @@ public final class ChargeBottle implements Feature {
         if (!settings.get(REMINDER) || !values.get(FishingTracker.ACTIVE).orElse(false)
                 || counts.isEmpty() || counts.values().stream().anyMatch(c -> c.empty() > 0)) return;
         Instant now = clock.instant();
-        if (lastReminder != null && now.isBefore(lastReminder.plusSeconds(settings.get(REMINDER_MINUTES) * 60))) return;
-        lastReminder = now;
+        Instant last = lastReminder.get();
+        if (last != null && now.isBefore(last.plusSeconds(settings.get(REMINDER_MINUTES) * 60))) return;
+        lastReminder.set(now);
         var kinds = counts.keySet();
         String labels = kinds.stream().map(BottleKind::label).collect(Collectors.joining(", "));
         String ids = kinds.stream().map(BottleKind::id).collect(Collectors.joining(","));

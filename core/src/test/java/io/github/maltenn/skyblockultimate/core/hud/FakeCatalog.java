@@ -37,6 +37,12 @@ final class FakeCatalog implements WidgetCatalog {
         return key;
     }
 
+    void forget(Id id) {
+        ids.remove(id);
+        sizes.remove(id);
+        defaults.remove(id);
+    }
+
     /** Cards that share another card's place. */
     final Map<Id, Id> places = new HashMap<>();
 

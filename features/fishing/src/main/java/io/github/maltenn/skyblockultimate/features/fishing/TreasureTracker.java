@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -72,7 +73,12 @@ public final class TreasureTracker implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private TreasureLog log;
-    private boolean cast, warned;
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.treasure.enabled", true);
+    /** The streaks and last catch outlive the restart that every island change brings. */
+    private static final AcrossWarps<TreasureLog.Run> RUN = new AcrossWarps<>(TreasureLog.Run::new);
+    private TreasureLog.Run run;
+    private boolean cast;
+    private long dryBefore = -1;
     private long previousReels, previousCatches;
     private ValuePublisher<Long> session, good, great, outstanding, total, rate, value, streak, best;
     private ValuePublisher<Long> dry, dryGreat, dryOutstanding, dyes, dryDye;
@@ -93,6 +99,9 @@ public final class TreasureTracker implements Feature {
             public void add(String key, long amount) { tracker.add(key, amount); }
             public String read(String key) { return tracker.label(key).orElse("0"); }
             public void write(String key, String text) { tracker.setLabel(key, text); }
+        }, run = RUN.of(values));
+        context.own(() -> {
+            if (!settings.get(ENABLED)) RUN.forget(values);
         });
         session = context.own(values.publish(SESSION));
         good = context.own(values.publish(GOOD));
@@ -120,10 +129,11 @@ public final class TreasureTracker implements Feature {
         context.own(settings.onChange(SHOW_VALUE, ignored -> refresh()));
         context.own(settings.onChange(DRY_ALERT, ignored -> refresh()));
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> refresh()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            cast = warned = false;
-            log.reset();
-            last.clear();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            cast = false;
+            dryBefore = -1;
+            id.ifPresent(profile -> run = RUN.of(values, profile));
+            log.resume(run);
             publish();
         }));
         cast = values.get(SkyblockValues.BOBBER_TENTHS).isPresent();
@@ -164,7 +174,7 @@ public final class TreasureTracker implements Feature {
         long before = log.streak();
         var result = log.treasure(grade, amount, clock.instant());
         String quantity = coins ? String.format(Locale.US, "%,d ", count) : count == 1 ? "" : count + "x ";
-        last.set(grade + " · " + quantity + item);
+        run.last = grade + " · " + quantity + item;
         publish();
         triggers.fire(Id.of("fishing.treasure_catch"), Map.of("grade", grade.name(), "item", item,
                 "count", count, "value", amount, "streak", result.streak(), "dry_before", result.dryBefore()));
@@ -201,7 +211,6 @@ public final class TreasureTracker implements Feature {
         if (previousReels > tracker.session("reels") || previousCatches >
                 tracker.session("good") + tracker.session("great") + tracker.session("outstanding")) {
             log.reset();
-            last.clear();
             previousReels = previousCatches = 0;
         }
     }
@@ -223,6 +232,8 @@ public final class TreasureTracker implements Feature {
         total.set(amount("good", true) + amount("great", true) + amount("outstanding", true));
         rate.set(Math.round(tracker.perHour("good") + tracker.perHour("great") + tracker.perHour("outstanding")));
         value.set(amount("value", false));
+        if (run.last == null) last.clear();
+        else last.set(run.last);
         streak.set(log.streak());
         best.set(log.bestProfile());
         dry.set(log.dryAny());
@@ -233,9 +244,10 @@ public final class TreasureTracker implements Feature {
         if (previousReels < 20) share.clear();
         else share.set(100.0 * tracker.session("matched") / previousReels);
         long threshold = settings.get(DRY_ALERT);
-        if (log.dryAny() == 0) warned = false;
-        if (!warned && threshold > 0 && log.dryAny() == threshold) {
-            warned = true;
+        // Only a reel that just crossed it counts, not a dry count read after a warp or restart.
+        boolean crossed = log.dryAny() == dryBefore + 1;
+        dryBefore = log.dryAny();
+        if (crossed && threshold > 0 && dryBefore == threshold) {
             triggers.fire(Id.of("fishing.treasure_dry"), Map.of("reels", threshold, "grade", "any"));
         }
         if (!settings.get(HUD) || !values.get(FishingTracker.ACTIVE).orElse(false)) {

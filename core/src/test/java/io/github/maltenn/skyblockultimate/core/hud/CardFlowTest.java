@@ -146,4 +146,18 @@ class CardFlowTest {
         CardFlow.settle(r, List.of(A, B), placements::get, Set.of(B), Set.of(), List.of(bar), SCREEN);
         assertEquals(new Rect(4, 4, 150, 20), r.get(A), "placed by the player");
     }
+
+    @Test
+    void aStackThatWouldHangOffTheScreenIsPlacedCardByCard() {
+        card(A, 60, 40, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 40, Placement.below(A, 4));
+        card(C, 60, 40, Placement.below(B, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B, C), Set.of());
+        var drawn = r.values().stream().map(rect -> PlacementResolver.clamp(rect, SCREEN)).toList();
+        for (int i = 0; i < drawn.size(); i++) {
+            for (int j = i + 1; j < drawn.size(); j++) {
+                org.junit.jupiter.api.Assertions.assertFalse(drawn.get(i).intersects(drawn.get(j)), drawn.toString());
+            }
+        }
+    }
 }

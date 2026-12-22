@@ -132,4 +132,32 @@ class DungeonsTest {
         assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"));
         assertEquals(Optional.of(2L), values.get(DungeonStats.RUNS));
     }
+
+    @Test
+    void failedRunIsNoPersonalBest() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        harness.accept(sidebar("02m 00s", "30% (90)"));
+        harness.ticks(10);
+        harness.accept(chat("Team Score: 104 (C)"));
+        assertEquals(0L, settings.get(DungeonStats.best("F7")));
+        assertEquals(Optional.of(104L), values.get(DungeonStats.LAST_SCORE));
+        harness.accept(chat(" ☠ Defeated Necron in 2m 0s"));
+        assertEquals(120L, settings.get(DungeonStats.best("F7")), "the defeat line can follow the score");
+        harness.accept(sidebar("01m 50s", "30% (90)"));
+        harness.ticks(10);
+        harness.accept(chat(" ☠ Defeated Necron in 1m 50s"));
+        harness.accept(chat("Team Score: 200 (B)"));
+        assertEquals(110L, settings.get(DungeonStats.best("F7")));
+    }
+
+    @Test
+    void clockUsesPlainDigitsInEveryLanguage() {
+        var before = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"));
+            assertEquals("6:05", DungeonRun.clock(365));
+        } finally {
+            java.util.Locale.setDefault(before);
+        }
+    }
 }

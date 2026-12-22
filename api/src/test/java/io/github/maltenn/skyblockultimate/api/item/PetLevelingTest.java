@@ -31,6 +31,7 @@ class PetLevelingTest {
         for (int level = 1; level < curve.cap(); level++) {
             int cost = curve.cost(level);
             assertEquals(total, curve.totalFor(level));
+            if (cost == 0) continue; // A hatched dragon skips level 100.
             assertEquals(new PetLeveling.Progress(level, 0, cost, max - total, 0), curve.levelAt(total));
             total += cost;
             assertEquals(new PetLeveling.Progress(level, cost - 0.25, cost, max - total + 0.25, 0),
@@ -54,8 +55,13 @@ class PetLevelingTest {
             PetLeveling dragon = new PetLeveling(type, Rarity.LEGENDARY);
             assertEquals(200, dragon.cap());
             assertEquals(25_353_230, dragon.totalFor(100));
-            assertEquals(1_886_700, dragon.cost(100));
-            assertEquals(214_023_230, dragon.totalFor(200));
+            assertEquals(0, dragon.cost(100));
+            assertEquals(5_555, dragon.cost(101));
+            assertEquals(1_886_700, dragon.cost(102));
+            assertEquals(1_886_700, dragon.cost(199));
+            assertEquals(210_255_385, dragon.totalFor(200));
+            assertEquals(99, dragon.levelAt(25_353_229.5).level());
+            assertEquals(new PetLeveling.Progress(101, 0, 5_555, 184_902_155, 0), dragon.levelAt(25_353_230));
             checkBoundaries(dragon);
         }
         assertEquals(100, new PetLeveling("Golden Dragon", Rarity.LEGENDARY).cap());

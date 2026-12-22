@@ -115,4 +115,21 @@ class SettingsPersistenceTest {
         assertEquals("not json at all", Files.readString(dir.resolve("settings.json.broken")));
         assertEquals(1, problems.size());
     }
+
+    @Test
+    void aFileThatCannotBeReadFallsBackToThePreviousVersion() throws IOException {
+        Files.writeString(AtomicFiles.backupOf(file), "{\"_version\":1,\"garden.timer.seconds\":70}");
+        Files.createDirectory(file); // reading it fails, as when another program holds the file
+        var persistence = open();
+        assertEquals(LoadResult.LOADED_FROM_BACKUP, persistence.load());
+        assertEquals(70, store.get(SECONDS));
+    }
+
+    @Test
+    void oneMistypedNameDoesNotResetTheRest() throws IOException {
+        Files.writeString(file, "{\"_version\":1,\"Garden Timer\":5,\"garden.timer.seconds\":70}");
+        var persistence = open();
+        assertEquals(LoadResult.LOADED, persistence.load());
+        assertEquals(70, store.get(SECONDS));
+    }
 }

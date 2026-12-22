@@ -65,6 +65,16 @@ class OrderBookTest {
     }
 
     @Test
+    void taxInsideTheMenuPayoutIsNotAnotherFill() {
+        var offer = book.setup(false, "Clay", 2000, 200_000, 1);
+        offer.filled = 1000;
+        offer.claimable = 98_750;
+        book.claimed(false, "Clay", 1000, 98_750, 100, 2);
+        assertEquals(1000, offer.filled);
+        assertEquals(0, offer.claimable);
+    }
+
+    @Test
     void refundsAndAmbiguousRefunds() {
         book.sync(List.of(wheat(2)), 1);
         book.cancelledBuy(40.3);

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -85,8 +86,15 @@ public final class QueenAnt implements Feature {
     private QueenSearch search;
     private Mob queen;
     private Vec3 feet;
-    private long foundAt, lastSeen, hills, hits;
-    private String profile;
+    private long foundAt, lastSeen;
+    /** Counts of this session, which a warp does not end. */
+    private static final class Session {
+        long hills;
+        long hits;
+    }
+
+    private static final Kept<Session> KEPT = new Kept<>(Session::new);
+    private Session session;
 
     @Override
     public void activate(FeatureContext context) {
@@ -105,12 +113,11 @@ public final class QueenAnt implements Feature {
         anthills = context.own(values.publish(ANTHILLS));
         queens = context.own(values.publish(QUEENS));
         context.own(this::stop);
-        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
-        resetSession();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, next -> next.ifPresent(id -> {
-            if (profile != null && !profile.equals(id)) resetSession();
-            profile = id;
-        })));
+        start(KEPT.open(context));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            var next = KEPT.of(values);
+            if (next != session) start(next);
+        }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> island()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), AntPatterns.ANTHILL,
@@ -148,11 +155,11 @@ public final class QueenAnt implements Feature {
         clear();
     }
 
-    private void resetSession() {
+    private void start(Session next) {
         clear();
-        hills = hits = 0;
-        set(ANTHILLS, anthills, hills);
-        set(QUEENS, queens, hits);
+        session = next;
+        set(ANTHILLS, anthills, session.hills);
+        set(QUEENS, queens, session.hits);
     }
 
     private void clear() {
@@ -169,7 +176,7 @@ public final class QueenAnt implements Feature {
 
     private void destroyed() {
         if (demand == null) return;
-        set(ANTHILLS, anthills, ++hills);
+        set(ANTHILLS, anthills, ++session.hills);
         triggers.fire(DESTROYED, Map.of());
         if (queen != null) return;
         long now = clock.millis();
@@ -236,7 +243,7 @@ public final class QueenAnt implements Feature {
         queen = hit;
         feet = player;
         lastSeen = foundAt = now;
-        set(QUEENS, queens, ++hits);
+        set(QUEENS, queens, ++session.hits);
         render();
         if (settings.get(TITLE)) alerts.notice("minecraft:spider_eye", "Queen Ant!", 2.5);
         else alerts.line("Queen Ant!", 2.5);

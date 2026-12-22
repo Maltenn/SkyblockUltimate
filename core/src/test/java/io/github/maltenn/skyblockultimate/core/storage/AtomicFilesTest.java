@@ -51,4 +51,23 @@ class AtomicFilesTest {
     void missingFileIsEmpty() throws IOException {
         assertTrue(read(dir.resolve("absent.json")).isEmpty());
     }
+
+    @Test
+    void aFileThatCannotBeReadFallsBackToTheBackup(@TempDir Path folder) throws IOException {
+        Path file = Files.createDirectory(folder.resolve("held.json"));
+        Files.writeString(AtomicFiles.backupOf(file), "older");
+        assertEquals("older", new String(AtomicFiles.read(file, bytes -> true).orElseThrow()));
+    }
+
+    @Test
+    void aFileThatIsNoJsonIsReplacedByItsBackup() throws IOException {
+        Path file = dir.resolve("progress.json");
+        AtomicFiles.write(file, "{\"done\":[1]}".getBytes(UTF_8));
+        AtomicFiles.write(file, "{\"done\":[1,2]}".getBytes(UTF_8));
+        for (String damaged : new String[] {"", "\0\0\0", "{\"done\":[1", "text"}) {
+            Files.writeString(file, damaged);
+            assertEquals("{\"done\":[1]}", new String(AtomicFiles.read(file, AtomicFiles::isJson).orElseThrow(),
+                    UTF_8), damaged);
+        }
+    }
 }

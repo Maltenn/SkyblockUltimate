@@ -66,6 +66,7 @@ public final class DamageNumbers implements Feature {
     private Triggers triggers;
     private Tracker tracker;
     private NameTagText.Handle handle;
+    private static final WarpMemory<DamageLedger> MEMORY = new WarpMemory<>(DamageLedger::new, WarpMemory.SESSION);
     private DamageLedger ledger;
     private SplashStack stack;
     private boolean identified;
@@ -74,7 +75,6 @@ public final class DamageNumbers implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        ledger = new DamageLedger();
         stack = new SplashStack();
         pending = -1;
         mobs = context.service(Mobs.class);
@@ -91,6 +91,16 @@ public final class DamageNumbers implements Feature {
         biggest = context.own(values.publish(BIGGEST));
         session = context.own(values.publish(SESSION));
         best = context.own(values.publish(BEST));
+        ledger = MEMORY.open(context, fresh -> {
+            ledger = fresh;
+            biggest.clear();
+            session.clear();
+        });
+        ledger.clearWindow();
+        if (ledger.biggest() >= 0) {
+            biggest.set(ledger.biggest());
+            session.set(ledger.total());
+        }
         handle = context.own(context.service(NameTagText.class).add(context.featureId(), this::rewrite));
         for (Setting<?> setting : List.of(COMPACT, DIGITS, MIN, CRIT_STYLE, MERGE, DPS_RANGE, BIG_HIT)) {
             context.own(settings.onChange(setting, ignored -> {

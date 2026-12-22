@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -51,7 +52,8 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
     private boolean feedback;
     private Optional<SlotDecoration> mark;
     private ValuePublisher<Long> blocked;
-    private long inputs;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
     private Triggers triggers;
 
     @Override
@@ -62,7 +64,8 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
         Values values = context.service(Values.class);
         var count = context.own(values.publish(COUNT));
         blocked = context.own(values.publish(BLOCKED));
-        blocked.set(0L);
+        session = COUNTS.of(values);
+        blocked.set(session.count);
         slots = SlotSet.parse(settings.get(SLOTS));
         count.set((long) slots.size());
         context.own(settings.onChange(SLOTS, text -> {
@@ -119,7 +122,7 @@ public final class SlotLock implements Feature, ItemGuard.Guard {
         SkyblockItem first = items.getFirst();
         long slot = stopped.get(first);
         stopped.clear();
-        blocked.set(++inputs);
+        blocked.set(++session.count);
         triggers.fire(STOPPED, Map.of("slot", slot, "action", action.name().toLowerCase(Locale.ROOT),
                 "item", first.name()));
         return () -> { };

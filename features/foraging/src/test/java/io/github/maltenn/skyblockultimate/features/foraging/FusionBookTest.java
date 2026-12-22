@@ -39,7 +39,10 @@ class FusionBookTest {
         assertEquals(35, saved.total().made - saved.total().used);
         assertEquals(-5, saved.delta("SHARD_BAT"));
         assertEquals(3, saved.delta("SHARD_BOLT"));
-        saved.boxRead();
+        saved.boxRead("SHARD_BAT"::equals);
+        assertEquals(-5, saved.delta("SHARD_BAT"));
+        assertEquals(0, saved.delta("SHARD_BOLT"));
+        saved.boxRead(id -> false);
         assertEquals(0, saved.delta("SHARD_BAT"));
     }
 }

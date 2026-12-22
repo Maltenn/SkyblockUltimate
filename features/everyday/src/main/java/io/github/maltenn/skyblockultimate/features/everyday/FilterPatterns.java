@@ -59,7 +59,7 @@ final class FilterPatterns {
             "+5 Kill Combo +3%  Magic Find",
             "+10 Kill Combo +10 coins per kill",
             "+20 Kill Combo +15☯ Combat Wisdom",
-            "+50 Kill Combo", "+175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
+            "+50 Kill Combo", "+175 Kill Combo", "+1,175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
             "Your Kill Combo has expired! You reached a 11 Kill Combo!");
 
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */

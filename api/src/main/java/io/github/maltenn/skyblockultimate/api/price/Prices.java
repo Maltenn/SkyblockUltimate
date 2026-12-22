@@ -15,6 +15,10 @@ import java.util.OptionalDouble;
  */
 @Experimental
 public interface Prices {
+    /** Revision of the item names used for search. */
+    @Experimental
+    default long catalogVersion() { return 0; }
+
     @Experimental
     default Valuation valuation() {
         return Valuation.MARKET;

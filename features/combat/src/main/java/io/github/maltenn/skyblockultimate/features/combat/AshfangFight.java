@@ -15,23 +15,27 @@ final class AshfangFight {
 
     static final class Stats {
         long kills, bestMs, totalMs, souls;
+        /** Kills whose start we saw. Only these have a time. */
+        long timed;
 
-        long averageMs() { return kills == 0 ? 0 : totalMs / kills; }
+        long averageMs() { return timed == 0 ? 0 : totalMs / timed; }
 
         String encode() {
-            return "v1," + kills + "," + bestMs + "," + totalMs + "," + souls;
+            return "v1," + kills + "," + bestMs + "," + totalMs + "," + souls + "," + timed;
         }
 
         static Stats decode(String label) {
             var stats = new Stats();
             String[] fields = label.split(",", -1);
-            if (fields.length != 5 || !fields[0].equals("v1")) return stats;
+            if (fields.length != 5 && fields.length != 6 || !fields[0].equals("v1")) return stats;
             try {
                 stats.kills = Long.parseLong(fields[1]);
                 stats.bestMs = Long.parseLong(fields[2]);
                 stats.totalMs = Long.parseLong(fields[3]);
                 stats.souls = Long.parseLong(fields[4]);
-                if (stats.kills < 0 || stats.bestMs < 0 || stats.totalMs < stats.bestMs || stats.souls < 0)
+                stats.timed = fields.length == 6 ? Long.parseLong(fields[5]) : stats.kills;
+                if (stats.kills < 0 || stats.bestMs < 0 || stats.totalMs < stats.bestMs || stats.souls < 0
+                        || stats.timed < 0 || stats.timed > stats.kills)
                     return new Stats();
                 return stats;
             } catch (NumberFormatException invalid) {
@@ -46,6 +50,8 @@ final class AshfangFight {
     private Frame previous = Frame.EMPTY;
     private long start, lastBoss, frozenUntil, recallAt = -1, killedAt = -1;
     private boolean pendingSoul, announced;
+    /** False when the fight was already running when we came. */
+    boolean timed;
     State state = State.IDLE;
     long delivered, deaths, health, maximum;
     String candidate;
@@ -60,9 +66,10 @@ final class AshfangFight {
         return recallAt < 0 || now >= recallAt + 3000 ? -1 : Math.max(0, recallAt - now);
     }
 
-    private boolean begin(long now) {
+    private boolean begin(long now, boolean fromStart) {
         if (active() || (killedAt >= 0 && now - killedAt < 10_000)) return false;
         state = State.ON;
+        timed = fromStart;
         start = lastBoss = now;
         delivered = deaths = health = maximum = 0;
         warned.clear();
@@ -71,7 +78,11 @@ final class AshfangFight {
     }
 
     boolean freeze(long now) {
-        boolean started = begin(now);
+        return freeze(now, false);
+    }
+
+    boolean freeze(long now, boolean baseline) {
+        boolean started = begin(now, !baseline);
         if (active()) frozenUntil = now + 3000;
         return started;
     }
@@ -96,7 +107,8 @@ final class AshfangFight {
         Mob boss = frame.boss();
         long hp = boss == null ? -1 : boss.health().orElse(-1);
         long max = boss == null ? -1 : boss.maxHealth().orElse(-1);
-        boolean started = (!frame.blazes().isEmpty() || (hp >= 0 && hp < max)) && begin(now);
+        boolean started = (!frame.blazes().isEmpty() || (hp >= 0 && hp < max))
+                && begin(now, !baseline && (hp < 0 || hp >= max * .8));
         if (!active()) return new Changes(false, false, false, List.of());
         if (boss != null) lastBoss = now;
         if (frame.candidate() != null) candidate = frame.candidate();
@@ -152,8 +164,11 @@ final class AshfangFight {
         killedAt = now;
         end(State.DONE);
         long duration = elapsed(now);
-        stats.totalMs += duration;
-        if (++stats.kills == 1 || duration < stats.bestMs) stats.bestMs = duration;
+        stats.kills++;
+        if (timed) {
+            stats.totalMs += duration;
+            if (++stats.timed == 1 || duration < stats.bestMs) stats.bestMs = duration;
+        }
         return true;
     }
 }

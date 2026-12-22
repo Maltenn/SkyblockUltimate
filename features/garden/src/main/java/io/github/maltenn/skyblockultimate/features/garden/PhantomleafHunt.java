@@ -50,8 +50,11 @@ final class PhantomleafHunt {
                 || !(sound.volume() > 0 && sound.volume() < 1)) return false;
         var feet = position.get();
         if (last != null && sound.atMillis() - last.time() < 80 && sameBlock(last.feet(), feet)) return false;
+        // The volume was measured where the server last saw the player. As in SkyHanni's
+        // PhantomleafSolver.kt, only a second drum on the same spot is exact enough to use.
+        boolean still = last != null && last.feet().x() == feet.x() && last.feet().z() == feet.z();
         last = new Reading(feet, sound.position(), sound.atMillis(), 30 * (1.0 - sound.volume()));
-        if (field.narrow(feet, last.distance(), tolerance)) restartedUntil = last.time() + 5000;
+        if (still && field.narrow(feet, last.distance(), tolerance)) restartedUntil = last.time() + 5000;
         return true;
     }
 

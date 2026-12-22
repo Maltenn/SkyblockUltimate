@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.event.Event;
@@ -154,5 +155,28 @@ class PickupLogTest {
         post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
         assertTrue(values.get(PickupLog.LAST_VALUE).isEmpty());
         assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
+    }
+
+    private void connect(int profile) {
+        replay.accept(new Facts.Connection(true));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        replay.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "mining_3", null));
+        replay.accept(new Facts.Chat(GameText.of("You are playing on profile: P" + profile), false));
+        replay.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + profile), false));
+        now = now.plusSeconds(3);
+    }
+
+    @Test void sessionSurvivesAWarpButNotAProfileSwitch() {
+        connect(1);
+        post(new ItemGained("COAL", "COAL", "Coal", 3));
+        connect(1);
+        assertEquals(3L, values.get(PickupLog.ITEMS).orElseThrow());
+        post(new ItemGained("COAL", "COAL", "Coal", 2));
+        assertEquals(5L, values.get(PickupLog.ITEMS).orElseThrow());
+        assertEquals(50, values.get(PickupLog.TOTAL).orElseThrow());
+        connect(2);
+        assertTrue(values.get(PickupLog.ITEMS).isEmpty());
+        post(new ItemGained("COAL", "COAL", "Coal", 1));
+        assertEquals(1L, values.get(PickupLog.ITEMS).orElseThrow());
     }
 }
