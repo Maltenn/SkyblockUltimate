@@ -22,6 +22,7 @@ import java.util.*;
 
 @RegisterFeature(id = "world.diana_loot", islands = {"hub"})
 public final class DianaLoot implements Feature {
+    static final Id TRACKER = Id.of("diana_loot");
     private static final String PREFIX = "world.diana_loot.";
     private static final String OUTPUT = "world.diana_loot_";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
@@ -71,7 +72,7 @@ public final class DianaLoot implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
-        tracker = context.service(Trackers.class).tracker(Id.of("diana_loot"));
+        tracker = context.service(Trackers.class).tracker(TRACKER);
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
         prices = context.service(Prices.class);
@@ -351,6 +352,11 @@ public final class DianaLoot implements Feature {
         tracker.setLabel("session", session.encode());
         tracker.setLabel("profile", profile.encode());
         tracker.setLabel(prefix + "loot", term.encode());
+        var worth = term.summary(this::price, false);
+        if (worth.rows().isEmpty() || worth.rows().stream().anyMatch(row -> row.value() >= 0)) {
+            tracker.setLabel(prefix + "worth", "v1," + worth.profit() + ","
+                    + prices.valuation().name().toLowerCase(Locale.ROOT) + "," + worth.unknown());
+        }
         refresh();
     }
 

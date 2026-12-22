@@ -254,6 +254,7 @@ public final class CardIcons {
             Map.entry("world.diana_rates", new Icon("minecraft:spyglass", 0x63B5FF)),
             Map.entry("world.diana_crown", new Icon("minecraft:golden_helmet", 0xF0C541)),
             Map.entry("world.diana_loot", new Icon("minecraft:chest", 0xF0C541)),
+            Map.entry("world.diana_history", new Icon("minecraft:book", 0xF0C541)),
             Map.entry("world.enigma_souls", new Icon("minecraft:player_head", 0xB04FE0)),
             Map.entry("world.hoppity_eggs", new Icon("minecraft:egg", 0xF0C541)),
             Map.entry("world.mcgrubber", new Icon("minecraft:cooked_beef", 0xFF9F6B)),

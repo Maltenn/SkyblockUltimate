@@ -319,6 +319,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Crown of Avarice](combat-fishing.md#crown-of-avarice-worlddiana_crown) | Coins your Crown of Avarice consumed this session, this term and on the profile, with time to the next digit and to 1B | `world.diana_crown` with `.hud`, `.maxed_line`, `.sound` |
 | [Diana odds](combat-fishing.md#diana-odds-worlddiana_rates) | Creature, dry-streak, kill and loot-share chances while hunting | `world.diana_rates` with `.hud`, `.tracking`, `.burrow_tracking`, `.magic_find`, `.griffin`, `.streak` |
 | [Diana loot](combat-fishing.md#diana-loot-worlddiana_loot) | Drops and profit per burrow and active hour after the first dig | `world.diana_loot` with `.hud`, `.scope`, `.rows`, `.loot_share`, `.burrow_coins`, `.scavenger`, `.crown_coins_profit`, `.pause_after`, `.extra_items`, `.drop_line`, `.line_min`, `.goal` |
+| [Diana history](combat-fishing.md#diana-history-worlddiana_history) | `/sbu diana` compares saved terms on any island | `world.diana_history` with `.metric`, `.prices`, `.events`, `.seconds`, `.min_minutes` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
@@ -1969,6 +1970,19 @@ Unknown values are absent. The panel and baseline switches affect display only.
 
 `foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
 `shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).
+
+### Diana history
+
+Finished events only. These Long values follow the chosen price basis and crown setting.
+Unknown values are absent. Compare `world.diana_loot_per_hour` with
+`diana.history_average_per_hour` in a rule. No new triggers.
+
+| Value | Meaning |
+| --- | --- |
+| `diana.history_events` | Recorded finished events, including creature-only years |
+| `diana.history_best_profit`, `diana.history_best_year` | Highest eligible profit and its year |
+| `diana.history_average_profit`, `diana.history_average_per_hour` | Mean eligible profit and mean of available hourly rates |
+| `diana.history_last_profit`, `diana.history_last_per_hour` | Most recent finished event's profit and hourly rate when recorded |
 
 ### Diana gear
 
