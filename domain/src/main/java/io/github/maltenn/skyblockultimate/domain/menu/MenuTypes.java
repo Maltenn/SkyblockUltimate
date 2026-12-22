@@ -151,6 +151,9 @@ public final class MenuTypes {
             /* Source: SkyHanni InstanceChestAPI.kt; OBSERVED */
             observed("kuudra_rewards", "SkyHanni InstanceChestAPI.kt", "Kuudra - (?<detail>.+)", "Kuudra - Infernal Tier", "Kuudra - Infernal"),
             /* Source: live recording 2026-12-14; VERIFIED */
+            /* Source: SkyHanni DungeonFinderFeatures.kt catacombs.gate; OBSERVED */
+            new Type("catacombs_gate", TextPattern.of("menu.dungeon.catacombs_gate", "Catacombs Gate",
+                    "Catacombs Gate"), Confidence.OBSERVED, "SkyHanni DungeonFinderFeatures.kt catacombs.gate"),
             verified("party_finder", "Party Finder", "Party Finder"),
             /* Source: live recording 2026-12-14; VERIFIED */
             // Abiphone model names ("Abiphone X Plus") from SkyHanni MagicalPowerDisplay.kt, which reads them as item names:

@@ -283,6 +283,9 @@ public final class StandardServices {
         services.register(Party.class, new Party() {
             @Override public boolean available() { return party != null && party.available(); }
             @Override public boolean refresh() { return party != null && party.refresh(); }
+            @Override public Optional<String> localName() {
+                return party == null ? Optional.empty() : party.localName();
+            }
             @Override public Optional<String> name(String uuid) {
                 return party == null ? Optional.empty() : party.name(uuid);
             }

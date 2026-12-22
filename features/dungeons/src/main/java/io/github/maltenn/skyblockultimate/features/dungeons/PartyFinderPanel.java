@@ -1,0 +1,42 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.ArrayList;
+import java.util.StringJoiner;
+import java.util.stream.Collectors;
+
+final class PartyFinderPanel {
+    static Element render(PartyListing party, PartyVerdict verdict, OwnClasses own, Settings settings) {
+        var rows = new ArrayList<Element>();
+        long minimum = settings.get(PartyFinder.MIN_LEVEL);
+        for (var member : party.members()) {
+            var role = member.role();
+            rows.add(Ui.row(member.player(), Span.of(role.display, ColorRef.rgb(role.tint & 0xFFFFFF)),
+                    Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
+        }
+        if (verdict.copies() > 0) {
+            rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display, Tone.WARNING));
+        }
+        if (!verdict.missing().isEmpty() && !party.members().isEmpty()) {
+            rows.add(Ui.chip("Missing " + verdict.missing().stream()
+                    .map(cls -> cls.display).collect(Collectors.joining(" · ")), Tone.INFO));
+        }
+        var requirements = new StringJoiner(" · ");
+        if (party.classMinimum() > 0) {
+            String check = verdict.ownLevel() < 0 ? "" : verdict.ownLevel() >= party.classMinimum() ? " ✓" : " ✗";
+            requirements.add("Class " + party.classMinimum() + check);
+        }
+        if (party.dungeonMinimum() > 0) requirements.add("Cata " + party.dungeonMinimum());
+        if (requirements.length() > 0) rows.add(Ui.line(requirements.toString()));
+        if (!party.blocked().isEmpty()) rows.add(Ui.chip(party.blocked(), Tone.DANGER));
+        if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
+        if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
+        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.INFO));
+        return Ui.card(Ui.header(party.leader(), Ui.value(party.floor())), rows);
+    }
+}

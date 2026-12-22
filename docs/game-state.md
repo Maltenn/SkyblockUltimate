@@ -3411,3 +3411,23 @@ slot 28 of `(2/6) Accessory Bag`. The Health glyph may disappear during cleaning
 | `menu.everyday.cake_chest` | OBSERVED | SkyHanni CakeTracker.kt cake.container | `Chest` |
 | `menu.everyday.baker_title` | OBSERVED | SkyHanni NewYearCakeReminder.kt | `Baker` |
 | `lore.everyday.cake_bag_bonus` | VERIFIED | SBU 2026-12-14-menus tick 12019 NEW_YEAR_CAKE_BAG | `Current Bonus: +51 Health` |
+
+## Dungeon Party Finder
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.dungeon.catacombs_gate` | observed | SkyHanni DungeonFinderFeatures.kt catacombs.gate |
+| `lore.dungeon.class_selector` | observed | SkyHanni detect.dungeon.class |
+| `lore.dungeon.selected_class` | observed | SkyHanni get.dungeon.class |
+| `menu.dungeon.pf_party` | observed | SkyHanni check.if.party |
+| `lore.dungeon.pf_dungeon` | observed | SkyHanni floor.dungeon and floor.mastermode |
+| `lore.dungeon.pf_floor` | observed | SkyHanni floor.number and entrance.colorless |
+| `lore.dungeon.pf_member` | observed | SkyHanni member.colorless |
+| `lore.dungeon.pf_requirement` | observed | Skyblocker PartyEntry.java trailing minimum |
+| `lore.dungeon.pf_note` | observed | SkyHanni note |
+| `lore.dungeon.pf_blocked` | observed | SkyHanni ineligible |
+| `lore.dungeon.pf_carry` | observed | SkyHanni carry |
+| `lore.dungeon.pf_price` | observed | SkyHanni price |
+| `lore.dungeon.pf_nonpug` | observed | SkyHanni nonpug |
+
+SkyHanni keys above refer to DungeonFinderFeatures.kt. See [recording checks](dungeons.md#party-finder-dungeonsparty_finder).

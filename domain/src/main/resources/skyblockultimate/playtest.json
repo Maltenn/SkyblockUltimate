@@ -4479,6 +4479,28 @@
           ]
         },
         {
+          "id": "party_finder",
+          "title": "Party Finder",
+          "todo": [
+            "Open the Catacombs Gate once",
+            "Type /pf and pick Catacombs",
+            "Hover three parties, one Master Mode"
+          ],
+          "judge": [
+            "Floor label right on each head",
+            "Green only where your class is missing",
+            "Blocked parties dim",
+            "Panel levels match the lore",
+            "Nothing clicked for you"
+          ],
+          "features": [
+            "dungeon-party"
+          ],
+          "enable": [
+            "dungeons.party_finder"
+          ]
+        },
+        {
           "id": "races",
           "title": "Dungeon Hub races",
           "where": "Dungeon Hub",
