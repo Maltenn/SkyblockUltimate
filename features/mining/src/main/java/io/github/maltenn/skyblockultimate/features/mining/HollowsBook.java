@@ -11,10 +11,17 @@ import java.util.WeakHashMap;
 final class HollowsBook {
     enum Evidence { AREA_ENTRY, COMPASS, CHAT_SHARE, NPC, MANUAL }
     record Spot(Vec3 pos, Evidence evidence, String sender) {}
-    private record Lobby(long firstSeen, EnumMap<HollowsPlace, Spot> spots) {}
+    private record Lobby(long firstSeen, EnumMap<HollowsPlace, Spot> spots, HollowsGrid explored) {}
     private static final Map<Values, HollowsBook> BOOKS = new WeakHashMap<>();
     private final LinkedHashMap<String, Lobby> lobbies = new LinkedHashMap<>();
-    private long version;
+    private long version, exploredVersion;
+
+    long exploredVersion() { return exploredVersion; }
+
+    HollowsGrid explored(String server) {
+        Lobby lobby = lobbies.get(server);
+        return lobby == null || server.isBlank() ? new HollowsGrid() : lobby.explored;
+    }
     // The wider reader owns shared inputs while active, regardless of event subscription order.
     boolean locationsActive;
 
@@ -28,7 +35,8 @@ final class HollowsBook {
         Lobby old = lobbies.get(server);
         if (old != null && now - old.firstSeen <= 520 * 60_000L) return;
         lobbies.remove(server);
-        lobbies.put(server, new Lobby(now, new EnumMap<>(HollowsPlace.class)));
+        lobbies.put(server, new Lobby(now, new EnumMap<>(HollowsPlace.class),
+                new HollowsGrid(() -> exploredVersion++)));
         // A transient blank scoreboard between two real servers must not evict a remembered lobby.
         if (lobbies.size() > 8 && !server.isEmpty()) {
             lobbies.remove("");

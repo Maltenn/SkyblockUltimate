@@ -40,4 +40,33 @@ class HollowsBookTest {
         book.arrive("a1", 520 * 60_000L + 1);
         assertTrue(book.spots("a1").isEmpty());
     }
+
+    @Test void explorationFollowsLobbyLifetimeWithoutRepublishingPlaces() {
+        book.arrive("a", 0);
+        long before = book.version();
+        book.explored("a").mark(8);
+        book.explored("a").mark(8);
+        assertEquals(before, book.version());
+        assertEquals(1, book.exploredVersion());
+        book.arrive("b", 1);
+        assertEquals(0, book.explored("b").count());
+        book.arrive("a", 520 * 60_000L);
+        assertTrue(book.explored("a").snapshot().get(8));
+        book.arrive("a", 520 * 60_000L + 1);
+        assertEquals(0, book.explored("a").count());
+        book.explored("a").mark(9);
+        book.forget("a");
+        assertEquals(0, book.explored("a").count());
+    }
+
+    @Test void blankCannotSaveOrEvictExploration() {
+        for (int i = 0; i < 8; i++) book.arrive("s" + i, i);
+        book.explored("s0").mark(1);
+        book.arrive("", 9);
+        book.explored("").mark(1);
+        assertEquals(0, book.explored("").count());
+        assertEquals(1, book.explored("s0").count());
+        book.arrive("s8", 10);
+        assertEquals(0, book.explored("s0").count());
+    }
 }

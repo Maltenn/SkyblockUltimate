@@ -176,7 +176,8 @@ and the command's `edit` (action, place and coordinates when adding).
 
 ### Not done yet
 
-Lobby-wide crowd data, a Hollows map and automatic Key Guardian detection remain open.
+Lobby-wide crowd data and automatic Key Guardian detection remain open.
+See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for this lobby’s pins.
 
 ## Crystal Nucleus profit (#571)
 
@@ -1510,6 +1511,70 @@ readability at four-block spacing in narrow tunnels. Keep the session's
 ### Not in this run
 
 No shipped Nucleus dimensions, filled planes, through-wall rendering, special
-room borders, Hollows map (Skyblocker has one), Heat meter or alert, Dwarven
+room borders, Heat meter or alert, Dwarven
 Mines or Glacite borders. Reconcile the one-block disagreement between
 `CompassSolver` and `commission_places.csv` separately after recording.
+See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for the learned boundaries.
+
+## Crystal Hollows map (`mining.hollows_map`)
+
+North is up. The summary shows your zone, facing and a missing crystal when known.
+Closed LINE shows only that summary. The map wakes after a cell crossing or a new
+place and fades after 10 idle seconds. Hold Left Alt for the search hint and
+nearest pins with metres and north-up arrows. Walked coverage appears when
+positive and space permits within the four-row limit.
+
+The text-coloured dot marks you. A warning-coloured dot marks a solved Wishing
+Compass target until its place is known. Solid pins come from NPCs, compass
+solutions or manual edits. Faded pins with a ? in details come from area entry
+or party chat. Large areas cover four cells. Open commissions brighten their
+zone. The grid uses the stored [zone borders](#crystal-hollows-zone-borders-miningarea_walls)
+even with walls off. The centre keeps its quarter colours until all four
+Nucleus sides are learned. Below the floor, zone and place colours dim and
+the summary reads Magma Fields. The two theme markers keep their normal opacity.
+
+A sample every four ticks brightens just the occupied cell. Teleports leave
+no connecting trail. The [places book](#crystal-hollows-places-mininghollows_locations)
+keeps up to eight lobbies in memory for 520 minutes from first sight.
+A blank server ID records nothing. `/sbu hollows reset` forgets that lobby.
+Search chooses the least walked zone of a missing crystal without a known
+structure. Ties follow crystal order. Topaz counts the entire grid because
+the Magma Fields share the same columns.
+
+| Setting under `mining.hollows_map.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Enable the map |
+| `show` | moving | Choose moving or always in the Hollows |
+| `cell` | 3 | 2–5 gp per cell, 64–160 gp across |
+| `places` | on | Show pins and names |
+| `explored` | on | Track and show walked cells and percentages |
+| `compass` | on | Show the solved target |
+| `search` | on | Enable search, its values and trigger |
+
+`mining.hollows_map_cell` gives zero-based col,row after moving.
+`mining.hollows_map_explored` gives whole percent above zero.
+`mining.hollows_map_search`, `mining.hollows_map_search_crystal` and
+`mining.hollows_map_search_explored` give the zone, crystal and walked
+percentage when available. `mining.hollows_map_card` holds the internal frame.
+`mining.hollows_map_search_changed` carries zone, crystal and explored after
+discovery or placement changes the target, using the previous target when
+the search ends. Restores are silent. For entry and discovery use
+`mining.hollows_zone_entered` and `mining.hollows_locations_learned`.
+
+### Not verified yet
+
+- Check Minecraft yaw 0 south, 180 north and −90 east against live facing.
+- The 202–824 square divided into 32 cells per side gives 19.4375 blocks
+  per cell. Check structure visibility and 3 gp readability at GUI scales 2 and 3.
+- Record area walls first. Compare sidebar changes with learned seams and
+  Nucleus sides. Cell centres determine colours, so small shifts can stay
+  within the same cell.
+- Check same-lobby returns, 520-minute expiry and the idle fade while mining.
+- No committed fixture or December 14 or 17 raw recording covers a visit.
+  Only the Crystal Hollows Sack appears. Use `/sbu record` with the Hollows map step.
+
+### Not in this run
+
+Terrain textures, rotation, full-screen view, a separate Magma layer,
+restart persistence, lobby-wide sharing, waypoint packs (`mine-hollows-spots`)
+and click-to-waypoint remain open.

@@ -32,7 +32,11 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
     private static String arrow(Border b, Vec3 feet, Look look) {
         if (b.horizontal()) return b.side().equals("down") ? "↓" : "↑";
         double yaw = Math.toDegrees(Math.atan2(feet.x() - b.point().x(), b.point().z() - feet.z()));
-        return String.valueOf("↑↗→↘↓↙←↖".charAt(Math.floorMod(Math.round((yaw - look.yaw()) / 45), 8)));
+        return octant(yaw - look.yaw());
+    }
+
+    static String octant(double clockwise) {
+        return String.valueOf("↑↗→↘↓↙←↖".charAt(Math.floorMod(Math.round(clockwise / 45), 8)));
     }
 
     Element render(boolean expanded) {

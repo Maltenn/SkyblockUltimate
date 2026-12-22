@@ -151,6 +151,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
 | [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
+| [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) | North-up zones, lobby pins, walked cells and crystal search | `mining.hollows_map.show`, `.cell`, `.places`, `.explored`, `.compass`, `.search` |
 | [Discord status](social.md#discord-status-socialdiscord) | Two lines on your Discord profile | `social.discord.details`, `social.discord.state`, `social.discord.privacy`, `social.discord.timer` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -731,6 +732,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Spread map](mining.md#spread-map-miningspread_map) publishes `mining.spread_metal` (text), `mining.spread_target` and `mining.spread_best` (counts) and `mining.spread_average_hundredths` (extra blocks per break × 100 after five samples) while active.
 
 [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) publishes `mining.hollows_zone`, `mining.hollows_next`, `mining.hollows_next_distance`, `mining.hollows_next_side` and `mining.hollows_wanted`. Listen for `mining.hollows_zone_entered` and `mining.hollows_border_near`.
+
+[Hollows map](mining.md#crystal-hollows-map-mininghollows_map) publishes `mining.hollows_map_cell`, `mining.hollows_map_explored`, `mining.hollows_map_search`, `mining.hollows_map_search_crystal` and `mining.hollows_map_search_explored`. Listen for `mining.hollows_map_search_changed` (zone, crystal, explored).
 
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
 

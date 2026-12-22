@@ -2910,6 +2910,35 @@
           "optional": true
         },
         {
+          "id": "hollows-map",
+          "title": "Hollows map",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Walk from the Nucleus into each of the four zones",
+            "Stand still mining for 20 seconds",
+            "Hold Left Alt while a place is known",
+            "Warp to the hub and back into the same lobby",
+            "With a crystal missing, read the Search line"
+          ],
+          "judge": [
+            "Your dot and arrow match where you face",
+            "Zone colours change where the sidebar does",
+            "Card fades while mining, returns on the move",
+            "Walked cells and places return in the same lobby",
+            "Search names the zone of the missing crystal"
+          ],
+          "features": [
+            "mine-hollows-map"
+          ],
+          "enable": [
+            "mining.hollows_map",
+            "mining.area_walls",
+            "mining.hollows_locations",
+            "mining.nucleus"
+          ],
+          "optional": true
+        },
+        {
           "id": "nucleus-profit",
           "title": "Nucleus run profit",
           "where": "Crystal Hollows, Crystal Nucleus",

@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.StringJoiner;
 
 final class ZoneMap {
-    private static final double LOW = 202, HIGH = 824, CENTER = 513;
+    static final double LOW = 202, HIGH = 824, CENTER = 513;
     private static final double UNKNOWN = Double.NaN;
     private final Seam x = new Seam("x", CENTER), z = new Seam("z", CENTER), floor = new Seam("floor", 64);
     private final Edge west = new Edge("west", -1), east = new Edge("east", 1);
@@ -192,13 +192,15 @@ final class ZoneMap {
     }
 
     HollowsZone zoneAt(Vec3 p) {
-        return p.y() < floor.line() ? MAGMA : above(p);
+        return p.y() < floor.line() ? MAGMA : topZone(p.x(), p.z());
     }
 
-    private HollowsZone above(Vec3 p) {
-        if (p.x() >= west.line() && p.x() < east.line()
-                && p.z() >= north.line() && p.z() < south.line()) return NUCLEUS;
-        return quadrant(p.x() < x.line(), p.z() < z.line());
+    double floorY() { return floor.line(); }
+
+    HollowsZone topZone(double px, double pz) {
+        if (px >= west.line() && px < east.line()
+                && pz >= north.line() && pz < south.line()) return NUCLEUS;
+        return quadrant(px < x.line(), pz < z.line());
     }
 
     private static HollowsZone quadrant(boolean left, boolean top) {
@@ -262,7 +264,7 @@ final class ZoneMap {
         List<Border> list = new ArrayList<>();
         double f = floor.line(), cx = x.line(), cz = z.line();
         if (here == MAGMA) {
-            add(list, p, above(p), "up", f, LOW, HIGH, LOW, HIGH);
+            add(list, p, topZone(p.x(), p.z()), "up", f, LOW, HIGH, LOW, HIGH);
         } else if (here == NUCLEUS) {
             for (Edge edge : edges) {
                 if (!edge.known()) continue;
