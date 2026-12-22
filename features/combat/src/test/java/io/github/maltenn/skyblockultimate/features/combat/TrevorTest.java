@@ -29,6 +29,7 @@ class TrevorTest {
     private final List<String> events = new ArrayList<>();
     private final List<Map<String, Object>> fields = new ArrayList<>();
     private Instant now = Instant.parse("2026-12-22T12:00:00Z");
+    private boolean blind;
     private Vec3 feet = new Vec3(0, 60, 0);
     private ReplayHarness game;
     private Values values;
@@ -41,6 +42,7 @@ class TrevorTest {
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), only));
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
+            @Override public boolean blinded() { return blind; }
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
         });
         values = game.kernel().services().get(Values.class);
@@ -165,6 +167,69 @@ class TrevorTest {
         settings.set(Trevor.FORGET, "all");
         assertEquals("", settings.get(Trevor.ZONES));
         assertEquals("off", settings.get(Trevor.FORGET));
+    }
+
+    @Test
+    void blindnessHidesFarAnimals() {
+        blind = true;
+        chat(START);
+        scan(mob(12, "Elusive Horse"));
+        assertNull(value("animal"));
+        assertTrue(shapes().isEmpty());
+        assertTrue(lines.isEmpty());
+        scan(mob(4, "Elusive Pig"));
+        assertEquals("Pig", value("animal"));
+        blind = false;
+        scan(mob(12, "Elusive Horse"));
+        scan(mob(12, "Elusive Horse"));
+        scan(mob(12, "Elusive Horse"));
+        assertEquals("Horse", value("animal"));
+    }
+
+    private void trevor(double x) {
+        game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of(
+                new Facts.SeenEntity(7, Facts.SeenEntity.BODY, "minecraft:player", x, 104, -543, .6, 1.8, "npc", 9L))));
+    }
+
+    private Shape.Label post() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast)
+                .reduce((a, b) -> b).orElse(null);
+    }
+
+    @Test
+    void trevorShowsWhatHeOffers() {
+        game.ticks(20);
+        assertFalse(game.session().mobs().wanted());
+        feet = TrevorPost.PLACE.add(5, 0, 0);
+        game.ticks(20);
+        assertTrue(game.session().mobs().wanted());
+        trevor(281.5);
+        assertEquals("Ready", post().text());
+        assertEquals(TrevorPost.READY, post().argb());
+        assertFalse(post().throughWalls());
+        trevor(290);
+        assertNull(post());
+        chat(START);
+        trevor(281.5);
+        assertEquals("Hunt running", post().text());
+        now = now.plusSeconds(8);
+        chat("Killing the animal rewarded you 3 pelts.");
+        trevor(281.5);
+        assertEquals("Ready in 12s", post().text());
+        location("mini2B", "hub");
+        assertNull(post());
+        assertFalse(game.session().mobs().wanted());
+        location("mini3C", "farming_1");
+        now = now.plusSeconds(4);
+        game.ticks(20);
+        trevor(281.5);
+        assertEquals("Ready in 8s", post().text());
+        now = now.plusSeconds(8);
+        game.ticks(20);
+        assertEquals("Ready", post().text());
+        settings.set(Trevor.NPC, false);
+        assertNull(post());
+        assertFalse(game.session().mobs().wanted());
     }
 
     @Test
