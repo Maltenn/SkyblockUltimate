@@ -385,7 +385,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
-| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel` |
+| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel`, `world.coord_share.key`, `world.coord_share.key_channel`, `world.coord_share.key_at_once` |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | One press shares a fresh catch, or review a catch or waypoint draft | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Creature routes](combat-fishing.md#creature-routes-fishingcreature_routes) | Nessie's entrance, ready line and party offer, Puddle Jumper loot warning | `fishing.creature_routes.enabled`, `.nessie`, `.nessie_marker`, `.nessie_ready`, `.puddle`, `.puddle_seconds` (40, 30–50), `.sound`, `.share` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
@@ -559,6 +559,7 @@ and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_to
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
 with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+Add-ons read the items themselves from the experimental `StorageStock.STOCK`.
 
 [Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,
 `items.sacks_kinds`, `items.sacks_unpriced`, `items.sacks_full`, `items.sacks_near_full`,

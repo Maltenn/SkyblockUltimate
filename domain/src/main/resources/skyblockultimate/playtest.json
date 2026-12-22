@@ -121,7 +121,8 @@
             "Each category shows when it was seen",
             "Worn armor is not counted twice",
             "Soulbound items are listed apart",
-            "Total moves only when items move"
+            "Total moves only when items move",
+            "Storage lists the items of pages you opened"
           ],
           "features": ["qol-networth"],
           "enable": ["everyday.profile"]
@@ -1048,6 +1049,7 @@
             "Type /pc x: 1 y: 70 z: 1",
             "Type /pc !here, Enter once, check, Enter again",
             "Type /pc !wp test the same way",
+            "In a party: bind Share, press it twice",
             "Send the same share twice",
             "Check party notes with colours, spaces and | separators",
             "Type /sbu line ~ ~ ~30 and walk to its end"
@@ -1057,7 +1059,9 @@
             "Party chat coords become a marker",
             "The filled line shows your block",
             "A repeat is refused and explained",
-            "The line leads there and clears on arrival"
+            "The line leads there and clears on arrival",
+            "Its near end stays with you while sprinting",
+            "Share shows your block first, then sends it once"
           ],
           "features": [
             "nav-waypoints",
@@ -3689,6 +3693,7 @@
             "Lines never show through stone",
             "Lines do not flicker on block faces",
             "Card names the zone ahead with the right arrow",
+            "With Fill on: planes are soft, stone hides them",
             "Nucleus lines appear after crossing each side"
           ],
           "features": [
@@ -3715,7 +3720,8 @@
             "Zone colours change where the sidebar does",
             "Card fades while mining, returns on the move",
             "Walked cells and places return in the same lobby",
-            "Search names the zone of the missing crystal"
+            "Search names the zone of the missing crystal",
+            "After a game restart: cells back in the same lobby"
           ],
           "features": [
             "mine-hollows-map"
@@ -5454,6 +5460,7 @@
             "Label count matches what was placed",
             "Ruler lines match what it places and collects",
             "No box behind a wall or another block",
+            "The see-through copies look like the aimed block",
             "Note what the game does above 241 blocks",
             "Note if grass or water in front still places"
           ],
@@ -7747,6 +7754,7 @@
             "Amount matches what you got; sack find unmeasured",
             "Coins look right for the items",
             "Card shows only in the cave, only after a find",
+            "Boxes only on ice whose treasure you can see",
             "Note the exact found line: article, amount",
             "Check chat.frozen_treasure.found and .compact"
           ],
