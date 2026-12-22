@@ -433,6 +433,13 @@ only on change. No per-frame feature scan. FPS not measured.
 | --- | --- | --- |
 | Next action | One snapshot and up to 16 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
 
+## Dark Monoliths
+
+Outside Glacite in the Dwarven Mines, every ten ticks one sight-tested egg search
+within eight blocks and at most one 5×5×5 visible cube. Rotate among learned or
+bundled spots within 24 blocks, nearest first. No cube without a nearby spot.
+Unavailable reads skip both searches. Only changed shapes reach the renderer.
+
 ## Dungeon map (#954)
 
 | Work | Limit | Invalidation |
@@ -484,3 +491,9 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. No attack subscription when disabled. |
+
+### Starlyn coupon shops
+
+`foraging.coupons` retains the latest inventory snapshot. It checks the title before reading
+lore and caches the page and panel by menu contents. Only an open coupon shop needs repricing
+on price, inventory, sack or setting changes. No ticking, polling or network requests.

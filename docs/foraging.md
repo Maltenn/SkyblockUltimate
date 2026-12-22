@@ -1334,3 +1334,46 @@ at a busy tree.
 
 Throwing Axe ghost logs (`forage-axe-clean`), fading, thinning real leaves (requires a
 chunk rebuild), muting tree breaks and The Park (`foraging_1`) are outside this feature.
+
+## Starlyn coupon shops
+
+In Agatha's Shop or Miria's Shop, **Coupons** ranks the current page by coins per coupon.
+Compare a reward with **Sell coupons** to see whether spending beats selling. The top positive
+reward is green if it meets the sale rate. Losses and zero returns are red. **Best now** marks
+the highest positive trade you can afford when it differs from the top reward.
+
+The header counts the matching coupons in your last inventory snapshot plus exact sack stock.
+Until an inventory reading arrives the balance and affordability stay unknown. **x2** means
+enough coupons for two purchases on an entry with a purchase prompt. **Need 15** means you
+are 15 coupons short. Check other ingredients, coins, limits and unlocks yourself.
+
+The reader takes the last Cost block through the next blank or trade prompt. A missing prompt
+or a can't-afford message still allows comparison. Prize-only offers are omitted. A broken
+cost counts as unread. Account-bound and unpriced rewards count as no resale. If a material
+has no price the row names it and gets no rate.
+
+For each stack, subtract coins and the purchase cost of extra materials from resale, then
+divide by the coupon count. For example, a Ring must cover the Talisman first. The coupon's
+own sale price is a separate row. Bazaar sales use instant sell or sell offer less
+`items.sell_method.tax_percent` (125 basis points by default). Auction estimates take the lower
+of lowest BIN and the one-day median when both exist, before fees. NPC sale is the fallback.
+Materials use Bazaar instant buy or lowest BIN. NPC valuation uses NPC worth throughout and
+omits the coupon sale row.
+
+**Slow** means the reward units you can buy exceed the listed Bazaar buy orders (instant)
+or a day's estimated instant buys (offer, weekly buys divided by seven). The API interpretation
+of the weekly fields needs verification. No estimate for auctions or missing books.
+
+Under `foraging.coupons`, `enabled`, `panel` and `baseline` start on. `rows` limits rewards
+to 6 by default (1–14). `price` starts at `instant` and also accepts `offer`. Turning off
+`baseline` hides the sale row. Turning off the panel restores the general Resale card.
+Display only, with no clicks, commands or alerts. As with [Resale](prices.md#npc-shop-resale-603-itemsnpc_shop),
+Hypixel gives no helper whitelist. See [rules](research/hypixel-rules.md).
+
+### Recording needed
+
+Use the optional Coupon shops playtest. Confirm both titles, Cost lines, locked and unaffordable
+prompts, milestones, page count, sack support and the names and ids for prizes and shards.
+SkyHanni confirms the titles and generic costs and prompts. The exact coupon and material
+lines remain unverified. A shard needs its own name. Attribute labels such as Fig Sharpening
+and Mangrove Sharpening alone cannot identify a Bazaar product.

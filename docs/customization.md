@@ -185,6 +185,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
+| [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) | Visible egg or next spot, checks and session rewards | `mining.monolith.hud` |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
 | [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
@@ -262,6 +263,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
+| [Dark Auction](prices.md#dark-auction-itemsdark_auction) | Current item and prices. Hold details for results and spending | `items.dark_auction` with `enabled`, `hud`, `chat_item`, `usual`, `value`, `win_line`, `sound` and `reset_history` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
 | [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0â€“10), `fresh_minutes` (15, 1â€“60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
@@ -529,6 +531,13 @@ even during cooldown or with alerts off. Threshold events are `items.sack_watch_
 `items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
 `items.bazaar_fill_price_age_minutes`, `items.bazaar_fill_next_eta_minutes` and `items.bazaar_fill_text`.
 Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` on state changes.
+
+[Dark Auction](prices.md#dark-auction-itemsdark_auction) publishes strings `items.dark_auction_item`
+and `items.dark_auction_last_item`. Whole numbers under the same `items.dark_auction_` prefix
+are `start`, `usual`, `value`, `last_bid`, `sold` this auction, and profile totals `spent_total`
+and `wins_total`. Unknown values are absent. Rules receive `items.dark_auction_lot` (item,
+start when announced), `items.dark_auction_result` (item, sold, bid on sales and previous
+usual when known) and `items.dark_auction_won` (item, bid). No bidder names are included.
 
 [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) publishes `items.bazaar_flip_invested`,
 `items.bazaar_flip_locked`, `items.bazaar_flip_stock`, `items.bazaar_flip_expected`, `items.bazaar_flip_stock_now`,
@@ -831,6 +840,16 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
+
+[Dark Monoliths](mining.md#dark-monoliths-miningmonolith) publishes `mining.monolith_`
+values `next`, `next_distance` (straight-line metres), `checked`, `spots`, `visible`,
+`hunting`, `available` and, above zero, `found_session`, `found_total`, `coins_session`
+and `powder_session`. Listen for `mining.monolith_seen` (place, x, y, z),
+`mining.monolith_found` (place if known, coins, powder, other) and
+`mining.monolith_learned` (x, y, z). Tracker `mining_monolith` counts finds, coins,
+powder and others. Under `mining.monolith.`, enabled, markers, alert and hud default
+on, sound off. Set show to hunting or always, hunt_minutes to 1–60, recheck to
+1–30 minutes and max to 1–14 markers. Learned spots start empty.
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 
@@ -1755,3 +1774,20 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `everyday.rabbit_found` | `name`, `rarity`, `source`, `outcome`, `chocolate`, `multiplier`, `duplicate_number`, `capped` | One live result, including crushed and unknown |
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
+
+### Starlyn coupon shops
+
+[Coupons](foraging.md#starlyn-coupon-shops) publishes these while the matching shop is open.
+Unknown values are absent. The panel and baseline switches affect display only.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.coupon_shop` | String | `agatha` or `miria` |
+| `foraging.coupon_best` | String | Highest priced return per coupon among rewards |
+| `foraging.coupon_best_rate` | Double | Coins per coupon for that reward |
+| `foraging.coupon_sell_rate` | Double | Bazaar proceeds per coupon after tax, market only |
+| `foraging.coupon_owned` | Long | Inventory plus exact sack count |
+| `foraging.coupon_affordable` | Long | Positive trades with a purchase prompt and enough coupons |
+
+`foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
+`shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).

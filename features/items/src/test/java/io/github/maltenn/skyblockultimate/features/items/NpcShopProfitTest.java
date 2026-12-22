@@ -73,6 +73,29 @@ class NpcShopProfitTest {
     }
 
     @Test
+    void couponPanelOnlyReplacesCard() {
+        var enabled = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("foraging.coupons.enabled", true);
+        var panelSwitch = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("foraging.coupons.panel", true);
+        game.prices().name("AGATHA_COUPON", "Agatha's Coupon").bazaar("AGATHA_COUPON", 11000, 10000);
+        var treat = trade("CANDY_RING", "Candy Ring", "Agatha's Coupon x30");
+        var shop = menu(Menu.UNKNOWN, "Agatha's Shop", treat);
+        assertFalse(panel(shop).contains("Resale"));
+        var tooltip = lines(treat, true);
+        assertTrue(tooltip.stream().anyMatch(line -> line.contains("Per Agatha's Coupon")), tooltip.toString());
+        assertTrue(mark(shop).isPresent());
+        assertTrue(game.session().values().get(BEST).isPresent());
+        for (var key : List.of(enabled, panelSwitch)) {
+            settings.set(key, false);
+            assertTrue(panel(shop).contains("Resale"));
+            assertEquals(tooltip, lines(treat, true));
+            settings.set(key, true);
+            assertFalse(panel(shop).contains("Resale"));
+        }
+        assertFalse(panel(menu(Menu.UNKNOWN, "Miria's Shop", ring)).contains("Resale"));
+        assertTrue(panel(menu(Menu.UNKNOWN, "Fear Mongerer", ring)).contains("Resale"));
+    }
+
+    @Test
     void fearMongerer() {
         game.prices().name("PURPLE_CANDY", "Purple Candy").npc("PURPLE_CANDY", 200)
                 .npc("CANDY_TALISMAN", 20000).lowestBin("BLACK_CAT;4", 500000)

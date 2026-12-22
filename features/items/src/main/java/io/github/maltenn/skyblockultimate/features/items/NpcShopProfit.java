@@ -20,6 +20,8 @@ import static io.github.maltenn.skyblockultimate.features.items.ShopPricer.ShopQ
 @RegisterFeature(id = "items.npc_shop")
 public final class NpcShopProfit implements Feature {
     private static final String PREFIX = "items.npc_shop.";
+    private static final Setting<Boolean> COUPONS = Setting.toggle("foraging.coupons.enabled", true);
+    private static final Setting<Boolean> COUPON_PANEL = Setting.toggle("foraging.coupons.panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
@@ -68,7 +70,8 @@ public final class NpcShopProfit implements Feature {
         });
         context.on(GameContextChanged.class, ignored -> clear());
         context.on(PricesUpdated.class, ignored -> refresh(context));
-        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, SellMethod.TAX_PERCENT)) {
+        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, SellMethod.TAX_PERCENT,
+                COUPONS, COUPON_PANEL)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         context.own(() -> {
@@ -148,7 +151,10 @@ public final class NpcShopProfit implements Feature {
         updateMarks(next);
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY)).reversed());
         publish(menu.title(), ranked, minimum);
-        card = ranked.isEmpty() || !settings.get(PANEL) ? Element.EMPTY
+        // SkyHanni StarlynSisterType.kt, same titles as foraging's menu.foraging.coupon_shop.
+        boolean couponCard = (menu.title().equals("Agatha's Shop") || menu.title().equals("Miria's Shop"))
+                && settings.get(COUPONS) && settings.get(COUPON_PANEL);
+        card = ranked.isEmpty() || !settings.get(PANEL) || couponCard ? Element.EMPTY
                 : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode());
         return card;
     }

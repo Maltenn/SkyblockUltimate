@@ -8,6 +8,33 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "dark_auction",
+          "title": "Dark Auction",
+          "where": "Hub wilderness, Sirius, minute :55, 400k purse",
+          "todo": [
+            "Record with /sbu record before you enter",
+            "Go in and stay for the whole auction",
+            "Hold the details key after the second item",
+            "Bid on a cheap item if you like, and win it",
+            "Leave, then visit the next auction"
+          ],
+          "judge": [
+            "No card until the first item is named",
+            "Each winning bid line names its item",
+            "Card lists every item with the right price",
+            "Only your own win gives a Won line",
+            "Usual bid shows after three sales of an item",
+            "Card is gone after you leave"
+          ],
+          "features": [
+            "ah-dark"
+          ],
+          "enable": [
+            "items.dark_auction"
+          ],
+          "optional": true
+        },
+        {
           "id": "museum",
           "title": "Museum donations",
           "where": "Hub Museum (talk to the Curator)",
@@ -3646,6 +3673,32 @@
           "optional": true
         },
         {
+          "id": "monolith",
+          "title": "Dark Monoliths",
+          "where": "Dwarven Mines",
+          "todo": [
+            "Record with /sbu record",
+            "Set mining.monolith.show to always",
+            "Visit 3 marked spots and look at each",
+            "Find a dragon egg and right-click it",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "A spot ticks off only once you really saw it",
+            "Egg outlined only when in view, one notice",
+            "Check chat.mining.monolith and the reward",
+            "Ticks clear after the find",
+            "No second notice after warping"
+          ],
+          "features": [
+            "mine-monolith"
+          ],
+          "enable": [
+            "mining.monolith"
+          ],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
@@ -3784,6 +3837,28 @@
       "where": "Galatea",
       "minutes": 15,
       "steps": [
+        {
+          "id": "coupon_shop",
+          "title": "Coupon shops",
+          "where": "Galatea: Agatha; Torrhus Canyon: Miria",
+          "todo": [
+            "Record with /sbu record, carry some coupons",
+            "Open Agatha's Shop, then Miria's Shop",
+            "Hover a reward you can buy and one you cannot",
+            "Hover both shard rewards",
+            "Compare Sell coupons with the Bazaar"
+          ],
+          "judge": [
+            "Only one card, ranked by coins per coupon",
+            "Coupon count matches your inventory",
+            "Costs match the lore",
+            "x and need amounts are right",
+            "Card is gone after closing"
+          ],
+          "features": ["hunt-coupon"],
+          "enable": ["foraging.coupons", "items.npc_shop"],
+          "optional": true
+        },
         {
           "id": "trees",
           "title": "Cut trees",
