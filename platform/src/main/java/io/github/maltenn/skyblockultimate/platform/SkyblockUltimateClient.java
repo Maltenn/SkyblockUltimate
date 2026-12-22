@@ -48,6 +48,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
@@ -206,6 +207,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    private SignChoices signChoices;
     MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
     private ShareKeys shareKeys;
@@ -549,6 +551,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         new io.github.maltenn.skyblockultimate.platform.chat.InputHints(services.textInputs(),
                 tone -> hud.runtime().theme().color(tone.text())).register();
+        signChoices = new SignChoices(services.textInputs(), hud);
+        signChoices.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
@@ -909,6 +913,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     CommandKeys commandKeys() {
         return commandKeys;
+    }
+
+    SignChoices signChoices() {
+        return signChoices;
     }
 
     MenuExtras menuExtras() {

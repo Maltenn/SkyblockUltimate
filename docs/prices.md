@@ -568,6 +568,15 @@ locally. Check the text and use Done yourself. For a known item, the hint shows 
 lowest BIN when available. The feature never sends a sign, chat or command, clicks a
 menu, opens the Auction House or opens any screen.
 
+**Click a suggestion.** A **Search** card beside the sign lists up to eight names: saved and recent
+searches first, then items that match what you typed, words in any order (`dra asp` finds Aspect of
+the Dragons), each with its price. A click writes the whole name over both query lines. You still press
+Done. Names come from Hypixel's item list, not only from items you have seen.
+
+**Bazaar and Museum** search signs work the same way. The Bazaar's lists only its own products with
+the instant-buy price, the Museum's only items it takes. Each keeps its own recent searches. A
+Bazaar or Museum search counts as recent when that menu opens again within ten seconds.
+
 Try `Bow 5*` for five ✪ marks, or `l100 Cat` for `[Lvl 100] Cat`. A final word from
 `1*` to `10*` adds stars, with 6–10 using five ✪ and one of ➊ through ➎. Start with
 `lvl` or `l` and a level from 1 to 200. A leading word `null` quotes the whole search.
@@ -586,9 +595,8 @@ BIN prices. The same searches and learned names appear as chat completions for
 
 History comes from the result title, so searches made any way count. A cut-off title
 needs a matching sign draft from the last ten seconds. Each stored entry holds up to
-40 characters. Edit `saved` and `recent` to pin or remove entries. There are no sign
-buttons or clickable overlay, profile or device sync, Bazaar, Museum, Forge or other
-search signs, or special auction menus such as Ironman.
+40 characters. Edit `saved` and `recent` to pin or remove entries. There is no profile or
+device sync, Forge or other search sign, or special auction menu such as Ironman.
 
 ### Settings
 
@@ -598,6 +606,8 @@ controls stars, pet levels and quoting. `names` learns up to 3,000 item names fr
 menus and inventory in memory. `prices` shows lowest BIN, `commands` offers chat
 completions and `panel` shows the card. `panel_rows` defaults to 6 (1–9).
 `history` defaults to 8 (0–20, zero stops recording). `saved` and `recent` start empty.
+`choices` shows the card beside the sign, `choice_rows` (8, 3–12) sets its length, `bazaar` and `museum`
+switch those signs. Their searches are in `recent_bazaar` and `recent_museum`.
 
 ### Values and triggers
 
@@ -612,7 +622,8 @@ Record the four sign lines, which lines the server reads, whether it prefills th
 previous search, and whether the menu close arrives before or after the first hint.
 Check that Enter does not also confirm. Capture long and quoted result titles, test
 whether `/ahs` exists, whether stars and pet levels find listings and whether a leading
-`null` really needs quotes.
+`null` really needs quotes. Check the Bazaar's and the Museum's sign and menu titles, and that a
+clicked name on both lines finds the item.
 
 ## Wiki lookup (318)
 
