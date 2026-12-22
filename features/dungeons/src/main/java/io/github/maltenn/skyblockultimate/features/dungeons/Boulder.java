@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -72,7 +71,7 @@ public final class Boulder implements Feature {
     @Override
     public void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
-        name = expression(BoulderPatterns.PUZZLE);
+        name = PuzzleSupport.compiled(game, BoulderPatterns.PUZZLE);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -126,14 +125,6 @@ public final class Boulder implements Feature {
 
     static Element content(ValueReader values) {
         return DungeonCard.alone(values, part(values));
-    }
-
-    private Pattern expression(TextPattern pattern) {
-        try {
-            return game.compiled(pattern);
-        } catch (IllegalArgumentException missing) {
-            return pattern.compiled();
-        }
     }
 
     private void finishRun() {
@@ -319,7 +310,7 @@ public final class Boulder implements Feature {
         int count = Math.min(settings.get(AHEAD).intValue(), plan.presses().size());
         marks.draw(board, plan.presses().subList(0, count),
                 status.equals("open") && settings.get(PATH) ? plan.path() : List.of(), buttons, done,
-                color(settings.get(COLOR_NEXT), 0xFF9ECE6A), color(settings.get(COLOR_LATER), 0xFF7AA2F7));
+                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF7AA2F7));
     }
 
     private Card view() {
@@ -339,16 +330,5 @@ public final class Boulder implements Feature {
             default -> Tone.WARNING;
         };
         return new Card(done, Math.max(0, initial), hint, tentative ? "tentative" : status.replace('_', ' '), tone);
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        int value = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return fallback;
-            value = value * 16 + digit;
-        }
-        return value;
     }
 }

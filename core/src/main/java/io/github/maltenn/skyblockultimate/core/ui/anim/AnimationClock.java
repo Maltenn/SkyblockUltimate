@@ -11,15 +11,13 @@ public final class AnimationClock {
 
     private double nowMs;
     private long lastNanos = Long.MIN_VALUE;
-    private double lastStepMs;
     private boolean reducedMotion;
     private boolean held;
 
     /** Advances to the given {@link System#nanoTime()} reading. */
     public void advanceTo(long nanos) {
         if (lastNanos != Long.MIN_VALUE && !held) {
-            lastStepMs = Math.max(0, Math.min(MAX_STEP_MS, (nanos - lastNanos) / 1e6));
-            nowMs += lastStepMs;
+            nowMs += Math.max(0, Math.min(MAX_STEP_MS, (nanos - lastNanos) / 1e6));
         }
         lastNanos = nanos;
     }
@@ -31,18 +29,12 @@ public final class AnimationClock {
 
     /** Advances by a fixed amount, for tests. */
     public void advanceMillis(double ms) {
-        lastStepMs = Math.max(0, Math.min(MAX_STEP_MS, ms));
-        nowMs += lastStepMs;
+        nowMs += Math.max(0, Math.min(MAX_STEP_MS, ms));
     }
 
     /** UI time in milliseconds since the clock started. */
     public double now() {
         return nowMs;
-    }
-
-    /** Length of the last step in seconds, for physics such as springs. */
-    public float stepSeconds() {
-        return (float) (lastStepMs / 1000);
     }
 
     public boolean reducedMotion() {

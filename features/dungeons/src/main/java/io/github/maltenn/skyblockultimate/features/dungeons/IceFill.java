@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -80,7 +79,7 @@ public final class IceFill implements Feature {
     @Override
     public void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
-        name = expression(IcePatterns.PUZZLE);
+        name = PuzzleSupport.compiled(game, IcePatterns.PUZZLE);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -117,14 +116,6 @@ public final class IceFill implements Feature {
         // Plain dungeon tabs can change only the player column, without a widget event.
         scheduler.every(5, this::refresh);
         refresh();
-    }
-
-    private Pattern expression(TextPattern pattern) {
-        try {
-            return game.compiled(pattern);
-        } catch (IllegalArgumentException missing) {
-            return pattern.compiled();
-        }
     }
 
     private void refresh() {
@@ -367,18 +358,7 @@ public final class IceFill implements Feature {
                 if (before.x() != after.x() && before.z() != after.z()) turns.add(points.get(i));
             }
         }
-        marks.update(new IceMarks.View(points, ahead, turns, color(settings.get(COLOR_ROUTE), 0xFF7AA2F7),
-                color(settings.get(COLOR_NEXT), 0xFF9ECE6A), board.obstaclesRead(), board.centre(board.entry()), preview));
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        int result = text.length() == 6 ? 0xFF : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return fallback;
-            result = result * 16 + digit;
-        }
-        return result;
+        marks.update(new IceMarks.View(points, ahead, turns, PuzzleSupport.color(settings.get(COLOR_ROUTE), 0xFF7AA2F7),
+                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), board.obstaclesRead(), board.centre(board.entry()), preview));
     }
 }

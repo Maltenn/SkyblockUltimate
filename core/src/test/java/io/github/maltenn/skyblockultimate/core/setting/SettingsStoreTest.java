@@ -65,6 +65,20 @@ class SettingsStoreTest {
     }
 
     @Test
+    void everyChangeShowsInAReadDoneBefore() {
+        Setting<Long> twin = Setting.wholeNumber(SECONDS.id().value(), 30, 0, 1000);
+        assertEquals(30L, store.get(SECONDS));
+        assertEquals(30L, store.get(twin));
+        store.override(SECONDS, 60L);
+        assertEquals(60L, store.get(twin));
+        store.clearOverride(SECONDS);
+        assertEquals(30L, store.get(SECONDS));
+        store.loadJson("{\"_version\":1,\"" + SECONDS.id().value() + "\":45}");
+        assertEquals(45L, store.get(SECONDS));
+        assertEquals(45L, store.get(twin));
+    }
+
+    @Test
     void invalidValuesAreRefused() {
         assertThrows(IllegalArgumentException.class, () -> store.set(SECONDS, 2L));
         assertThrows(IllegalArgumentException.class, () -> store.set(STYLE, "huge"));

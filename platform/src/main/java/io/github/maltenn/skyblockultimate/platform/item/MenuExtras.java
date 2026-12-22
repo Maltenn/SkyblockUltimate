@@ -324,7 +324,7 @@ public final class MenuExtras {
                     painter.strokeRect(x - 1, y - 1, SLOT + 2, SLOT + 2, 1, Surfaces.round(theme, 2),
                             theme.color(ThemeTokens.ACCENT));
                 } else {
-                    graphics.fill(x, y, x + SLOT, y + SLOT, theme.color(ThemeTokens.DIM));
+                    painter.fillRect(x, y, SLOT, SLOT, 0, theme.color(ThemeTokens.DIM));
                 }
             }
         }

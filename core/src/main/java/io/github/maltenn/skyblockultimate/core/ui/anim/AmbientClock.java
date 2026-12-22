@@ -21,7 +21,6 @@ public final class AmbientClock {
     private double elapsedMs;
     private boolean enabled = true;
     private boolean paused;
-    private double periodMs = DRIFT_PERIOD_MS;
 
     public AmbientClock(AnimationClock clock) {
         this.clock = clock;
@@ -39,10 +38,6 @@ public final class AmbientClock {
     /** Holds the loops where they are, for example while the window is unfocused. */
     public void setPaused(boolean value) {
         paused = value;
-    }
-
-    public void setPeriodMs(double value) {
-        periodMs = value > 0 ? value : DRIFT_PERIOD_MS;
     }
 
     /** Whether the loops move at all: Ambient motion on and Reduce motion off. */
@@ -69,6 +64,6 @@ public final class AmbientClock {
         if (!running()) {
             return 0;
         }
-        return (float) Math.sin(2 * Math.PI * time() / periodMs);
+        return (float) Math.sin(2 * Math.PI * time() / DRIFT_PERIOD_MS);
     }
 }

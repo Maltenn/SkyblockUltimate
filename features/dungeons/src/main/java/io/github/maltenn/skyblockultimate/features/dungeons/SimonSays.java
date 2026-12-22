@@ -270,7 +270,7 @@ public final class SimonSays implements Feature {
         boolean input = seq.state() == SimonSequence.State.INPUT;
         marks.update(input && settings.get(MARKS) ? new SimonMarks.View(cells, board.normal(), seq.progress(),
                 settings.get(AHEAD), settings.get(NUMBERS), settings.get(FILL),
-                color(settings.get(COLOR_NEXT), 0xFF9ECE6A), color(settings.get(COLOR_LATER), 0xFFE0AF68)) : null);
+                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_LATER), 0xFFE0AF68)) : null);
         boolean done = seq.state() == SimonSequence.State.DONE;
         if (!settings.get(HUD) || !board.known() || done && time.millis() - seq.doneAt() >= 5000) {
             card.clear();
@@ -294,14 +294,5 @@ public final class SimonSays implements Feature {
         }
         card.set(new Card((polling == null ? "" : "~") + "Stage " + seq.stage() + "/5",
                 String.join(" · ", names), label, tone));
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        try {
-            return HexFormat.fromHexDigits(text) | (text.length() == 6 ? 0xFF000000 : 0);
-        } catch (IllegalArgumentException invalid) {
-            return fallback;
-        }
     }
 }
