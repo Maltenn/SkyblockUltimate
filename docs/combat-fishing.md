@@ -5057,8 +5057,33 @@ clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
 #405 are triangulation and echo lines, open faces around dying mobs (`diana-faces`),
-rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
-(`diana-spade-sound`), marker persistence across lobbies and any key to dig.
+rare mob alerts and sharing (`diana-rare`, `diana-share`), marker persistence
+across lobbies and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
+for sound filtering.
+
+## Spade music (`world.diana_spade_sound`)
+
+A spade can accidentally start a slow background track that lasts minutes.
+With `world.diana_spade_sound.enabled` on (default), the client blocks new
+positional plays of 32 Minecraft 26.4 music IDs in the Hub while Mythological
+Ritual is active or unknown. A spade in hand, hotbar or backpack qualifies.
+The filter stays on for five seconds after removal. Leaving the Hub or a
+confirmed inactive ritual ends it immediately.
+
+Minecraft plays its own soundtrack relative to the listener, so it passes
+through. Turn on `world.diana_spade_sound.discs` (off by default) to also
+silence the 23 known disc IDs, including other players' discs. Any positional
+play of a listed ID matches, whatever its source or pitch. Nothing is sent.
+
+`diana.spade_music_available` reports playback hook health.
+`diana.spade_music_active` requires a working hook and an installed rule.
+`diana.spade_music_muted` counts stopped plays since game start across warps
+and disc setting changes. It is absent at zero. No card, alert or trigger.
+
+**Not verified yet.** Which IDs Hypixel sends, whether they include discs,
+whether the bug occurs outside Diana's term and whether a play can arrive
+more than five seconds late. Use the optional Spade music step and compare
+what you hear with the count. `/sbu record` does not capture sounds.
 
 ## Diana rare mobs (#417)
 

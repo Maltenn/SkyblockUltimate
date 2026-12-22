@@ -7270,6 +7270,27 @@
           "optional": true
         },
         {
+          "id": "diana_spade_sound",
+          "title": "Spade music",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Turn Music and Players volume up in Options",
+            "Use the spade 30 times in different spots",
+            "Listen for slow, deep background music",
+            "Let normal Minecraft music play for a while",
+            "Stand near someone who plays a music disc"
+          ],
+          "judge": [
+            "No slow music starts from the spade",
+            "Normal music still plays",
+            "Discs still play",
+            "diana.spade_music_muted rises when one is stopped"
+          ],
+          "features": ["diana-spade-sound"],
+          "enable": ["world.diana_spade_sound", "world.diana_burrows"],
+          "optional": true
+        },
+        {
           "id": "diana_arrow",
           "title": "Arrow guess",
           "where": "Hub, while Diana is mayor",
