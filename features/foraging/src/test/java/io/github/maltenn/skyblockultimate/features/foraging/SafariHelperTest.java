@@ -91,6 +91,35 @@ class SafariHelperTest {
         assertTrue(values.get(SafariCard.KEY).isEmpty());
     }
 
+    @Test void checklistForTheBiome() {
+        assertTrue(values.get(BIOME).isEmpty());
+        read(0, tag(1, "Strongarm", 6));
+        assertEquals("Icy", values.get(BIOME).orElseThrow());
+        assertEquals(9L, values.get(BIOME_LEFT).orElseThrow());
+        assertEquals(new SafariCard.Area("Icy", "9 left · Wumpa, Troodon, Nozzlenose"), card().area());
+        chat(CATCH);
+        assertEquals(8L, values.get(BIOME_LEFT).orElseThrow());
+        chat("CAPTURE! You caught a Wumpa and gained a Wumpa Shard!");
+        assertEquals("7 left · Troodon, Nozzlenose, Mantis Shrimp", card().area().left());
+        // The last known biome stays when nothing says otherwise.
+        now = 4000;
+        read(0);
+        assertEquals("Icy", values.get(BIOME).orElseThrow());
+        read(0, tag(2, "Macaw", 6));
+        assertEquals("Forest", card().area().biome());
+        assertTrue(SafariCard.render(values).toString().contains("9 left · Macaw"));
+        settings.set(CHECKLIST, false);
+        assertNull(card().area());
+        assertEquals(9L, values.get(BIOME_LEFT).orElseThrow());
+    }
+
+    @Test void sidebarNamesTheBiome() {
+        scoreboard("⏣ Haunted Biome");
+        assertEquals("Haunted", values.get(BIOME).orElseThrow());
+        read(0, tag(1, "Strongarm", 6));
+        assertEquals("Haunted", card().area().biome());
+    }
+
     private void scoreboard(String line) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(line))));
     }
