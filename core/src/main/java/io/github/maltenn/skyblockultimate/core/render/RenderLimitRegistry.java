@@ -217,7 +217,8 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (!a.active()) return b;
         if (!b.active()) return a;
         return new Props(union(a.ids(), b.ids()), union(a.wornHeads(), b.wornHeads()),
-                union(a.heldHeads(), b.heldHeads()), union(a.groundItems(), b.groundItems()));
+                union(a.heldHeads(), b.heldHeads()), union(a.groundItems(), b.groundItems()),
+                a.damageNumbers() || b.damageNumbers());
     }
 
     private static EndScene merge(EndScene a, EndScene b) {

@@ -66,7 +66,7 @@ class RenderLimitRegistryTest {
         assertEquals(0, registry.endSceneHidden());
         var first = registry.apply(cleanup(1, true, true));
         var second = registry.apply(cleanup(2, false, false));
-        assertEquals(new Props(Set.of(1, 2), Set.of("w1", "w2"), Set.of("h1", "h2"), Set.of("A1", "A2")),
+        assertEquals(new Props(Set.of(1, 2), Set.of("w1", "w2"), Set.of("h1", "h2"), Set.of("A1", "A2"), true),
                 registry.current().props());
         assertEquals(new EndScene(true, false, Set.of(1, 2), Set.of("t1", "t2")), registry.current().endScene());
         second.close();
@@ -83,7 +83,7 @@ class RenderLimitRegistryTest {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
                 FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
                 Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE,
-                new Props(Set.of(id), Set.of("w" + id), Set.of("h" + id), Set.of("a" + id)),
+                new Props(Set.of(id), Set.of("w" + id), Set.of("h" + id), Set.of("a" + id), id == 2),
                 new EndScene(hide, players, Set.of(id), Set.of("t" + id)));
     }
 

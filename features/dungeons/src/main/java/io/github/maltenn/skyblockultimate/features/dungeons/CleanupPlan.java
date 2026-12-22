@@ -54,6 +54,11 @@ final class CleanupPlan {
 
     Limits sample(String island, Options options, List<NameTag> tags, List<HeadStand> heads,
             List<BlockSeen> blocks, EndScene scene) {
+        return sample(island, options, tags, heads, blocks, scene, CleanEnd.clutter(scene), false);
+    }
+
+    Limits sample(String island, Options options, List<NameTag> tags, List<HeadStand> heads,
+            List<BlockSeen> blocks, EndScene scene, RenderLimits.Clutter clutter, boolean splashes) {
         if (!Islands.id(island).equals("dungeon")) {
             reset();
             return Limits.NONE;
@@ -89,7 +94,8 @@ final class CleanupPlan {
         last = current;
         current = old;
         current.clear();
-        if (options.equals(previous) && result.endScene().equals(scene) && ids.equals(result.props().ids())) {
+        if (options.equals(previous) && result.endScene().equals(scene) && result.clutter().equals(clutter)
+                && result.props().damageNumbers() == splashes && ids.equals(result.props().ids())) {
             return result;
         }
         previous = options;
@@ -102,11 +108,11 @@ final class CleanupPlan {
             drops.add("JOURNAL_ENTRY");
         }
         if (options.archer) drops.add("minecraft:bone_meal");
-        Props props = new Props(ids, worn, options.healer ? Set.of(FAIRY) : Set.of(), drops);
+        Props props = new Props(ids, worn, options.healer ? Set.of(FAIRY) : Set.of(), drops, splashes);
         result = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), scene.hide() ? 0 : 100,
                 false, false, false, RenderLimits.FishingFocus.NONE, RenderLimits.OtherHooks.NONE,
                 RenderLimits.Distances.NONE, options.explosions ? EXPLOSIONS : ParticleRules.NONE,
-                RenderLimits.Dying.NONE, RenderLimits.Clutter.NONE, RenderLimits.Fire.NONE,
+                RenderLimits.Dying.NONE, clutter, RenderLimits.Fire.NONE,
                 RenderLimits.StatusIcons.NONE, RenderLimits.Lava.NONE, RenderLimits.TreeDebris.NONE, props, scene);
         return result;
     }

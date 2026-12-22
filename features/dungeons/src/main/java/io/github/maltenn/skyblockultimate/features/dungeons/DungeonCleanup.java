@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Drawing and sound only. No HUD or chat output. */
@@ -32,12 +33,15 @@ public final class DungeonCleanup implements Feature {
     public static final Setting<Boolean> ARCHER = Setting.toggle(PREFIX + "archer", true);
     public static final Setting<Boolean> EXPLOSIONS = Setting.toggle(PREFIX + "explosions", true);
     public static final Setting<Boolean> CLEAN_END = Setting.toggle(PREFIX + "clean_end", false);
+    public static final Setting<Boolean> END_SOUNDS = Setting.toggle(PREFIX + "end_sounds", true);
+    public static final Setting<Boolean> BOSS_SPLASHES = Setting.toggle(PREFIX + "boss_splashes", false);
     public static final Setting<Boolean> END_PLAYERS = Setting.toggle(PREFIX + "end_players", true);
     public static final Setting<Boolean> END_MUSIC = Setting.toggle(PREFIX + "end_music", true);
     public static final Setting<Boolean> KEEP_GUARDIANS = Setting.toggle(PREFIX + "keep_guardians", true);
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("dungeons.cleanup_active", Boolean.class);
     static final ValueKey<Long> HIDDEN = ValueKey.of("dungeons.cleanup_hidden", Long.class);
+    static final ValueKey<Boolean> DEFEATED = ValueKey.of("dungeons.boss_defeated", Boolean.class);
     static final ValueKey<Boolean> END = ValueKey.of("dungeons.cleanup_end", Boolean.class);
     static final ValueKey<Boolean> AVAILABLE = ValueKey.of("dungeons.cleanup_available", Boolean.class);
 
@@ -51,7 +55,10 @@ public final class DungeonCleanup implements Feature {
     private Sounds sounds;
     private Subscription reading;
     private Subscription skulls;
-    private Subscription music;
+    private Subscription mute;
+    private Map<String, Integer> muted = Map.of();
+    private boolean bossRoom;
+    private ValuePublisher<Boolean> defeated;
     private ValuePublisher<Boolean> active;
     private ValuePublisher<Long> hidden;
     private ValuePublisher<Boolean> ending;
@@ -70,22 +77,33 @@ public final class DungeonCleanup implements Feature {
         handle = context.own(render.apply(Limits.NONE));
         active = context.own(values.publish(ACTIVE));
         hidden = context.own(values.publish(HIDDEN));
+        defeated = context.own(values.publish(DEFEATED));
         ending = context.own(values.publish(END));
         available = context.own(values.publish(AVAILABLE));
         context.own((Subscription) this::reset);
         for (var option : List.of(PROPS, SKULLS, HEALER, SOULWEAVER, TENTACLE, ARCHER, EXPLOSIONS,
-                CLEAN_END, END_PLAYERS, END_MUSIC, KEEP_GUARDIANS)) {
+                CLEAN_END, END_PLAYERS, END_MUSIC, END_SOUNDS, BOSS_SPLASHES, KEEP_GUARDIANS)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
         var chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), SplitCues.END, match -> {
-            end.defeat(values.get(DungeonRun.FLOOR).orElse(""));
+        for (var cue : List.of(BossDeathCues.DEATH, SplitCues.NECRON.cue(), LividPatterns.FOUND, SplitCues.END)) {
+            context.own(chat.on(context.featureId(), cue, match -> {
+                String floor = values.get(DungeonRun.FLOOR).orElse("");
+                if (cue == SplitCues.END) end.defeat(floor);
+                else if (BossDeathCues.ends(floor, match)) end.death(floor);
+                else return;
+                dirty = true;
+                publishDefeat();
+                quiet();
+            }));
+        }
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> {
+            bossRoom = true;
             dirty = true;
-            quiet(settings.get(CLEAN_END) && settings.get(END_MUSIC) && end.mute());
         }));
         context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, match -> {
             end.score();
-            quiet(false);
+            quiet();
         }));
         context.on(ServerChanged.class, ignored -> reset());
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
@@ -98,7 +116,9 @@ public final class DungeonCleanup implements Feature {
     private void reset() {
         end.reset();
         plan.reset();
-        quiet(false);
+        bossRoom = false;
+        publishDefeat();
+        quiet();
         read(false, false);
         apply(Limits.NONE);
         dirty = true;
@@ -117,12 +137,17 @@ public final class DungeonCleanup implements Feature {
         }
     }
 
-    private void quiet(boolean mute) {
-        if (mute && music == null) music = sounds.quiet(CleanEnd.MUSIC);
-        if (!mute && music != null) {
-            music.close();
-            music = null;
+    private void quiet() {
+        Map<String, Integer> next = Map.of();
+        if (end.mute() && settings.get(CLEAN_END)) {
+            boolean effects = settings.get(END_SOUNDS);
+            if (settings.get(END_MUSIC)) next = effects ? CleanEnd.ALL : CleanEnd.MUSIC;
+            else if (effects) next = CleanEnd.SOUNDS;
         }
+        if (next.equals(muted)) return;
+        if (mute != null) mute.close();
+        mute = next.isEmpty() ? null : sounds.quiet(next);
+        muted = next;
     }
 
     private void refresh() {
@@ -139,10 +164,11 @@ public final class DungeonCleanup implements Feature {
         boolean need = options.readsMobs() && hooked;
         read(need, need && options.skulls());
         var scene = end.scene(settings.get(CLEAN_END), settings.get(END_PLAYERS), settings.get(KEEP_GUARDIANS));
-        quiet(scene.hide() && settings.get(END_MUSIC) && end.mute());
+        quiet();
         boolean labels = need && (options.props() || options.healer());
         apply(plan.sample(island, options, labels ? mobs.nameTags() : List.of(), labels ? mobs.heads() : List.of(),
-                skulls != null ? mobs.blocks() : List.of(), scene));
+                skulls != null ? mobs.blocks() : List.of(), scene, CleanEnd.clutter(scene),
+                bossRoom && settings.get(BOSS_SPLASHES)));
     }
 
     private void apply(Limits next) {
@@ -152,7 +178,13 @@ public final class DungeonCleanup implements Feature {
         }
     }
 
+    private void publishDefeat() {
+        boolean done = end.defeated();
+        if (values.get(DEFEATED).orElse(!done) != done) defeated.set(done);
+    }
+
     private void publish() {
+        publishDefeat();
         boolean on = !applied.none();
         boolean clean = applied.endScene().hide();
         boolean hooked = render.propsAvailable();

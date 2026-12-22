@@ -3958,11 +3958,14 @@
           "where": "Inside a dungeon, F3 or higher",
           "todo": [
             "Note TNT, blessings, orbs and skulls lying around",
-            "F3+: kill the boss with clean_end on"
+            "Turn on clean_end and boss_splashes",
+            "Boss room: damage numbers hidden",
+            "Kill the boss: effects stop at its death"
           ],
           "judge": [
             "Props and orbs gone, pickups still work",
-            "After the boss: team and chests visible"
+            "After the boss: team and chests visible",
+            "No flash, booms or death sounds after the kill"
           ],
           "features": [
             "dungeon-cleanup"

@@ -11,7 +11,7 @@ public final class LividPatterns {
             "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "﴾  Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid");
     private static final String SPEAKER = "^\\[BOSS] (?<name>[A-Za-z]+) Livid: ";
     /** Source: SkyHanni damageindicator/MobFinder.kt (correctLividPattern); OBSERVED */
-    public static final TextPattern FOUND = TextPattern.of("chat.dungeon.livid_found",
+    public static final TextPattern FOUND = TextPattern.anchored("chat.dungeon.livid_found", "[BOSS] ",
             SPEAKER + "Impossible! How did you figure out which one I was\\b.*$",
             "[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!",
             "[BOSS] Azure Livid: Impossible! How did you figure out which one I was?");

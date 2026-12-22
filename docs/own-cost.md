@@ -127,6 +127,8 @@ from 14,989 to 15,128. Those totals include other modules.
 
 ### Dungeon results
 
+Dungeon cleanup adds no frame work when off. With `boss_splashes`, one cached byte per id covers a single name read and match per cache entry. Three death cues share keyed chat dispatch anchored on `[BOSS] `, alongside the boss entry cue.
+
 Windows, JDK 25, 2026-12-21. No dungeon owner appeared in the standard replay's top eight
 before or after. Whole-replay bytes stayed at 1,495 per tick, 12,290 per sidebar and 106,408
 per crowd. Mean tick time went from 24.61 to 33.62 µs and worst from 47,794 to 114,722 µs

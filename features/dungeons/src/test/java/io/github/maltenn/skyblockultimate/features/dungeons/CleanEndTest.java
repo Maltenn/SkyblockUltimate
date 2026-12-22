@@ -11,6 +11,33 @@ import org.junit.jupiter.api.Test;
 
 class CleanEndTest {
     @Test
+    void deathPrecedesSummaryAndScore() {
+        var end = new CleanEnd();
+        end.death("F6");
+        var scene = end.scene(true, true, true);
+        assertTrue(end.early());
+        assertTrue(end.mute());
+        assertTrue(CleanEnd.clutter(scene).lightning());
+        assertTrue(CleanEnd.clutter(scene).skyFlash());
+        end.defeat("F6");
+        assertEquals(scene, end.scene(true, true, true));
+        assertTrue(end.early());
+        end.score();
+        end.death("F6");
+        assertFalse(end.mute());
+        end.reset();
+        assertFalse(end.early());
+        assertFalse(end.defeated());
+        for (String floor : List.of("F4", "M7")) {
+            assertFalse(end.scene(true, true, true).hide());
+            end.defeat(floor);
+            assertFalse(end.early());
+            assertTrue(end.scene(true, true, true).hide());
+            end.reset();
+        }
+    }
+
+    @Test
     void defeatUntilTransferAndMuteUntilScore() {
         var end = new CleanEnd();
         for (String floor : List.of("F3", "M3", "F7")) {

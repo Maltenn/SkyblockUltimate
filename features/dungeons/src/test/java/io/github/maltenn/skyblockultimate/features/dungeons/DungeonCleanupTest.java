@@ -34,6 +34,8 @@ class DungeonCleanupTest {
     private Values values;
     private RenderLimitRegistry registry;
     private int mutes;
+    private int subscriptions;
+    private Map<String, Integer> muted = Map.of();
     private List<Id> initialWidgets;
 
     @BeforeEach
@@ -47,11 +49,19 @@ class DungeonCleanupTest {
             @Override public boolean available() { return true; }
             @Override public Subscription watch(Set<String> ids) { return () -> {}; }
             @Override public Subscription quiet(Map<String, Integer> rules) {
-                assertEquals(26, rules.size());
-                assertEquals(0, rules.get("minecraft:block.note_block.harp"));
-                assertTrue(rules.keySet().stream().allMatch(id -> id.startsWith("minecraft:block.note_block.")));
+                assertEquals(0, mutes);
+                if (!settings.get(DungeonCleanup.END_SOUNDS)) {
+                    assertEquals(26, rules.size());
+                    assertEquals(0, rules.get("minecraft:block.note_block.harp"));
+                    assertTrue(rules.keySet().stream().allMatch(id -> id.startsWith("minecraft:block.note_block.")));
+                }
+                subscriptions++;
+                muted = rules;
                 mutes++;
-                return () -> mutes--;
+                return () -> {
+                    mutes--;
+                    muted = Map.of();
+                };
             }
         });
         var services = game.kernel().services();
@@ -113,6 +123,7 @@ class DungeonCleanupTest {
 
     @Test
     void endScoreTransferAndLeave() {
+        settings.set(DungeonCleanup.END_SOUNDS, false);
         line(" ☠ Defeated Bonzo");
         game.ticks(5);
         assertFalse(registry.current().endScene().hide());
@@ -148,9 +159,98 @@ class DungeonCleanupTest {
     }
 
     @Test
+    void deathAndSummaryShareOnePlanAndMute() {
+        try (var floor = values.publish(DungeonRun.FLOOR)) {
+            floor.set("F6");
+            settings.set(DungeonCleanup.CLEAN_END, true);
+            long version = registry.version();
+            String death = "[BOSS] Sadan: NOOOOOOOOO!!! THIS IS IMPOSSIBLE!!";
+            line(death);
+            assertEquals(35, muted.size());
+            assertTrue(muted.entrySet().containsAll(CleanEnd.MUSIC.entrySet()));
+            assertTrue(muted.entrySet().containsAll(CleanEnd.SOUNDS.entrySet()));
+            game.ticks(5);
+            assertTrue(registry.current().endScene().hide());
+            assertTrue(registry.current().clutter().skyFlash());
+            assertTrue(registry.current().clutter().lightning());
+            assertEquals(0, registry.current().particlePercent());
+            assertEquals(version + 1, registry.version());
+            line(death);
+            line(" ☠ Defeated Sadan in 6m 23s");
+            game.ticks(10);
+            assertEquals(version + 1, registry.version());
+            assertEquals(1, subscriptions);
+            settings.set(DungeonCleanup.END_MUSIC, false);
+            game.ticks(5);
+            assertEquals(CleanEnd.SOUNDS, muted);
+            settings.set(DungeonCleanup.END_MUSIC, true);
+            settings.set(DungeonCleanup.END_SOUNDS, false);
+            game.ticks(5);
+            assertEquals(CleanEnd.MUSIC, muted);
+            line("Team Score: 300 (S+)");
+            line(death);
+            assertEquals(0, mutes);
+            visit("mini2", "dungeon");
+            assertFalse(values.get(DungeonCleanup.DEFEATED).orElseThrow());
+            assertFalse(registry.current().endScene().hide());
+        }
+    }
+
+    @Test
+    void splashesAndValueIndependentOfCleanEnd() {
+        try (var floor = values.publish(DungeonRun.FLOOR)) {
+            floor.set("F6");
+            settings.set(DungeonCleanup.BOSS_SPLASHES, true);
+            game.ticks(5);
+            assertFalse(registry.current().props().damageNumbers());
+            line("[BOSS] Sadan: So you made it all the way here... Now you wish to defy me? Sadan?!");
+            game.ticks(5);
+            assertTrue(registry.current().props().damageNumbers());
+            long version = registry.version();
+            line("[BOSS] Sadan: NOOOOOOOOO!!! THIS IS IMPOSSIBLE!!");
+            game.ticks(5);
+            assertTrue(values.get(DungeonCleanup.DEFEATED).orElseThrow());
+            assertFalse(registry.current().endScene().hide());
+            assertEquals(version, registry.version());
+            assertEquals(0, mutes);
+            visit("hub", "dungeon_hub");
+            game.ticks(5);
+            assertFalse(registry.current().props().damageNumbers());
+            assertEquals(RenderLimits.Limits.NONE, registry.current());
+            assertTrue(values.get(DungeonCleanup.DEFEATED).isEmpty());
+        }
+    }
+
+    @Test
+    void summaryOnlyFloorsWaitAndStopClearsTheScene() {
+        settings.set(DungeonCleanup.CLEAN_END, true);
+        try (var floor = values.publish(DungeonRun.FLOOR)) {
+            for (String code : List.of("F4", "M4", "M7", "E", "")) {
+                visit("mini" + code, "dungeon");
+                floor.set(code);
+                line("[BOSS] Necron: All this, for nothing...");
+                game.ticks(5);
+                assertFalse(registry.current().endScene().hide());
+                assertFalse(values.get(DungeonCleanup.DEFEATED).orElseThrow());
+                assertEquals(0, mutes);
+                line(" ☠ Defeated Necron in 6m 23s");
+                game.ticks(5);
+                assertTrue(values.get(DungeonCleanup.DEFEATED).orElseThrow());
+                assertTrue(registry.current().endScene().hide());
+                assertEquals(1, mutes);
+            }
+            settings.set(Setting.toggle("dungeons.cleanup.enabled", true), false);
+            game.kernel().features().refresh();
+            assertEquals(0, mutes);
+            assertTrue(values.get(DungeonCleanup.DEFEATED).isEmpty());
+            assertEquals(RenderLimits.Limits.NONE, registry.current());
+        }
+    }
+
+    @Test
     void catalogueEvidence() {
         var entries = game.session().patterns().entries();
-        for (var tag : List.of(DungeonTags.ORB, DungeonTags.SUPERBOOM, DungeonTags.FLESH,
+        for (var tag : List.of(BossDeathCues.DEATH, DungeonTags.ORB, DungeonTags.SUPERBOOM, DungeonTags.FLESH,
                 DungeonTags.STONE, DungeonTags.BLESSING)) {
             var entry = entries.stream().filter(e -> e.declared().equals(tag)).findFirst().orElseThrow();
             assertEquals(tag == DungeonTags.ORB ? Confidence.UNVERIFIED : Confidence.OBSERVED, entry.confidence());

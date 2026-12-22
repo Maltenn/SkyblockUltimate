@@ -449,6 +449,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.bat_killed` | observed | Skyblocker DungeonScore.java · `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
 | `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
 | `chat.dungeon.party_bonus` | observed | Skyblocker DungeonScore.java · `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.boss_death` | observed | SkyHanni damageindicator/MobFinder.kt (handleChat) · Record Bonzo, Scarf, Professor and Sadan dialogue timing against reward chests. |
 | `chat.dungeon.weirdos.npc` | observed | Skyblocker ThreeWeirdos.java · Capture all three speakers and complete sentences, including punctuation. |
 | `chat.dungeon.weirdos.solved` | observed | SkyHanni DungeonChatFilter.kt · Player and NPC in the “wasn't fooled” message. · Confirm player and NPC in the “wasn't fooled” message. |
 | `chat.dungeon.weirdos.failed` | observed | Odin PuzzleSolvers.kt (any puzzle fail) · Confirm “was fooled” and whether the NPC identifies the opened chest. |

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.DungeonBossPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
 import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
@@ -133,6 +134,7 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("SkyHanni damageindicator/MobFinder.kt (handleChat)", DungeonBossPatterns.DEATH);
         patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
         patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);
         patterns.unverified(DancePatterns.STEP);
