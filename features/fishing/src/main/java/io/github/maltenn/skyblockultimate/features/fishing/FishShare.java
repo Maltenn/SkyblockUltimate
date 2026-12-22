@@ -216,7 +216,11 @@ public final class FishShare implements Feature {
         if (!spot && !token.equalsIgnoreCase(catchToken)) return Optional.empty();
 
         refresh();
-    private ShareOffers.Handle offers;
+        if (!spot && session.last == null) return warning("No recent catch");
+        long wait = settings.get(GAP_SECONDS) * 1000 - (now - session.filledAt);
+        if (session.filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
+        if (spot && position.feet().isEmpty()) return warning("No fishing position");
+        String body = fill(settings.get(spot ? SPOT_TEMPLATE : CATCH_TEMPLATE), spot ? null : session.last);
         if (body.isEmpty() || body.length() > 252) return warning("Check share length (1–252 characters)");
         String prefix = switch (channel) {
             case "party" -> "/pc ";
@@ -229,7 +233,7 @@ public final class FishShare implements Feature {
         pending = new Offer(line, channel, spot ? "spot" : "catch", spot ? "" : session.last.name());
         boolean repeat = line.equals(session.filled);
         boolean absent = outsideParty && channel.equals("party");
-    private ShareOffers.Handle offers;
+        String title = spot ? "Fishing spot" : title(session.last.name());
         String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills · " + channel;
         if (absent) label += " · not in a party";
         return Optional.of(new Hint(label, repeat || absent ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)));
