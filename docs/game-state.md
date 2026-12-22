@@ -2568,6 +2568,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | --- | --- | --- |
 | `mob.dungeon.livid` | observed | SkyHanni DungeonLividFinder.kt — Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
 | `chat.dungeon.livid_intro` | observed | SkyHanni MobFinder.kt — Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.entered` | observed | SkyHanni DungeonCreationCooldown.kt (`dungeon.join`) and Odin DungeonQueue.kt (`enterRegex`). Dashed lines surround `[MVP+] Chissl entered MM The Catacombs, Floor I!` in one message. Rank and MM are optional. Captures player, master and floor including Entrance. Needs recording. |
 | `chat.dungeon.livid_found` | observed | SkyHanni MobFinder.kt — `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
 | `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
 | `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |

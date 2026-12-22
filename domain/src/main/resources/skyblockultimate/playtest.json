@@ -4988,6 +4988,45 @@
       "minutes": 35,
       "steps": [
         {
+          "id": "next_run",
+          "title": "Next dungeon timer",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Enter any floor, leave within 10 seconds",
+            "Wait in the Dungeon Hub",
+            "Try to enter again just before and after it ends"
+          ],
+          "judge": [
+            "Nothing extra on screen inside the dungeon",
+            "The time is right after you leave",
+            "One small ready line, not repeated after a warp",
+            "Entering works when it says ready"
+          ],
+          "features": ["dungeon-warp-cooldown"],
+          "enable": ["dungeons.next_run"]
+        },
+        {
+          "id": "spirit_bear",
+          "title": "Spirit Bear",
+          "where": "Floor 4 or Master 4 boss room",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Kill spirit animals until the bear comes",
+            "Kill the bear, then fill the ring again"
+          ],
+          "judge": [
+            "Kills match the lit lamps",
+            "The bear lands when the time runs out",
+            "Count starts again after the bear",
+            "Row goes when the fight ends"
+          ],
+          "features": ["dungeon-spirit-bear"],
+          "enable": ["dungeons.spirit_bear"]
+        },
+        {
           "id": "one-card",
           "title": "One dungeon card",
           "todo": [

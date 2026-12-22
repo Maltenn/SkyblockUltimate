@@ -958,6 +958,16 @@ The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
 and `dungeon.spring_window`. Rules can use `dungeon.spring_ready`, `dungeon.spring_jump`
 and `dungeon.spring_record`.
 
+[Next dungeon](dungeons.md#next-dungeon) publishes `dungeon.next_run_seconds` (Long)
+while waiting anywhere on SkyBlock. `dungeon.entered` carries `own` and `master` (Boolean)
+and `floor` (text such as `Floor I`). `dungeon.next_run_ready` fires once on active expiry.
+
+[Spirit Bear](dungeons.md#spirit-bear) publishes `dungeon.bear_state` (`kills`, `spawning`,
+`up`), `dungeon.bear_kills` and, with a known floor, `dungeon.bear_needed` (both Long)
+during the fight. `dungeon.bear_seconds` (Double) exists only while spawning.
+`dungeon.bear_called` carries `seconds` and `count`. `dungeon.bear_spawned` carries
+`count`. Both count bears from one in the current fight.
+
 [Terracotta timer](dungeons.md#terracotta-timer) supplies `dungeon.terracotta_seconds`,
 `dungeon.terracotta_left` (estimated), `dungeon.terracotta_waiting` and `dungeon.terracotta_next`
 (seconds until the next return). Rules can use `dungeon.terracotta_start` (`floor`),
