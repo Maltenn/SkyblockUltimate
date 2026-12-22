@@ -3184,6 +3184,32 @@
           "optional": true
         },
         {
+          "id": "sludge_crowd",
+          "title": "Sludge crowds",
+          "where": "Crystal Hollows, Jungle",
+          "todo": [
+            "Record with /sbu record",
+            "Turn on performance.sludge",
+            "Set crowd to 10 if few Sludges are near",
+            "Stand still, then walk into the crowd and hit one",
+            "Leave the crowd, then come back"
+          ],
+          "judge": [
+            "Far Sludges and their tags vanish",
+            "Near, hit and aimed-at Sludges stay drawn",
+            "No flicker at the edge",
+            "All are back after you leave the crowd",
+            "Nothing you cannot see hurts you"
+          ],
+          "features": [
+            "perf-sludge"
+          ],
+          "enable": [
+            "performance.sludge"
+          ],
+          "optional": true
+        },
+        {
           "id": "hollows-locations",
           "title": "Hollows places",
           "where": "Crystal Hollows, in a party of two",

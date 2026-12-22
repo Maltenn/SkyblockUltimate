@@ -390,6 +390,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 ## Rules that keep it fast
 
+**Sludge crowds** requests no mob reads while off or outside the Crystal Hollows.
+Until the crowd gate opens, each shared four-tick read only counts confirmed Sludges.
+While active it keeps a rolling second of distances per present Sludge and drops missing
+IDs each read. Only a hidden body warrants checking tags. Render IDs and values update
+only on change. No per-frame feature scan. FPS not measured.
+
 | Feature | Chat filters | Scheduled work |
 | --- | --- | --- |
 | Kuudra Fresh Tools | `Your Fresh` and `Party > ` | Every 20 ticks while timers run. No idle ticker or entity scan. |
