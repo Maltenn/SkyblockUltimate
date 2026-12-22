@@ -533,6 +533,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             say(I18n.get("skyblockultimate.hud_editor.paste_failed"));
             return;
         }
+        editor.cancelDrag(); // a card held by the mouse would write its old place over the pasted one
         HudLayout current = host.layout();
         HudLayout incoming = loaded.layout();
         List<EditHistory.Change> changes = new ArrayList<>();
