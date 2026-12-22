@@ -325,6 +325,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
+| [Room marks](#room-marks) | Your marks and previously found secrets in the current room | `dungeons.room_marks` and `dungeons.rooms` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `secrets`, default `both`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
@@ -1698,6 +1699,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
+- Experimental `ClipboardText` gives a running player command `read()` and `write(text)`. Outside the client command, including suggestions, reads return empty and writes return false. Reads over 64 KiB return empty.
 - Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
 - Experimental `ShareOffers` prepares one chat line for the player's Share key ([how](everyday.md#for-add-on-authors-shareoffers)). A feature can offer, update and withdraw, never send.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
@@ -1754,6 +1756,23 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.game_ended` | game, score, tokens, best (Boolean) |
 | `carnival.goal_done` | goal, game |
 | `carnival.tickets_ready` | None, fires with reminder |
+
+## Room marks
+
+[Room marks](dungeons.md#room-marks-dungeonsroom_marks) requires room identification.
+Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (learned),
+`learn`, `hide_taken` and `labels` default on. `range` is 32 blocks (8–64).
+`saved` holds the internal account-wide book.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `dungeon.room_marks` | Placed and imported here |
+| `dungeon.room_known_secrets` | Learned here with enough finds to show |
+| `dungeon.room_known_left` | Known and still untaken this run, zero in a green room |
+| `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
+| `dungeons.room_secret_taken` | Repeat find on a later run, with `room`, `kind`, `left` |
+
+Values clear outside an identified room. Loading, entering and importing fire no triggers.
 
 ## Dungeon rooms
 

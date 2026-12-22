@@ -1,18 +1,56 @@
 package io.github.maltenn.skyblockultimate.core.command;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /** The feature words behind {@code /sbu}, looked up when typed because features come and go. */
 public final class ModCommandRegistry implements ModCommands {
+    private Thread commandThread;
+    private Supplier<String> reader;
+    private Consumer<String> writer;
+
+    public void installClipboard(Supplier<String> read, Consumer<String> write) {
+        reader = read;
+        writer = write;
+    }
+
+    private final ClipboardText clipboard = new ClipboardText() {
+        @Override public Optional<String> read() {
+            if (commandThread != Thread.currentThread() || reader == null) return Optional.empty();
+            try {
+                return Optional.ofNullable(reader.get()).filter(s -> s.length() <= 65536
+                        && s.getBytes(StandardCharsets.UTF_8).length <= 65536);
+            } catch (RuntimeException unavailable) {
+                return Optional.empty();
+            }
+        }
+
+        @Override public boolean write(String text) {
+            if (commandThread != Thread.currentThread() || writer == null) return false;
+            try {
+                writer.accept(text);
+                return true;
+            } catch (RuntimeException unavailable) {
+                return false;
+            }
+        }
+    };
+
+    public ClipboardText clipboard() { return clipboard; }
+
     /** What to tell the player, and whether the command did its work. An empty text says nothing. */
     public record Reply(boolean done, String text) {}
 
@@ -56,13 +94,18 @@ public final class ModCommandRegistry implements ModCommands {
             return new Reply(false, owner == null ? "No command /sbu " + word
                     : "/sbu " + word + " is not on here. See /sbu settings " + owner);
         }
+        Thread previous = commandThread;
+        commandThread = Thread.currentThread();
         try {
             return new Reply(true, entry.command.run(space < 0 ? "" : text.substring(space + 1).strip()));
         } catch (IllegalArgumentException e) {
             return new Reply(false, e.getMessage() == null ? "Cannot read that" : e.getMessage());
         } catch (RuntimeException | LinkageError | AssertionError e) {
+            commandThread = previous;
             errors.report(entry.owner, "command /sbu " + word, e);
             return new Reply(false, "/sbu " + word + " failed");
+        } finally {
+            commandThread = previous;
         }
     }
 
@@ -77,12 +120,16 @@ public final class ModCommandRegistry implements ModCommands {
         if (entry == null) return List.of();
         String rest = lower.substring(space + 1);
         var lines = new ArrayList<String>();
+        Thread previous = commandThread;
+        commandThread = null;
         try {
             for (String option : entry.command.suggest(typed.substring(space + 1))) {
                 if (option.toLowerCase(Locale.ROOT).startsWith(rest)) lines.add(word + " " + option);
             }
         } catch (RuntimeException | LinkageError | AssertionError e) {
             errors.report(entry.owner, "command suggestions", e);
+        } finally {
+            commandThread = previous;
         }
         return List.copyOf(lines);
     }

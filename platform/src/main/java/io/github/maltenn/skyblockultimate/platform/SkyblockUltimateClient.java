@@ -307,6 +307,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
+        services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
+                text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));

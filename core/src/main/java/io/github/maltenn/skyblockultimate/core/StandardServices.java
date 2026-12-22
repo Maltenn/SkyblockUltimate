@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
@@ -372,6 +373,7 @@ public final class StandardServices {
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
+        services.register(ClipboardText.class, modCommands.clipboard());
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
         services.register(Recipes.class, recipes);

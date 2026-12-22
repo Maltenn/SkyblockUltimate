@@ -5546,6 +5546,27 @@
           "optional": true
         },
         {
+          "id": "room-marks",
+          "title": "Room marks",
+          "where": "Two or more dungeon runs, any floor",
+          "todo": [
+            "Look at a block and type /sbu room add test",
+            "Open a chest and click an essence head",
+            "Type /sbu room copy, then /sbu room import",
+            "Play more runs until the same room comes back",
+            "Walk behind a wall near a mark"
+          ],
+          "judge": [
+            "Mark sits on the same block after rotation",
+            "Known secrets show, and go away once taken",
+            "Nothing shows through walls",
+            "Import shows a preview and changes nothing yet"
+          ],
+          "features": ["dungeon-room-waypoints"],
+          "enable": ["dungeons.room_marks", "dungeons.rooms"],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",

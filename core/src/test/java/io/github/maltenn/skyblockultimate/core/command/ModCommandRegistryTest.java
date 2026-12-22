@@ -15,6 +15,36 @@ class ModCommandRegistryTest {
     private final List<Id> errors = new ArrayList<>();
     private ModCommandRegistry registry;
 
+    @Test
+    void clipboardIsScopedToTheCommandEvenWhenItFails() {
+        var clipboard = registry.clipboard();
+        var clip = new java.util.concurrent.atomic.AtomicReference<>("start");
+        registry.add(OWNER, "clip", new Command() {
+            @Override public String run(String input) {
+                String before = clipboard.read().orElse("empty");
+                if (!clipboard.write(input)) return "unavailable";
+                if (input.equals("fail")) throw new IllegalArgumentException("failed");
+                return before;
+            }
+            @Override public List<String> suggest(String typed) {
+                return List.of(clipboard.read().orElse("empty") + clipboard.write("bad"));
+            }
+        });
+        assertEquals("unavailable", registry.run("clip").text());
+        registry.installClipboard(clip::get, clip::set);
+        assertTrue(clipboard.read().isEmpty());
+        assertFalse(clipboard.write("bad"));
+        assertEquals(List.of("clip emptyfalse"), registry.suggest("clip "));
+        assertEquals("start", registry.run("clip changed").text());
+        assertEquals("changed", clip.get());
+        clip.set("é".repeat(32769));
+        assertEquals("empty", registry.run("clip next").text());
+        assertFalse(registry.run("clip fail").done());
+        assertTrue(clipboard.read().isEmpty());
+        assertFalse(clipboard.write("bad"));
+        assertTrue(errors.isEmpty());
+    }
+
     @BeforeEach
     void setup() {
         var thread = new ClientThread();
