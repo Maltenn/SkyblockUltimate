@@ -50,7 +50,7 @@ public final class MiningHud implements Feature {
                         ScrapTracker.SPLIT_MAYHEM,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
                         TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
-                        Muncher.SHOW, Muncher.FOSSIL, Muncher.HAVE, Muncher.SOURCE, Muncher.COST,
+                        Muncher.SHOW, Muncher.FOSSIL, Muncher.HAVE, Muncher.SOURCE,
                         MiningDailies.KING_TODAY, MiningDailies.KING_MET_TODAY,
                         MiningDailies.KING_LEFT, MiningDailies.KING_NEXT_MISSING,
                         MiningDailies.KING_NEXT_MISSING_SECONDS, MiningDailies.KINGS_MET,
