@@ -3246,6 +3246,43 @@
           "optional": true
         },
         {
+          "id": "mining_weight",
+          "title": "Mining weight",
+          "where": "Any island, then the Dwarven Mines",
+          "todo": [
+            "Record with /sbu record",
+            "Open SkyBlock Menu › Your Skills",
+            "Open Collections › Mining Collections, then the Mithril page",
+            "Open Collections › Rift Collections (if unlocked)",
+            "Open Bestiary › Crystal Hollows",
+            "Open your HotM menu and every page",
+            "Warp to the Dwarven Mines and mine for 2 minutes",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Card only in Dwarven Mines, with ≈ until HotM opens",
+            "Mining XP matches the Your Skills level and counter",
+            "Mithril collection matches your own Co-op line",
+            "Weight rises while mining and per hour appears",
+            "No trigger or alert after the warp",
+            "Note the Copper, Timite and Living Metal Heart ids",
+            "Note the Scatha and Worm bestiary names",
+            "Record the max-level Mining action bar",
+            "If you know your Coleweight from the bot, note both numbers"
+          ],
+          "features": [
+            "mine-weight"
+          ],
+          "enable": [
+            "mining.weight",
+            "mining.powder",
+            "mining.hotm",
+            "mining.hotm_cost",
+            "combat.bestiary"
+          ],
+          "optional": true
+        },
+        {
           "id": "scatha",
           "title": "Worms and Scatha",
           "where": "Crystal Hollows, a 2-high tunnel in hard stone",

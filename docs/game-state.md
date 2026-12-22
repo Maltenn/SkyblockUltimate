@@ -295,6 +295,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |
+| `menu.mining.weight_skill` | observed | `Mining LIV` in Your Skills, recording 2026-12-14 and SkyHanni SkillExperience.kt inventory. Digit variant unverified. |
+| `menu.mining.weight_counter` | observed | `5,141,173.2/5.5M`, `43,649/50k` · SkyHanni CollectionApi.kt counter.new |
+| `menu.mining.weight_total` | observed | `Total Collected: 1,371,960` · SkyHanni CollectionApi.kt singlecounter.new |
+| `menu.mining.weight_coop` | observed | `Co-op Contributions:` · SkyHanni CollectionApi.kt literal |
+| `menu.mining.weight_member` | observed | `[MVP+] Steve: 1.4M` · SkyHanni CollectionApi.kt playercounter.new |
+| `menu.mining.weight_skill_max` | observed | `Max Skill level reached!` · SkyHanni SkillApi.kt skill.menu.maxreached |
 | `menu.mining.commissions` | observed | `Commissions` · SkyHanni KingTalismanHelper.kt |
 | `area.mining.royal_palace` | observed | `Royal Palace` · SkyHanni DiscordLocationKey.kt |
 | `chat.mining.cult_attended` | observed | `[NPC] Dalir: You’ve now attended 8 meetings of the Cult of the Fallen Star! As a reward, here's some Starfall!` gives `count` · SkyHanni StarCultAchievement.kt |

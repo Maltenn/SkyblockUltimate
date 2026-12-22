@@ -107,6 +107,7 @@ Worst is the single slowest call across all runs, including pauses on a busy mac
 
 | Work | Before | After | Why |
 | --- | --- | --- | --- |
+| Mining weight | — | No tick listener | Filter Mining XP before calculation. Read only new contents of four menu types, gate collection lore by id and page slot, reuse published values, cache the card and save dirty closes at most once per minute plus deactivation. |
 | Goblins idle | 1.606 / 3017.7 / 2880 | 0.421 / 969.8 / 2 | Reuse primitive IDs, defer membership checks until a spawn |
 | Goblin Raid sidebar | 4.905 / 10838.4 / 11464 | 0.772 / 2232.3 / 624 | Reuse the five pattern results per line |
 | Raid highlights | 8.286 / 10063.5 / 11281 | 3.589 / 11576.7 / 688 | Reuse name matches while reading current boxes |

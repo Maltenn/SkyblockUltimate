@@ -1437,6 +1437,25 @@ Discord status accepts the `/sbu widget` template syntax in `social.discord.cust
 `social.discord.custom_state`. Select `custom` for that line and try `{skyblock.purse:short} coins`.
 Widgets can read `social.discord_status` and `social.discord_connected`.
 
+### Mining weight
+
+Enable `mining.weight` and open [the source menus](mining.md#mining-weight-miningweight) on any island.
+
+| Value | Type | When available |
+| --- | --- | --- |
+| `mining.weight` | Double | Sum of the observed parts in hundredths of a point, displayed as points |
+| `mining.weight_experience`, `mining.weight_powder`, `mining.weight_collection`, `mining.weight_misc` | Double | At least one input known or estimated in that group |
+| `mining.weight_session`, `mining.weight_today` | Double | Positive gain in points |
+| `mining.weight_per_hour` | Double | Live rate measured and positive |
+| `mining.weight_missing` | String | Names of missing inputs while a partial score exists |
+| `mining.weight_complete` | Boolean | True only when every enabled part is exact |
+
+| Trigger | Fields |
+| --- | --- |
+| `mining.weight_milestone` | `weight`, `step` (highest multiple reached) |
+| `mining.weight_complete` | `weight` on the first exact score for this profile |
+
+
 ## For developers
 
 While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses since activation. Both values clear on stop.
