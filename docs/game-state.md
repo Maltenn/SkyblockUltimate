@@ -2031,6 +2031,15 @@ locally against the parsed mob name.
 | `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
 | `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
 
+## Matriarch (crimson-matriarch)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sidebar.combat.matriarch_belly` | observed | `Belly of the Beast` · Whole area · Skysoft SkyBlockLocationCatalog.kt and SkyHanni MatriarchHelper.kt |
+| `sidebar.combat.matriarch_lair` | observed | `Matriarch's Lair` · Straight or curly apostrophe · Skysoft SkyBlockLocationCatalog.kt |
+| `chat.combat.matriarch_cubs` | observed | `Your Matriarch Cubs attribute has granted you 1 additional Heavy Pearl!` · Count and optional plural · SkyHanni HeavyPearlAchievement.kt pearls.bonus |
+| `chat.combat.matriarch_own_death` | observed | ` ☠ You burned to death.` · Own death only, optional leading space · SkyHanni PlayerDeathManager.kt chat.player.death-nocolor |
+
 ## Diana mob info (#440)
 
 | Pattern | Confidence | Expected text or form |

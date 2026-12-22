@@ -3897,6 +3897,28 @@
           "optional": true
         },
         {
+          "id": "matriarch",
+          "title": "Matriarch Heavy Pearls",
+          "where": "Crimson Isle, Matriarch's Lair",
+          "todo": [
+            "Walk into the Lair with pearls left today",
+            "In the Belly, look at every pearl pile",
+            "Collect all piles, then leave",
+            "Walk back into the Lair once"
+          ],
+          "judge": [
+            "Each pile is marked, the lowest first",
+            "Decorative pearls are not marked",
+            "Done title after the last pile",
+            "Lair line shows the wait to the reset",
+            "Note every chat line and title in the Belly",
+            "Note combat.matriarch_pile_source"
+          ],
+          "features": ["crimson-matriarch"],
+          "enable": ["combat.matriarch"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",

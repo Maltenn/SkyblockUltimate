@@ -873,6 +873,63 @@ repeat intervals are wiki-only and the meaning of a day is unclear. Neither is s
 No sack fetch, click, command, waypoint, menu or tooltip changes, reputation totals,
 daily quests, other faction one-shots, reward timers or API changes.
 
+### Matriarch (`combat.matriarch`)
+
+In the Belly of the Beast, follow the blue line to the blue Heavy Pearl pile.
+Other piles have green outlines. The route starts low to stay ahead of rising acid.
+Within 1.5 blocks of height it favours the nearer pile. Marks respect walls.
+The route redraws when piles, order or settings change or you move over a block.
+
+The helper keeps the three lowest candidates. Once a visible slime appears, each
+pile needs a slime touching its pearl column. Without readable slimes, two or more
+stacked Heavy Pearl heads suggest a pile. A pile missing for a second counts once
+if you were nearby when it disappeared. The last pickup shows `Pearls done · exit`
+for two seconds. Entry, individual pickups and death stay quiet. There is no card.
+
+Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
+Own deaths count for three seconds after leaving and Cubs bonuses for ten.
+Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait.
+The profile remembers both waits and the daily count. Re-entry cancels either wait.
+Walking into Matriarch's Lair early shows the wait at most once in five minutes.
+The first area after travel stays quiet. A ready line appears only if the wait ends
+while you are on the Crimson Isle.
+
+#### Values and triggers
+
+Under `combat.matriarch_`, `in_belly` reports presence on the isle. During a visit,
+`piles` and `belly_seconds` track progress and `pile_source` identifies `body` or
+`stack` while piles remain. Known `state` is `ready`, `cleared` or `cooldown`.
+`ready_in` gives seconds while waiting. `pearls_today` resets at 20:00 New York.
+`pearls_session` includes Cubs bonuses. `value_session` uses the profile's current
+Heavy Pearl price and stays absent without a price.
+
+Triggers share that prefix. They are `entered` (`piles`, zero after three seconds
+without a sighting), `pearl` (`left`), `bonus` (`count`), `done` (`pearls`, `seconds`),
+`died` (`pearls`, `cooldown_minutes`) and `ready` (`reason` of `reset` or `cooldown`).
+
+#### Settings
+
+Under `combat.matriarch`, `enabled`, `outline`, `route`, `done_title`, `lair_line`
+and `ready_line` start on. `sound` starts off. `near` defaults to 8 blocks (3–16)
+and `death_cooldown_minutes` to 10 (1–60). `pearl_textures` accepts comma-separated
+skin hashes alongside the catalogue's `HEAVY_PEARL` and starts empty.
+
+#### Not verified yet
+
+Pile detection, the ten minutes and the 20:00 New York reset are estimates pending
+a recording. Check both sidebar spellings, the apostrophe and any server change.
+Record the head item IDs, heights and stand counts for real and decorative piles.
+Check whether the slime appears in `bodies()`. Invisible slimes leave the stack
+estimate vulnerable to decorative piles. Check what disappears on collection,
+inventory versus sack delivery, and a multi-pearl Cubs message. Capture any pull-in,
+no-pearls, collection, Perfume, acid or exit lines and all Belly titles. None of
+those messages drive detection. Record a death and confirm reset time and zone.
+
+#### Not in this run
+
+No exit route, profile API lookup, Perfume item or menu detection, price card,
+commands, clicks, camera movement or automatic actions.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
