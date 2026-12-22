@@ -598,19 +598,23 @@
             "Join or make a party before and after logging in",
             "Walk away from a party member, then back",
             "Promote a member to moderator, then to leader",
-            "Have one member switch servers, then leave the party"
+            "Have one member switch servers, then leave the party",
+            "Turn on performance.armor next to a friend"
           ],
           "judge": [
             "The card lists everyone with the right leader",
             "Distance and mark change near 30 blocks",
             "Roles update after promote and demote",
-            "Away and leave show without /party list"
+            "Away and leave show without /party list",
+            "Friend's armor gone, skull helmet stays; NPCs as before"
           ],
           "features": [
-            "hud-party"
+            "hud-party",
+            "perf-armor"
           ],
           "enable": [
-            "everyday.party"
+            "everyday.party",
+            "performance.armor"
           ],
           "optional": true
         },

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.performance;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import java.util.Set;
 
 final class IslandRules {
@@ -17,6 +18,10 @@ final class IslandRules {
             "jerrys_workshop", "winter", "the_rift", "rift", "dark_auction", "safari", "lotus_atoll");
 
     private IslandRules() {}
+
+    static boolean armor(String island, String where) {
+        return "everywhere".equals(where) || PerformanceLimits.BUSY.contains(Islands.id(island));
+    }
 
     static boolean protectBossEffects(String island) {
         return "dungeon".equals(island) || "kuudra".equals(island) || "kuudras_hollow".equals(island);

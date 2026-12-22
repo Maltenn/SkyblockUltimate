@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
@@ -23,6 +24,38 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    @Test
+    void armorCombinesPiecesAndTargetsOnlyForActiveRules() {
+        var a = armor(new Armor(true, false, false, true, true, false, false, true));
+        var b = armor(new Armor(false, true, true, false, false, true, true, false));
+        var inactive = armor(new Armor(false, false, true, false, false, false, true, false));
+        var both = armor(new Armor(true, true, true, true, true, true, true, false));
+        assertEquals(a, RenderLimitRegistry.strictest(a, Limits.NONE));
+        assertEquals(a, RenderLimitRegistry.strictest(Limits.NONE, a));
+        assertEquals(a, RenderLimitRegistry.strictest(inactive, a));
+        assertEquals(a, RenderLimitRegistry.strictest(a, a));
+        assertEquals(both, RenderLimitRegistry.strictest(a, b));
+        assertEquals(both, RenderLimitRegistry.strictest(b, a));
+    }
+
+    private static Limits armor(Armor armor) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE, EndScene.NONE, armor);
+    }
+
+    @Test
+    void reportsArmor() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertFalse(registry.armorAvailable());
+        assertEquals(0, registry.armorPlayers());
+        registry.reportArmor(true, 7);
+        assertTrue(registry.armorAvailable());
+        assertEquals(7, registry.armorPlayers());
+    }
+
     @Test
     void cleanup() {
         var thread = new ClientThread();

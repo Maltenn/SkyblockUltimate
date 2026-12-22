@@ -265,6 +265,23 @@ public interface RenderLimits {
         }
     }
 
+    /** Real players only. Head selects armor models, heads selects skulls and worn blocks. */
+    @Experimental
+    record Armor(boolean others, boolean self, boolean head, boolean chest, boolean legs, boolean feet,
+            boolean heads, boolean keepPreviews) {
+        public static final Armor NONE = new Armor(false, false, false, false, false, false, false, true);
+
+        public boolean active() {
+            return (others || self) && (head || chest || legs || feet || heads);
+        }
+    }
+
+    /** Whether the player armor layer hook applied. */
+    default boolean armorAvailable() { return false; }
+
+    /** Loaded players covered by the armor rule last tick, including self when selected. */
+    default int armorPlayers() { return 0; }
+
     default boolean propsAvailable() { return false; }
 
     default long propsHidden() { return 0; }
@@ -322,13 +339,26 @@ public interface RenderLimits {
      * @param treeDebris floating tree block display rules
      * @param props dungeon props to skip
      * @param endScene ending scene and exemptions
+     * @param armor player equipment layers to skip
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene, Armor armor) {
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, props, endScene, Armor.NONE);
+        }
+
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
@@ -446,6 +476,7 @@ public interface RenderLimits {
             Objects.requireNonNull(statusIcons, "statusIcons");
             Objects.requireNonNull(props, "props");
             Objects.requireNonNull(endScene, "endScene");
+            Objects.requireNonNull(armor, "armor");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

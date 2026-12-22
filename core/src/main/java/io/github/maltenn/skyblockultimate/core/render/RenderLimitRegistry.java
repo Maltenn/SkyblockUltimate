@@ -21,6 +21,21 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean armorAvailable;
+    private int armorPlayers;
+
+    @Override
+    public boolean armorAvailable() { return armorAvailable; }
+
+    @Override
+    public int armorPlayers() { return armorPlayers; }
+
+    public void reportArmor(boolean available, int players) {
+        thread.check("RenderLimits.reportArmor");
+        armorAvailable = available;
+        armorPlayers = players;
+    }
+
     private boolean propsAvailable;
     private long propsHidden;
     private long endSceneHidden;
@@ -180,7 +195,16 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
-                merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()));
+                merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
+                merge(a.armor(), b.armor()));
+    }
+
+    private static Armor merge(Armor a, Armor b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Armor(a.others() || b.others(), a.self() || b.self(), a.head() || b.head(),
+                a.chest() || b.chest(), a.legs() || b.legs(), a.feet() || b.feet(),
+                a.heads() || b.heads(), a.keepPreviews() && b.keepPreviews());
     }
 
     private static <T> Set<T> union(Set<T> a, Set<T> b) {

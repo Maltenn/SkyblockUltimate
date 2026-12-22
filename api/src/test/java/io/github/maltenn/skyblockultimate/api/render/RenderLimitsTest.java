@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
@@ -24,6 +25,15 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
+    @Test
+    void armorNeedsBothATargetAndAPiece() {
+        assertFalse(Armor.NONE.active());
+        assertFalse(new Armor(true, true, false, false, false, false, false, false).active());
+        assertFalse(new Armor(false, false, true, true, true, true, true, false).active());
+        assertTrue(new Armor(false, true, false, false, false, false, true, true).active());
+        assertTrue(new Armor(true, false, true, false, false, false, false, true).active());
+    }
+
     @Test
     void cleanup() {
         var props = new Props(Set.of(), Set.of(" AB "), Set.of("Cd"), Set.of("revive_stone", "Minecraft:Bone_Meal"));
@@ -110,7 +120,20 @@ class RenderLimitsTest {
                         FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE),
                 new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
                         FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
-                        Clutter.NONE, Fire.NONE))) {
+                        Clutter.NONE, Fire.NONE),
+                new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                        Clutter.NONE, Fire.NONE, StatusIcons.NONE),
+                new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                        Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE),
+                new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                        Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE),
+                new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                        Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE, EndScene.NONE))) {
+            assertEquals(Armor.NONE, limits.armor());
             assertEquals(StatusIcons.NONE, limits.statusIcons());
             assertEquals(Fire.NONE, limits.fire());
             assertEquals(Clutter.NONE, limits.clutter());
