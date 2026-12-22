@@ -151,6 +151,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Critter Capsules](foraging.md#critter-capsules-foragingcapsule) | Track Safari throws, return spots, timing and catches | `foraging.capsule.enabled` with marker, label, color, skip_sure, result_card, low_capsules, timeout_seconds |
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
+| [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
@@ -764,6 +765,11 @@ distance when known) and `floor_drop_found` (shard).
 placed scan support and `plant_counts_available` reports count support, false with unknown
 Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
 count when known). `plant_picked` carries kind and amount when the count drop is known.
+
+[Desert Temple](foraging.md#desert-temple-foragingdesert_temple) publishes `temple_order`,
+`temple_next`, `temple_pressed`, `temple_ties`, `temple_other_glass` and `temple_open` under
+`foraging.`. Its triggers are `temple_wrong` (expected, pressed), `temple_done` (presses)
+and `temple_open` (seconds when known) under the same prefix.
 
 [Dying mobs](performance.md#dying-mobs-performancedead) publishes `performance.dead_active`
 (area rule applies) and `performance.dead_available` (render hooks available) as Booleans.

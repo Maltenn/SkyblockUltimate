@@ -12,6 +12,7 @@
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
+| [Desert Temple](#desert-temple-foragingdesert_temple) (`foraging.desert_temple`) | Torrhus Canyon (`foraging_3`), Desert Temple and Torrhus Springs | Button order with the next button, statue directions |
 | [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
 | [Capsules](#critter-capsules-foragingcapsule) (`foraging.capsule`) | Critter Safari (`safari`) | Target, time to the result, reappear marker and catch record |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
@@ -988,6 +989,58 @@ Record all three block IDs live, decorative look-alikes, break versus use, repla
 states and regrowth times. Check whether Sea Lumies yield one pickle or a whole stack,
 whether counts read 1–4 and how often they sit more than 12 blocks below the player.
 Identify the source of Veilshroom Bunch before adding a mark.
+
+## Desert Temple (`foraging.desert_temple`)
+
+Near the glass floor, press the numbered buttons from lowest to highest. Blue marks the
+next button and pressed buttons dim. The numbers stay after the last press until the
+wheel indicates an open door. Within 10 blocks horizontally of the statue room centre,
+follow the arrows labelled Bird, Snake, Frog and Fly. Walls hide the marks. There is
+no card or alert, and the helper never clicks or turns anything.
+
+We re-implemented the puzzle using map coordinates, stained glass and the fewest-first
+rule from Skyblocker `DesertTemplePuzzle.java` (LGPL-3.0). At y 42 we follow glass
+connected by sides to (-612, 42, 227). The player's feet block must be within eight
+levels and every connected block at least two blocks inside the scan boundary. A partial
+read keeps the last complete solution. Only a changed patch needs a new count.
+Only colours with both glass and a button get numbers. Equal counts get a `?` on
+each number in wheel order, starting at brown. Press tied buttons in either order.
+We ignore repeats on the same button within 250 ms and assume a wrong press restarts
+the sequence. Progress tracks local clicks without server confirmation.
+
+### Settings
+
+Under `foraging.desert_temple.`, `enabled`, `floor` (numbers), `progress` (track presses
+and colour numbers) and `statues` (names and arrows) start on. Hiding numbers keeps
+the values. With progress off all numbers are white. `range` sets horizontal floor
+range and scan reach, 20 blocks by default, adjustable from 12 to 32.
+
+### Values and triggers
+
+`foraging.temple_order` lists colours separated by commas. `foraging.temple_next` is
+the next label number when known and `foraging.temple_pressed` counts correct presses.
+`foraging.temple_ties` counts tied colours and `foraging.temple_other_glass` counts
+blocks without a matching button. `foraging.temple_open` is absent until the wheel
+is seen, then false while shut and true once open.
+
+`foraging.temple_wrong` carries `expected` and `pressed` colour names.
+`foraging.temple_done` carries `presses` on the last button. `foraging.temple_open`
+fires on opening with `seconds` since the first correct press of this attempt if known.
+
+### Not verified yet
+
+Record a run on an unfinished profile. Marc's profile may already have the door open.
+Check whether it resets per server or stays solved per profile.
+
+- Confirm the sidebar says `Desert Temple` at the floor and `Torrhus Springs` by the statues.
+- Check the floor fits the scan, which colours occur and whether any lack buttons.
+- Identify the wheel centre at (-612, 47, 233), its change on opening and the button
+  block ID. Check label placement. We infer opening only when previously seen stained
+  glass disappears in a complete scan covering the wheel. If it is never glass, the
+  door stays unknown and numbers may remain even when open.
+- Check wrong-press resets and capture any chat on correct presses, mistakes or opening.
+- Identify the statues, how they turn and whether solved statues can be detected.
+  Arrows currently stay up in the room even after solving.
 
 ## Critter Safari (`foraging.safari`)
 
