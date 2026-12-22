@@ -178,10 +178,11 @@ public final class SlayerProfit implements Feature {
             publish();
         }));
         context.own(values.observe(SlayerTracker.AVERAGE, average -> publish()));
-        context.on(ProfileChanged.class, event -> {
+        // Learning the first profile name after joining is no switch, the shown quest stays ours.
+        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
             reset();
             publish();
-        });
+        }));
         context.own(chat.on(context.featureId(), SlayerTracker.STARTED, m -> {
             checkReset();
             staleBoss = false;
