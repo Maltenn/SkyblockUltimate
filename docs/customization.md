@@ -379,6 +379,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
+| [Draconic Altar](combat-fishing.md#draconic-altar-combatsacrifice) | Last result, session and all-time gear and bonus totals | `combat.sacrifice.enabled`, `.card`, `.show_net` |
 | [Dragon profit](combat-fishing.md#dragon-profit-combatdragon_profit) | Damage, weight, eye costs and measured loot | `combat.dragon_profit.enabled`, `.card`, `.chat`, `.eye_cost`, `.count_no_eyes`, `.essence`, `.loot_seconds` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
@@ -1333,6 +1334,12 @@ then seconds in the final minute, zero when ready). Rules can listen for
 Barn clues publishes `world.treasure_place`, `world.treasure_target`, `world.treasure_distance`, `world.hiker_food`, `world.hiker_carried` and `world.barn_card`, and fires `world.treasure_hint` (place, known), `world.treasure_arrived` (place) and `world.hiker_wants` (food, reminder, carried).
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
+Draconic Altar publishes session `combat.sacrifice_count`, `combat.sacrifice_essence` and
+`combat.sacrifice_net`, plus `combat.sacrifice_last_net` for the latest result. Unknown nets
+are absent. `combat.sacrifice` fires once with `item`, `essence` and, when priced, `net` before
+bonus loot. `combat.sacrifice_bonus` fires with `item` and `amount`. Linked bonuses update the
+values without repeating the sacrifice trigger. Show net affects the card only.
+
 Dragon profit publishes [fight, last result, profit and record values](combat-fishing.md#dragon-profit-combatdragon_profit) under `dragon.` and fires `dragon.result`, `dragon.loot` and `dragon.profit`.
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `source`), `broodmother.soon` (`earliest`, `latest`, `precise`), `broodmother.slain` (`seconds_alive`, `near`) and `broodmother.arrived` (`stage`, `earliest`, `latest`, `restored`).

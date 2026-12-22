@@ -2551,6 +2551,24 @@
           "optional": true
         },
         {
+          "id": "combat_sacrifice",
+          "title": "Draconic Altar",
+          "where": "The End, Void Slate",
+          "todo": [
+            "Use /sbu record during a planned sacrifice",
+            "Hold HUD details after bonus loot"
+          ],
+          "judge": [
+            "Check exact gear and loot names against price names",
+            "Does bonus chat follow the sacrifice within five seconds?",
+            "Does net subtract the gear value?",
+            "Does the card fade after a minute?"
+          ],
+          "features": ["combat-sacrifice"],
+          "enable": ["combat.sacrifice"],
+          "optional": true
+        },
+        {
           "id": "dragon_profit",
           "title": "Dragon profit",
           "where": "The End, Dragon's Nest",

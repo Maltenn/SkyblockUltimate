@@ -677,6 +677,25 @@ first, and check for a single Superior alert.
 M7 dragons belong to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
 no party messages or other chat.
 
+### Draconic Altar (`combat.sacrifice`)
+
+In The End (`combat_3`, data id `the_end`), your own sacrifice wakes the card for one minute
+in the dragon profit slot. The first row shows the gear, essence and signed net coins, with a
+warning colour for a loss. Hold HUD details for session and all-time totals, the five most
+frequently sacrificed names in each period and bonus counts. A warp closes the card and the
+bonus window. The tracker saves totals and the last result per profile. A restart or profile
+switch starts a fresh session without firing old triggers.
+
+Net uses the profile's `prices.valuation` at each message. Multiply Dragon Essence
+(`ESSENCE_DRAGON`) by its unit worth, subtract the gear's sale value and add bonus loot received
+within five seconds of the most recent own sacrifice. Later or standalone bonuses count only
+in the loot list. NPC valuation uses NPC sale prices throughout. A missing price or ambiguous
+catalogue name leaves the affected net blank and marks the unpriced item. Decorated names
+stay intact. The tracker cannot infer the value of upgrades from chat.
+
+Live check pending in the Void Slate. Record exact gear and drop names, including stars and
+reforges, and confirm that bonus lines follow the sacrifice within five seconds.
+
 ### Dragon profit (`combat.dragon_profit`)
 
 The card opens at spawn with your net eyes or when you deal damage. A dragon already up
