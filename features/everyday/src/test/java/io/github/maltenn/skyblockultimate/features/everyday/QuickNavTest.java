@@ -32,6 +32,19 @@ class QuickNavTest {
         assertTrue(game.errors().isEmpty());
     }
 
+    @Test void noTabsBesideATerminal(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var values = game.session().values();
+        var count = Id.of("everyday.quicknav_count");
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Click in order!"), 36));
+        assertEquals(0L, values.get(count).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Pets (1/3)"), 54));
+        assertTrue(values.get(count).map(n -> (Long) n > 0).orElseThrow());
+    }
+
     @Test void lifecycle(@TempDir Path folder) {
         var game = ReplayHarness.withServices(folder, Instant::now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
