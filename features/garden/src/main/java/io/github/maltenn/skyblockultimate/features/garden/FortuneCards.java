@@ -1,0 +1,94 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.util.*;
+
+import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot.*;
+
+final class FortuneCards {
+    private FortuneCards() {}
+
+    record Card(String icon, Total total, int penalty, Breakdown breakdown, List<FortuneAdvice.Candidate> advice) {}
+    static final Card PREVIEW = new Card("wheat", new Total(564.1, Source.MENU, 0), 0,
+            new Breakdown(List.of(new Row("Other", 327.1), new Row("Pet", 160), new Row("Armor", 77)), 327.1),
+            FortuneAdvice.rank(3, 0, OptionalDouble.empty(), new Anita(12, 4, "2 Gold", 100), OptionalDouble.empty()));
+
+    static String number(double value) {
+        if (Math.abs(value) >= 10) return Long.toString(Math.round(value));
+        double rounded = Math.round(value * 10) / 10d;
+        return rounded == (long) rounded ? Long.toString((long) rounded) : Double.toString(rounded);
+    }
+
+    private static String price(double coins) {
+        if (coins >= 1_000_000) return number(coins / 1_000_000) + "M";
+        if (coins >= 1000) return number(coins / 1000) + "k";
+        return number(coins);
+    }
+
+    private static String age(long seconds) {
+        if (seconds >= 86400) return seconds / 86400 + "d";
+        if (seconds >= 3600) return seconds / 3600 + "h";
+        return seconds >= 60 ? seconds / 60 + "m" : seconds + "s";
+    }
+
+    static Element hud(Card card, boolean garden, boolean expanded) {
+        if (!garden || card == null) return Element.EMPTY;
+        if (card.total == null) return Ui.card(Ui.hint("Open Stats & Equipment or add Farming Fortune to /widget"));
+        var rows = new ArrayList<Element>();
+        boolean menu = card.total.source() == Source.MENU;
+        String source = menu ? "menu" : "tab";
+        if (menu && card.total.age() > 600) source += " · " + age(card.total.age());
+        rows.add(Ui.itemRow(card.icon, "Fortune", Span.of(Long.toString(Math.round(card.total.value())), Tone.NEUTRAL.text()),
+                Span.of(" · " + source, ThemeTokens.HUD_LABEL)));
+        if (card.penalty > 0) {
+            String effective = menu ? " · " + number(card.total.effective(card.penalty)) + " effective" : "";
+            rows.add(Ui.row("Pests", "−" + card.penalty + "%" + effective, Tone.WARNING));
+        }
+        if (expanded) details(rows, card, 3);
+        return Ui.card(Element.EMPTY, rows);
+    }
+
+    private static void details(List<Element> rows, Card card, int limit) {
+        for (var row : card.breakdown.rows()) {
+            if (limit-- == 0) break;
+            rows.add(Ui.row(row.label(), number(row.amount()).replace('-', '−'), row.warning() ? Tone.WARNING : Tone.NEUTRAL));
+        }
+        if (card.breakdown.other() <= -0.5) rows.add(Ui.hint("Gear changed since the menu"));
+        boolean first = true;
+        for (var option : card.advice) {
+            String cost = option.cost();
+            if (option.coins().isPresent()) {
+                cost = price(option.per()) + "/FF" + (cost.isEmpty() ? "" : " · " + cost);
+            }
+            rows.add(Ui.row((first ? "Next  " : "") + option.step(), cost, first ? Tone.ACCENT : Tone.NEUTRAL));
+            first = false;
+        }
+    }
+
+    static Element hover(String crop, Card card) {
+        if (card == null || card.total == null) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        rows.add(Ui.row(crop, number(card.total.value()), Tone.ACCENT));
+        details(rows, card, Integer.MAX_VALUE);
+        rows.add(Ui.hint("From this menu"));
+        return Ui.card(Element.EMPTY, rows);
+    }
+
+    static Element panel(FortuneSnapshot menu, String current) {
+        if (menu == null) return Element.EMPTY;
+        var totals = new ArrayList<Map.Entry<String, Double>>();
+        for (String crop : FortuneRead.CROPS) {
+            var total = FortuneBook.total(menu, crop, menu.time());
+            if (total != null && total.value() > 0) totals.add(Map.entry(crop, total.value()));
+        }
+        if (totals.isEmpty()) return Element.EMPTY;
+        totals.sort(Map.Entry.<String, Double>comparingByValue().reversed());
+        var rows = new ArrayList<Element>();
+        for (var entry : totals) {
+            rows.add(Ui.row(entry.getKey(), number(entry.getValue()),
+                    entry.getKey().equals(current) ? Tone.ACCENT : Tone.NEUTRAL));
+        }
+        rows.add(Ui.hint("From this menu"));
+        return Ui.card(Element.EMPTY, rows);
+    }
+}

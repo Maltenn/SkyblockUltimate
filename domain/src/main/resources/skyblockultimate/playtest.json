@@ -4164,6 +4164,29 @@
           "optional": true
         },
         {
+          "id": "fortune",
+          "title": "Farming Fortune",
+          "where": "Garden, at a farm, tool in hand",
+          "todo": [
+            "Open SkyBlock Menu, Stats & Equipment",
+            "Hover Farming Stats, then click it",
+            "Hover Wheat Fortune, then click it",
+            "In /widget, show Farming Fortune and crop fortune",
+            "Farm 20 seconds, hold Left Alt",
+            "Open Desk, Crop Upgrades; then Anita",
+            "Open the Pest Handbook infestation page"
+          ],
+          "judge": [
+            "Card fortune matches the tab number",
+            "Menu panel lists all 13 crops",
+            "Breakdown rows add up, Other is small",
+            "Pests line shows only with a penalty"
+          ],
+          "features": ["farm-fortune"],
+          "enable": ["garden.fortune"],
+          "optional": false
+        },
+        {
           "id": "wand_preview",
           "title": "Builder's Wand preview",
           "where": "Private Island or Garden",

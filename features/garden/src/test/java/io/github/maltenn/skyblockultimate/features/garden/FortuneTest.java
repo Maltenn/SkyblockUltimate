@@ -1,0 +1,110 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import java.util.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static io.github.maltenn.skyblockultimate.features.garden.Fortune.*;
+
+class FortuneTest {
+    private Instant now = Instant.parse("2026-12-14T17:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+    private final List<Map<String, Object>> changes = new ArrayList<>(), cuts = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        profile(1);
+        values = game.session().values();
+        game.services().triggers().listen(Id.of("garden.fortune_changed"), changes::add);
+        game.services().triggers().listen(Id.of("garden.fortune_penalty"), cuts::add);
+    }
+
+    private void location(String mode) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, mode, null));
+    }
+
+    private void profile(int id) {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789ab" + id), false));
+    }
+
+    private void menu() {
+        game.kernel().events().post(new MenuChanged(Optional.of(FortuneReadTest.SCREEN), Optional.empty()));
+    }
+
+    private void tab(String name, String... lines) {
+        game.kernel().events().post(new TabWidgetChanged(name, Optional.of(new TabWidget(name, name + ":", List.of(lines), true))));
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    @Test void liveTabAndFallback() {
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 1));
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(values.get(PENALTY).isEmpty());
+        assertTrue(values.get(NEXT).isEmpty());
+        menu();
+        assertEquals(564.1, values.get(CROPS.get("Wheat")).orElseThrow());
+        assertEquals(564L, values.get(TOTAL).orElseThrow());
+        assertEquals("menu", values.get(SOURCE).orElseThrow());
+        assertEquals(506.6, values.get(UNIVERSAL).orElseThrow());
+        assertTrue(values.get(CARD).isEmpty());
+        assertTrue(changes.isEmpty());
+        tab("Stats", " Farming Fortune: \uE051297");
+        assertEquals(297, values.get(UNIVERSAL).orElseThrow());
+        assertEquals("menu", values.get(SOURCE).orElseThrow());
+        assertTrue(changes.isEmpty());
+        tab("Stats", " Farming Fortune: \uE051297", " Wheat Fortune: \uE051123");
+        assertEquals("tab", values.get(SOURCE).orElseThrow());
+        assertEquals(420L, values.get(TOTAL).orElseThrow());
+        assertEquals(1, changes.size());
+        tab("Stats", "Farming Fortune: 298", "Wheat Fortune: 123");
+        assertEquals(1, changes.size());
+        now = now.plusSeconds(3);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 20));
+        game.ticks(25);
+        assertTrue(values.get(CARD).isPresent());
+        tab("Stats", "Farming Fortune: 298");
+        assertEquals("menu", values.get(SOURCE).orElseThrow());
+        assertEquals(3L, values.get(AGE).orElseThrow());
+        location("hub");
+        assertTrue(values.get(CARD).isEmpty());
+    }
+
+    @Test void profileIsolationAndAnywhereMenu() {
+        location("hub");
+        menu();
+        assertEquals(13, CROPS.size());
+        for (var key : CROPS.values()) assertTrue(values.get(key).isPresent());
+        profile(2);
+        assertTrue(values.get(UNIVERSAL).isEmpty());
+        profile(1);
+        assertEquals(506.6, values.get(UNIVERSAL).orElseThrow());
+        assertTrue(changes.isEmpty());
+    }
+
+    @Test void noJoinWarning() {
+        tab("Pests", "Alive: 6");
+        assertTrue(cuts.isEmpty());
+        tab("Pests", "Alive: 4");
+        tab("Pests", "Alive: 6");
+        assertEquals(1, cuts.size());
+        assertEquals(15L, values.get(PENALTY).orElseThrow());
+        game.kernel().events().post(new ServerChanged());
+        tab("Pests", "Alive: 7");
+        assertEquals(1, cuts.size());
+    }
+}
