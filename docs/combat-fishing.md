@@ -3176,7 +3176,7 @@ Ten keys, unbound at first, each sending one command per press.
 
 A key does nothing while a screen (chat, inventory) is open, and holding it does not repeat the
 command. The commands are the settings `keybinds.key_1.command` to `keybinds.key_10.command` (an id part may not start with a digit).
-See [Command keys](customization.md#command-keys) for conditions, fallback commands, the global gap and reviewed key imports.
+See [Command keys](customization.md#command-keys) for combinations, the editor, conditions, fallback commands, the global gap and reviewed key imports.
 
 ### Part 2 (built 2026-12-14): highlights and waypoints
 
@@ -3317,9 +3317,9 @@ Diana or rare-mob special cases and route imports (`nav-import`).
 
 ### Mob health bars (#347, `combat.health`)
 
-A ten-cell label appears below the name of each damaged mob with a visible body on any island.
+A small bar appears below the name of each damaged mob with a visible body on any island.
 It never draws through walls or changes the original name. The nearest 12 within 16 blocks
-get labels, with the Target marked ▶ and given the first slot. Open `/sbu hud` to move or
+get one, with the Target larger, outlined in the accent colour and given the first slot. Open `/sbu hud` to move or
 hide **Target**. Turning off `labels` still leaves the card and rules running.
 
 The card follows the nearest mob whose health fell within 12 blocks. It stays with that mob
@@ -3335,8 +3335,9 @@ if a mob is damaged. Buffs and dungeon variants may make siblings differ. Changi
 clears the history.
 
 Settings under `combat.health` include `range` (4–48 blocks), `max` (1–40 labels),
-`target_range` (3–32, also limited by `range`), and `style` (`bar`, default `percent`, or
-`numbers`). `full` adds undamaged mobs. `own_boss` includes your slayer boss, already on
+`target_range` (3–32, also limited by `range`), and `style`. The default `shape` is a rounded bar in the world, a dark track
+with the fill lit from above, drawn as flat pieces that never overlap, with `number` beside it
+(`percent`, `health` or `off`). The older text styles stay: `percent`, `numbers` and `bar` (ten cells). `full` adds undamaged mobs. `own_boss` includes your slayer boss, already on
 the slayer card. `others` includes mobs tagged as someone else's. All three start off.
 `color_high` applies from 50%, `color_mid` from 25% and `color_low` below that.
 
@@ -3349,9 +3350,7 @@ Rules can read `combat.health_bars` and the `combat.target_` values `name`, `lev
 - `combat.target_killed` gives name, seconds since the first drop and max_health on a death
   event or disappearance at 2% or less. This can be an inferred death and gives no kill credit.
 
-Deferred work includes a textured world bar (a future experimental
-`Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
-needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
+Deferred work includes shortening or hiding vanilla numbers, boss phase splits and
 mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), shuriken and
 twilight markers, and crosshair targeting, which needs look direction. See
 [Summons](#summons-632-combatsummons) for summon health and soul warnings.
@@ -5897,7 +5896,10 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `enabled` | on | Off restores the original drawing without losing edits. |
-| `opacity` | 100 | 0–100% of the original alpha. |
+| `opacity` | 100 | 0–100% of the original alpha of boxes, beams and lines. |
+| `label_opacity` | 100 | 0–100% for names, on its own. |
+| `label_shadow` | off | off or on. A dark edge under the letters, for bright ground. |
+| `line_width` | 2.5 | 0.5–8 for box edges, routes and guide lines. |
 | `fade_near` | 0 | 0–32. Fill and beam fade smoothly to a quarter at the centre. Zero disables it. |
 | `fade_far` | 0 | 0–1024. Start a smooth fade to zero here. Requires a positive start below the limit. |
 | `max_distance` | 0 | 0–1024. Hide farther markers. Zero means unlimited. |
@@ -5914,14 +5916,18 @@ All settings use the prefix `world.waypoint_style.`. Distances are in blocks fro
 
 Each category has a text setting, empty by default. Enter up to 200 characters such as
 `opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys
-inherit the global setting. Numbers clamp to range. Invalid tokens and incomplete tokens at the
-limit are ignored. Lines span distances, so only opacity and through-walls apply to them.
+inherit the global setting. Numbers clamp to range (`label_shadow=on line_width=4` works too). Invalid tokens and incomplete tokens at the
+limit are ignored. Lines span distances, so only opacity, width and through-walls apply to them.
 
 `/sbu waypoint style` lists changes and ignored tokens. Add a category to see the effective look.
 Try `/sbu waypoint style all opacity 70` and `/sbu waypoint style diana beam_height 20`.
 A typo names the offending key or value without changing anything. Use
 `/sbu waypoint style diana reset` to inherit everything again. `/sbu waypoint style all reset`
 restores the global settings including the switch and leaves category overrides intact.
+
+**One waypoint at a time.** `/sbu waypoint edit` opens the saved places on this island: marker (all,
+box, outline, beam or name only), opacity from 10 to 100%, colour and delete. Changes save at once and
+draw at once. Shares and exports carry the colour with its opacity, not the marker type.
 
 No tick work. Settings changes publish a new map only when the look changes. Each tagged group
 needs one lookup per frame. Default groups use the original renderer. Other boxes, beams and
@@ -5935,8 +5941,7 @@ routes and Diana chains with and without overrides.
 
 ### Not done yet
 
-Other modules' markers, individual waypoint styles and import fields, line width, separate label
-opacity, shadows and backgrounds, and a dedicated settings screen.
+Other modules' markers, the marker type in shares and imports, and label backgrounds.
 
 ## Sharing coordinates (#556)
 

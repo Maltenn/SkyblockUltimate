@@ -1635,9 +1635,12 @@ for XP remaining, the next known unlock and a hint when the reading is saved. Th
 wakes on level or progress changes and fades after inactivity. Move it, resize it or set
 it to Always in the HUD editor.
 
-**The API can position a widget against the vanilla XP bar but cannot change its fill or
-level number.** Vanilla XP stays visible for enchanting and anvils. The game keeps control
-of special readouts such as Rift time. With no reading or no island, the strip disappears.
+**Inside the game's bar.** Turn on `in_xp_bar` and the vanilla experience bar shows your
+SkyBlock level and its progress instead, drawn by the game with its own sprites, so resource
+packs and our look keep working. It starts off because enchanting and anvils cost vanilla
+experience. While either menu is open the bar shows vanilla experience again. It always does
+in the Rift, where the number is your time. Without a known level and fraction, or where the
+hook does not apply, the bar stays vanilla. The strip works either way. With no reading or no island, the strip disappears.
 
 ### Settings
 
@@ -1646,6 +1649,7 @@ of special readouts such as Rift time. With no reading or no island, the strip d
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `hud` | on | Show the strip. |
+| `in_xp_bar` | off | Fill the game's experience bar with the SkyBlock level. |
 | `saved` | on | Remember the last complete reading per profile. Switching off leaves stored data alone. |
 | `menu` | on | Read SkyBlock Leveling in the SkyBlock Menu and the first item with both lore lines in the Leveling menu. |
 | `next_unlock` | on | Show the next known unlock in details. |
@@ -1666,8 +1670,7 @@ heading reads **SkyBlock XP**. A level alone shows without a meter.
 The strip works independently of `everyday.skyblock_xp`, which owns level-up triggers
 and alerts. It sends nothing to the server and produces no chat, titles or sounds.
 
-Replacing the vanilla fill and number needs a separate optional `HudMixin` injection
-in platform and an API to supply the numbers. Prefix-colour tinting needs a theme tone
+Prefix-colour tinting needs a theme tone
 or token. Cross-session history and graphs, finding the cheapest XP in Ways to Level Up
 and menu slot text are outside this feature. The items module owns slot labels.
 
