@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
@@ -50,6 +51,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
@@ -349,7 +351,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     });
                 }, () -> session.context().onSkyblock()
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
-                kernel.events()::post);
+                kernel.events()::post, () -> session.context().onSkyblock()
+                && kernel.features().state(BazaarKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
+                this::openBazaar);
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
@@ -700,6 +704,34 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 LOG.error("Skyblock Ultimate: {} failed this tick", part, e);
             }
         }
+    }
+
+    /** The Bazaar key over an item: one press, at most one command. Whether the key was used up. */
+    private boolean openBazaar(ItemKeyPressed event) {
+        var values = session.values();
+        var jump = BazaarKey.resolve(event, prices, values.get(SkyblockValues.PROFILE_MODE).orElse(""),
+                values.get(SkyblockValues.ISLAND).orElse(""), kernel.settings().get(BazaarKey.AUCTION));
+        switch (jump.kind()) {
+            case COMMAND -> {
+                if (!commandKeys.sender.send(jump.text(), "Bazaar key", "")) services.alerts().chat("Too fast, press again");
+            }
+            case RECIPE -> {
+                if (event.item().isEmpty() || !openRecipe(event.item().get())) services.alerts().chat(jump.text());
+            }
+            case MESSAGE -> services.alerts().chat(jump.text());
+            case NONE -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean openRecipe(SkyblockItem item) {
+        if (kernel.features().state(RecipeBook.ID) != FeatureState.ACTIVE) return false;
+        String key = prices.priceKey(item);
+        if (services.recipes().producing(key).isEmpty()) return false;
+        services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", key));
+        return true;
     }
 
     private void tickValuation() {
