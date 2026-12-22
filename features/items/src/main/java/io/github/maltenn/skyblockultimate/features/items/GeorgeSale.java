@@ -223,7 +223,7 @@ public final class GeorgeSale implements Feature {
             String text = amounts(quote);
             if (!quote.best().equals("unknown")) text += " · " + verdict(quote);
             if (quote.levelled() && quote.ahNet().isPresent()) text += " (rough)";
-            return Ui.itemRow(item.id(), item.name(), text);
+            return Ui.itemRow(item.iconId(), item.name(), text);
         }
     }
 
@@ -247,7 +247,7 @@ public final class GeorgeSale implements Feature {
         if (current != null) {
             var q = quote(current, false);
             String rough = q.levelled() && q.ahNet().isPresent() ? " (rough)" : "";
-            rows.add(Ui.header(current.id(), current.name(), Ui.chip(verdict(q) + rough,
+            rows.add(Ui.header(current.iconId(), current.name(), Ui.chip(verdict(q) + rough,
                     q.best().equals("george") ? Tone.SUCCESS : Tone.NEUTRAL)));
             rows.add(Ui.line(amounts(q)));
         }

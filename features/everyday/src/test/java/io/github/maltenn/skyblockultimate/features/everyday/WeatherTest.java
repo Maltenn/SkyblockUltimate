@@ -14,6 +14,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -110,6 +112,49 @@ class WeatherTest {
         assertEquals("thunderstorm", value("type"));
         assertEquals(60L, value("seconds_left"));
         assertEquals(true, value("active"));
+    }
+
+    private boolean happening() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), java.util.Map.of(), null);
+        return game.hud().happening(CARD);
+    }
+
+    private void info(String line) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Area: Spider's Den"), GameText.of(line))));
+    }
+
+    @Test
+    void cardShowsOnArrivalBeforeAndDuringAnyWeatherHere() {
+        assertTrue(game.hud().widget(CARD).shownByDefault());
+        info(" Rain: in 37m \ue09a");
+        advance(1);
+        assertTrue(happening());
+        advance(10);
+        assertFalse(happening());
+        info(" Rain: in 2m \ue09a");
+        advance(1);
+        assertTrue(happening());
+        info(" Rain: for 20m \ue09a");
+        advance(1);
+        assertTrue(happening());
+        assertTrue(lines.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void theDryParkStaysKnownAndQuiet() {
+        island("foraging_1");
+        info(" Rain: No rain!");
+        for (int i = 0; i < 6; i++) {
+            advance(20);
+            assertEquals("clear", value("type"));
+            assertFalse(happening());
+        }
+        info(" Rain: 1m 24s");
+        assertTrue(events.contains("weather.started rain tab"));
+        advance(1);
+        assertTrue(happening());
     }
 
     @Test

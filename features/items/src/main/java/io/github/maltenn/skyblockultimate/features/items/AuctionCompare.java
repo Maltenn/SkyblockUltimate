@@ -371,7 +371,7 @@ public final class AuctionCompare implements Feature {
         var rows = new ArrayList<Element>();
         if (deal != null) {
             var l = deal.listing();
-            rows.add(Ui.itemRow(l.item().id(), l.item().name(), Format.coins(l.price()) + " · " + signed(deal.verdict())));
+            rows.add(Ui.itemRow(l.item().iconId(), l.item().name(), Format.coins(l.price()) + " · " + signed(deal.verdict())));
             if (deal.verdict().uncertain()) rows.add(Ui.hint(deal.verdict().reason()));
         }
         if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Prices missing update time"));
@@ -409,6 +409,6 @@ public final class AuctionCompare implements Feature {
             case UNKNOWN -> "Unknown";
         };
         if (v.level() != UNKNOWN) label += " " + signed(v);
-        return Ui.card(Ui.header(l.item().id(), "Listing", Ui.chip(label, tone)), rows);
+        return Ui.card(Ui.header(l.item().iconId(), "Listing", Ui.chip(label, tone)), rows);
     }
 }

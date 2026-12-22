@@ -54,6 +54,16 @@ class MenuValueTest {
         return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), name, List.of(lore), count).orElseThrow();
     }
 
+    @Test
+    void petsDrawAsThemselves() {
+        harness.prices().lowestBin("GUARDIAN;0", 20_000_000).lowestBin("SQUID;0", 1_000_000);
+        var guardian = GeorgeOfferTest.pet("GUARDIAN", ",\"skin\":\"WATCHER\"");
+        var squid = GeorgeOfferTest.pet("SQUID", "");
+        assertEquals(List.of("PET:GUARDIAN:WATCHER", "PET:SQUID"),
+                MenuValue.lines(List.of(squid, guardian), prices).stream().map(MenuValue.Line::icon).toList());
+        assertEquals("HYPERION", item("HYPERION", "Hyperion", 1).iconId());
+    }
+
     private static Optional<Menu> menu(String title) {
         return Optional.of(new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of()));
     }
@@ -66,7 +76,7 @@ class MenuValueTest {
                 item("STONE_PLACEHOLDER", "Nothing", 1));
         List<MenuValue.Line> lines = MenuValue.lines(items, prices);
         assertEquals(2, lines.size());
-        assertEquals("HYPERION", lines.get(0).id());
+        assertEquals("HYPERION", lines.get(0).icon());
         assertEquals(74, lines.get(1).count());
         assertEquals(74 * 160, lines.get(1).value(), 0.001);
     }

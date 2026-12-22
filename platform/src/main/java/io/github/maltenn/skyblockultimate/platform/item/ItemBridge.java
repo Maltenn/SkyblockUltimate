@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.util.LinkedHashMap;
@@ -22,6 +23,8 @@ import net.minecraft.world.item.component.ItemLore;
  */
 public final class ItemBridge {
     private static final int CACHE_SIZE = 512;
+
+    private final SeenSkins skins = new SeenSkins();
 
     private record Cached(CustomData data, Object name, ItemLore lore, int count, Optional<SkyblockItem> item) {
     }
@@ -52,7 +55,25 @@ public final class ItemBridge {
         }
         Optional<SkyblockItem> item = parse(stack, data);
         cache.put(stack, new Cached(data, name, lore, stack.getCount(), item));
+        item.filter(read -> read.pet().isPresent()).ifPresent(pet -> learnSkin(pet, stack));
         return item;
+    }
+
+    /** Head textures of the pets read so far, for their icons. */
+    public SeenSkins skins() {
+        return skins;
+    }
+
+    private void learnSkin(SkyblockItem pet, ItemStack stack) {
+        try {
+            var profile = stack.get(DataComponents.PROFILE);
+            if (profile != null) {
+                profile.partialProfile().properties().get("textures").stream().findFirst()
+                        .ifPresent(texture -> skins.put(pet.iconId(), texture.value()));
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // The icon falls back to the plain pet head.
+        }
     }
 
     /** A menu icon's name and lore without colour codes, for icon overlays. */

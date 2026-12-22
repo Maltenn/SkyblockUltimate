@@ -1649,6 +1649,7 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 | `tab.weather.ends` | unverified | `Ends In: 4m 12s` or `Remaining: 18:40` gives `time` |
 | `tab.weather.next` | unverified | `Next: Blizzard III in 22m` or `Next: Clear in 3m 5s` gives `name`, optional `intensity` and `time` |
 | `tab.weather.line` | observed | Feesh WeatherTimer.kt · `Tropical Rain: for 1m 0s ☂` (new 2026-12-21) |
+| `tab.weather.none` | observed | Feesh WeatherTimer.kt and a 2026-12-21 recording · `Rain: No rain!` in the Park means clear |
 | `sidebar.weather.cycle` | unverified | `Rain: 12m 34s` or `☂ Thunder: 3m 2s` gives `name` and `time` |
 
 ## Hunting Box (#406)

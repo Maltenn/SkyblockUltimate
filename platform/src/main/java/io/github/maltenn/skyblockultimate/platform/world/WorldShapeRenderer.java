@@ -96,12 +96,19 @@ public final class WorldShapeRenderer {
                 Vec3 at = vec(t.position());
                 double distance = at.distanceTo(camera);
                 String text = t.showDistance() ? t.text() + " (" + Math.round(distance) + "m)" : t.text();
-                // Grow with distance so a far label stays readable, up to a point.
-                float scale = (float) Math.max(1, Math.min(8, distance / 8));
+                float scale = labelScale(distance);
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
         }
+    }
+
+    /**
+     * The same size on screen from 2 to 64 blocks: far labels stay readable and near ones do not fill the
+     * screen (Marc's 2026-12-21 playtest, a Hideonleaf label up close).
+     */
+    static float labelScale(double distance) {
+        return (float) Math.clamp(distance / 8, .25, 8);
     }
 
     private static void onTop(GizmoProperties properties, boolean throughWalls) {

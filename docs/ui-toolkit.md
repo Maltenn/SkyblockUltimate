@@ -381,6 +381,8 @@ are checked in the game by the client game test.
   usage; GUI scale auto is 4 there, 480 x 270 gp); `-PsbuSmallWindow` runs only the Garden HUD in
   the old 854 x 480 window for comparison. Do not resize the window during a run: the second
   resize loses the GPU device.
+  Pictures of world shapes (boxes, beams, labels) need `frameShot`: `takeScreenshot` draws its frame inside
+  the game tick, where the shapes go to the tick's collector and never show.
 
 Still to do on the platform side: an SDF pipeline for exact corners and the settings screen that right-click should open.
 

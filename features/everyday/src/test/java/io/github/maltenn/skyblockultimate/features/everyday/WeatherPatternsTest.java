@@ -30,5 +30,10 @@ class WeatherPatternsTest {
         assertEquals(5, storm.intensity().orElseThrow());
         assertEquals(1120L, storm.secondsLeft().orElseThrow());
         assertEquals("clear", WeatherPatterns.read(List.of("Clear")).orElseThrow().type());
+        var dry = WeatherPatterns.read(List.of(" Rain: No rain!")).orElseThrow();
+        assertEquals("clear", dry.type());
+        assertTrue(dry.secondsLeft().isEmpty() && dry.forecasts().isEmpty());
+        assertEquals("thunderstorm", WeatherPatterns.read(List.of("Rain: No rain!", "Thunderstorm: for 5s"))
+                .orElseThrow().type());
     }
 }
