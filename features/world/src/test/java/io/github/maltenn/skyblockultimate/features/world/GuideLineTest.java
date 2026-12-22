@@ -101,6 +101,23 @@ class GuideLineTest {
     }
 
     @Test
+    void guidedArrivalOverridesKeepLine() {
+        settings.set(CLEAR, false);
+        settings.set(SOUND, true);
+        triggers.fire(GUIDE, Map.of("x", 50, "y", 70, "z", 0, "name", "A very long destination name", "quiet", true));
+        assertEquals("area", payloads.getFirst().get("source"));
+        assertEquals(24, values.get(NAME).orElseThrow().length());
+        assertTrue(chat.isEmpty());
+        triggers.fire(GUIDE, Map.of("x", 90, "y", 70, "z", 0, "name", "Farm", "quiet", false));
+        assertEquals(List.of("[SBU] Line to Farm · 90 m"), chat);
+        triggers.fire(GUIDED_ARRIVAL, Map.of());
+        assertEquals(List.of("set", "replaced", "set", "reached", "arrived"), events);
+        assertEquals(List.of("Arrived · Farm"), lines);
+        assertEquals(List.of(Alerts.Sound.PING), sounds);
+        empty();
+    }
+
+    @Test
     void walk() {
         assertFalse(values.get(ACTIVE).orElseThrow());
         int pending = game.kernel().scheduler().pending();

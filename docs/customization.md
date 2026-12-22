@@ -445,6 +445,14 @@ Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoo
 
 Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
 
+[Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
+`world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
+Use `/sbu area [name]`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
+`world.areas_known` counts places here. `world.area_target` names an active destination.
+`world.area_nearest` and `world.area_nearest_distance` give the closest other area and whole blocks.
+`world.area_learned` supplies `island`, `area`, `x`, `y`, `z`, `entrance`.
+`world.area_guide` supplies `area`, `distance`, `source` (`command` or `arrived_by_warp`).
+
 [Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
 `world.guide_line_target` (coordinates), optional `world.guide_line_name`,
 `world.guide_line_distance` (blocks), `world.guide_line_bearing` (eight compass directions)

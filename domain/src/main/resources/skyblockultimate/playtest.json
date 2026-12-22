@@ -1051,6 +1051,25 @@
           ]
         },
         {
+          "id": "areas",
+          "title": "Find an area",
+          "where": "Hub",
+          "todo": [
+            "Walk from the Village to the Forest and the Farm",
+            "Type /sbu area, then /sbu area forest",
+            "Walk into the Forest from another side",
+            "Warp to the End, type /sbu area farm, warp to the Hub"
+          ],
+          "judge": [
+            "The list shows places you walked through",
+            "Line leads to a way in and ends as you enter",
+            "The line starts by itself after the warp",
+            "No messages while learning"
+          ],
+          "features": ["nav-area"],
+          "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
+        },
+        {
           "id": "waypoint_style",
           "title": "Waypoint look",
           "where": "Hub, open ground, one saved waypoint",

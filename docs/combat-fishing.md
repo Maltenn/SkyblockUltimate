@@ -5588,6 +5588,8 @@ Both local variants are unverified. Record exact wording in the events playtest.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 
+An active [area guide](#areas) gives the Warp card one temporary marker that follows the selected entrance.
+
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
 temporary waypoint on this island with the walk from each usable landing. That includes
 party coordinates from `world.chat_coords`. With no fresh marker it looks for your named
@@ -6067,6 +6069,8 @@ There is no automatic sending, resending or retry tag.
 
 ## Guide line (`world.guide_line`)
 
+An [area guide](#areas) adds the set source `area` and can signal arrival from any side, even with radius clearing off.
+
 Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
 straight line, a marker and a distance label. The command stays on your client. It never
 moves you, sends coordinates or changes saved waypoints.
@@ -6117,6 +6121,44 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 
 No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
 completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+
+## Areas
+
+Use `/sbu area` to see the five nearest other places you have visited here, in straight-line
+metres with compass bearings. While guiding, the destination and remaining distance come first.
+Type `/sbu area forest` to draw a line to the nearest known entrance. Exact names win,
+then prefixes, then partial names. Case and accents do not matter. Use `off` or `stop` to
+end an area line and `forget Forest` to remove that place on this island.
+
+One match elsewhere gives you a warp to type yourself when available. It prefers the closest
+usable landing, then the first warp without a known lock. Arrive within two minutes and the
+line starts once the sidebar and position are ready. Another area command cancels this request.
+Leaving the island clears an active line. The mod never sends commands or moves you.
+
+Every 20 ticks the guide checks for an entrance at least 15 blocks closer. It switches quietly.
+Entering the named area ends the line immediately. If radius arrival clears the line but the
+sidebar still disagrees three seconds later, the atlas discards that point.
+
+### What gets saved
+
+`world.areas` and `learn` default on. Learning is silent. Optional `enter_line` shows
+“Entered Forest” for two seconds on a qualifying change. The first reading is a baseline.
+An area change records the block at your feet and where you came from. A three-second stay
+can supply an inside point for a place with no entrance. A missing position, a server or
+island change, or a step over 40 blocks pauses learning for three seconds while the sidebar catches up.
+None and island names are ignored. Private Island, Garden, Crystal Hollows, Glacite Mineshafts,
+dungeons, Kuudra and Alpha are excluded.
+
+The local atlas is shared across profiles. It holds 400 places, up to 60 per island. Entrances
+within 12 blocks merge. Above six, the older of the closest pair retires. Changed data saves
+at most once every 30 seconds and on shutdown or feature restart. No map download or bundled points.
+
+### Needs recording
+
+Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
+names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step.
+Deferred work includes routing via the saved previous area, NPC and shop names, an inventory
+list or HUD card, world border labels, sharing and a starter set from our own recordings.
 
 ## Not done yet
 
