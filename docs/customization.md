@@ -196,6 +196,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
+| [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -782,6 +783,10 @@ distance when known) and `floor_drop_found` (shard).
 `capsules_masterful_left`, `capsule_thrown_session`, `capsule_caught_session`,
 `capsule_escaped_session` and `capsule_catch_rate` under `foraging.` and fires
 `capsule_thrown`, `capsule_caught`, `capsule_escaped` and `capsules_low` under the same prefix.
+
+[Clean tree view](foraging.md#clean-tree-view-foragingclean_trees) publishes
+`foraging.clean_trees_active` (Boolean, a switch applies here), `foraging.clean_trees_hidden`
+(Long, displays hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
 
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.

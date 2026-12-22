@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -33,6 +34,8 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.VoltWatch.State;
 import io.github.maltenn.skyblockultimate.features.world.VoltWatch.Volt;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -83,11 +86,18 @@ public final class RiftVolt implements Feature {
     private Subscription sounds, widget;
     private Set<String> names, soundIds;
     private boolean defaultNames;
+    private final TextMemo<Boolean> matches = new TextMemo<>(name -> defaultNames
+            ? CruxPatterns.VOLT.compiled().matcher(name).matches()
+            : names.contains(name.toLowerCase(Locale.ROOT)));
     private ValuePublisher<Long> nearby, inRange, strikes;
     private ValuePublisher<String> state;
     private ValuePublisher<Double> distance, seconds;
     private long count, radius;
     private boolean present, near;
+    private final List<Shape.Line> ring = new ArrayList<>(32);
+    private Vec3 ringHead;
+    private long ringRadius;
+    private int ringTint;
 
     @Override
     public void activate(FeatureContext context) {
@@ -164,11 +174,14 @@ public final class RiftVolt implements Feature {
     }
 
     private void scan() {
-        List<Mob> tags = mobs.nearby().stream()
-                .filter(mob -> defaultNames
-                        ? CruxPatterns.VOLT.compiled().matcher(mob.name()).matches()
-                        : names.contains(mob.name().toLowerCase(Locale.ROOT))).toList();
-        if (tags.isEmpty() || mobs.player().isEmpty()) {
+        matches.begin(names, CruxPatterns.VOLT.compiled());
+        List<Mob> tags = null;
+        for (Mob mob : mobs.nearby()) {
+            if (!matches.get(mob.name())) continue;
+            if (tags == null) tags = new ArrayList<>();
+            tags.add(mob);
+        }
+        if (tags == null || mobs.player().isEmpty()) {
             if (present) {
                 present = false;
                 shapes.set(List.of());
@@ -213,7 +226,9 @@ public final class RiftVolt implements Feature {
     }
 
     private static String word(State mood) { return mood.name().toLowerCase(Locale.ROOT); }
-    private static String time(double left) { return String.format(Locale.ROOT, "%.1fs", left); }
+    private static String time(double left) {
+        return BigDecimal.valueOf(left).setScale(1, RoundingMode.HALF_UP).toPlainString() + "s";
+    }
     private static double tenth(double value) { return Math.round(value * 10) / 10.0; }
 
     private void clear() {
@@ -227,7 +242,14 @@ public final class RiftVolt implements Feature {
     }
 
     private void publish(List<Volt> volts) {
-        long total = volts.stream().filter(v -> v.distance() <= 20).count();
+        long total = 0, charging = 0;
+        Volt countdown = null;
+        for (Volt volt : volts) {
+            if (volt.distance() > 20) continue;
+            total++;
+            if (volt.state() == State.CHARGING && volt.distance() <= radius) charging++;
+            if (countdown == null && volt.chargeLeftSeconds().isPresent()) countdown = volt;
+        }
         if (total == 0) {
             if (near) clear();
             return;
@@ -237,9 +259,9 @@ public final class RiftVolt implements Feature {
         nearby.set(total);
         state.set(word(first.state()));
         distance.set(tenth(first.distance()));
-        inRange.set(volts.stream().filter(v -> v.state() == State.CHARGING && v.distance() <= radius).count());
-        volts.stream().filter(v -> v.distance() <= 20 && v.chargeLeftSeconds().isPresent()).findFirst()
-                .ifPresentOrElse(v -> seconds.set(tenth(v.chargeLeftSeconds().getAsDouble())), seconds::clear);
+        inRange.set(charging);
+        if (countdown == null) seconds.clear();
+        else seconds.set(tenth(countdown.chargeLeftSeconds().getAsDouble()));
         strikes.set(count);
     }
 
@@ -257,14 +279,23 @@ public final class RiftVolt implements Feature {
         if (settings.get(COUNTDOWN)) volt.chargeLeftSeconds().ifPresent(left ->
                 markers.add(new Shape.Label(head.add(0, 1, 0), "Strike " + time(left), color, false, false)));
         if (!settings.get(RING)) return;
-        Vec3 center = head.add(0, -1.5, 0);
         int tint = volt.distance() <= radius ? 0x68FF6047 : 0x61FFC65A;
+        if (!head.equals(ringHead) || radius != ringRadius || tint != ringTint) rebuildRing(head, tint);
+        markers.addAll(ring);
+    }
+
+    private void rebuildRing(Vec3 head, int tint) {
+        ringHead = head;
+        ringRadius = radius;
+        ringTint = tint;
+        ring.clear();
+        Vec3 center = head.add(0, -1.5, 0);
         Vec3 start = center.add(radius, 0, 0);
         Vec3 last = start;
         for (int i = 1; i <= 32; i++) {
             double angle = i * Math.PI / 16;
             Vec3 end = i == 32 ? start : center.add(radius * Math.cos(angle), 0, radius * Math.sin(angle));
-            markers.add(new Shape.Line(last, end, tint, false));
+            ring.add(new Shape.Line(last, end, tint, false));
             last = end;
         }
     }

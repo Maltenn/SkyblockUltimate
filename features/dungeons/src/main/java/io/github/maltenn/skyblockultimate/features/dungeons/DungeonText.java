@@ -69,13 +69,27 @@ final class DungeonText {
     }
 
     static List<String> lines(Sidebar sidebar) {
-        return sidebar.lines().stream().map(String::strip).toList();
+        var lines = sidebar.lines();
+        List<String> stripped = null;
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            String clean = line.strip();
+            if (clean != line) {
+                if (stripped == null) stripped = new ArrayList<>(lines);
+                stripped.set(i, clean);
+            }
+        }
+        return stripped == null ? lines : stripped;
     }
 
     static Optional<Matcher> find(List<String> lines, TextPattern pattern) {
+        if (lines.isEmpty()) return Optional.empty();
+        return find(lines, pattern.compiled().matcher(""));
+    }
+
+    static Optional<Matcher> find(List<String> lines, Matcher m) {
         for (String line : lines) {
-            Matcher m = pattern.compiled().matcher(line);
-            if (m.find()) {
+            if (m.reset(line).find()) {
                 return Optional.of(m);
             }
         }
@@ -87,16 +101,20 @@ final class DungeonText {
     }
 
     static OptionalLong seconds(List<String> sidebar) {
-        Optional<Matcher> m = find(sidebar, TIME);
-        if (m.isEmpty() || (m.get().group("d") == null && m.get().group("h") == null && m.get().group("m") == null && m.get().group("s") == null)) {
+        return seconds(find(sidebar, TIME));
+    }
+
+    static OptionalLong seconds(Optional<Matcher> m) {
+        if (m.isEmpty()) return OptionalLong.empty();
+        Matcher t = m.get();
+        if (t.start("d") < 0 && t.start("h") < 0 && t.start("m") < 0 && t.start("s") < 0) {
             return OptionalLong.empty();
         }
-        Matcher t = m.get();
         return OptionalLong.of(part(t, "d") * 86400 + part(t, "h") * 3600 + part(t, "m") * 60 + part(t, "s"));
     }
 
     private static long part(Matcher m, String group) {
-        return m.group(group) == null ? 0 : Long.parseLong(m.group(group));
+        return m.start(group) < 0 ? 0 : Long.parseLong(m.group(group));
     }
 
     static OptionalInt integer(List<String> lines, TextPattern pattern) {
@@ -117,9 +135,10 @@ final class DungeonText {
         int solved = 0;
         int failed = 0;
         int open = 0;
+        if (tab.isEmpty()) return Puzzles.NONE;
+        Matcher m = PUZZLE.compiled().matcher("");
         for (String line : tab) {
-            Matcher m = PUZZLE.compiled().matcher(line);
-            if (m.find()) {
+            if (m.reset(line).find()) {
                 switch (m.group("state")) {
                     case "✔" -> solved++;
                     case "✖" -> failed++;

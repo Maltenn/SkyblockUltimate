@@ -228,9 +228,10 @@ public final class TermTimes implements Feature {
         sound(result);
     }
 
+    private static String duration(long ms) { return SplitTime.seconds(ms, true) + "s"; }
     private static String duration(double ms) { return String.format(Locale.ROOT, "%.2fs", ms / 1000); }
     private static String signed(long ms) {
-        return String.format(Locale.ROOT, "%+.2f", ms / 1000.0).replace('-', '−');
+        return SplitTime.signed(ms, true, "−");
     }
 
     private void refresh() {

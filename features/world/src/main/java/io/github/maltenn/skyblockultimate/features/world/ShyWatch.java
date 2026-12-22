@@ -26,7 +26,7 @@ final class ShyWatch {
     private static final class Episode {
         long seen;
         Long awaySince;
-        boolean missing, faced, tracked, stolen;
+        boolean visible, missing, faced, tracked, stolen;
 
         boolean observe(boolean facing, long now, boolean tracking) {
             seen = now;
@@ -51,7 +51,7 @@ final class ShyWatch {
     private Episode pendingDodge;
 
     List<Cue> find(List<NameTag> tags, List<Mob> mobs, Vec3 feet, Optional<Look> look, long range, long degrees) {
-        speech.begin();
+        speech.begin(ShyPatterns.CUE.compiled());
         Map<Integer, NameTag> lines = new HashMap<>();
         for (NameTag tag : tags) {
             if (speech.get(tag.text())) lines.put(tag.id(), tag);
@@ -60,7 +60,9 @@ final class ShyWatch {
         // Preserve the stand id and position when we can identify that line.
         Map<Integer, Mob> owners = new HashMap<>();
         for (Mob mob : mobs) {
-            for (String line : mob.lines()) {
+            List<String> grouped = mob.lines();
+            for (int i = 0; i < grouped.size(); i++) {
+                String line = grouped.get(i);
                 if (!speech.get(line)) continue;
                 NameTag tag = lines.get(mob.id());
                 if (tag == null) {
@@ -104,13 +106,19 @@ final class ShyWatch {
     }
 
     private int expire(List<Cue> cues, long now, boolean tracking) {
+        if (episodes.isEmpty()) return 0;
+        for (Cue cue : cues) {
+            Episode episode = episodes.get(cue.id());
+            if (episode != null) episode.visible = true;
+        }
         int dodges = 0;
         var it = episodes.entrySet().iterator();
         while (it.hasNext()) {
             var entry = it.next();
             Episode episode = entry.getValue();
             if (!tracking) episode.tracked = false;
-            boolean absent = cues.stream().noneMatch(c -> c.id() == entry.getKey());
+            boolean absent = !episode.visible;
+            episode.visible = false;
             boolean expired = (episode.missing || absent) && now - episode.seen >= GONE;
             episode.missing = absent;
             if (!expired) continue;

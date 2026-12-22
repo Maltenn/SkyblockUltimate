@@ -13,9 +13,9 @@ final class TeamSidebar {
 
     static List<Row> read(List<String> sidebarLines) {
         var rows = new ArrayList<Row>();
+        var match = TeamPatterns.TEAMMATE.compiled().matcher("");
         for (String line : sidebarLines) {
-            var match = TeamPatterns.TEAMMATE.compiled().matcher(line.strip());
-            if (!match.matches()) continue;
+            if (!match.reset(line.strip()).matches()) continue;
             String level = match.group("level");
             rows.add(new Row(match.group("name"), classOf(match.group("letter")), health(match.group("health")),
                     level == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(level)),

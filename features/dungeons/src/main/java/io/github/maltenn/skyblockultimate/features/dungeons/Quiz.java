@@ -72,6 +72,7 @@ public final class Quiz implements Feature {
     private ValuePublisher<String> question;
     private ValuePublisher<Long> number;
     private ValuePublisher<Card> card;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean tabSeen;
     private boolean listed;
@@ -102,7 +103,7 @@ public final class Quiz implements Feature {
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50).name("Quiz")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 170)).show(Show.ALWAYS)
-                .content(v -> DungeonCard.alone(v, v.get(CARD).map(Card::render).orElse(Element.EMPTY)))
+                .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card(2, "glass_vendor", "ⓑ Wool Weaver", Tone.ACCENT)).build()));
         context.own(settings.onChange(HUD, enabled -> updateCard()));
         filter = new QuizFilter(game, settings, clock, this::active);
@@ -163,12 +164,10 @@ public final class Quiz implements Feature {
         if (finished || current == previous) return;
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
-        for (String line : DungeonText.lines(current)) {
-            var puzzle = DungeonText.PUZZLE.compiled().matcher(line);
-            if (!puzzle.find() || !CluePatterns.QUIZ.compiled().matcher(puzzle.group("name")).matches()) continue;
+        for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.QUIZ.compiled())) {
             listed = true;
-            if (!"✦".equals(puzzle.group("state"))) {
-                finish("✔".equals(puzzle.group("state")) ? "done" : "failed");
+            if (!"✦".equals(statusLine)) {
+                finish("✔".equals(statusLine) ? "done" : "failed");
             } else if (!published) {
                 waiting();
             }

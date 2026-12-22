@@ -390,6 +390,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
+| `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
 | `autocomplete.warp` | unverified | no reference · `Command: /warp garden` |
 | `autocomplete.lock` | unverified | no reference · `Locked!`, `Click to warp!` |
 | `autocomplete.player` | observed | SkyHanni AdvancedPlayerList.kt · `[123] [MVP+] Name` |

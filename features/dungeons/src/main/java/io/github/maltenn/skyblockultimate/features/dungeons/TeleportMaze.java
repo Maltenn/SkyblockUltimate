@@ -64,6 +64,7 @@ public final class TeleportMaze implements Feature {
     private ValuePublisher<Long> distance;
     private ValuePublisher<Card> card;
     private Card shown;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
     private boolean tabOpen;
@@ -137,7 +138,7 @@ public final class TeleportMaze implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return DungeonCard.alone(values, part(values));
+        return DungeonCard.alone(values, TeleportMaze::part);
     }
 
     private void finishRun() {
@@ -150,10 +151,8 @@ public final class TeleportMaze implements Feature {
         var tab = game.tabList();
         if (previous == tab) return;
         previous = tab;
-        for (String line : DungeonText.lines(tab)) {
-            var m = puzzle.matcher(line);
-            if (!m.find() || !name.matcher(m.group("name")).matches()) continue;
-            switch (m.group("state")) {
+        for (String statusLine : puzzleRows.read(tab, puzzle, name)) {
+            switch (statusLine) {
                 case "✦" -> {
                     if (need != null || "done".equals(status)) return;
                     tabOpen = true;

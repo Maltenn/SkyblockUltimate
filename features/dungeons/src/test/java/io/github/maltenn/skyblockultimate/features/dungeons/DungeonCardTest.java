@@ -72,9 +72,12 @@ class DungeonCardTest {
         assertFalse(card().contains("Simon Says"));
         values.put(SimonSays.CARD, simon);
         assertTrue(card().contains("Simon Says") && card().contains("Press 2/3"));
-        assertSame(Element.EMPTY, DungeonCard.alone(reader, simon.render()));
+        assertSame(Element.EMPTY, DungeonCard.alone(reader, ignored -> simon.render()));
+        assertSame(Element.EMPTY, DungeonCard.alone(reader, ignored -> {
+            throw new AssertionError("Hidden card was built");
+        }));
         values.remove(DungeonCard.HOST);
-        assertSame(Ui.card(Ui.line("x")).getClass(), DungeonCard.alone(reader, simon.render()).getClass());
+        assertSame(Ui.card(Ui.line("x")).getClass(), DungeonCard.alone(reader, ignored -> simon.render()).getClass());
     }
 
     @Test

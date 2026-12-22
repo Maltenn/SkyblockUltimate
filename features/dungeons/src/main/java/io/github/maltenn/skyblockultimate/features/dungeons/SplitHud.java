@@ -11,7 +11,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 final class SplitHud {
     static final ValueKey<Table> TABLE = ValueKey.of("dungeon.split_table", Table.class);
@@ -25,7 +24,7 @@ final class SplitHud {
             }
             long difference = time - best;
             return Ui.row(live ? name + "  " + (time == 0 ? "0.00s" : format(time)) : name,
-                    String.format(Locale.ROOT, "%+.2fs vs best", difference / 1000.0),
+                    SplitTime.signed(difference, true, "-") + "s vs best",
                     difference < 0 ? Tone.SUCCESS : difference > 0 ? Tone.DANGER : Tone.NEUTRAL);
         }
     }
@@ -57,7 +56,7 @@ final class SplitHud {
     }
 
     private static String format(long millis) {
-        return millis <= 0 ? "–" : String.format(Locale.ROOT, "%.2fs", millis / 1000.0);
+        return millis <= 0 ? "–" : SplitTime.seconds(millis, true) + "s";
     }
 
     static Table snapshot(List<SplitCues.Step> steps, SplitRecords records, long[] marks, int index, long live) {

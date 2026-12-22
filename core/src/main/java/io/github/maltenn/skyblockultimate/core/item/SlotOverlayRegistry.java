@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * The {@link SlotOverlays} service. Answers are cached per item and menu, and the cache is dropped
@@ -78,6 +79,40 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     private final List<PlayerEntry> players = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private record TintEntry(Id owner, PlayerTintProvider provider) {
+    }
+
+    private final List<TintEntry> tints = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override
+    public Subscription addPlayerSlotTints(Id owner, PlayerTintProvider provider) {
+        thread.check("SlotOverlays.addPlayerSlotTints");
+        var entry = new TintEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        tints.add(entry);
+        return () -> tints.remove(entry);
+    }
+
+    public boolean hasPlayerSlotTints() {
+        return !tints.isEmpty();
+    }
+
+    public OptionalInt playerSlotTint(int slot, SkyblockItem item, Menu menu) {
+        for (TintEntry entry : tints) {
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var answer = entry.provider().tint(slot, item, menu);
+                if (answer != null && answer.isPresent()) {
+                    return answer;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "player slot tint " + slot, e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return OptionalInt.empty();
+    }
 
     @Override
     public Subscription addPlayerSlots(Id owner, PlayerSlotProvider provider) {
@@ -395,6 +430,6 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     public boolean isEmpty() {
-        return players.isEmpty() && providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
+        return players.isEmpty() && tints.isEmpty() && providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
     }
 }

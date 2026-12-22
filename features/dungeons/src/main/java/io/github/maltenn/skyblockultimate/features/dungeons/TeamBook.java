@@ -111,9 +111,9 @@ final class TeamBook {
             p.stones = OptionalInt.empty();
         });
         Player owner = null;
+        var member = LeapPatterns.TEAMMATE.compiled().matcher("");
         for (String line : lines) {
-            var member = LeapPatterns.TEAMMATE.compiled().matcher(line);
-            if (member.matches()) {
+            if (member.reset(line).matches()) {
                 owner = member.group("role").equals("EMPTY") ? null : active.get(key(member.group("name")));
             } else if (owner != null) {
                 var ult = TeamPatterns.ULT.compiled().matcher(line);
@@ -180,7 +180,10 @@ final class TeamBook {
     }
 
     boolean pending() {
-        return active.values().stream().anyMatch(p -> p.dead >= 0 || p.missingSince >= 0 && !p.offline);
+        for (var p : active.values()) {
+            if (p.dead >= 0 || p.missingSince >= 0 && !p.offline) return true;
+        }
+        return false;
     }
 
     void self(OptionalLong health, OptionalLong max) {
@@ -225,11 +228,15 @@ final class TeamBook {
     }
 
     long deaths() {
-        return history.values().stream().mapToLong(p -> p.deaths).sum();
+        long total = 0;
+        for (var p : history.values()) total += p.deaths;
+        return total;
     }
 
     long count(DungeonClass cls) {
-        return active.values().stream().filter(p -> p.cls.orElse(null) == cls).count();
+        long total = 0;
+        for (var p : active.values()) if (p.cls.orElse(null) == cls) total++;
+        return total;
     }
 
     List<DungeonClass> missingClasses() {

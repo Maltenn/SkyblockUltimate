@@ -268,7 +268,7 @@ public final class TickTimers implements Feature {
             default -> "";
         };
         String ticks = card.next + (card.next == 1 ? " tick" : " ticks");
-        String seconds = String.format(Locale.ROOT, "%.2fs", card.next / 20.0);
+        String seconds = SplitTime.seconds(card.next * 50, true) + "s";
         String text = switch (card.unit) {
             case "ticks" -> ticks;
             case "seconds" -> seconds;

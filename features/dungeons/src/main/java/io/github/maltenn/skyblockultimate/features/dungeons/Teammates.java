@@ -26,7 +26,6 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.Mate;
 import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.State;
 import java.time.InstantSource;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -166,29 +165,45 @@ public final class Teammates implements Feature {
 
     private void update(List<Change> changes) {
         var mates = book.mates(TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
-        var mine = mates.stream().filter(Mate::self).findFirst().flatMap(Mate::cls);
+        DungeonClass mine = null;
         if (mates.isEmpty()) {
             for (var value : List.of(size, alive, dead, low, lowest, lowestPercent, deaths, missing, myClass, card)) {
                 value.clear();
             }
         } else {
             size.set((long) mates.size());
-            alive.set(mates.stream().filter(Mate::living).count());
-            dead.set(mates.stream().filter(m -> m.state() == State.DEAD).count());
-            low.set(mates.stream().filter(m -> m.state() == State.LOW).count());
+            long living = 0, ghosts = 0, hurt = 0;
+            Mate weakest = null;
+            for (var mate : mates) {
+                if (mate.living()) living++;
+                if (mate.state() == State.DEAD) ghosts++;
+                if (mate.state() == State.LOW) hurt++;
+                if (mate.self()) mine = mate.cls().orElse(null);
+                else if (mate.living() && mate.percent().isPresent()
+                        && (weakest == null || mate.percent().getAsInt() < weakest.percent().getAsInt())) {
+                    weakest = mate;
+                }
+            }
+            alive.set(living);
+            dead.set(ghosts);
+            low.set(hurt);
             deaths.set(book.deaths());
-            var weakest = mates.stream().filter(m -> !m.self() && m.living() && m.percent().isPresent())
-                    .min(Comparator.comparingInt(m -> m.percent().getAsInt()));
-            weakest.map(Mate::name).ifPresentOrElse(lowest::set, lowest::clear);
-            weakest.map(m -> (long) m.percent().getAsInt()).ifPresentOrElse(lowestPercent::set, lowestPercent::clear);
-            mine.map(c -> c.id).ifPresentOrElse(myClass::set, myClass::clear);
+            if (weakest == null) {
+                lowest.clear();
+                lowestPercent.clear();
+            } else {
+                lowest.set(weakest.name());
+                lowestPercent.set((long) weakest.percent().getAsInt());
+            }
+            if (mine == null) myClass.clear();
+            else myClass.set(mine.id);
             String absent = book.missingClasses().stream().map(c -> c.id).collect(Collectors.joining(","));
             if (absent.isEmpty()) missing.clear();
             else missing.set(absent);
             if (settings.get(HUD)) card.set(TeamCard.snapshot(mates, book, run.started(), settings, clock.millis()));
             else card.clear();
         }
-        for (var change : changes) fire(change, mine.orElse(null) == DungeonClass.HEALER);
+        for (var change : changes) fire(change, mine == DungeonClass.HEALER);
         boolean pending = book.pending();
         if (pending && timer == null) {
             timer = scheduler.every(20, () -> {

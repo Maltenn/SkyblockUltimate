@@ -53,6 +53,7 @@ public final class Boulder implements Feature {
     private ValuePublisher<Boolean> exact;
     private ValuePublisher<Card> card;
     private Card shown;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private boolean finished;
     private Subscription need;
@@ -124,7 +125,7 @@ public final class Boulder implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return DungeonCard.alone(values, part(values));
+        return DungeonCard.alone(values, Boulder::part);
     }
 
     private void finishRun() {
@@ -137,10 +138,8 @@ public final class Boulder implements Feature {
         var tab = game.tabList();
         if (previous == tab) return;
         previous = tab;
-        for (String line : DungeonText.lines(tab)) {
-            var m = DungeonText.PUZZLE.compiled().matcher(line);
-            if (!m.find() || !name.matcher(m.group("name")).matches()) continue;
-            switch (m.group("state")) {
+        for (String statusLine : puzzleRows.read(tab, DungeonText.PUZZLE.compiled(), name)) {
+            switch (statusLine) {
                 case "✦" -> {
                     if (need != null) return;
                     need = mobs.need();

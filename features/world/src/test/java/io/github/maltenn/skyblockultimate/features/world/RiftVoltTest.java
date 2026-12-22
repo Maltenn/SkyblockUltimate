@@ -73,6 +73,39 @@ class RiftVoltTest {
                 1, 1, new Vec3(4, 64, 0), false, now));
     }
 
+    private Shape.Line firstSegment() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Line.class::isInstance)
+                .map(Shape.Line.class::cast).findFirst().orElseThrow();
+    }
+
+    @Test
+    void ringFollowsPositionRadiusAndDangerColor() {
+        settings.set(RiftVolt.TEXTURES, "charging=a");
+        read("a", 4);
+        var initial = firstSegment();
+        assertEquals(12, initial.from().x());
+        settings.set(RiftVolt.RADIUS, 5L);
+        assertEquals(9, firstSegment().from().x());
+        read("a", 6);
+        assertEquals(11, firstSegment().from().x());
+        assertNotEquals(initial.argb(), firstSegment().argb());
+        read("a", 4);
+        assertEquals(initial.argb(), firstSegment().argb());
+    }
+
+    @Test
+    void changingNamesRechecksBothHitsAndMisses() {
+        read("a", 4);
+        assertEquals(1L, values.get(RiftVolt.NEARBY).orElseThrow());
+        settings.set(RiftVolt.NAMES, "Different");
+        assertTrue(values.get(RiftVolt.NEARBY).isEmpty());
+        read("a", 4);
+        assertTrue(values.get(RiftVolt.NEARBY).isEmpty());
+        settings.set(RiftVolt.NAMES, "Volt");
+        read("a", 6);
+        assertEquals(1L, values.get(RiftVolt.NEARBY).orElseThrow());
+    }
+
     @Test
     void oncePerEpisodeEvenWithReentry() {
         List<Alerts.Sound> sounds = new ArrayList<>();

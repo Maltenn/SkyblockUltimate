@@ -49,6 +49,7 @@ public final class TicTacToe implements Feature {
     private ValuePublisher<String> state;
     private ValuePublisher<String> move;
     private ValuePublisher<String> outcome;
+    private final PuzzleRows puzzleRows = new PuzzleRows();
     private TabList previous;
     private TicTacToeBoard.Read visible;
     private List<Cell> solved = List.of();
@@ -116,9 +117,8 @@ public final class TicTacToe implements Feature {
             return;
         }
         previous = current;
-        for (String line : DungeonText.lines(current)) {
-            var match = DungeonText.PUZZLE.compiled().matcher(line);
-            if (match.find() && CluePatterns.TIC.compiled().matcher(match.group("name")).matches() && !match.group("state").equals("✦")) {
+        for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.TIC.compiled())) {
+            if (!statusLine.equals("✦")) {
                 finish();
                 return;
             }

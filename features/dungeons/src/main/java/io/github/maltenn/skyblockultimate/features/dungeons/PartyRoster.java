@@ -16,11 +16,14 @@ final class PartyRoster {
 
     static int size(List<String> lines) {
         int count = 0;
+        if (lines.isEmpty()) return 1;
+        var size = SIZE.compiled().matcher("");
+        java.util.regex.Matcher player = null;
         for (String line : lines) {
-            var size = SIZE.compiled().matcher(line.strip());
-            if (size.matches()) return Integer.parseInt(size.group("size"));
-            var player = MEMBER.compiled().matcher(line.strip());
-            if (player.matches() && !player.group("role").equals("EMPTY")) count++;
+            String text = line.strip();
+            if (size.reset(text).matches()) return Integer.parseInt(size.group("size"));
+            if (player == null) player = MEMBER.compiled().matcher("");
+            if (player.reset(text).matches() && !player.group("role").equals("EMPTY")) count++;
         }
         return Math.max(1, count);
     }

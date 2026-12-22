@@ -22,12 +22,25 @@ final class TimerBook {
     boolean busy() { return !fights.isEmpty() || !hatches.isEmpty(); }
     boolean tracks(int id) { return fights.containsKey(id); }
     private boolean shown(FightTimer f) { return others || f.owner != Owner.OTHER; }
-    long count() { return fights.values().stream().filter(this::shown).count(); }
+    long count() {
+        long count = 0;
+        for (FightTimer fight : fights.values()) if (shown(fight)) count++;
+        return count;
+    }
 
     Optional<FightTimer> focus(Vec3 player) {
-        return fights.values().stream().filter(this::shown).min(Comparator
-                .comparing(FightTimer::started).reversed().thenComparing(f -> f.owner)
-                .thenComparingDouble(f -> f.position.distanceTo(player)));
+        FightTimer best = null;
+        for (FightTimer fight : fights.values()) {
+            if (!shown(fight)) continue;
+            if (best == null || preferred(fight, best, player)) best = fight;
+        }
+        return Optional.ofNullable(best);
+    }
+
+    private static boolean preferred(FightTimer fight, FightTimer best, Vec3 player) {
+        if (fight.started() != best.started()) return fight.started();
+        if (fight.owner != best.owner) return fight.owner.compareTo(best.owner) < 0;
+        return Double.compare(fight.position.distanceTo(player), best.position.distanceTo(player)) < 0;
     }
 
     List<FightTimer> starts() { return starts; }

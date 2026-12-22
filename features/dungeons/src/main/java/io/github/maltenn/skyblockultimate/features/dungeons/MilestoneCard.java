@@ -32,10 +32,14 @@ record MilestoneCard(int step, boolean counted, DungeonClass cls, Long next, boo
     }
 
     static Element content(ValueReader values) {
+        return DungeonCard.alone(values, MilestoneCard::standalone);
+    }
+
+    private static Element standalone(ValueReader values) {
         boolean expanded = values.get(HudWidget.EXPANDED).orElse(false);
         return values.get(expanded ? ClassMilestone.DETAIL : ClassMilestone.CARD)
                 .or(() -> values.get(ClassMilestone.CARD))
-                .map(card -> DungeonCard.alone(values, card.render(expanded))).orElse(Element.EMPTY);
+                .map(card -> card.render(expanded)).orElse(Element.EMPTY);
     }
 
     Element render(boolean expanded) {

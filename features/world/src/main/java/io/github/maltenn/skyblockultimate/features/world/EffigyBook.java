@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.EffigyCatalog.Effigy;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.StringJoiner;
 
 final class EffigyBook {
@@ -119,21 +121,34 @@ final class EffigyBook {
                 (int) Math.floor(base.z()));
     }
 
-    Observation observe(String text, Vec3 tag, long now) {
-        boolean standing = EffigyPatterns.STANDING.compiled().matcher(text).matches();
+    private record Tag(boolean standing, OptionalLong time) {}
+    private final TextMemo<Tag> tags = new TextMemo<>(EffigyBook::parse);
+
+    void beginScan() {
+        tags.begin(EffigyPatterns.STANDING.compiled(), EffigyPatterns.RESPAWN.compiled(),
+                EffigyPatterns.TIME.compiled());
+    }
+
+    private static Tag parse(String text) {
+        if (EffigyPatterns.STANDING.compiled().matcher(text).matches()) return new Tag(true, OptionalLong.empty());
         var broken = EffigyPatterns.RESPAWN.compiled().matcher(text);
-        if (!standing && !broken.matches()) return null;
+        return broken.matches() ? new Tag(false, EffigyTime.parse(broken.group("time"))) : null;
+    }
+
+    Observation observe(String text, Vec3 tag, long now) {
+        Tag reading = tags.get(text);
+        if (reading == null) return null;
         // Estimated two blocks from base to name tag, pending a recording.
         Vec3 base = new Vec3(Math.floor(tag.x()), Math.floor(tag.y()) - 2, Math.floor(tag.z()));
         Slot slot = locate(base);
         if (slot == null) return null;
         var hit = new Observation(slot, slot.state, slot.position == null, slot.respawnAt);
         if (hit.learned()) learn(slot, base);
-        if (standing) {
+        if (reading.standing()) {
             slot.reset(State.STANDING);
             return hit;
         }
-        var time = EffigyTime.parse(broken.group("time"));
+        var time = reading.time();
         if (slot.state == State.DUE && time.orElse(0) == 0) return hit;
         boolean fresh = slot.state != State.BROKEN;
         if (fresh) {

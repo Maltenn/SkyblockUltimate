@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -24,6 +25,10 @@ public final class ShadowAssassin implements Feature {
     public static final ValueKey<Long> JUMPS = ValueKey.of("dungeon.shadow_jumps", Long.class);
     public static final ValueKey<Boolean> ALERT = ValueKey.of("dungeon.shadow_alert", Boolean.class);
 
+    private final TextMemo<Boolean> assassins = new TextMemo<>(name -> {
+        var match = MobKinds.MINIBOSS.compiled().matcher(name);
+        return match.matches() && match.group("name").equals("Shadow Assassin");
+    });
     private ShadowAssassinCue cue;
     private InstantSource clock;
     private Values values;
@@ -89,10 +94,10 @@ public final class ShadowAssassin implements Feature {
 
     private void sample() {
         if (!dungeon()) return;
+        assassins.begin(MobKinds.MINIBOSS.compiled());
         Vec3 feet = null;
         for (var mob : mobs.nearby()) {
-            var match = MobKinds.MINIBOSS.compiled().matcher(mob.name());
-            if (match.matches() && match.group("name").equals("Shadow Assassin")) {
+            if (assassins.get(mob.name())) {
                 if (feet == null) feet = player.feet().or(mobs::player).orElse(null);
                 if (feet == null) return;
                 cue.sighting(clock.millis(), mob.position().distanceTo(feet));

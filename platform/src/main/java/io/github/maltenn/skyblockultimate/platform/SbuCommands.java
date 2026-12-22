@@ -915,7 +915,9 @@ final class SbuCommands {
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
         say(ctx, "Block change hook: " + (WorldSignals.blockHookApplied() ? "applied" : "missing"));
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
-                .entityHookApplied() ? "applied" : "missing") + ", particle hook "
+                .entityHookApplied() ? "applied" : "missing") + ", tree debris "
+                + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.treeDebrisAvailable()
+                        ? "applied" : "unavailable") + ", particle hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")
                 + ", sound hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.soundHookApplied() ? "applied" : "missing")

@@ -22,6 +22,10 @@ final class RoomCount {
     private long bosses;
     private long fels;
 
+    void ignore(int id) {
+        if (!tracked.isEmpty()) tracked.remove(id);
+    }
+
     void update(List<Classified> mobs, Vec3 player, double range, long now) {
         this.player = player;
         this.range = range;
@@ -30,7 +34,7 @@ final class RoomCount {
         for (var entry : mobs) {
             var mob = entry.mob();
             if (entry.kind() == Kind.NONE) {
-                tracked.remove(mob.id());
+                ignore(mob.id());
                 continue;
             }
             tracked.put(mob.id(), new Seen(entry.kind(), mob.position(), now));

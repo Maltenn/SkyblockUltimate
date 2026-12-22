@@ -42,8 +42,8 @@ final class DungeonCard {
     }
 
     /** A part's own card: nothing while the score card already shows it. */
-    static Element alone(ValueReader values, Element card) {
-        return values.get(HOST).orElse(false) ? Element.EMPTY : card;
+    static Element alone(ValueReader values, Function<ValueReader, Element> card) {
+        return values.get(HOST).orElse(false) ? Element.EMPTY : card.apply(values);
     }
 
     /** The parts that have something to say now, as lines for the card, each under a hairline. */

@@ -118,10 +118,17 @@ public final class RiftShy implements Feature {
                 settings.get(RANGE), settings.get(FACING_DEGREES));
         var reading = watch.read(cues, clock.millis(), settings.get(TRACK_LOSS));
         count.set((long) cues.size());
-        facing.set(cues.stream().anyMatch(ShyWatch.Cue::facing));
+        boolean looking = false;
+        for (var cue : cues) {
+            if (cue.facing()) {
+                looking = true;
+                break;
+            }
+        }
+        facing.set(looking);
         if (cues.isEmpty()) distance.clear();
         else distance.set(tenth(cues.getFirst().distance()));
-        draw(settings.get(OUTLINE) ? cues.subList(0, Math.min(4, cues.size())) : List.of());
+        draw(!cues.isEmpty() && settings.get(OUTLINE) ? cues.subList(0, Math.min(4, cues.size())) : List.of());
         reading.warning().ifPresent(cue -> {
             if (settings.get(TITLE)) {
                 alerts.title("Look away", 2);

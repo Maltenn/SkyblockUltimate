@@ -72,6 +72,11 @@ final class RareBook {
     RareKind pending() { return digs.isEmpty() ? null : digs.getLast().kind; }
     Encounter get(int id) { return open.get(id); }
     Collection<Encounter> encounters() { return open.values(); }
+    boolean remembers(int id) {
+        if (open.containsKey(id)) return true;
+        for (Result result : recent) if (result.encounter.id == id) return true;
+        return false;
+    }
     List<Result> recent() { return recent; }
 
     void dug(RareKind kind, Vec3 where, long now) {

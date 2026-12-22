@@ -105,6 +105,122 @@ measure steady reuse. Unique text and changing targets still cost a fresh read.
 In the all-feature replay, bytes per tick went from 1,722 to 1,680 and bytes per scoreboard
 from 14,989 to 15,128. Those totals include other modules.
 
+### Dungeon results
+
+Windows, JDK 25, 2026-12-21. No dungeon owner appeared in the standard replay's top eight
+before or after. Whole-replay bytes stayed at 1,495 per tick, 12,290 per sidebar and 106,408
+per crowd. Mean tick time went from 24.61 to 33.62 µs and worst from 47,794 to 114,722 µs
+on a busy machine. Use the paired dungeon workloads below to assess this change.
+
+Cells are **mean µs / worst µs / allocated bytes** per operation. Three pairs of local probes
+used the original and changed dungeon classes, JDK 25 with four active processors, and the
+same inputs. Means and bytes are medians across runs. Worst is the largest single sample
+including pauses. Some worst times increased even where allocations fell.
+
+- ReplayHarness ran all dungeon features on F7 with a seven-line sidebar advancing by a second,
+  60 zombies with equal tags, ten ticks and a fresh equal 17-line tab with two party members
+  and one solved puzzle, in that order. CostMeter measured each owner per sidebar, crowd or
+  group of ten ticks, including the first poll of the preceding tab. Each run warmed up for
+  2,000 cycles and measured 2,000. A puzzle read appears under the event that first checked
+  the new tab. These rows measure repeated text, not solving an active board.
+- The slot probe compared six tied rewards with identical lore in a fresh menu each time
+  (2,000 warmup and 2,000 measured menus). Card probes built content directly with the
+  milestone preview under the combined card and the five-row Kuudra preview in both split
+  renderers (5,000 warmups and 5,000 measured calls). No game rendering was timed.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Blaze order, mob update | 6.04 / 534.7 / 2746 | 1.28 / 364.9 / 96 | Reuse matching puzzle states on equal tabs |
+| Ice Fill, mob update | 4.36 / 515.8 / 2705 | 0.48 / 44.1 / 50 | Reuse matching puzzle states on equal tabs |
+| Starred mobs, mob update | 9.72 / 694.6 / 11320 | 5.36 / 596.3 / 516 | Memoize names and tags, skip ordinary mobs in the marker list |
+| Tic Tac Toe, mob update | 5.44 / 1328.8 / 2736 | 1.23 / 732.5 / 96 | Reuse matching puzzle states on equal tabs |
+| Arrow Align, sidebar | 2.90 / 492.9 / 1920 | 2.12 / 599.2 / 200 | Reuse run clock matchers |
+| Blaze order, sidebar | 1.61 / 88.0 / 1920 | 1.19 / 411.1 / 200 | Reuse run clock matchers |
+| Blessings, sidebar | 1.48 / 333.9 / 1920 | 1.09 / 307.0 / 200 | Reuse run clock matchers |
+| Blood camp, sidebar | 2.24 / 534.7 / 1976 | 2.83 / 480.9 / 896 | Reuse a matcher across lines |
+| Boulder, sidebar | 1.49 / 199.4 / 1920 | 1.25 / 498.3 / 200 | Reuse run clock matchers |
+| Class milestone, sidebar | 2.22 / 461.8 / 800 | 1.89 / 309.6 / 398 | Reuse a matcher across lines |
+| Creeper Beams, sidebar | 1.57 / 282.5 / 1920 | 1.01 / 311.0 / 200 | Reuse run clock matchers |
+| Doors and keys, sidebar | 1.42 / 195.7 / 1920 | 1.27 / 375.1 / 200 | Reuse run clock matchers |
+| Guardians, sidebar | 2.13 / 344.6 / 2016 | 1.73 / 397.4 / 296 | Reuse run clock matchers |
+| Ice Fill, sidebar | 1.43 / 85.2 / 1920 | 0.92 / 25.9 / 200 | Reuse run clock matchers |
+| Spirit Leap, sidebar | 1.58 / 1618.7 / 1920 | 0.92 / 61.6 / 200 | Reuse run clock matchers |
+| Livid, sidebar | 1.41 / 254.6 / 1920 | 0.97 / 212.8 / 200 | Reuse run clock matchers |
+| Puzzle status, sidebar | 1.38 / 40.8 / 1920 | 1.00 / 462.0 / 200 | Reuse run clock matchers |
+| Quiz, sidebar | 1.45 / 4820.5 / 1920 | 1.14 / 420.6 / 200 | Reuse run clock matchers |
+| Relics, sidebar | 1.62 / 75.1 / 1920 | 1.17 / 131.4 / 200 | Reuse run clock matchers |
+| Score, sidebar | 1.30 / 353.1 / 1920 | 0.84 / 269.4 / 200 | Reuse run clock matchers |
+| Secret chime, sidebar | 1.39 / 96.8 / 1920 | 0.94 / 63.3 / 200 | Reuse run clock matchers |
+| Personal secrets, sidebar | 1.36 / 84.9 / 1920 | 0.91 / 94.7 / 200 | Reuse run clock matchers |
+| Ice Path, sidebar | 1.43 / 141.0 / 1920 | 0.97 / 300.8 / 200 | Reuse run clock matchers |
+| Simon Says, sidebar | 1.43 / 381.2 / 1920 | 1.15 / 455.4 / 200 | Reuse run clock matchers |
+| Mimic, Prince and Bat, sidebar | 3.68 / 510.4 / 3120 | 3.43 / 1323.7 / 744 | Reuse the clock and percentage matchers |
+| Starred mobs, sidebar | 1.69 / 588.3 / 1920 | 1.08 / 103.2 / 200 | Reuse run clock matchers |
+| Teammates, sidebar | 51.42 / 4820.6 / 17866 | 44.69 / 1080.8 / 7509 | Reuse roster matchers and count health states in one pass |
+| Teleport Maze, sidebar | 2.42 / 378.9 / 1920 | 1.76 / 220.1 / 200 | Reuse run clock matchers |
+| Terminal times, sidebar | 1.71 / 221.1 / 1920 | 1.36 / 319.3 / 200 | Reuse run clock matchers |
+| Goldor tasks, sidebar | 1.76 / 420.3 / 1920 | 1.24 / 665.9 / 200 | Reuse run clock matchers |
+| Tic Tac Toe, sidebar | 1.62 / 438.1 / 1920 | 0.99 / 48.6 / 200 | Reuse run clock matchers |
+| Three Weirdos, sidebar | 1.51 / 277.2 / 1920 | 0.91 / 35.5 / 200 | Reuse run clock matchers |
+| Boulder, 10 ticks | 4.22 / 630.1 / 2708 | 0.51 / 25.9 / 64 | Reuse matching puzzle states on equal tabs |
+| Class milestone, 10 ticks | 4.12 / 457.8 / 6576 | 4.20 / 1031.6 / 925 | Reuse each matcher across the tab |
+| Creeper Beams, 10 ticks | 4.25 / 562.4 / 2710 | 0.42 / 314.3 / 64 | Reuse matching puzzle states on equal tabs |
+| Puzzle status, 10 ticks | 0.85 / 83.0 / 192 | 0.64 / 95.2 / 32 | Skip flattening equal tab snapshots |
+| Quiz, 10 ticks | 4.90 / 526.9 / 2919 | 1.54 / 530.0 / 272 | Reuse matching puzzle states on equal tabs |
+| Score, 10 ticks | 19.19 / 718.7 / 15752 | 6.98 / 590.9 / 1320 | Keep tab inputs separate from the live score |
+| Personal secrets, 10 ticks | 3.74 / 790.7 / 1813 | 4.13 / 431.5 / 949 | Reuse the count matcher across lines |
+| Shadow Assassin, 10 ticks | 5.78 / 677.7 / 9120 | 2.33 / 875.6 / 97 | Match repeated mob names once |
+| Ice Path, 10 ticks | 4.22 / 247.3 / 2711 | 0.52 / 66.2 / 64 | Reuse matching puzzle states on equal tabs |
+| Mimic, Prince and Bat, 10 ticks | 2.26 / 240.0 / 2264 | 2.77 / 411.7 / 621 | Reuse the percentage matcher across lines |
+| Teleport Maze, 10 ticks | 4.27 / 466.2 / 2710 | 0.45 / 685.8 / 64 | Reuse matching puzzle states on equal tabs |
+| Three Weirdos, 10 ticks | 4.52 / 328.7 / 2747 | 0.94 / 238.7 / 96 | Reuse matching puzzle states on equal tabs |
+| Croesus, six Kuudra slots | 71.41 / 7661.0 / 85877 | 11.13 / 558.0 / 4344 | Compare net profits once per menu and reuse identical lore |
+| Hidden milestone card | 2.16 / 542.9 / 1920 | 0.08 / 19.1 / 16 | Read the host flag before building a standalone card |
+| Expanded Kuudra splits | 9.67 / 744.9 / 13920 | 6.93 / 909.7 / 8208 | Format clocks and millisecond deltas directly |
+| Five-row dungeon splits | 7.51 / 1305.8 / 20992 | 5.48 / 503.4 / 9977 | Format millisecond times and differences directly |
+
+### World results
+
+Windows, JDK 25, 2026-12-21. The full replay's owner report only lists the top eight
+per workload. A local probe measured individual features in ReplayHarness, including
+event dispatch, and called the clock, CSV, sharing search and fight selection helpers
+directly. Each cell gives **mean µs / worst µs / bytes per operation**. The mean and
+allocation are medians of three runs of 15,000 calls after 15,000 warmups. Worst is
+the slowest single call across runs, including pauses on a busy machine.
+
+Mob updates repeated 60 Zombies with ten different health tags. Sidebar events repeated
+15 unrelated lines. The changing-ID case cycled 50 groups of 60 mobs with ten different
+names, switching every five events, with 50,000 warmup and 50,000 measured calls.
+The Diana rare and timer scans traded about 0.2–0.3 µs per update for lower allocation
+and stopped keeping a name for every ordinary mob ID seen since joining the server.
+At five updates a second the two stable scans together saved about 8.7 KB per second.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Volt, no target | 5.581 / 21313.3 / 8480 | 0.945 / 1173.2 / 83 | Reuse name matches and skip the empty result list |
+| Volt, one stationary charge | 4.045 / 2664.6 / 6090 | 1.943 / 846.8 / 2448 | Reuse the last ring until its center, radius or tint changes and collect countdown values in one pass |
+| Blood Effigies, Château tags | 5.917 / 14450.5 / 19824 | 1.374 / 1028.5 / 584 | Remember parsed tag text and misses while still locating each tag |
+| Blood Effigies, sidebar | 1.005 / 4525.3 / 2440 | 0.807 / 550.3 / 570 | Remember which lines contain glyphs |
+| Blood Effigies, bundled positions | 38.46 / 23646 / 21240 | 0.034 / 166.8 / 0 | Read the immutable CSV once, restore learned positions separately |
+| Motes, sidebar | 0.789 / 8218.7 / 2200 | 0.55 / 279.3 / 560 | Reuse balance-line matches while still processing flicker |
+| Shy, no cue | 4.021 / 11607.9 / 536 | 1.499 / 3902.8 / 456 | Skip empty streams and sublists, index visible episodes for expiry |
+| Rift Time, 1:02:03 | 1.379 / 12955.8 / 824 | 0.189 / 259 / 144 | Pad clock fields directly |
+| Diana boss info, tags | 1.226 / 1226.8 / 2424 | 0.466 / 597 / 0 | Avoid capturing callbacks for cached tags |
+| Diana rare mobs | 0.36 / 867.6 / 992 | 0.571 / 1731.9 / 121 | Classify by name, keep ID-to-name lookups only for custom encounters |
+| Diana kill timers, mob scan | 0.279 / 1265 / 960 | 0.461 / 570.9 / 88 | Use the same bounded name reader with separate fight state |
+| Diana kill timers, one fight | 0.607 / 622.3 / 691 | 0.108 / 61.7 / 59 | Select the preferred fight and count visible fights without streams |
+| Diana kill timers, 2:05 | 0.27 / 1051.6 / 608 | 0.126 / 1940.9 / 96 | Share clock formatting with Rift Time |
+| Diana sharing, nearby search | 3.161 / 5930.8 / 2064 | 0.411 / 658 / 128 | Reuse names and compare candidate distances in one pass |
+| Chat coordinates, plain party line | 4.666 / 24696.2 / 1322 | 1.372 / 1740.6 / 688 | Skip parsing without three digits and split ignored names on edits |
+| Chat coordinates, repeated share | 5.316 / 7221.3 / 5071 | 4.087 / 4571.8 / 4776 | Index temporary waypoints by identity instead of nesting streams |
+| Diana rare mobs, changing IDs | 0.616 / 3719.6 / 984 | 0.883 / 4925.6 / 344 | Reuse common names when the crowd changes |
+| Diana kill timers, changing IDs | 0.79 / 6871.4 / 960 | 1.018 / 4267.7 / 376 | Reuse common names when the crowd changes |
+
+In the standalone all-feature replay, the only world owner listed in both runs was
+`world.chat_coords` on busy chat. Its mean went from 2.03 µs to 0.96 µs and allocation
+from 188 to 36 bytes per busy line. The replay reports worst times for the whole
+workload only. The party-line probe above includes dispatch and uses a different mix.
+
 ### Screen results
 
 ### Combat results (Windows, JDK 25, 2026-12-21)

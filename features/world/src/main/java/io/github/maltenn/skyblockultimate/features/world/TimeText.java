@@ -1,7 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import java.util.Locale;
-
 final class TimeText {
     private TimeText() {}
 
@@ -9,8 +7,16 @@ final class TimeText {
         long tenths = Math.round(millis / 100.0);
         if (tenths < 600) return tenths / 10 + "." + tenths % 10 + "s";
         long seconds = Math.round(millis / 1000.0);
-        return seconds < 3600 ? String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
-                : String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+        return clock(seconds);
+    }
+
+    static String clock(long seconds) {
+        return seconds < 3600 ? seconds / 60 + ":" + padded(seconds % 60)
+                : seconds / 3600 + ":" + padded(seconds / 60 % 60) + ":" + padded(seconds % 60);
+    }
+
+    static String padded(long value) {
+        return value >= 0 && value < 10 ? "0" + value : Long.toString(value);
     }
 
     static String faster(long delta) { return "faster by " + duration(delta); }

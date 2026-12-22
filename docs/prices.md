@@ -121,6 +121,8 @@ for menu icons that are not SkyBlock items, such as skills and collections) puts
 on stacks) or a colour tint on slots of container screens; answers are cached per item and menu
 and refreshed once a second. A provider that throws is reported against its feature and skipped.
 
+`SlotOverlays.addPlayerSlotTints` draws over player slots after their mark, so the mark stays visible.
+
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
 of text and bars, caching the first answer per stack snapshot and surface for up to 20 ticks.
 
@@ -2900,3 +2902,42 @@ Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial
 Record the real cap and what happens above it, whether grass, water or snow count as free,
 and whether the state or just the block type must match. Check visited and co-op islands,
 Garden plot borders and whether vanilla crosshair reach matches the wand's reach.
+
+## Menu focus (items.menu_focus)
+
+While a supported menu is open, a black tint dims items in your inventory (slots 0–35)
+that the menu cannot take. Hover for one grey reason below the usual tooltip.
+Menu icons, the plain inventory and the HUD stay unchanged. Existing slot marks remain visible.
+Menu focus is display only (SAFE) and never blocks clicks. Sale protection guards risky clicks separately.
+
+The menu rules draw on SkyHanni `HideNotClickableItemsFeature.kt` (LGPL-2.1, ideas only).
+In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`) stays put.
+
+| Menu | Other items dimmed | Evidence |
+| --- | --- | --- |
+| Auction House, Co-op Auction House, Create Auction and Create BIN Auction | Soulbound and co-op soulbound items, Bazaar products and sacks | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`, existing `items.soulbound` lore check |
+| Bazaar categories and products | Items with neither a buy nor a sell price after Bazaar prices load | Verified `bazaar_category` and `bazaar_item` menus, `Prices.bazaarUpdated()` |
+| Player trade | Soulbound and co-op soulbound items and sacks | SkyHanni `TradeValue.kt` and `ItemUtils.kt` |
+| Accessory Bag | Known types ending in neither `ACCESSORY` nor `HATCESSORY` | Rarity line from `ItemReader`, SkyHanni `UtilsPatterns.kt` |
+| Sack of Sacks | IDs without the `_SACK` suffix | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`. Only the exact title within menu type `sack` qualifies. |
+
+**Unknown never dims.** Items without a SkyBlock ID stay bright. Missing Bazaar data or a
+missing type line skips that check. Independent evidence such as soulbound lore still applies.
+Each slot reuses its verdict until the item snapshot changes or the menu, location, Bazaar
+prices or settings refresh.
+
+### Settings
+
+`items.menu_focus.enabled` defaults to on. Under `items.menu_focus.`, the five switches
+`auction`, `bazaar`, `trade`, `accessory_bag` and `sack_of_sacks` default to on.
+`reason` shows the hover line by default. `strength` sets opacity from 20 to 85 percent (default 55).
+
+### Values and triggers
+
+None. This is a display aid.
+
+### Not verified yet
+
+Record the five menus, including Create Auction, Create BIN Auction and the exact Sack of Sacks
+title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
+dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.

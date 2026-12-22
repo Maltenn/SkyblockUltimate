@@ -33,7 +33,8 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 .collect(Collectors.joining(", ")) : "";
         String doubled = hints ? book.duplicateClasses().stream().map(c -> c.display + " ×" + book.count(c))
                 .collect(Collectors.joining(", ")) : "";
-        var ages = mates.stream().map(m -> settings.get(DEATH_TIMER) && m.deadSince().isPresent()
+        boolean timer = settings.get(DEATH_TIMER);
+        var ages = mates.stream().map(m -> timer && m.deadSince().isPresent()
                 ? Math.max(0, now - m.deadSince().getAsLong()) / 1000 : -1L).toList();
         return new TeamCard(mates, ages, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
                 settings.get(METERS), settings.get(SHOW_SELF), settings.get(DEATHS));

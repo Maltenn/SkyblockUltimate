@@ -74,9 +74,8 @@ public final class DianaRare implements Feature {
     static final Id DECIDED = Id.of("diana.rare_owner");
     static final Id ENDED = Id.of("diana.rare_ended");
 
-    private record Cached(String name, RareKind kind) {}
-    private final Map<Integer, Cached> names = new HashMap<>();
-    private final RareBook book = new RareBook(m -> names.get(m.id()).kind);
+    private final RareNames names = new RareNames();
+    private final RareBook book = new RareBook(names::kind);
     private final Set<Integer> alerted = new HashSet<>();
     private final List<Mob> visible = new ArrayList<>();
     private Set<String> extras = Set.of();
@@ -138,10 +137,9 @@ public final class DianaRare implements Feature {
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
             extras = RareKind.extras(settings.get(EXTRA_NAMES));
             if (demand == null) return;
-            names.replaceAll((id, cached) ->
-                    new Cached(cached.name, RareKind.match(cached.name, extras).orElse(null)));
+            names.begin(extras);
             long now = clock.millis();
-            act(book.removeExtras(id -> names.get(id).kind == null, now), now);
+            act(book.removeExtras(names::removed, now), now);
             mobs.player().ifPresent(p -> scan(mobs.nearby(), p));
         }));
         refresh();
@@ -173,14 +171,9 @@ public final class DianaRare implements Feature {
     private void scan(List<Mob> read, Vec3 feet) {
         player = feet;
         visible.clear();
-        for (Mob mob : read) {
-            Cached cached = names.get(mob.id());
-            if (cached == null || !cached.name.equals(mob.name())) {
-                cached = new Cached(mob.name(), RareKind.match(mob.name(), extras).orElse(null));
-                names.put(mob.id(), cached);
-            }
-            if (cached.kind != null) visible.add(mob);
-        }
+        names.begin(extras);
+        names.retain(book::remembers);
+        for (Mob mob : read) if (names.visible(mob)) visible.add(mob);
         long now = clock.millis();
         var changes = book.seen(visible, player, now);
         if (changes.isEmpty() && visible.isEmpty() && !book.busy() && subject == null && drawn.isEmpty()) return;
