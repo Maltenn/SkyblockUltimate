@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.api.world;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -50,6 +51,33 @@ public sealed interface Shape {
         public Label {
             Objects.requireNonNull(position, "position");
             Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /**
+     * The path of something thrown from the eyes, worked out again every frame so it stays with the
+     * crosshair while the player turns. {@code drops} holds how far the path has fallen after 0, 1, 2…
+     * blocks along the look; it is drawn from block 2 up to {@code reach}. Blocks in front hide it.
+     */
+    record Arc(List<Double> drops, double reach, int argb) implements Shape {
+        public Arc {
+            drops = List.copyOf(drops);
+            if (drops.size() < 2 || drops.size() > 129) throw new IllegalArgumentException("2 to 129 drops");
+            if (!(reach >= 0) || reach > drops.size() - 1) throw new IllegalArgumentException("reach outside the drops: " + reach);
+        }
+
+        /** The fall after {@code along} blocks, between the two nearest entries. */
+        public double drop(double along) {
+            double at = Math.clamp(along, 0, drops.size() - 1);
+            int i = Math.min((int) at, drops.size() - 2);
+            return drops.get(i) + (drops.get(i + 1) - drops.get(i)) * (at - i);
+        }
+    }
+
+    /** A line from the crosshair to a point, following the view every frame. Blocks in front hide it. */
+    record Lead(Vec3 to, int argb) implements Shape {
+        public Lead {
+            Objects.requireNonNull(to, "to");
         }
     }
 }

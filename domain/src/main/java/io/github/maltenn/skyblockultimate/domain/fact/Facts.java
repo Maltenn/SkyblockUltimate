@@ -170,6 +170,8 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
         public static final String ITEM_FRAME = "item_frame";
+        /** Item display, name = the watched vanilla or SkyBlock item id it shows. */
+        public static final String ITEM_DISPLAY = "item_display";
         /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
          * Age counts client ticks. */
         public static final String WORN_ITEM = "worn_item";

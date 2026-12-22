@@ -26,6 +26,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -146,6 +147,7 @@ public final class EntityCapture {
             ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
                 hashes.remove(entity.getId());
                 heldHashes.remove(entity.getId());
+                displays.remove(entity.getId());
                 if (mobs.wanted() && level == Minecraft.getInstance().level
                         && deadBody(entity)) {
                     unloaded.add(death(entity));
@@ -226,6 +228,36 @@ public final class EntityCapture {
             mobs.framedItemsAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                     "Framed items unavailable this session", failure);
+        }
+    }
+
+    /** What an item display draws, as a watched id. The stack stays the same object until the server changes it. */
+    private record Shown(ItemStack stack, String id) {}
+    private final Map<Integer, Shown> displays = new HashMap<>();
+    private Set<String> shownIds = Set.of();
+
+    private void captureShown(Display.ItemDisplay display, Set<String> watched, List<Facts.SeenEntity> seen) {
+        try {
+            if (display.isInvisible()) return;
+            var state = display.itemRenderState();
+            if (state == null) return;
+            var stack = state.itemStack();
+            if (stack.isEmpty()) return;
+            Shown known = displays.get(display.getId());
+            if (known == null || known.stack() != stack) {
+                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                if (!watched.contains(id)) id = skyblockId.apply(stack).filter(watched::contains).orElse(null);
+                known = new Shown(stack, id);
+                displays.put(display.getId(), known);
+            }
+            if (known.id() == null) return;
+            seen.add(new Facts.SeenEntity(display.getId(), Facts.SeenEntity.ITEM_DISPLAY, known.id(),
+                    display.getX(), display.getY(), display.getZ(), 0, 0));
+        } catch (RuntimeException | LinkageError failure) {
+            displays.clear();
+            mobs.shownItemsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Item displays unavailable this session", failure);
         }
     }
 
@@ -335,6 +367,7 @@ public final class EntityCapture {
             world = client.level;
             hashes.clear();
             heldHashes.clear();
+            displays.clear();
             unloaded.clear();
             mobs.clear();
         }
@@ -354,6 +387,11 @@ public final class EntityCapture {
         var types = mobs.watchedBodies();
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
+        var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
+        if (!shown.equals(shownIds)) {
+            shownIds = shown;
+            displays.clear();
+        }
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -427,6 +465,9 @@ public final class EntityCapture {
                         System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
                                 "Fishing bobber bodies unavailable this session", failure);
                     }
+                }
+                if (!shown.isEmpty() && entity instanceof Display.ItemDisplay display && mobs.shownItemsAvailable()) {
+                    captureShown(display, shown, seen);
                 }
                 if (readMaps) captureMap(level, entity, pictures, pending);
                 if (!frameItems.isEmpty() && mobs.framedItemsAvailable()) captureFrame(entity, frameItems, seen);
