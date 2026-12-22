@@ -215,6 +215,7 @@ class GoldenFishTest {
 
     @Test
     void profileAndDisableWithdrawEverything() {
+        chat("Profile ID: 00000000-1234-1234-1234-123456789abc");
         cast("lava");
         chat(SPAWN);
         chat(CATCH);

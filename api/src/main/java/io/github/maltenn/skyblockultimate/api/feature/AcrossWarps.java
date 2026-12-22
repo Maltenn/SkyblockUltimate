@@ -34,4 +34,10 @@ public final class AcrossWarps<T> {
         if (previous != null && !previous.equals(profile)) kept.remove(values);
         return of(values);
     }
+
+    /** Start over at the next {@code of}, as when the player turns the feature off. */
+    public void forget(Values values) {
+        kept.remove(values);
+        profiles.remove(values);
+    }
 }

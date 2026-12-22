@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -73,7 +74,10 @@ public final class FishingBait implements Feature {
         }
     }
 
-    private final Map<String, Profile> profiles = new HashMap<>();
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.bait.enabled", true);
+    /** Every island change restarts the feature. Storage readings, pace and shown warnings must not go with it. */
+    private static final AcrossWarps<Map<String, Profile>> PROFILES = new AcrossWarps<>(HashMap::new);
+    private Map<String, Profile> profiles;
     private Profile profile;
     private Map<Integer, SkyblockItem> slots = Map.of();
     private final Map<String, Long> gains = new HashMap<>();
@@ -107,6 +111,11 @@ public final class FishingBait implements Feature {
         rate = context.own(values.publish(RATE));
         minutes = context.own(values.publish(MINUTES));
         low = context.own(values.publish(LOW));
+        profiles = PROFILES.of(values);
+        var kept = profiles;
+        context.own(() -> {
+            if (!settings.get(ENABLED)) kept.clear();
+        });
         switchProfile();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> switchProfile()));
         // Alpha can be recognised after the profile name, which changes the name's key.

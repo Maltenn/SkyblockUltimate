@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -141,6 +142,14 @@ public final class FishingTracker implements Feature {
         return count == null ? 1 : Math.max(1, Integer.parseInt(count));
     }
 
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.tracker.enabled", true);
+
+    /** The last notable catches of this session. Every island change restarts the feature. */
+    private static final class Session {
+        private String rare, trophy;
+    }
+    private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
+    private Session last;
     private Instant lastCatch;
 
     private static List<TextPattern> commonPatterns() {
@@ -172,12 +181,24 @@ public final class FishingTracker implements Feature {
         ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
         ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
         lastCatch = null;
+        last = SESSION.of(values);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) SESSION.forget(values);
+        });
+        Runnable showLast = () -> {
+            if (last.rare == null) lastRare.clear();
+            else lastRare.set(last.rare);
+            if (last.trophy == null) trophyLast.clear();
+            else trophyLast.set(last.trophy);
+        };
+        showLast.run();
         SpeciesCounter counter = new SpeciesCounter();
         SeaCreatureSpecies.pair(context, counter, clock);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             counter.cancel();
-            lastRare.clear();
-            trophyLast.clear();
+            if (id.isEmpty()) return;
+            last = SESSION.of(values, id.get());
+            showLast.run();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> counter.cancel()));
         FishingProfit loot = new FishingProfit(context, () -> {
@@ -210,7 +231,8 @@ public final class FishingTracker implements Feature {
                 loot.creature(creature.name(), n);
                 creatures.add(CAUGHT, n);
                 creatures.add(SINCE, -creatures.total(SINCE));
-                lastRare.set(creature.name());
+                last.rare = creature.name();
+                lastRare.set(last.rare);
                 lastCatch = clock.instant();
                 publish.run();
             }));
@@ -225,7 +247,8 @@ public final class FishingTracker implements Feature {
             int count = trophyCount(m);
             trophies.add(key, count);
             trophies.add("total", count);
-            trophyLast.set(fish + " " + tier);
+            last.trophy = fish + " " + tier;
+            trophyLast.set(last.trophy);
             lastCatch = clock.instant();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
             if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {

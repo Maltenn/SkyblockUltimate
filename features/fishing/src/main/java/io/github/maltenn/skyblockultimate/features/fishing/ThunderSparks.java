@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -25,7 +27,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** Highlights Thunder Sparks the client shows and counts the ones you collect. */
 @RegisterFeature(id = "fishing.thunder_sparks", islands = {"crimson_isle"})
@@ -68,8 +72,30 @@ public final class ThunderSparks implements Feature {
     private ValuePublisher<Long> collected;
     private ValuePublisher<Long> missed;
     private ValuePublisher<String> candidate;
-    private long pickups;
-    private long losses;
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.thunder_sparks.enabled", true);
+
+    /** This session's totals. Every island change restarts the feature, so they live outside. */
+    private static final class Session {
+        private long pickups, losses;
+        private Subscription leaving;
+
+        /** The totals end when the player arrives on another island, which happens while the feature is off. */
+        void awaitLeaving(Values values) {
+            stay();
+            Consumer<Optional<String>> arrived = island -> {
+                if (island.isPresent() && !island.get().equals("crimson_isle")) pickups = losses = 0;
+            };
+            arrived.accept(values.get(SkyblockValues.ISLAND));
+            leaving = values.observe(SkyblockValues.ISLAND, arrived);
+        }
+
+        void stay() {
+            if (leaving != null) leaving.close();
+            leaving = null;
+        }
+    }
+    private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
+    private Session session;
 
     @Override
     public void activate(FeatureContext context) {
@@ -93,8 +119,14 @@ public final class ThunderSparks implements Feature {
         collected = context.own(values.publish(COLLECTED));
         missed = context.own(values.publish(MISSED));
         candidate = context.own(values.publish(CANDIDATE));
-        collected.set(0L);
-        missed.set(0L);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) SESSION.forget(values);
+            else session.awaitLeaving(values);
+        });
+        SESSION.of(values).stay();
+        session(SESSION.of(values));
+        context.own(values.observe(SkyblockValues.PROFILE_ID,
+                id -> id.ifPresent(profile -> session(SESSION.of(values, profile)))));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.on(MobDied.class, event -> {
@@ -104,6 +136,12 @@ public final class ThunderSparks implements Feature {
             candidate.clear();
         });
         context.on(MobsUpdated.class, this::update);
+    }
+
+    private void session(Session next) {
+        session = next;
+        collected.set(next.pickups);
+        missed.set(next.losses);
     }
 
     private void reset() {
@@ -150,12 +188,12 @@ public final class ThunderSparks implements Feature {
             if (snapshot.appeared() > 0) announce(snapshot.appeared(), live.getFirst().position());
         }
         if (snapshot.missed() > 0) {
-            losses += snapshot.missed();
-            missed.set(losses);
+            session.losses += snapshot.missed();
+            missed.set(session.losses);
         }
         for (int i = 0; i < snapshot.collected(); i++) {
-            collected.set(++pickups);
-            triggers.fire(PICKED_UP, Map.of("total", pickups));
+            collected.set(++session.pickups);
+            triggers.fire(PICKED_UP, Map.of("total", session.pickups));
         }
     }
 

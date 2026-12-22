@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -55,12 +56,19 @@ public final class FishShare implements Feature {
     private Triggers triggers;
     private ValuePublisher<String> summary;
     private ValuePublisher<Long> fills;
-    private long total;
-    private ShareCatch last;
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.share_key.enabled", true);
+
+    /** The catch stays shareable after an island change, which restarts the feature. */
+    private static final class Session {
+        private long total;
+        private ShareCatch last;
+        private String filled;
+        private long filledAt;
+    }
+    private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
+    private Session session;
     private boolean hookLine, doubled, outsideParty;
     private Offer pending;
-    private String filled;
-    private long filledAt;
 
     @Override
     public void activate(FeatureContext context) {
@@ -71,7 +79,11 @@ public final class FishShare implements Feature {
         triggers = context.service(Triggers.class);
         summary = context.own(values.publish(LAST));
         fills = context.own(values.publish(FILLS));
-        fills.set(0L);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) SESSION.forget(values);
+        });
+        session = SESSION.of(values);
+        fills.set(session.total);
         for (var setting : List.of(CATCH_TOKEN, SPOT_TOKEN, CATCH_TEMPLATE, SPOT_TEMPLATE,
                 CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS)) settings.get(setting);
         context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
@@ -113,19 +125,19 @@ public final class FishShare implements Feature {
     }
 
     private void remember(ShareCatch caught) {
-        last = caught;
+        session.last = caught;
         refresh();
     }
 
     private void refresh() {
-        if (last == null) return;
+        if (session.last == null) return;
         long now = clock.millis();
-        long age = now - last.atMillis();
+        long age = now - session.last.atMillis();
         if (age < 0 || age > settings.get(CATCH_MINUTES) * 60000) {
-            last = null;
+            session.last = null;
             summary.clear();
         } else {
-            summary.set(last.name() + " · " + last.rarity() + " · " + last.ago(now) + " ago");
+            summary.set(session.last.name() + " · " + session.last.rarity() + " · " + session.last.ago(now) + " ago");
         }
     }
 
@@ -135,9 +147,9 @@ public final class FishShare implements Feature {
         if (input.kind() != TextInputs.Kind.CHAT) return Optional.empty();
         long now = clock.millis();
         if (previous != null && previous.line.equals(input.text())) {
-            filled = previous.line;
-            filledAt = now;
-            fills.set(++total);
+            session.filled = previous.line;
+            session.filledAt = now;
+            fills.set(++session.total);
             triggers.fire(FILLED, Map.of("kind", previous.kind, "channel", previous.channel, "name", previous.name));
             return Optional.empty();
         }
@@ -158,9 +170,9 @@ public final class FishShare implements Feature {
         if (!spot && !token.equalsIgnoreCase(catchToken)) return Optional.empty();
 
         refresh();
-        if (!spot && last == null) return warning("No recent catch");
-        long wait = settings.get(GAP_SECONDS) * 1000 - (now - filledAt);
-        if (filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
+        if (!spot && session.last == null) return warning("No recent catch");
+        long wait = settings.get(GAP_SECONDS) * 1000 - (now - session.filledAt);
+        if (session.filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
         var feet = position.feet();
         if (spot && feet.isEmpty()) return warning("No fishing position");
         Map<String, Object> fields = new HashMap<>();
@@ -174,7 +186,7 @@ public final class FishShare implements Feature {
         fields.put("server", values.get(SkyblockValues.SERVER).orElse(""));
         fields.put("area", values.get(FishingAreas.NAME).filter(s -> !s.isBlank())
                 .or(() -> values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())).orElse(island));
-        if (!spot) fields.putAll(last.fields(now));
+        if (!spot) fields.putAll(session.last.fields(now));
         String body = ShareTemplate.fill(settings.get(spot ? SPOT_TEMPLATE : CATCH_TEMPLATE), fields);
         if (body.isEmpty() || body.length() > 252) return warning("Check share length (1–252 characters)");
         String prefix = switch (channel) {
@@ -185,10 +197,10 @@ public final class FishShare implements Feature {
             default -> "";
         };
         String line = prefix + body;
-        pending = new Offer(line, channel, spot ? "spot" : "catch", spot ? "" : last.name());
-        boolean repeat = line.equals(filled);
+        pending = new Offer(line, channel, spot ? "spot" : "catch", spot ? "" : session.last.name());
+        boolean repeat = line.equals(session.filled);
         boolean absent = outsideParty && channel.equals("party");
-        String title = spot ? "Fishing spot" : last.name();
+        String title = spot ? "Fishing spot" : session.last.name();
         if (title.length() > 40) title = title.substring(0, 39) + "…";
         String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills · " + channel;
         if (absent) label += " · not in a party";
