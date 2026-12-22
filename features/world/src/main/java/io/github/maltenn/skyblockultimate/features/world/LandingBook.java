@@ -34,6 +34,8 @@ final class LandingBook {
     private final Map<String, Landing> candidates = new HashMap<>();
     private final Map<String, Landing> manual = new HashMap<>();
 
+    Access access(String id) { return access.get(id); }
+
     void access(String id, Access state) {
         access.put(id, state);
     }

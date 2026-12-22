@@ -85,7 +85,9 @@ You are in a git worktree on branch $branch. Rules for this run:
   you test).
 - Input handling (key binds, text fields, signs, clicks in screens, chat input) must be covered
   by the client game test in platform (:platform:runClientGameTest); add or extend a test there
-  and say so. A panel drawn beside a menu must never cover the item tooltip.
+  and say so, but do not run it yourself: it opens a Minecraft window, only one may run on this
+  PC at a time, and the manager runs it in the batch gate. Compile it (:platform:compileGametestJava
+  or :platform:build). A panel drawn beside a menu must never cover the item tooltip.
 - Do not change UI styling/themes (another team owns the visual overhaul) or progression
   (quests, achievements, mod levels).
 - Your final message: what you built, what is better than SkyHanni/Skyblocker/SBO, test results,

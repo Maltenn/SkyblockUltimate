@@ -17,4 +17,13 @@ public interface ItemUpgrades {
     default Optional<CatalogFacts> facts(String id) {
         return Optional.empty();
     }
+
+    default Optional<MuseumEntry> museum(String id) {
+        return Optional.empty();
+    }
+
+    /** Immutable snapshot, including all memberships for shared pieces. */
+    default List<MuseumEntry> museumEntries() {
+        return List.of();
+    }
 }

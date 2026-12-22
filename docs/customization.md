@@ -89,7 +89,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
-| [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
+| [Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) | Fresh row in Ballista and personal ×2 indicator | `combat.kuudra_fresh.enabled`, `row` and `party` on, `duration_seconds` 10 (3–30), `alert_self` off |
+| [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile, stun countdown and Fresh timers | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
@@ -243,6 +244,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
 | [Ultrasequencer](prices.md#ultrasequencer-itemsultrasequencer) | Number positions, next two slots and bonus goal | `items.ultrasequencer.enabled`, `.numbers`, `.mark_next`, `.look_ahead`, `.follow`, `.panel`, `.goal_line` |
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
+| [Museum](prices.md#museum-itemsmuseum) | Long values under `items.museum_` are `donated`, `total`, `xp`, `xp_total`, `special`, `milestone` and known `missing`. Double values are `percent` and positive donated `value`. `cheapest` is text. Unknown values stay absent. | `items.museum.` settings include `tooltip`, `tooltip_special`, `panel`, `panel_rows`, `sort`, `owned_first`, `hide_soulbound` |
+| Museum triggers | `items.museum_donated` supplies `id`, `name`, `xp`, `category`. `items.museum_category_complete` supplies `category`. | Require a prior missing or incomplete reading on this island |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Buy list](prices.md#shopping-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
@@ -254,7 +257,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
-| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
+| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_warp` and `diana.route_saving` | `world.diana_burrows` with `.route`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Diana chains](combat-fishing.md#chains) | `diana.chains_active` (Long above zero), `diana.chain_next_step`, `diana.chain_next_length` (Long) and `diana.chain_next_end` (Boolean) only for a known first stop | `world.diana_burrows.chain_step`, `.chain_end`, `.color_chain_end` |
 | [Diana arrow guess](combat-fishing.md#arrow-guess) | `diana.guess_source` (String, `arrow`, `spade` or `both` while shown), `diana.guess_candidates` (Long, only above one) | `world.diana_burrows.arrow`, `.guess` and `.guess_color` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
@@ -635,6 +638,13 @@ and `during` (the operation that failed).
 `sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
 updates only). `sbu.update_found` fires once per version per session even with chat off,
 with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecraft`.
+
+[Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) publishes
+`combat.kuudra_fresh_count` (active players including you), `combat.kuudra_fresh_seconds`
+(yours), `combat.kuudra_fresh_party_seconds` (longest other timer) and
+`combat.kuudra_fresh_list` (row text). Numbers are whole and values disappear when
+their timers end. Rules can use `combat.kuudra_fresh_started` (self, seconds) and
+`combat.kuudra_fresh_ended` (self) without player names.
 
 [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) publishes
 `combat.alignment_active` (boolean), `combat.alignment_tenths`, `combat.alignment_by` (name),
@@ -1401,6 +1411,7 @@ Living Metal and defense blocks supply `world.metal_moved` (`distance`) and `wor
 Living Metal Snake supplies values under `world.snake_` (`count`, `state`, `blocks`, `distance`, `calm_ms`, `body`, `card`) and triggers `world.snake_calmed` (blocks, distance), `world.snake_moving` (blocks, calm_ms) and `world.snake_cleared` (blocks, by_you).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profileâ€™s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from` and `step`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
+`diana.route_warp_suggested` (`warp`, `kind`, `saving`, `distance`) fires once per stop and warp with two or more stops. The first route after activation or a server or island change stays silent.
 Diana chains supply `diana.chain_dug` (`index`, `length`, `active`, Boolean `started`), `diana.chain_finished` (`length`, `minutes` since first seen, `active`) and `diana.chain_failed` (`reason` of `death` or `expired`, `index`, `length`, `active`).
 Diana guesses supply `diana.burrow_guessed` (`x`, `y`, `z`, `exact`, `radius`, `distance`, `points`, `source`, `candidate` starting at 1) and `diana.guess_cleared` (`x`, `y`, `z`, `reason` of `found`, `dug`, `disproven`, `invalid`, `replaced` or `expired`). Resets are silent.
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).

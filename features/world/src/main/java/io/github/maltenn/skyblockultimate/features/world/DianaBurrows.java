@@ -112,7 +112,31 @@ public final class DianaBurrows implements Feature {
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, start, mob, treasure, distance;
     private ValuePublisher<String> next;
-    private String previous, hint;
+    private String hint;
+    public static final Setting<String> ROUTE = Setting.choice(PREFIX + "route", "planned", "planned", "nearest");
+    public static final Setting<Boolean> ROUTE_WARPS = Setting.toggle(PREFIX + "route_warps", true);
+    public static final Setting<String> ROUTE_WARP_LIST = Setting.text(PREFIX + "route_warp_list", "hub,castle,da,wizard_tower");
+    public static final Setting<Long> ROUTE_WARP_COST = Setting.wholeNumber(PREFIX + "route_warp_cost", 100, 0, 300);
+    public static final Setting<Long> ROUTE_WARP_MIN = Setting.wholeNumber(PREFIX + "route_warp_min", 60, 0, 300);
+    public static final Setting<Long> ROUTE_GAIN = Setting.wholeNumber(PREFIX + "route_gain", 10, 0, 50);
+    public static final Setting<Long> ROUTE_MIN_GAIN = Setting.wholeNumber(PREFIX + "route_min_gain", 10, 0, 100);
+    public static final Setting<Boolean> CHAIN_END_LAST = Setting.toggle(PREFIX + "chain_end_last", true);
+    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true);
+    static final ValueKey<Long> ROUTE_STOPS = ValueKey.of("diana.route_stops", Long.class);
+    static final ValueKey<Long> ROUTE_LENGTH = ValueKey.of("diana.route_length", Long.class);
+    static final ValueKey<String> ROUTE_WARP = ValueKey.of("diana.route_warp", String.class);
+    static final ValueKey<Long> ROUTE_SAVING = ValueKey.of("diana.route_saving", Long.class);
+    static final Id WARP_SUGGESTED = Id.of("diana.route_warp_suggested");
+
+    private final BurrowRoute route = new BurrowRoute();
+    private final boolean[] ends = new boolean[BurrowRoute.LIMIT];
+    private final Set<String> suggestions = new HashSet<>();
+    private boolean baseline = true;
+    private BurrowRoute.Rules rules;
+    private List<HubLandings.Landing> landings;
+    private ValuePublisher<Long> stops, length, saving;
+    private ValuePublisher<String> warp;
+    private String firstWarp;
     private long since = -1, putAway = -1, lastNotice = -2000;
 
     @Override
@@ -126,6 +150,10 @@ public final class DianaBurrows implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
         drawn = List.of();
+        stops = context.own(values.publish(ROUTE_STOPS));
+        length = context.own(values.publish(ROUTE_LENGTH));
+        saving = context.own(values.publish(ROUTE_SAVING));
+        warp = context.own(values.publish(ROUTE_WARP));
         known = context.own(values.publish(KNOWN));
         start = context.own(values.publish(START));
         mob = context.own(values.publish(MOB));
@@ -202,8 +230,20 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
                 MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
-                CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END))
-            context.own(settings.onChange(setting, ignored -> refresh()));
+                CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
+                ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
+                WarpSuggest.LEARNED, WarpSuggest.LANDINGS))
+            context.own(settings.onChange(setting, ignored -> configure()));
+        configure();
+    }
+
+    private void configure() {
+        rules = new BurrowRoute.Rules(settings.get(IGNORE_HEIGHT), settings.get(ROUTE_WARP_COST),
+                settings.get(ROUTE_WARP_MIN), settings.get(ROUTE_GAIN), settings.get(ROUTE_MIN_GAIN),
+                settings.get(CHAIN_END_LAST), 30);
+        var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
+        book.manual(settings.get(WarpSuggest.LANDINGS));
+        landings = settings.get(ROUTE_WARPS) ? HubLandings.usable(settings.get(ROUTE_WARP_LIST), book) : List.of();
         refresh();
     }
 
@@ -254,7 +294,10 @@ public final class DianaBurrows implements Feature {
         if (timer != null) timer.close();
         if (widget != null) widget.close();
         watch = timer = widget = null;
-        previous = hint = null;
+        hint = null;
+        route.reset();
+        baseline = true;
+        suggestions.clear();
         scanOrigin = null;
         since = putAway = -1;
         lastNotice = -2000;
@@ -274,6 +317,7 @@ public final class DianaBurrows implements Feature {
             treasure.clear();
             next.clear();
             distance.clear();
+            clearRoute();
             draw(List.of(), null);
             return;
         }
@@ -334,24 +378,71 @@ public final class DianaBurrows implements Feature {
         expiry = null;
         if (!needed && chains.active() > 0)
             expiry = context.scheduler().after((int) Math.max(1, (chains.nextExpiry() - now + 49) / 50), this::refresh);
-        List<Burrow> order = player == null ? List.of()
-                : BurrowOrder.order(all, player, previous, settings.get(MAX_MARKERS).intValue());
+        List<Burrow> order = List.of();
+        if (player == null || all.isEmpty()) {
+            route.reset();
+            clearRoute();
+        } else {
+            for (int i = 0; i < all.size(); i++) {
+                var step = chains.stepAt(all.get(i));
+                ends[i] = step != null && step.end();
+            }
+            var plan = route.plan(all, ends, guess == null ? 0 : guesser.radius(), player, landings, rules,
+                    settings.get(ROUTE).equals("nearest"));
+            publishRoute(plan, player);
+            order = plan.order();
+            int max = settings.get(MAX_MARKERS).intValue();
+            if (order.size() > max) order = order.subList(0, max);
+        }
         Arrays.fill(routeSteps, null);
         for (int i = 0; i < order.size(); i++) routeSteps[i] = chains.stepAt(order.get(i));
         publishStep(routeSteps[0]);
         if (order.isEmpty()) {
-            previous = null;
             next.clear();
             distance.clear();
         } else {
             Burrow first = order.getFirst();
-            previous = first.id();
             next.set(first.kind().value);
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
         draw(order, player);
         updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)),
                 failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
+    }
+
+    private void clearRoute() {
+        stops.clear();
+        length.clear();
+        warp.clear();
+        saving.clear();
+        firstWarp = null;
+    }
+
+    private void publishRoute(BurrowRoute.Plan plan, Vec3 player) {
+        if (plan.order().size() < 2) {
+            clearRoute();
+            return;
+        }
+        stops.set((long) plan.order().size());
+        length.set(Math.round(plan.length()));
+        firstWarp = plan.firstWarp();
+        boolean silent = baseline;
+        baseline = false;
+        if (firstWarp == null) {
+            warp.clear();
+            saving.clear();
+            return;
+        }
+        Burrow first = plan.order().getFirst();
+        double fly = WarpPlanner.distance(player, first.centre(), rules.ignoreHeight());
+        long gain = Math.round(fly + (first.kind() == BurrowKind.GUESS ? guesser.radius() : 0) - plan.firstLegCost());
+        warp.set(firstWarp);
+        saving.set(gain);
+        if (suggestions.add(first.id() + "/" + firstWarp) && !silent) {
+            context.service(Triggers.class).fire(WARP_SUGGESTED, Map.of("warp", firstWarp, "kind", first.kind().value,
+                    "saving", gain, "distance", Math.round(first.centre().distanceTo(player))));
+            notice("Warp: /warp " + firstWarp);
+        }
     }
 
     private void publishStep(BurrowChains.Step step) {
@@ -418,6 +509,10 @@ public final class DianaBurrows implements Feature {
 
     private void cleared(Event event) {
         notified.remove(event.burrow().id());
+        if (!suggestions.isEmpty()) {
+            String prefix = event.burrow().id() + "/";
+            suggestions.removeIf(key -> key.startsWith(prefix));
+        }
         var fields = fields(event.burrow());
         fields.put("reason", event.reason());
         context.service(Triggers.class).fire(CLEARED, fields);
@@ -445,6 +540,7 @@ public final class DianaBurrows implements Feature {
                 if (guess) label += guesser.suffix();
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
                 if (radius > 0) label += " ~" + radius;
+                if (number == 1 && firstWarp != null) label += " · /warp " + firstWarp;
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
             if (number == 1 && settings.get(LINE))
@@ -494,6 +590,9 @@ public final class DianaBurrows implements Feature {
             for (var kind : BurrowKind.values())
                 if (kind.value.equals(value)) rows.add(Ui.row(kind.word + suffix, blocks + " m", tone));
         });
+        reader.get(ROUTE_WARP).ifPresent(id -> rows.add(Ui.row("Warp", "/warp " + id, Tone.SUCCESS)));
+        reader.get(ROUTE_STOPS).ifPresent(n -> rows.add(Ui.row("Route",
+                n + " stops · " + reader.get(ROUTE_LENGTH).orElse(0L) + " m", tone)));
         long starts = reader.get(START).orElse(0L);
         long mobs = reader.get(MOB).orElse(0L);
         long treasures = reader.get(TREASURE).orElse(0L);

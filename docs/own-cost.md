@@ -341,6 +341,7 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
 | World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
 | Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Diana route | Synthetic, 10 and 30 stops | 8–12 µs and 161–212 µs per plan | Three warm batches of 2,000 plans, seed 405, default warps, moving three blocks each time. At most 378 and 3,828 candidate scores per fresh plan. Three passes of relocations and reversals. At most one extra search with the held first stop fixed. Reuse 9 of 10 calls (90%) in the 0.3-block movement test, then replan at three blocks. No live route recording. |
 | Diana chains | No chain recording | Synthetic tests only | Seven timers, one arrow list and one spade prediction per chain. Every four ticks during scanning, prune against shown stops and cache a step per route marker (up to 30). Indexed scans add no allocation on unchanged refreshes. One expiry wake-up while idle. |
 | Diana arrow guess | No arrow in recordings | Synthetic tests only | Watch dust for four seconds after a non-final dig. Cap at 64 nearby packets, one linear scan per plausible tip and one ray walk up to 600 steps per arrow. Check up to 32 two-block columns every four ticks while showing a chain. No allocation for unchanged chain pruning. |
 | Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
@@ -386,6 +387,10 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 
 ## Rules that keep it fast
+
+| Feature | Chat filters | Scheduled work |
+| --- | --- | --- |
+| Kuudra Fresh Tools | `Your Fresh` and `Party > ` | Every 20 ticks while timers run. No idle ticker or entity scan. |
 
 | Feature | Idle work | Active limit |
 | --- | --- | --- |
@@ -444,3 +449,14 @@ also checks one decode over 100 ticks with a fixed picture.
 | `garden.dna_analyzer` | Validate 36 cells. Cache by colours and ends rule. At most 9 x 24 x 24 transitions per pass. Constant-time slot lookup, guard checks slot first. | One title suffix check per menu update |
 | `garden.phantomleaf` | Hunt-only watch and one timeout check per second. Scan ring intervals within 63 x 63, then filter survivors. Rebuild marks on changes only. | Garden chat substring check, no idle watch or timer |
 | `garden.weight` | First menu contents only, gated by type or Anita title, then crop id or item name before lore. Farming XP checks skill first. Held items check tool mapping before counters. Recompute on changes, update the HUD through values, save closes at most once a minute and on deactivate. | No tick listener or network |
+
+### Dungeonbreaker
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `dungeons.breaker` | Held item and inventory changes check the id before scanning short lore lines. Chat anchored on `You don't have enough charges`. Median over at most eight samples. | No tick listener. Slot numbers cached by item identity for inventory and hotbar. |
+### Museum donations
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `items.museum` | Read first contents by menu type or title, check profile slot 34 only for paired counters. Index the daily catalogue once. Rank on Museum reads using inventory and saved storage. Cache the panel. Tooltip checks the id map and donation flag. | Dirty tracker save every 1,200 ticks and on deactivate. No requests. |
