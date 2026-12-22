@@ -3982,6 +3982,28 @@
           "optional": true
         },
         {
+          "id": "carpets",
+          "title": "Carpet colours",
+          "where": "Dwarven Mines, any mithril vein",
+          "todo": [
+            "Stand at a vein that has carpets in it",
+            "Turn on mining.carpets",
+            "Change the colour to lime, then back to red",
+            "Try to mine a recoloured carpet of each kind",
+            "Do the same in the Glacite Tunnels",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Only carpets change, ore looks as before",
+            "Note which carpet kinds can be mined",
+            "The change is quick, no long stutter",
+            "Hub carpets keep their colours"
+          ],
+          "features": ["mine-carpets"],
+          "enable": ["mining.carpets"],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",

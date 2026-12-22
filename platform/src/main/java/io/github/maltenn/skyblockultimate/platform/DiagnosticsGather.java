@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
@@ -131,6 +132,7 @@ final class DiagnosticsGather {
         flag(result, "Particle limit", () -> RenderLimitHook.particleHookApplied());
         flag(result, "Sound limit", () -> RenderLimitHook.soundHookApplied());
         flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
+        flag(result, "Block looks", BlockLookHook::available);
         flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());

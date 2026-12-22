@@ -378,6 +378,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             activities(context, mod);
             hudEditor(context, mod);
             tabWidgets(context, mod);
+            carpets(context, mod);
             islandSky(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
@@ -1447,6 +1448,75 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
+    private void carpets(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("mining.carpets.enabled", false);
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        float pitch = context.computeOnClient(client -> client.player.getXRot());
+        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        var center = context.computeOnClient(client -> client.player.blockPosition().south(3));
+        var positions = List.of(center.west(), center, center.east());
+        var carpets = net.minecraft.world.level.block.Blocks.CARPET;
+        var samples = List.of(carpets.gray(), carpets.lightBlue(), carpets.lightGray());
+        var gray = carpets.gray().defaultBlockState();
+        var red = carpets.red().defaultBlockState();
+        var original = context.computeOnClient(client -> client.getModelManager().getBlockStateModelSet().get(gray));
+        var saved = context.computeOnClient(client -> positions.stream().map(client.level::getBlockState).toList());
+        var floors = context.computeOnClient(client -> positions.stream()
+                .map(pos -> client.level.getBlockState(pos.below())).toList());
+        context.setScreen(() -> null);
+        try {
+            context.runOnClient(client -> {
+                client.player.setXRot(28);
+                client.player.setYRot(0);
+                for (int i = 0; i < positions.size(); i++) {
+                    var pos = positions.get(i);
+                    client.level.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                    client.level.setBlock(pos, samples.get(i).defaultBlockState(), 2);
+                }
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "mining_3", null));
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            waitForCarpetRebuild(context);
+            context.runOnClient(client -> {
+                check("Block looks available", mod.services().blockLooks().available());
+                var models = client.getModelManager().getBlockStateModelSet();
+                check("Grey carpet draws red", models.get(gray) == models.get(red) && models.get(gray) != original);
+                check("Grey carpet stays grey in world", client.level.getBlockState(positions.getFirst()) == gray);
+            });
+            context.takeScreenshot("sbu-carpets-on");
+            context.runOnClient(client -> {
+                settings.override(enabled, false);
+                mod.kernel().features().refresh();
+            });
+            waitForCarpetRebuild(context);
+            check("Grey carpet restored", context.computeOnClient(client ->
+                    client.getModelManager().getBlockStateModelSet().get(gray) == original));
+            context.takeScreenshot("sbu-carpets-off");
+        } finally {
+            context.runOnClient(client -> {
+                client.player.setXRot(pitch);
+                client.player.setYRot(yaw);
+                mod.session().accept(previous);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+                for (int i = 0; i < positions.size(); i++) {
+                    var pos = positions.get(i);
+                    client.level.setBlock(pos.below(), floors.get(i), 2);
+                    client.level.setBlock(pos, saved.get(i), 2);
+                }
+            });
+        }
+    }
+
+    private static void waitForCarpetRebuild(ClientGameTestContext context) {
+        // The shared rebuild throttle uses wall time even when test ticks run faster.
+        long start = System.nanoTime();
+        while (System.nanoTime() - start < 2_100_000_000L) context.waitTicks(2);
+        context.waitTicks(10);
     }
 
     private void islandSky(ClientGameTestContext context, SkyblockUltimateClient mod) {

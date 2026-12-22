@@ -126,6 +126,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
+import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
@@ -664,6 +665,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            BlockLookHook.tick(services.blockLooks(),
+                    client.level != null && client.player != null && session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);

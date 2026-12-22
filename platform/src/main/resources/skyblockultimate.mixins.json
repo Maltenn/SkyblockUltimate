@@ -41,6 +41,7 @@
     "CustomHeadLayerMixin",
     "CapeLayerMixin",
     "GuiEntityPreviewMixin",
+    "BlockLookMixin",
     "LavaViewMixin",
     "LavaFogMixin",
     "FontAccessor",

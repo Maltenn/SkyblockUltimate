@@ -898,6 +898,11 @@ immediately and allows five seconds for the reward before firing one completion.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
+[Carpet colours](mining.md#carpet-colours) starts off. Under `mining.carpets.`,
+`color` accepts any dye name (default `red`). The `gray`, `light_blue` and `light_gray`
+switches start on. Boolean values `mining.carpets_active` (a rule applies) and
+`mining.carpets_available` (model hook working) exist while the feature runs. No triggers.
+
 [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) publishes `mining.monolith_`
 values `next`, `next_distance` (straight-line metres), `checked`, `spots`, `visible`,
 `hunting`, `available` and, above zero, `found_session`, `found_total`, `coins_session`

@@ -456,6 +456,8 @@
   "skyblockultimate.feature.menus.keep_cursor.desc": "Menus that reopen keep the cursor in place.",
   "skyblockultimate.setting.menus.keep_cursor.window_ms": "Reopen window (ms)",
   "skyblockultimate.feature.mining.hud": "Mining panel",
+  "skyblockultimate.feature.mining.carpets": "Carpet colours",
+  "skyblockultimate.feature.mining.carpets.desc": "Recolours selected carpets in the Dwarven Mines so they stand out from ore.",
   "skyblockultimate.feature.mining.commissions": "Commissions",
   "skyblockultimate.feature.mining.commissions.desc": "Shows progress and estimates time left for each commission.",
   "skyblockultimate.feature.mining.powder": "Powder rate",
