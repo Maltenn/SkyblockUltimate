@@ -164,7 +164,7 @@ final class BerberisDisplay {
             rows.add(Ui.row("Gathered", n + Ui.perHour(r, Long.toString(r))));
         });
         v.get(TARGET).ifPresent(i -> v.get(SPOTS).ifPresent(n -> rows.add(Ui.row("Target", i + "/" + n, Tone.ACCENT))));
-        v.get(DISTANCE).map(Math::round).filter(m -> m > 0).ifPresent(m -> rows.add(Ui.row("Next", m + "m")));
+        v.get(DISTANCE).map(Math::round).filter(m -> m > 0).ifPresent(m -> rows.add(Ui.row("Next", m + " m")));
         return rows.isEmpty() ? Element.EMPTY : Ui.card("Wilted Berberis", rows.toArray(Element[]::new));
     }
 }

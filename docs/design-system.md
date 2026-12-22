@@ -360,6 +360,9 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 ### Words on cards (round 8, Marc: "use words to help label what things are")
 
 A player who has never opened the settings must know what every number is from the card alone.
+A `Ui.row` takes the whole width: never put a chip beside one in the same `Element.row`, it lands outside
+the panel. A guess is `~12`, a lower bound `12+` (the HUD font has no `≈` or `≥`), a distance `12 m`.
+Every widget needs preview values, and a card that shares its default place with others uses `takesTurns`.
 `HudCardsTest` (project `testkit`) builds every card with its preview values and fails when a row with
 a number has no word, a length of time does not say which way it runs, a rate does not name what it
 counts, or a card has no panel (`Ui.card`). It also writes `testkit/build/hud-cards.txt`, every row of

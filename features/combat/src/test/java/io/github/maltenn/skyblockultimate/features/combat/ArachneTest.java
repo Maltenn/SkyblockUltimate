@@ -145,7 +145,7 @@ class ArachneTest {
         settings.set(TRACER, true);
         read(keeper, BOSS);
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Line l && !l.throughWalls()));
-        assertTrue(content(values).toString().contains("≥"));
+        assertTrue(content(values).toString().contains("+"));
         settings.set(THROUGH_WALLS, true);
         read(BOSS);
         assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Line l && l.throughWalls()));
@@ -210,10 +210,10 @@ class ArachneTest {
         read(BOSS);
         assertEquals(0, watches);
         assertTrue(values.get(COUNTDOWN_SECONDS).isEmpty());
-        assertTrue(content(values).toString().contains("≥"));
+        assertTrue(content(values).toString().contains("+"));
         now = 21000;
         chat(START);
-        assertFalse(content(values).toString().contains("≥"));
+        assertFalse(content(values).toString().contains("+"));
         assertEquals(1, events.get("arachne.started").size());
         now = 50900;
         chat(DOWN);

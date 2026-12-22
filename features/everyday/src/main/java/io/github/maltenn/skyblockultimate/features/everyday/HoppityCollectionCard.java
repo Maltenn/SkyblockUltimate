@@ -38,6 +38,17 @@ record HoppityCollectionCard(Element compact, Element details) {
         return result.toString();
     }
 
+    static HoppityCollectionCard preview() {
+        var book = new RabbitBook();
+        book.summary = new RabbitMenuRead.Summary(312, 512, 60.9, null, null);
+        var year = new HuntStats.Year();
+        year.outcomes.put(Rarity.RARE + "/" + Outcome.NEW, 23L);
+        year.outcomes.put(Rarity.COMMON + "/" + Outcome.DUPLICATE, 41L);
+        year.duplicateChocolate = 18_400_000;
+        year.latest = "Fuzzy · Rare · new";
+        return build(book, new HuntStats(), year, 0);
+    }
+
     static HoppityCollectionCard build(RabbitBook book, HuntStats stats, HuntStats.Year year, long cap) {
         List<Element> rows = new ArrayList<>();
         Element header = Ui.header("Rabbits", book.summary == null ? Element.EMPTY

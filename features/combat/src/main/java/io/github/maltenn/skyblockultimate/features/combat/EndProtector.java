@@ -328,7 +328,7 @@ public final class EndProtector implements Feature {
             // AreaBosses owns the Protector soon title and sound.
             if (settings.get(RISE_ALERT)) {
                 String where = location.isEmpty() ? "location unknown" : location
-                        + values.get(DISTANCE).map(d -> " · " + d + " blocks").orElse("");
+                        + values.get(DISTANCE).map(d -> " · " + d + " m").orElse("");
                 String hover = stage.spot().map(s -> s.x() + ", " + s.z() + " · ").orElse("")
                         + "stage " + stage.stage() + "/5";
                 context.service(Alerts.class).chat("Protector rising · " + where, hover);

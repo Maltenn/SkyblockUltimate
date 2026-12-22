@@ -125,7 +125,7 @@ class ShoppingListReplayTest {
         String text = values.get(CARD).orElseThrow().normal().toString();
         // The bundled catalogue unpacks each hay block into nine wheat. NPC has no direct buy route.
         assertEquals(2, values.get(UNITS).orElseThrow());
-        assertTrue(text.contains("2× Hay Block"), text);
+        assertTrue(text.contains("Hay Block") && text.contains("×2"), text);
         assertFalse(text.contains("Total"));
         assertFalse(values.get(CARD).orElseThrow().details().toString().contains("Instant"));
     }

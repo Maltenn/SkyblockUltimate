@@ -273,7 +273,7 @@ public final class LootshareRange implements Feature {
             if (!v.own() && !v.inRange() && !v.received()) {
                 tracker.add("missed", 1);
                 if (settings.get(MISSED_ALERT)) {
-                    alerts.line("Missed lootshare · " + v.species().name() + " " + Math.round(v.distance()) + " blocks", 3);
+                    alerts.line("Missed lootshare · " + v.species().name() + " " + Math.round(v.distance()) + " m", 3);
                 }
             }
             triggers.fire(Id.of("fishing.lootshare_result"), Map.of("species", v.species().key(),

@@ -38,7 +38,7 @@ final class ContestPaceCards {
         if (current == null && live.top() > 0) current = ContestPace.placement(live.top(), goated);
         if (current == null && live.top() == 0) current = bracket(live.count(), estimates);
         String placement = live.word() != null ? live.word().title()
-                : live.top() > 0 ? top(live.top()) : current == null ? "" : "≈" + current.title();
+                : live.top() > 0 ? top(live.top()) : current == null ? "" : "~" + current.title();
         Bracket projected = bracket(live.projected(), estimates);
         Bracket target = ContestPace.target(choice, projected);
         Estimate estimate = target == null ? null : estimates.get(target);
@@ -60,11 +60,11 @@ final class ContestPaceCards {
         var rows = new ArrayList<Element>();
         if (c.target == null) rows.add(Ui.hint("Top bracket"));
         else if (c.need > 0) {
-            rows.add(Ui.row(c.target.title() + " in ≈" + score(c.gap), "need ≈" + score(c.need) + "/min",
+            rows.add(Ui.row(c.target.title() + " in ~" + score(c.gap), "need ~" + score(c.need) + "/min",
                     c.need > live.pace() || live.paused() ? Tone.WARNING : Tone.SUCCESS));
-        } else if (c.goal > 0) rows.add(Ui.row(c.target.title(), "≈" + score(c.goal) + " reached", Tone.SUCCESS));
+        } else if (c.goal > 0) rows.add(Ui.row(c.target.title(), "~" + score(c.goal) + " reached", Tone.SUCCESS));
         if (live.pace() > 0) {
-            String projection = "ends ≈" + score(live.projected()) + (c.projected == null ? "" : " " + c.projected.title());
+            String projection = "ends ~" + score(live.projected()) + (c.projected == null ? "" : " " + c.projected.title());
             rows.add(Ui.row((live.paused() ? "Paused · " : "") + "Pace " + score(live.pace()) + "/min", projection));
         }
         Element header = Ui.header(title, chip.isEmpty() ? Element.EMPTY : Ui.chip(chip, Tone.ACCENT));
@@ -78,8 +78,8 @@ final class ContestPaceCards {
             if (source == null) source = e;
             if (c.current != null && b.compareTo(c.current) >= 0) continue;
             long need = ContestPace.needed(e.score(), live.count(), live.seconds());
-            details.add(Ui.row(b.title() + " ≈" + score(e.score()), (need > 0 ? "need ≈" + score(need)
-                    + "/min · " : "") + "safe ≈" + score(e.safe())));
+            details.add(Ui.row(b.title() + " ~" + score(e.score()), (need > 0 ? "need ~" + score(need)
+                    + "/min · " : "") + "safe ~" + score(e.safe())));
         }
         if (source != null) {
             long days = Math.max(0, c.day - Math.floorDiv(source.newest().start().getEpochSecond(), 86400));
@@ -99,14 +99,14 @@ final class ContestPaceCards {
             if (target == null) continue;
             Estimate estimate = book.estimate(crop, target, perk, history).orElse(null);
             if (estimate == null) continue;
-            String text = target.title() + " ≈" + score(estimate.score());
+            String text = target.title() + " ~" + score(estimate.score());
             long pace = book.pace(crop);
             if (pace > 0) {
                 double minutes = (double) estimate.score() / pace;
                 if (minutes > 20) {
                     text += " · needs " + Math.ceil(minutes / 2) / 10 + "x pace";
                 } else {
-                    text += " · in ≈" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
+                    text += " · in ~" + Sprays.time((long) Math.ceil(minutes * 60)) + " at " + score(pace) + "/min";
                 }
             }
             rows.add(Ui.row(crop, text));
@@ -117,11 +117,11 @@ final class ContestPaceCards {
 
     static String reached(ContestPaceState.Crossing crossing, Card card) {
         String line = crossing.bracket().title() + " reached";
-        if (crossing.estimated()) line += " (≈" + score(crossing.threshold()) + ")";
+        if (crossing.estimated()) line += " (~" + score(crossing.threshold()) + ")";
         Bracket next = ContestPace.target("next", crossing.bracket());
         var estimate = next == null ? null : card.estimates.get(next);
         if (estimate != null && estimate.score() > card.live.count()) {
-            line += " · " + next.title() + " in ≈" + score(estimate.score() - card.live.count());
+            line += " · " + next.title() + " in ~" + score(estimate.score() - card.live.count());
         }
         return line;
     }

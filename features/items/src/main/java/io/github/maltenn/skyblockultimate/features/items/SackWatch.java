@@ -193,7 +193,8 @@ public final class SackWatch implements Feature {
     private Gain reading(String name, String id, long delta) {
         var entry = mirror.find(id).or(() -> mirror.findName(name)).orElse(null);
         if (entry == null) return new Gain(name, id, delta, -1, "");
-        String prefix = mirror.inDoubt(entry) ? "~" : entry.certainty() == SackBook.Certainty.LOWER_BOUND ? "≥" : "";
+        String prefix = mirror.inDoubt(entry) ? "~"
+                : entry.certainty() == SackBook.Certainty.LOWER_BOUND ? "+" : "";
         return new Gain(name, id, delta, entry.amount(), prefix);
     }
 
@@ -267,6 +268,11 @@ public final class SackWatch implements Feature {
         return Math.max(n.plain(), n.item().delta());
     }
 
+    /** "~12" is a guess, "12+" is at least that much. */
+    private static String marked(Gain item, String stored) {
+        return item.prefix().equals("+") ? stored + "+" : item.prefix() + stored;
+    }
+
     private static String label(Notice n) {
         String name = n.item().name();
         if (n.held() || (n.plain() > 0 && n.multiple() == 0 && n.goal() == 0)) {
@@ -274,7 +280,7 @@ public final class SackWatch implements Feature {
             name = "+" + amount + (n.held() ? " since last " : " ") + name;
         }
         if (n.multiple() > 0) name += " · " + Format.shortNumber(n.multiple()) + " gained";
-        if (n.goal() > 0) name += " · " + n.item().prefix() + Format.shortNumber(n.item().stored()) + " stored";
+        if (n.goal() > 0) name += " · " + marked(n.item(), Format.shortNumber(n.item().stored())) + " stored";
         if (n.floor() > 0) name += " slowed · " + Format.shortNumber(n.rate()) + "/h";
         return name;
     }
@@ -302,7 +308,7 @@ public final class SackWatch implements Feature {
                 var detail = new StringJoiner("\n");
                 for (var n : batch) {
                     Gain item = reading(n.item().name(), n.item().id(), 0);
-                    String stored = item.stored() < 0 ? "?" : item.prefix() + SackCard.number(item.stored());
+                    String stored = item.stored() < 0 ? "?" : marked(item, SackCard.number(item.stored()));
                     detail.add(item.name() + " · +" + SackCard.number(n.session()) + " session · " + stored + " stored");
                 }
                 alerts.chat(message, detail.toString());

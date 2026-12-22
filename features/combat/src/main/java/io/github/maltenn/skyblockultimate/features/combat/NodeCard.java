@@ -55,7 +55,7 @@ final class NodeCard {
         values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
                 number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.ACCENT)));
         if (near > 0) rows.add(Ui.row("Near", near + " · "
-                + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " blocks"));
+                + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " m"));
         if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));
         return Ui.card("Ender Nodes", rows.toArray(Element[]::new));
     }

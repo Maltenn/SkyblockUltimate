@@ -70,7 +70,7 @@ class FarmWeightReplayTest {
         assertTrue(values.get(FarmWeightCard.KEY).isEmpty());
         warp("garden");
         var card = values.get(FarmWeightCard.KEY).orElseThrow();
-        assertEquals("≈88.65", card.score());
+        assertEquals("~88.65", card.score());
         assertTrue(card.details().contains("Open Anita's shop"));
         open("Anita", item(10, null, "Extra Farming Fortune", "You have: +12 Farming Fortune"));
         open("(1/2) Crafted Minions", item(10, null, "Wheat Minion", "✔ Tier XII"));

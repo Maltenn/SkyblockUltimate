@@ -53,7 +53,7 @@ class WatchBookTest {
     void newlyResolvedIdKeepsCountsAndWindowChangesRecoverSamples() {
         var list = WatchList.parse("Coal quiet +10");
         book.configure(list, options);
-        book.onSummary(List.of(new Gain("Coal", "", 6, 6, "≥")), 0, options, false);
+        book.onSummary(List.of(new Gain("Coal", "", 6, 6, "+")), 0, options, false);
         assertEquals(10, gain(60000, 4, 10).notices().getFirst().multiple());
         var coal = list.entries().getFirst();
         assertEquals(600, book.status(coal).rate());

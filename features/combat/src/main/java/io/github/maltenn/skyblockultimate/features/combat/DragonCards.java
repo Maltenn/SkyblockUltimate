@@ -16,7 +16,7 @@ final class DragonCards {
 
     static Card preview() {
         return new Card(Ui.card(Ui.header("Old Dragon · 2 eyes", Ui.chip("−2.6M", Tone.WARNING)),
-                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "≥ 270 · Boots 290 in 20"))), true);
+                List.of(Ui.row("Damage", "1.2M"), Ui.row("Weight", "270+ · Boots 290 in 20"))), true);
     }
 
     private static String compact(long n) { return CompactNumber.format(n, 3); }
@@ -27,7 +27,7 @@ final class DragonCards {
 
     private static String rank(DragonFight f) {
         return (f.place > 0 ? "#" + f.place + " · " : "") + "Weight "
-                + (f.weight().minimum() ? "≥ " : "") + f.weight().total();
+                + f.weight().total() + (f.weight().minimum() ? "+" : "");
     }
 
     private static String flags(DragonFight f) {
@@ -58,7 +58,7 @@ final class DragonCards {
             long min = f.minimum();
             String next = DragonWeight.GATES.stream().filter(g -> g.allows(f.kind) && g.cost() > min).findFirst()
                     .map(g -> " · " + g.name() + " " + g.cost() + " in " + (g.cost() - min)).orElse("");
-            rows.add(Ui.row("Weight", "≥ " + min + next));
+            rows.add(Ui.row("Weight", min + "+" + next));
             if (f.unpriced()) rows.add(Ui.hint("Unpriced"));
             return new Card(Ui.card(header, rows), true);
         }
@@ -117,7 +117,7 @@ final class DragonCards {
         if (!w.minimum()) {
             var left = w.leftover(highest);
             lines.add("Fragments / enchanted pearls / pearls");
-            lines.add("Expected ≈ " + left.fragments() + " / " + left.enchanted() + " / " + left.pearls());
+            lines.add("Expected ~" + left.fragments() + " / " + left.enchanted() + " / " + left.pearls());
             lines.add("Measured " + count(f, f.kind + "_FRAGMENT") + " / " + count(f, "ENCHANTED_ENDER_PEARL")
                     + " / " + count(f, "ENDER_PEARL"));
         }

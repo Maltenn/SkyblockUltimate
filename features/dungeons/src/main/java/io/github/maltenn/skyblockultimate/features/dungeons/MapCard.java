@@ -29,7 +29,7 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
             for (var room : model.grid.rooms()) if (model.visible(room)) kinds.add(room.kind());
             var legend = new ArrayList<Element>();
             for (var kind : kinds) {
-                var name = kind.name().toLowerCase(Locale.ROOT);
+                var name = kind.name().charAt(0) + kind.name().substring(1).toLowerCase(Locale.ROOT);
                 legend.add(Element.row(1, bar(4, 4, MapPalette.fill(kind)),
                         Ui.flat(Span.of(name)).withScale(0.65f)));
             }

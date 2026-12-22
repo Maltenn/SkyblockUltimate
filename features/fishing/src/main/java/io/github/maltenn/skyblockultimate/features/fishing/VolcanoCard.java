@@ -24,7 +24,7 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
         long seconds = reading.age() / 1000;
         String time = seconds < 60 ? seconds + "s" : seconds / 60 + "m"
                 + (seconds % 60 == 0 ? "" : " " + seconds % 60 + "s");
-        return (reading.sinceKnown() ? "" : "≥ ") + time;
+        return time + (reading.sinceKnown() ? "" : "+");
     }
 
     /** "ACTIVE" as the cards write it: "Active". */

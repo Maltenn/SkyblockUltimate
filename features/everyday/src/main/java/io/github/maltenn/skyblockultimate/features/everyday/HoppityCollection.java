@@ -124,7 +124,8 @@ public final class HoppityCollection implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Rabbits")
                 .placement(Placement.below(Id.of("everyday.spooky"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(HoppityCollectionCard.VIEW).happening(v -> v.get(HoppityCollectionCard.VIEW).isPresent())
-                .content(HoppityCollectionCard::content).build()));
+                .content(HoppityCollectionCard::content)
+                .preview(HoppityCollectionCard.VIEW, HoppityCollectionCard.preview()).build()));
     }
 
     private void listen(FeatureContext context) {

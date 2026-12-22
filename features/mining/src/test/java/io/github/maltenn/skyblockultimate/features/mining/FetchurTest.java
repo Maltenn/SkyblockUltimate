@@ -149,7 +149,7 @@ class FetchurTest {
         inventory(Map.of());
         chat(NPC + "theyre green and some dudes trade stuff for it");
         assertEquals(1234.0, get(Fetchur.COST), 0.0001);
-        assertTrue(game.alerts().getLast().endsWith("50 more ≈ 1,234 coins"));
+        assertTrue(game.alerts().getLast().endsWith("50 more ~1,234 coins"));
         inventory(Map.of(0, stack("EMERALD", "Emerald", 10)));
         assertEquals(40 * 24.68, get(Fetchur.COST), 0.0001);
         game.prices().lowestBin("IRON_DOOR", 42).bazaar("WOOD_DOOR", 60, 5);

@@ -18,16 +18,16 @@ class MapCardTest {
         var grid = new MapFixtures().tile(0, GREEN).tile(1, 85).decode();
         var card = MapCard.render(new MapCard(grid, new MapMarks(List.of(), false), 0, "↑",
                 new MapCard.Options(6, false, true, false, true, false, true)));
-        assertFalse(card.toString().contains("entrance"));
+        assertFalse(card.toString().contains("Entrance"));
         assertFalse(card.toString().contains("?"));
         assertFalse(card.toString().contains("↑"));
     }
 
     @Test void legendOnlyForPresentKinds() {
         String card = MapCard.preview().toString();
-        assertTrue(card.contains("entrance"));
-        assertTrue(card.contains("puzzle"));
-        assertFalse(card.contains("trap"));
+        assertTrue(card.contains("Entrance"));
+        assertTrue(card.contains("Puzzle"));
+        assertFalse(card.contains("Trap"));
         assertFalse(card.contains("0 rooms"));
     }
 }
