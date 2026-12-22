@@ -927,6 +927,50 @@ body read respectively. Also outside this work are a crosshair line, room counts
 from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
 
+## Shadow Assassin jumps (`dungeons.shadow_assassin`)
+
+Enabled by default in the Catacombs, rated SAFE. This covers the jump warning
+listed under Starred mobs. The server sends world-border settings that vanilla
+uses for its warning tint. When a full reset carries warning time 10000, we
+show "Assassin behind you" for 1.5 seconds and play a warning sound. The cue
+comes from the packet. We never locate or reveal an invisible mob.
+
+### Values and rules
+
+Ignore the first three seconds after joining, changing island or switching
+servers. Merge resends within 1.5 seconds of the last counted jump. A single
+boss-room rule applies on every floor from boss entry to run end or reset,
+replacing SkyHanni's floor 3 exception.
+
+- `dungeon.shadow_jumps` counts jumps this run, including unseen jumps muted
+  by the sighting check. Run end, island, server, profile and fresh connection
+  changes reset it.
+- `dungeon.shadow_alert` is true for 1.5 seconds after a title or sound,
+  then absent. Both values disappear outside dungeons or when disabled.
+- `dungeon.shadow_jump` fires once per counted jump with `floor`, `jumps`,
+  `seen` and `alerted`. No names or coordinates are included.
+
+### Settings
+
+Under `dungeons.shadow_assassin`, `title` starts on and `sound` defaults to
+`warning` (use `none` for silence). Turn on `boss_rooms` to allow boss cues.
+Turn on `require_seen` to warn only after a sighting within the last 30 seconds.
+Both switches start off. Every ten ticks we check for an assassin within
+`range` blocks (32 by default, adjustable from 8 to 64).
+
+### Not verified yet
+
+Record F3+ runs to confirm whether each jump sends warning time 10000 on
+initialization only to its target and measure milliseconds before the hit.
+Check for the same value on join, death and boss transitions. Check whether
+delay-only updates ever carry it (recorded and ignored) and whether the tag
+remains in the mob list during invisibility, which affects `seen`.
+
+### Not in this run
+
+No marker, outline, direction arrow, distance, HUD card or dodge advice.
+Kuudra and other border uses are outside this feature.
+
 <a id="ice-fill-dungeonsice_fill-issue"></a>
 
 ## Blood room (`dungeons.blood`, #438)

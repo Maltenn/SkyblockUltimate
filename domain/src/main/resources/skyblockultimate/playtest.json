@@ -3586,6 +3586,29 @@
           ]
         },
         {
+          "id": "shadow_assassin",
+          "title": "Shadow Assassin jumps",
+          "where": "F3 or higher, rooms with Shadow Assassins",
+          "todo": [
+            "Record with /sbu record before the run",
+            "Let a Shadow Assassin go invisible near you",
+            "Note when it lands behind you"
+          ],
+          "judge": [
+            "Warning comes before the hit",
+            "One warning per jump",
+            "No warning on entering the run",
+            "Nothing in the boss room"
+          ],
+          "features": [
+            "dungeon-shadow"
+          ],
+          "enable": [
+            "dungeons.shadow_assassin"
+          ],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",

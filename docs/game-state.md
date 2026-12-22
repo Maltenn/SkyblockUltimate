@@ -23,6 +23,7 @@ All through `api`, never by reading Minecraft or raw text:
   existing `PurseChanged` and `AreaChanged`.
 
 After `hypixel_hello`, the `party_info` fact records party membership, UUIDs, roles and the local player flag. A connection change clears the snapshot. Scrub UUIDs before sharing recordings.
+The `border` fact records world-border warning settings (`initialize`, `warningTime`, `warningBlocks`) used for the Shadow Assassin cue.
 
 Game chat facts (`chat`) now carry `hover`, passed through to `ChatReceived`. This is an ordered
 list of plain ShowText strings with legacy codes and adjacent repeats removed, capped at eight

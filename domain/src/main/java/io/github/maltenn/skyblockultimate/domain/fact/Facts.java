@@ -73,6 +73,8 @@ public final class Facts {
         }
     }
 
+    public record Border(boolean initialize, int warningTime, int warningBlocks) implements Fact {}
+
     /** A chat line, or an action bar message when {@code actionBar} is true. */
     public record Chat(GameText text, boolean actionBar, List<String> hover) implements Fact {
         public Chat(GameText text, boolean actionBar) {
