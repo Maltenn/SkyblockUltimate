@@ -19,5 +19,6 @@ Nothing here was checked on the live server.
 The live recording of 2026-12-14 shows a new connection on every island change. All values are withdrawn and every
 feature starts again with empty fields. So a "warned once" flag, a running timer or a session kept in a field is gone
 after each warp, and alerts repeat. Keep such state in the profile's `Tracker`, or in a static `AcrossWarps`
-(`api.feature`) when it only has to last until the game closes. In a test use `ReplayHarness.warp(...)`: a bare
+(`api.feature`) when it only has to last until the game closes, or in `Kept`
+(`api.feature`), which also starts over on a profile switch and when the feature is turned off. In a test use `ReplayHarness.warp(...)`: a bare
 `Facts.Location` does not restart anything, which is why the old tests missed this.
