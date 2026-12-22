@@ -10,6 +10,13 @@ final class TimeText {
         return clock(seconds);
     }
 
+    /** The way kill reports write it in chat: 48.2s or 1m 12s. */
+    static String spoken(long millis) {
+        if (Math.round(millis / 100.0) < 600) return duration(millis);
+        long seconds = Math.round(millis / 1000.0);
+        return seconds / 60 + "m " + seconds % 60 + "s";
+    }
+
     static String clock(long seconds) {
         return seconds < 3600 ? seconds / 60 + ":" + padded(seconds % 60)
                 : seconds / 3600 + ":" + padded(seconds / 60 % 60) + ":" + padded(seconds % 60);

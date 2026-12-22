@@ -146,6 +146,7 @@ final class DiagnosticsGather {
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
+        flag(result, "Share key", mod::shareRegistered);
         read("render limits", () -> result.add(new HookLine("Render limits",
                 RenderLimitHook.failed() ? "FAILED" : "WORKING", RenderLimitHook.hiddenCount() + " entities hidden, "
                 + RenderLimitHook.stats().particlesDropped() + " particles dropped, "

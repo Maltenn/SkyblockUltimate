@@ -2,6 +2,9 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers.Channel;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -63,8 +66,13 @@ public final class Vanquisher implements Feature {
     public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq");
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true);
     public static final Setting<Boolean> SHARE_SERVER = Setting.toggle(ID + ".share_server", false);
+    public static final Setting<String> SHARE_CHANNEL = Setting.choice(ID + ".share_channel", "party",
+            "party", "guild", "co-op", "all");
     public static final Setting<Boolean> KILLS_SINCE = Setting.toggle(ID + ".kills_since", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+
+    /** A shared point this close to a mob is that mob, however far it walked since. */
+    private static final double SAME_BLOCKS = 16;
 
     private static final class Name {
         final String text;
@@ -95,6 +103,7 @@ public final class Vanquisher implements Feature {
     private String self = "";
     private Shared shared;
     private ShareText share;
+    private ShareOffers.Handle offers;
     private Offer pending;
     private Subscription watch;
     private Sounds sounds;
@@ -137,12 +146,16 @@ public final class Vanquisher implements Feature {
         display = context.own(values.publish(DISPLAY));
         hud(context);
         share = new ShareText(settings.get(TOKEN));
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent ->
+                triggers.fire(Id.of("vanquisher.share_sent"), Map.of("channel", sent.channel().id()))));
         load();
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load()));
         context.own(values.observe(SkyblockValues.SERVER, id -> reset()));
+        // The sidebar names the new server a moment late; an old point must not be shared until then.
+        context.on(ServerChanged.class, event -> reset());
         context.own(values.observe(SkyblockValues.ISLAND, id -> reset()));
         for (Setting<?> setting : List.of(TITLE, SOUND, CHAT, NEARBY_ALERT, PARTY_ALERT, OUTLINE, LABELS,
-                COLOR, SHARE, TOKEN, SHARE_OTHERS, SHARE_SERVER, KILLS_SINCE, HUD)) {
+                COLOR, SHARE, TOKEN, SHARE_OTHERS, SHARE_SERVER, SHARE_CHANNEL, KILLS_SINCE, HUD)) {
             context.own(settings.onChange(setting, ignored -> {
                 share = new ShareText(settings.get(TOKEN));
                 pending = null;
@@ -267,6 +280,26 @@ public final class Vanquisher implements Feature {
         return metres < 0 ? "" : Math.round(metres) + " m";
     }
 
+    /** Offers a Vanquisher seen in the last minute. One that a party member already shared is left alone. */
+    private void offer(long now) {
+        var target = settings.get(SHARE) && onIsland()
+                ? book.shareTarget(now, settings.get(SHARE_OTHERS)).orElse(null) : null;
+        Tracked mob = target == null ? null : target.tracked();
+        if (mob == null || mob.position() == null || now - mob.lastSeen() >= Sighting.SHARE_MILLIS
+                || (mob.owner() == Owner.NEARBY && shared != null && shared.point != null
+                        && shared.point.distanceTo(mob.position()) <= SAME_BLOCKS)) {
+            offers.clear();
+            return;
+        }
+        offers.set(new ShareOffers.Offer(owner(mob) + mob.id() + "@" + mob.firstSeen(), "Vanquisher",
+                Channel.of(settings.get(SHARE_CHANNEL)).orElse(Channel.PARTY),
+                ShareText.fill(mob.position(), server()), Sighting.SHARE_MILLIS, true));
+    }
+
+    private String server() {
+        return settings.get(SHARE_SERVER) ? values.get(SkyblockValues.SERVER).orElse("") : "";
+    }
+
     private void change(Sighting.Change change) {
         Tracked mob = change.tracked();
         boolean own = mob.owner() == Owner.YOURS;
@@ -296,8 +329,11 @@ public final class Vanquisher implements Feature {
                     if (settings.get(TITLE)) alerts.title("Vanquisher!", 3);
                     if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
                     if (settings.get(CHAT)) {
-                        if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. Type " + share.token()
-                                + " in chat to share it.", "Enter fills coordinates locally. Review and send it yourself.");
+                        offer(now);
+                        if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. "
+                                + offers.key().map(key -> "Press " + key + " to share it, or type ").orElse("Type ")
+                                + share.token() + " in chat" + (offers.key().isPresent() ? "." : " to share it."),
+                                "Enter fills coordinates locally. Review and send it yourself.");
                         else alerts.chat("Your Vanquisher spawned.");
                     }
                 } else if (settings.get(NEARBY_ALERT)) {
@@ -346,8 +382,7 @@ public final class Vanquisher implements Feature {
         var target = book.shareTarget(time.millis(), settings.get(SHARE_OTHERS)).orElse(null);
         if (target == null) return Optional.of(new Hint("No Vanquisher seen", Tone.WARNING, Optional.empty()));
         var mob = target.tracked();
-        String server = settings.get(SHARE_SERVER) ? values.get(SkyblockValues.SERVER).orElse("") : "";
-        var filled = match.apply(ShareText.fill(mob.position(), server));
+        var filled = match.apply(ShareText.fill(mob.position(), server()));
         if (filled.isEmpty()) return Optional.of(new Hint("Vanquisher · message too long", Tone.WARNING, filled));
         pending = new Offer(filled.get(), owner(mob), channel);
         String description = target.approximate() ? "approx." : owner(mob);
@@ -399,8 +434,9 @@ public final class Vanquisher implements Feature {
 
     private void refresh() {
         draw();
-        if (!onIsland()) return;
         long now = time.millis();
+        offer(now);
+        if (!onIsland()) return;
         var target = book.shareTarget(now, true).orElse(null);
         Tracked mob = target == null ? null : target.tracked();
         state.set(mob == null ? "none" : owner(mob));
