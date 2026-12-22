@@ -2927,6 +2927,20 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 
 The feature reuses the verified `pets` menu type and pet item data for type, tier and XP.
 
+## Fann pet training (needs recording)
+
+| Key | Confidence | Source and plain text |
+| --- | --- | --- |
+| `menu.fann.title` | observed | SkyHanni FannCost.kt · `Training Slot 1` |
+| `menu.fann.total` | observed | SkyHanni FannCost.kt · 22 · `Will earn a total of 55,000 EXP` with optional period |
+| `menu.fann.daily` | observed | SkyHanni FannCost.kt · 22 · `EXP Per Day: 55,000 (+10%)` |
+| `menu.fann.time` | observed | SkyHanni FannCost.kt · 22 · `Will take: 0d 0h 10m 29s` |
+| `menu.fann.coins` | observed | SkyHanni FannCost.kt · 22 · `22,795.5 Coins (5% off)` |
+| `menu.fann.bits` | observed | SkyHanni FannCost.kt · 22 · `5,024.3 Bits` |
+| `menu.fann.mode` | observed | SkyHanni FannCost.kt · 15 · `▶ Amount of Days` or `▶ Until Specific Level` |
+| `menu.fann.days` | observed | SkyHanni FannCost.kt · 24 · `▶ 1 Day`, `▶ 5 Days` |
+| `menu.fann.type` | observed | SkyHanni FannCost.kt · 33 · selected type from `▶ Free` to `▶ Turbo!` |
+
 ## Superpairs (#559)
 
 | Key | Confidence | Source or purpose |

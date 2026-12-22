@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -144,6 +145,103 @@ class PetLevelProfitTest {
 
     private void chat(String line) {
         game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private String draw(MenuContents contents) {
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        panels.update(contents, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(320, 300);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    private void noTrainingValues() {
+        var values = game.session().values();
+        assertTrue(values.get(PetLevelProfit.FANN_XP).isEmpty());
+        assertTrue(values.get(PetLevelProfit.FANN_LEVEL).isEmpty());
+        assertTrue(values.get(PetLevelProfit.FANN_COINS_PER_XP).isEmpty());
+        assertTrue(values.get(PetLevelProfit.FANN_XP_PER_BIT).isEmpty());
+        assertTrue(values.get(PetLevelProfit.FANN_NET).isEmpty());
+    }
+
+    @Test
+    void fannRepricesWithoutRepeatingAnOffer() {
+        game.services().triggers().listen(Id.of("items.fann_offer"), triggers::add);
+        var turbo = FannOfferTest.training("Turbo!", whale);
+        String text = draw(turbo);
+        assertTrue(text.contains("Fann") && text.contains("550k") && text.contains("Resale"), text);
+        assertTrue(text.contains("Per Bit") && text.contains("0.04 coins/XP"), text);
+        assertFalse(text.contains("Compared"));
+        var values = game.session().values();
+        assertEquals(550000L, values.get(PetLevelProfit.FANN_XP).orElseThrow());
+        assertEquals(22795.5 / 550000, values.get(PetLevelProfit.FANN_COINS_PER_XP).orElseThrow());
+        assertEquals(550000 / 5024.3, values.get(PetLevelProfit.FANN_XP_PER_BIT).orElseThrow());
+        assertTrue(values.get(PetLevelProfit.FANN_NET).orElseThrow() > 0);
+        assertEquals(Map.of("type", "Turbo!", "pet", "BLUE_WHALE", "coins", 22795.5, "bits", 5024.3,
+                "xp", 550000L, "level", values.get(PetLevelProfit.FANN_LEVEL).orElseThrow().intValue()), triggers.getFirst());
+        game.prices().lowestBin("BLUE_WHALE;4", 55e6);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertTrue(values.get(PetLevelProfit.FANN_NET).orElseThrow() < 0);
+        assertTrue(draw(turbo).contains("-"));
+        assertEquals(1, triggers.size());
+        assertFalse(draw(FannOfferTest.menu(List.of(), whale)).contains("Fann"));
+        noTrainingValues();
+        String compared = draw(FannOfferTest.training("Light", whale));
+        assertTrue(compared.contains("Compared") && compared.contains("55k/day"), compared);
+        assertTrue(compared.indexOf("Light") < compared.indexOf("Turbo!"));
+        draw(turbo);
+        assertEquals(2, triggers.size());
+        String bee = draw(FannOfferTest.training("Turbo!", pet("BEE", 0)));
+        assertFalse(bee.contains("Compared") || bee.contains("Resale"));
+        assertTrue(bee.contains("Cost"));
+        assertEquals(3, triggers.size());
+        assertFalse(panel("pets", whale).contains("Fann"));
+        noTrainingValues();
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void fannSettingsFreeMaxAndIncompleteOffer() {
+        var light = FannOfferTest.training("Light", whale);
+        settings.set(PetLevelProfit.FANN_COMPARE, false);
+        draw(light);
+        String free = draw(FannOfferTest.training("Free", whale));
+        assertTrue(free.contains("Level") && free.contains("XP"));
+        assertFalse(free.contains("Compared") || free.contains("Cost") || free.contains("Resale"));
+        String capped = draw(FannOfferTest.training("Light", pet("BLUE_WHALE", 25353230 - 430000)));
+        assertTrue(capped.contains("120k wasted") && capped.contains("→ 100"), capped);
+        String max = draw(FannOfferTest.training("Light", pet("BLUE_WHALE", 25353230)));
+        assertTrue(max.contains("Already max level") && !max.contains("coins/XP"), max);
+        assertFalse(draw(FannOfferTest.menu(List.of(), whale)).contains("Fann"));
+        noTrainingValues();
+        String unknown = draw(FannOfferTest.training("Light"));
+        assertTrue(unknown.contains("Cost") && !unknown.contains("Resale"));
+        settings.set(PetLevelProfit.FANN, false);
+        noTrainingValues();
+        assertFalse(draw(light).contains("Fann"));
+        assertTrue(panel("pets", whale).contains("Pet leveling"));
+    }
+
+    @Test
+    void closingOrWarpingEndsTheTrainingSession() {
+        game.services().triggers().listen(Id.of("items.fann_offer"), triggers::add);
+        var light = FannOfferTest.training("Light", whale);
+        draw(light);
+        game.kernel().events().post(new MenuChanged(Optional.empty(), light.menu()));
+        noTrainingValues();
+        assertFalse(draw(new MenuContents(Optional.empty(), List.of())).contains("Fann"));
+        draw(light);
+        draw(FannOfferTest.training("Ultra", whale));
+        assertEquals(3, triggers.size());
+        game.warp("mini2A", "hub", "Pear", "00000000-0000-0000-0000-000000000003");
+        noTrainingValues();
+        assertFalse(draw(new MenuContents(Optional.empty(), List.of())).contains("Fann"));
+        game.ticks(20);
+        assertEquals(3, triggers.size());
+        String fresh = draw(light);
+        assertTrue(fresh.contains("Fann") && !fresh.contains("Compared"));
+        assertEquals(4, triggers.size());
     }
 
     @Test

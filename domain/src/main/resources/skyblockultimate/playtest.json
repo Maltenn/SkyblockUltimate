@@ -1408,6 +1408,32 @@
           "optional": true
         },
         {
+          "id": "fann",
+          "title": "Fann pet training",
+          "where": "Hub, Fann at 9 73 -63",
+          "todo": [
+            "Start /sbu record, open a free training slot",
+            "Put in a pet below level 100",
+            "Switch the training type through all six",
+            "Switch to Until Specific Level, then back",
+            "Close without starting"
+          ],
+          "judge": [
+            "Level after training matches Fann's own text",
+            "Coins per XP fits cost and total EXP",
+            "Types you looked at are compared",
+            "Card goes away with the menu",
+            "Note the slots and any line we do not show"
+          ],
+          "features": [
+            "qol-fann"
+          ],
+          "enable": [
+            "items.pet_leveling"
+          ],
+          "optional": true
+        },
+        {
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",

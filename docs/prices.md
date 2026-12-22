@@ -157,6 +157,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
+| [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
@@ -1016,6 +1017,31 @@ The manager owns the data repository update. Estimates exclude candy use, Tier B
 items and skins (George warns about extras), Kat costs and mid-level purchases needing
 per-level prices. Picks lives in the menu without a chat command. No changes to
 `items.pet_xp`, `items.george`, `everyday.pet` or `items.value`.
+
+## Fann pet training
+
+Open a training slot at Fann in the Hub and select a pet. **Level** predicts the final level.
+**XP** counts only what fits below the cap and lists any waste separately. **Cost** divides
+coins by useful XP. **Bits** shows useful XP per Bit. Free shows level and XP only.
+For example, 3M coins and 500 Bits for 2.5M usable XP give 1.20 coins/XP and 5,000 XP per Bit.
+With only 500k XP left, the same offer costs 6.00 coins/XP and gives 1,000 XP per Bit.
+
+**Resale** estimates what training adds to an Auction House sale after fees, less Fann's
+coins. It uses the level 1 to cap rate above, including negative rates. A `~` means the
+sale has no one-day median. **Per Bit** divides that balance by the Bits spent. Compare
+this with other ways to spend Bits. The card assigns no coin price to them. Missing
+level prices (#585) hide both money rows. Without exactly one readable pet the card
+uses the full promised XP for ratios and skips the level, comparison and resale estimate.
+
+**Compared** lists the types you selected for this pet in game order and highlights
+the lowest coin cost per useful XP. Changing pets or closing the menu (including to
+enter days on a sign) clears comparisons. The training offer uses the displayed total
+or daily XP times selected days. Until Specific Level uses daily XP times the duration
+including partial days. The displayed discounts and bonuses already count.
+
+**Needs recording.** Use the optional Hub step `fann` to check slots 15, 22, 24 and 33,
+pet data, plain wording, the running training screen and whether Pet Growth or Taming
+changes promised XP. The card stays hidden without an XP offer on slot 22.
 
 ## Tuning overview (#587, `items.tuning`)
 
