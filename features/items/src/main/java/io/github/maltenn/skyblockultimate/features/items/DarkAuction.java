@@ -117,9 +117,12 @@ public final class DarkAuction implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, DarkAuctionPatterns.LOT, match -> {
             String name = match.group("item").strip();
+            var shown = book.current();
             book.announce("First".equals(match.group("order")), name, DarkAuctionItems.key(name, prices),
                     match.number("coins"), purse());
-            opened();
+            // The sidebar may have opened this lot already. Only the starting bid is new then.
+            if (shown != null && shown.start() == null && shown.item().equals(name)) refresh();
+            else opened();
         }));
         context.own(chat.on(owner, DarkAuctionPatterns.SOLD, match -> close(match.number("coins"))));
         context.own(chat.on(owner, DarkAuctionPatterns.UNSOLD, match -> close(0)));

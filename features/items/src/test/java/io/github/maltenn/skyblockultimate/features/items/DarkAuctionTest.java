@@ -201,4 +201,17 @@ class DarkAuctionTest {
         assertEquals(1, lots.size());
         assertTrue(values.get(ITEM).isEmpty());
     }
+
+    /** The sidebar can name the lot before Sirius does. That is one lot, not two. */
+    @Test
+    void sidebarThenAnnouncementIsOneLot() {
+        profile(1);
+        board("Purse: 30,000,000", "Current Item:", "Nether Artifact");
+        chat(FIRST);
+        assertEquals(1, lots.size());
+        assertEquals(50000L, get(START));
+        chat(NONE);
+        chat(ENDER);
+        assertEquals(2, lots.size());
+    }
 }
