@@ -1597,8 +1597,13 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.storage.overview` | observed | Skyblocker BackpackPreview.java · `Storage` exactly. |
-| `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
-| `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+| `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · bare Ender Chest (page 1), Ender Chest (2/9), Ender Chest (4/5). |
+| `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · Jumbo Backpack (Slot #2), Small Backpack (Slot #12), Greater Backpack (Slot #18). |
+| `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · Rift Storage (1/2), Rift Storage (2/2), bare Rift Storage (page 1). |
+| `menu.storage.ender_star` | unverified | Skysoft StorageOverlayController.kt, no example strings. Our example is Ender Chest ✦ (3/9). |
+| `menu.storage.backpack_star` | unverified | Skysoft StorageOverlayController.kt, no example strings. Our example is Jumbo Backpack ✦ (Slot #3). |
+| `menu.storage.backpack_slots` | unverified | Skyblocker BackpackPreview.java, no example strings. Our example is This backpack has 27 slots. |
+| `chat.storage.backpack_removed` | unverified | Skysoft StorageOverlayChat.kt, no example strings. Check Removed backpack from slot 3! |
 
 The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
 backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.

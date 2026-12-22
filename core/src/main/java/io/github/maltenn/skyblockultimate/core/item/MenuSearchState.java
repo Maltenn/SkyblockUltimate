@@ -6,7 +6,22 @@ package io.github.maltenn.skyblockultimate.core.item;
  * query while the player moves between menus and drop it once no menu has been open for the keep
  * time.
  */
-public final class MenuSearchState {
+public final class MenuSearchState implements io.github.maltenn.skyblockultimate.api.item.MenuSearch {
+    private java.util.function.BooleanSupplier enabled = () -> true;
+    private Runnable invalidate = () -> {};
+
+    public void bind(java.util.function.BooleanSupplier enabled, Runnable invalidate) {
+        this.enabled = enabled;
+        this.invalidate = invalidate;
+    }
+
+    @Override public String query() { return enabled.getAsBoolean() ? search.text() : ""; }
+    @Override public ItemSearch forQuery(String words) { return ItemSearch.parse(words); }
+    @Override public boolean matches(String name, java.util.Optional<String> id, java.util.List<String> lore,
+                                     java.util.OptionalDouble value) {
+        return !enabled.getAsBoolean() || search.matches(name, id, lore, value);
+    }
+
     public static final int MAX_LENGTH = 48;
 
     private final StringBuilder text = new StringBuilder();
@@ -86,5 +101,6 @@ public final class MenuSearchState {
 
     private void changed() {
         search = ItemSearch.parse(text.toString());
+        invalidate.run();
     }
 }

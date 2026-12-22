@@ -31,7 +31,8 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
         if (count == 0) {
             return EMPTY;
         }
-        for (String style : List.of(preferred, "top", "side")) {
+        // Keep side controls off the top rail even when both providers are active.
+        for (String style : preferred.equals("side") ? List.of("side") : List.of("top", "side")) {
             MenuButtonsLayout found = switch (style) {
                 case "top" -> tabs(frame, height, count);
                 case "side" -> list(frame, width, count, blocked);
@@ -68,23 +69,29 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
 
     private static MenuButtonsLayout list(Rect frame, int width, int count, List<Rect> blocked) {
         float room = frame.height() - 2 * LIST_PAD;
-        int step = (int) Math.min(LIST_MAX, room / count);
+        int columns = Math.ceilDiv(count, Math.max(1, (int) room / LIST_MIN));
+        int rows = Math.ceilDiv(count, columns);
+        int columnWidth = Math.min(LIST_W, (int) (Math.max(frame.x(), width - frame.right()) - LIST_GAP - 2) / columns);
+        if (columnWidth < 60) return null;
+        int listWidth = columnWidth * columns;
+        int step = (int) Math.min(LIST_MAX, room / rows);
         if (step < LIST_MIN) {
             return null;
         }
         for (boolean right : new boolean[] {true, false}) {
-            float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - LIST_W;
-            Rect area = new Rect(x, frame.y(), LIST_W, frame.height());
-            if (x < 2 || x + LIST_W > width - 2 || blocked.stream().anyMatch(area::intersects)) {
+            float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - listWidth;
+            Rect area = new Rect(x, frame.y(), listWidth, frame.height());
+            if (x < 2 || x + listWidth > width - 2 || blocked.stream().anyMatch(area::intersects)) {
                 continue;
             }
             // The rows fill the list's height, the spare pixels going to the first ones.
-            int spare = step == LIST_MAX ? 0 : (int) room - step * count;
+            int spare = step == LIST_MAX ? 0 : (int) room - step * rows;
             var out = new ArrayList<Rect>();
             float y = frame.y() + LIST_PAD;
             for (int i = 0; i < count; i++) {
-                int h = step + (i < spare ? 1 : 0);
-                out.add(new Rect(x + LIST_PAD, y, LIST_W - 2 * LIST_PAD, h - 1));
+                if (i % rows == 0) y = frame.y() + LIST_PAD;
+                int h = step + (i % rows < spare ? 1 : 0);
+                out.add(new Rect(x + i / rows * columnWidth + LIST_PAD, y, columnWidth - 2 * LIST_PAD, h - 1));
                 y += h;
             }
             return new MenuButtonsLayout(right ? "right" : "left", area, List.copyOf(out));

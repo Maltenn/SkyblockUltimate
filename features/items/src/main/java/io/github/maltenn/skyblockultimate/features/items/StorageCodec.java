@@ -10,12 +10,20 @@ final class StorageCodec {
     private StorageCodec() {}
 
     static String encode(StoragePage page) {
-        StringBuilder out = new StringBuilder("v1\n").append(escape(page.title())).append('|')
+        return encode(page, true);
+    }
+
+    private static String encode(StoragePage page, boolean lore) {
+        StringBuilder out = new StringBuilder(lore ? "v2\n" : "v1\n").append(escape(page.title())).append('|')
                 .append(page.size()).append('|').append(page.seenMillis());
         for (Slot slot : page.slots()) {
             out.append('\n').append(slot.index()).append('|').append(escape(slot.itemId())).append('|')
                     .append(escape(slot.skyblockId().orElse(""))).append('|').append(slot.count()).append('|')
                     .append(escape(slot.name()));
+            if (lore) {
+                out.append('|').append(slot.lore().size());
+                for (String line : slot.lore()) out.append('|').append(escape(line));
+            }
         }
         return out.toString();
     }
@@ -43,7 +51,8 @@ final class StorageCodec {
     }
 
     static Optional<StoragePage> decode(PageId id, String encoded) {
-        if (encoded == null || !encoded.startsWith("v1\n")) return Optional.empty();
+        boolean lore = encoded != null && encoded.startsWith("v2\n");
+        if (encoded == null || !lore && !encoded.startsWith("v1\n")) return Optional.empty();
         try {
             String[] lines = encoded.split("\n", -1);
             String[] meta = lines[1].split("\\|", -1);
@@ -55,17 +64,18 @@ final class StorageCodec {
             boolean[] used = new boolean[size];
             for (int i = 2; i < lines.length; i++) {
                 String[] fields = lines[i].split("\\|", -1);
-                if (fields.length != 5 || fields[1].isBlank()) return Optional.empty();
+                if ((lore ? fields.length < 6 : fields.length != 5) || fields[1].isBlank()) return Optional.empty();
                 int index = Integer.parseInt(fields[0]);
                 int count = Integer.parseInt(fields[3]);
                 if (index < 0 || index >= size || used[index] || count < 1) return Optional.empty();
                 used[index] = true;
                 Optional<String> skyblock = Optional.of(read(fields[2])).filter(s -> !s.isBlank());
-                slots.add(new Slot(index, read(fields[1]), skyblock, count, read(fields[4])));
+                slots.add(new Slot(index, read(fields[1]), skyblock, count, read(fields[4]),
+                        java.util.Arrays.stream(fields).skip(6).map(StorageCodec::read).toList()));
             }
             StoragePage page = new StoragePage(id, read(meta[0]), size, slots, seen);
             // Reject non-canonical numbers, raw line breaks and overlong fields.
-            return encode(page).equals(encoded) ? Optional.of(page) : Optional.empty();
+            return encode(page, lore).equals(encoded) ? Optional.of(page) : Optional.empty();
         } catch (IllegalArgumentException | IndexOutOfBoundsException malformed) {
             return Optional.empty();
         }

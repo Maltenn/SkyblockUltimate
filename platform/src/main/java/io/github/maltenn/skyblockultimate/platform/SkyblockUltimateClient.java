@@ -280,7 +280,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost());
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost((owner, button) -> {
+                    if (commandKeys.sender.send(button.command(), "Client menu", "")) services.menuButtons().used(owner, button);
+                }));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
@@ -470,7 +472,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // After the slot overlays, so the search fades out decorated slots too.
         menuButtons = new MenuButtonsHost(services.menuButtons(),
                 commandKeys.sender, () -> session.context().onSkyblock());
-        menuExtras = new MenuExtras(menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
+        menuExtras = new MenuExtras(services.menuSearch(), menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);

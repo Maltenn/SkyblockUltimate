@@ -40,6 +40,8 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
         this.rows = rows;
     }
 
+    public io.github.maltenn.skyblockultimate.api.Id owner() { return handle.owner(); }
+
     void fill(List<MenuItem> items) {
         var container = menu.getContainer();
         container.clearContent();

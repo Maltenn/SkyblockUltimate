@@ -37,20 +37,33 @@ public final class MenuButtonsHost {
     private long deadline;
     private List<MenuButton> buttons = List.of();
     private MenuButtonsLayout layout = MenuButtonsLayout.EMPTY;
+    private Rect lastFrame;
+    private int lastWidth;
+    private int lastHeight;
+    private int lastCount;
 
     public MenuButtonsHost(MenuButtonRegistry registry, CommandSend sender, BooleanSupplier active) {
+        this(registry, sender, active, true);
+    }
+
+    private final MenuButtonsHost side;
+
+    private MenuButtonsHost(MenuButtonRegistry registry, CommandSend sender, BooleanSupplier active, boolean primary) {
+        side = primary ? new MenuButtonsHost(registry, sender, active, false) : null;
         this.registry = registry;
         this.sender = sender;
         this.active = active;
     }
 
-    MenuButtonsLayout lastLayout() { return layout; }
+    MenuButtonsLayout topLayout() { return layout; }
+
+    MenuButtonsLayout lastLayout() { return side != null && !side.layout.tabs().isEmpty() ? side.layout : layout; }
 
     public Optional<Rect> bounds(String id) {
         for (int i = 0; i < layout.tabs().size(); i++) {
             if (buttons.get(i).id().equals(id)) return Optional.of(layout.tabs().get(i));
         }
-        return Optional.empty();
+        return side == null ? Optional.empty() : side.bounds(id);
     }
 
     private boolean enabled() {
@@ -58,14 +71,21 @@ public final class MenuButtonsHost {
         return active.getAsBoolean() && player != null && !player.getAbilities().instabuild;
     }
 
+    void invalidate() { registry.invalidate(); }
+
     void close() {
-        if (screen != null) registry.closed();
+        if (side != null) {
+            side.close();
+            if (screen != null) registry.closed();
+        }
         screen = null;
         armed = null;
+        lastFrame = null;
         layout = MenuButtonsLayout.EMPTY;
     }
 
     boolean allowClick(Screen target, MouseButtonEvent event) {
+        if (side != null && !side.allowClick(target, event)) return false;
         var previous = armed;
         armed = null;
         if (screen != target || !enabled()) return true;
@@ -99,16 +119,24 @@ public final class MenuButtonsHost {
             menu = current;
             revision = registry.revision();
             refresh = now + 1_000_000_000L;
-            var next = registry.buttons(menu);
+            var next = registry.buttons(menu, side == null ? "side" : "top");
             if (changed || !buttons.equals(next)) armed = null;
             buttons = next;
         }
         if (now >= deadline) armed = null;
-        layout = MenuButtonsLayout.fit(frame, width, height, buttons.size(), List.of(), registry.layout());
-        return layout;
+        if (!frame.equals(lastFrame) || width != lastWidth || height != lastHeight || buttons.size() != lastCount) {
+            lastFrame = frame;
+            lastWidth = width;
+            lastHeight = height;
+            lastCount = buttons.size();
+            layout = MenuButtonsLayout.fit(frame, width, height, lastCount, List.of(), side == null ? "side" : "top");
+        }
+        if (side != null) side.arrange(target, current, frame, width, height);
+        return lastLayout();
     }
 
     void draw(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme) {
+        if (side != null) side.draw(graphics, painter, theme);
         boolean list = layout.side().equals("left") || layout.side().equals("right");
         if (list) {
             Rect area = layout.occupied();

@@ -13,7 +13,7 @@ final class StorageLayout {
     private StorageLayout() {}
 
     enum Kind {
-        ENDER("ender_chest", ENDER_PAGES), BACKPACK("backpack", BACKPACK_SLOTS);
+        ENDER("ender_chest", ENDER_PAGES), BACKPACK("backpack", BACKPACK_SLOTS), RIFT("rift_storage", 2);
 
         final String id;
         final int limit;
@@ -26,11 +26,11 @@ final class StorageLayout {
 
     record PageId(Kind kind, int number) {
         String label() {
-            return (kind == Kind.ENDER ? "Ender Chest " : "Backpack ") + number;
+            return (kind == Kind.ENDER ? "Ender Chest " : kind == Kind.RIFT ? "Rift Storage " : "Backpack ") + number;
         }
 
         String key() {
-            return (kind == Kind.ENDER ? "ender." : "backpack.") + number;
+            return kind.name().toLowerCase(java.util.Locale.ROOT) + "." + number;
         }
     }
 

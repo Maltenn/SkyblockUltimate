@@ -192,6 +192,9 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> tab(mod, StringArgumentType.getString(ctx, "selection")))))
+                .then(ClientCommands.literal("storage").executes(ctx -> storage(mod, ""))
+                        .then(ClientCommands.argument("words", StringArgumentType.greedyString())
+                                .executes(ctx -> storage(mod, StringArgumentType.getString(ctx, "words")))))
                 .then(ClientCommands.literal("practice").executes(ctx -> practice(ctx, mod, ""))
                         .then(ClientCommands.argument("terminal", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
@@ -424,6 +427,18 @@ final class SbuCommands {
     private static int tab(SkyblockUltimateClient mod, String args) {
         mod.kernel().scheduler().scopedTo(TabWidgets.COMMAND).after(1, () ->
                 mod.services().triggers().fire(TabWidgets.COMMAND, java.util.Map.of("args", args)));
+        return 1;
+    }
+
+    private static int storage(SkyblockUltimateClient mod, String words) {
+        var open = io.github.maltenn.skyblockultimate.api.Id.of("items.storage_open");
+        mod.kernel().scheduler().scopedTo(open).after(1, () -> {
+            if (!words.isBlank() && mod.kernel().features().state(SkyblockUltimateClient.SEARCH_FEATURE)
+                    == FeatureState.ACTIVE) {
+                mod.services().menuSearch().set(words);
+            }
+            mod.services().triggers().fire(open, java.util.Map.of("query", words));
+        });
         return 1;
     }
 

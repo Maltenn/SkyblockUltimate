@@ -407,6 +407,36 @@
           ]
         },
         {
+          "id": "storage_browser",
+          "title": "Storage browser",
+          "optional": true,
+          "where": "Anywhere outside the Rift",
+          "todo": [
+            "Open every Backpack and Ender Chest page once",
+            "Type /storage, search for an item in another page",
+            "Click its page tab",
+            "Type /sbu storage <item>, click a result",
+            "In the Rift, open Rift Storage, then /sbu storage",
+            "Record ✦ titles, backpack size lore and removal chat"
+          ],
+          "judge": [
+            "Panel only while searching",
+            "Matches and ages are right",
+            "One click opens one page",
+            "Rift: nothing sent",
+            "Panel never covers the tooltip"
+          ],
+          "features": [
+            "item-storage",
+            "item-storage-preview"
+          ],
+          "enable": [
+            "items.storage",
+            "items.storage_preview",
+            "items.search"
+          ]
+        },
+        {
           "id": "compactor",
           "title": "Compactor and deletor contents",
           "where": "Anywhere, with a Personal Compactor or Deletor",

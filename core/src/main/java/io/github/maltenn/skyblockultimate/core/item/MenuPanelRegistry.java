@@ -118,6 +118,8 @@ public final class MenuPanelRegistry implements MenuPanels {
     }
 
     /** Call once per client tick. */
+    public void invalidate() { dirty = true; }
+
     public void tick() {
         if (++ticks % REFRESH_EVERY_TICKS == 0) {
             hoverItem = null;

@@ -45,7 +45,7 @@ final class StorageCard {
         return Ui.card(header, body);
     }
 
-    private static String age(long elapsed) {
+    static String age(long elapsed) {
         if (elapsed >= 24 * HOUR) return elapsed / (24 * HOUR) + "d";
         if (elapsed >= HOUR) return elapsed / HOUR + "h";
         if (elapsed >= 60_000) return elapsed / 60_000 + "m";

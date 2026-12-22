@@ -7,12 +7,44 @@ import java.util.OptionalDouble;
 import java.util.function.Function;
 
 record StoragePage(PageId id, String title, int size, List<Slot> slots, long seenMillis) {
-    record Slot(int index, String itemId, Optional<String> skyblockId, int count, String name) {
+    record Slot(int index, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore,
+                List<String> searchLore) {
+        Slot(int index, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore) {
+            this(index, itemId, skyblockId, count, name, lore, List.of());
+        }
+        Slot(int index, String itemId, Optional<String> skyblockId, int count, String name) {
+            this(index, itemId, skyblockId, count, name, List.of());
+        }
+
         Slot {
+            lore = excerpt(lore);
+            searchLore = lore.stream().map(line -> line.toLowerCase(java.util.Locale.ROOT)).toList();
             if (name.length() > 64) {
                 name = name.substring(0, Character.isHighSurrogate(name.charAt(63)) ? 63 : 64);
             }
         }
+    }
+
+    private static List<String> excerpt(List<String> lines) {
+        var out = new java.util.ArrayList<String>();
+        int remaining = 256;
+        for (String line : lines) {
+            if (out.size() == 12 || remaining <= 0) break;
+            var plain = new StringBuilder();
+            for (int i = 0; i < line.length() && remaining > 0;) {
+                int cp = line.codePointAt(i);
+                i += Character.charCount(cp);
+                if (cp == '§') {
+                    i++;
+                } else if (Character.charCount(cp) <= remaining) {
+                    plain.appendCodePoint(cp);
+                    remaining -= Character.charCount(cp);
+                } else break;
+            }
+            out.add(plain.toString());
+            remaining--;
+        }
+        return List.copyOf(out);
     }
 
     StoragePage {

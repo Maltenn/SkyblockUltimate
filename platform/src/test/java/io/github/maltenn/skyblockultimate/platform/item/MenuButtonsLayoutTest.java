@@ -44,4 +44,14 @@ class MenuButtonsLayoutTest {
         assertEquals("left", left.side());
         assertFalse(left.occupied().intersects(CHEST));
     }
+
+    @Test void allStoragePagesFitInColumns() {
+        var rail = MenuButtonsLayout.fit(TALL, 480, 270, 27, List.of(), "side");
+        assertEquals("right", rail.side());
+        assertEquals(27, rail.tabs().size());
+        for (var tab : rail.tabs()) {
+            assertTrue(tab.right() <= rail.occupied().right() && tab.bottom() <= TALL.bottom());
+            assertEquals(1, rail.tabs().stream().filter(tab::intersects).count());
+        }
+    }
 }

@@ -400,3 +400,14 @@ together take about 1.5 ms of every second of recorded play, drawing not include
   preparation and layer order, which can break with every Minecraft update. Do it only if `/sbu cost`
   on a real PC shows the scoreboard above about 0.3 ms per frame.
 - **Features.** No single one stands out; all together are about 0.15 % of the time.
+
+## Storage browser
+
+Both readers share tracker labels and compare snapshots before writing. The v2 design estimate
+is 29 pages × 45 slots × roughly 350 bytes ≈ 460 kB per profile at full occupancy. Escaping,
+UTF-8 glyphs and long IDs can exceed that estimate. Lore is limited to 12 lines and 256 UTF-16
+units including separators. Lowercase lore is prepared per slot. The live query and command
+query each retain one index by query and cache revision. Price updates invalidate the revision.
+Tabs cache by menu, revision, query, mode and Rift state. The existing panel registry rebuilds
+on changes and once a second. Rendering replays prepared lists. The browser refreshes ages
+once a minute and reuses grouped results. Search debounce runs on client ticks.

@@ -121,6 +121,8 @@ public final class StandardServices {
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
+    private final io.github.maltenn.skyblockultimate.core.item.MenuSearchState menuSearch = new io.github.maltenn.skyblockultimate.core.item.MenuSearchState();
+    public io.github.maltenn.skyblockultimate.core.item.MenuSearchState menuSearch() { return menuSearch; }
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
     private final RecipeRegistry recipes;
@@ -340,6 +342,12 @@ public final class StandardServices {
         services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
+        values.observe(SkyblockValues.PROFILE_ID, ignored -> menuPanels.invalidate());
+        services.register(io.github.maltenn.skyblockultimate.api.item.MenuSearch.class, menuSearch);
+        menuSearch.bind(() -> true, () -> {
+            menuPanels.invalidate();
+            menuButtons.invalidate();
+        });
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
         services.register(SignSuggestions.class, signSuggestions);
         textInputs = new TextInputRegistry(kernel.clientThread(), errors);

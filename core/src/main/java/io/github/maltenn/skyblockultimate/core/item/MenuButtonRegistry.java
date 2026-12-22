@@ -55,9 +55,16 @@ public final class MenuButtonRegistry implements MenuButtons {
         };
     }
 
+    private final java.util.Map<MenuButton, Id> owners = new java.util.WeakHashMap<>();
+
     public void used(MenuButton button) {
+        used(owners.get(button), button);
+    }
+
+    public void used(Id owner, MenuButton button) {
         thread.check("MenuButtons.used");
         for (var listener : List.copyOf(listeners)) {
+            if (owner != null && !owner.equals(listener.owner)) continue;
             try {
                 listener.action.accept(button);
             } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -67,26 +74,32 @@ public final class MenuButtonRegistry implements MenuButtons {
     }
 
     public List<MenuButton> buttons(Optional<Menu> menu) {
+        return buttons(menu, null);
+    }
+
+    public List<MenuButton> buttons(Optional<Menu> menu, String placement) {
         var result = new LinkedHashMap<String, MenuButton>();
         layout = "top";
-        visit(provider -> {
+        visit(entry -> {
+            var provider = entry.provider;
+            if (placement != null && !placement.equals(provider.layout())) return;
             var buttons = List.copyOf(provider.buttons(menu));
             if (result.isEmpty()) layout = provider.layout();
             for (var button : buttons) {
-                if (result.size() == 16) break;
-                result.putIfAbsent(button.id(), button);
+                if (result.size() == ("side".equals(layout) ? 27 : 16)) break;
+                if (result.putIfAbsent(button.id(), button) == null) owners.put(button, entry.owner);
             }
         });
         return List.copyOf(result.values());
     }
 
-    public void closed() { visit(Provider::closed); }
+    public void closed() { visit(entry -> entry.provider.closed()); }
 
-    private void visit(Consumer<Provider> action) {
+    private void visit(Consumer<Entry> action) {
         thread.check("MenuButtons.visit");
         for (var entry : List.copyOf(providers)) {
             try {
-                action.accept(entry.provider);
+                action.accept(entry);
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 providers.remove(entry);
                 errors.report(entry.owner, "menu buttons", e);

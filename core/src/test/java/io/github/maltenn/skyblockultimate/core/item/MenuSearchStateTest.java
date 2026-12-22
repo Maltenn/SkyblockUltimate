@@ -37,4 +37,16 @@ class MenuSearchStateTest {
         state.menuClosed(30_000_000_000L, 10);
         assertTrue(state.text().isEmpty());
     }
+
+    @org.junit.jupiter.api.Test
+    void cachedStackQuery() {
+        var state = new MenuSearchState();
+        state.set("ender pearl -cake >1m");
+        var id = java.util.Optional.of("ENDER_PEARL");
+        var price = java.util.OptionalDouble.of(1000001);
+        assertTrue(state.matches("Item", id, java.util.List.of(), price));
+        assertFalse(state.matches("Item", id, java.util.List.of("Cake"), price));
+        assertFalse(state.matches("Item", id, java.util.List.of(), java.util.OptionalDouble.empty()));
+        assertTrue(state.forQuery("rare").matches("Item", id, java.util.List.of("Rare"), price));
+    }
 }

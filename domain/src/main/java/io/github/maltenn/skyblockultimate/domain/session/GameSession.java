@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
+import io.github.maltenn.skyblockultimate.api.item.StoragePatterns;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
@@ -164,6 +166,12 @@ public final class GameSession {
         patterns.observed("Skyblocker CrystalsLocationsManager.java and MiningLocationLabel.java, SkyHanni DiscordLocationKey.kt, Skysoft SkyBlockLocationCatalog.kt", HollowsPatterns.AREA);
         patterns.observed("Skyblocker MiningLocationLabel.java (linked messages)", HollowsPatterns.NPC);
         patterns.observed("SkyHanni MobHighlight.kt", HollowsPatterns.CORLEONE);
+        patterns.observed("Skyblocker BackpackPreview.java", StoragePatterns.OVERVIEW);
+        patterns.observed("SkyHanni StorageApi.kt", StoragePatterns.ENDER, StoragePatterns.BACKPACK, StoragePatterns.RIFT);
+        patterns.add(StoragePatterns.STAR_ENDER, Confidence.UNVERIFIED, "Skysoft StorageOverlayController.kt, no example strings");
+        patterns.add(StoragePatterns.STAR_PACK, Confidence.UNVERIFIED, "Skysoft StorageOverlayController.kt, no example strings");
+        patterns.add(StoragePatterns.SLOTS, Confidence.UNVERIFIED, "Skyblocker BackpackPreview.java, no example strings");
+        patterns.add(StoragePatterns.REMOVED, Confidence.UNVERIFIED, "Skysoft StorageOverlayChat.kt, no example strings");
         patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
         patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);

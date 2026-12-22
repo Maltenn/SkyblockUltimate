@@ -72,7 +72,7 @@ public final class MenuExtras {
     private final Supplier<Optional<Prices>> prices;
     private final HudHost hud;
     private final ElementLayout layout = new ElementLayout(new MinecraftTextMeasurer());
-    private final MenuSearchState search = new MenuSearchState();
+    private final MenuSearchState search;
     private int boxX;
     private int boxY;
     private int boxWidth;
@@ -81,14 +81,19 @@ public final class MenuExtras {
 
     private final MenuButtonsHost buttons;
 
-    public MenuExtras(MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
+    public MenuExtras(MenuSearchState search, MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
+        this.search = search;
         this.buttons = buttons;
         this.bridge = bridge;
         this.panels = panels;
         this.state = state;
         this.onSkyblock = onSkyblock;
         this.searchOn = searchOn;
+        search.bind(this::searching, () -> {
+            panels.invalidate();
+            buttons.invalidate();
+        });
         this.keepSeconds = keepSeconds;
         this.prices = prices;
         this.hud = hud;
@@ -131,6 +136,12 @@ public final class MenuExtras {
     public Optional<Rect> searchBox() {
         return boxShown ? Optional.of(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT)) : Optional.empty();
     }
+
+    private Rect panelBounds = Rect.EMPTY;
+    private Rect previewBounds = Rect.EMPTY;
+
+    public Rect panelBounds() { return panelBounds; }
+    public Rect previewBounds() { return previewBounds; }
 
     private boolean searching() {
         return searchOn.getAsBoolean() && onSkyblock.getAsBoolean();
@@ -206,6 +217,7 @@ public final class MenuExtras {
     }
 
     private void drawMeasured(Screen screen, GuiGraphicsExtractor graphics) {
+        panelBounds = previewBounds = Rect.EMPTY;
         boxShown = false;
         if (!onSkyblock.getAsBoolean()) {
             return;
@@ -239,7 +251,9 @@ public final class MenuExtras {
                 var rail = buttons.arrange(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
                         frame, graphics.guiWidth(), graphics.guiHeight());
                 if (wantSearch) {
-                    drawSearch(graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
+                    boolean filtered = screen instanceof io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen local
+                            && local.owner().value().equals("items.storage");
+                    drawSearch(filtered, graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
                 }
                 buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
@@ -277,6 +291,7 @@ public final class MenuExtras {
         float y = Math.max(2, Math.min(slot.getY() + 1, graphics.guiHeight() - size.height() - 2));
         if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return false;
         painter.pushTransform(x, y, 1);
+        previewBounds = new Rect(x, y, size.width(), size.height());
         panels.hoverDrawList().replay(painter);
         painter.popTransform();
         return right;
@@ -302,13 +317,16 @@ public final class MenuExtras {
             x = Math.max(2, minX - 8 - PANEL_GAP - size.width());
         }
         float y = Math.max(2, minY - 18);
-        if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return;
+        var candidate = new Rect(x, y, size.width(), size.height());
+        if (buttons.lastLayout().occupied().intersects(candidate) || previewBounds.intersects(candidate)
+                || x < minX && candidate.right() > minX - 8) return;
+        panelBounds = candidate;
         painter.pushTransform(x, y, 1);
         panels.drawList().replay(painter);
         painter.popTransform();
     }
 
-    private void drawSearch(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
+    private void drawSearch(boolean filtered, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
                             List<SlotWidget> slots, int minX, int frameY, int maxX, MenuButtonsLayout rail) {
         ItemSearch query = search.search();
         int matches = 0;
@@ -318,6 +336,12 @@ public final class MenuExtras {
             for (SlotWidget slot : slots) {
                 if (io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.hidden(slot)) {
                     continue; // a hidden filler pane stays hidden while searching
+                }
+                // The browser already filtered before merging. Rechecking rendered names loses
+                // lore-only matches and applies price thresholds to the wrong stack size.
+                if (filtered && !(slot.slot().container instanceof Inventory)) {
+                    if (slot.slot().index >= 9 && !slot.slot().getItem().isEmpty()) matches++;
+                    continue;
                 }
                 ItemStack stack = slot.slot().getItem();
                 int x = slot.getX() + 1;
@@ -343,7 +367,7 @@ public final class MenuExtras {
         // The box sits above the menu's frame, as wide as the slots. A tall menu (six rows) leaves no
         // room there, so the box moves beside the frame, level with the title, instead of covering it.
         // Tabs standing on the menu push the box up (round 10); a list on the left takes the place beside it.
-        int over = rail.tabs().stream().mapToInt(tab -> frameY - (int) tab.y()).max().orElse(0);
+        int over = buttons.topLayout().tabs().stream().mapToInt(tab -> frameY - (int) tab.y()).max().orElse(0);
         int above = frameY - Math.max(0, over) - BOX_GAP - BOX_HEIGHT;
         int besideWidth = rail.side().equals("left") ? 0 : Math.min(120, minX - 8 - BOX_GAP - 2);
         if (above >= 2 || besideWidth < 80) {

@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.menu;
 
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
@@ -12,6 +14,11 @@ import org.slf4j.LoggerFactory;
 public final class ClientMenuHost implements ClientMenus {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private Handle active;
+    private final java.util.function.BiConsumer<Id, MenuButton> deliver;
+
+    public ClientMenuHost(java.util.function.BiConsumer<Id, MenuButton> deliver) {
+        this.deliver = deliver;
+    }
 
     @Override
     public Optional<Subscription> open(Id owner, Model model) {
@@ -39,8 +46,21 @@ public final class ClientMenuHost implements ClientMenus {
             this.client = client;
         }
 
+        Id owner() { return owner; }
         void tick() { update(model::tick); }
-        void click(int slot, int button) { update(() -> model.click(slot, button)); }
+        void click(int slot, int button) {
+            update(() -> {
+                var command = button == 0 ? model.command(slot) : Optional.<String>empty();
+                if (command.isEmpty()) {
+                    model.click(slot, button);
+                    return;
+                }
+                var action = new MenuButton("client_" + owner.value().replace('.', '_'), "Open",
+                        "minecraft:chest", command.get(), State.NORMAL, false);
+                close();
+                deliver.accept(owner, action);
+            });
+        }
 
         private void update(Runnable action) {
             if (active != this) return;

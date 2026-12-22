@@ -28,10 +28,26 @@ class StorageCodecTest {
     @Test
     void rejectsBrokenPagesAsAUnit() {
         String good = StorageCodec.encode(page("Gem"));
-        for (String bad : List.of("", "garbage", good.replace("v1", "v9"), good + "\n1|stone",
+        for (String bad : List.of("", "garbage", good.replace("v2", "v9"), good + "\n1|stone",
                 good + "\n0|stone||1|Duplicate", good + "\n45|stone||1|Outside", good + "\\",
                 good.replace("|45|", "|46|"), good.replace("|32|", "|0|"), good + "\\x")) {
             assertTrue(StorageCodec.decode(id, bad).isEmpty(), bad);
         }
+    }
+
+    @Test void legacyAndBoundedLore() {
+        String old = "v1\nPack|9|1\n0|stone||1|Item";
+        assertTrue(StorageCodec.decode(id, old).orElseThrow().slots().getFirst().lore().isEmpty());
+        var slot = new Slot(0, "stone", Optional.empty(), 1, "Item",
+                java.util.Collections.nCopies(14, "§a\ue003" + "x".repeat(22)));
+        assertEquals(12, new Slot(0, "stone", Optional.empty(), 1, "Item",
+                java.util.Collections.nCopies(15, "line")).lore().size());
+        assertEquals(11, slot.lore().size());
+        assertEquals(256, String.join("\n", slot.lore()).length());
+        assertTrue(slot.lore().getFirst().startsWith("\ue003"));
+        var page = new StoragePage(id, "Pack", 9, List.of(slot), 1);
+        var encoded = StorageCodec.encode(page);
+        assertEquals(page, StorageCodec.decode(id, encoded).orElseThrow());
+        assertTrue(StorageCodec.decode(id, encoded.replace("|11|", "|011|")).isEmpty());
     }
 }

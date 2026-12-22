@@ -15,7 +15,22 @@ import java.util.regex.Pattern;
  * with {@code -} must not ({@code -cake}). A price filter compares the stack's value:
  * {@code >1m}, {@code <500k}, {@code >=2.5b}. An empty query matches everything.
  */
-public final class ItemSearch {
+public final class ItemSearch implements io.github.maltenn.skyblockultimate.api.item.MenuSearch {
+    @Override public String query() { return text; }
+    @Override public ItemSearch forQuery(String words) { return parse(words); }
+
+    @Override
+    public boolean matches(String name, java.util.Optional<String> skyblockId, List<String> lore, OptionalDouble value) {
+        for (PriceFilter filter : prices) {
+            if (value.isEmpty() || !filter.test(value.getAsDouble())) return false;
+        }
+        if (include.isEmpty() && exclude.isEmpty()) return true;
+        String id = skyblockId.orElse("");
+        String haystack = COLOR.matcher(name + "\n" + String.join("\n", lore) + "\n" + id + "\n"
+                + id.replace('_', ' ')).replaceAll("").toLowerCase(Locale.ROOT);
+        return include.stream().allMatch(haystack::contains) && exclude.stream().noneMatch(haystack::contains);
+    }
+
     private static final Pattern PRICE = Pattern.compile("([<>]=?)(\\d+(?:\\.\\d+)?)([kmb]?)");
     private static final Pattern COLOR = Pattern.compile("§.");
 

@@ -167,6 +167,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
+| `items.storage` | Search cached Backpack, Ender and Rift pages in Storage or via `/sbu storage [words]` | `storage.panel`, `storage.tabs`, `storage.rows`, `storage.lore`, `storage.sacks` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -1592,7 +1593,7 @@ hover rebuild, within a second.
 `items.storage_pages_known` and `items.storage_free_slots` count cached pages and their free slots
 on this profile. `items.storage_base_value` sums their base values and refreshes when prices change.
 All three clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
-once with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and the boolean `full`.
+once with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and the boolean `full`.
 
 ### Not verified yet
 
@@ -1603,10 +1604,48 @@ titles including single-page chests and skinned backpacks, navigation slots 0–
 without a new title. Check tooltip clearance and head, pet and enchanted item icons at GUI scales
 2, 3 and auto on 1920 × 1080 and in a narrow window.
 
-Outside this release are the unified storage browser and cross-page search (`item-storage`),
-inventory backpack item previews, Rift Storage, sacks, vaults, island chests and page-arrow
-previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
-enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
+Cards omit full stack data and glint. Base prices exclude enchantments, reforges and stars.
+
+## Storage browser (items.storage)
+
+Open every page once on this profile. Type in the normal search box in Storage or on a page.
+The real slots stay in place. A panel lists up to three matching stacks per other page, with
+counts, ages and values. An unseen page contributes no hits. Where the overview gives a backpack
+size, the browser shows its capacity. Free space stays unknown until the page is opened.
+
+Use `/sbu storage [words]` anywhere in SkyBlock. Without words, browse cached layouts with All,
+Ender, Backpacks, Rift and the arrows. With words, results combine stacks with the same ID and
+name, sorted by total known value then count. Hover to check quantities and ages by page.
+Search covers name, ID and the first 12 lore lines (256 characters total). Try
+`/sbu storage hyperion -cake >1m`. Price tests use each stack before merging. Missing prices
+fail price tests. NPC profiles use NPC values. Older v1 snapshots remain searchable without lore.
+
+Click a tab, a cached stack or the page information item to request one real page. For merged
+stacks the tooltip names the first destination. Only the platform can send the command, once
+through the shared Hypixel gate. Nothing moves items or clicks server slots. Rift pages are
+view-only, with no tabs. While in the Rift all opening is disabled. The browser is SAFE and on
+by default. No alerts or chat output.
+
+Under `items.storage`, `panel` defaults on, `rows` defaults to 8 (3–20), `tabs` defaults to
+`matches` (also `all` or `off`), `lore` defaults on for new captures and `sacks` defaults off.
+Sack amounts come from Sack Contents. The shared preview tracker stores one label per page,
+including `rift.N`. Ages use the preview's `stale_hours`. Overview panes and removal chat clear
+removed backpacks. Unchanged revisits refresh age in memory only.
+
+[Widget values and triggers](customization.md#storage-browser) include used slots, full,
+stale and unseen pages, oldest age, search hits and pages, command entry, accepted page
+requests and settled searches. Sources include SkyHanni StorageApi.kt, Skyblocker
+BackpackPreview.java, Skysoft StorageOverlayController.kt and StorageOverlayChat.kt.
+SkyOcean inspired merging and the Rift guard.
+
+### Not verified yet
+
+Record plain and ✦ page titles, both Rift pages, reduced Ender totals such as (4/5), locked
+overview variants, backpack capacity lore, removal and possible placement messages, and an
+item lore fixture. Check /enderchest N and /backpack N on each island, including server
+restrictions in Dungeons and Kuudra. Verify the local Rift block and tooltip clearance at
+each GUI scale. Inventory backpacks, Toolkits, island chests, vaults and page-arrow previews
+are outside this browser.
 
 ## Menu panels (`MenuPanels` service)
 

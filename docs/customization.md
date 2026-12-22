@@ -456,7 +456,20 @@ and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_to
 [Storage previews](prices.md#backpack-and-ender-chest-previews-379) publish
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
-with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and `full`.
+
+<a id="storage-browser"></a>
+**Storage browser** publishes positive counts only. Names below include the full prefix.
+
+| Value or trigger | Meaning or fields |
+| --- | --- |
+| `items.storage_search_hits`, `items.storage_search_pages` | Matching stacks and distinct pages, including the open page |
+| `items.storage_used_slots`, `items.storage_full_pages` | Occupied slots and pages with no free slots |
+| `items.storage_stale_pages`, `items.storage_unseen_pages` | Pages past the preview age limit and overview pages without a snapshot |
+| `items.storage_oldest_hours` | Whole hours since the oldest observation |
+| `items.storage_open` | Command entry with `query` |
+| `items.storage_page_opened` | After sending a request, `kind`, `page`, `source` (tab or browser). Server acceptance is unknown. |
+| `items.storage_search` | Once per nonempty query after 500 ms without edits, `query`, `hits`, `pages` |
 
 [Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,
 `items.sacks_kinds`, `items.sacks_unpriced`, `items.sacks_full`, `items.sacks_near_full`,

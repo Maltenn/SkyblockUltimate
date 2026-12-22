@@ -26,6 +26,8 @@ public interface ClientMenus {
         List<MenuItem> items();
         /** Plain left (0) or right (1) click on a chest slot. */
         void click(int slot, int button);
+        /** Optional single command for a deliberate left click, instead of local click handling. */
+        default Optional<String> command(int slot) { return Optional.empty(); }
         /** Advances one tick while open. */
         default void tick() {}
         /** Optional mark for hosts that support slot decorations. */

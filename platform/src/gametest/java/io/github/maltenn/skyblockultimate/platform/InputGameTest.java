@@ -7,6 +7,11 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.SlotLock;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
+import java.util.Map;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -70,6 +75,7 @@ final class InputGameTest {
             commandKey();
             itemWiki();
             menuSearch();
+            storageBrowser();
             chatCalculator();
             signCalculator();
             chatCopy();
@@ -263,6 +269,92 @@ final class InputGameTest {
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(3);
         }
+    }
+
+    private void storageClick(double[] point) {
+        check.accept("storage target exists", point != null);
+        if (point == null) return;
+        context.getInput().setCursorPos(point[0], point[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+    }
+
+    private double[] centre(Rect r, double scale) {
+        return new double[]{r.centerX() * scale, r.centerY() * scale};
+    }
+
+    private void storageBrowser() {
+        var sent = new CopyOnWriteArrayList<String>();
+        var original = context.computeOnClient(c -> {
+            var sink = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return sink;
+        });
+        try {
+            context.runOnClient(c -> {
+                mod.services().menuSearch().clear();
+                mod.session().accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+                mod.session().accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+            });
+            var chest = new SimpleContainer(27);
+            chest.setItem(9, new ItemStack(Items.TORCH));
+            chest.setItem(10, new ItemStack(Items.COAL));
+            openChest("Ender Chest (1/9)", chest);
+            context.getInput().pressKey(InputConstants.KEY_E);
+            context.waitTicks(6);
+            context.runOnClient(c -> mod.services().triggers().fire(Id.of("items.storage_open"), Map.of("query", "")));
+            context.waitTicks(5);
+            storageClick(SbuClientGameTest.slotCentre(context, 2, false));
+            check.accept("Backpacks hides the cached ender page", storageEmpty(9));
+            storageClick(SbuClientGameTest.slotCentre(context, 1, false));
+            check.accept("Ender shows both items", !storageEmpty(9) && !storageEmpty(10));
+            storageClick(context.computeOnClient(c -> mod.menuExtras().searchBox()
+                    .map(box -> centre(box, c.getWindow().getGuiScale())).orElse(null)));
+            for (int key : new int[]{InputConstants.KEY_T, InputConstants.KEY_O, InputConstants.KEY_R}) {
+                context.getInput().pressKey(key);
+                context.waitTicks(2);
+            }
+            check.accept("box filters the local chest", !storageEmpty(9) && storageEmpty(10)
+                    && context.computeOnClient(c -> mod.menuExtras().searchText().equals("tor")));
+            storageClick(SbuClientGameTest.slotCentre(context, 9, false));
+            check.accept("browser sends once " + sent, sent.equals(List.of("enderchest 1")));
+
+            var overview = new SimpleContainer(27);
+            overview.setItem(9, new ItemStack(Items.ENDER_CHEST));
+            openChest("Storage", overview);
+            var at = SbuClientGameTest.slotCentre(context, 9, false);
+            if (at != null) context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(6);
+            var target = context.computeOnClient(c -> {
+                var panel = mod.menuExtras().panelBounds();
+                var preview = mod.menuExtras().previewBounds();
+                var tab = mod.menuButtons.bounds("storage_ender_1").orElse(Rect.EMPTY);
+                int[] tip = TooltipScrollHost.lastPlaced();
+                var tooltip = new Rect(tip[0], tip[1], tip[2], tip[3]);
+                if (tooltip.width() == 0 || panel.width() == 0 || preview.width() == 0 || tab.width() == 0
+                        || panel.intersects(preview) || tab.intersects(preview) || tab.intersects(panel)
+                        || tab.intersects(tooltip) || panel.intersects(tooltip)) return null;
+                return centre(tab, c.getWindow().getGuiScale());
+            });
+            check.accept("storage tab and panel clear the preview and tooltip", target != null);
+            storageClick(target);
+            check.accept("tab sends once " + sent, sent.equals(List.of("enderchest 1", "enderchest 1")));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                mod.commandKeys().sender.sink = original;
+                mod.services().menuSearch().clear();
+            });
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.waitTicks(3);
+        }
+    }
+
+    private boolean storageEmpty(int slot) {
+        return context.computeOnClient(c -> c.gui.screen() instanceof
+                net.minecraft.client.gui.screens.inventory.ContainerScreen chest
+                && chest.getMenu().getContainer().getItem(slot).isEmpty());
     }
 
     /** "=12*3" then Enter puts the result in the chat field without sending anything. */
