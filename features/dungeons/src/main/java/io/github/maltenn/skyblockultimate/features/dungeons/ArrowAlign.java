@@ -196,7 +196,7 @@ public final class ArrowAlign implements Feature {
         exact.set(solution.exact());
         if (done || !settings.get(MARKS)) marks.clear();
         else marks.update(new ArrowMarks.View(board, solution, settings.get(SHOW_DONE),
-                color(settings.get(COLOR_NEXT), 0xFF9ECE6A), color(settings.get(COLOR_UNSURE), 0xFFE0AF68)));
+                PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A), PuzzleSupport.color(settings.get(COLOR_UNSURE), 0xFFE0AF68)));
         String count = clicks + " clicks";
         if (done) show(new Card(count, "0 frames left", "Done", Tone.SUCCESS));
         else if (solution.exact()) show(new Card(count, frames(left) + " left", "Solved", Tone.ACCENT));
@@ -224,14 +224,5 @@ public final class ArrowAlign implements Feature {
         shown = next;
         if (next == null) card.clear();
         else card.set(next);
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        try {
-            return HexFormat.fromHexDigits(text) | (text.length() == 6 ? 0xFF000000 : 0);
-        } catch (IllegalArgumentException invalid) {
-            return fallback;
-        }
     }
 }

@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -88,7 +87,7 @@ public final class TeleportMaze implements Feature {
     @Override
     public void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
-        name = expression(TeleportPatterns.PUZZLE);
+        name = PuzzleSupport.compiled(game, TeleportPatterns.PUZZLE);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -97,7 +96,7 @@ public final class TeleportMaze implements Feature {
         var values = context.service(Values.class);
         scheduler = context.scheduler();
         player = context.service(PlayerPosition.class);
-        puzzle = expression(DungeonText.PUZZLE);
+        puzzle = PuzzleSupport.compiled(game, DungeonText.PUZZLE);
         state = context.own(values.publish(STATE));
         left = context.own(values.publish(LEFT));
         jumps = context.own(values.publish(JUMPS));
@@ -139,14 +138,6 @@ public final class TeleportMaze implements Feature {
 
     static Element content(ValueReader values) {
         return DungeonCard.alone(values, part(values));
-    }
-
-    private Pattern expression(TextPattern pattern) {
-        try {
-            return game.compiled(pattern);
-        } catch (IllegalArgumentException missing) {
-            return pattern.compiled();
-        }
     }
 
     private void finishRun() {
@@ -314,8 +305,8 @@ public final class TeleportMaze implements Feature {
             visible.retainAll(log.used());
             marks.update(new TeleportMarks.View(settings.get(SHOW_USED) ? Set.copyOf(visible) : Set.of(),
                     log.candidates(), answer, centre ? log.start() : Optional.empty(),
-                    centre ? log.end() : Optional.empty(), color(settings.get(COLOR_GOOD), 0xFF9ECE6A),
-                    color(settings.get(COLOR_USED), 0xFFF7768E)));
+                    centre ? log.end() : Optional.empty(), PuzzleSupport.color(settings.get(COLOR_GOOD), 0xFF9ECE6A),
+                    PuzzleSupport.color(settings.get(COLOR_USED), 0xFFF7768E)));
         } else marks.clear();
     }
 
@@ -365,16 +356,5 @@ public final class TeleportMaze implements Feature {
         String hint = "Pad found" + (metres == null ? "" : ", " + metres + " m " + direction);
         return new Card(count, hint, method + (answer.exact() ? "" : " ?"),
                 answer.exact() ? Tone.SUCCESS : Tone.WARNING);
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        int value = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return fallback;
-            value = value * 16 + digit;
-        }
-        return value;
     }
 }

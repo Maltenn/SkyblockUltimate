@@ -7,7 +7,6 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -72,7 +71,7 @@ public final class SilverfishPath implements Feature {
     @Override
     public void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
-        name = expression(SilverfishPatterns.PUZZLE);
+        name = PuzzleSupport.compiled(game, SilverfishPatterns.PUZZLE);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -116,14 +115,6 @@ public final class SilverfishPath implements Feature {
 
     static Element content(ValueReader values) {
         return DungeonCard.alone(values, part(values));
-    }
-
-    private Pattern expression(TextPattern pattern) {
-        try {
-            return game.compiled(pattern);
-        } catch (IllegalArgumentException missing) {
-            return pattern.compiled();
-        }
     }
 
     private void finishRun() {
@@ -297,8 +288,8 @@ public final class SilverfishPath implements Feature {
             return;
         }
         marks.update(new SilverfishMarks.View(board, plan.pushes(), settings.get(FULL_PATH),
-                settings.get(HIT_MARKS), color(settings.get(COLOR_NEXT), 0xFF9ECE6A),
-                color(settings.get(COLOR_LATER), 0xFF7AA2F7)));
+                settings.get(HIT_MARKS), PuzzleSupport.color(settings.get(COLOR_NEXT), 0xFF9ECE6A),
+                PuzzleSupport.color(settings.get(COLOR_LATER), 0xFF7AA2F7)));
     }
 
     private Card view() {
@@ -320,16 +311,5 @@ public final class SilverfishPath implements Feature {
         };
         return new Card(plan == null ? 0 : plan.pushes().size(), hint,
                 tentative ? "tentative ?" : status.replace('_', ' '), tone);
-    }
-
-    private static int color(String text, int fallback) {
-        if (text.length() != 6 && text.length() != 8) return fallback;
-        int value = text.length() == 6 ? 255 : 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = Character.digit(text.charAt(i), 16);
-            if (digit < 0) return fallback;
-            value = value * 16 + digit;
-        }
-        return value;
     }
 }
