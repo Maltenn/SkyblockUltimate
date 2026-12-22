@@ -48,15 +48,17 @@ Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's D
 
 **Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only.
 
-**Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready.
+**Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 
-### 7. Two Hypixel rule calls
+### 7. Three Hypixel rule calls
 
 *Marc · 5 min*
 
 The Inferno minion fuel guard stops your first click on the fuel or the pickup button so you do not lose it. Keeping the SkyBlock resource pack between servers answers the pack request without reloading. Hypixel's rules do not clearly allow either.
 
 **Recommended:** Leave the guard off by default, as it is now, and keep the resource pack feature on hold.
+
+**Also:** a carry tracker (`combat-carry`) would count slayer, dungeon and Kuudra runs per customer. It sends nothing and SkyHanni has one, but Hypixel's rules list boosting as disallowed. The brief is ready; it stays on hold until you answer.
 
 ## This week
 
