@@ -1,0 +1,129 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Visible reach for BUILDERS_WAND (Skysoft items.json and Skyblocker BuildersWandPreview.java).
+ * The same-state, air-only model and 241 block limit come from Skyblocker
+ * BuildersWandPreview.java (LGPL-3.0-or-later) and await a live check.
+ */
+@RegisterFeature(id = "items.wand_preview", islands = {"dynamic", "private_island", "garden"})
+public final class WandPreview implements Feature {
+    static final int MAX_BLOCKS = 241;
+    static final int REREAD_TICKS = 4;
+    private static final String ID = "items.wand_preview";
+    public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
+    public static final Setting<Boolean> COUNT = Setting.toggle(ID + ".count", true);
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
+    public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
+    public static final ValueKey<String> BLOCK = ValueKey.of(ID + "_block", String.class);
+    public static final ValueKey<Boolean> PARTIAL = ValueKey.of(ID + "_partial", Boolean.class);
+    public static final Id USED = Id.of("items.wand_used");
+
+    private Values values;
+    private Settings settings;
+    private VisibleBlocks world;
+    private PlayerPosition player;
+    private WorldShapes.Handle shapes;
+    private ValuePublisher<Long> blocks;
+    private ValuePublisher<String> block;
+    private ValuePublisher<Boolean> partial;
+    private boolean held;
+    private Vec3 target;
+    private int remaining;
+    private FacePlane plane;
+    private List<Shape> drawn = List.of();
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        world = context.service(VisibleBlocks.class);
+        player = context.service(PlayerPosition.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        blocks = context.own(values.publish(BLOCKS));
+        block = context.own(values.publish(BLOCK));
+        partial = context.own(values.publish(PARTIAL));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> checkHand()));
+        for (Setting<?> setting : List.of(BOXES, COUNT, OPACITY)) {
+            context.own(settings.onChange(setting, ignored -> draw()));
+        }
+        var triggers = context.service(Triggers.class);
+        context.on(BlockUsed.class, use -> {
+            if (!held) return;
+            remaining = 0;
+            if (!world.available()) clear();
+            if (!drawn.isEmpty() && plane.target().equals(use.position())) {
+                triggers.fire(USED, Map.of("blocks", plane.partial() ? -1L : (long) plane.cells().size(),
+                        "block", plane.block()));
+            }
+        });
+        checkHand();
+        context.scheduler().every(1, this::tick);
+    }
+
+    private void checkHand() {
+        var item = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        held = item != null && "BUILDERS_WAND".equals(item.id());
+        if (!held) clear();
+    }
+
+    private void tick() {
+        if (!held) return;
+        var hit = world.available() ? player.target().orElse(null) : null;
+        if (hit == null) {
+            clear();
+            return;
+        }
+        if (hit.position().equals(target) && --remaining > 0) return;
+        target = hit.position();
+        remaining = REREAD_TICKS;
+        var next = world.facePlane(MAX_BLOCKS).orElse(null);
+        if (!world.available()) {
+            clear();
+        } else if (!Objects.equals(next, plane)) {
+            plane = next;
+            draw();
+        }
+    }
+
+    private void clear() {
+        target = null;
+        if (plane == null) return;
+        plane = null;
+        draw();
+    }
+
+    private void draw() {
+        var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane,
+                settings.get(BOXES), settings.get(COUNT), settings.get(OPACITY));
+        if (!marks.equals(drawn)) {
+            drawn = marks;
+            shapes.set(marks);
+        }
+        boolean shown = !marks.isEmpty();
+        publish(BLOCKS, blocks, shown && !plane.partial() ? (long) plane.cells().size() : null);
+        publish(BLOCK, block, shown ? plane.block() : null);
+        publish(PARTIAL, partial, shown && plane.partial() ? Boolean.TRUE : null);
+    }
+
+    private <T> void publish(ValueKey<T> key, ValuePublisher<T> publisher, T value) {
+        if (Objects.equals(values.get(key).orElse(null), value)) return;
+        if (value == null) publisher.clear();
+        else publisher.set(value);
+    }
+}

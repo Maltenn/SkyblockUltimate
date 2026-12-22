@@ -2849,3 +2849,43 @@ prompt or chat offer with `name` and `id` (empty for searches).
 
 Check rune and potion matches on Coflnet, whether other mods also use F6, and whether
 Coflnet keeps both addresses working.
+
+## Builder's Wand preview (items.wand_preview)
+
+Hold a Builder's Wand on the Private Island or in the Garden and aim at a block with air
+in front. Translucent boxes mark possible placements and a count appears at the aimed face.
+Both respect depth. Look away or switch items to clear them. There are no cards or alerts.
+The count estimates reach without checking inventory or wand storage.
+
+Skysoft item data (`items.json` and `obtain_sources.json`) and Skyblocker identify the wand
+as `BUILDERS_WAND`. We check only that SkyBlock ID. The reach model (from Skyblocker
+`BuildersWandPreview.java`, unverified, LGPL-3.0-or-later) follows the four sides in the
+vanilla crosshair face's plane. Each block must have the exact same state and air in front.
+We only follow faces with a clear view to their centre. Cover can cut off a whole section,
+so the game may place more blocks than we show.
+
+The preview refreshes on a new target, every four ticks on the same block and on the tick
+after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
+It signals an incomplete scan. A narrow strip can exhaust the rays before 241 cells.
+
+### Settings
+
+- `items.wand_preview.enabled` defaults on.
+- `items.wand_preview.boxes` and `items.wand_preview.count` default on.
+- `items.wand_preview.opacity` controls box opacity from 10 to 80 percent (default 35).
+
+### Values and triggers
+
+While marks are visible, `items.wand_preview_block` holds the aimed block ID.
+`items.wand_preview_blocks` holds the visible count for a complete scan.
+An incomplete scan publishes only `true` for `items.wand_preview_partial` in place of the count.
+All three disappear when the preview clears.
+
+`items.wand_used` means a right-click was seen on the previewed block. The server may refuse it.
+Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial scan).
+
+### Not verified yet
+
+Record the real cap and what happens above it, whether grass, water or snow count as free,
+and whether the state or just the block type must match. Check visited and co-op islands,
+Garden plot borders and whether vanilla crosshair reach matches the wand's reach.

@@ -3575,6 +3575,27 @@
           "features": ["farm-contest-rewards"],
           "enable": ["garden.contest_rewards", "garden.contest"],
           "optional": true
+        },
+        {
+          "id": "wand_preview",
+          "title": "Builder's Wand preview",
+          "where": "Private Island or Garden",
+          "todo": [
+            "Hold a Builder's Wand, aim at a wall of one block type",
+            "Compare the boxes, then right-click",
+            "Try stairs facing two ways and a wall over 241",
+            "Put a block in front of part of the wall"
+          ],
+          "judge": [
+            "Placed blocks match the boxes",
+            "Label count matches what was placed",
+            "No box behind a wall or another block",
+            "Note what the game does above 241 blocks",
+            "Note if grass or water in front still places"
+          ],
+          "features": ["item-wand-preview"],
+          "enable": ["items.wand_preview"],
+          "optional": true
         }
       ]
     },
@@ -4152,6 +4173,28 @@
             "dungeons.kuudra_records"
           ],
           "optional": true
+        },
+        {
+          "id": "kuudra_priority",
+          "title": "Kuudra crate priority",
+          "where": "Kuudra, supplies phase",
+          "optional": true,
+          "todo": [
+            "Stand on your pre spot before Elle's platform line",
+            "Watch the crates fall; note which spot is empty",
+            "Play with a party member who runs Odin if you can",
+            "Follow the advice until it disappears"
+          ],
+          "judge": [
+            "Pre spot matches where you stood",
+            "Missing spot matches the empty one",
+            "Advice matches the party's crate plan",
+            "Card and label go once the crate is in",
+            "Nothing is sent to party chat",
+            "Note the Giant's held item and Elle's line order"
+          ],
+          "features": ["kuudra-crate-priority"],
+          "enable": ["combat.kuudra_priority", "combat.kuudra_supplies"]
         }
       ]
     },
@@ -4464,6 +4507,26 @@
           ],
           "features": ["diana-sphinx"],
           "enable": ["world.diana_sphinx", "world.diana_rare"],
+          "optional": true
+        },
+        {
+          "id": "diana_crown",
+          "title": "Crown of Avarice",
+          "where": "Hub, while Diana is mayor, Crown of Avarice worn",
+          "todo": [
+            "Record with /sbu record, Crown of Avarice on",
+            "Dig burrows and kill Mythological mobs",
+            "Warp to another Hub lobby and keep digging"
+          ],
+          "judge": [
+            "Gained matches the Coins Consumed change",
+            "No gain counted right after the warp",
+            "Card hidden until the first gain",
+            "Note whether lore updates after every gain",
+            "Note the Magic Find line under Coins Consumed"
+          ],
+          "features": ["diana-crown"],
+          "enable": ["world.diana_crown"],
           "optional": true
         },
         {

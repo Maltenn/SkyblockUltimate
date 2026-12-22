@@ -84,6 +84,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
+| [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
@@ -194,6 +195,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
+| [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -215,6 +217,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
 | [Diana Magic Find](combat-fishing.md#diana-magic-find) | Last, best, average, trend and drop counts by reward | `world.diana_magic_find` with `.hud`, `.scope`, `.rows`, `.show_missing`, `.record_line` and `.sound` |
+| [Crown of Avarice](combat-fishing.md#crown-of-avarice-worlddiana_crown) | Coins your Crown of Avarice consumed this session, this term and on the profile, with time to the next digit and to 1B | `world.diana_crown` with `.hud`, `.maxed_line`, `.sound` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
@@ -404,6 +407,8 @@ Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` o
 `items.bazaar_flip_tax_percent`, `items.bazaar_flip_sales` and `items.bazaar_flip_best_item`.
 Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
 
+Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
+
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
 `items.equipment_gloves` (name or `Empty`, absent while unknown) and `items.equipment_known`
@@ -521,6 +526,13 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.kuudra_pearl_aligned` (boolean), `combat.kuudra_pearl_landing_tenths` and
 `combat.kuudra_spots_known`. Rules can use `combat.kuudra_pearl_thrown` (distance, flight_seconds,
 miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
+
+[Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) publishes
+`combat.kuudra_pre`, `combat.kuudra_missing`, `combat.kuudra_priority`,
+`combat.kuudra_priority_pickup` and `combat.kuudra_priority_drop`. Rules can use
+`combat.kuudra_pre_set` (spot, late, manual), `combat.kuudra_crate_missing` (spot, source),
+`combat.kuudra_priority_advice` (pickup, drop, text, step) and
+`combat.kuudra_priority_done` (pickup, how). Triggers omit names.
 
 [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) publishes `combat.kuudra_keys_faction`,
 `combat.kuudra_keys_reputation`, `combat.kuudra_keys_tier`, `combat.kuudra_keys_held`,
@@ -1091,6 +1103,7 @@ Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `dian
 Diana Sphinx supplies values `diana.sphinx_question`, `diana.sphinx_answer`, `diana.sphinx_state`, `diana.sphinx_right` and `diana.sphinx_wrong` and triggers `diana.sphinx_question` (`question`, `known`), `diana.sphinx_answer` (`question`, `letter`, `text`), `diana.sphinx_unknown` (`question`), `diana.sphinx_mismatch` (`question`, `answer`) and `diana.sphinx_result` (`right`, `question`).
 Diana fight timers supply `diana.time_started` (kind and owner) and `diana.time_ended` (also fight and alive tenths, quality flags, cocoon, outcome, record, best, average and kills).
 Diana Magic Find publishes `diana.magic_find_last`, `diana.magic_find_last_reward` (key), `diana.magic_find_best` and `diana.magic_find_average` (one decimal) across all own readings in the chosen scope. All four are absent until a reading exists.
+Crown of Avarice publishes `diana.crown_coins`, `diana.crown_percent`, `diana.crown_magic_find`, `diana.crown_session`, `diana.crown_per_hour`, `diana.crown_term`, `diana.crown_total`, `diana.crown_maxed`, `diana.crown_next_digit_seconds` and `diana.crown_maxed_seconds`, and fires `diana.crown_gain` (`coins`, `crown`, `session`, `term`), `diana.crown_digit` (`digits`, `crown`) and `diana.crown_maxed` (`maxed`).
 `diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
 Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).

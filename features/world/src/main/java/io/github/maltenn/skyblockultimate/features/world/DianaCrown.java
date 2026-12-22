@@ -1,0 +1,175 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "world.diana_crown", islands = {"hub"})
+public final class DianaCrown implements Feature {
+    private static final String PREFIX = "world.diana_crown.";
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> MAXED_LINE = Setting.toggle(PREFIX + "maxed_line", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
+    static final ValueKey<DianaCrownCard> CARD = ValueKey.of("diana.crown_card", DianaCrownCard.class);
+    static final ValueKey<Long> SESSION = ValueKey.of("diana.crown_session", Long.class);
+    static final ValueKey<Boolean> RECENT = ValueKey.of("diana.crown_recent", Boolean.class);
+    static final Id GAIN = Id.of("diana.crown_gain");
+    static final Id DIGIT = Id.of("diana.crown_digit");
+    static final Id MAXED = Id.of("diana.crown_maxed");
+
+    private final DianaCrownWatch watch = new DianaCrownWatch();
+    private final List<ValuePublisher<?>> outputs = new ArrayList<>();
+    private ValuePublisher<Long> coins, session, rate, term, total, maxed, nextSeconds, maxSeconds;
+    private ValuePublisher<Double> percent, magicFind;
+    private ValuePublisher<DianaCrownCard> card;
+    private ValuePublisher<Boolean> recent;
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private Tracker tracker;
+    private DianaCrownBook book;
+    private Triggers triggers;
+    private Alerts alerts;
+    private DianaCrownReading worn;
+    private long recentUntil;
+
+    private <T> ValuePublisher<T> output(FeatureContext context, ValueKey<T> key) {
+        var publisher = context.own(values.publish(key));
+        outputs.add(publisher);
+        return publisher;
+    }
+
+    private ValuePublisher<Long> counter(FeatureContext context, String name) {
+        return output(context, ValueKey.of("diana.crown_" + name, Long.class));
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("diana_crown"));
+        book = new DianaCrownBook(tracker);
+        coins = counter(context, "coins");
+        session = output(context, SESSION);
+        rate = counter(context, "per_hour");
+        term = counter(context, "term");
+        total = counter(context, "total");
+        maxed = counter(context, "maxed");
+        nextSeconds = counter(context, "next_digit_seconds");
+        maxSeconds = counter(context, "maxed_seconds");
+        percent = output(context, ValueKey.of("diana.crown_percent", Double.class));
+        magicFind = output(context, ValueKey.of("diana.crown_magic_find", Double.class));
+        card = output(context, CARD);
+        recent = output(context, RECENT);
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_crown")
+                .name("Crown of Avarice").placement(Placement.below(Id.of("world.diana_magic_find"), 4))
+                .happening(r -> r.get(RECENT).orElse(false))
+                .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
+                        .orElse(Element.EMPTY))
+                .preview(CARD, DianaCrownCard.preview()).preview(RECENT, true).build()));
+        for (var key : List.of(SkyblockValues.PROFILE, SkyblockValues.PROFILE_ID, SkyblockValues.ISLAND,
+                SkyblockValues.SERVER, RITUAL))
+            context.own(values.observe(key, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.ARMOR_HELMET, ignored -> sample()));
+        context.own(settings.onChange(HUD, ignored -> refresh()));
+        context.scheduler().every(20, () -> {
+            if (values.get(SESSION).isPresent()) refresh();
+        });
+        reset();
+        if (active()) refresh();
+    }
+
+    private boolean active() {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("hub"::equals).isPresent()
+                && values.get(RITUAL).orElse(true);
+    }
+
+    private void reset() {
+        // The cached helmet can still belong to the previous world. Wait for a fresh sample.
+        worn = null;
+        recentUntil = 0;
+        watch.reset();
+        outputs.forEach(ValuePublisher::clear);
+        if (active()) book.advance(MythTerm.termYear(clock.instant()));
+    }
+
+    private void sample() {
+        if (!active()) return;
+        var helmet = values.get(SkyblockValues.ARMOR_HELMET);
+        if (helmet.filter(DianaCrownReading::crown).isEmpty()) {
+            watch.reset();
+            worn = null;
+            refresh();
+            return;
+        }
+        worn = DianaCrownReading.read(helmet.orElseThrow()).orElse(null);
+        if (worn == null) {
+            refresh();
+            return;
+        }
+        var gain = watch.sample(worn);
+        if (gain.coins() > 0) {
+            book.add(MythTerm.termYear(clock.instant()), gain);
+            recentUntil = clock.millis() + 600_000;
+        }
+        refresh();
+        if (gain.coins() == 0) return;
+        long count = worn.coins();
+        triggers.fire(GAIN, Map.of("coins", gain.coins(), "crown", count,
+                "session", (long) tracker.session("coins"), "term", book.coins()));
+        if (gain.digit()) triggers.fire(DIGIT, Map.of("digits", (long) Long.toString(count).length(), "crown", count));
+        if (gain.maxed()) {
+            triggers.fire(MAXED, Map.of("maxed", book.maxed()));
+            if (settings.get(MAXED_LINE)) {
+                alerts.line("Crown of Avarice maxed · swap to your next crown", 4);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
+            }
+        }
+    }
+
+    private static <T extends Number> void publish(ValuePublisher<T> output, T value) {
+        if (value.doubleValue() > 0) output.set(value);
+        else output.clear();
+    }
+
+    private void refresh() {
+        if (!active()) return;
+        book.advance(MythTerm.termYear(clock.instant()));
+        long earned = (long) tracker.session("coins");
+        long hourly = Math.round(tracker.perHour("coins"));
+        var view = new DianaCrownCard(worn == null ? 0 : worn.coins(), worn == null ? 0 : worn.magicFind().orElse(0),
+                earned, hourly, book.coins(), (long) tracker.total("coins"), book.totalMaxed());
+        publish(coins, view.coins());
+        publish(session, earned);
+        publish(rate, hourly);
+        publish(term, view.term());
+        publish(total, view.total());
+        publish(maxed, book.maxed());
+        boolean participating = worn != null && earned > 0;
+        publish(percent, participating ? view.percent() : 0.0);
+        publish(magicFind, view.magicFind());
+        publish(nextSeconds, participating ? view.seconds(DianaCrownWatch.nextDigit(view.coins())) : 0L);
+        publish(maxSeconds, participating ? view.seconds(DianaCrownWatch.MAX) : 0L);
+        if (participating && settings.get(HUD)) card.set(view);
+        else card.clear();
+        if (earned == 0 || clock.millis() >= recentUntil) recentUntil = 0;
+        if (participating && recentUntil != 0) recent.set(true);
+        else recent.clear();
+    }
+}

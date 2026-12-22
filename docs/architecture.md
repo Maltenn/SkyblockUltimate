@@ -193,6 +193,7 @@ Its optional `look()` and `walkSpeed()` return client yaw and pitch and the esti
 Its independent experimental `target()` reads only the vanilla crosshair block id and corner, with `targetAvailable()` false if the read fails or has no source.
 `aim(reach)` returns the first block surface along the camera ray, ignoring fluids and clamping finite reach to 1–48 blocks. Misses, non-finite reach and missing players give an empty result. `aimAvailable()` reports hook health independently of movement and crosshair reads.
 Experimental `VisibleBlocks.near(ids, radius)` returns up to 200 visible blocks nearest first within 1–8 blocks of the eyes, spending at most 400 rays and exposing unseen neighbours only as six-face and 26-neighbour totals.
+Experimental `VisibleBlocks.facePlane(max)` walks the vanilla crosshair face's plane through visible faces of the same block state with air in front. It returns air cell corners and sets `partial` at the cell limit (1–256) or 600 rays.
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
