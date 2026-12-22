@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.platform.item.PanelSpot;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.mixin.ClientTextTooltipAccessor;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -80,6 +82,7 @@ public final class TooltipStyle {
 
     private static ItemStack remembered;
     private static double rememberedAt = -1e9;
+    private static Rect rememberedOn = Rect.EMPTY;
 
     private static String shownName = "";
     private static boolean shownShift;
@@ -122,10 +125,20 @@ public final class TooltipStyle {
         return VanillaStyle.host() == null || VanillaStyle.host().clock().now() - lastDraw > withinMs ? null : shown.clone();
     }
 
-    /** The next tooltip shows this stack although no slot holds it, such as a remembered piece of equipment. */
-    public static void remembered(ItemStack stack) {
+    /**
+     * The next tooltip shows this stack although no slot holds it, such as a remembered piece of equipment.
+     *
+     * @param card the card that lists it, in the tooltip's pixels; the tooltip leaves it readable
+     */
+    public static void remembered(ItemStack stack, Rect card) {
         remembered = stack;
+        rememberedOn = card;
         rememberedAt = VanillaStyle.host() == null ? -1e9 : VanillaStyle.host().clock().now();
+    }
+
+    /** A new screen opened: the tooltip of the last one is gone. */
+    public static void forget() {
+        lastDraw = -1e9;
     }
 
     private static ItemStack rememberedNow() {
@@ -447,6 +460,11 @@ public final class TooltipStyle {
                 x = slot.getX() - 12 - width;
             }
             y = slot.getY();
+        } else if (rememberedNow() != null) {
+            Rect at = PanelSpot.beside(rememberedOn, mouseY - 12, width, height, graphics.guiWidth(),
+                    graphics.guiHeight(), SCREEN_MARGIN);
+            x = (int) at.x();
+            y = (int) at.y();
         } else {
             x = mouseX + 8;
             if (x + width > right && mouseX - 8 - width >= SCREEN_MARGIN) {

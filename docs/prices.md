@@ -370,7 +370,7 @@ snapshots and losses within five seconds. Each reading saves to the profile, inc
 its time. Readings before profile identification merge into the saved set.
 
 Hover a piece to read its item tooltip, built from the name and lore in the last reading and
-drawn like every other item tooltip, without current prices. A piece saved before lore was kept has
+drawn like every other item tooltip but beside the card, without current prices. A piece saved before lore was kept has
 no tooltip until the next reading. Click a piece to open Stats & Equipment:
 one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
 

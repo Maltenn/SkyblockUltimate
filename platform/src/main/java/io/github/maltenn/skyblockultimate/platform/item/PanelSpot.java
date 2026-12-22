@@ -15,13 +15,13 @@ import java.util.List;
  * @param overMenu whether it may rather lie on the menu than under the tooltip; right for a card that
  *     belongs to the hovered item, wrong for one that stands there all the time
  */
-record PanelSpot(Rect home, Rect frame, Rect tooltip, List<Rect> keepOff, boolean overMenu, int screenW, int screenH) {
+public record PanelSpot(Rect home, Rect frame, Rect tooltip, List<Rect> keepOff, boolean overMenu, int screenW, int screenH) {
     static final int GAP = 4;
     /** Cards and buttons beside the menu keep this distance from it. */
     static final int FRAME_GAP = 6;
     static final int MARGIN = 2;
 
-    PanelSpot {
+    public PanelSpot {
         keepOff = List.copyOf(keepOff);
     }
 
@@ -82,6 +82,18 @@ record PanelSpot(Rect home, Rect frame, Rect tooltip, List<Rect> keepOff, boolea
             cost += shared(spot, rect) * 100;
         }
         return cost;
+    }
+
+    /** Where the tooltip of a card's row goes: right of the card, else left, below or above it. */
+    public static Rect beside(Rect card, float y, float width, float height, int screenW, int screenH, int margin) {
+        float right = card.right() + GAP;
+        float left = card.x() - GAP - width;
+        float below = card.bottom() + GAP;
+        float above = card.y() - GAP - height;
+        if (right + width <= screenW - margin) return new Rect(right, y, width, height);
+        if (left >= margin) return new Rect(left, y, width, height);
+        float x = card.x();
+        return new Rect(x, below + height <= screenH - margin || above < margin ? below : above, width, height);
     }
 
     static double shared(Rect a, Rect b) {

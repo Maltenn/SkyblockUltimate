@@ -182,6 +182,11 @@ final class SlotMarksGameTest {
                 context.takeScreenshot("sbu-equipment-hover-" + gui);
                 check.accept("a remembered piece shows its tooltip at GUI scale " + gui,
                         context.computeOnClient(c -> TooltipStyle.lastShown(100) != null));
+                check.accept("the tooltip leaves its own card readable at GUI scale " + gui, context.computeOnClient(c -> {
+                    int[] tip = TooltipStyle.lastShown(200);
+                    Rect at = mod.menuExtras().panelBounds().orElse(null);
+                    return tip != null && at != null && !at.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
+                }));
                 check.accept("the card stays under its own pointer at GUI scale " + gui, context.computeOnClient(c ->
                         mod.menuExtras().panelBounds().filter(card::equals).isPresent()));
                 if (gui == 3) {
@@ -203,8 +208,8 @@ final class SlotMarksGameTest {
         var owner = Id.of("items.gametest");
         var rows = new java.util.ArrayList<Element>();
         for (int i = 1; i <= 9; i++) rows.add(Ui.itemRow("DIAMOND", "Enchanted Diamond", i + ",240"));
-        var preview = Ui.card(Ui.header(null, "Mining Sack", null), rows);
-        var panel = Ui.card(Ui.header(null, "Value", null), List.of(Ui.row("Base", "12.4M"), Ui.row("Total", "18.9M")));
+        var preview = Ui.card(Ui.header("Mining Sack"), rows);
+        var panel = Ui.card(Ui.header("Value"), List.of(Ui.row("Base", "12.4M"), Ui.row("Total", "18.9M")));
         var subs = context.computeOnClient(c -> List.of(
                 mod.services().menuPanels().addHover(owner, (menu, item, shift) -> preview),
                 mod.services().menuPanels().add(owner, contents -> contents.menu().isPresent() ? panel : Element.EMPTY)));

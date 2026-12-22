@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,6 +92,7 @@ public final class MenuExtras {
     private Rect lastPanel;
     private Rect lastHover;
     private Screen lastScreen;
+    private int lastGui;
     private Rect tooltip = Rect.EMPTY;
     private ItemTip shownTip;
     private ItemStack tipStack = ItemStack.EMPTY;
@@ -263,9 +265,12 @@ public final class MenuExtras {
                 buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
                 if (rail.side().equals("left")) minX -= (int) rail.occupied().width() + PANEL_GAP;
-                if (screen != lastScreen) {
+                if (screen != lastScreen || UiFonts.guiScale() != lastGui) {
                     lastScreen = screen;
+                    lastGui = UiFonts.guiScale();
+                    panels.refresh(); // text is a little wider or narrower at another GUI scale
                     lastPanel = null;
+                    TooltipStyle.forget(); // the last screen's tooltip moves nothing here
                 }
                 tooltip = tooltip();
                 List<Rect> taken = new ArrayList<>();
@@ -384,12 +389,12 @@ public final class MenuExtras {
         panel = lastPanel = at;
         if (at.contains(graphics.mouseX(), graphics.mouseY())) {
             panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part ->
-                    part.tip().ifPresent(tip -> showTip(graphics, tip, part.click())));
+                    part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at)));
         }
     }
 
     /** The tooltip a remembered item gets: a stand-in stack goes the way of every other tooltip. */
-    private void showTip(GuiGraphicsExtractor graphics, ItemTip tip, Optional<MenuButton> click) {
+    private void showTip(GuiGraphicsExtractor graphics, ItemTip tip, Optional<MenuButton> click, Rect card) {
         var client = Minecraft.getInstance();
         if (!client.player.containerMenu.getCarried().isEmpty()) return;
         if (!tip.equals(shownTip)) {
@@ -399,7 +404,9 @@ public final class MenuExtras {
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(client, tipStack));
         click.ifPresent(button -> lines.add(Component.literal("Click · " + button.label())
                 .withStyle(style -> style.withColor(0xAAAAAA).withItalic(false).withInsertion(TooltipStyle.TRAY))));
-        TooltipStyle.remembered(tipStack);
+        float ratio = (float) (MenuScaleHook.frame() / MenuScaleHook.lastTooltipFactor());
+        TooltipStyle.remembered(tipStack, new Rect(card.x() * ratio, card.y() * ratio,
+                card.width() * ratio, card.height() * ratio));
         graphics.setTooltipForNextFrame(client.font, lines, tipStack.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
     }
 

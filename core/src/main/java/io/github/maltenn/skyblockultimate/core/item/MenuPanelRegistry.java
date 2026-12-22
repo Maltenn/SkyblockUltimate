@@ -134,9 +134,14 @@ public final class MenuPanelRegistry implements MenuPanels {
     /** Call once per client tick. */
     public void tick() {
         if (++ticks % REFRESH_EVERY_TICKS == 0) {
-            hoverItem = null;
-            dirty = true;
+            refresh();
         }
+    }
+
+    /** Asks the providers again and measures anew in the next frame. */
+    public void refresh() {
+        hoverItem = null;
+        dirty = true;
     }
 
     public boolean isEmpty() {

@@ -91,4 +91,16 @@ class PanelSpotTest {
         Rect home = new Rect(2, 80, 100, 400);
         assertEquals(2, new PanelSpot(home, frame, Rect.EMPTY, List.of(), false, 480, 270).place(null).y());
     }
+
+    @Test void aRowsTooltipLeavesItsCardReadableAtAnyScale() {
+        for (int[] screen : SCREENS) {
+            for (float x : new float[] {2, screen[0] / 2f + 94, screen[0] - 146}) {
+                Rect card = new Rect(x, 40, Math.min(144, screen[0] - 2 - x), 68);
+                Rect tip = PanelSpot.beside(card, 60, 206, 124, screen[0], screen[1], 5);
+                assertEquals(0, PanelSpot.shared(card, tip), screen[0] + " wide, card at " + x);
+                assertTrue(tip.x() >= 5 && tip.right() <= screen[0] - 5 && tip.y() >= 5 && tip.bottom() <= screen[1] - 5,
+                        screen[0] + " wide, card at " + x + ": " + tip);
+            }
+        }
+    }
 }
