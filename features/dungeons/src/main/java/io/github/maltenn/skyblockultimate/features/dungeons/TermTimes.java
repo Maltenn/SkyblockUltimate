@@ -90,6 +90,12 @@ public final class TermTimes implements Feature {
         context.own(chat.on(context.featureId(), SplitCues.END, m -> reset()));
         context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), m -> begin(true)));
         context.own(chat.on(context.featureId(), SimonPatterns.PROGRESS, this::progress));
+        context.own(chat.on(context.featureId(), GoldorPatterns.GATE, m -> {
+            if (task == null) return;
+            sections.gateDestroyed();
+            recordSplit(sections.finishIfReady(time.millis()));
+            refresh();
+        }));
         context.own(chat.on(context.featureId(), SplitCues.TERMS.cue(), m -> finishPhase()));
         context.on(ProfileChanged.class, e -> reset());
         context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
@@ -141,6 +147,7 @@ public final class TermTimes implements Feature {
     private void finishPhase() {
         if (core) return;
         core = true;
+        if (task != null) recordSplit(sections.coreOpened(time.millis()));
         stop();
         show();
         if (sections != null) hide = context.scheduler().after(160, () -> {
@@ -183,11 +190,16 @@ public final class TermTimes implements Feature {
         if (task == null) return;
         long now = time.millis();
         String player = match.group("name"), action = match.group("kind");
-        var split = sections.progress(player, action, Integer.parseInt(match.group("done")),
-                Integer.parseInt(match.group("total")), now);
+        if (!sections.progress(player, action, Integer.parseInt(match.group("done")),
+                Integer.parseInt(match.group("total")))) return;
         mine.set(sections.mine(self));
         attempt.finish(self, player, action, now).ifPresent(this::record);
-        if (split != null && split.number() > 0 && split.millis() >= 0) {
+        recordSplit(sections.finishIfReady(now));
+        refresh();
+    }
+
+    private void recordSplit(TermSections.Split split) {
+        if (split != null) {
             var result = book.section(floor(), split.number(), split.millis());
             splits.add(split.number() + " " + duration(split.millis()) + (result.improved() ? " ★" : ""));
             triggers.fire(Id.of("dungeon.term_section_done"), Map.of("section", (long) split.number(),
@@ -195,10 +207,6 @@ public final class TermTimes implements Feature {
                     "new_best", result.improved(), "mine", sections.mine(self)));
             sound(result);
         }
-        if (sections.ended()) {
-            stop();
-            show();
-        } else refresh();
     }
 
     private void sound(TermBook.Result result) {
@@ -242,11 +250,11 @@ public final class TermTimes implements Feature {
         long ms = sections.elapsed(now);
         if (n == 0) section.clear();
         else section.set((long) n);
-        if (ms < 0) sectionSeconds.clear();
+        if (!sections.timed()) sectionSeconds.clear();
         else sectionSeconds.set(ms / 1000.0);
         long pb = n == 0 ? 0 : book.best(floor(), n);
-        current = (n == 0 ? "?" : n) + "/4 · " + (ms < 0 ? "—" : duration(ms))
-                + (pb > 0 && ms >= 0 ? " · " + signed(ms - pb) + "s vs best" : "");
+        current = (n == 0 ? "?" : n) + "/4 · " + (sections.timed() ? duration(ms) : "—")
+                + (pb > 0 && sections.timed() ? " · " + signed(ms - pb) + "s vs best" : "");
         show();
     }
 

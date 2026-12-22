@@ -201,8 +201,9 @@ class GoldorTasksTest {
         now = 5000;
         chat("Bob activated a lever! (7/7)");
         assertEquals(1L, values.get(TermTimes.MINE).orElseThrow());
-        assertEquals(5.0, events.get("split").getFirst().get("seconds"));
         assertEquals("waiting_gate", values.get(STATE).orElseThrow());
+        chat("The gate has been destroyed!");
+        assertEquals(5.0, events.get("split").getFirst().get("seconds"));
         chat(CORE);
         clear();
     }
