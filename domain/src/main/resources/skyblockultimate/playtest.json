@@ -4163,6 +4163,55 @@
           "optional": true
         },
         {
+          "id": "dna_analyzer",
+          "title": "DNA Analyzer",
+          "where": "Jake on the Farming Islands, or Abiphone › Jake",
+          "todo": [
+            "Record with /sbu record",
+            "Open the Crop Analyzer and start a DNA analysis",
+            "Follow the marked swaps until it is solved",
+            "Once, click Close while unsolved, then again"
+          ],
+          "judge": [
+            "Both cells marked, Swaps left counts down to Solved",
+            "Game accepts solution (note if end columns had to move)",
+            "Close needed a second click",
+            "Note the exact menu title, strand name and id",
+            "How does a swap work (two clicks in one column?)"
+          ],
+          "features": [
+            "farm-dna"
+          ],
+          "enable": [
+            "garden.dna_analyzer"
+          ],
+          "optional": true
+        },
+        {
+          "id": "phantomleaf",
+          "title": "Phantomleaf",
+          "where": "Garden Greenhouse, a ripe Phantomleaf",
+          "todo": [
+            "Record with /sbu record",
+            "Harvest a Phantomleaf until it says Poof",
+            "Walk around slowly for 10 seconds",
+            "Go to the marked spot and break it"
+          ],
+          "judge": [
+            "The card shows the spot count falling to 1",
+            "It hid at the mark (note height if different from y 74)",
+            "No chat lines from us",
+            "Note chat lines and whether drums get quieter with distance"
+          ],
+          "features": [
+            "farm-dna"
+          ],
+          "enable": [
+            "garden.phantomleaf"
+          ],
+          "optional": true
+        },
+        {
           "id": "greenhouse",
           "title": "Greenhouse",
           "where": "Your Greenhouse plot, with the Plant Diagnostics Tool",

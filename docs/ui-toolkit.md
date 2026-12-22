@@ -430,6 +430,8 @@ and have no server inventory actions.
 
 ## Menu buttons
 
+`MenuItem.nameColor()` gives the first legacy colour code, skipping resets and formatting, or zero for plain names.
+
 The experimental `MenuButtons` service accepts owned providers of declarative tabs. Providers get
 the open menu (empty for inventory) on change and once per second. The platform paints, hit-tests
 and alone sends a command after a deliberate left click on an enabled tab. Current and disabled tabs

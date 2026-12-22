@@ -930,6 +930,14 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
 | `lore.garden.greenhouse_drops` | observed | SkyHanni HarvestableHighlight.kt |
 | `lore.garden.greenhouse_water_ok` | observed | SkyHanni HarvestableHighlight.kt |
+| `menu.garden.dna_title` | unverified | SkyHanni DnaAnalyzerSolver.kt suffix only, capture crop |
+| `menu.garden.dna_strand` | unverified | SkyHanni DnaAnalyzerSolver.kt prefix only |
+| `chat.garden.phantomleaf_start` | observed | SkyHanni PhantomleafSolver.kt poof |
+| `chat.garden.phantomleaf_found` | observed | SkyHanni PhantomleafSolver.kt found |
+| `chat.garden.phantomleaf_failed` | observed | SkyHanni PhantomleafSolver.kt failure |
+
+`MenuItem.nameColor()` carries the first legacy colour code from the formatted name,
+skipping reset and style codes. Zero means no colour. The name itself stays plain.
 
 The greenhouse playtest step checks `water low`, inferred from the absence of both water lines (UNVERIFIED, no reference).
 

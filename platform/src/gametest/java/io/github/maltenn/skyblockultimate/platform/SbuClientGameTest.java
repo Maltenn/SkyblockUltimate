@@ -278,6 +278,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             pestWarpKey(context, mod);
             warpAliases(context, mod);
             huntrapGuard(context, world, mod);
+            dnaGuard(context, world, mod);
             signPrice(context, mod);
             priceHistory(context, world, mod);
             new PracticeGameTest(context, world, mod, this::check).run();
@@ -2121,6 +2122,77 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 offer.close();
                 mod.session().accept(previous);
             });
+        }
+    }
+
+    private void dnaGuard(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var enabled = Setting.toggle("garden.dna_analyzer.enabled", true);
+        var guard = Setting.toggle("garden.dna_analyzer.guard_close", true);
+        var settings = mod.kernel().settings();
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        world.getServer().runCommand("gamemode survival @a");
+        try {
+            context.runOnClient(c -> {
+                settings.override(enabled, true);
+                settings.override(guard, true);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "farming_1", "Farming Islands"));
+            });
+            world.getServer().runOnServer(server -> {
+                var chest = new SimpleContainer(54);
+                var colors = List.of(net.minecraft.ChatFormatting.RED, net.minecraft.ChatFormatting.YELLOW,
+                        net.minecraft.ChatFormatting.BLUE, net.minecraft.ChatFormatting.GREEN);
+                for (int slot = 9; slot <= 44; slot++) {
+                    int row = slot / 9 - 1;
+                    if (slot == 10 || slot == 37) row = 3 - row;
+                    var strand = new ItemStack(Items.PAPER);
+                    strand.set(DataComponents.CUSTOM_NAME, Component.literal("DNA").withStyle(colors.get(row)));
+                    chest.setItem(slot, strand);
+                }
+                var close = new ItemStack(Items.BARRIER);
+                close.set(DataComponents.CUSTOM_NAME, Component.literal("Close"));
+                chest.setItem(49, close);
+                var owner = server.getPlayerList().getPlayers().getFirst();
+                owner.closeContainer();
+                owner.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
+                        net.minecraft.world.inventory.MenuType.GENERIC_9x6, id, inventory, chest, 6) {
+                    @Override public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                                                   Player who) {
+                        // Server menu buttons stay put.
+                        if (slot == 49) clicks.incrementAndGet();
+                    }
+                }, Component.literal("Phantomleaf DNA")));
+            });
+            context.waitTicks(12);
+            check("DNA highlights both cells", context.computeOnClient(c -> {
+                var menu = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class)
+                        .menu().orElseThrow();
+                return List.of(10, 37).stream().allMatch(slot -> mod.services().slotOverlays()
+                        .menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                        .filter(mark -> mark.highlight().isPresent()).isPresent());
+            }));
+            clickSlot(context, 49, false);
+            check("DNA close stays local", clicks.get() == 0);
+            check("DNA warning", context.computeOnClient(c ->
+                    c.gui.hud.getChat() instanceof ChatStyle.View view && view.sbu$messages().stream()
+                            .anyMatch(m -> m.content().getString().contains(
+                                    "Close the DNA Analyzer? Click again to close"))));
+            clickSlot(context, 49, false);
+            check("DNA repeat reaches server once", clicks.get() == 1);
+            context.runOnClient(c -> settings.override(guard, false));
+            clickSlot(context, 49, false);
+            check("DNA guard disabled", clicks.get() == 2);
+        } finally {
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> {
+                settings.clearOverride(guard);
+                settings.clearOverride(enabled);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(5);
         }
     }
 

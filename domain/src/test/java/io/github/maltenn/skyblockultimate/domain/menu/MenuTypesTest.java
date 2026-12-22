@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +20,18 @@ class MenuTypesTest {
 
     MenuTypesTest() {
         MenuTypes.register(catalog);
+    }
+
+    @Test
+    void strandColours() {
+        assertEquals('c', color("\u00a7c\u00a7lDNA"));
+        assertEquals('9', color("\u00a7r\u00a79DNA"));
+        assertEquals('a', color("\u00a7l\u00a7o\u00a7aDNA"));
+        assertEquals('\0', color("DNA"));
+    }
+
+    private char color(String name) {
+        return MenuState.item(new SlotItem(9, "paper", null, 1, new GameText("DNA", name), List.of())).nameColor();
     }
 
     private Optional<MenuTypes.Recognised> recognise(String title) {
