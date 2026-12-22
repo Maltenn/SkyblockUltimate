@@ -44,6 +44,21 @@ worst case matters more than its average.
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
 | Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
+| Pet leveling per menu open / update / close | 3,923 / 3,985 / 3,911 B | no menu listener | Rank candidates on activation, price updates and Pets panel reads. Inventory updates only record pets. |
+| Minion helper per tab list | 11,341 B | 3,923 B | Reuse parsed rows with the current pattern and keep tier strings in a table. |
+| Supercraft presets per menu update | 4,491 B | 1,369 B | Reuse collection matchers within a read and skip target tooltips for an empty plan. |
+| Supercraft max per menu update (expanded report) | 152 B | 6 B | Check the recipe title anchor before allocating a matcher. |
+| Minion helper per menu update (expanded report) | 1,979 B | 1,374 B | Reuse tier strings and look up the learned requirements map once per page. |
+| Slot text after a tick | 981 B | 772 B | Check the sack title and minion ID literals before matching. |
+| Hoppity after a tick | 733 B | 3 B | Skip milestone matching in unrelated menus. |
+| NPC resale per tooltip | 5,452 B | 203 B | Check cost and click literals first and only inspect chocolate payments on candidate trades. |
+| Cookie and Bits per tooltip | 1,662 B | 69 B | Skip the cost expression on unrelated lore. |
+| Reforge advice per tooltip | 1,834 B | 1,362 B | Check for the reforge wording before matching and skip the detail stream on empty results. |
+
+The item rows use bytes per event from a Windows replay on 2026-12-21. The meter divides
+each feature's allocations by all events of that kind. Total tooltip allocations fell from
+13,127 to 5,747 B. Concurrent builds made timings noisy. The literal checks apply only to
+built-in expressions, so remote corrections can still change the wording.
 
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for

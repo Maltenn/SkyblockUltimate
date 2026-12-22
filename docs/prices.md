@@ -4,6 +4,17 @@ How the mod reads SkyBlock items and prices them (milestone 2). Code: `api.item`
 `domain.item.ItemReader`, `core.price`, `core.item.{TooltipRegistry,SlotOverlayRegistry}`,
 `platform.item`; features in `features/items`.
 
+## Client cost (2026-12-21)
+
+Pet picks refresh on activation, price updates and the Pets panel. Inventory snapshots still
+record pets for the current profile. Active pet values also follow the pet stats directly.
+Minion tab rows reuse parsed entries across consecutive snapshots. A changed pattern invalidates
+the entries, and the current list of acceptable statuses applies even to reused rows.
+
+Item readers skip unrelated lore, menu titles and IDs using literals from the built-in expressions.
+Remote replacements and disabled patterns bypass those checks. Collection matchers are reused
+only within one read. See [replay measurements](own-cost.md#results-cloud-machine-4-cores-every-feature-on).
+
 ## Item text audit (2026-12-17)
 
 [Game-state tables](game-state.md#additional-item-patterns-2026-12-17) list the sources and

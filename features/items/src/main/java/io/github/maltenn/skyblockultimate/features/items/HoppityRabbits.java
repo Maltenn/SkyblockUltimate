@@ -190,7 +190,7 @@ public final class HoppityRabbits implements Feature {
             var rate = ChocolateRead.factory(menu).map(ChocolateRead.Factory::perSecond).orElse(OptionalDouble.empty());
             wallet = MilestoneBook.factory(menu, rate, now).orElse(wallet);
             for (var event : watch.update(menu.items(), rate, now.toEpochMilli())) handle(event, rate.orElse(0));
-        } else if (RabbitPatterns.MILESTONE_TITLE.compiled().matcher(menu.title()).matches()) {
+        } else if (ItemMatches.matches(RabbitPatterns.MILESTONE_TITLE, menu.title(), "Milestones")) {
             var page = book.read(menu);
             if (!page.isEmpty()) readMilestones = true;
             for (var goal : page) if (goal.claimable()) announce(goal, live);

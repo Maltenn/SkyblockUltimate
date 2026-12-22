@@ -21,8 +21,8 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
         boolean click = false;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).strip();
-            if (EssencePatterns.LABEL.compiled().matcher(line).matches()) start = i + 1;
-            if (CLICK.compiled().matcher(line).matches()) click = true;
+            if (ItemMatches.matches(EssencePatterns.LABEL, line, "Cost")) start = i + 1;
+            if (ItemMatches.matches(CLICK, line, "Click")) click = true;
         }
         if (!click || start < 0) return Optional.empty();
 
@@ -30,7 +30,7 @@ record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
         boolean readable = true;
         for (int i = start; i < lore.size(); i++) {
             String line = lore.get(i).strip();
-            if (line.isEmpty() || CLICK.compiled().matcher(line).matches()) break;
+            if (line.isEmpty() || ItemMatches.matches(CLICK, line, "Click")) break;
             if (ItemPatterns.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
             try {
                 Cost cost = costLine(line, idForName);

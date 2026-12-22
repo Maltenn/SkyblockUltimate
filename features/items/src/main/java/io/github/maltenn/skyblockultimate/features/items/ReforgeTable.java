@@ -56,12 +56,19 @@ final class ReforgeTable {
         if (item.pet().isPresent() || item.rarity().map(ReforgeTable::rollCost).orElse(0L) == 0
                 || item.type().endsWith("ACCESSORY")) return List.of();
         var types = classes(item);
-        if (types.isEmpty() && !Data.SPECIFIC.contains(item.id()) && item.lore().stream().noneMatch(line ->
-                ReforgePatterns.CAN_REFORGE.compiled().matcher(line.strip()).matches())) {
+        if (types.isEmpty() && !Data.SPECIFIC.contains(item.id()) && !canReforge(item)) {
             return List.of();
         }
         return all().stream().filter(r -> r.ids().contains(item.id())
                 || !Collections.disjoint(types, r.classes())).toList();
+    }
+
+    private static boolean canReforge(SkyblockItem item) {
+        var pattern = ReforgePatterns.CAN_REFORGE;
+        for (String line : item.lore()) {
+            if (ItemMatches.matches(pattern, line.strip(), pattern.examples().getFirst())) return true;
+        }
+        return false;
     }
 
     static Set<String> classes(SkyblockItem item) {

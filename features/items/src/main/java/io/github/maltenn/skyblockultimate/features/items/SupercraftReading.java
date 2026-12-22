@@ -33,7 +33,9 @@ final class SupercraftReading {
     private SupercraftReading() {}
 
     static boolean matches(Menu menu, Function<TextPattern, Pattern> compiled) {
-        return compiled.apply(TITLE).matcher(menu.title()).matches()
+        var title = compiled.apply(TITLE);
+        return (!title.pattern().equals(TITLE.regex()) || menu.title().contains(TITLE.anchor().orElseThrow()))
+                && title.matcher(menu.title()).matches()
                 && menu.item(BUTTON_SLOT).filter(b -> compiled.apply(BUTTON).matcher(b.name()).matches()).isPresent();
     }
 

@@ -39,8 +39,10 @@ final class MinionPatterns {
             "1x Cobblestone XI [ACTIVE]", "2x Snow XI [BLOCKED]", "1x Dark Oak IX [SLOW]",
             "1x Cave Spider XI [ACTIVE]", "Cobblestone Minion XI", "2x Snow Minion XI [BLOCKED]");
 
+    private static final String[] TIERS = {"", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"};
+
     static int tier(String text) {
-        for (int i = 1; i <= 12; i++) if (Format.roman(i).equals(text) || Integer.toString(i).equals(text)) return i;
+        for (int i = 1; i < TIERS.length; i++) if (Format.roman(i).equals(text) || TIERS[i].equals(text)) return i;
         return 0;
     }
 

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -14,6 +15,11 @@ record MinionStatus(long placed, long slots, List<Entry> entries) {
     }
 
     static Optional<MinionStatus> read(TabWidget widget) {
+        return read(widget, new TextMemo<>(MinionStatus::entry));
+    }
+
+    static Optional<MinionStatus> read(TabWidget widget, TextMemo<Entry> memo) {
+        memo.begin(MinionPatterns.ENTRY.compiled());
         var pair = ItemPatterns.MINION_SLOTS.compiled().matcher(widget.headerValue());
         if (!widget.name().equals("Minions") || !pair.matches()) return Optional.empty();
         long placed = MinionPatterns.number(pair.group(1));
@@ -21,15 +27,22 @@ record MinionStatus(long placed, long slots, List<Entry> entries) {
         if (placed < 0 || slots <= 0) return Optional.empty();
         List<Entry> entries = new ArrayList<>();
         for (String line : widget.lines()) {
-            var m = MinionPatterns.ENTRY.compiled().matcher(line);
-            if (!m.matches()) continue;
-            long count = m.group("count") == null ? 1 : MinionPatterns.number(m.group("count"));
-            String name = m.group("name").strip();
-            if (!name.endsWith(" Minion")) name += " Minion";
-            if (count > 0) entries.add(new Entry(name, MinionPatterns.tier(m.group("tier")),
-                    count, Optional.ofNullable(m.group("status")).orElse("").strip()));
+            Entry entry = memo.get(line);
+            if (entry != null) entries.add(entry);
         }
         return Optional.of(new MinionStatus(placed, slots, List.copyOf(entries)));
+    }
+
+    static Entry entry(String line) {
+        var m = MinionPatterns.ENTRY.compiled().matcher(line);
+        if (!m.matches()) return null;
+        String amount = m.group("count");
+        long count = amount == null ? 1 : MinionPatterns.number(amount);
+        if (count <= 0) return null;
+        String name = m.group("name").strip();
+        if (!name.endsWith(" Minion")) name += " Minion";
+        return new Entry(name, MinionPatterns.tier(m.group("tier")), count,
+                Optional.ofNullable(m.group("status")).orElse("").strip());
     }
 
     List<Entry> attention(String okStatuses) {

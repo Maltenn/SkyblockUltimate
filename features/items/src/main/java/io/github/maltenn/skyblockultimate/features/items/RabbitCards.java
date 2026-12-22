@@ -30,7 +30,7 @@ final class RabbitCards {
                 var seen = StrayWatch.stray(item);
                 if (seen != null) return tint(seen.golden() ? SlotText.GOLD : SlotText.GREEN);
             }
-        } else if (highlight && RabbitPatterns.MILESTONE_TITLE.compiled().matcher(menu.title()).matches()
+        } else if (highlight && ItemMatches.matches(RabbitPatterns.MILESTONE_TITLE, menu.title(), "Milestones")
                 && MilestoneBook.goal(item).filter(MilestoneBook.Goal::claimable).isPresent()) {
             return tint(SlotText.GREEN);
         }

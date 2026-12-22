@@ -67,7 +67,7 @@ final class ChocolateRead {
 
     private static List<String> block(List<String> lore) {
         for (int i = lore.size() - 1; i >= 0; i--) {
-            if (!EssencePatterns.LABEL.compiled().matcher(lore.get(i).strip()).matches()) continue;
+            if (!ItemMatches.matches(EssencePatterns.LABEL, lore.get(i).strip(), "Cost")) continue;
             int end = i + 1;
             while (end < lore.size() && !lore.get(end).isBlank() && !click(lore.get(end))) end++;
             return lore.subList(i + 1, end);

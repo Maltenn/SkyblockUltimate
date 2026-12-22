@@ -61,7 +61,8 @@ public final class SlotText implements Feature {
         Settings settings = context.service(Settings.class);
         SlotOverlays overlays = context.service(SlotOverlays.class);
         context.own(overlays.add(context.featureId(), (item, menu) -> {
-            if (settings.get(SACK_FILL) && menu.isPresent() && SackContentPatterns.SACK.compiled().matcher(menu.get().title()).matches()) {
+            if (settings.get(SACK_FILL) && menu.isPresent() && ItemMatches.matches(
+                    SackContentPatterns.SACK, menu.get().title(), SackContentPatterns.SACK.anchor().orElseThrow())) {
                 Optional<SlotDecoration> fill = sackFill(item.lore());
                 if (fill.isPresent()) {
                     return fill;
@@ -93,9 +94,13 @@ public final class SlotText implements Feature {
             int level = item.enchantments().values().iterator().next();
             return Optional.of(SlotDecoration.text(Format.roman(level), AQUA));
         }
-        Matcher minion = ItemPatterns.MINION_ID.compiled().matcher(item.id());
-        if (minion.matches() && settings.get(MINION_TIER)) {
-            return Optional.of(SlotDecoration.text(Format.roman(Integer.parseInt(minion.group(1))), WHITE));
+        var pattern = ItemPatterns.MINION_ID;
+        var compiled = pattern.compiled();
+        if (!compiled.pattern().equals(pattern.regex()) || item.id().contains("_GENERATOR_")) {
+            Matcher minion = compiled.matcher(item.id());
+            if (minion.matches() && settings.get(MINION_TIER)) {
+                return Optional.of(SlotDecoration.text(Format.roman(Integer.parseInt(minion.group(1))), WHITE));
+            }
         }
         if (item.id().equals("POTION") && settings.get(POTION_LEVEL)) {
             Optional<Number> level = item.number("potion_level");

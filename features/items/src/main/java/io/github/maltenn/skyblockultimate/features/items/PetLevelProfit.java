@@ -19,7 +19,6 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
@@ -67,6 +66,8 @@ public final class PetLevelProfit implements Feature {
     private static final ValueKey<Long> RATE = ValueKey.of("pet.xp_per_hour", Long.class);
     private static final ValueKey<Double> PERCENT = ValueKey.of("pet.xp_percent", Double.class);
 
+    private static final PetPicks CANDIDATES = PetPicks.load();
+
     private Settings settings;
     private Prices prices;
     private Values values;
@@ -81,7 +82,6 @@ public final class PetLevelProfit implements Feature {
     private ValuePublisher<Double> bestRate;
     private final PetSeen seen = new PetSeen();
     private final Map<String, Instant> notices = new HashMap<>();
-    private final PetPicks candidates = PetPicks.load();
     private List<Row> picks = List.of();
     private boolean activeFresh;
 
@@ -116,7 +116,6 @@ public final class PetLevelProfit implements Feature {
         });
         context.own(settings.onChange(PetXp.SHIFT_ONLY, ignored -> cache.clear()));
         context.on(InventorySnapshot.class, snapshot -> remember(snapshot.slots().values()));
-        context.on(MenuChanged.class, ignored -> refresh());
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this::tooltip));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), PetLevelingPatterns.UP,
@@ -138,7 +137,6 @@ public final class PetLevelProfit implements Feature {
             if (item.pet().isPresent()) changed |= seen.remember(item.pet().orElseThrow());
         }
         if (changed && values.get(SkyblockValues.PROFILE_ID).isPresent()) tracker.setLabel("seen", seen.save());
-        refresh();
     }
 
     private static String typeOf(String name) {
@@ -172,7 +170,7 @@ public final class PetLevelProfit implements Feature {
 
     private void refresh() {
         refreshActive();
-        picks = candidates.picks().stream().map(p -> new Row(p.type(), p.tier(), 0,
+        picks = CANDIDATES.picks().stream().map(p -> new Row(p.type(), p.tier(), 0,
                         full(p.type(), p.tier(), p.multiplier())))
                 .filter(Row::priced).sorted(Row.ORDER).toList();
         if (picks.isEmpty()) {
@@ -224,6 +222,7 @@ public final class PetLevelProfit implements Feature {
     private Element panel(MenuContents contents) {
         if (!contents.menu().map(Menu::type).orElse("").equals("pets")) return Element.EMPTY;
         remember(contents.items());
+        refresh();
         if (!settings.get(PANEL)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         long limit = settings.get(ROWS);
