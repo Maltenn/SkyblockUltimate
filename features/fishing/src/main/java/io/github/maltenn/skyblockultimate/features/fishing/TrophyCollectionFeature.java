@@ -123,6 +123,7 @@ public final class TrophyCollectionFeature implements Feature {
     private Triggers triggers;
     private TrophyInventory inventory;
     private TrophyInventory.Totals held;
+    private final TrophyMenus menus = new TrophyMenus();
     private TrophyMenus.Progress comparison;
     private boolean readThisOpen;
     private boolean firedThisOpen;
@@ -130,6 +131,7 @@ public final class TrophyCollectionFeature implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        context.own(menus::clear);
         var values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         legacy = context.service(Trackers.class).tracker(FishingTracker.TROPHY_TRACKER);
@@ -189,10 +191,10 @@ public final class TrophyCollectionFeature implements Feature {
         context.own(context.service(Tooltips.class).addWithShift(owner, (item, shift) ->
                 settings.get(FILLET_TOOLTIP) ? inventory.tooltip(item, shift) : List.of()));
         context.own(context.service(SlotOverlays.class).add(owner, (item, menu) ->
-                settings.get(SLOT_MARKS) && menu.filter(TrophyMenus::relevant).isPresent()
+                settings.get(SLOT_MARKS) && menu.isPresent() && menus.relevant(menu.get())
                         ? inventory.mark(item) : Optional.empty()));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
-                settings.get(MENU_PANEL) && contents.menu().filter(TrophyMenus::relevant).isPresent()
+                settings.get(MENU_PANEL) && contents.menu().isPresent() && menus.relevant(contents.menu().get())
                         ? TrophyMenus.panel(book, held, readThisOpen, settings.get(ROWS).intValue(), comparison)
                         : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
@@ -308,11 +310,14 @@ public final class TrophyCollectionFeature implements Feature {
 
     private void menu(MenuChanged change) {
         if (change.opened() || change.menu().isEmpty()) readThisOpen = firedThisOpen = false;
-        if (change.menu().isEmpty()) return;
+        if (change.menu().isEmpty()) {
+            menus.clear();
+            return;
+        }
         var menu = change.menu().get();
         int changed = 0;
-        long before = book.cells();
         var rows = TrophyMenus.read(menu);
+        boolean incomplete = !rows.isEmpty() && book.cells() < 72;
         for (var entry : rows.entrySet()) {
             String key = entry.getKey();
             if (!book.sync(key, entry.getValue())) continue;
@@ -330,7 +335,7 @@ public final class TrophyCollectionFeature implements Feature {
         var reward = TrophyMenus.progress(menu, book.next());
         reward.ifPresent(p -> comparison = p);
         if (rows.isEmpty() && reward.isEmpty()) {
-            if (change.opened() || TrophyMenus.relevant(menu)) evaluate();
+            if (change.opened() || menus.relevant(menu)) evaluate();
             return;
         }
         publish();
@@ -338,7 +343,7 @@ public final class TrophyCollectionFeature implements Feature {
             firedThisOpen = true;
             triggers.fire(Id.of("trophy.synced"), Map.of("changed", changed));
         }
-        if (before < 72 && book.cells() == 72) complete();
+        if (incomplete && book.cells() == 72) complete();
     }
 
     private void freshness() {

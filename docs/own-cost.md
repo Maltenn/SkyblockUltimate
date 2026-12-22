@@ -60,6 +60,26 @@ each feature's allocations by all events of that kind. Total tooltip allocations
 13,127 to 5,747 B. Concurrent builds made timings noisy. The literal checks apply only to
 built-in expressions, so remote corrections can still change the wording.
 
+### Fishing results (Windows, JDK 25, 2026-12-21)
+
+Mean microseconds / allocated bytes per work item from the expanded owner report. Both
+runs used the same recordings. Several times rose under load, including unrelated work.
+The allocation reductions repeated across runs. The mob replay has 60 zombies and measures
+misses. It does not exercise a crowded sea creature fight.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Lootshare, mob update | 2.19 / 3088 | 2.33 / 136 | Remember species and misses by name, skip empty event copies |
+| Trophy fish, slots after tick | 1.17 / 4560 | 0.10 / 0 | Share one menu classification across slots and the panel |
+| Trophy fish, menu contents | 6.91 / 14116 | 7.23 / 894 | Reuse rank and fillet matchers across items and skip incomplete rows |
+| Trophy fish, menu open | 3.75 / 832 | 3.35 / 562 | Skip empty reward scans and unnecessary tier counts |
+| Trophy frogs, menu contents | 5.16 / 3319 | 6.13 / 2487 | Skip short lore and reuse frog name lookups |
+| Trophy frogs, menu open | 0.40 / 134 | 0.17 / 0 | Return before allocating rows for an empty menu |
+| Bait, menu contents | 0.94 / 436 | 1.77 / 41 | Reuse the current storage matcher |
+| Bait, menu open | 1.17 / 388 | 0.97 / 0 | Skip menus without items |
+| Ready to fish, menu contents | 0.71 / 716 | 1.56 / 25 | Reuse the storage matcher and one toggle matcher per sack |
+| Ready to fish, menu open | 0.70 / 393 | 0.18 / 0 | Skip menus without items |
+
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for
 the second run. Busy chat includes synthetic lines and charges synchronous collection-log work

@@ -38,6 +38,18 @@ class RareCreaturesTest {
     }
 
     @Test
+    void repeatedNamesStillFollowSettingsPositionsAndWorldReset() {
+        assertTrue(read(0, mob(1, "Taurus", 2, 100)).isEmpty());
+        tracker.configure("epic", 6);
+        assertEquals(4.0, read(100, mob(1, "Taurus", 4, 100)).getFirst().distance());
+        tracker.clear();
+        tracker.configure("legendary", 6);
+        assertTrue(read(200, mob(1, "Taurus", 4, 100)).isEmpty());
+        assertEquals(7.0, read(300, jaw(1, 7)).getFirst().distance());
+        assertEquals(8.0, read(400, jaw(1, 8)).getFirst().distance());
+    }
+
+    @Test
     void exactCatalogNamesAndSlayerExclusions() {
         Mob boss = new Mob(4, "Thunder", OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
                 true, Optional.empty(), false, List.of(), SELF.orElseThrow(), Optional.empty());

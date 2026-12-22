@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 final class TrophyMenus {
@@ -45,18 +46,41 @@ final class TrophyMenus {
         }
     }
 
-    private TrophyMenus() {}
+    private Menu lastMenu;
+    private Pattern titlePattern;
+    private Pattern filletPattern;
+    private boolean relevant;
 
-    static boolean relevant(Menu menu) {
-        return TITLE.compiled().matcher(menu.title()).matches()
-                || menu.items().stream().anyMatch(item -> FILLET.compiled().matcher(item.name()).matches());
+    // Menu snapshots are immutable. Slot overlays and the panel share the same read.
+    boolean relevant(Menu menu) {
+        if (lastMenu != menu || titlePattern != TITLE.compiled() || filletPattern != FILLET.compiled()) {
+            titlePattern = TITLE.compiled();
+            filletPattern = FILLET.compiled();
+            relevant = classify(menu);
+            lastMenu = menu;
+        }
+        return relevant;
+    }
+
+    void clear() {
+        lastMenu = null;
+    }
+
+    private boolean classify(Menu menu) {
+        if (titlePattern.matcher(menu.title()).matches()) return true;
+        if (menu.items().isEmpty()) return false;
+        var fillet = filletPattern.matcher("");
+        for (MenuItem item : menu.items()) {
+            if (fillet.reset(item.name()).matches()) return true;
+        }
+        return false;
     }
 
     static Map<String, Map<TrophyTier, Long>> read(Menu menu) {
+        if (!TITLE.compiled().matcher(menu.title()).matches()) return Map.of();
         Map<String, Map<TrophyTier, Long>> result = new HashMap<>();
-        if (!TITLE.compiled().matcher(menu.title()).matches()) return result;
         for (MenuItem item : menu.items()) {
-            if (item.itemId().equals("minecraft:gray_dye")) continue;
+            if (item.lore().size() < 4 || item.itemId().equals("minecraft:gray_dye")) continue;
             var fish = TrophyCatalog.byName(item.name());
             if (fish.isEmpty()) continue;
             var row = new EnumMap<TrophyTier, Long>(TrophyTier.class);
@@ -73,9 +97,11 @@ final class TrophyMenus {
     }
 
     static Optional<Progress> progress(Menu menu, Rank preferred) {
+        if (menu.items().isEmpty()) return Optional.empty();
+        var name = RANK.compiled().matcher("");
         Progress first = null;
         for (MenuItem item : menu.items()) {
-            var name = RANK.compiled().matcher(item.name().strip());
+            name.reset(item.name().strip());
             if (!name.matches()) continue;
             Rank rank = Rank.valueOf(name.group("rank").toUpperCase(Locale.ROOT));
             for (String line : item.lore()) {

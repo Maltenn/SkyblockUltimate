@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 
 final class BaitReadings {
     private static final Set<String> EXCLUDED = Set.of("PEST_BAIT", "PEST_TRAP_BAIT", "GARDEN_BAIT",
@@ -49,6 +50,20 @@ final class BaitReadings {
             ".*FISHING (?:ROD|WEAPON).*", "FISHING ROD", "LEGENDARY FISHING WEAPON");
 
     private BaitReadings() {}
+
+    /** One per feature, used synchronously on the client thread. */
+    static final class Storage {
+        private Matcher title = STORAGE.compiled().matcher("");
+
+        enum Kind { BAG, SACK, OTHER }
+
+        Kind classify(Menu menu) {
+            var pattern = STORAGE.compiled();
+            if (title.pattern() != pattern) title = pattern.matcher("");
+            if (!title.reset(menu.title()).matches()) return Kind.OTHER;
+            return title.start("bag") >= 0 ? Kind.BAG : Kind.SACK;
+        }
+    }
 
     /** Source: SkyHanni FishingApi.kt; OBSERVED */
     private static final Set<String> TROPHY_BAIT = Set.of(
@@ -128,10 +143,11 @@ final class BaitReadings {
         return number(REMAINING, item.lore());
     }
 
-    static void read(Menu menu, Map<String, Long> bag, Map<String, Long> sack) {
-        var title = STORAGE.compiled().matcher(menu.title());
-        if (!title.matches() || menu.items().isEmpty()) return;
-        boolean isBag = title.group("bag") != null;
+    static void read(Menu menu, Storage storage, Map<String, Long> bag, Map<String, Long> sack) {
+        if (menu.items().isEmpty()) return;
+        var kind = storage.classify(menu);
+        if (kind == Storage.Kind.OTHER) return;
+        boolean isBag = kind == Storage.Kind.BAG;
         Map<String, Long> counts = new HashMap<>();
         for (var item : menu.items()) {
             String id = item.skyblockId().orElse("");

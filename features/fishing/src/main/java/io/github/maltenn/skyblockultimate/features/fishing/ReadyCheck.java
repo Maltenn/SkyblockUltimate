@@ -62,6 +62,7 @@ public final class ReadyCheck implements Feature {
     private static final List<ValueKey<SkyblockItem>> SLOTS =
             List.of(ARMOR_HELMET, ARMOR_CHESTPLATE, ARMOR_LEGGINGS, ARMOR_BOOTS);
 
+    private final BaitReadings.Storage storage = new BaitReadings.Storage();
     private Values values;
     private Settings settings;
     private SkyblockState state;
@@ -107,7 +108,9 @@ public final class ReadyCheck implements Feature {
             sack.chat("enabled".equals(match.group("state")), clock.instant());
             sackReading("chat");
         }));
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, event -> {
+            if (event.menu().isPresent()) menu(event.menu().get());
+        });
         context.on(ChatReceived.class, this::summary);
         for (var boundary : List.of(ISLAND, SERVER, PROFILE_ID)) {
             context.own(values.observe(boundary, ignored -> reset()));
@@ -285,11 +288,10 @@ public final class ReadyCheck implements Feature {
     }
 
     private void menu(Menu menu) {
-        if (!allowed()) return;
-        var title = BaitReadings.STORAGE.compiled().matcher(menu.title());
-        if (!title.matches() || title.group("bag") != null) return;
+        if (menu.items().isEmpty() || !allowed() || storage.classify(menu) != BaitReadings.Storage.Kind.SACK) return;
+        var toggle = ReadyPatterns.ITEM.compiled().matcher("");
         for (var item : menu.items()) {
-            if (!ReadyPatterns.ITEM.compiled().matcher(item.name()).matches()) continue;
+            if (!toggle.reset(item.name()).matches()) continue;
             BaitSackState.toggle(item.lore(), TextPattern::compiled).ifPresent(on -> {
                 sack.menu(on, clock.instant());
                 sackReading("menu");

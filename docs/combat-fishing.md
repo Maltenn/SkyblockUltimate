@@ -2336,6 +2336,10 @@ card counts how many are in range. A flat ring marks the estimated boundary at t
 feet. Only visible bodies get rings, never through walls or farther than 16 blocks outside
 the radius. The first draw deep inside can wait one tick. The edge label rounds down.
 
+Lootshare, Barn, Fights and rare highlights reuse species lookups for repeated mob names.
+Each update still checks rarity, position and health. Existing IDs get first claim on their
+bodies before missing creatures can link to replacements.
+
 The estimate uses 3D distance and a one-block buffer against repeated warnings. After an exit
 you must move more than one block back inside to re-enter. A damaged creature can trigger a
 leaving warning. Each tracked kill uses the last visible sample, even for a one-hit kill.
@@ -2643,6 +2647,11 @@ chance (special conditions last), and the nearest guarantee among fish already c
 letters mark caught tiers and the warning colour marks the tier to aim for. The card appears
 while fishing is active or the bobber is in lava. The full 18 × 4 grid beside Trophy Fish
 also works through the Abiphone. The panel appears on menus with a Fillet Trophy Fish button too.
+
+Slot marks and the panel share one menu check until a new snapshot arrives or the title or
+fillet pattern changes. Both fish and frog readers skip items with fewer than four lore lines
+because each tier needs its own line. The frog reader remembers names across consecutive
+reads and always checks current lore for counts.
 
 The [catalogue](../features/fishing/src/main/resources/data/fishing/trophy_fish.csv) uses the
 [fishing snapshot](game/fishing-foraging-hunting.md). Novice needs 15 species at any tier.
@@ -4976,6 +4985,9 @@ the result silently unless a new problem appears. Each issue warns once per sess
 A different armor combination or switching sack use back off can rearm that warning.
 Changing island, server, profile or fishing area starts over, as does a gap of more than
 10 minutes between casts. Area boundaries depend on `fishing.areas`.
+
+The bait counter and readiness check skip empty menu snapshots. Each reuses its own title
+matcher until the storage pattern changes and reads the current slots on every update.
 
 - **Bait Sack off** means Use Baits From Sacks is disabled. Check `/baitsack`.
   The newest toggle chat line, open sack menu (toggle found by name in any slot) or

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.fishing.SeaCreatureCatalog.Species;
@@ -7,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -85,6 +87,8 @@ final class RareCreatures {
         }
     }
 
+    // Cache only catalog identity. Eligibility, claims and positions change independently.
+    private final TextMemo<Species> names = new TextMemo<>(name -> NAMES.get(normalize(name)));
     private final List<Track> tracks = new ArrayList<>();
     private final List<Claim> claims = new ArrayList<>();
     private final List<Event> events = new ArrayList<>();
@@ -112,6 +116,7 @@ final class RareCreatures {
     }
 
     void clear() {
+        names.clear();
         tracks.clear();
         claims.clear();
         ended.clear();
@@ -130,7 +135,7 @@ final class RareCreatures {
     }
 
     private double distance(Mob mob) {
-        return player.map(p -> p.distanceTo(mob.position())).orElse(Double.POSITIVE_INFINITY);
+        return player.isPresent() ? player.get().distanceTo(mob.position()) : Double.POSITIVE_INFINITY;
     }
 
     private boolean claim(Species species, Mob mob, Instant now) {
@@ -145,30 +150,53 @@ final class RareCreatures {
         return false;
     }
 
+    private static final class Candidate {
+        final Mob mob;
+        final Species species;
+        final double distance;
+        Track existing;
+
+        Candidate(Mob mob, Species species, double distance) {
+            this.mob = mob;
+            this.species = species;
+            this.distance = distance;
+        }
+    }
+
     void snapshot(List<Mob> mobs, Optional<Vec3> self, Instant now) {
         player = self;
+        names.begin();
         expireClaims(now);
-        Set<Integer> present = new HashSet<>();
-        record Candidate(Mob mob, Species species, double distance) {}
+        Map<Integer, Candidate> byId = new HashMap<>();
         List<Candidate> candidates = new ArrayList<>();
         for (Mob mob : mobs) {
             if (mob.boss() || mob.spawnedBy().isPresent()) continue;
-            Species species = NAMES.get(normalize(mob.name()));
-            if (species != null && eligible(species) && present.add(mob.id())) {
-                candidates.add(new Candidate(mob, species, distance(mob)));
-            }
+            Species species = names.get(mob.name());
+            if (species == null || !eligible(species)) continue;
+            Candidate candidate = new Candidate(mob, species, distance(mob));
+            if (byId.putIfAbsent(mob.id(), candidate) == null) candidates.add(candidate);
         }
-        ended.retainAll(present);
-        tracks.forEach(t -> t.visible = false);
-        candidates.sort(Comparator.comparingDouble(Candidate::distance));
+        if (!ended.isEmpty()) ended.retainAll(byId.keySet());
+        if (candidates.isEmpty() && tracks.isEmpty()) return;
+
+        // Reserve exact ids first. Only absent bodies can relink to a replacement.
+        List<Track> missing = new ArrayList<>();
+        for (Track track : tracks) {
+            track.visible = false;
+            Candidate candidate = byId.get(track.mob.id());
+            if (candidate == null) missing.add(track);
+            else if (candidate.species.equals(track.species)) candidate.existing = track;
+        }
+        candidates.sort(Comparator.comparingDouble(c -> c.distance));
         for (Candidate candidate : candidates) {
-            Mob mob = candidate.mob();
+            Mob mob = candidate.mob;
             if (ended.contains(mob.id())) continue;
-            Species species = candidate.species();
-            Track track = find(species, mob, present, now);
+            Species species = candidate.species;
+            Track track = candidate.existing;
+            if (track == null && !missing.isEmpty()) track = replacement(species, mob, missing, now);
             if (track == null) {
                 if (mob.health().orElse(-1) == 0) continue;
-                if (overlappingHydraPhase(species, mob, present, now)) continue;
+                if (overlappingHydraPhase(species, mob, byId, now)) continue;
                 track = new Track(species, now, claim(species, mob, now));
                 tracks.add(track);
             }
@@ -183,21 +211,18 @@ final class RareCreatures {
 
     // During a phase swap the old body can still be in this read. Keep its id until it
     // disappears, then let normal relinking pick up the half-health replacement.
-    private boolean overlappingHydraPhase(Species species, Mob mob, Set<Integer> present, Instant now) {
+    private boolean overlappingHydraPhase(Species species, Mob mob, Map<Integer, Candidate> present, Instant now) {
         if (!species.key().equals("water_hydra") || mob.maxHealth().orElse(0) <= 0
                 || mob.health().orElse(-1) != mob.maxHealth().getAsLong() / 2.0) return false;
-        return tracks.stream().anyMatch(t -> t.species.equals(species) && present.contains(t.mob.id())
+        return tracks.stream().anyMatch(t -> t.species.equals(species) && present.containsKey(t.mob.id())
                 && !now.isAfter(t.last.plusSeconds(1)) && mob.position().distanceTo(t.mob.position()) <= 2);
     }
 
-    private Track find(Species species, Mob mob, Set<Integer> present, Instant now) {
+    private static Track replacement(Species species, Mob mob, List<Track> missing, Instant now) {
         Track closest = null;
         double best = 2;
-        for (Track t : tracks) {
-            if (t.visible || !species.equals(t.species)) continue;
-            if (t.mob.id() == mob.id()) return t;
-            // Reserve still-present ids even when the replacement is closer to the player.
-            if (present.contains(t.mob.id()) || now.isAfter(t.last.plusSeconds(1))) continue;
+        for (Track t : missing) {
+            if (t.visible || !species.equals(t.species) || now.isAfter(t.last.plusSeconds(1))) continue;
             double delta = mob.position().distanceTo(t.mob.position());
             if (delta <= best) {
                 closest = t;
@@ -208,6 +233,7 @@ final class RareCreatures {
     }
 
     private void expireClaims(Instant now) {
+        if (claims.isEmpty()) return;
         claims.removeIf(c -> now.isAfter(c.start().plusMillis(CLAIM_MS)));
     }
 
@@ -255,12 +281,14 @@ final class RareCreatures {
     }
 
     List<Ended> drainEnded() {
+        if (finished.isEmpty()) return List.of();
         List<Ended> result = List.copyOf(finished);
         finished.clear();
         return result;
     }
 
     List<Fight> fights(Instant now) {
+        if (tracks.isEmpty()) return List.of();
         return tracks.stream().sorted(Comparator.comparing((Track t) -> t.own).reversed()
                         .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparingDouble(t -> distance(t.mob)))
@@ -269,12 +297,14 @@ final class RareCreatures {
     }
 
     List<Event> drain() {
+        if (events.isEmpty()) return List.of();
         List<Event> result = List.copyOf(events);
         events.clear();
         return result;
     }
 
     List<RareCreature> alive(Instant now) {
+        if (tracks.isEmpty()) return List.of();
         return tracks.stream().map(t -> new RareCreature(t.species, t.own, t.first, t.health,
                 Math.max(0, lifetime - t.age(now)), distance(t.mob), t.visible ? t.mob.box() : Optional.empty()))
                 .sorted(Comparator.comparing(RareCreature::own).reversed().thenComparingDouble(RareCreature::distance))

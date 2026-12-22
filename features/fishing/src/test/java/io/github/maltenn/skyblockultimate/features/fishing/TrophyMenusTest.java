@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.features.fishing.TrophyCollection.Rank;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,25 @@ import org.junit.jupiter.api.Test;
 class TrophyMenusTest {
     private static MenuItem item(int slot, String name, List<String> lines) {
         return new MenuItem(slot, "minecraft:player_head", Optional.empty(), 1, name, lines);
+    }
+
+    @Test
+    void filletButtonCanAppearAndDisappearUnderTheSameTitle() {
+        var menus = new TrophyMenus();
+        var empty = new Menu("unknown", "Odger", Optional.empty(), 54, List.of());
+        var loaded = new Menu("unknown", "Odger", Optional.empty(), 54,
+                List.of(item(3, "Fillet Trophy Fish", List.of())));
+        assertFalse(menus.relevant(empty));
+        assertTrue(menus.relevant(loaded));
+        assertTrue(menus.relevant(loaded));
+        try {
+            TextPattern.applyRemote(Map.of(), TrophyMenus.FILLET.key()::equals);
+            assertFalse(menus.relevant(loaded));
+        } finally {
+            TextPattern.applyRemote(Map.of(), id -> false);
+        }
+        assertTrue(menus.relevant(loaded));
+        assertFalse(menus.relevant(empty));
     }
 
     @Test
