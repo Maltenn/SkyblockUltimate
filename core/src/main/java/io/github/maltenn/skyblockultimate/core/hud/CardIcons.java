@@ -126,6 +126,7 @@ public final class CardIcons {
             Map.entry("everyday.pickup_log", new Icon("minecraft:hopper", 0xC9CDEA)),
             Map.entry("everyday.quiver", new Icon("minecraft:arrow", 0xDFE4FF)),
             Map.entry("everyday.server_history", new Icon("minecraft:map", 0x7AA7FF)),
+            Map.entry("everyday.streamer_mode", new Icon("minecraft:shield", 0x7AA7FF)),
             Map.entry("everyday.skill_tracker", new Icon("minecraft:experience_bottle", 0xB7F06A)),
             Map.entry("everyday.skyblock_level_bar", new Icon("minecraft:experience_bottle", 0x8FE6FF)),
             Map.entry("everyday.skyblock_xp", new Icon("minecraft:experience_bottle", 0x8FE6FF)),

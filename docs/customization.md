@@ -133,6 +133,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
+| [Streamer mode](everyday.md#streamer-mode-everydaystreamer_mode) | Streamer chip and display privacy on Hypixel. Off by default | `everyday.streamer_mode` with `lobby`, `tab`, `debug`, `chat_coords`, `boss_bar` |
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
@@ -1356,6 +1357,8 @@ Discord status accepts the `/sbu widget` template syntax in `social.discord.cust
 Widgets can read `social.discord_status` and `social.discord_connected`.
 
 ## For developers
+
+While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses since activation. Both values clear on stop.
 
 Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback through the shared routes.
 

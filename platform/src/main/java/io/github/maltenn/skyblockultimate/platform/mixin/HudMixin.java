@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
@@ -30,7 +32,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (design-language.md 9.9 and 9.10; the action bar on our backing, issue #174). Optional: if either hook does not apply, the game draws it.
  */
 @Mixin(Hud.class)
-abstract class HudMixin implements ItemHooks.HotbarApplied {
+abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Sidebar {
+    // Enclose both our cancellable HEAD and vanilla, including exceptions and early returns.
+    @WrapMethod(method = "displayScoreboardSidebar", require = 0)
+    private void sbu$scope(GuiGraphicsExtractor graphics, Objective objective, Operation<Void> original) {
+        if (DisplayMaskHook.enabled()) DisplayMaskHook.drawSidebar(() -> original.call(graphics, objective));
+        else original.call(graphics, objective);
+    }
+
     /** The setup tour shows samples in place of the player's own HUD. */
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$staged(GuiGraphicsExtractor graphics, CallbackInfo ci) {

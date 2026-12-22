@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
@@ -1062,6 +1063,7 @@ final class SbuCommands {
                 + mod.services().custom().rules().size() + " rule(s); trackers for profile "
                 + mod.services().trackers().profile());
         say(ctx, mod.services().chatFilter().status());
+        say(ctx, DisplayMaskHook.status());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
                 + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()

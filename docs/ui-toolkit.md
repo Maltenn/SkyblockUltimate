@@ -26,6 +26,8 @@ braid, Elementa, Skyblocker's `PositionRule`, Odin and SBA were studied for idea
 Features see only `api`. Everything that can be tested without the game is in `core` and has
 tests; only the drawing calls and input plumbing are left for `platform`.
 
+Experimental `api.text.DisplayMasks` applies equal-length replacements to display copies of sidebar, Tab, chat and local output. `ChatFilter` runs earlier. The platform wraps a temporary chat message and refreshes scrollback from originals when masks change. Own mask and overlay registrations through the feature context.
+
 ## How a feature shows a HUD widget
 
 ```java

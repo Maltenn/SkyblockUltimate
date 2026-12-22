@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -243,7 +244,7 @@ public final class ConnectionMonitor implements Feature {
                         + " · " + v.get(SINCE_STALL).orElse(0L) + "s ago", cause),
                 speed == null ? Element.EMPTY : Ui.meter(speed.floatValue() / 20, serverTone),
                 v.get(SESSION_TPS).map(a -> Ui.row("Avg here", decimal(a) + " TPS")).orElse(Element.EMPTY),
-                v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
+                v.get(DisplayMasks.STREAMER).isPresent() ? Element.EMPTY : v.get(SkyblockValues.SERVER).map(id -> Ui.row("Server name", id)).orElse(Element.EMPTY),
                 Ui.row("Freezes", "network " + v.get(NETWORK_STALLS).orElse(0L) + " · server "
                         + v.get(SERVER_STALLS).orElse(0L) + " · game " + v.get(CLIENT_STALLS).orElse(0L))));
     }

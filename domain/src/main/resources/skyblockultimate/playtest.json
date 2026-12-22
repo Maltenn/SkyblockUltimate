@@ -1287,6 +1287,33 @@
           "optional": true
         },
         {
+          "id": "streamer_mode",
+          "title": "Streamer mode",
+          "where": "Hub, then warp to another island",
+          "todo": [
+            "Turn on everyday.streamer_mode",
+            "Look at the sidebar, hold Tab, open F3",
+            "Warp and read the Sending to server line",
+            "Have a party member send x: 12, y: 70, z: -30",
+            "Set tab to hide and debug to hide, check both",
+            "Run /sbu status"
+          ],
+          "judge": [
+            "No real lobby id anywhere on screen",
+            "Same lobby shows the same fake id",
+            "F3 still shows FPS but no coordinates",
+            "Names in chat still hover and click",
+            "The Streamer chip shows while it is on"
+          ],
+          "features": [
+            "qol-streamer"
+          ],
+          "enable": [
+            "everyday.streamer_mode"
+          ],
+          "optional": true
+        },
+        {
           "id": "evolving",
           "title": "Evolving and stacking",
           "where": "Anywhere with an evolving item and a stacking tool",

@@ -3053,6 +3053,67 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * path; folds, the merge chip, Oxanium lines and separators are checked on the laid-out lines;
      * the open chat's tabs are clicked with the real mouse; the action bar draws on its backing.
      */
+    private void streamer(ClientGameTestContext context) {
+        context.computeOnClient(client -> {
+            var chat = client.gui.hud.getChat();
+            var view = (ChatStyle.View) chat;
+            var settings = mod().kernel().settings();
+            var enabled = Setting.toggle("everyday.streamer_mode.enabled", false);
+            boolean previous = settings.get(enabled);
+            String original = "Party > Alice: mini70CE 12 70 -30";
+            var logger = (org.apache.logging.log4j.core.Logger) org.apache.logging.log4j.LogManager.getLogger(
+                    net.minecraft.client.gui.components.ChatComponent.class);
+            var log = new org.apache.logging.log4j.core.appender.AbstractAppender("StreamerTest", null,
+                    null, false, org.apache.logging.log4j.core.config.Property.EMPTY_ARRAY) {
+                boolean originalLogged;
+
+                @Override public void append(org.apache.logging.log4j.core.LogEvent event) {
+                    if (event.getMessage().getFormattedMessage().endsWith("[CHAT] " + original)) originalLogged = true;
+                }
+            };
+            chat.clearMessages(false);
+            ChatStyle.reset();
+            try {
+                settings.set(enabled, true);
+                mod().kernel().features().refresh();
+                var message = Component.literal("Party > ").append(Component.literal("Alice").withColor(123))
+                        .append(": mini70CE 12 70 -30");
+                log.start();
+                logger.addAppender(log);
+                try {
+                    chat.addServerSystemMessage(message);
+                } finally {
+                    logger.removeAppender(log);
+                    log.stop();
+                }
+                check("streamer leaves original in chat log", log.originalLogged);
+                var stored = view.sbu$messages().getFirst();
+                check("streamer preserves history", stored.content() == message
+                        && original.equals(stored.content().getString()));
+                String drawn = displayLines(view);
+                check("streamer masks styled chat", drawn.contains("mini") && !drawn.contains("70CE")
+                        && drawn.contains("•• •• -••"));
+                settings.set(enabled, false);
+                mod().kernel().features().refresh();
+                check("streamer restores scrollback", original.equals(displayLines(view)));
+                settings.set(enabled, true);
+                mod().kernel().features().refresh();
+                check("streamer masks existing scrollback", !displayLines(view).contains("70CE"));
+            } finally {
+                settings.set(enabled, previous);
+                mod().kernel().features().refresh();
+                chat.clearMessages(false);
+            }
+            return null;
+        });
+    }
+
+    private static String displayLines(ChatStyle.View view) {
+        var text = new StringBuilder();
+        for (var line : view.sbu$lines().reversed()) text.append(ChatStyle.plain(line.content()));
+        return text.toString();
+    }
+
     private void chat(ClientGameTestContext context, TestSingleplayerContext world) {
         String rule = "§9§m-----------------------------------------------------";
         world.getServer().runCommand("title @a actionbar \"\""); // the earlier step's action bar off the shots
@@ -3272,6 +3333,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 && !drawn.contains("1450") && !drawn.contains("1290"));
         context.takeScreenshot("sbu-chat-actionbar");
         statBars(context, world, "");
+        streamer(context);
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
     }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -35,6 +36,7 @@ public final class ServerHistory implements Feature {
     private ServerBook book;
     private InstantSource clock;
     private Settings settings;
+    private Values privacy;
     private Tracker tracker;
     private Alerts alerts;
     private Triggers triggers;
@@ -58,6 +60,8 @@ public final class ServerHistory implements Feature {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         for (var setting : List.of(NOTICE, WITHIN, MINIMUM, SOUND, SHOW_ID, ROWS)) settings.get(setting);
         Values values = context.service(Values.class);
+        privacy = values;
+        context.own(values.observe(DisplayMasks.STREAMER, ignored -> render(clock.millis())));
         book = BOOKS.computeIfAbsent(values, ignored -> new ServerBook());
         state = context.own(values.publish(STATE));
         away = context.own(values.publish(AWAY));
@@ -194,7 +198,7 @@ public final class ServerHistory implements Feature {
         boolean restarted = status.equals("restarted");
         triggers.fire(Id.of("server.returned"), Map.of("island", current.island(), "away_seconds", gap,
                 "visits", count, "last_stay_seconds", duration, "restarted", restarted));
-        String name = settings.get(SHOW_ID) ? current.id() : "this server";
+        String name = settings.get(SHOW_ID) && privacy.get(DisplayMasks.STREAMER).isEmpty() ? current.id() : "this server";
         String text = (restarted ? name + " again" : "Back on " + name)
                 + " · left " + ServerCard.age(gap) + " ago · " + (restarted ? "looks restarted" : "visit " + count);
         switch (settings.get(NOTICE)) {
@@ -218,7 +222,7 @@ public final class ServerHistory implements Feature {
         nextMinute = now + 60000 - duration(now) % 60000;
         long displayedHere = minutes(now);
         here.set(displayedHere);
-        boolean ids = settings.get(SHOW_ID);
+        boolean ids = settings.get(SHOW_ID) && privacy.get(DisplayMasks.STREAMER).isEmpty();
         var rows = new ArrayList<ServerCard.Row>();
         for (var item : book.recent()) {
             Key key = item.getKey();
