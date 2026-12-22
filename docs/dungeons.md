@@ -113,6 +113,14 @@ sound ids play after a kill. In the cleanup playtest step turn on
 Particles near hidden props, Livid or Blood mob clutter, mage beam
 and Kuudra.
 
+## Disconnecting and rejoining a run
+
+A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
+class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
+or a solved puzzle, is a baseline and fires nothing. Not kept: see
+[the audit](audits/2026-12-22/new-dungeons-world.md).
+
 ## Client cost, 2026-12-21
 
 The [dungeon measurements](own-cost.md#dungeon-results) cover a synthetic F7 run because the
