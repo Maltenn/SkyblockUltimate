@@ -687,6 +687,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("command keys", () -> commandKeys.tick(client));
         safely("command wheel", () -> radial.tick(client));
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
+        safely("share offer", () -> shareOffer.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
 

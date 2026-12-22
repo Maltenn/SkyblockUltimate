@@ -1516,8 +1516,25 @@ apostrophes, cumulative counts, lag and jumps. Compare spelling with menus. Capt
 in-progress, complete, locked and tier-zero families with Overall Progress shown and hidden,
 variant slot 4, Fishing titles, Search Results, milestone claims, Magic Find and Strength.
 
-**Not in this run.** Picker clicks and highlights, variant mapping, estimates without the
-widget, area routes, future stat rewards and unclaimed milestone reminders.
+#### Highlight a Bestiary mob
+
+Open a mob's own page and press **Highlight mob** beside the menu, or type `/sbu bestiary <mob>`
+anywhere for a mob whose page you have seen. The same again turns it off. `/sbu bestiary` lists
+your mobs and `/sbu bestiary off` clears them. A green ✓ marks them in every Bestiary menu and
+the panel names them. Nothing in Hypixel's menu is clicked.
+
+Picks match the whole mob name, so Spider does not catch Cave Spider. The names listed on the
+mob's own page count too, as do corrupted mobs and mobs with a modifier such as Runic. They are
+kept in `combat.mob_highlight.names` in quotes, next to your `/sbu highlight` names, and use the
+same colour. `/sbu highlight <names>` and `/sbu highlight off` replace that whole list, picks
+included. Boxes need `combat.mob_highlight` on and never show through walls. Under
+`combat.bestiary.`, `highlight_button` and `highlight_marks` default on.
+
+**Check live.** That the button's command runs from an open menu, how ✓ sits beside the tier
+label, and that name tags use the names on the mob's page.
+
+**Not in this run.** Estimates without the widget, area routes, future stat rewards and
+unclaimed milestone reminders.
 
 ### Summons (#632, `combat.summons`)
 
@@ -1798,6 +1815,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |
 | `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
 | `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
 
@@ -3216,7 +3234,8 @@ See [Command keys](customization.md#command-keys) for conditions, fallback comma
   `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
 - **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
   Assassin` boxes every visible mob whose name contains one of the names (at most 30);
-  `/sbu highlight off` stops it. Colour: `combat.mob_highlight.color`. Entities are read only while
+  `/sbu highlight off` stops it. A name in quotes must match the whole name; the
+  [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
   block you stand on, on the island you are on; `/sbu waypoint list` and

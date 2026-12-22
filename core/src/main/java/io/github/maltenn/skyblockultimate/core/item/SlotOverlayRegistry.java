@@ -216,8 +216,13 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             try {
                 var answer = entry.provider().decorate(item, menu);
                 if (answer != null && answer.isPresent()) {
-                    result = answer;
-                    break;
+                    if (result.isEmpty()) {
+                        result = answer;
+                    } else if (result.get().cornerOnly()) {
+                        result = Optional.of(withCornerOf(answer.get(), result.get()));
+                    } else if (answer.get().cornerOnly()) {
+                        result = Optional.of(withCornerOf(result.get(), answer.get()));
+                    }
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu overlay for slot " + item.slot(), e);

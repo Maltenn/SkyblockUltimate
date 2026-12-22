@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class TickTimersTest {
     private static final String GREETING = "[BOSS] Storm: Pathetic Maxor, just like expected.";
+    private static final String CHARGE = "[BOSS] Storm: ENERGY HEED MY CALL!";
     private static final String DEATH = "[BOSS] Storm: I should have known that I stood no chance.";
     private static final String GOLD = "[BOSS] Goldor: Who dares trespass into my domain?";
     private static final String INTRO = "[BOSS] Necron: Finally, I heard so much about you. The Eye likes you very much.";
@@ -96,12 +97,13 @@ class TickTimersTest {
         network(20);
         chat("[BOSS] Storm: At least my son died by your hands.");
         chat(GOLD);
-        for (int i = 0; i < 4; i++) network(20);
-        assertEquals("goldor", values.get(PHASE).orElseThrow());
-        assertEquals(0L, values.get(COUNT).orElseThrow());
-        assertEquals(List.of("title Goldor ticking", "sound PING"), game.alerts());
         for (int i = 0; i < 3; i++) network(20);
-        assertEquals(Map.of("phase", "goldor", "index", 1L), cycles.getLast());
+        assertEquals("goldor", values.get(PHASE).orElseThrow());
+        assertEquals(16L, values.get(COUNT).orElseThrow());
+        assertEquals(60L, values.get(NEXT).orElseThrow(), "his greeting came three seconds ago");
+        assertEquals(List.of("title Terminals open", "sound PING"), game.alerts());
+        for (int i = 0; i < 3; i++) network(20);
+        assertEquals(Map.of("phase", "goldor", "index", 2L), cycles.getLast());
         chat("The Core entrance is opening!");
         assertTrue(values.get(PHASE).isEmpty());
         assertEquals("goldor", ends.getLast().get("phase"));
@@ -113,7 +115,7 @@ class TickTimersTest {
         network(20);
         assertEquals(2, done.size());
         assertEquals(4, ends.size());
-        assertEquals(List.of("title Goldor ticking", "sound PING", "title Necron", "sound PING"), game.alerts());
+        assertEquals(List.of("title Terminals open", "sound PING", "title Necron", "sound PING"), game.alerts());
         advance(2999);
         assertNotSame(Element.EMPTY, content(values));
         advance(1);
@@ -129,6 +131,7 @@ class TickTimersTest {
         network(10);
         network(10);
         chat(DEATH);
+        settings.set(GOLDOR_START, 100L);
         for (int i = 0; i < 5; i++) network(10);
         assertEquals(50L, values.get(NEXT).orElseThrow());
         assertEquals(2.5, values.get(LAG).orElseThrow());
@@ -149,7 +152,7 @@ class TickTimersTest {
         settings.set(WARN_TICKS, 10L);
         settings.set(GOLDOR_WARN_SOUND, true);
         chat(GOLD);
-        assertEquals(Map.of("phase", "goldor", "estimated", true, "floor", "M7"), starts.getFirst());
+        assertEquals(Map.of("phase", "goldor", "estimated", false, "floor", "M7"), starts.getFirst());
         assertEquals("client", values.get(SOURCE).orElseThrow());
         assertTrue(values.get(LAG).isEmpty());
         advance(2500);
@@ -237,7 +240,7 @@ class TickTimersTest {
         chat(DEATH);
         assertEquals("exact", values.get(SOURCE).orElseThrow());
         now += 9000;
-        beats(99);
+        beats(63);
         assertEquals(1L, values.get(NEXT).orElseThrow());
         assertTrue(card().contains("1 tick · "), card());
         assertFalse(card().contains("~"), card());
@@ -245,12 +248,69 @@ class TickTimersTest {
         beats(1);
         assertEquals("goldor", values.get(PHASE).orElseThrow());
         assertEquals(60L, values.get(NEXT).orElseThrow());
+        assertTrue(card().contains("~60 ticks"), "no greeting yet: " + card());
+        chat(GOLD);
+        assertFalse(card().contains("~"), card());
         assertEquals("exact", ends.getFirst().get("source"));
         beats(59);
         assertEquals(0L, values.get(CYCLES).orElseThrow());
         beats(1);
         assertEquals(1L, values.get(CYCLES).orElseThrow());
-        assertEquals(List.of("title Goldor ticking", "sound PING"), game.alerts());
+        assertEquals(List.of("title Terminals open", "sound PING"), game.alerts());
+    }
+
+    @Test
+    void lightningAndPurplePillar() {
+        var storms = listen("storm");
+        beats(3);
+        chat(CHARGE);
+        assertTrue(values.get(PILLAR_LEFT).isEmpty(), "Storm is not up yet");
+        chat(GREETING);
+        assertEquals(520L, values.get(LIGHTNING_LEFT).orElseThrow());
+        assertTrue(card().contains("Lightning"), card());
+        assertFalse(card().contains("Purple pillar"), card());
+        beats(400);
+        chat("Party > [MVP+] Bob: ENERGY HEED MY CALL!");
+        assertTrue(values.get(PILLAR_LEFT).isEmpty());
+        chat(CHARGE);
+        assertEquals(55L, values.get(PILLAR_LEFT).orElseThrow());
+        assertTrue(card().contains("Purple pillar"), card());
+        beats(54);
+        chat("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!");
+        assertEquals(1L, values.get(PILLAR_LEFT).orElseThrow(), "only the first charge counts");
+        assertTrue(game.alerts().isEmpty());
+        beats(1);
+        assertEquals(List.of("title Crush Storm", "sound PING"), game.alerts());
+        assertTrue(values.get(PILLAR_LEFT).isEmpty());
+        beats(65);
+        assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
+        assertFalse(card().contains("Lightning"), card());
+        assertEquals(List.of(Map.of("event", "pillar"), Map.of("event", "lightning")), storms);
+        assertEquals(2, game.alerts().size());
+        chat(DEATH);
+        beats(100);
+        assertEquals(2, storms.size());
+    }
+
+    @Test
+    void stormExtrasHaveTheirOwnSwitchesAndEndWithHim() {
+        beats(1);
+        settings.set(PILLAR_ALERT, false);
+        settings.set(LIGHTNING, false);
+        chat(GREETING);
+        assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
+        chat(CHARGE);
+        beats(20);
+        assertEquals(35L, values.get(PILLAR_LEFT).orElseThrow());
+        settings.set(PILLAR, false);
+        assertTrue(values.get(PILLAR_LEFT).isEmpty());
+        settings.set(PILLAR, true);
+        beats(35);
+        assertTrue(game.alerts().isEmpty());
+        settings.set(LIGHTNING, true);
+        assertEquals(465L, values.get(LIGHTNING_LEFT).orElseThrow());
+        chat(DEATH);
+        assertTrue(values.get(LIGHTNING_LEFT).isEmpty());
     }
 
     @Test
@@ -264,14 +324,15 @@ class TickTimersTest {
         beats(1);
         chat(GOLD);
         assertEquals("exact", values.get(SOURCE).orElseThrow());
-        assertTrue(card().contains("~60 ticks"), "the late line is still a guess: " + card());
+        assertTrue(card().contains("60 ticks"), card());
+        assertFalse(card().contains("~"), "his greeting starts the cycle: " + card());
     }
 
     @Test
     void islandChangeDropsTheCountSilently() {
         beats(3);
         chat(DEATH);
-        beats(90);
+        beats(60);
         game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "hub", null));
         beats(50);
         game.accept(new Facts.Location("m78CK", "SKYBLOCK", null, "dungeon", null));
@@ -281,7 +342,7 @@ class TickTimersTest {
 
     private void cleared() {
         advance(6000);
-        for (var key : List.of(PHASE, NEXT, COUNT, SOURCE, CYCLES, LAG, LAG_RUN)) {
+        for (var key : List.of(PHASE, NEXT, COUNT, SOURCE, CYCLES, LAG, LAG_RUN, LIGHTNING_LEFT, PILLAR_LEFT)) {
             assertTrue(values.get(key).isEmpty());
         }
         assertSame(Element.EMPTY, content(values));

@@ -18,6 +18,15 @@ final class AbilityAreaRing {
         }
     }
 
+    /** The disc and the sphere are one shape each, so following you costs less than the ring does. */
+    List<Shape> shapes(Vec3 centre, int color, String style) {
+        return switch (style) {
+            case "disc" -> List.of(new Shape.Round(centre.add(0, .1, 0), radius, color, false));
+            case "sphere" -> List.of(new Shape.Round(centre, radius, color, true));
+            default -> lines(centre, color);
+        };
+    }
+
     List<Shape> lines(Vec3 centre, int color) {
         var result = new ArrayList<Shape>(offsets.length);
         Vec3 previous = centre.add(radius, .1, 0);
