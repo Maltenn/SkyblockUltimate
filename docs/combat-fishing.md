@@ -5377,6 +5377,7 @@ three menu types show upgrades and the next missing reading. Hover a piece
 for its contribution, source and next step. The local profile book remembers
 when it saw worn, carried and stored pieces. A stored piece counts as owned.
 Revisit menus after changes. Old storage sightings can suppress advice after a sale.
+The age and “stale” cover worn pieces, Griffin, blade and attributes, not chests. Gear seen in the Rift is ignored.
 Equipment Sets never establishes the worn slots. No server account, command,
 purchase, pet action, title, sound or chat message is involved.
 
