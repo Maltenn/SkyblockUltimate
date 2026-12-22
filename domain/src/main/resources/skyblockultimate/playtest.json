@@ -4735,6 +4735,34 @@
           ]
         },
         {
+          "id": "copilot",
+          "title": "Dungeon copilot",
+          "where": "Full F1+ run, any class (try F6/F7 or Master Mode)",
+          "todo": [
+            "Watch the line from the countdown to the chest",
+            "Be the last to ready up once",
+            "Pick up a key and open its door",
+            "Leave a puzzle open and check the line",
+            "Finish Blood with secrets or crypts missing",
+            "Enter the boss"
+          ],
+          "judge": [
+            "chat.dungeon.countdown exact wording and rank prefix",
+            "chat.dungeon.ready exact wording and rank prefix",
+            "Every shown step was something you could do right then",
+            "No line while waiting or in the boss without an objective",
+            "Score steps disappear once the target is met",
+            "Best chest named after the run",
+            "Note any step that was wrong or late"
+          ],
+          "features": [
+            "dungeon-copilot"
+          ],
+          "enable": [
+            "dungeons.copilot"
+          ]
+        },
+        {
           "id": "map",
           "title": "Dungeon map",
           "where": "Dungeon, any floor (try F1+ and a Master or F4+ run)",

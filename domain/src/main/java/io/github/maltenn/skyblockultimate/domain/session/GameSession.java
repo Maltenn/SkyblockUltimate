@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
@@ -146,6 +147,8 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("SkyHanni DungeonCopilot.kt countdownPattern", DungeonCopilotPatterns.COUNTDOWN);
+        patterns.observed("SkyHanni DungeonCopilot.kt is now ready", DungeonCopilotPatterns.READY);
         patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);
         patterns.observed("Skyblocker DojoManager.java TEST_OF_PATTERN", DojoPatterns.TEST);
         patterns.observed("Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX", DojoPatterns.END);
