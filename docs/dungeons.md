@@ -1835,7 +1835,7 @@ default 0, dungeon only). Leave it at zero if lore already includes the reductio
 | --- | --- | --- |
 | Bonzo | `bonzo_cooldown` 360 (10–900) | `bonzo_invincible` 3 (0.5–10) |
 | Spirit | `spirit_cooldown` 30 (5–300) | `spirit_invincible` 3 (0.5–10) |
-| Phoenix | `phoenix_cooldown` 60 (10–600) | `phoenix_invincible` 3 (0.5–10) |
+| Phoenix | `phoenix_cooldown` 60 (10–600) | `phoenix_invincible` 4 (0.5–10) |
 
 ### Not verified yet
 
