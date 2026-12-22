@@ -469,7 +469,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.items.museum_page_title` | observed prefix | SkyHanni EstimatedItemValue.kt, SkyOcean MuseumDonationHelper.kt · `Museum ➜ Weapons`, `(2/5) Museum ➜ Armor Sets`, `Museum Rarities`. Page syntax needs confirmation. |
 | `menu.items.museum_confirm_title` | observed | Skyblocker MuseumItemCache.java · `Confirm Donation` |
 | `menu.items.museum_items_donated` | observed percentage, verified fraction | SkyHanni MuseumCategoryHighlighter.kt · `Items Donated: 100%`, 2026-12-14_09-51-05 · `Items Donated: 12/647` |
-| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05 · `Special Items Donated: 1` |
+| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05, another player's profile · `Special Items Donated: 1` |
+| `menu.items.museum_slot_name` | observed marks | SkyOcean MuseumRepoData.kt prefixRegex · `✖` or `✔` before the name |
+| `menu.items.museum_set_name` | observed | SkyOcean MuseumRepoData.kt armorNames, Skyblocker MuseumUtils.java · `Necron's Armor`, `Salmon Armor`, `Vanquisher Set`, `Prospector's Outfit` |
 | `menu.items.museum_rewards_name` | observed | SkyHanni BitsApi.kt · `Museum Rewards` |
 | `menu.items.museum_milestone` | observed | SkyHanni BitsApi.kt · `Milestone: 11/30` and `Milestone: 20/40` |
 | `menu.items.museum_task_title` | verified | 2026-12-14_09-51-05 · `Tasks ➜ Core` |

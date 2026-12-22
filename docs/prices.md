@@ -3470,7 +3470,9 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-`?` for unknown prices and a Soulbound label. The footer combines profile counts
+`?` for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+so a set is found by the words its piece names share, then by its ID. The Museum icon on a
+player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 
 | Setting under `items.museum` | Default | Effect |
