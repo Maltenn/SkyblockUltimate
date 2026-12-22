@@ -184,6 +184,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
+| [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
 | [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
@@ -1337,6 +1338,26 @@ Zero and unknown values are absent. Counts and seconds are Long.
 | `world.hoppity_egg_found` | `meal`, `note`, `island`, `new_spot` (first visit on this profile) |
 | `world.hoppity_egg_wasting` | `meal`, `seconds` |
 | `world.hoppity_spot_learned` | `island`, `x`, `y`, `z` |
+
+### Great Spook
+
+Zero and unknown values are absent. Use the ready flag once the countdown ends.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `everyday.great_spook_card` | Element | Visible card |
+| `great_spook.active` | Boolean | Took part this session |
+| `great_spook.fear` | Long | Fear in tab Stats |
+| `great_spook.next_fear_seconds` | Long | Estimated seconds remaining |
+| `great_spook.fear_ready` | Boolean | Cooldown finished after a summon |
+| `great_spook.fears` | Long | Summons this session |
+| `great_spook.fears_total` | Long | Summons on this profile |
+| `great_spook.math_answered` | Long | Questions solved locally this session |
+| `great_spook.math_answer` | String | Last displayed answer |
+
+`everyday.great_spook_fear` supplies `fear` if known. `everyday.great_spook_ready` fires
+once per spawn when the countdown ends, with no fields. `everyday.great_spook_math`
+supplies `expression` and `answer`.
 
 ### Other feature triggers
 

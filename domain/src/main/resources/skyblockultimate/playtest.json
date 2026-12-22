@@ -163,6 +163,33 @@
           ]
         },
         {
+          "id": "great_spook",
+          "title": "Great Spook fears",
+          "todo": [
+            "During The Great Spook, add Fear to the tab Stats widget",
+            "Kill mobs until a Primal Fear spawns",
+            "Answer a Math Teacher question",
+            "Meet a Public Speaking Demon",
+            "Record exact chat lines for all other Primal Fear tasks",
+            "Wait for the next fear and change island once while waiting"
+          ],
+          "judge": [
+            "The answer shows after the question and is right",
+            "Nothing is sent for you",
+            "The Public Speaking hint shows",
+            "Timer matches the next possible spawn (note your Fear)",
+            "Ready shows once, not again after the island change",
+            "The card stays hidden until the first fear"
+          ],
+          "optional": true,
+          "features": [
+            "event-spook"
+          ],
+          "enable": [
+            "everyday.great_spook"
+          ]
+        },
+        {
           "id": "carnival",
           "title": "Carnival games",
           "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",

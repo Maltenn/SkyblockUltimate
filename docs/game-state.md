@@ -1023,6 +1023,15 @@ The [Hidden Jerry timer](everyday.md#hidden-jerries-332) requires the initial sm
 and captures `colour` before the whole word Jerry. No hover or formatting is required.
 Record a Jerry term to check the examples and the five-second duplicate window.
 
+## Great Spook
+
+| Key | Plain example | Confidence |
+| --- | --- | --- |
+| `chat.great_spook.math` | `QUICK MATHS! Solve: (10*2)+12*5`, `QUICK MATHS! Solve: 12x11` | OBSERVED · SkyHanni TheGreatSpook.kt event.greatspook.chat.math.colorless, Skyblocker MathTeacherHelper.java confirms prefix and x |
+| `chat.great_spook.speaking` | `[FEAR] Public Speaking Demon: Speak Steve!`, `[FEAR] Public Speaking Demon: Say something interesting Steve!` | OBSERVED · SkyHanni TheGreatSpook.kt event.greatspook.chat.speaking.colorless. Placeholder name, second example synthetic |
+| `chat.great_spook.spawn` | `FEAR. A Primal Fear has been summoned!` | OBSERVED · SkyHanni TheGreatSpook.kt event.greatspook.mob.spawn.colorless |
+| `tab.great_spook.fear` | ` Fear: 50`, `Fear: \uE00A120`, `Fear: ☠7` | OBSERVED prefix · SkyHanni SkyblockStat.kt stats.tablist.no-color.fear. Synthetic examples, U+E00A still needs a recording |
+
 ## Spooky Festival (#754)
 
 | Key | Plain example | Confidence |

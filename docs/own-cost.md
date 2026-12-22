@@ -88,6 +88,7 @@ to the drop listener. The party cooldown cleanup has no comparable active-party 
 
 | Work | Before | After | Why |
 | --- | --- | --- | --- |
+| Great Spook, chat and cooldown | New | See BudgetTest | Literal checks before chat regexes, Stats changes and island snapshots only, one tick callback per second during cooldown, one expiry task. Rebuild only on visible changes |
 | Quick navigation, menu open | 21.19 µs, 15422 B | 4.03 µs, 1184 B | Reuse validated buttons for the same settings and island |
 | Quick navigation, contents | 16.22 µs, 15458 B | 1.89 µs, 829 B | Check title and menu type without rebuilding the button set |
 | Weather, tab list | 19.19 µs, 15214 B | 15.08 µs, 3034 B | Scan each tab snapshot once and memoize inline matches |
