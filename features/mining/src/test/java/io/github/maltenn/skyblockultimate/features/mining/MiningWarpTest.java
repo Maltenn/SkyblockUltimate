@@ -74,6 +74,20 @@ class MiningWarpTest {
         return new SlotItem(slot, "minecraft:stone", id, 1, GameText.of(name), List.of(GameText.of(line)));
     }
 
+    @Test void abilityReadyComesOnceFromChatAndTab() {
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        tab("Pickaxe Ability:", " Mining Speed Boost: 3s");
+        wait(3);
+        chat("Mining Speed Boost is now available!");
+        tab("Pickaxe Ability:", " Mining Speed Boost: 1s");
+        tab("Pickaxe Ability:", " Mining Speed Boost: Available");
+        assertEquals(1, said("title Mining Speed Boost ready"), game.alerts().toString());
+        chat("You used your Mining Speed Boost Pickaxe Ability!");
+        tab("Pickaxe Ability:", " Mining Speed Boost: 1s");
+        tab("Pickaxe Ability:", " Mining Speed Boost: Available");
+        assertEquals(2, said("title Mining Speed Boost ready"));
+    }
+
     @Test void raidsOfTheSessionSurviveAWarp() {
         chat("GOBLIN RAID STARTED!");
         tab("Mining Event: Goblin Raid", "Ends in: 30s");
