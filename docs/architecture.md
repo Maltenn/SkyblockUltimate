@@ -244,6 +244,8 @@ slayer quest, garden plot, commissions.
 - Unknown input never crashes: an unknown tab section or scoreboard line becomes a generic entry
   and, in dev builds, a "new unparsed text" report.
 
+After equal-length `DisplayMasks`, experimental `ChatDisplay` applies layouts and inserts only while wrapping chat, using unmasked offsets and the original arrival time.
+
 ### 5.3 Events and pipelines
 
 - Events are immutable records, dispatched by generated code, bucketed by scope so that off-scope

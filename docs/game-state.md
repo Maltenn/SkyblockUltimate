@@ -560,6 +560,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.current_channel.party_joined` | observed | SkyHanni PartyApi.kt · `You have joined [VIP] Alex's party!`, `Alex joined the party.` |
 | `tab.current_channel.party_size` | observed | SkyHanni TabWidget.kt · `Party (3)`, `Party: (0)`. Check whether zero is displayed or the widget disappears. |
 | `chat.profile.id` | verified | testkit recordings/live · `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
+| `chat.format.prefix` | observed | SkyOcean StylizedChatPrefixes.kt, SkyHanni PlayerChatManager.kt and live Guild, Friend and NPC lines · `Party > nea89o: peee`, `Friend > Name joined.`, `[NPC] Bazaar Agent: Hello!` |
 | `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
 | `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt · `Co-op > [VIP] Name: hallo` |
 | `chat.channel.guild` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] Name [Em]: text`, `Guild > ⚔ [MVP++] Name: !warp` |

@@ -120,7 +120,7 @@ public interface ChatFilter {
 
         /**
          * Display only. Non-overlapping ranges may appear in any order, omitting uncovered text.
-         * Inserts travel with the preceding character (at zero, the range starting at zero)
+         * Inserts travel with the preceding character (at zero, the range starting at zero or the front if omitted)
          * and disappear if it is omitted. Unsupported platforms show the original line.
          */
         public static Decision layout(List<Range> ranges) {

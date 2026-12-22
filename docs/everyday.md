@@ -834,7 +834,8 @@ If hit testing fails, the client logs it once and leaves the click alone.
 
 Open chat and scroll past the **Earlier chat** divider to see the previous session. The client
 keeps colours, formatting, click actions and hovers. Tabs and folds still apply. Restoring lines
-doesn't replay chat alerts. This works on all servers and in singleplayer.
+doesn't replay chat alerts. Saved messages keep their arrival time even when chat times are off.
+History works on all servers and in singleplayer.
 
 Under `chat.history.`, `enabled`, `save` and `divider` default on. The live `limit` defaults to
 900 messages (100–900). The newest `saved` messages (300 by default, 0–5,000 up to the live
@@ -1343,15 +1344,27 @@ YouTube stays unless you turn off `keep_youtube` and omit `rank`.
 Use `level_brackets` to drop the brackets. Hiding a rank preserves the original name
 colour. Set `name_colour` to `hypixel`, `level` (public level digits), `white` or `gray`.
 Switch channels independently with `public`, `party`, `guild` (also Officer), `coop`
-and `private`. The shared `prefix` choice keeps the full channel, shortens it to
-`P >`, `G >`, `O >` or `C >`, or hides it. From and To always stay.
+and `private`. The shared `prefix` defaults to `full`. Use `short` for P >, G >, O > or C >
+on player lines, or `hidden` to remove those prefixes. From and To always stay.
+With `icon`, Party ☻, Guild ⚑, Officer ★, Friend ♥, Co-op ⌂ and NPC » show the
+channel on hover. The `friend` and `npc` switches default on and only affect icons.
 
-Profile icons follow the name. Chat copy uses the displayed line. Readers, rules,
-the log and recordings still receive the original. The session count
-`chat.format_changed` includes layout requests superseded by later filters.
-`chat.format_preview` holds the plain public sample when its layout changes.
-With `preview` on, a local sample appears one second after the last edit.
-No trigger fires. Both values clear on disable.
+Set `time` from `off` to `24h`, `24h_seconds`, `12h` or `12h_seconds` for local arrival
+time before the channel. Hover for the date and seconds. Restored lines keep their
+times and repeats use the newest time. Only the first real row gets a time.
+Separators, blank rows, centred rows (four leading spaces) and Earlier chat stay clear.
+
+Prefix and time changes redraw existing lines. Right-click copies the stored message
+with the full prefix and no time, Shift keeps colours and Ctrl copies the visible row.
+Profile icons follow moved names. Other layout edits still affect stored text.
+Party lines appear in Chat and All. Readers and recordings receive original server text.
+`chat.format_changed` counts arrival requests, including those superseded by later filters.
+Redrawing never adds to it. `chat.format_preview` shows the public sample with changes,
+plus a Party sample for non-full prefixes. With `preview` on, a local sample appears
+one second after the last edit. No trigger fires. Both values clear on disable.
+
+**Needs recording.** Check Party, Officer and Co-op colours and any Friend messages
+besides joins and leaves.
 
 Defaults skip matching. Settings and island changes are cached. A separator check
 and precompiled plain-text patterns locate original ranges only on candidate lines.

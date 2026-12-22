@@ -6,8 +6,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.ChatDisplay.Line;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatChannel;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -53,9 +57,25 @@ class ChatFormatTest {
     }
 
     @Test
+    void abbreviatedPartyStaysInPartyTab() {
+        var catalog = new PatternCatalog();
+        io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns.register(catalog);
+        var classifier = new ChatClassifier(catalog);
+        for (String mode : List.of("short", "hidden")) {
+            settings.set(PREFIX, mode);
+            String kept = shown("Party > Name: hi");
+            assertEquals(ChatChannel.PARTY, classifier.classify(kept).channel(), kept);
+            assertEquals("Party > Name: hi", kept);
+        }
+    }
+
+    @Test
     void defaultsAndUnrelatedLinesPassThrough() {
         for (var key : ChatFormatPatterns.ALL) {
-            for (String line : key.examples()) assertEquals(Decision.KEEP, decide(line), line);
+            for (String line : key.examples()) {
+                assertEquals(Decision.KEEP, decide(line), line);
+                assertSame(Decision.KEEP, game.services().chatDisplay().decorate(new Line(line, 0, 0)));
+            }
         }
         settings.set(NAME_COLOUR, "white");
         for (String line : ChatFormatPatternsTest.NEGATIVE) assertEquals(Decision.KEEP, decide(line), line);
@@ -81,8 +101,8 @@ class ChatFormatTest {
     void channelsAndLiveIslandMode() {
         settings.set(ORDER, "level, emblem, rank, name, badge");
         settings.set(PREFIX, "short");
-        assertEquals("G > [MVP+] infave: ...", shown("Guild > [MVP+] infave [Em]: ..."));
-        assertEquals("O > Name: hi", shown("Officer > Name [purr]: hi"));
+        assertEquals("Guild > [MVP+] infave: ...", shown("Guild > [MVP+] infave [Em]: ..."));
+        assertEquals("Officer > Name: hi", shown("Officer > Name [purr]: hi"));
         settings.set(GUILD, false);
         assertEquals(Decision.KEEP, decide("Officer > Name [purr]: hi"));
         String line = "[12] ♫ [Buddy ツ] [MVP+] Name: hi";
@@ -104,16 +124,45 @@ class ChatFormatTest {
     }
 
     @Test
-    void unchangedSampleHasNoValueAndPreviewCanBeMuted() {
+    void channelSampleAndPreviewCanBeMuted() {
         settings.set(PREFIX, "short");
         game.ticks(20);
-        assertTrue(values.get(FORMAT_PREVIEW).isEmpty());
-        assertEquals(List.of("chat [SBU] Chat format: [302] ♫ [MVP+] Name: hello"), game.alerts());
+        String sample = "[302] ♫ [MVP+] Name: hello\nP > [MVP+] Name: hello";
+        assertEquals(sample, values.get(FORMAT_PREVIEW).orElseThrow());
+        assertEquals(List.of("chat [SBU] Chat format: " + sample), game.alerts());
         settings.set(PREVIEW, false);
         settings.set(ORDER, "name");
         game.ticks(21);
-        assertEquals("Name: hello", values.get(FORMAT_PREVIEW).orElseThrow());
+        assertEquals("Name: hello\nP > Name: hello", values.get(FORMAT_PREVIEW).orElseThrow());
         assertEquals(1, game.alerts().size());
+    }
+
+    @Test
+    void warpAndRelayoutAreSilent() {
+        settings.set(PREVIEW, false);
+        settings.set(PREFIX, "icon");
+        settings.set(TIME, "24h");
+        var display = game.services().chatDisplay();
+        var line = new Line("Party > [MVP+] Name: hello", 0, 1000);
+        assertSame(Decision.KEEP, decide(line.text()));
+        decide("--------");
+        decide("    centred");
+        decide("--------\n    centred");
+        var before = display.decorate(line);
+        assertEquals("☻ ", before.inserts().get(1).spans().getFirst().text());
+        assertTrue(values.get(FORMAT_PREVIEW).orElseThrow().contains("☻ [MVP+] Name"));
+        assertEquals(1L, values.get(CHANGED).orElseThrow());
+        display.invalidate();
+        assertEquals(before, display.decorate(line));
+        assertEquals(1L, values.get(CHANGED).orElseThrow());
+        settings.set(PREVIEW, true);
+        game.warp("mini2B", "garden", "Apple", "abc").ticks(25);
+        assertEquals(before, display.decorate(line));
+        assertEquals(0L, values.get(CHANGED).orElseThrow());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+        settings.set(ENABLED, false);
+        game.kernel().features().refresh();
+        assertTrue(display.isEmpty());
     }
 
     @Test

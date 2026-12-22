@@ -396,7 +396,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
         capture.register();
-        DisplayMaskHook.install(services.displayMasks(), () -> session.context().onSkyblock());
+        DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);

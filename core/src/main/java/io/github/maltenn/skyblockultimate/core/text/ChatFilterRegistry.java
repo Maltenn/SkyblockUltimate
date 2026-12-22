@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -55,31 +54,21 @@ public final class ChatFilterRegistry implements ChatFilter {
         if (filters.isEmpty() || line.length() > MAX_LINE) {
             return Decision.KEEP;
         }
-        List<Insert> merged = null;
-        List<Range> layout = List.of();
+        ChatDecorations merged = null;
         for (Entry entry : List.copyOf(filters)) {
             try {
                 Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
                 if (decision == null || decision.keeps()) continue;
                 if (decision.decorates()) {
-                    if (!decision.layout().isEmpty()) {
-                        if (layout.isEmpty() && valid(decision.layout(), line.length())) {
-                            layout = decision.layout();
-                        } else if (layoutErrors.add(entry.owner())) {
-                            errors.report(entry.owner(), "chat filter", new IllegalArgumentException(
-                                    layout.isEmpty() ? "Invalid layout" : "Second layout"));
-                        }
+                    if (merged == null) merged = new ChatDecorations();
+                    if (!decision.layout().isEmpty() && !merged.layout(decision.layout(), line.length())
+                            && layoutErrors.add(entry.owner())) {
+                        errors.report(entry.owner(), "chat filter", new IllegalArgumentException("Invalid or second layout"));
                     }
                     for (Insert insert : decision.inserts()) {
-                        if (insert.at() < 0 || insert.at() > line.length()
-                                || insert.spans().stream().mapToLong(span -> span.text().length()).sum() > 32) {
-                            if (reported.add(entry.owner())) {
-                                errors.report(entry.owner(), "chat filter", new IllegalArgumentException("Invalid insert"));
-                            }
-                            continue;
+                        if (!merged.insert(insert, line.length()) && reported.add(entry.owner())) {
+                            errors.report(entry.owner(), "chat filter", new IllegalArgumentException("Invalid insert"));
                         }
-                        if (merged == null) merged = new ArrayList<>();
-                        merged.add(insert);
                     }
                 } else {
                     if (decision.hide()) {
@@ -93,24 +82,10 @@ public final class ChatFilterRegistry implements ChatFilter {
                 errors.report(entry.owner(), "chat filter", e);
             }
         }
-        if (merged == null && layout.isEmpty()) return Decision.KEEP;
-        if (merged != null) merged.sort(Comparator.comparingInt(Insert::at));
-        decorated++;
-        return new Decision(false, java.util.Optional.empty(), List.of(), java.util.Optional.empty(),
-                merged == null ? List.of() : merged, layout);
-    }
-
-    private static boolean valid(List<Range> ranges, int length) {
-        if (ranges.size() > 24) return false;
-        for (int i = 0; i < ranges.size(); i++) {
-            Range range = ranges.get(i);
-            if (range.end() > length || range.colourOf() >= length) return false;
-            for (int j = 0; j < i; j++) {
-                Range other = ranges.get(j);
-                if (range.start() < other.end() && other.start() < range.end()) return false;
-            }
-        }
-        return true;
+        if (merged == null) return Decision.KEEP;
+        Decision result = merged.result();
+        if (result.decorates()) decorated++;
+        return result;
     }
 
     public boolean isEmpty() {

@@ -54,7 +54,7 @@ there is a "turn every feature off" switch and per-feature item conditions (Auto
 | HUD | Full inventory warning at a chosen empty-slot count, with sound | new (hud-full-inv) |
 | HUD | Real-time clock and Minecraft day display | new (hud-real-time) |
 | HUD | Item change log (recent gains and losses) | hud-pickup-log |
-| Chat | Timestamps, chat peek key, longer and persistent history | new (chat-timestamps, chat-peek, chat-history) |
+| Chat | Timestamps, chat peek key, longer and persistent history | `everyday.chat_format` (chat-timestamps), chat-peek, chat-history |
 | Chat | Compact repeated messages (xN), remove blank lines | new (chat-repeat) |
 | Chat | Channel tabs when chat is open | covered by the visual overhaul (chat tabs All, Chat, Guild, System) |
 | Chat | Word highlights with notification | chat-rules |

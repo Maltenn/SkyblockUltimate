@@ -67,6 +67,8 @@ public final class ChatHistory {
     private static final HookWatch HOOK = new HookWatch("chat history");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.ENGLISH)
             .withZone(ZoneId.systemDefault());
+    // GuiMessage is a record. Two identical messages can arrive within one GUI tick.
+    private static final Map<GuiMessage, Long> STAMPS = new IdentityHashMap<>();
     private static final Map<GuiMessage, ChatHistoryEntry> CACHE = new IdentityHashMap<>();
     private static final Set<GuiMessage> CLEARED = Collections.newSetFromMap(new IdentityHashMap<>());
     private static Settings settings;
@@ -124,7 +126,9 @@ public final class ChatHistory {
             scope = null;
         }));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (++ticks % 20 == 0 && active && scope != null) guard(() -> tick(view(client.gui.hud.getChat())));
+            if (++ticks % 20 != 0 || client.gui == null || client.gui.hud == null) return;
+            if (client.gui.hud.getChat() instanceof ChatStyle.View view) prune(view.sbu$messages());
+            if (active && scope != null) guard(() -> tick(view(client.gui.hud.getChat())));
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             beforeClear(client.gui.hud.getChat());
@@ -132,6 +136,23 @@ public final class ChatHistory {
             limitValue.close();
             limitValue = null;
         });
+    }
+
+    public static void arriving(GuiMessage message) {
+        if (message != divider) STAMPS.computeIfAbsent(message, ignored -> System.currentTimeMillis());
+    }
+
+    public static long stamp(GuiMessage message) {
+        Long stamp = STAMPS.get(message);
+        return stamp == null ? -1 : stamp;
+    }
+
+    // Batch evictions instead of scanning history on each arrival or each row of a refresh.
+    static void prune(List<GuiMessage> messages) {
+        if (STAMPS.size() <= messages.size() - (divider == null ? 0 : 1)) return;
+        var retained = Collections.newSetFromMap(new IdentityHashMap<GuiMessage, Boolean>());
+        retained.addAll(messages);
+        STAMPS.keySet().retainAll(retained);
     }
 
     public static void patternsChanged() {
@@ -207,6 +228,7 @@ public final class ChatHistory {
 
     public static void beforeClear(Object chat) {
         if (active && scope != null) guard(() -> snapshot(view(chat)));
+        STAMPS.clear();
         reset();
     }
 
@@ -253,15 +275,20 @@ public final class ChatHistory {
     }
 
     private static ChatHistoryEntry encode(GuiMessage message, long now, DynamicOps<JsonElement> ops) {
+        String json = ComponentSerialization.CODEC.encodeStart(ops, message.content()).result()
+                .map(JsonElement::toString).orElse("");
+        return snapshotEntry(message, now, json);
+    }
+
+    static ChatHistoryEntry snapshotEntry(GuiMessage message, long now, String json) {
         String source = switch (message.source()) {
             case PLAYER -> "player";
             case SYSTEM_CLIENT -> "client";
             case SYSTEM_SERVER -> "server";
         };
         String tag = message.tag() == null ? "" : message.tag().logTag();
-        String json = ComponentSerialization.CODEC.encodeStart(ops, message.content()).result()
-                .map(JsonElement::toString).orElse("");
-        return new ChatHistoryEntry(now, source, tag == null ? "" : tag, json, message.content().getString());
+        long arrival = stamp(message);
+        return new ChatHistoryEntry(arrival < 0 ? now : arrival, source, tag == null ? "" : tag, json, message.content().getString());
     }
 
     /** The game test lives in the parent package. Wait on its test thread, never on the client. */
@@ -304,24 +331,30 @@ public final class ChatHistory {
         }
         var ops = ops();
         for (var entry : block) {
-            GuiMessageSource source = switch (entry.source()) {
-                case "player" -> GuiMessageSource.PLAYER;
-                case "client" -> GuiMessageSource.SYSTEM_CLIENT;
-                default -> GuiMessageSource.SYSTEM_SERVER;
-            };
-            GuiMessageTag tag = switch (entry.tag()) {
-                case "System" -> GuiMessageTag.system();
-                case "Not Secure" -> GuiMessageTag.chatNotSecure();
-                case "Modified" -> GuiMessageTag.chatModified(entry.plain());
-                case "Chat Error" -> GuiMessageTag.chatError();
-                default -> null;
-            };
-            var message = new GuiMessage(old, decode(entry, ops), null, source, tag);
+            var message = restoreMessage(entry, old, ops);
             messages.add(message);
             CACHE.put(message, entry);
         }
         view.sbu$refresh();
         triggers.fire(RESTORED.id(), Map.of("count", (long) block.size(), "age_minutes", Math.max(0, now - newest) / 60000));
+    }
+
+    static GuiMessage restoreMessage(ChatHistoryEntry entry, int old, DynamicOps<JsonElement> ops) {
+        GuiMessageSource source = switch (entry.source()) {
+            case "player" -> GuiMessageSource.PLAYER;
+            case "client" -> GuiMessageSource.SYSTEM_CLIENT;
+            default -> GuiMessageSource.SYSTEM_SERVER;
+        };
+        GuiMessageTag tag = switch (entry.tag()) {
+            case "System" -> GuiMessageTag.system();
+            case "Not Secure" -> GuiMessageTag.chatNotSecure();
+            case "Modified" -> GuiMessageTag.chatModified(entry.plain());
+            case "Chat Error" -> GuiMessageTag.chatError();
+            default -> null;
+        };
+        var message = new GuiMessage(old, decode(entry, ops), null, source, tag);
+        STAMPS.put(message, entry.epochMs());
+        return message;
     }
 
     private static Component decode(ChatHistoryEntry entry, DynamicOps<JsonElement> ops) {

@@ -25,6 +25,13 @@ public final class ChatLayout {
         if (starts[segmentPlains.size()] != expectedLength || expectedLength == 0) return List.of();
         if (layout.isEmpty()) layout = List.of(Range.keep(0, expectedLength));
         List<Piece> pieces = new ArrayList<>();
+        // A leading mark must survive a layout that drops the entire channel prefix.
+        if (!inserts.isEmpty() && inserts.getFirst().at() == 0 && layout.stream().noneMatch(r -> r.start() == 0)) {
+            for (Insert insert : inserts) {
+                if (insert.at() != 0) break;
+                pieces.add(new Addition(insert));
+            }
+        }
         for (Range range : layout) {
             if (!range.before().isEmpty()) pieces.add(new Text(range.before(), range.start()));
             int cursor = range.start();

@@ -1689,6 +1689,28 @@
           "optional": true
         },
         {
+          "id": "chat_marks",
+          "title": "Channel icons and chat times",
+          "where": "Hub, with a party or guild",
+          "todo": [
+            "Set chat format prefix to icon and time to 24h",
+            "Read party, guild, co-op and NPC lines",
+            "Right-click a party line and paste it",
+            "Open the Chat tab for party lines, then All",
+            "Set time to off, then on again"
+          ],
+          "judge": [
+            "Each channel has its own icon, no empty boxes",
+            "The pasted line has Party > and no time",
+            "Party lines are in the Chat tab",
+            "Old lines keep their true time",
+            "Centred lines and separators look right"
+          ],
+          "features": ["chat-prefix-icons", "chat-timestamps"],
+          "enable": ["everyday.chat_format"],
+          "optional": true
+        },
+        {
           "id": "away",
           "title": "Time in Limbo",
           "where": "Hub, then Limbo",

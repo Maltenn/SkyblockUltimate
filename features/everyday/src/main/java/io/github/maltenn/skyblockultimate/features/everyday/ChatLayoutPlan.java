@@ -16,9 +16,9 @@ final class ChatLayoutPlan {
 
     static final List<Kind> DEFAULT = List.of(LEVEL, EMBLEM, ISLAND, RANK, NAME, BADGE, GUILD_RANK);
 
-    record Style(List<Kind> order, boolean brackets, String prefix, String colour, boolean keepYoutube) {
+    record Style(List<Kind> order, boolean brackets, String colour, boolean keepYoutube) {
         boolean identity() {
-            return order.equals(DEFAULT) && brackets && prefix.equals("full") && colour.equals("hypixel");
+            return order.equals(DEFAULT) && brackets && colour.equals("hypixel");
         }
     }
 
@@ -38,12 +38,7 @@ final class ChatLayoutPlan {
         if (style.identity()) return Optional.empty();
         List<Range> ranges = new ArrayList<>();
         Part channel = parts.find(CHANNEL);
-        if (channel != null && !style.prefix.equals("hidden")) {
-            if (style.prefix.equals("short")) {
-                ranges.add(Range.keep(0, 1));
-                ranges.add(Range.keep(channel.end() - 2, channel.end()));
-            } else keep(ranges, channel);
-        }
+        if (channel != null) keep(ranges, channel);
         Part direction = parts.find(DIRECTION);
         if (direction != null) keep(ranges, direction);
         boolean protectedRank = !style.order.contains(RANK) && (parts.staff() || parts.youtube() && style.keepYoutube);
