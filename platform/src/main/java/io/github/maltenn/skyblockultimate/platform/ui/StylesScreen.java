@@ -235,6 +235,9 @@ public final class StylesScreen extends SheetScreen {
     }
 
     private void undo() {
+        if (deleted == null) {
+            return; // two clicks in one frame: the first one brought it back
+        }
         Styles.saved().restore(deleted, deletedAt);
         Entry back = deleted;
         deleted = null;
@@ -268,6 +271,13 @@ public final class StylesScreen extends SheetScreen {
             select(renamed);
         }
         said = "";
+    }
+
+    /** Back, or another screen: a name still being typed is kept, as with a click beside it. */
+    @Override
+    public void removed() {
+        endNaming(true);
+        super.removed();
     }
 
     // ---- drawing --------------------------------------------------------------------------------
