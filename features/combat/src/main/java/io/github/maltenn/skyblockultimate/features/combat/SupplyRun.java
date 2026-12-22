@@ -89,7 +89,19 @@ final class SupplyRun {
         previousPlayer = null;
     }
 
+    void finish() {
+        advance(Phase.DONE);
+    }
+
     void elle(String line) {
+        elle(line, 0);
+    }
+
+    void elle(String line, long tier) {
+        if (KuudraPatterns.CLEARED.compiled().matcher(line).matches()) {
+            advance(tier == 5 ? Phase.BOSS : Phase.DONE);
+            return;
+        }
         if (KuudraPatterns.LAIR.compiled().matcher(line).matches()) advance(Phase.BOSS);
         else if (KuudraPatterns.END.compiled().matcher(line).matches()) advance(Phase.DONE);
         else if (KuudraPatterns.READY.compiled().matcher(line).matches()) advance(Phase.FUEL);

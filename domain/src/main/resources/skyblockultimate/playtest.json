@@ -5071,6 +5071,23 @@
           "optional": true
         },
         {
+          "id": "kuudra-overview",
+          "title": "Kuudra overview",
+          "todo": [
+            "Play T1 and T5",
+            "Check the card follows each step",
+            "Note the eaten and pod lines on T3+"
+          ],
+          "judge": [
+            "Card appears at Elle's start line and hides at completion",
+            "Record ranks and the order of POW and the lair",
+            "Check lair health and record Elle's final words"
+          ],
+          "features": ["kuudra-phase"],
+          "enable": ["combat.kuudra_overview", "combat.kuudra_supplies", "combat.kuudra_health"],
+          "optional": true
+        },
+        {
           "id": "kuudra",
           "title": "Kuudra run",
           "todo": [

@@ -42,7 +42,7 @@ public final class KuudraBuild implements Feature {
     public static final ValueKey<Long> ETA = ValueKey.of("combat.kuudra_build_eta", Long.class);
     public static final ValueKey<Double> PILE_DISTANCE = ValueKey.of("combat.kuudra_build_pile_distance", Double.class);
     private static final ValueKey<Boolean> VISIBLE = ValueKey.of("combat.kuudra_build_visible", Boolean.class);
-    private static final ValueKey<Long> STUN_TARGET = ValueKey.of("combat.kuudra_build_stun_target", Long.class);
+    public static final ValueKey<Long> STUN_TARGET = ValueKey.of("combat.kuudra_build_stun_target", Long.class);
 
     private final BuildMeter meter = new BuildMeter();
     private Mobs mobs;

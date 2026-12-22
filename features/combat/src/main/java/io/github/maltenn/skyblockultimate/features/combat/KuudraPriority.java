@@ -124,7 +124,8 @@ public final class KuudraPriority implements Feature {
             return;
         }
         if (run.ended()) return;
-        for (var pattern : List.of(KuudraPatterns.COLLECTED, KuudraPatterns.READY, KuudraPatterns.LAIR, KuudraPatterns.END)) {
+        for (var pattern : List.of(KuudraPatterns.COLLECTED, KuudraPatterns.READY,
+                KuudraPatterns.LAIR, KuudraPatterns.CLEARED, KuudraPatterns.END)) {
             if (pattern.compiled().matcher(text).matches()) {
                 end();
                 return;

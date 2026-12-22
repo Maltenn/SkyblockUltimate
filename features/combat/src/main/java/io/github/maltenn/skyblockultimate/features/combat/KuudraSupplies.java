@@ -51,6 +51,7 @@ public final class KuudraSupplies implements Feature {
     public static final ValueKey<Long> PILES = ValueKey.of("combat.kuudra_piles", Long.class);
     public static final ValueKey<Boolean> CARRYING = ValueKey.of("combat.kuudra_carrying", Boolean.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("combat.kuudra_target_distance", Double.class);
+    static final ValueKey<String> SELF = ValueKey.of("combat.kuudra_self", String.class);
     private static final ValueKey<Boolean> VISIBLE = ValueKey.of("combat.kuudra_supplies_visible", Boolean.class);
     private static final Map<Values, SupplyRun.Arena> SESSIONS = new WeakHashMap<>();
 
@@ -87,14 +88,27 @@ public final class KuudraSupplies implements Feature {
         carrying = context.own(values.publish(CARRYING));
         distance = context.own(values.publish(DISTANCE));
         visible = context.own(values.publish(VISIBLE));
+        var name = context.own(values.publish(SELF));
         context.on(MobsUpdated.class, event -> {
-            self = event.self();
+            if (!event.self().equals(self)) {
+                self = event.self();
+                name.set(self);
+            }
             mobs.player().ifPresent(player -> run.scan(mobs.blocks(), mobs.nameTags(), player, clock.instant()));
             refresh();
         });
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), KuudraPatterns.ELLE, match -> {
-            run.elle(match.group("text"));
+            String line = match.group("text");
+            if (last == SupplyRun.Phase.DONE && KuudraPrePatterns.START.compiled().matcher(line).matches()) {
+                run = new SupplyRun(SESSIONS.get(values));
+                completed = false;
+            }
+            run.elle(line, values.get(KuudraHealth.TIER).orElse(0L));
+            refresh();
+        }));
+        context.own(chat.on(context.featureId(), KuudraPatterns.DOWN, match -> {
+            run.finish();
             refresh();
         }));
         context.own(chat.on(context.featureId(), KuudraPatterns.PICKED, match -> {

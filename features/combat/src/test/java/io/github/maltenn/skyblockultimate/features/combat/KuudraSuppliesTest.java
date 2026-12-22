@@ -60,6 +60,18 @@ class KuudraSuppliesTest {
     }
 
     @Test
+    void infernalKeepsBossThroughLair() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of(" \u23E3 Kuudra's Hollow (T5)"))));
+        chat("[NPC] Elle: " + KuudraPatterns.CLEARED.examples().getFirst());
+        assertEquals("boss", values.get(PHASE).orElseThrow());
+        chat("[NPC] Elle: " + KuudraPatterns.LAIR.examples().getFirst());
+        assertEquals(List.of("boss"), phases);
+        chat("[NPC] Elle: " + KuudraPatterns.END.examples().getFirst());
+        assertEquals(List.of("boss", "done"), phases);
+    }
+
+    @Test
     void fullRunAndExit() {
         assertEquals("arrival", values.get(PHASE).orElseThrow());
         assertEquals(Element.EMPTY, content(values));

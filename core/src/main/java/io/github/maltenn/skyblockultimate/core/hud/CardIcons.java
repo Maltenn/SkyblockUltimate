@@ -48,6 +48,7 @@ public final class CardIcons {
             Map.entry("combat.fire_freeze", new Icon("minecraft:blue_ice", 0x6FD8FF)),
             Map.entry("combat.ghosts", new Icon("minecraft:ghast_tear", 0x9FE8FF)),
             Map.entry("combat.health", new Icon("minecraft:golden_apple", 0xFF7A7A)),
+            Map.entry("combat.kuudra_overview", new Icon("minecraft:blaze_rod", 0xFF7A4D)),
             Map.entry("combat.kuudra_build", new Icon("minecraft:dispenser", 0xC9CDEA)),
             Map.entry("combat.kuudra_spots", new Icon("minecraft:ender_pearl", 0x60DBFF)),
             Map.entry("combat.kuudra_danger", new Icon("minecraft:magma_block", 0xFF7A4D)),
