@@ -15,6 +15,7 @@ final class ArrowChain {
     private int index = 1;
 
     ArrowChain(List<Fit> blocks) { this.blocks = new ArrayList<>(blocks); }
+    List<Fit> blocks() { return List.copyOf(blocks); }
     Fit current() { return blocks.getFirst(); }
     int size() { return blocks.size(); }
     int index() { return index; }

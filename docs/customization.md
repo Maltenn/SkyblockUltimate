@@ -253,6 +253,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
+| [Diana chains](combat-fishing.md#chains) | `diana.chains_active` (Long above zero), `diana.chain_next_step`, `diana.chain_next_length` (Long) and `diana.chain_next_end` (Boolean) only for a known first stop | `world.diana_burrows.chain_step`, `.chain_end`, `.color_chain_end` |
 | [Diana arrow guess](combat-fishing.md#arrow-guess) | `diana.guess_source` (String, `arrow`, `spade` or `both` while shown), `diana.guess_candidates` (Long, only above one) | `world.diana_burrows.arrow`, `.guess` and `.guess_color` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
@@ -1380,7 +1381,8 @@ Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and 
 Living Metal and defense blocks supply `world.metal_moved` (`distance`) and `world.defense_block` (`count`).
 Living Metal Snake supplies values under `world.snake_` (`count`, `state`, `blocks`, `distance`, `calm_ms`, `body`, `card`) and triggers `world.snake_calmed` (blocks, distance), `world.snake_moving` (blocks, calm_ms) and `world.snake_cleared` (blocks, by_you).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profileâ€™s learned prices and bonus.
-Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
+Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from` and `step`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
+Diana chains supply `diana.chain_dug` (`index`, `length`, `active`, Boolean `started`), `diana.chain_finished` (`length`, `minutes` since first seen, `active`) and `diana.chain_failed` (`reason` of `death` or `expired`, `index`, `length`, `active`).
 Diana guesses supply `diana.burrow_guessed` (`x`, `y`, `z`, `exact`, `radius`, `distance`, `points`, `source`, `candidate` starting at 1) and `diana.guess_cleared` (`x`, `y`, `z`, `reason` of `found`, `dug`, `disproven`, `invalid`, `replaced` or `expired`). Resets are silent.
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
@@ -1600,3 +1602,33 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | --- | --- | --- |
 | `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |
 | `garden.weight_complete` | `weight` | First complete score on this profile after baseline |
+## Dungeon copilot
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `dungeon.copilot_step` | Current action id (string) |
+| `dungeon.copilot_text` | Current instruction (string) |
+| `dungeons.copilot_card` | HUD element while visible |
+| `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
+
+## Rabbit collection
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `everyday.rabbits_found` | Long | Last menu found count plus live additions |
+| `everyday.rabbits_total` | Long | Collection size from menu |
+| `everyday.rabbits_found_percent` | Double | Percent collected |
+| `everyday.rabbit_boost_per_second` | Long | Collection chocolate per second |
+| `everyday.rabbit_boost_multiplier` | Double | Collection multiplier |
+| `everyday.hunt_rabbits_new` | Long | New this Hunt, positive only |
+| `everyday.hunt_rabbits_duplicate` | Long | Duplicates this Hunt, positive only |
+| `everyday.hunt_duplicate_chocolate` | Long | Duplicate payouts this Hunt, positive only |
+| `everyday.rabbits_capped` | Long | At or above cap when counts are known |
+| `everyday.rabbit_last` | String | Name · Rarity · outcome |
+| `everyday.hunt_year` | Long | SkyBlock year during the Hunt |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `everyday.rabbit_found` | `name`, `rarity`, `source`, `outcome`, `chocolate`, `multiplier`, `duplicate_number`, `capped` | One live result, including crushed and unknown |
+| `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
+| `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |

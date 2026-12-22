@@ -5993,6 +5993,35 @@
           "optional": true
         },
         {
+          "id": "diana_chains",
+          "title": "Burrow chains",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record",
+            "Start three chains from three Start burrows",
+            "Dig one step of each chain, in a mixed order",
+            "Finish one chain",
+            "Die to a burrow mob once",
+            "Change lobby with chains still running"
+          ],
+          "judge": [
+            "Chains count matches the chains you started",
+            "Guesses and burrows show the right step, like 2/4",
+            "The last burrow of a chain has the end colour",
+            "Finished and failed chains leave the count",
+            "Count survives a lobby change, step labels clear",
+            "Note the exact dig line, the counter colour and spacing",
+            "Note whether an 8-step chain shows (n/8)"
+          ],
+          "features": [
+            "diana-chains"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
+          "optional": true
+        },
+        {
           "id": "diana_sphinx",
           "title": "Sphinx questions",
           "where": "Hub, while Diana is mayor",
@@ -6116,6 +6145,30 @@
             "items.chocolate_shop",
             "items.npc_shop"
           ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_collection",
+          "title": "Rabbit collection",
+          "where": "Any island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Open /cf and hover Hoppity's Collection",
+            "Open Hoppity's Collection and page through two pages",
+            "Find one Chocolate egg",
+            "Catch a stray rabbit in /cf",
+            "Warp to another island and back, open /cf again"
+          ],
+          "judge": [
+            "No card before your first rabbit",
+            "After a find the card shows new or dupe and the right rarity",
+            "Found/total matches the /cf button",
+            "No trigger or line after the warp",
+            "Note a rabbit's last lore line (a COMMON RABBIT line?)",
+            "Note stray, milestone and Side Dish rabbit lines"
+          ],
+          "features": ["hoppity-collection"],
+          "enable": ["everyday.hoppity_collection"],
           "optional": true
         },
         {
