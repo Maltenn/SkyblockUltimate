@@ -90,3 +90,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 - **A nine-slice texture needs `"stretch_inner": true`** in its `.mcmeta`, unless its middle is a
   pattern that must repeat.
 - Never add `minecraft:default` as a reference in a font of ours.
+
+## Left alone on purpose
+
+- **Text edges.** In the Overhaul look a text is drawn up to nine times (shadow and outline), which makes
+  the scoreboard the costliest part in `/sbu cost`: 0.8 ms per frame in a cloud test with a cold JVM and
+  software rendering. A real PC was not measured. Merging the copies means replacing the game's own glyph
+  preparation and layer order, which can break with every Minecraft update. Do it only if `/sbu cost`
+  on a real PC shows the scoreboard above about 0.3 ms per frame.
+- **Features.** No single one stands out; all together are about 0.15 % of the time.
