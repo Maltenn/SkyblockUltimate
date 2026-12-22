@@ -2,14 +2,12 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static io.github.maltenn.skyblockultimate.features.mining.HollowsGrid.SIDE;
 
-import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import java.util.Arrays;
 
 /** The Hollows map with the player's heading at the top. Wide enough that no corner is cut off. */
 final class TurnedGrid {
     static final int WIDTH = 46;
-    private static final ColorRef CLEAR = ColorRef.argb(0);
 
     private TurnedGrid() {}
 
@@ -17,7 +15,7 @@ final class TurnedGrid {
         int[] source = cells(model);
         int player = place(model.player(), model.turn());
         // One step smaller, so the card stays about as large.
-        return MapGrid.render(WIDTH, WIDTH, Math.max(2, model.size() - 1), i -> source[i] < 0 ? CLEAR
+        return MapGrid.render(WIDTH, WIDTH, Math.max(2, model.size() - 1), i -> source[i] < 0 ? MapGrid.CLEAR
                 : i == player ? model.color(model.player()) : model.ground(source[i]));
     }
 

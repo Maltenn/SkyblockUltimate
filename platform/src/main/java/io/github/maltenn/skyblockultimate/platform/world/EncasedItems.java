@@ -31,8 +31,8 @@ final class EncasedItems {
         if (item == null) return;
         // A plain player head is somebody's portrait, and its name is theirs.
         if (item.is(Items.PLAYER_HEAD) && !item.has(DataComponents.CUSTOM_NAME)) return;
-        // The head slot is drawn at the eyes. The feet can stand anywhere in the block two below.
-        Vec3 at = stand.getEyePosition();
+        // The middle of the drawn head slot. A marker stand has no size, so its eyes say nothing.
+        Vec3 at = stand.position().add(0, stand.isSmall() ? .9 : 1.7, 0);
         BlockPos pos = BlockPos.containing(at);
         String block = id(level.getBlockState(pos));
         if (!blocks.contains(block)) {

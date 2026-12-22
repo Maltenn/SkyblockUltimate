@@ -112,10 +112,11 @@ class FrozenTreasureTest {
         assertEquals(2L, values.get(TreasureMarks.IN_SIGHT).orElseThrow());
         assertEquals(3, shapes().size());
         var plain = (Shape.Outline) shapes().getFirst();
-        assertFalse(plain.throughWalls());
+        assertTrue(plain.throughWalls(), "over the ice around it");
         assertEquals(0xCC7AA2F7, plain.argb());
         assertEquals(TreasureMarks.RARE, ((Shape.Outline) shapes().get(1)).argb());
         assertEquals("Einary's Red Hoodie", ((Shape.Label) shapes().get(2)).text());
+        assertTrue(((Shape.Label) shapes().get(2)).throughWalls());
         game.kernel().settings().set(TreasureMarks.COLOR, "00FF00");
         assertEquals(0xFF00FF00, ((Shape.Outline) shapes().getFirst()).argb());
         game.kernel().settings().set(TreasureMarks.COLOR, "nonsense");

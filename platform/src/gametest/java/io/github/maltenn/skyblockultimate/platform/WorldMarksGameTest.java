@@ -1,0 +1,185 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.EncasedItem;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.features.items.WandPreview;
+import io.github.maltenn.skyblockultimate.features.mining.AreaWalls;
+import io.github.maltenn.skyblockultimate.features.mining.HollowsMap;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Treasure in ice, textured block previews, the guide line and the Crystal Hollows borders, in a real world. */
+final class WorldMarksGameTest {
+    private static final ValueKey<Long> IN_SIGHT = ValueKey.of("frozen_treasure.in_sight", Long.class);
+    private final ClientGameTestContext context;
+    private final TestSingleplayerContext world;
+    private final SkyblockUltimateClient mod;
+    private final BiConsumer<String, Boolean> check;
+
+    WorldMarksGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+            BiConsumer<String, Boolean> check) {
+        this.context = context;
+        this.world = world;
+        this.mod = mod;
+        this.check = check;
+    }
+
+    void run() {
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        WorldShapeRenderer.drawAnywhere = true;
+        var back = client(() -> Minecraft.getInstance().player.position());
+        run("fill -3 149 -14 40 149 14 smooth_stone");
+        run("time set noon");
+        int failures = WorldShapeRenderer.failures();
+        try {
+            treasure();
+            wand();
+            guide();
+            borders();
+            check.accept("every shape drew", WorldShapeRenderer.failures() == failures);
+        } finally {
+            WorldShapeRenderer.drawAnywhere = anywhere;
+            WorldShapeRenderer.plainGhosts = false;
+            run("kill @e[tag=sbu_marks]");
+            run("clear @a");
+            run("fill -3 149 -14 40 160 14 air");
+            run("tp @a " + back.x + " " + back.y + " " + back.z);
+            context.runOnClient(c -> {
+                for (Setting<?> setting : List.of(AreaWalls.FILL, HollowsMap.ROTATE, HollowsMap.SHOW)) {
+                    mod.kernel().settings().reset(setting);
+                }
+            });
+            island("hub", "Village");
+        }
+    }
+
+    private void treasure() {
+        run("tp @a 0.5 150 0.5 -90 0");
+        island("winter", "Glacial Cave");
+        run("fill 6 150 -8 8 153 8 ice");
+        run("fill 6 150 4 6 153 8 packed_ice");
+        run("fill 5 150 -8 5 153 -5 stone");
+        stand(6.5, 0.5, "head:{id:\"minecraft:red_wool\",count:1}");
+        stand(7.5, -2.5, "head:{id:\"minecraft:leather_chestplate\",count:1,components:{\"minecraft:custom_name\":\"Einary's Red Hoodie\"}}");
+        stand(7.5, 6.5, "head:{id:\"minecraft:gold_block\",count:1}");
+        stand(6.5, -6.5, "head:{id:\"minecraft:gold_block\",count:1}");
+        stand(6.5, 2.5, "head:{id:\"minecraft:gold_block\",count:1},mainhand:{id:\"minecraft:stick\",count:1}");
+        context.waitTicks(30);
+        var seen = client(() -> service(Mobs.class).encasedItems());
+        check.accept("only treasure the player can see through the ice is read " + seen,
+                seen.size() == 2 && at(seen, new Vec3(6, 151, 0)) && at(seen, new Vec3(7, 151, -3)));
+        check.accept("and marked", client(() -> mod.session().values().get(IN_SIGHT)).equals(java.util.Optional.of(2L)));
+        SbuClientGameTest.frameShot(context, "sbu-frozen-treasure");
+        run("setblock 6 151 0 air");
+        context.waitTicks(15);
+        check.accept("broken ice is no longer marked", client(() -> service(Mobs.class).encasedItems()).size() == 1);
+        run("kill @e[tag=sbu_marks]");
+        run("fill 5 150 -8 8 153 8 air");
+    }
+
+    private static boolean at(List<EncasedItem> seen, Vec3 corner) {
+        return seen.stream().anyMatch(item -> item.corner().equals(corner) && item.block().equals("minecraft:ice"));
+    }
+
+    private void stand(double x, double z, String equipment) {
+        run("summon armor_stand " + x + " 149.7 " + z
+                + " {Tags:[\"sbu_marks\"],Invisible:1b,NoGravity:1b,Marker:1b,equipment:{" + equipment + "}}");
+    }
+
+    private void wand() {
+        island("dynamic", "Your Island");
+        world.getServer().runOnServer(server -> {
+            ItemStack wand = SbuClientGameTest.skyblockItem(Items.BLAZE_ROD, "BUILDERS_WAND", "Builder's Wand");
+            var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
+            inventory.clearContent();
+            inventory.setItem(0, wand);
+        });
+        context.runOnClient(c -> c.player.getInventory().setSelectedSlot(0));
+        run("tp @a 0.5 150 0.5 -90 30");
+        ghost("oak_planks", "planks", 25);
+        run("tp @a 0.5 150 0.5 -90 35");
+        ghost("oak_stairs[facing=east]", "stairs", 25);
+        run("tp @a 0.5 150 0.5 -90 30");
+        ghost("grass_block", "grass", 25);
+        ghost("light_blue_stained_glass", "glass", 25);
+        context.runOnClient(c -> WorldShapeRenderer.plainGhosts = true);
+        context.waitTicks(3);
+        SbuClientGameTest.frameShot(context, "sbu-wand-plain");
+        context.runOnClient(c -> WorldShapeRenderer.plainGhosts = false);
+        run("fill 2 149 -2 6 149 2 smooth_stone");
+        run("clear @a");
+        context.waitTicks(10);
+        check.accept("no wand, no preview", client(() -> mod.session().values().get(WandPreview.BLOCKS)).isEmpty());
+    }
+
+    private void ghost(String block, String name, long count) {
+        run("fill 2 149 -2 6 149 2 " + block);
+        context.waitTicks(20);
+        long blocks = client(() -> mod.session().values().get(WandPreview.BLOCKS)).orElse(0L);
+        check.accept("the wand reaches the " + name + " " + blocks, blocks == count);
+        SbuClientGameTest.frameShot(context, "sbu-wand-" + name);
+    }
+
+    private void guide() {
+        run("tp @a 0.5 150 0.5 -90 0");
+        context.waitTicks(10);
+        Subscription line = client(() -> service(WorldShapes.class).add(List.of(
+                new Shape.Guide(new Vec3(30.5, 153.5, 8.5), false, 0xFF7AA2F7, false),
+                new Shape.Guide(new Vec3(30.5, 0, -8.5), true, 0xFFFFC857, false))));
+        context.waitTicks(3);
+        SbuClientGameTest.frameShot(context, "sbu-guide-line");
+        context.runOnClient(c -> line.close());
+    }
+
+    private void borders() {
+        run("tp @a 505.5 100 400.5 -60 8");
+        context.waitTicks(20);
+        run("fill 490 99 385 526 99 415 smooth_stone");
+        run("tp @a 505.5 100 400.5 -60 8");
+        context.waitTicks(20);
+        context.runOnClient(c -> {
+            mod.kernel().settings().set(AreaWalls.FILL, true);
+            mod.kernel().settings().set(HollowsMap.ROTATE, true);
+            mod.kernel().settings().set(HollowsMap.SHOW, "always");
+        });
+        island("crystal_hollows", "Jungle");
+        context.waitTicks(40);
+        SbuClientGameTest.frameShot(context, "sbu-hollows-border");
+        run("tp @a 519.5 100 400.5 150 8");
+        context.waitTicks(30);
+        SbuClientGameTest.frameShot(context, "sbu-hollows-border-back");
+        run("fill 490 99 385 526 99 415 air");
+    }
+
+    private void island(String mode, String area) {
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, null));
+            mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                    List.of(GameText.of("12/22/26 m12B"), GameText.of(" \u23E3 " + area))));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(20);
+    }
+
+    private <T> T service(Class<T> type) { return mod.kernel().services().get(type); }
+
+    private <T> T client(Supplier<T> read) { return context.computeOnClient(c -> read.get()); }
+
+    private void run(String command) { world.getServer().runCommand(command); }
+}

@@ -18,7 +18,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Boxes around the ice whose treasure the player can see. One still hidden is never marked or counted. */
+/**
+ * Boxes around the ice whose treasure the player can see. One still hidden is never marked or counted: every read
+ * checks the sight again. The boxes are drawn over the ice, which would otherwise cover its own mark.
+ */
 final class TreasureMarks {
     static final Setting<Boolean> HIGHLIGHT = Setting.toggle("everyday.frozen_treasure.highlight", true);
     static final Setting<String> COLOR = Setting.text("everyday.frozen_treasure.highlight_color", "CC7AA2F7");
@@ -81,8 +84,8 @@ final class TreasureMarks {
             var corner = item.corner();
             boolean special = rare.test(item.name());
             marks.add(new Shape.Outline(Box.block((int) corner.x(), (int) corner.y(), (int) corner.z()).grow(.003),
-                    special ? RARE : color, true, false));
-            if (special) marks.add(new Shape.Label(corner.add(.5, 1.4, .5), item.name(), RARE, false, false));
+                    special ? RARE : color, true, true));
+            if (special) marks.add(new Shape.Label(corner.add(.5, 1.4, .5), item.name(), RARE, true, false));
         }
         shapes.set(marks);
     }
