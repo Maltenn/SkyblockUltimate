@@ -2808,7 +2808,7 @@ Exact matching can miss a room after a single column block changes.
 The blue HUD card redraws the Magical Map in hotbar slot 9. The editor controls placement and scale.
 The project rates this SAFE like `mining.hollows_map`. Hypixel names minimaps as disallowed. This
 rating covers only a redraw of the item the server gives you. Never scan the world, predict unopened
-rooms or draw a room, door or player absent from the item. No network calls, clicks, alerts or sounds.
+rooms or draw a room, door or player absent from the item. No network calls or clicks.
 Switching off `dungeons.map.enabled` removes the card, values and watch completely.
 
 The client checks slot 9 every five ticks while watched. Changes in map ID, pixel checksum or
@@ -2839,7 +2839,7 @@ of a name confirmed by entering that room. Existing puzzle labels take priority.
 The table never creates a tile or names an unopened room.
 
 The frame arrow follows your view in eight directions, falling back to frame rotation.
-Without a frame, feet can identify your current discovered room for values only. Other markers
+Without a frame, feet identify your discovered room for values and notices. Other markers
 get class letters in living non-self tab order from Teammates. A count mismatch gives dots and
 `dungeon.map_marks_unsure`. Equal counts cannot prove the order.
 
@@ -2849,11 +2849,27 @@ Turning off boss hiding still requires a live item. [Customization](customizatio
 lists the card, counts, current room, flags and `dungeons.map_room_state` trigger.
 The first picture on activation or recalibration sets a silent baseline.
 
+### Room done
+
+A white check shows “Room cleared” for two seconds and green shows “All secrets found”.
+When known, the puzzle label or the finished room’s name appears immediately, as in
+“All secrets · Altar”. The current room and the last room left within two seconds count.
+Each check counts once per run. Going straight to green skips white. Fairy, failed checks
+and boss fights stay quiet. Rejoining or recovering a missing map sets a silent baseline.
+
+Under `dungeons.map`, `room_done` defaults to `both`. Pick `cleared`, `secrets` or `off`
+to limit the notices. The line defaults on and sound defaults to `none`. Rules still get
+`dungeons.room_done` with notices off. Hiding the HUD keeps both notices and rules working.
+Disabling the map feature stops both.
+
 ### Not verified yet
 
 Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
 frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
 crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.
+Room done needs recording. Time the gap from the last kill to the check against the two-second
+grace period. Check which colour appears for rooms without secrets and for solved puzzles,
+and whether a multi-cell room shows a single check. Use video or a live playtest.
 
 ## Dungeonbreaker (`dungeons.breaker`)
 

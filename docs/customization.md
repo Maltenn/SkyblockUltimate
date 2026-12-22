@@ -315,6 +315,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
+| [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `secrets`, default `both`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
 | [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
@@ -1705,6 +1706,7 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `dungeon.map_marks_unsure` | True on a marker count mismatch |
 | `dungeon.map_blood_open` | True after Blood appears |
 | `dungeons.map_room_state` | Trigger on changed checks of known rooms, with `type`, `state`, zero-based `tile` (x,y) and optional `puzzle` |
+| `dungeons.room_done` | Once per new check in your room or the one left within two seconds, even with `room_done` off. Fields are `state` (`white` or `green`), `type` as in `dungeon.map_room`, and `room` only when known. Requires the map feature. |
 
 Zero counts, false flags and unknown values are absent. The initial picture fires nothing.
 

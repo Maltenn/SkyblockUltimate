@@ -5141,6 +5141,31 @@
           ]
         },
         {
+          "id": "room_done",
+          "title": "Room done line",
+          "where": "Dungeon, any floor",
+          "todo": [
+            "Clear a room and stay in it",
+            "Find all secrets in a room",
+            "Leave a room just as its last mob dies",
+            "Let a teammate finish a room without you",
+            "Rejoin the run while in a finished room"
+          ],
+          "judge": [
+            "One small line when your room gets its check",
+            "White says cleared, green says all secrets",
+            "Room name is right when shown",
+            "No line for rooms you are not in",
+            "No line right after the rejoin"
+          ],
+          "features": [
+            "dungeon-room-clear"
+          ],
+          "enable": [
+            "dungeons.map"
+          ]
+        },
+        {
           "id": "rooms",
           "title": "Dungeon room names",
           "where": "Dungeon, any floor",
