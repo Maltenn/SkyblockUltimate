@@ -22,7 +22,7 @@ sends nothing and only runs on SkyBlock. No settings beyond the switch.
 
 | Skipped | When | Otherwise |
 | --- | --- | --- |
-| Preparing and submitting a stand | invisible to you, nothing worn or held, not glowing or burning, and no name or its name is 64 or more blocks away (the game draws none there) | drawn as usual |
+| Preparing and submitting a stand | invisible to you, nothing worn or held, not glowing or burning, and no name or its name is farther away than the game draws it (64 blocks, or the distance the server set for that stand) | drawn as usual |
 | Posing a stand for its armor layers | invisible and nothing worn, so only its name shows | all layers run; a layer added by another mod always does |
 | Measuring a name tag's width | the tag looks the same as last frame (kept for at most a second) | measured again |
 | Building the faces of an item that point away from the camera | items in the world, drawn from one side only (the graphics card throws these faces away) | your own hand, menus, mirrored items and faces seen nearly edge-on are built whole |

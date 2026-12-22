@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
@@ -56,7 +57,7 @@ public final class UnseenWork {
     public interface BlockViewApplied {}
     public interface SignApplied {}
 
-    /** How far the game draws name tags. */
+    /** How far the game draws name tags unless the server sets another distance. */
     private static final double NAME_RANGE_SQ = 64.0 * 64.0;
     private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
     /** No head, sign, banner or chest reaches farther out of its block. */
@@ -170,7 +171,7 @@ public final class UnseenWork {
     public static boolean drawsNothing(Entity entity, double x, double y, double z) {
         if (!on || !(entity instanceof ArmorStand stand) || !stand.isInvisible()) return false;
         try {
-            if (stand.isCustomNameVisible() && stand.distanceToSqr(x, y, z) < NAME_RANGE_SQ) return false;
+            if (stand.isCustomNameVisible() && nameDrawn(stand, stand.distanceToSqr(x, y, z))) return false;
             for (EquipmentSlot slot : SLOTS) {
                 if (!stand.getItemBySlot(slot).isEmpty()) return false;
             }
@@ -186,6 +187,18 @@ public final class UnseenWork {
             fail(e);
             return false;
         }
+    }
+
+    /** The server can set the distance for each entity, up to 512 blocks. */
+    private static boolean nameDrawn(ArmorStand stand, double distanceSq) {
+        return distanceSq < NAME_RANGE_SQ || nameDrawn(distanceSq, stand.getAttributeValue(Attributes.NAME_TAG_DISTANCE),
+                stand.getAttributeValue(Attributes.BELOW_NAME_DISTANCE));
+    }
+
+    /** The score below a name has a distance of its own and is drawn without the name too. */
+    static boolean nameDrawn(double distanceSq, double nameDistance, double scoreDistance) {
+        double reach = Math.max(nameDistance, scoreDistance);
+        return distanceSq < reach * reach;
     }
 
     /** True when an invisible stand wears nothing its layers could draw. Other mods' layers always run. */
