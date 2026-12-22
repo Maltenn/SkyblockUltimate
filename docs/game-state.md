@@ -568,7 +568,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `cooldowns.on_cooldown` | observed | `This ability is on cooldown for 4s.` · Skyblocker AbilityFilter.java |
 | `cooldowns.charge` | observed | `No more charges, next one in 1.5s!` · Skyblocker AbilityFilter.java |
 | `actionbar.skill_xp` | verified | testkit recordings/live · `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
-| `mob.name` | observed | SkyHanni MobFilter.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
+| `mob.name` | observed | SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
 | `mob.spawned_by` | observed | SkyHanni MobFilter.kt · `Spawned by: Player` · `Ernor's SLAYER BOSS`, `cutelybarks' SLAYER BOSS`, legacy `Spawned by: Me` · fixed · Read possessive owner tags, including names ending in s |
 | `world.fishing.bite_marker` | observed | SkyHanni FishingHookDisplay.kt · `!!!`, `1.2`, `0.5` |
 | `world.deployable.timer` | observed | SkyHanni Deployable.kt · `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` · matched · Retained and tested |
