@@ -194,6 +194,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
+| [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -403,6 +404,8 @@ Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` o
 `items.bazaar_flip_tax_total`, `items.bazaar_flip_per_hour`, `items.bazaar_flip_return_percent`,
 `items.bazaar_flip_tax_percent`, `items.bazaar_flip_sales` and `items.bazaar_flip_best_item`.
 Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
+
+Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,

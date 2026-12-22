@@ -23,5 +23,15 @@ public interface VisibleBlocks {
      * stops after 400 rays and may omit farther blocks. Empty for unloaded chunks or without a player or service. */
     default Optional<BlockCube> cube(Vec3 corner, int low, int high) { return Optional.empty(); }
 
+    /**
+     * Air cells in front of the vanilla crosshair face and connected faces in its plane.
+     * Follows four perpendicular sides, requiring the exact same state and air in front.
+     * Only walks faces with a clear line from the eyes to their centre, so nothing unseen
+     * is reported, even as a count. Clamps max to 1..256. Empty on a miss, an occupied
+     * front cell, an unloaded chunk, or without a player or service.
+     */
+    @Experimental
+    default Optional<FacePlane> facePlane(int max) { return Optional.empty(); }
+
     default boolean available() { return false; }
 }

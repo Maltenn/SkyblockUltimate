@@ -3575,6 +3575,27 @@
           "features": ["farm-contest-rewards"],
           "enable": ["garden.contest_rewards", "garden.contest"],
           "optional": true
+        },
+        {
+          "id": "wand_preview",
+          "title": "Builder's Wand preview",
+          "where": "Private Island or Garden",
+          "todo": [
+            "Hold a Builder's Wand, aim at a wall of one block type",
+            "Compare the boxes, then right-click",
+            "Try stairs facing two ways and a wall over 241",
+            "Put a block in front of part of the wall"
+          ],
+          "judge": [
+            "Placed blocks match the boxes",
+            "Label count matches what was placed",
+            "No box behind a wall or another block",
+            "Note what the game does above 241 blocks",
+            "Note if grass or water in front still places"
+          ],
+          "features": ["item-wand-preview"],
+          "enable": ["items.wand_preview"],
+          "optional": true
         }
       ]
     },

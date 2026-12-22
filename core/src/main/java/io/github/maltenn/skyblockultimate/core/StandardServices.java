@@ -59,6 +59,7 @@ import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
 import java.time.InstantSource;
@@ -127,6 +128,9 @@ public final class StandardServices {
             @Override public boolean available() { return visible.available(); }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
+            }
+            @Override public Optional<FacePlane> facePlane(int max) {
+                return available() ? visible.facePlane(max) : Optional.empty();
             }
             @Override public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
                 return available() ? visible.cube(corner, low, high) : Optional.empty();
