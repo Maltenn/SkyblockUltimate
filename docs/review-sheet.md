@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-24 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
+26 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
 
 ## Answer now
 
@@ -37,6 +37,22 @@ Both Discord ids are in the bot, but /start and /next only use them after a depl
 **Recommended:** In G:\SkyblockUltimate\discord-bot run npm run register, then npm run deploy.
 
 Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
+
+### 6. Coordinates from other mods
+
+*Marc · 2 min*
+
+Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's Den relics and 14 Dark Monolith spots. Our data files say never to copy data from other mods, so relics are on hold and `mining.monolith` starts with an empty list that fills as you find eggs.
+
+**Recommended:** Allow it for LGPL-3.0-or-later, MIT and Apache-2.0 projects with the source named in the file, as rule 4 already allows for code.
+
+### 7. Two Hypixel rule calls
+
+*Marc · 5 min*
+
+The Inferno minion fuel guard stops your first click on the fuel or the pickup button so you do not lose it. Keeping the SkyBlock resource pack between servers answers the pack request without reloading. Hypixel's rules do not clearly allow either.
+
+**Recommended:** Leave the guard off by default, as it is now, and keep the resource pack feature on hold.
 
 ## This week
 
