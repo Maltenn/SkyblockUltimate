@@ -113,6 +113,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
@@ -167,6 +168,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     () -> session == null ? Optional.empty() : session.context().island(),
                     () -> session.values());
     private CommandKeys commandKeys;
+    private static final Id RADIAL_FEATURE = Id.of("everyday.radial");
+    private RadialHost radial;
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
     private boolean openHudEditor;
@@ -284,6 +287,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.KEY_LALT, keyCategory));
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
+        radial = new RadialHost(keyCategory, services.radialMenus(), commandKeys.sender, hud, kernel.settings(),
+                () -> session.context().onSkyblock() && kernel.features().state(RADIAL_FEATURE) == FeatureState.ACTIVE,
+                commandKeys::lookup);
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash),
@@ -613,6 +619,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         notes.tick(client);
         notices.tick();
         commandKeys.tick(client);
+        radial.tick(client);
         shareKeys.tick(client, kernel, session);
         if (hollowsDraft != null && !(client.gui.screen() instanceof ChatScreen)) {
             ShareKeys.pressHollows(client, kernel, session, hollowsDraft);
@@ -708,6 +715,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         recentProblems.add(owner.value(), during, error);
         LOG.error("Skyblock Ultimate feature {} failed during {}", owner, during, error);
     }
+
+    boolean radialRegistered() { return radial.registered(); }
 
     CommandKeys commandKeys() {
         return commandKeys;

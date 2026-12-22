@@ -1,0 +1,117 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.AccessoryAdvice.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.util.*;
+
+final class AccessoryCards {
+    private AccessoryCards() {}
+
+    static Element panel(AccessoryAdvice advice, AccessoryBook book, Optional<Plan> plan, int rows, boolean purse) {
+        if (advice.ranked.isEmpty() && advice.duplicates.isEmpty()) return Element.EMPTY;
+        var body = new ArrayList<Element>();
+        for (int i = 0; i < Math.min(rows, advice.ranked.size()); i++) {
+            var c = advice.ranked.get(i);
+            body.add(Ui.itemRow(c.kind() == Kind.RECOMB ? RECOMBOBULATOR : c.target(), c.label(),
+                    "+" + c.gain() + (c.coins().isPresent() ? " · " + Format.shortNumber(c.rate()) + "/MP" : " MP")));
+            if (advice.npc && !c.hint().isEmpty()) hint(body, c.hint());
+        }
+        plan.filter(p -> p.steps().size() > 1).ifPresent(p -> body.add(Ui.row(purse ? "With purse" : "With budget",
+                "+" + p.mp() + " MP · " + Format.shortNumber(p.coins()))));
+        if (book.slots.isPresent() && book.slots.get().free() == 0) {
+            for (var c : advice.ranked) {
+                if (c.needsSlot()) {
+                    body.add(Ui.row("Free slots", "0", Tone.WARNING));
+                    break;
+                }
+            }
+        }
+        if (!advice.duplicates.isEmpty()) {
+            double sale = 0;
+            for (var item : advice.duplicates) sale += item.coins().orElse(Double.NaN);
+            body.add(Ui.row("Duplicates", advice.duplicates.size() + (sale > 0 ? " · " + Format.shortNumber(sale) : "")));
+        }
+        if (!book.complete()) {
+            var ranges = new StringJoiner(", ");
+            for (int n = 1; n <= book.count; n++) {
+                if (book.pages.containsKey(n)) continue;
+                int start = n;
+                while (n < book.count && !book.pages.containsKey(n + 1)) n++;
+                ranges.add(start == n ? Integer.toString(n) : start + "–" + n);
+            }
+            body.add(Ui.hint("Open pages " + ranges + " to see all"));
+        }
+        if (advice.npc) body.add(Ui.hint("Prices off on this profile"));
+        return Ui.card(plan.isPresent() ? Ui.header("Accessories", Ui.value("+" + plan.get().mp() + " MP", Tone.ACCENT))
+                : Ui.header("Accessories"), body);
+    }
+
+    // Ui.hint is a single line. Keep the original wording within a chest-side card.
+    private static void hint(List<Element> body, String text) {
+        while (text.length() > 34) {
+            int split = text.lastIndexOf(' ', 34);
+            if (split <= 0) break;
+            body.add(Ui.hint(text.substring(0, split)));
+            text = text.substring(split + 1);
+        }
+        body.add(Ui.hint(text));
+    }
+
+    static Element hover(List<Candidate> choices, Optional<Long> total) {
+        if (choices == null) return Element.EMPTY;
+        var body = new ArrayList<Element>();
+        for (var c : choices) {
+            if (c.gain() <= 0) continue;
+            body.add(Ui.row(c.label(), "+" + c.gain() + " MP" + (c.coins().isPresent()
+                    ? " · " + Format.shortNumber(c.coins().getAsDouble()) + " · " + Format.shortNumber(c.rate()) + "/MP" : "")));
+        }
+        String hint = choices.getFirst().hint();
+        if (!hint.isEmpty()) hint(body, hint);
+        if (body.isEmpty()) return Element.EMPTY;
+        return Ui.card(total.isPresent() ? Ui.header("Accessories", Ui.value(total.get() + " MP"))
+                : Ui.header("Accessories"), body);
+    }
+
+    static Map<Integer, SlotDecoration> marks(AccessoryAdvice advice, int page, int limit) {
+        if (limit == 0) return Map.of();
+        var result = new HashMap<Integer, SlotDecoration>();
+        for (int i = 0; i < Math.min(limit, advice.ranked.size()); i++) {
+            var pos = advice.ranked.get(i).position();
+            if (pos.page() == page) result.put(pos.slot(), SlotDecoration.text(Integer.toString(i + 1), SlotText.AQUA));
+        }
+        for (var c : advice.duplicates) {
+            if (c.position().page() == page) result.put(c.position().slot(), SlotDecoration.text("×", TooltipLine.GRAY));
+        }
+        return result;
+    }
+
+    static List<TooltipLine> tooltip(AccessoryAdvice advice, SkyblockItem item) {
+        if (advice == null || !(item.type().contains("ACCESSORY") || item.type().contains("HATCESSORY"))) return List.of();
+        String id = item.id();
+        if (advice.owned.containsKey(id)) return List.of(new TooltipLine("Already owned", TooltipLine.GRAY));
+        var chains = AccessoryChains.bundled();
+        if (!Collections.disjoint(chains.higher(id), advice.owned.keySet())) {
+            return List.of(new TooltipLine("You own a higher tier", TooltipLine.GRAY));
+        }
+        int gain = item.rarity().map(r -> AccessoryPower.of(r, id).orElse(0)).orElse(0);
+        if (gain == 0) return List.of();
+        int current = -1;
+        for (String other : chains.family(id)) {
+            var lower = advice.owned.get(other);
+            if (lower != null && chains.higher(other).contains(id)) {
+                current = Math.max(current, lower.mp());
+            }
+        }
+        if (current < 0) return status(advice, id, gain, "New");
+        if (gain <= current) return List.of(new TooltipLine("Upgrade", TooltipLine.GRAY));
+        return status(advice, id, gain - current, "Upgrade");
+    }
+
+    private static List<TooltipLine> status(AccessoryAdvice advice, String id, int gain, String label) {
+        var price = advice.buy(id);
+        String rate = price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() / gain) + "/MP" : "";
+        return List.of(new TooltipLine(label + " · +" + gain + " MP" + rate, TooltipLine.AQUA));
+    }
+}

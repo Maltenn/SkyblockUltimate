@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
@@ -39,6 +41,7 @@ public final class ItemCatalog {
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
     final Map<String, Prestige> prestiges;
+    final Map<String, CatalogFacts> facts;
     final Map<String, String> previous;
     private final long lastUpdated;
     private final int skipped;
@@ -55,6 +58,7 @@ public final class ItemCatalog {
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
         prestiges = Map.copyOf(upgrades.prestiges);
+        facts = Map.copyOf(upgrades.facts);
         previous = Map.copyOf(upgrades.previous);
         this.skipped = skipped + upgrades.skipped;
     }
@@ -143,10 +147,18 @@ public final class ItemCatalog {
     private static final class Upgrades {
         final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
+        final Map<String, CatalogFacts> facts = new HashMap<>();
         final Map<String, String> previous = new HashMap<>();
         int skipped;
 
         void read(String key, JsonObject item) {
+            String category = string(item, "category");
+            if (category != null) {
+                facts.put(key, new CatalogFacts(category,
+                        Optional.ofNullable(string(item, "tier")).flatMap(Rarity::parse),
+                        Optional.ofNullable(string(item, "origin")), bool(item, "rift_transferrable"),
+                        Optional.ofNullable(string(item, "can_recombobulate")).map(Boolean::valueOf)));
+            }
             JsonElement levels = item.get("upgrade_costs");
             if (levels != null && levels.isJsonArray()) {
                 List<List<UpgradeCost>> rows = new ArrayList<>();

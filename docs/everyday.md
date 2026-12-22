@@ -464,6 +464,8 @@ Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, th
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
 dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power).
 
+[What to buy next: items.accessories](prices.md#accessory-helper-926-itemsaccessories)
+
 ## Bits
 
 With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu
@@ -2478,3 +2480,54 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 ### Not done yet
 
 - Hide hand, overlay or vignette, and special handling for a spyglass.
+
+## Shortcut wheel (`everyday.radial`)
+
+Bind **Shortcut wheel** in Controls. On SkyBlock with no screen open, hold the key, flick toward
+an icon and release. The world keeps running. The gesture starts wherever the pointer appeared.
+Moving past the ring still works. Return within 16 GUI pixels of the starting point or press
+Escape to cancel. Left click also selects. Arrows or WASD step around the wheel and Enter selects.
+Losing focus or changing worlds cancels the hold.
+
+SAFE. One deliberate selection closes the wheel before sending at most one logged command through
+the Command keys gate (`keybinds.min_gap_ms`, default 300 ms). No queue, repeat or container click.
+Current destinations and commands missing a value such as `{skyblock.island}` are dimmed and inert.
+
+- `enabled` and `click_select` start on. The key starts unbound. Reduce motion skips the 120 ms fade.
+- `slices` is a JSON array in settings. Each entry has `id`, `label`, `icon`, `command` and optional
+  `islands` and `hide` arrays. Live modes and data ids work alike. Use `[]` for an empty wheel.
+- Blank text restores Island (`/is`, hidden at home), Hub (`/hub`), Garden (`/warp garden`),
+  Storage (`/storage`), Pets (`/pets`), Wardrobe (`/wardrobe`), Sacks (`/sacks`) and Bazaar (`/bz`).
+
+Use `/sbu radial list` to see ids and skipped entries. With eight slots full, free one first.
+
+```
+/sbu radial remove sacks
+/sbu radial add zoom minecraft:spyglass "sbu zoom" Zoom
+/sbu radial move zoom 1
+/sbu radial label zoom Look closer
+/sbu radial icon zoom minecraft:map
+/sbu radial only zoom hub mining_3
+/sbu radial hide zoom hub
+```
+
+Quote multiword commands. Omit the island list to clear a filter. `/sbu radial reset` restores
+defaults. Click the reply to `/sbu radial share` to copy an `sbu-radial1:` code (Base64 JSON).
+`/sbu radial import clipboard` or `/sbu radial import <code>` replaces the wheel after validation.
+Invalid codes leave it alone. Invalid entries and commands flagged by Command keys are named and skipped.
+
+`everyday.radial_count` counts slices offered here, even when closed. `everyday.radial_used` fires
+with `id` and `command` after a successful send. Rules cannot open or select. The feature caches
+the list until an island or settings change. The host drains one binding each tick and computes
+chip positions once per opening or resize.
+
+### Not verified yet
+
+- Check all eight destinations on Hypixel, including unlocks or Booster Cookie requirements for
+  Storage, Pets, Wardrobe, Sacks and Bazaar. Hypixel's warp cooldown can outlast our gate.
+- Check a real mouse side button, CursorKeeper after reopening menus and the feel of an off-centre start.
+- Check that the ring fits at the largest GUI scale, including an 854 × 480 window.
+
+### Not done yet
+
+- Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag-and-drop editing.

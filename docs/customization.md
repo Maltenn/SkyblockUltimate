@@ -56,6 +56,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | --- | --- | --- |
 | [Compactor and Deletor](prices.md#compactor-and-deletor-642-itemscompactor) | Contents, marks, warnings and a hidden HUD card | `items.compactor.enabled` with `tooltip`, `slot_mark`, `warn_listed`, `rows` |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
+| [Accessory helper](prices.md#accessory-helper-926-itemsaccessories) | Bag ranking and purse plan. Values under `accessory.` include `missing`, `upgradable`, `duplicates`, `free_slots`, `pages_unread`, `best`, `best_mp`, `best_cost`, `best_coins_per_mp`, `plan_mp`, `plan_cost` | `items.accessories` with `enabled`, `panel`, `tooltip`, `marks`, `rows`, `budget`, `include_recomb`, `alert_per_mp` |
 | [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
 | [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
@@ -151,6 +152,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
 | [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
+| [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) | North-up zones, lobby pins, walked cells and crystal search | `mining.hollows_map.show`, `.cell`, `.places`, `.explored`, `.compass`, `.search` |
 | [Discord status](social.md#discord-status-socialdiscord) | Two lines on your Discord profile | `social.discord.details`, `social.discord.state`, `social.discord.privacy`, `social.discord.timer` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -178,6 +180,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
+| Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
 | Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -337,6 +340,10 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+`everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel
+closed. `everyday.radial_used` carries `id` and `command` after a successful send. Rules can
+observe a selection but cannot open the wheel or send a shortcut.
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.
@@ -726,6 +733,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Spread map](mining.md#spread-map-miningspread_map) publishes `mining.spread_metal` (text), `mining.spread_target` and `mining.spread_best` (counts) and `mining.spread_average_hundredths` (extra blocks per break × 100 after five samples) while active.
 
 [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) publishes `mining.hollows_zone`, `mining.hollows_next`, `mining.hollows_next_distance`, `mining.hollows_next_side` and `mining.hollows_wanted`. Listen for `mining.hollows_zone_entered` and `mining.hollows_border_near`.
+
+[Hollows map](mining.md#crystal-hollows-map-mininghollows_map) publishes `mining.hollows_map_cell`, `mining.hollows_map_explored`, `mining.hollows_map_search`, `mining.hollows_map_search_crystal` and `mining.hollows_map_search_explored`. Listen for `mining.hollows_map_search_changed` (zone, crystal, explored).
 
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
 

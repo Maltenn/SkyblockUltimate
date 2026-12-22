@@ -42,4 +42,27 @@ class CatalogItemUpgradesTest {
         assertEquals(List.of(List.of(), List.of(new UpgradeCost(UpgradeCost.Kind.ITEM, "Y", 2))),
                 upgrades.starCosts("X"));
     }
+
+    @Test
+    void accessoryFacts() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"a","material":"STONE","category":"ACCESSORY","tier":"EPIC","origin":"RIFT",
+                   "rift_transferrable":true,"can_recombobulate":true},
+                  {"id":"B","material":"STONE","category":"ACCESSORY","can_recombobulate":false},
+                  {"id":"C","material":"STONE","category":"HATCESSORY","tier":"SUPREME"},
+                  {"id":"D","material":"STONE"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        var service = new CatalogItemUpgrades(() -> catalog);
+        var a = service.facts("a").orElseThrow();
+        assertEquals("ACCESSORY", a.category());
+        assertEquals("EPIC", a.tier().orElseThrow().name());
+        assertEquals("RIFT", a.origin().orElseThrow());
+        assertTrue(a.riftTransferable() && a.recombobulatable().orElseThrow());
+        var b = service.facts("B").orElseThrow();
+        assertTrue(b.tier().isEmpty());
+        assertEquals(false, b.recombobulatable().orElseThrow());
+        assertTrue(service.facts("C").orElseThrow().tier().isEmpty());
+        assertTrue(service.facts("D").isEmpty());
+    }
 }

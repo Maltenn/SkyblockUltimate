@@ -1108,6 +1108,34 @@
           "optional": true
         },
         {
+          "id": "accessories",
+          "title": "Accessory helper",
+          "where": "Anywhere, /accessorybag",
+          "todo": [
+            "Open /accessorybag and page through every page",
+            "Read the card beside the bag",
+            "Hover a grey missing accessory",
+            "Hover an accessory with an upgrade line",
+            "Change the bag sort, reopen page 1",
+            "In the Auction House, hover an owned accessory"
+          ],
+          "judge": [
+            "Rows go from cheapest MP per coin up",
+            "Missing count matches the grey items",
+            "With purse fits the coins you carry",
+            "Slots 1 to 5 match the card's order",
+            "Owned accessory says Already owned"
+          ],
+          "features": [
+            "item-accessories"
+          ],
+          "enable": [
+            "items.accessories",
+            "items.menu_value"
+          ],
+          "optional": false
+        },
+        {
           "id": "power_stones",
           "title": "Power comparison and stones",
           "where": "The Hub, Maxwell; then the Power Stones Guide",
@@ -1471,6 +1499,29 @@
           "optional": true,
           "features": ["qol-zoom"],
           "enable": ["everyday.zoom"]
+        },
+        {
+          "id": "radial",
+          "title": "Shortcut wheel",
+          "where": "Hub, then the Garden; key bound in Controls",
+          "todo": [
+            "Bind Shortcut wheel in Controls (SkyblockUltimate)",
+            "Hold it, flick to Storage, release",
+            "Hold it, release in the middle",
+            "Hold it, press Escape, release",
+            "Add a slice: /sbu radial add ...",
+            "Warp to the Garden and open it again"
+          ],
+          "judge": [
+            "Storage opens once per release",
+            "Middle release and Escape send nothing",
+            "The Hub/Garden warp is dimmed where you are",
+            "Wheel fades in, no stutter, world keeps going",
+            "No chat lines or alerts"
+          ],
+          "optional": true,
+          "features": ["qol-radial"],
+          "enable": ["everyday.radial"]
         },
         {
           "id": "discord",
@@ -2883,6 +2934,35 @@
           ],
           "enable": [
             "mining.area_walls"
+          ],
+          "optional": true
+        },
+        {
+          "id": "hollows-map",
+          "title": "Hollows map",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Walk from the Nucleus into each of the four zones",
+            "Stand still mining for 20 seconds",
+            "Hold Left Alt while a place is known",
+            "Warp to the hub and back into the same lobby",
+            "With a crystal missing, read the Search line"
+          ],
+          "judge": [
+            "Your dot and arrow match where you face",
+            "Zone colours change where the sidebar does",
+            "Card fades while mining, returns on the move",
+            "Walked cells and places return in the same lobby",
+            "Search names the zone of the missing crystal"
+          ],
+          "features": [
+            "mine-hollows-map"
+          ],
+          "enable": [
+            "mining.hollows_map",
+            "mining.area_walls",
+            "mining.hollows_locations",
+            "mining.nucleus"
           ],
           "optional": true
         },

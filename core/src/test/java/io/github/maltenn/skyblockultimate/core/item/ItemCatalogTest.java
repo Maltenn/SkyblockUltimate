@@ -83,4 +83,18 @@ class ItemCatalogTest {
         assertEquals(OptionalInt.empty(), ItemCatalog.color("300,0,0"));
         assertEquals(OptionalInt.empty(), ItemCatalog.color("red"));
     }
+
+    @Test
+    void categoryRequiredForFacts() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[{"id":"a","material":"STONE","category":"ACCESSORY","origin":"RIFT",
+                  "rift_transferrable":true},{"id":"b","material":"STONE","tier":"EPIC"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(1, catalog.facts.size());
+        var facts = catalog.facts.get("A");
+        assertEquals("RIFT", facts.origin().orElseThrow());
+        assertTrue(facts.riftTransferable());
+        assertEquals(Optional.empty(), facts.tier());
+        assertEquals(Optional.empty(), facts.recombobulatable());
+    }
 }
