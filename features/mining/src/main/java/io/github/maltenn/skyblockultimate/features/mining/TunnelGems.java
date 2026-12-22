@@ -311,7 +311,7 @@ public final class TunnelGems implements Feature {
         shapes.set(drawn);
     }
 
-    private static int rgb(Gem.Type gem) {
+    static int rgb(Gem.Type gem) {
         return switch (gem) {
             case ONYX -> 0xd5c7ed;
             case PERIDOT -> 0x99f26a;

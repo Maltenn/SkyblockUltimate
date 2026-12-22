@@ -34,19 +34,6 @@ final class HollowsMapCard {
     }
 
     static Element.Flow grid(HollowsMapModel model) {
-        List<Element> lines = new ArrayList<>();
-        int size = model.size();
-        for (int start = 0; start < HollowsGrid.TOTAL; start += HollowsGrid.SIDE) {
-            var runs = new ArrayList<Element>();
-            int end = start + HollowsGrid.SIDE;
-            for (int i = start; i < end;) {
-                var color = model.color(i);
-                int first = i++;
-                while (i < end && color.equals(model.color(i))) i++;
-                runs.add(new Element.Bar(1f, (i - first) * size, size, color, color));
-            }
-            lines.add(Element.row(0, runs.toArray(Element[]::new)));
-        }
-        return Element.column(0, lines);
+        return MapGrid.render(HollowsGrid.SIDE, HollowsGrid.SIDE, model.size(), model::color);
     }
 }

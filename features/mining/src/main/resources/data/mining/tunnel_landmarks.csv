@@ -1,0 +1,9 @@
+# MCW values from docs/game/guides/glacite-tunnels.md; UNVERIFIED (no reference mod reads them), see playtest step tunnels-map
+island,place,x,y,z,source,note
+mining_3,Dulin,15.5,128,206.5,MCW,UNVERIFIED
+mining_3,Emissary Lissandra,2.5,121,237.5,MCW,UNVERIFIED
+mining_3,Dr. Stone,28,120,238.5,MCW,UNVERIFIED
+mining_3,Fossil Excavator,19,120,227,MCW,UNVERIFIED
+mining_3,Researcher Beryl,35.5,128,236,MCW,UNVERIFIED
+mining_3,Grandpa Wolf,-55.5,125,331.5,MCW,UNVERIFIED
+mining_3,Fossil Muncher,-26.5,125,299.5,MCW,UNVERIFIED

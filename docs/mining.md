@@ -1316,11 +1316,66 @@ as the source for future data repository rows.
 
 ### Not in this run
 
-Shipped spots need a recording and a core loader change. Paths and a map
-(`mine-glacite-map`), Glacite, Umber, Tungsten, Mithril and Titanium spots,
+Shipped spots need a recording and a core loader change. See the
+[Tunnels map](#glacite-tunnels-map-miningtunnels_map) for your walk.
+Paths, Glacite, Umber, Tungsten, Mithril and Titanium spots,
 mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
 `mining.commission_route`, regrowth timers, hotkeys, commands, individual
 deletion and imports from other mods are outside this feature.
+
+## Glacite Tunnels map (`mining.tunnels_map`)
+
+Walk out of your first cell to see a north-up map. It follows you and fades
+while you mine. A new portal or reaching the first Cold warning with a known
+way home also wakes it. Arrival alone stays quiet. Hold details for a fitted
+view, heading, nearby level, wanted gems, nearest landmark and walked count.
+
+We have no tunnel geometry licensed for reuse. Every four ticks the map
+records only the 6 × 6 block cell under your feet. A warp leaves a gap.
+Transparent space means unexplored. Icy blue marks Glacite Tunnels, deep blue
+Great Glacite Lake, amber Dwarven Base Camp and violet Fossil Research Center.
+A cell is bright when its recorded height range overlaps your height ±12
+blocks. Other levels dim. Upper and lower compare your height with the
+midpoint of the range within two cells when it spans at least 12 blocks.
+Overlapping floors in one cell share a range.
+
+The bright player dot takes priority over the warning-coloured portal.
+The portal mark estimates your position at the first open sample and clears
+with the timer. Pale gold marks [wiki landmarks](game/guides/glacite-tunnels.md).
+Wanted veins use solid gem colours, other veins are faint. Accent marks show
+known commission places, including saved player overrides. The caption points to the nearest wanted vein.
+In the Tunnels or Lake at the first `mining.cold.thresholds` step (normally
+50), it points instead to the nearest walked camp cell at its midpoint
+height. Distances are straight lines. Frozen Corpses only exist in separate
+mineshaft instances. See [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks).
+
+Under `mining.tunnels_map.`, `enabled` defaults on. Set `show` to `moving` or
+`always`, `size` to `small`, `normal` (default) or `large`, and `cell` to 2–5 gp
+(default 3). Switch off `learn` to keep the map without recording. Toggle
+`veins`, `landmarks`, `portal` and `camp` separately. Changes save every 30
+seconds and on deactivation. Copy `learned` to share, paste to replace, or
+clear to start over. At 4,000 cells or 65,536 encoded bytes, “Map full”
+means learning stopped. Old cells stay. Oversized imports keep complete
+entries that fit.
+
+Values under `mining.tunnels_map_` are `cell` after moving, `known`, `level`,
+`camp_distance`, `camp_direction` and `portal`. The HUD uses `card` and
+`pinned` internally. Existing triggers are `mining.mineshaft_portal_closing`,
+`mining.cold_warning` and `mining.tunnel_gem_arrived`.
+
+### Not verified yet
+
+No recording includes a Tunnels walk with positions. Use `/sbu record` during
+the `tunnels-map` step and keep raw recordings out of git. Check yaw arrows,
+6-block cells at 3 gp on GUI scales 2 and 3, the ±12 split, side tunnel
+sidebar names, wiki coordinates, portal estimate, camp distance against the
+campfire and save size after a full walk.
+
+### Not in this run
+
+Paths need a walkable graph. Warp keys, reading the Commissions menu, a
+shipped full map (needs a recorded footprint), corpses, a full-screen map
+and click-to-waypoint are outside this run.
 
 ## Spread map (`mining.spread_map`)
 

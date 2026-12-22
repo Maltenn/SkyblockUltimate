@@ -151,6 +151,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
+| [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
 | [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
@@ -736,6 +737,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
+
+[Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) publishes `mining.tunnels_map_cell`, `mining.tunnels_map_known`, `mining.tunnels_map_level`, `mining.tunnels_map_camp_distance`, `mining.tunnels_map_camp_direction` and `mining.tunnels_map_portal`.
 
 [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) publishes `mining.pickobulus_blocks` (visible count), `mining.pickobulus_ready` (boolean) and `mining.pickobulus_top` (material) while shown. `mining.pickobulus_last_predicted` and `mining.pickobulus_last_actual` keep the last matched counts on this server.
 
