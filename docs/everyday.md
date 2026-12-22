@@ -1755,6 +1755,14 @@ In `/sbu settings timers`, press `toggle` for the same single-click action,
 `reset` to discard a run. These switches turn themselves off. A pause alone
 does not save a best.
 
+**Typed or on a key.** `/sbu timer` lists the three timers. `/sbu timer 4m` starts the first free
+countdown, and `start`, `pause`, `finish` and `reset` take a letter or the timer's own name:
+`/sbu timer start b 90s`, `/sbu timer pause gem run`. Lengths read `90s`, `4m`, `1h30m`, `4:00` or
+`1:02:03`. A length turns the slot into a countdown and stays its setting. `pause` also resumes.
+Leave the slot out when only one timer runs. Two running timers ask which one you mean, and a
+running countdown is never taken over unless you name it. Any of these can go on a command key,
+for example `/sbu key set 1 sbu timer pause a`.
+
 To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
 `stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
 set B's `start_on` to `timers.zero`. Trigger actions run on the next tick.
@@ -1795,7 +1803,7 @@ States are `idle`, `running`, `paused` and `done`. The same prefix gives
 off clears the best value without deleting the record.
 
 Every trigger carries `slot` and `name`. When present, `source` is `click`,
-`setting`, `trigger` or `chat`.
+`setting`, `trigger`, `chat` or `command`.
 
 | Trigger | Additional fields |
 | --- | --- |
@@ -1805,8 +1813,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 | `timers.warning` | `seconds_left` |
 | `timers.zero` | `seconds`, `repeat` |
 
-**Outside this release.** A typed `/sbu timer` and bindings through `/sbu key`
-need a feature command API. A chat-field hint via `TextInputs` would risk
+**Outside this release.** A chat-field hint via `TextInputs` would risk
 sending the text to the server on a second Enter. Automatic starts match
 trigger names only. Rules can filter fields such as dungeon floor but cannot
 start timers. Laps, split lists, extra slots, mining scores (blocks or powder),

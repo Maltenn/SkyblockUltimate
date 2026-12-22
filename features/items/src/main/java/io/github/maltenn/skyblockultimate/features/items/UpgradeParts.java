@@ -7,6 +7,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
 
 /** Reads only installed upgrades. A missing catalog name is still a part, with no quote. */
 final class UpgradeParts {
@@ -35,9 +37,7 @@ final class UpgradeParts {
     static Result of(SkyblockItem item, Prices prices) {
         if (item.pet().isPresent()) return EMPTY;
         List<Part> parts = new ArrayList<>();
-        item.reforge().ifPresent(mod -> ReforgeStones.stone(mod).ifPresent(stone ->
-                parts.add(part("reforge", Part.name(mod) + " (" + stone + ")",
-                        ReforgeStones.stoneId(mod, prices).orElse(""), 1, prices))));
+        item.reforge().ifPresent(modifier -> reforge(item, modifier, prices, parts));
         int level = item.enchantments().getOrDefault("efficiency", 0);
         int built = Math.max(5, ValueWeights.load().freeLevel(item.id(), "efficiency"));
         if (level > built && (item.type().endsWith("PICKAXE") || item.type().endsWith("DRILL"))) {
@@ -50,6 +50,23 @@ final class UpgradeParts {
             }
         }
         return parts.isEmpty() ? EMPTY : new Result(List.copyOf(parts));
+    }
+
+    /** The stone and what applying it cost. Blacksmith reforges have neither and add nothing. */
+    private static void reforge(SkyblockItem item, String modifier, Prices prices, List<Part> parts) {
+        var known = ReforgeFees.load().modifier(modifier);
+        if (known.isEmpty()) {
+            ReforgeStones.stone(modifier).ifPresent(stone -> parts.add(part("reforge",
+                    Part.name(modifier) + " (" + stone + ")",
+                    ReforgeStones.stoneId(modifier, prices).orElse(""), 1, prices)));
+            return;
+        }
+        var fee = known.get();
+        parts.add(part("reforge", fee.reforge() + " (" + fee.stone() + ")",
+                prices.idForName(fee.stone()).orElse(fee.stoneId()), 1, prices));
+        item.rarity().map(fee::of).filter(OptionalLong::isPresent).ifPresent(coins ->
+                parts.add(new Part("reforge", Format.coins(coins.getAsLong()) + " to apply", "", 1,
+                        OptionalDouble.of(coins.getAsLong()), "")));
     }
 
     private static Part part(String group, String label, String id, int count, Prices prices) {

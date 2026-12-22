@@ -84,6 +84,7 @@ public final class Invincibility implements Feature {
     private ValuePublisher<Card> card;
     private Card last;
     private Subscription timer;
+    /** The mask on the player's head: read, or the last one that proved it was on. */
     private Saver helmet;
     private boolean phoenixActive;
     private String island;
@@ -143,6 +144,11 @@ public final class Invincibility implements Feature {
             id.flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
         }));
         context.own(values.observe(SkyblockValues.ISLAND, id -> configure()));
+        context.own(values.observe(SkyblockValues.ARMOR_HELMET, item -> {
+            wear(item);
+            tick();
+        }));
+        wear(values.get(SkyblockValues.ARMOR_HELMET));
         for (var setting : List.of(HUD, TRACK_PHOENIX, LEARN, MAGE_REDUCTION, BONZO_COOLDOWN,
                 SPIRIT_COOLDOWN, PHOENIX_COOLDOWN, BONZO_INVINCIBLE, SPIRIT_INVINCIBLE, PHOENIX_INVINCIBLE)) {
             context.own(settings.onChange(setting, ignored -> configure()));
@@ -173,9 +179,30 @@ public final class Invincibility implements Feature {
         kept.forget();
         inspected.clear();
         carried.clear();
-        helmet = null;
+        wear(context.service(Values.class).get(SkyblockValues.ARMOR_HELMET));
         phoenixActive = false;
         tick();
+    }
+
+    private void wear(Optional<SkyblockItem> item) {
+        helmet = item.flatMap(worn -> ofItem(worn.id())).orElse(null);
+        if (helmet != null) inspect(helmet, item.get());
+    }
+
+    /** False for a bare head, a vanilla helmet or a failed read: then only a save tells. */
+    private boolean helmetRead() {
+        return context.service(Values.class).get(SkyblockValues.ARMOR_HELMET).isPresent();
+    }
+
+    private void inspect(Saver saver, SkyblockItem item) {
+        if (!inspected.add(item.uuid().orElse(item.id()))) return;
+        for (String line : item.lore()) {
+            var match = SaverPatterns.COOLDOWN.compiled().matcher(line);
+            if (match.matches()) {
+                clock.learnLore(saver, Long.parseLong(match.group("seconds")));
+                return;
+            }
+        }
     }
 
     private void pet(PetReading pet) {
@@ -189,17 +216,10 @@ public final class Invincibility implements Feature {
         for (var item : snapshot.slots().values()) {
             ofItem(item.id()).ifPresent(saver -> {
                 carried.add(saver);
-                if (!inspected.add(item.uuid().orElse(item.id()))) return;
-                for (String line : item.lore()) {
-                    var match = SaverPatterns.COOLDOWN.compiled().matcher(line);
-                    if (match.matches()) {
-                        clock.learnLore(saver, Long.parseLong(match.group("seconds")));
-                        break;
-                    }
-                }
+                inspect(saver, item);
             });
         }
-        if (!previouslyCarried && carried.contains(helmet)) helmet = null;
+        if (!previouslyCarried && carried.contains(helmet) && !helmetRead()) helmet = null;
         tick();
     }
 
@@ -207,7 +227,7 @@ public final class Invincibility implements Feature {
         if (saver == PHOENIX && !settings.get(TRACK_PHOENIX)) return;
         long now = time.millis();
         boolean shortened = clock.proc(saver, now);
-        if (saver != PHOENIX) helmet = saver;
+        if (saver != PHOENIX && !helmetRead()) helmet = saver;
         long tenths = tenths(clock.invincibleLeft(saver, now));
         long cooldown = seconds(clock.cooldownMillis(saver));
         String message = saver.label + " saved you · " + duration(tenths);
@@ -216,7 +236,7 @@ public final class Invincibility implements Feature {
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         if (saver != PHOENIX && settings.get(SWAP_HINT)) {
             for (Saver other : carried) {
-                if (other != saver && clock.ready(other, now)) alerts.line(other.display + " ready: swap helmets", 3);
+                if (other != saver && other != helmet && clock.ready(other, now)) alerts.line(other.display + " ready: swap helmets", 3);
             }
         }
         tick();
@@ -238,7 +258,7 @@ public final class Invincibility implements Feature {
                 publisher.clear();
                 continue;
             }
-            boolean available = saver == PHOENIX ? phoenixActive : carried.contains(saver);
+            boolean available = saver == PHOENIX ? phoenixActive : saver == helmet || carried.contains(saver);
             long left = seconds(clock.cooldownLeft(saver, now));
             long uses = clock.procCount(saver);
             count += uses;
@@ -321,7 +341,7 @@ public final class Invincibility implements Feature {
         for (var row : card.rows) {
             Tone tone = row.left == 0 ? Tone.SUCCESS : row.left < 10 ? Tone.WARNING : Tone.NEUTRAL;
             body.add(Ui.row(row.saver.label, row.left == 0 ? "Ready" : "in " + minutes(row.left), tone));
-            if (row.worn) body.add(Ui.chip("worn", Tone.ACCENT));
+            if (row.worn) body.add(Ui.chip("worn", row.left == 0 ? Tone.ACCENT : Tone.WARNING));
             body.add(Ui.meter(row.fill, tone));
         }
         if (card.learned) body.add(Ui.hint("cooldown learned"));

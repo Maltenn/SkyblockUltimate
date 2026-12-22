@@ -4,15 +4,19 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 
 /**
@@ -33,6 +37,32 @@ public final class ItemValue implements Feature {
         } catch (IllegalStateException unavailable) {
             return null;
         }
+    }
+
+    /** The upgrades to count: gem slots always, stars and prestige only with the setting on. */
+    static ItemUpgrades counted(ItemUpgrades upgrades, boolean stars) {
+        if (upgrades == null || stars) return upgrades;
+        return new ItemUpgrades() {
+            @Override
+            public List<List<UpgradeCost>> starCosts(String id) {
+                return List.of();
+            }
+
+            @Override
+            public Optional<Prestige> prestige(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<String> previousTier(String id) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Map<String, List<UpgradeCost>> gemSlotCosts(String id) {
+                return upgrades.gemSlotCosts(id);
+            }
+        };
     }
 
     @Override
@@ -66,7 +96,7 @@ public final class ItemValue implements Feature {
      * One item's worth: the estimate for upgradable items, otherwise the plain value
      * ({@link Prices#value}). Used by the menu value panel, trades and auctions too.
      *
-     * @param upgrades star costs, or {@code null} to leave stars out
+     * @param upgrades star and gem slot costs, or {@code null} to leave both out ({@link #counted})
      */
     static OptionalDouble estimate(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
         var estimate = ItemEstimate.of(item, prices, upgrades);

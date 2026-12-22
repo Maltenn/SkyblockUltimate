@@ -77,13 +77,13 @@ class ValueBreakdownTest {
                 """);
         var rows = lines(item, true);
         double total = 950_000_000 + 3_350_000 * .7 + 160_000_000 * .9 + 100_000 * .8 + 1_900_000 * .85
-                + 5_800_000 * .6 + 18_000_000 * .9 + 2_400_000 * .6 + 60_000_000;
+                + 5_800_000 * .6 + 18_000_000 * .9 + (2_400_000 + 250_000) * .6 + 60_000_000;
         assertEquals(total, MenuValue.lines(List.of(item), prices, catalog()).getFirst().value(), 1e-3);
         assertEquals("Est. value: 1.2B", rows.getFirst());
         assertEquals(List.of("Stars (5 stars, Wither Essence): +2.3M", "Master stars (5 of 5): +144M",
                 "Enchants (1, Champion I): +80k", "Ultimate Wise V (Ultimate enchant): +1.6M",
                 "Potato books (10 hot, 5 fuming): +3.5M", "Gemstones (Perfect Jasper): +16.2M",
-                "Reforge (Withered (Wither Blood)): +1.4M",
+                "Reforge (Withered (Wither Blood), 250k to apply): +1.6M",
                 "Scrolls (Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll): +60M"), rows.subList(2, 10));
         assertEquals("Raw cost: 1.2B", rows.get(10));
         settings.set(ItemValue.ROWS, 2L);

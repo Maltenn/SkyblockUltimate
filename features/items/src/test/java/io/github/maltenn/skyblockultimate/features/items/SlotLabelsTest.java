@@ -115,4 +115,43 @@ class SlotLabelsTest {
         check(VACUUM_PESTS, stack("VACUUM", "Vacuum Bag: 444 Pests"), "40+", GOLD);
         empty(stack("VACUUM", "Click to trade!", "Vacuum Bag: 1,652 Pests"));
     }
+
+    @Test
+    void headsAndEditions() {
+        String[] bosses = {"BONZO", "SCARF", "PROFESSOR", "THORN", "LIVID", "SADAN", "NECRON"};
+        for (int floor = 1; floor <= bosses.length; floor++) {
+            check(DUNGEON_HEAD, stack("GOLD_" + bosses[floor - 1] + "_HEAD"), "" + floor, GOLD);
+            check(DUNGEON_HEAD, stack("DIAMOND_" + bosses[floor - 1] + "_HEAD"), "" + floor, AQUA);
+        }
+        empty(stack("GOLD_BLOCK_HEAD"));
+        empty(stack("BONZO_MASK"));
+        check(EDITION, item("{\"id\":\"SPACE_HELMET\",\"edition\":42}", "Space Helmet"), "42", GOLD);
+        check(EDITION, item("{\"id\":\"SPACE_HELMET\",\"edition\":9999}", "Space Helmet"), "9999", WHITE);
+        empty(item("{\"id\":\"SPACE_HELMET\",\"edition\":10000}", "Space Helmet"));
+        empty(item("{\"id\":\"SPACE_HELMET\",\"edition\":0}", "Space Helmet"));
+    }
+
+    @Test
+    void secondCornerNamesBooksAndMarksToolkitTools() {
+        var wise = item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"ultimate_wise\":5}}", "Enchanted Book");
+        var both = SlotDecoration.text("V", AQUA).withCorner("Wse", PINK);
+        assertEquals(Optional.of(both), SlotText.decorate(wise, settings));
+        settings.set(BOOK_LEVEL, false);
+        assertEquals(Optional.of(SlotDecoration.corner("Wse", PINK)), SlotText.decorate(wise, settings));
+        settings.set(BOOK_NAME, false);
+        assertTrue(SlotText.decorate(wise, settings).isEmpty());
+        settings.reset(BOOK_LEVEL);
+        assertEquals(Optional.of(SlotDecoration.text("V", AQUA)), SlotText.decorate(wise, settings));
+        settings.reset(BOOK_NAME);
+        var sharp = item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"sharpness\":6}}", "Enchanted Book");
+        assertEquals(Optional.of(SlotDecoration.text("VI", AQUA).withCorner("Sha", WHITE)), SlotText.decorate(sharp, settings));
+        assertTrue(SlotText.decorate(item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"sharpness\":6,\"smite\":6}}",
+                "Enchanted Book"), settings).isEmpty());
+
+        var axe = stack("AXE", "Damage: +5", "Part of a Toolkit!");
+        assertEquals(Optional.of(SlotDecoration.corner("\u2752", RED)), SlotText.decorate(axe, settings));
+        settings.set(TOOLKIT_MARK, false);
+        assertTrue(SlotText.decorate(axe, settings).isEmpty());
+        assertTrue(SlotText.decorate(stack("AXE", "Goes in the Hunting Toolkit"), settings).isEmpty());
+    }
 }

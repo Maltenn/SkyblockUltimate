@@ -1,0 +1,96 @@
+# NotEnoughUpdates-REPO constants/reforgestones.json e36b8e31069877fcd426f2c2b237b3c2c8799a32 (MIT, see reforge_fees.LICENSE.txt).
+# Rebuild: python3 -I tools/recipes/build_reforge_fees.py <checkout>. One fee stands for every rarity.
+# item modifiers	reforge	stone id	stone	fee, or RARITY=coins,...
+ambered	Ambered	AMBER_MATERIAL	Amber Material	250000
+ancient	Ancient	PRECURSOR_GEAR	Precursor Gear	250000
+auspicious	Auspicious	ROCK_GEMSTONE	Dwarven Geode	250000
+beady	Beady	BEADY_EYES	Beady Eyes	100000
+blazing	Blazing	BLAZEN_SPHERE	Blazen Sphere	100000
+blessed	Blessed	BLESSED_FRUIT	Blessed Fruit	100000
+blood_soaked	Blood-Soaked	PRESUMED_GALLON_OF_RED_PAINT	Presumed Gallon of Red Paint	100000
+blood_shot	Bloodshot	SHRIVELED_CORNEA	Shriveled Cornea	500000
+blooming	Blooming	FLOWERING_BOUQUET	Flowering Bouquet	100000
+bountiful	Bountiful	GOLDEN_BALL	Golden Ball	500000
+bulky	Bulky	BULKY_STONE	Bulky Stone	100000
+bustling	Bustling	SKYMART_BROCHURE	SkyMart Brochure	5000
+buzzing	Buzzing	CLIPPED_WINGS	Clipped Wings	100000
+calcified	Calcified	CALCIFIED_HEART	Calcified Heart	100000
+candied	Candied	CANDY_CORN	Candy Corn	25000
+chomp	Chomp	KUUDRA_MANDIBLE	Kuudra Mandible	500000
+coldfusion	Coldfused	ENTROPY_SUPPRESSOR	Entropy Suppressor	250000
+cubic	Cubic	MOLTEN_CUBE	Molten Cube	100000
+deep fried|deep_fried	Deep Fried	HASHBROWN	Hashbrown	250000
+dimensional	Dimensional	TITANIUM_TESSERACT	Titanium Tesseract	100000
+dirty	Dirty	DIRT_BOTTLE	Bottle of Sand	25000
+earthy	Earthy	LARGE_WALNUT	Large Walnut	25000
+empowered	Empowered	SADAN_BROOCH	Sadan's Brooch	250000
+erudite	Erudite	DAEDALUS_NOTES	Daedalus' Notes	500000
+fabled	Fabled	DRAGON_CLAW	Dragon Claw	100000
+fanged	Fanged	FULL_JAW_FANGING_KIT	Full-Jaw Fanging Kit	100000
+festive	Festive	FROZEN_BAUBLE	Frozen Bauble	250000
+fleet	Fleet	DIAMONITE	Diamonite	250000
+fortified	Fortified	METEOR_SHARD	Meteor Chunk	100000
+fruitful	Fruitful	ONYX	Black Diamond	5000
+geometric	Geometric	GEOMETRIC_ODDITY	Geometric Oddity	100000
+giant	Giant	GIANT_TOOTH	Giant Tooth	250000
+gilded	Gilded	MIDAS_JEWEL	Midas Jewel	250000
+glacial	Glacial	FRIGID_HUSK	Frigid Husk	500000
+glistening	Glistening	SHINY_PRISM	Shiny Prism	100000
+greater_spook	Greater Spook	BOO_STONE	Boo Stone	100000
+groovy	Groovy	MANGROVE_GEM	Mangrove Gem	100000
+headstrong	Headstrong	SALMON_OPAL	Kaleidoscopic Mineral	25000
+heated	Heated	HOT_STUFF	Scorched Topaz	250000
+warped	Hyper	ENDSTONE_GEODE	End Stone Geode	100000
+jaded	Jaded	JADERALD	Jaderald	250000
+jerry_stone	Jerry's	JERRY_STONE	Jerry Stone	25000
+knowledgeable	Knowledgeable	WATERMENS_ENCYCLOPEDIA	Watermen's Encyclopedia	100000
+lively	Lively	LIVING_ALLOY	Living Alloy	25000
+loving	Loving	RED_SCARF	Red Scarf	100000
+lucky	Lucky	LUCKY_DICE	Lucky Dice	250000
+lunar	Lunar	MOONSTONE	Moonstone	100000
+lustrous	Lustrous	GLEAMING_CRYSTAL	Gleaming Crystal	250000
+magnetic	Magnetic	LAPIS_CRYSTAL	Lapis Crystal	25000
+majestic	Majestic	MORNING_DEW	Morning Dew	250000
+mantid	Mantid	MANTID_CLAW	Mantid Claw	250000
+marshy	Marshy	MARSHROOM	Marshroom	25000
+mithraic	Mithraic	PURE_MITHRIL	Pure Mithril	250000
+moil	Moil	MOIL_LOG	Moil Log	25000
+moonglade	Moonglade	MOONGLADE_JEWEL	Moonglade Jewel	100000
+mossy	Mossy	OVERGROWN_GRASS	Overgrown Grass	250000
+necrotic	Necrotic	NECROMANCER_BROOCH	Necromancer's Brooch	100000
+overpriced	Overpriced	OVERPRICED_DRINK	Overpriced Drink	250000
+oxidizing	Oxidizing	OXIDIZING_SUBSTANCE	Oxidizing Substance	25000
+perfect	Perfect	DIAMOND_ATOM	Diamond Atom	100000
+pitchin	Pitchin'	PITCHIN_KOI	Pitchin' Koi	100000
+polished	Polished	CROSSGUARD_POLISH	Crossguard Polish	100000
+precise	Precise	OPTICAL_LENS	Optical Lens	100000
+refined	Refined	REFINED_AMBER	Andesite Whetstone	100000
+reinforced	Reinforced	RARE_DIAMOND	Rare Diamond	100000
+renowned	Renowned	DRAGON_HORN	Dragon Horn	250000
+ridiculous	Ridiculous	RED_NOSE	Red Nose	100000
+rooted	Rooted	BURROWING_SPORES	Burrowing Spores	250000
+royal	Royal	DWARVEN_TREASURE	Dwarven Treasure	25000
+salty	Salty	SALT_CUBE	Salt Cube	25000
+scraped	Scraped	POCKET_ICEBERG	Pocket Iceberg	100000
+slimy	Slimy	SLIMERALD	Slimerald	25000
+slippery	Slippery	BLADE_OIL	Blade Oil	100000
+snowy	Snowy	TERRY_SNOWGLOBE	Terry's Snowglobe	100000
+spiked	Spiked	DRAGON_SCALE	Dragon Scale	100000
+spiritual	Spiritual	SPIRIT_DECOY	Spirit Stone	250000
+squeaky	Squeaky	SQUEAKY_TOY	Squeaky Toy	250000
+stellar	Stellar	PETRIFIED_STARFALL	Petrified Starfall	250000
+sticky	Sticky	EXTREMELY_MILD_ADHESIVE	Extremely Mild Adhesive	100000
+stiff	Stiff	HARDENED_WOOD	Hardened Wood	25000
+strengthened	Strengthened	SEARING_STONE	Searing Stone	100000
+submerged	Submerged	DEEP_SEA_ORB	Deep Sea Orb	250000
+sunny	Sunny	SUNSTONE	Sunstone	100000
+suspicious	Suspicious	SUSPICIOUS_VIAL	Suspicious Vial	100000
+tangled	Tangled	GORDIAN_KNOT	Gordian Knot	100000
+thorny	Thorny	BLOOMING_THORNS	Blooming Thorns	250000
+toil	Toil	TOIL_LOG	Rotting Branch	100000
+trashy	Trashy	OVERFLOWING_TRASH_CAN	Overflowing Trash Can	25000
+treacherous	Treacherous	RUSTY_ANCHOR	Rusty Anchor	100000
+undead	Undead	PREMIUM_FLESH	Premium Flesh	25000
+aote_stone	Warped	AOTE_STONE	Warped Stone	250000
+waxed	Waxed	BLAZE_WAX	Blaze Wax	100000
+withered	Withered	WITHER_BLOOD	Wither Blood	250000

@@ -1472,6 +1472,26 @@ Check for one heartbeat per tick and increasing ids, world-time packets every 20
 normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
 frequent own tab latency updates are, and the gap and counter jump during a warp.
 
+## Server heartbeats (#503)
+
+Hypixel sends one ping packet per server tick; SkyHanni, Skyblocker and Odin all count it as the
+tick. The `network` fact above sums them per second. The `heartbeat` fact is one of them, in packet
+order with chat, and reaches features as the experimental `ServerHeartbeat` event.
+
+```json
+{"tick":1200,"type":"heartbeat","fact":{"count":24017,"atMillis":5123456}}
+```
+
+`count` runs from joining, whether or not anyone listens. Consecutive duplicate ids count once.
+`atMillis` is the arrival on the network thread, on the clock of the `network` fact. Facts are
+captured only while a feature listens or `/sbu record` runs (about 20 short lines a second).
+Recordings from before 2026-12-22 have none and replay with the once-a-second estimates, as the game
+does when the hook is missing. `TickClock` in `features/dungeons` counts from a chat line, drops a
+count with a gap and stops trusting heartbeats that disagree with world time.
+
+**Unverified on Hypixel**: no live recording has these facts yet. Compare `count` with `gameTime` in
+a dungeon recording: both should advance by 20 per world-time packet, also under lag.
+
 ## Damage numbers (#355)
 
 | Key | Confidence | Source | Synthetic examples |
@@ -2130,12 +2150,23 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.guide_mark` | observed | `✔ Craft a Pickaxe`, `✖ Reach Combat V` · Skyblocker SkyblockGuideAdder.java |
 | `menu.slot_label.stone_learned` | observed | `Learned: Yes`, `Learned: Not Yet` · Skyblocker PowerStonesGuideAdder.java |
 | `menu.slot_label.upgrade_state` | observed | `MAXED!`, `Upgrading...` · Skyblocker CommunityShopAdder.java |
-| `menu.slot_label.dungeon_menu` | observed | `Dungeon Classes`, `The Catacombs`, `Dungeoneering` · Skyblocker CatacombsLevelAdder.java |
+| `menu.slot_label.dungeon_menu` | observed | `Dungeon Classes`, `The Catacombs`, `Dungeoneering`, `Ready Up` · Skyblocker CatacombsLevelAdder.java |
 | `menu.slot_label.class_level` | observed | Skyblocker CatacombsLevelAdder.java (getBracketedLevelFromName, Dungeon Classes) (audit 2026-12-21) · `[Lvl 30] Archer`, `[Lvl 22] Mage` |
 | `menu.slot_label.catacombs` | observed | `Catacombs XXX`, `The Catacombs Level: 24` · Skyblocker CatacombsLevelAdder.java |
 | `menu.slot_label.level_suffix` | observed | `Zombie IX`, `Sea Walker 12` · SkyHanni BestiaryApi.kt |
 | `menu.slot_label.bazaar_book` | observed | Skyblocker EnchantmentLevelAdder.java (Bazaar books carry the level as the last word) (audit 2026-12-21) · `Sharpness V`, `Ultimate Wise IV` |
 | `menu.slot_label.bestiary_kills` | observed | SkyHanni BestiaryApi.kt (kills.line) and ItemDisplayOverlayFeatures.kt (a family icon has a "Deaths: " line) · `Deaths: 3` (new 2026-12-21) |
+| `menu.slot_label.chip_menu` | observed | `Manage Chips` · Skyblocker ChipLevelAdder.java |
+| `menu.slot_label.chip_level` | observed | `Level 5/10`, `Level 3` (first lore line) · Skyblocker ChipLevelAdder.java |
+| `menu.slot_label.essence_menu` | observed | `Your Essence`, `Essence Guide` · Skyblocker YourEssenceAdder.java |
+| `menu.slot_label.essence_owned` | observed | `You currently own 2,275` (amount made up) · Skyblocker YourEssenceAdder.java |
+| `menu.slot_label.choose_pet` | observed | `Choose Pet`, `(1/3) Choose Pet` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.pet_level` | observed | `⭐ [Lvl 100] Bee`, `Equip: [Lvl 42] Tiger` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.pet_exception` | observed | `Except if:` · Skyblocker ChoosePetLevelAdder.java |
+| `menu.slot_label.bingo_card` | observed | `Bingo Card` · SkyHanni ItemDisplayOverlayFeatures.kt |
+| `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
+| `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
+| `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
