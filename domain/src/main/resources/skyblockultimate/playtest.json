@@ -2482,6 +2482,28 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "fish_mute",
+          "title": "Quiet fishing sounds",
+          "where": "Galatea Dragon's Lair, Jerry's Workshop",
+          "optional": true,
+          "todo": [
+            "Turn on fishing.mute",
+            "Stand in Dragon's Lair near the Jade Dragon",
+            "Pick up Reindrake gifts in Jerry's Workshop",
+            "Fish with a Dolphin pet until it stuns",
+            "Turn the feature off for a moment"
+          ],
+          "judge": [
+            "No dragon sounds in the lair; normal outside",
+            "Gift pickups are silent; other sounds stay",
+            "Dolphin stun is thinned, not every time",
+            "fishing.muted rises; all sounds return when off",
+            "Note the zone name the sidebar shows in the lair"
+          ],
+          "features": ["fish-mute"],
+          "enable": ["fishing.mute"]
+        },
+        {
           "id": "cast",
           "title": "Fish a few catches",
           "todo": [

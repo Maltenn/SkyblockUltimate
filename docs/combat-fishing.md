@@ -6651,3 +6651,27 @@ negative Force tags and scores, minutes, difficulty names, Dojo Arena and protec
 Check estimated knock resets, wall geometry, wool timing, standing eye height, fireball paths and
 belt boundaries. Mastery and Swiftness use observed changes, so targets already present on a warp
 need a fresh change before they can be timed or ordered.
+
+## Quiet fishing sounds (`fishing.mute`)
+
+Turn on `fishing.mute.enabled` to filter local playback. It starts off. Each group
+offers `keep` for normal sound, `thin` for one play per sound ID every `gap_seconds`
+(3 by default, 1–60), or `mute` for silence. Leaving the context restores playback.
+
+| Group | Default | When it applies |
+| --- | --- | --- |
+| `jade` | mute | Galatea (`foraging_2`) in Dragon's Lair or Murkwater Depths. Edit the comma-separated `zones` if a sidebar name changes. Covers dragon ambient, growl, flap, hurt, death and shoot. |
+| `gifts` | mute | All totem uses across Jerry's Workshop (`winter`), including gifts from other players' Reindrakes. |
+| `dolphin` | thin | Parrot ambient while PetPanel's `pet.name` contains Dolphin. Without pet data, playback continues normally. |
+
+Dolphin excludes the Rift, Garden, Kuudra, dungeons, Dungeon Hub, the End, Glacite
+Mineshafts, Safari and Golemforge. The island dataset maps the last to `mining_1`
+(`gold_mine`). The literal `golemforge` is excluded too.
+
+If nothing changes, check `fishing.mute_available`. False means the playback hook
+is unavailable. `fishing.mute_active` requires a working hook and a matching rule.
+The filter uses exact IDs, so unrelated totem uses and parrot calls in those contexts
+are affected too. Feesh checks volume 0.5 and pitch 1.5–2.0 respectively.
+
+Use the optional **Quiet fishing sounds** playtest to record both sidebar zones,
+other players' gift volume and Dolphin stuns, and confirm the Golemforge mode.

@@ -1,0 +1,113 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import java.util.List;
+import java.util.Map;
+
+/** Playback only. Scope follows the island, sidebar zone and optional PetPanel value. */
+@RegisterFeature(id = "fishing.mute", enabledByDefault = false)
+public final class FishMute implements Feature {
+    private static final String PREFIX = "fishing.mute.";
+    public static final Setting<String> JADE = Setting.choice(PREFIX + "jade", "mute", "keep", "thin", "mute");
+    public static final Setting<String> GIFTS = Setting.choice(PREFIX + "gifts", "mute", "keep", "thin", "mute");
+    public static final Setting<String> DOLPHIN = Setting.choice(PREFIX + "dolphin", "thin", "keep", "thin", "mute");
+    public static final Setting<Long> GAP = Setting.wholeNumber(PREFIX + "gap_seconds", 3, 1, 60);
+    public static final Setting<String> ZONES = Setting.text(PREFIX + "zones", MuteRules.DEFAULT_ZONES);
+
+    private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
+    public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.mute_active", Boolean.class);
+    public static final ValueKey<Boolean> AVAILABLE = ValueKey.of("fishing.mute_available", Boolean.class);
+    public static final ValueKey<Long> MUTED = ValueKey.of("fishing.muted", Long.class);
+    public static final ValueKey<Long> TOTAL = ValueKey.of("fishing.muted_total", Long.class);
+
+    private Map<String, Integer> gaps = Map.of();
+    private ValuePublisher<Boolean> active, available;
+    private ValuePublisher<Long> session, total;
+    private Settings settings;
+    private Values values;
+    private Sounds sounds;
+    private Tracker tracker;
+    private Subscription rules;
+    private long last;
+
+    @Override
+    public void activate(FeatureContext ctx) {
+        settings = ctx.service(Settings.class);
+        values = ctx.service(Values.class);
+        tracker = ctx.service(Trackers.class).tracker(Id.of("fishing.mute"));
+        try {
+            sounds = ctx.service(Sounds.class);
+        } catch (IllegalStateException missing) {
+            sounds = null;
+        }
+        active = ctx.own(values.publish(ACTIVE));
+        available = ctx.own(values.publish(AVAILABLE));
+        session = ctx.own(values.publish(MUTED));
+        total = ctx.own(values.publish(TOTAL));
+        ctx.own((Subscription) this::close);
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, PET)) {
+            ctx.own(values.observe(key, ignored -> apply()));
+        }
+        for (Setting<?> setting : List.of(JADE, GIFTS, DOLPHIN, GAP, ZONES)) {
+            ctx.own(settings.onChange(setting, ignored -> apply()));
+        }
+        apply();
+        if (rules == null) refresh();
+        ctx.scheduler().every(20, () -> {
+            if (rules != null) count();
+            refresh();
+        });
+    }
+
+    private void apply() {
+        if (sounds == null) return;
+        var next = MuteRules.rules(values.get(SkyblockValues.ISLAND).orElse(""),
+                values.get(SkyblockValues.AREA).orElse(""), values.get(PET).orElse(""),
+                settings.get(ZONES), settings.get(JADE), settings.get(GIFTS), settings.get(DOLPHIN),
+                settings.get(GAP).intValue());
+        if (next.equals(gaps)) return;
+        close();
+        gaps = next;
+        if (!gaps.isEmpty()) {
+            last = sounds.quieted(gaps.keySet());
+            rules = sounds.quiet(gaps);
+        }
+        refresh();
+    }
+
+    private void count() {
+        long now = sounds.quieted(gaps.keySet());
+        if (now > last) tracker.add("muted", now - last);
+        last = now;
+    }
+
+    private void close() {
+        if (rules != null) {
+            rules.close();
+            count();
+            rules = null;
+            gaps = Map.of();
+        }
+    }
+
+    private void refresh() {
+        boolean ready = sounds != null && sounds.quietAvailable();
+        available.set(ready);
+        active.set(ready && rules != null);
+        session.set(Math.round(tracker.session("muted")));
+        total.set(Math.round(tracker.total("muted")));
+    }
+}

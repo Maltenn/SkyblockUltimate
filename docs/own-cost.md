@@ -431,6 +431,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
 
+### Quiet fishing sounds
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
+
 ### Farming weight
 
 | Feature | Work on change | Idle work |
