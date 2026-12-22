@@ -305,6 +305,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_seconds`, `diana.route_warp`, `diana.route_saving`, `diana.route_saving_seconds`, `diana.fly_speed` and `diana.travel_trips` | `world.diana_burrows` with `.route`, `.route_cost`, `.learn_travel`, `.route_age`, `.route_age_free`, `.route_age_double`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
+| [Spade music](combat-fishing.md#spade-music-worlddiana_spade_sound) | `diana.spade_music_available` (Boolean, hook works), `diana.spade_music_active` (Boolean, working rule), `diana.spade_music_muted` (Long, stopped plays since game start, absent at zero). No trigger. | `world.diana_spade_sound.enabled` on, `world.diana_spade_sound.discs` off |
 | [Diana chains](combat-fishing.md#chains) | `diana.chains_active` (Long above zero), `diana.chain_next_step`, `diana.chain_next_length` (Long) and `diana.chain_next_end` (Boolean) only for a known first stop | `world.diana_burrows.chain_step`, `.chain_end`, `.color_chain_end` |
 | [Diana arrow guess](combat-fishing.md#arrow-guess) | `diana.guess_source` (String, `arrow`, `spade` or `both` while shown), `diana.guess_candidates` (Long, only above one) | `world.diana_burrows.arrow`, `.guess` and `.guess_color` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
@@ -318,6 +319,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Crown of Avarice](combat-fishing.md#crown-of-avarice-worlddiana_crown) | Coins your Crown of Avarice consumed this session, this term and on the profile, with time to the next digit and to 1B | `world.diana_crown` with `.hud`, `.maxed_line`, `.sound` |
 | [Diana odds](combat-fishing.md#diana-odds-worlddiana_rates) | Creature, dry-streak, kill and loot-share chances while hunting | `world.diana_rates` with `.hud`, `.tracking`, `.burrow_tracking`, `.magic_find`, `.griffin`, `.streak` |
 | [Diana loot](combat-fishing.md#diana-loot-worlddiana_loot) | Drops and profit per burrow and active hour after the first dig | `world.diana_loot` with `.hud`, `.scope`, `.rows`, `.loot_share`, `.burrow_coins`, `.scavenger`, `.crown_coins_profit`, `.pause_after`, `.extra_items`, `.drop_line`, `.line_min`, `.goal` |
+| [Diana history](combat-fishing.md#diana-history-worlddiana_history) | `/sbu diana` compares saved terms on any island | `world.diana_history` with `.metric`, `.prices`, `.events`, `.seconds`, `.min_minutes` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
@@ -1184,6 +1186,12 @@ and a Long. `performance.armor_active` means the rule applies here,
 `performance.armor_available` reports the armor layer hook and
 `performance.armor_players` counts loaded players covered last tick, including self when selected.
 
+[Stereo Pants](performance.md#stereo-pants-performancestereo) publishes hook health
+`performance.stereo_available` (Boolean) and stopped plays `performance.stereo_muted`
+(session) and `performance.stereo_muted_total` (profile), both Long. Values refresh
+every 20 ticks. No triggers or wearer details. Configure `who`, `range` and `glass`
+under `performance.stereo.`.
+
 [Status icons](performance.md#status-icons-performancestatus_icons) publishes
 `performance.status_icons_active` and `performance.status_icons_available` (Boolean)
 for the configured filter and HUD hook. `performance.status_icons_shown` and
@@ -1979,6 +1987,19 @@ Unknown values are absent. The panel and baseline switches affect display only.
 
 `foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
 `shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).
+
+### Diana history
+
+Finished events only. These Long values follow the chosen price basis and crown setting.
+Unknown values are absent. Compare `world.diana_loot_per_hour` with
+`diana.history_average_per_hour` in a rule. No new triggers.
+
+| Value | Meaning |
+| --- | --- |
+| `diana.history_events` | Recorded finished events, including creature-only years |
+| `diana.history_best_profit`, `diana.history_best_year` | Highest eligible profit and its year |
+| `diana.history_average_profit`, `diana.history_average_per_hour` | Mean eligible profit and mean of available hourly rates |
+| `diana.history_last_profit`, `diana.history_last_per_hour` | Most recent finished event's profit and hourly rate when recorded |
 
 ### Diana gear
 

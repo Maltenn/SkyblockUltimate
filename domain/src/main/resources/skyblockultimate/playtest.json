@@ -1200,6 +1200,33 @@
           ]
         },
         {
+          "id": "stereo_mute",
+          "title": "Stereo Pants mute",
+          "where": "Hub, near a player in Stereo Pants",
+          "todo": [
+            "Listen to the tune with performance.stereo off",
+            "Turn it on and stay close to the player",
+            "Let them run past you, then stand still",
+            "Wear your own pair and listen",
+            "Set who to everyone and listen again",
+            "Play a real note block on your island"
+          ],
+          "judge": [
+            "Their tune stops, no single notes slip through",
+            "Note if a glass sound is left over",
+            "Your own tune plays until who is everyone",
+            "Note blocks and other sounds still play",
+            "performance.stereo_muted goes up"
+          ],
+          "features": [
+            "qol-mute-stereo"
+          ],
+          "enable": [
+            "performance.stereo"
+          ],
+          "optional": true
+        },
+        {
           "id": "trade",
           "title": "Player trade",
           "todo": [
@@ -7297,6 +7324,27 @@
           "optional": true
         },
         {
+          "id": "diana_spade_sound",
+          "title": "Spade music",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Turn Music and Players volume up in Options",
+            "Use the spade 30 times in different spots",
+            "Listen for slow, deep background music",
+            "Let normal Minecraft music play for a while",
+            "Stand near someone who plays a music disc"
+          ],
+          "judge": [
+            "No slow music starts from the spade",
+            "Normal music still plays",
+            "Discs still play",
+            "diana.spade_music_muted rises when one is stopped"
+          ],
+          "features": ["diana-spade-sound"],
+          "enable": ["world.diana_spade_sound", "world.diana_burrows"],
+          "optional": true
+        },
+        {
           "id": "diana_arrow",
           "title": "Arrow guess",
           "where": "Hub, while Diana is mayor",
@@ -7478,6 +7526,28 @@
           ],
           "features": ["diana-loot"],
           "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs"],
+          "optional": true
+        },
+        {
+          "id": "diana_history",
+          "title": "Diana history",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Dig 10 burrows, then type /sbu diana",
+            "Hold the details key and read the rows",
+            "Open chat and click the card a few times",
+            "Type /sbu diana rate, then /sbu diana copy",
+            "Warp to another island and type /sbu diana"
+          ],
+          "judge": [
+            "No card before the command",
+            "This event matches the Diana loot card",
+            "One bar per event, the chosen one stands out",
+            "Then and Today both look right",
+            "The card closes by itself"
+          ],
+          "features": ["diana-history"],
+          "enable": ["world.diana_history", "world.diana_loot", "world.diana_mobs"],
           "optional": true
         },
         {

@@ -328,6 +328,21 @@ public final class StandardServices {
             }
 
             @Override
+            public Subscription quietWorn(WornSource rule) {
+                return sounds == null ? () -> {} : sounds.quietWorn(rule);
+            }
+
+            @Override
+            public long quietedWorn(String leggings) {
+                return sounds == null ? 0 : sounds.quietedWorn(leggings);
+            }
+
+            @Override
+            public boolean quietWornAvailable() {
+                return sounds != null && sounds.quietWornAvailable();
+            }
+
+            @Override
             public boolean quietAvailable() {
                 return sounds != null && sounds.quietAvailable();
             }

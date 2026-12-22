@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.world.WornQuietRegistry;
+import io.github.maltenn.skyblockultimate.core.world.WornQuietRegistry.Wearer;
 import io.github.maltenn.skyblockultimate.core.world.SoundQuietRegistry;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
@@ -24,6 +26,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +47,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.LoggerFactory;
 
@@ -58,6 +63,11 @@ public final class WorldSignals implements Particles {
     private final Map<String, Integer> notes = new HashMap<>();
     private boolean soundFailed;
     private final SoundQuietRegistry quietRules = new SoundQuietRegistry();
+    private final WornQuietRegistry worn = new WornQuietRegistry();
+    private record Recent(String leggings, long seen) {}
+    private final Map<Integer, Recent> recent = new HashMap<>();
+    private WeakReference<ClientLevel> wornLevel = new WeakReference<>(null);
+    private volatile boolean wornFailed;
     private volatile boolean quietFailed;
     private boolean changesFailed;
     private boolean attackFailed;
@@ -271,6 +281,28 @@ public final class WorldSignals implements Particles {
             }
 
             @Override
+            public Subscription quietWorn(WornSource rule) {
+                var handle = worn.add(rule);
+                return () -> {
+                    handle.close();
+                    if (worn.isEmpty()) {
+                        recent.clear();
+                        wornLevel.clear();
+                    }
+                };
+            }
+
+            @Override
+            public long quietedWorn(String leggings) {
+                return worn.stopped(leggings);
+            }
+
+            @Override
+            public boolean quietWornAvailable() {
+                return !wornFailed && RenderLimitHook.soundHookApplied();
+            }
+
+            @Override
             public boolean quietAvailable() {
                 return !quietFailed && RenderLimitHook.soundHookApplied();
             }
@@ -285,6 +317,48 @@ public final class WorldSignals implements Particles {
                 return WorldSignals.watch(notes, ids);
             }
         };
+    }
+
+    public static boolean quietWorn(SoundInstance sound) {
+        WorldSignals hook = current;
+        if (hook == null || hook.wornFailed) return false;
+        var client = Minecraft.getInstance();
+        if (!client.isSameThread() || hook.worn.isEmpty() || !hook.active.getAsBoolean()) return false;
+        String id = sound.getIdentifier().toString();
+        if (!hook.worn.wants(id)) return false;
+        return hook.nearWearer(client, id, sound.getX(), sound.getY(), sound.getZ());
+    }
+
+    private boolean nearWearer(Minecraft client, String id, double x, double y, double z) {
+        if (!wornLevel.refersTo(client.level)) {
+            recent.clear();
+            wornLevel = new WeakReference<>(client.level);
+        }
+        if (client.level == null || !WornQuietRegistry.centered(x, y, z)) return false;
+        long now = System.nanoTime();
+        recent.values().removeIf(entry -> now - entry.seen() >= 1_000_000_000L);
+        var nearby = new ArrayList<Wearer>();
+        for (var player : client.level.players()) {
+            if (player.isSpectator() || player.distanceToSqr(x, y, z) > 16 * 16) continue;
+            String item = items.read(player.getItemBySlot(EquipmentSlot.LEGS)).map(stack -> stack.id()).orElse("");
+            if (worn.tracks(item)) {
+                recent.put(player.getId(), new Recent(item, now));
+            } else {
+                // Trailing notes follow this player for a second, never their old position.
+                Recent previous = recent.get(player.getId());
+                if (previous == null) continue;
+                item = previous.leggings();
+            }
+            nearby.add(new Wearer(item, player.getX(), player.getY(), player.getZ(), player == client.player));
+        }
+        return worn.blocks(id, x, y, z, nearby);
+    }
+
+    public static synchronized void disableWorn(Throwable error) {
+        WorldSignals hook = current;
+        if (hook == null || hook.wornFailed) return;
+        hook.wornFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Worn sound filter disabled", error);
     }
 
     public static boolean quietPlay(String id) {

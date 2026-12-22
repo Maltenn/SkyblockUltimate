@@ -820,3 +820,33 @@ fireworks (`createFireworks` bypasses the hook), data-repository profiles, a bui
 A/B trial, changes to the existing light or strong limits and other area hiders.
 Combat handles [Slayer fight cleanup](combat-fishing.md#slayer-fight-cleanup-combatslayer_cleanup).
 See [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) for Catacombs props, explosions and the optional ending scene.
+
+## Stereo Pants (`performance.stereo`)
+
+Off by default across SkyBlock. Turn it on to silence other players' Stereo Pants locally.
+It sends nothing and adds no card or alert. Features listening for notes still receive them.
+
+| Setting under `performance.stereo.` | Default | Effect |
+| --- | --- | --- |
+| `who` | `others` | Keep your own tune, use `everyone` to mute both, or `self` for yours alone. |
+| `range` | 5 | Distance in blocks from the sound to the wearer's feet, adjustable from 2 to 8. |
+| `glass` | false | Include glass placement, as SkyOcean does. This can silence real glass placement too. |
+
+Each harp, bass, snare, hat or bass drum note must start at a block centre.
+The nearest wearer of `MUSIC_PANTS` within range decides whose tune it is. Ties play.
+A player seen wearing the pants still counts at their current position for one second
+after the last sighting, to catch trailing notes. **A real note block within range of
+a selected wearer can also go silent.** The sound carries no way to distinguish it.
+
+Only matching centred plays need a player scan. The client checks cached leggings data
+within 16 blocks, skips spectators and drops recent sightings on level changes or when
+the last rule closes. No per-tick equipment scan. Every 20 ticks the feature updates
+`performance.stereo_available` (hook health), `performance.stereo_muted` (session plays
+stopped) and `performance.stereo_muted_total` (profile). Counts include optional glass.
+Warps keep the session count and start a new reading from the playback counter.
+
+### Not verified yet
+
+Use the optional Hub step `stereo_mute` to check block centres, the five instruments,
+whether fast runners need more than five blocks and whether glass belongs to the tune.
+Check Melody's Harp, Simon Says and the Moonglade beacon beside a wearer on the live server.

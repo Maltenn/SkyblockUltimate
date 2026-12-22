@@ -27,7 +27,11 @@ final class StreakBook {
     }
 
     static String term(long now) {
-        return "t" + MythTerm.termYear(Instant.ofEpochMilli(now)) + ".";
+        return prefix(MythTerm.termYear(Instant.ofEpochMilli(now)));
+    }
+
+    static String prefix(int year) {
+        return "t" + year + ".";
     }
 
     // Read old learned spellings alongside the canonical counter without rewriting past terms.

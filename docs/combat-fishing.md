@@ -5084,8 +5084,33 @@ clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
 #405 are triangulation and echo lines, open faces around dying mobs (`diana-faces`),
-rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
-(`diana-spade-sound`), marker persistence across lobbies and any key to dig.
+rare mob alerts and sharing (`diana-rare`, `diana-share`), marker persistence
+across lobbies and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
+for sound filtering.
+
+## Spade music (`world.diana_spade_sound`)
+
+A spade can accidentally start a slow background track that lasts minutes.
+With `world.diana_spade_sound.enabled` on (default), the client blocks new
+positional plays of 32 Minecraft 26.4 music IDs in the Hub while Mythological
+Ritual is active or unknown. A spade in hand, hotbar or backpack qualifies.
+The filter stays on for five seconds after removal. Leaving the Hub or a
+confirmed inactive ritual ends it immediately.
+
+Minecraft plays its own soundtrack relative to the listener, so it passes
+through. Turn on `world.diana_spade_sound.discs` (off by default) to also
+silence the 23 known disc IDs, including other players' discs. Any positional
+play of a listed ID matches, whatever its source or pitch. Nothing is sent.
+
+`diana.spade_music_available` reports playback hook health.
+`diana.spade_music_active` requires a working hook and an installed rule.
+`diana.spade_music_muted` counts stopped plays since game start across warps
+and disc setting changes. It is absent at zero. No card, alert or trigger.
+
+**Not verified yet.** Which IDs Hypixel sends, whether they include discs,
+whether the bug occurs outside Diana's term and whether a play can arrive
+more than five seconds late. Use the optional Spade music step and compare
+what you hear with the count. `/sbu record` does not capture sounds.
 
 ## Diana rare mobs (#417)
 
@@ -5250,7 +5275,7 @@ the same line, the Manticore and King Minos requirements and the Late Spring 27 
 
 Separate work covers cocoon re-spawns (`combat-cocoon`), drops
 and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
-(`diana-history`) and [spawn chances](#diana-odds-worlddiana_rates). This feature excludes rewriting or hiding
+([Diana history](#diana-history-worlddiana_history)) and [spawn chances](#diana-odds-worlddiana_rates). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
 ## Diana mob info (#440)
@@ -5778,6 +5803,10 @@ While the Crown tracker reports a filling Crown of Avarice, dug coins show as
 `drop_line` starts off and uses `line_min` (1M). Set `goal` above zero for a
 once-per-session profit trigger.
 
+Each save pairs `t<year>.loot` with `t<year>.worth` in tracker `diana_loot`.
+The latter stores `v1,<profit>,<market|npc>,<unpriced count>` without crown coins.
+When the haul contains items and none has a quote, the last worth stays intact.
+
 **Rules.** Values under `world.diana_loot_` are `profit`, `per_hour`, `per_burrow`,
 `burrows`, `coins`, `crown_coins`, `term_profit`, `profile_profit`, `last_item`,
 `last_value`, `card` and `recent`. Zero and unknown values are absent. Triggers
@@ -5789,6 +5818,45 @@ and `goal` (goal, profit).
 delivery with and without chat, paired claw compaction, shards and Hub loot share.
 SBO Tracker.kt checks Myth the Fish and Mythological Dye without examples.
 Both local variants are unverified. Record exact wording in the events playtest.
+
+## Diana history (`world.diana_history`)
+
+Type `/sbu diana` on any SkyBlock island to see this profile's current or latest
+event. Type it again or use `/sbu diana close` to hide it. The card shares the
+Diana loot position. It stays closed after a warp or profile switch. Only Hub
+activity feeds the two trackers. This read-only feature is SAFE and on by default.
+
+Bars run from oldest to newest. The accent marks your selection and green marks
+the best eligible finished event. Open chat and click to go back one event,
+wrapping to the newest. Use `/sbu diana 421` to jump to a saved year. Hold
+details or hover to see time, burrows, creatures, rares, the three most valuable
+drops today and any unpriced items by name. `/sbu diana copy` copies one local
+summary of the selected event or the latest if closed. Nothing goes to chat.
+
+**Then** is the last saved estimate during the term. It can be partial when
+some quotes were missing. **Today** uses current quotes for the saved quantities.
+NPC amounts carry a mark. A change of valuation hides the percentage. The loot
+setting `crown_coins_profit` adds crown coins to both. A term starts on Late
+Spring 27. The archive looks back 200 years. Creature-only years have a gap in
+the chart and no profit estimate. The running event compares only hourly rates.
+Rates need a full minute of active time.
+
+| Setting under `world.diana_history.` | Default | Effect |
+| --- | --- | --- |
+| `metric` | `profit` | Use `/sbu diana profit`, `rate` (per hour), `burrow` (per burrow) or `creatures` to select and open |
+| `prices` | `today` | `then` uses saved worth where available and today's prices otherwise |
+| `events` | 12 | Show 3–20 bars, scrolling to include the selected year |
+| `seconds` | 60 | Stay open 10–600 seconds after a click, year or metric selection |
+| `min_minutes` | 10 | Require 0–120 active minutes and a loot record for best and average |
+
+**Values** under `diana.history_` are `events`, `best_profit`, `best_year`,
+`average_profit`, `average_per_hour`, `last_profit` and `last_per_hour`.
+All are Long, finished events only, absent when unknown. The chart limit
+does not limit comparisons. No triggers.
+
+**Not verified yet.** Check the Late Spring 27 boundary on a real profile,
+Then against the player's records, bar contrast in every look and placement
+beside the other Diana cards. A live comparison needs two recorded events.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 
