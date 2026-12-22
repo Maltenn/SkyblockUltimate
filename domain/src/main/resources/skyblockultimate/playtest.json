@@ -44,6 +44,24 @@
           ]
         },
         {
+          "id": "recipe_viewer",
+          "title": "Recipe viewer",
+          "optional": true,
+          "todo": [
+            "With REI or JEI, hover Aspect of the End in inventory",
+            "Press R to check the crafting recipe",
+            "Press U on Enchanted Diamond and open the Forge category",
+            "Leave SkyBlock with /lobby and check the viewer again"
+          ],
+          "judge": [
+            "Right item and uses matched",
+            "Crafting cost shown or ?",
+            "Lobby hides SkyBlock categories and keeps vanilla items"
+          ],
+          "features": ["item-recipe-integration"],
+          "enable": ["items.recipes"]
+        },
+        {
           "id": "overhaul-menus",
           "title": "New menus and sounds",
           "todo": [

@@ -7,7 +7,11 @@
   "authors": ["Maltenn", "v1dd7"],
   "license": "LGPL-3.0-or-later",
   "environment": "client",
+  "suggests": { "roughlyenoughitems": "*", "jei": "*" },
   "entrypoints": {
+    "rei_common": ["io.github.maltenn.skyblockultimate.platform.compat.rei.RecipeComparison"],
+    "rei_client": ["io.github.maltenn.skyblockultimate.platform.compat.rei.SbuReiPlugin"],
+    "jei_mod_plugin": ["io.github.maltenn.skyblockultimate.platform.compat.jei.SbuJeiPlugin"],
     "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"],
     "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.items.GeneratedModule",

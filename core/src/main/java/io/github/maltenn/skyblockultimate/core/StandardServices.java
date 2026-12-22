@@ -24,7 +24,9 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
+import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -113,6 +115,7 @@ public final class StandardServices {
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
+    private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final SignSuggestionRegistry signSuggestions;
     private final TextInputRegistry textInputs;
@@ -318,6 +321,8 @@ public final class StandardServices {
         services.register(CommandAliases.class, commandAliases);
         menuButtons = new MenuButtonRegistry(kernel.clientThread(), errors);
         services.register(MenuButtons.class, menuButtons);
+        recipes = new RecipeRegistry(io);
+        services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
@@ -444,6 +449,7 @@ public final class StandardServices {
 
     public CommandAliasRegistry commandAliases() { return commandAliases; }
     public MenuButtonRegistry menuButtons() { return menuButtons; }
+    public RecipeRegistry recipes() { return recipes; }
 
     public MenuPanelRegistry menuPanels() {
         return menuPanels;

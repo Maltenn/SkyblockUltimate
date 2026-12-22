@@ -298,6 +298,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
+        if (!RecipeAccess.viewer().equals("none")) {
+            services.recipes().setAvailable(true);
+            RecipeAccess.connect(this);
+        }
         itemKeys = new ItemKeys(itemHooks.bridge(), () -> session.context().onSkyblock()
                 && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 () -> session.context().onSkyblock()

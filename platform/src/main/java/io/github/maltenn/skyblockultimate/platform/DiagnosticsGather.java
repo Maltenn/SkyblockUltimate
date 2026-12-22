@@ -118,6 +118,7 @@ final class DiagnosticsGather {
         read("completion", () -> watch(result, CommandCompletion.HOOK), false);
         flag(result, "Menu scale", MenuScaleHook::menusApplied);
         flag(result, "Tooltip scale", MenuScaleHook::tooltipsApplied);
+        detail(result, "Recipe viewer", () -> RecipeAccess.viewer() + ", " + mod.services().recipes().size() + " recipes");
         flag(result, "Item guard", () -> ItemGuardHook.applied());
         flag(result, "Use guard", () -> ItemGuardHook.useHookApplied());
         flag(result, "Slot key", mod::slotKeyAvailable);
