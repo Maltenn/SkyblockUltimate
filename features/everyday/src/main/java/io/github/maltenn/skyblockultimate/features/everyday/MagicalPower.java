@@ -59,7 +59,8 @@ public final class MagicalPower implements Feature {
     public static final ValueKey<Double> AGE = ValueKey.of("accessory.read_age_hours", Double.class);
     private static final ValueKey<Long> DAYS = ValueKey.of("accessory.stale_days", Long.class);
 
-    private final Set<String> warned = new HashSet<>();
+    private static final AcrossWarps<Set<String>> WARNED = new AcrossWarps<>(HashSet::new);
+    private Set<String> warned;
     // Until the profile id arrives, keep changes (including removals) away from the previous tracker.
     private final Map<String, String> pending = new HashMap<>();
     private String profile;
@@ -95,6 +96,7 @@ public final class MagicalPower implements Feature {
         Id owner = context.featureId();
         tracker = context.service(Trackers.class).tracker(owner);
         values = context.service(Values.class);
+        warned = WARNED.of(values);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
