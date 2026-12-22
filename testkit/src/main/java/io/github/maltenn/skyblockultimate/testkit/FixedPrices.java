@@ -4,7 +4,11 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
+import io.github.maltenn.skyblockultimate.api.price.PricePoint;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -140,5 +144,28 @@ public final class FixedPrices implements Prices {
     @Override
     public Optional<Instant> lowestBinUpdated() {
         return Optional.empty();
+    }
+
+    private final Map<String, BazaarBook> books = new HashMap<>();
+    private final Map<String, Map<Duration, List<PricePoint>>> history = new HashMap<>();
+
+    public FixedPrices bazaarBook(String id, BazaarBook book) {
+        books.put(id.toUpperCase(Locale.ROOT), book);
+        return this;
+    }
+
+    @Override
+    public Optional<BazaarBook> bazaarBook(String id) {
+        return Optional.ofNullable(books.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    public FixedPrices bazaarHistory(String id, Duration span, List<PricePoint> points) {
+        history.computeIfAbsent(id.toUpperCase(Locale.ROOT), ignored -> new HashMap<>()).put(span, List.copyOf(points));
+        return this;
+    }
+
+    @Override
+    public List<PricePoint> bazaarHistory(String id, Duration span) {
+        return history.getOrDefault(id.toUpperCase(Locale.ROOT), Map.of()).getOrDefault(span, List.of());
     }
 }

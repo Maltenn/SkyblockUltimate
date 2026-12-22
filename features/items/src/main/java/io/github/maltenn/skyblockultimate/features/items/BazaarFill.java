@@ -185,13 +185,8 @@ public final class BazaarFill implements Feature {
         state.history().resolved(order);
     }
 
-    private Optional<String> product(Menu menu) {
-        return menu.titleDetail().flatMap(name -> prices.idForName(name)
-                .or(() -> menu.item(name).flatMap(i -> i.skyblockId()))).filter(id -> !id.isBlank());
-    }
-
     private void snapshot(Menu menu) {
-        product(menu).ifPresent(id -> {
+        BazaarMenus.productId(menu, prices).ifPresent(id -> {
             long now = clock.millis();
             TopOrdersReader.read(menu, id, true, now).ifPresent(state.depth()::put);
             TopOrdersReader.read(menu, id, false, now).ifPresent(state.depth()::put);
@@ -295,7 +290,8 @@ public final class BazaarFill implements Feature {
     private void prepareTips(List<Result> results, String chip, long now) {
         buyTips = sellTips = List.of();
         if (!settings.get(TOOLTIP)) return;
-        var id = sky.menu().filter(menu -> menu.type().equals("bazaar_item")).flatMap(this::product);
+        var id = sky.menu().filter(menu -> menu.type().equals("bazaar_item"))
+                .flatMap(menu -> BazaarMenus.productId(menu, prices));
         if (id.isEmpty()) return;
         var buys = new ArrayList<TooltipLine>();
         var sells = new ArrayList<TooltipLine>();

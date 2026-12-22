@@ -63,7 +63,7 @@ there is a "turn every feature off" switch and per-feature item conditions (Auto
 | Chat | Animated messages and chat opening | new (chat-smooth) |
 | Chat | Hide Sacks transfer messages; hide Autopet messages | chat-sacks, chat-categories |
 | Items | Item List: catalogue, recipes (craft, Forge, Kat), uses, obtain sources, quick craft, NPC waypoint | item-recipes |
-| Items | Item List Bazaar history and order-depth charts | new (bz-graph) |
+| Items | Item List Bazaar history and order-depth charts | built (bz-graph) beside the Bazaar product page |
 | Items | Storage overlay (modern or classic), storage search, previews of backpacks, Ender Chest, cake bags, compactors, deletors | item-storage, item-storage-preview, item-compactor |
 | Items | Inventory buttons with editor, icon search, shareable layouts | qol-quicknav |
 | Items | Item protection (key per item, star marker, dungeon ultimate allowance) | item-protect-drop, item-protect-sell |

@@ -158,6 +158,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
+| [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
@@ -198,6 +199,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
+| [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0–10), `fresh_minutes` (15, 1–60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
@@ -233,6 +235,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
+| [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
 | [Creeper Beams](dungeons.md#creeper-beams-dungeonscreeper-539) | Beam pairs, next beam, beams done | `dungeons.creeper.enabled`, `.hud`, `.marks`, `.show_done`, `.color_next`, `.color_later` |
@@ -411,6 +414,10 @@ Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` o
 `items.bazaar_flip_tax_total`, `items.bazaar_flip_per_hour`, `items.bazaar_flip_return_percent`,
 `items.bazaar_flip_tax_percent`, `items.bazaar_flip_sales` and `items.bazaar_flip_best_item`.
 Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
+
+The market panel publishes `items.bazaar_graph_product`, `items.bazaar_graph_change_percent`,
+`items.bazaar_graph_spread_percent`, `items.bazaar_graph_buy_depth` and `items.bazaar_graph_sell_depth`
+while a product is open. Change needs three samples. Depth totals use the full downloaded book.
 
 Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
 
@@ -692,6 +699,11 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
+[Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) publishes `dungeon.puzzles_declared`
+(Long) and, after the hint, `dungeon.rare_room_possible` (String, `Trinity`).
+The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
+`seconds` even when the line is muted.
 
 [Rare rewards](dungeons.md#rare-rewards-dungeonsrare_rewards) publishes your
 `dungeon.rare_rewards_session`, `dungeon.rare_reward_last` and `dungeon.rare_reward_value_session`.
@@ -1146,6 +1158,11 @@ Crown of Avarice publishes `diana.crown_coins`, `diana.crown_percent`, `diana.cr
 `diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
 Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
+
+Jerry marker publishes `jerry.marker_armed`, `jerry.visible` (your count), `jerry.nearest_colour`,
+`jerry.nearest_distance` (metres), `jerry.nearest_direction` and `jerry.nearest_hits`.
+Use `jerry.spotted` (`colour`, `distance` in whole metres) and `jerry.killed` (`colour`)
+for your own Jerries first seen after the initial scan.
 
 Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
 `winter.reindrake` (`player`, `double`, `own`) even for muted catches and

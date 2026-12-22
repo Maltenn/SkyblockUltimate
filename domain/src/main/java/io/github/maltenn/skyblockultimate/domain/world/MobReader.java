@@ -71,6 +71,12 @@ public final class MobReader {
             "(?:Spawned by: (?=\\w{1,16}$)|(?=(?<owner>\\w{1,16})'s? SLAYER BOSS$))(?<player>\\w{1,16})(?:'s? SLAYER BOSS)?",
             "Ernor's SLAYER BOSS", "cutelybarks' SLAYER BOSS", "Spawned by: Player", "Spawned by: Some_Name12");
 
+    /** Source: SkyHanni MobFilter.kt jerryPattern after level, icons and hits are removed; OBSERVED */
+    public static final TextPattern JERRY_OWNER = TextPattern.of("mob.jerry_owner",
+            "(?:a(?=.* Jerrya$))?(?<owner>\\w{1,16})'s (?:Green|Blue|Purple|Golden) Jerrya?",
+            "Throwpo's Green Jerry", "RecluseFang's Green Jerry",
+            "aThunderblade73's Green Jerrya", "aThunderblade73's Golden Jerrya");
+
     /** How far a tag may sit from the middle of a body, sideways, beyond half its width. */
     private static final double SIDEWAYS = 0.4;
     /** How far above the top of a body its tags may float. */
@@ -79,6 +85,12 @@ public final class MobReader {
     private final PatternCatalog patterns;
     /** Name tags barely change between two reads, so each text is matched once while it shows. */
     private final TextMemo<Label> labels = new TextMemo<>(this::label);
+    private final TextMemo<Optional<String>> owners = new TextMemo<>(this::jerryOwner);
+
+    private Optional<String> jerryOwner(String name) {
+        Matcher match = patterns.compiled(JERRY_OWNER).matcher(name);
+        return match.matches() ? Optional.of(match.group("owner")) : Optional.empty();
+    }
 
     /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
     private record Label(String spawnedBy, String name, OptionalInt level, OptionalLong health, OptionalLong max,
@@ -122,6 +134,7 @@ public final class MobReader {
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt", NAME);
+        catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
         catalog.unverified(DeployablePatterns.OWNER);
@@ -134,7 +147,8 @@ public final class MobReader {
 
     /** Adds available top-line colours to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
-        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME));
+        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME), patterns.compiled(JERRY_OWNER));
+        owners.begin(patterns.compiled(JERRY_OWNER));
         List<SeenEntity> bodies = new ArrayList<>();
         List<SeenEntity> tags = new ArrayList<>();
         for (SeenEntity e : seen.entities()) {
@@ -258,6 +272,9 @@ public final class MobReader {
         }
         if (name == null) {
             return Optional.empty();
+        }
+        if (spawnedBy.isEmpty() && name.name().contains("Jerry")) {
+            spawnedBy = owners.get(name.name());
         }
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
         return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),

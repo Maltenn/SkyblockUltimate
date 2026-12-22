@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.api.price;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -125,4 +127,19 @@ public interface Prices {
 
     /** When lowest BIN prices were last refreshed. */
     Optional<Instant> lowestBinUpdated();
+
+    /** Latest depth if known. A quick lookup, safe on the client thread; copies at most a few hundred points. */
+    @Experimental
+    default Optional<BazaarBook> bazaarBook(String productId) {
+        return Optional.empty();
+    }
+
+    /**
+     * Local samples oldest first, skipping missing slots, empty if unknown.
+     * A quick lookup, safe on the client thread; copies at most a few hundred points.
+     */
+    @Experimental
+    default List<PricePoint> bazaarHistory(String productId, Duration span) {
+        return List.of();
+    }
 }

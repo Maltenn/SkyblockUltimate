@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.core.price;
 
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
+import io.github.maltenn.skyblockultimate.api.price.PricePoint;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -45,7 +47,8 @@ public final class PriceService implements Prices {
     public static final Duration RETRY_AFTER_FAILURE = Duration.ofMinutes(5);
     private static final int MAX_BYTES = 32 * 1024 * 1024;
 
-    private final PriceFeed<Map<String, double[]>> bazaar;
+    private final PriceFeed<PriceTables.BazaarTable> bazaar;
+    private final BazaarHistory history;
     private final PriceFeed<Map<String, Double>> lowestBin;
     private final PriceFeed<Map<String, double[]>> averages;
     private final PriceFeed<Map<String, CleanBin>> cleanBin;
@@ -76,8 +79,11 @@ public final class PriceService implements Prices {
                         Supplier<Valuation> preference) {
         this.preference = Objects.requireNonNull(preference);
         last = valuation();
-        bazaar = new PriceFeed<>("Bazaar", BAZAAR, hypixel, PriceTables::bazaar, Map.of(),
+        bazaar = new PriceFeed<>("Bazaar", BAZAAR, hypixel, PriceTables::bazaarTable,
+                new PriceTables.BazaarTable(Map.of(), Map.of()),
                 cacheDir.resolve("bazaar.json"), background, clock, BAZAAR_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES);
+        history = new BazaarHistory(cacheDir.resolve("bazaar_history.bin"), clock);
+        bazaar.sampling(history::load, (table, when) -> history.sample(table.prices(), when));
         lowestBin = lowestBinSource
                 .map(source -> new PriceFeed<>("Lowest BIN", source.uri(), source.fetcher(), PriceTables::lowestBin,
                         Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,
@@ -135,7 +141,8 @@ public final class PriceService implements Prices {
     /** Lines for {@code /sbu status}. */
     public List<String> status() {
         List<String> lines = new ArrayList<>();
-        lines.add(bazaar.status() + " (" + bazaar.table().size() + " products)");
+        lines.add(bazaar.status() + " (" + bazaar.table().prices().size() + " products)");
+        lines.add(history.status());
         lines.add(lowestBin == null ? "Lowest BIN: no source set"
                 : lowestBin.status() + " (" + lowestBin.table().size() + " items)");
         if (averages != null) {
@@ -147,19 +154,31 @@ public final class PriceService implements Prices {
         return lines;
     }
 
+    @Override
+    public Optional<BazaarBook> bazaarBook(String id) {
+        var snapshot = bazaar.snapshot();
+        var book = snapshot.table().books().get(id.toUpperCase(Locale.ROOT));
+        return book == null ? Optional.empty() : Optional.of(book.unpack(snapshot.updated()));
+    }
+
+    @Override
+    public List<PricePoint> bazaarHistory(String id, Duration span) {
+        return history.read(id.toUpperCase(Locale.ROOT), span);
+    }
+
     public Set<String> bazaarProducts() {
-        return java.util.Collections.unmodifiableSet(bazaar.table().keySet());
+        return java.util.Collections.unmodifiableSet(bazaar.table().prices().keySet());
     }
 
     @Override
     public OptionalDouble bazaarBuy(String productId) {
-        double[] prices = bazaar.table().get(productId.toUpperCase(Locale.ROOT));
+        double[] prices = bazaar.table().prices().get(productId.toUpperCase(Locale.ROOT));
         return prices == null || prices[0] <= 0 ? OptionalDouble.empty() : OptionalDouble.of(prices[0]);
     }
 
     @Override
     public OptionalDouble bazaarSell(String productId) {
-        double[] prices = bazaar.table().get(productId.toUpperCase(Locale.ROOT));
+        double[] prices = bazaar.table().prices().get(productId.toUpperCase(Locale.ROOT));
         return prices == null || prices[1] <= 0 ? OptionalDouble.empty() : OptionalDouble.of(prices[1]);
     }
 
