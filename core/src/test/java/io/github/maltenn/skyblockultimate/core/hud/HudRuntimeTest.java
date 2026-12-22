@@ -443,6 +443,19 @@ class HudRuntimeTest {
         assertTrue(calls.contains("text Purse 7 0,0 #FFFFFFFF"));
     }
 
+    /** What a widget built against another version of the mod throws. */
+    @Test
+    void aWidgetThatDoesNotLinkIsReportedAndDoesNotStopOthers() {
+        values.publish(PURSE).set(7L);
+        hud.add(HudWidget.builder("test.broken").content(v -> {
+            throw new NoSuchMethodError("gone");
+        }).build());
+        hud.add(purseWidget());
+        List<String> calls = frame(null);
+        assertEquals(List.of("test.broken: gone"), errors);
+        assertTrue(calls.contains("text Purse 7 0,0 #FFFFFFFF"));
+    }
+
     @Test
     void layoutEntriesAndContextOverridesApply() {
         values.publish(PURSE).set(1L);

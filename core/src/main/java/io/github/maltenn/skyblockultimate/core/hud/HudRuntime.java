@@ -408,7 +408,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         try {
             slot.widget.click().run();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError | AssertionError e) {
             errors.report(widget, "handling a click on a HUD widget", e);
         }
         slot.dirty = true;
@@ -1130,7 +1130,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (visibility != null) {
                 try {
                     visibility.accept(visibleNow);
-                } catch (RuntimeException e) {
+                } catch (RuntimeException | LinkageError | AssertionError e) {
                     errors.report(widget.id(), "reporting HUD visibility", e);
                 }
             }
@@ -1235,7 +1235,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 if (element == null) {
                     element = Element.EMPTY;
                 }
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(widget.id(), "building HUD widget", e);
                 element = Element.EMPTY;
             } finally {
@@ -1245,7 +1245,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (widget.happening() != null && !(element instanceof Element.Empty)) {
                 try {
                     now = widget.happening().test(tracking);
-                } catch (RuntimeException e) {
+                } catch (RuntimeException | LinkageError | AssertionError e) {
                     errors.report(widget.id(), "reading HUD widget activity", e);
                 }
             }
@@ -1270,7 +1270,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 drawList = swap;
             }
             content = styled(element, style);
-            record(drawList);
+            try {
+                record(drawList);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(widget.id(), "laying out HUD widget", e);
+                content = Element.EMPTY;
+                record(drawList);
+            }
             if (!natural.equals(before)) {
                 placementsDirty = true;
             }
@@ -1281,7 +1287,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             Element element;
             try {
                 element = widget.content().apply(widget.previewReader());
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(widget.id(), "building HUD widget preview", e);
                 element = null;
             }
