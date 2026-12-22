@@ -46,6 +46,20 @@ class BoxBookTest {
         assertEquals(1, book.coverage(300000).pages());
     }
 
+    @Test void searchResultIsNotThePageOfThatNumber() {
+        read(1, false, bat);
+        read(2, false, snake);
+        read(1, true, shard("Snake", 1, 9, Rarity.EPIC, false, true));
+        assertFalse(book.elsewhere(snake.id(), 1L));
+        var labels = book.encode();
+        assertEquals(12, totals(BoxBook.decode(id -> Optional.ofNullable(labels.get(id)))).shards());
+        assertTrue(book.elsewhere(bat.id(), 1L), "bat was read on page 1, not in this search");
+        read(1, false, bat);
+        assertFalse(book.elsewhere(bat.id(), 1L));
+        assertTrue(book.elsewhere(snake.id(), 1L), "snake is on page 2, wherever a search showed it");
+        assertEquals(12, totals(book).shards());
+    }
+
     @Test void sendsAndReadiness() {
         read(1, false, bat);
         assertTrue(book.sent(bat.id(), bat.name(), 1, 0).isEmpty());
