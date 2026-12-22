@@ -79,6 +79,7 @@ class EnigmaSoulsTest {
         assertEquals("", settings.get(EnigmaSouls.IMPORT));
         assertEquals(3L, values.get(EnigmaSouls.KNOWN).orElseThrow());
         assertEquals(6, shapes().size());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
         assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertInstanceOf(Shape.Beam.class, shapes().get(1));
         assertInstanceOf(Shape.Label.class, shapes().get(2));

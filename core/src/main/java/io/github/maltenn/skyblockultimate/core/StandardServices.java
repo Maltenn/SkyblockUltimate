@@ -6,10 +6,12 @@ import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
+import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -109,6 +111,7 @@ public final class StandardServices {
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
+    private final MarkerLookRegistry markerLooks;
     private final RenderLimitRegistry renderLimits;
     private final CameraLockRegistry cameraInput;
     private final ZoomRegistry cameraZoom;
@@ -313,7 +316,9 @@ public final class StandardServices {
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
+        markerLooks = new MarkerLookRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
+        services.register(MarkerLooks.class, markerLooks);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
@@ -450,6 +455,10 @@ public final class StandardServices {
 
     public WorldShapeRegistry worldShapes() {
         return worldShapes;
+    }
+
+    public MarkerLookRegistry markerLooks() {
+        return markerLooks;
     }
 
     public WaypointStore waypoints() {

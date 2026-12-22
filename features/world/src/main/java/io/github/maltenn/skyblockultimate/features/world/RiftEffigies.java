@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.EffigyBook.Slot;
 import io.github.maltenn.skyblockultimate.features.world.EffigyBook.State;
@@ -95,6 +96,7 @@ public final class RiftEffigies implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         standing = context.own(values.publish(STANDING));
         broken = context.own(values.publish(BROKEN));
         known = context.own(values.publish(KNOWN));

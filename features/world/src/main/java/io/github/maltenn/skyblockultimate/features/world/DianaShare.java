@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -90,6 +91,7 @@ public final class DianaShare implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.DIANA);
         target = context.own(values.publish(TARGET));
         distance = context.own(values.publish(TARGET_DISTANCE));
         received = context.own(values.publish(RECEIVED));

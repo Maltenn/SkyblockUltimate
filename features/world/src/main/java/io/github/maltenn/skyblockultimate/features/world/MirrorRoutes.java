@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -109,6 +110,7 @@ public final class MirrorRoutes implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("world_mirror"));
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.ROUTE);
         room = context.own(values.publish(ROOM));
         source = context.own(values.publish(SOURCE));
         stop = context.own(values.publish(STOP));

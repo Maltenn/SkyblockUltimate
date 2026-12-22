@@ -135,6 +135,7 @@ class BarnCluesTest {
         assertEquals(42L, values.get(DISTANCE).orElseThrow());
         assertTrue(hud(false).contains("42 m"));
         var shapes = game.services().worldShapes().shapes();
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
         assertEquals(3, shapes.size());
         assertInstanceOf(Shape.Beam.class, shapes.get(0));
         assertInstanceOf(Shape.Label.class, shapes.get(1));

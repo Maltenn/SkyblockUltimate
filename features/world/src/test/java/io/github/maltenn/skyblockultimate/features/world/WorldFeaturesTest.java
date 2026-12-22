@@ -34,6 +34,7 @@ class WorldFeaturesTest {
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
 
         List<Shape> shapes = harness.services().worldShapes().shapes();
+        assertTrue(harness.services().worldShapes().tagged().stream().anyMatch(group -> "personal".equals(group.category())));
         assertEquals(3, shapes.size(), "box, beam and label for Bank");
         assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Bank")));
 

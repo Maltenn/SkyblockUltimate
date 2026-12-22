@@ -35,6 +35,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Soul;
 import java.util.ArrayList;
@@ -107,6 +108,7 @@ public final class EnigmaSouls implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         values = context.service(Values.class);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));

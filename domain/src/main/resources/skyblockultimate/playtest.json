@@ -691,6 +691,30 @@
           ]
         },
         {
+          "id": "waypoint_style",
+          "title": "Waypoint look",
+          "where": "Hub, open ground, one saved waypoint",
+          "todo": [
+            "Type /sbu waypoint add look, walk 50 blocks away",
+            "Type /sbu waypoint style personal beam_height 12",
+            "Type /sbu waypoint style personal opacity 40",
+            "Type /sbu waypoint style all fade_far 20",
+            "Type /sbu waypoint style all max_distance 40",
+            "Walk toward it, then stand on it",
+            "Type /sbu waypoint style all reset, then personal reset"
+          ],
+          "judge": [
+            "Beam height and opacity change at once",
+            "It fades in from 40 blocks, no pop",
+            "Label stays readable at every distance",
+            "Typo in a key is named, nothing changes",
+            "Reset brings back the normal look"
+          ],
+          "features": ["nav-style"],
+          "enable": ["world.waypoint_style", "world.waypoints"],
+          "optional": true
+        },
+        {
           "id": "settings",
           "title": "Settings switch",
           "where": "Anywhere",

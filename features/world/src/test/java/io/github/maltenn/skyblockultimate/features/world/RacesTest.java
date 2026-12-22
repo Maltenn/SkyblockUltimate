@@ -123,6 +123,7 @@ class RacesTest {
         bar(0);
         assertEquals(6L, values.get(STOPS).orElseThrow());
         assertFalse(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "race".equals(group.category())));
         game.ticks(2);
         move(8, 2);
         bar(2);
@@ -246,6 +247,7 @@ class RacesTest {
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         settings.set(GUIDE, true);
         assertFalse(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "race".equals(group.category())));
         settings.set(Setting.toggle("world.races.enabled", true), false);
         game.kernel().features().refresh();
         quiet();

@@ -109,6 +109,7 @@ class DianaShareTest {
         assertEquals(1L, values.get(RECEIVED).orElseThrow());
         assertEquals("Minos Inquisitor · Bob", values.get(NEAREST).orElseThrow());
         assertEquals(84L, values.get(NEAREST_DISTANCE).orElseThrow());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "diana".equals(group.category())));
         assertEquals(60L, values.get(NEAREST_SECONDS).orElseThrow());
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Label l
                 && l.position().equals(new Vec3(84.5, 66.8, .5)) && l.throughWalls() && !l.showDistance()

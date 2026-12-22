@@ -96,6 +96,7 @@ class MirrorRoutesTest {
         assertEquals("learned", values.get(MirrorRoutes.SOURCE).orElseThrow());
         assertEquals(2L, values.get(MirrorRoutes.STOP).orElseThrow());
         assertTrue(shapes().stream().anyMatch(Shape.Line.class::isInstance));
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "route".equals(group.category())));
         assertTrue(values.get(MirrorRoutes.CARD).isPresent());
         settings.set(MirrorRoutes.HUD, false);
         settings.set(MirrorRoutes.LINE, false);

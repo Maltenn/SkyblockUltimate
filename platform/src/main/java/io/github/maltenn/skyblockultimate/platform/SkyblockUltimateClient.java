@@ -288,7 +288,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
-        new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
+        new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));

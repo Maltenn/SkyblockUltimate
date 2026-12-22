@@ -1,6 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
+import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha;
+
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
+import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
+import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.util.List;
@@ -31,10 +36,16 @@ public final class WorldShapeRenderer {
     private static volatile int failures;
 
     private final WorldShapeRegistry shapes;
+    private final MarkerLookRegistry looks;
     private final BooleanSupplier active;
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
+        this(shapes, null, active);
+    }
+
+    public WorldShapeRenderer(WorldShapeRegistry shapes, MarkerLookRegistry looks, BooleanSupplier active) {
+        this.looks = looks;
         this.shapes = shapes;
         this.active = active;
     }
@@ -48,13 +59,19 @@ public final class WorldShapeRenderer {
             if (!drawAnywhere && !active.getAsBoolean()) {
                 return;
             }
-            List<Shape> all = shapes.shapes();
+            List<WorldShapeRegistry.Tagged> all = shapes.tagged();
             if (all.isEmpty()) {
                 return;
             }
             Vec3 camera = context.levelState().cameraRenderState.pos;
-            for (Shape shape : all) {
-                draw(shape, camera);
+            for (int i = 0; i < all.size(); i++) {
+                var group = all.get(i);
+                MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
+                var batch = group.shapes();
+                for (int k = 0; k < batch.size(); k++) {
+                    if (look == MarkerLook.KEEP) draw(batch.get(k), camera);
+                    else draw(batch.get(k), camera, look);
+                }
             }
             frames++;
         } catch (RuntimeException | LinkageError e) {
@@ -108,7 +125,7 @@ public final class WorldShapeRenderer {
      * screen (Marc's 2026-12-21 playtest, a Hideonleaf label up close).
      */
     static float labelScale(double distance) {
-        return (float) Math.clamp(distance / 8, .25, 8);
+        return MarkerMath.labelScale(MarkerLook.KEEP, distance);
     }
 
     private static void onTop(GizmoProperties properties, boolean throughWalls) {
@@ -125,8 +142,59 @@ public final class WorldShapeRenderer {
         return new Vec3(v.x(), v.y(), v.z());
     }
 
-    private static int withAlpha(int argb, float alpha) {
-        int a = Math.round(((argb >>> 24) & 0xFF) * alpha);
-        return (a << 24) | (argb & 0xFFFFFF);
+    private static void draw(Shape shape, Vec3 camera, MarkerLook look) {
+        switch (shape) {
+            case Shape.Outline o -> {
+                if (!MarkerMath.boxShown(look)) return;
+                Box box = o.box();
+                double d = distance(camera, (box.min().x() + box.max().x()) * .5,
+                        (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
+                if (!MarkerMath.shown(look, d)) return;
+                int stroke = withAlpha(o.argb(), MarkerMath.alpha(look, d, false));
+                if ((stroke >>> 24) == 0) return;
+                GizmoStyle style = MarkerMath.filled(look, o.filled())
+                        ? GizmoStyle.strokeAndFill(stroke, LINE_WIDTH,
+                                withAlpha(o.argb(), .25f * MarkerMath.alpha(look, d, true)))
+                        : GizmoStyle.stroke(stroke, LINE_WIDTH);
+                onTop(Gizmos.cuboid(aabb(box), style), MarkerMath.throughWalls(look, o.throughWalls()));
+            }
+            case Shape.Beam b -> {
+                var base = b.base();
+                double d = distance(camera, base.x(), base.y(), base.z());
+                if (!MarkerMath.shown(look, d) || !MarkerMath.beamShown(look, d)) return;
+                float alpha = MarkerMath.alpha(look, d, true);
+                int stroke = withAlpha(b.argb(), .8f * alpha);
+                if ((stroke >>> 24) == 0) return;
+                AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
+                        base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
+                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, 1.5f,
+                        withAlpha(b.argb(), .35f * alpha))), true);
+            }
+            case Shape.Label t -> {
+                Vec3 at = vec(t.position());
+                double d = at.distanceTo(camera);
+                if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)) return;
+                int color = withAlpha(t.argb(), MarkerMath.alpha(look, d, false));
+                if ((color >>> 24) == 0) return;
+                String text = MarkerMath.distanceText(look, t.showDistance())
+                        ? t.text() + " (" + Math.round(d) + "m)" : t.text();
+                TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
+                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * MarkerMath.labelScale(look, d))),
+                        MarkerMath.throughWalls(look, t.throughWalls()));
+            }
+            case Shape.Line l -> {
+                int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
+                if ((color >>> 24) == 0) return;
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, LINE_WIDTH),
+                        MarkerMath.throughWalls(look, l.throughWalls()));
+            }
+        }
+    }
+
+    private static double distance(Vec3 camera, double x, double y, double z) {
+        double dx = x - camera.x();
+        double dy = y - camera.y();
+        double dz = z - camera.z();
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 }

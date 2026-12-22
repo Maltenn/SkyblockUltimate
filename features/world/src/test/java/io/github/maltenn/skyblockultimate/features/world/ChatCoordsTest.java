@@ -89,6 +89,7 @@ class ChatCoordsTest {
         Shape outline = new Shape.Outline(Box.block(12, 70, -30), color, false, true);
         Shape label = new Shape.Label(w.center().add(0, 1.5, 0), w.name(), color, true, true);
         assertEquals(List.of(outline, new Shape.Beam(w.center(), color), label), shapes());
+        assertTrue(harness.services().worldShapes().tagged().stream().anyMatch(group -> "shared".equals(group.category())));
         settings.set(ChatCoords.BEAM, false);
         assertEquals(List.of(outline, label), shapes());
         assertEquals(1L, values.get(ChatCoords.COUNT).orElseThrow());

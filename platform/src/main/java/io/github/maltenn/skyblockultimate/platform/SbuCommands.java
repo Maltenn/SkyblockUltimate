@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
+import io.github.maltenn.skyblockultimate.features.world.WaypointStyleCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
@@ -592,6 +593,23 @@ final class SbuCommands {
         return 1;
     }
 
+    private static int waypointStyle(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
+                                     String args) {
+        var result = WaypointStyleCommand.run(mod.kernel().settings(), args);
+        for (var change : result.changes()) {
+            applyStyle(mod, change);
+            if (change.setting().kind() == Setting.Kind.TOGGLE) mod.kernel().features().refresh();
+        }
+        say(ctx, result.message());
+        return 1;
+    }
+
+    private static <T> void applyStyle(SkyblockUltimateClient mod, WaypointStyleCommand.Change<T> change) {
+        var settings = mod.kernel().settings();
+        if (change.value() == null) settings.reset(change.setting());
+        else settings.set(change.setting(), change.value());
+    }
+
     private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
         var paste = ClientCommands.literal("import")
                 .executes(ctx -> importWaypoints(ctx, mod, ""))
@@ -607,6 +625,10 @@ final class SbuCommands {
         }
         return ClientCommands.literal("waypoint")
                 .executes(ctx -> listWaypoints(ctx, mod))
+                .then(ClientCommands.literal("style")
+                        .executes(ctx -> waypointStyle(ctx, mod, ""))
+                        .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                                .executes(ctx -> waypointStyle(ctx, mod, StringArgumentType.getString(ctx, "args")))))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
                 .then(paste)
                 .then(copy)

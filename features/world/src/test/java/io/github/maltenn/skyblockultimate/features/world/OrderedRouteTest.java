@@ -101,6 +101,7 @@ class OrderedRouteTest {
         assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
         assertEquals(4L, values.get(OrderedRoute.STOPS).orElseThrow());
         assertEquals("walk", hits.getFirst().get("how"));
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "route".equals(group.category())));
         assertEquals(2, beams());
         assertTrue(game.services().worldShapes().shapes().stream()
                 .anyMatch(s -> s instanceof Shape.Label label && label.text().equals("Bank")));
@@ -143,6 +144,7 @@ class OrderedRouteTest {
         assertTrue(values.published().stream().noneMatch(id -> id.toString().contains("ordered_route.")));
         assertEquals(4, beams());
         assertEquals(12, game.services().worldShapes().shapes().size());
+        assertTrue(game.services().worldShapes().tagged().stream().noneMatch(group -> "route".equals(group.category())));
     }
 
     @Test

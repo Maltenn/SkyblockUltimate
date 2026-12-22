@@ -3018,6 +3018,7 @@ See [Command keys](customization.md#command-keys) for conditions, fallback comma
   `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
   through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
   Setting `world.waypoints.beams`. Coordinates shared in chat become temporary markers: see Chat coordinates (#375).
+  Their look (opacity, fade, distance, beam, labels) is set in [Waypoint look](#waypoint-look-worldwaypoint_style).
 - New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
 
 ### Chat coordinates (#375, `world.chat_coords`)
@@ -5215,6 +5216,67 @@ blocks land on the platform or one block above.
 
 Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
+
+## Waypoint look (`world.waypoint_style`)
+
+On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature
+only restyles or hides markers already drawn by a feature. It adds no shapes, reveals no new
+locations and sends nothing. Turning off a feature's beam still removes it.
+
+| Category | Place markers |
+| --- | --- |
+| `personal` | Saved waypoints |
+| `route` | Ordered and mirror routes |
+| `race` | Races and Deep Caverns descent |
+| `diana` | Burrows and shared Diana positions |
+| `shared` | Chat coordinates and guide line |
+| `helpers` | Enigma souls, Barn clues and Rift effigies |
+
+All settings use the prefix `world.waypoint_style.`. Distances are in blocks from the camera.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Off restores the original drawing without losing edits. |
+| `opacity` | 100 | 0–100% of the original alpha. |
+| `fade_near` | 0 | 0–32. Fill and beam fade smoothly to a quarter at the centre. Zero disables it. |
+| `fade_far` | 0 | 0–1024. Start a smooth fade to zero here. Requires a positive start below the limit. |
+| `max_distance` | 0 | 0–1024. Hide farther markers. Zero means unlimited. |
+| `beam` | keep | keep or off. Beams always draw over blocks. |
+| `beam_height` | 0 | 0–320 above the base. Zero reaches the sky. |
+| `beam_hide_near` | 0 | 0–32. Hide closer beams. |
+| `box` | keep | keep, outline, filled or off. |
+| `labels` | keep | keep or off. |
+| `distance_text` | keep | keep, on or off for the distance suffix. |
+| `label_size` | 1 | 0.5–2 times the usual scale. |
+| `label_far` | 64 | 8–256. Growth stops here, so labels appear smaller beyond it. |
+| `label_hide_near` | 0 | 0–16. Hide closer labels. |
+| `through_walls` | keep | keep, always or never for boxes, labels and lines. |
+
+Each category has a text setting, empty by default. Enter up to 200 characters such as
+`opacity=60 beam=off max_distance=128`. Separate pairs with spaces or semicolons. Omitted keys
+inherit the global setting. Numbers clamp to range. Invalid tokens and incomplete tokens at the
+limit are ignored. Lines span distances, so only opacity and through-walls apply to them.
+
+`/sbu waypoint style` lists changes and ignored tokens. Add a category to see the effective look.
+Try `/sbu waypoint style all opacity 70` and `/sbu waypoint style diana beam_height 20`.
+A typo names the offending key or value without changing anything. Use
+`/sbu waypoint style diana reset` to inherit everything again. `/sbu waypoint style all reset`
+restores the global settings including the switch and leaves category overrides intact.
+
+No tick work. Settings changes publish a new map only when the look changes. Each tagged group
+needs one lookup per frame. Default groups use the original renderer. Other boxes, beams and
+labels use one distance calculation each, with no new per-shape storage.
+
+### Not verified yet
+
+Check stroke and text fading with shaders off and on, compare short and sky beams, and stand on a
+marker to judge readability, the 25% floor and both smoothstep curves. Compare `/sbu cost` on long
+routes and Diana chains with and without overrides.
+
+### Not done yet
+
+Other modules' markers, individual waypoint styles and import fields, line width, separate label
+opacity, shadows and backgrounds, and a dedicated settings screen.
 
 ## Sharing coordinates (#556)
 
