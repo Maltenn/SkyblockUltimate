@@ -4,10 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -57,11 +61,12 @@ class ItemEstimateTest {
     @Test
     void maxedHyperion() throws Exception {
         var maxed = estimate(item(MAXED.formatted(""), "MYTHIC DUNGEON SWORD"));
-        // The document's example, with the enchantments split: 86M at 80 % and the ultimate's 10M at 85 %.
-        assertEquals(1_300_920_000 + 10_000_000 * .05, maxed.total(), 1e-3);
-        assertEquals(1_355_600_000, maxed.raw(), 1e-3);
+        // The document's example, with the enchantments split: 86M at 80 % and the ultimate's 10M at 85 %,
+        // plus the 250k Withered costs to apply at 60 %.
+        assertEquals(1_300_920_000 + 10_000_000 * .05 + 150_000, maxed.total(), 1e-3);
+        assertEquals(1_355_850_000, maxed.raw(), 1e-3);
         assertEquals(List.of(6_080_000L, 6_580_000L, 144_000_000L, 68_800_000L, 8_500_000L, 5_520_000L, 29_700_000L,
-                1_440_000L, 10_800_000L), maxed.lines().stream().map(line -> Math.round(line.coins())).toList());
+                1_590_000L, 10_800_000L), maxed.lines().stream().map(line -> Math.round(line.coins())).toList());
         assertTrue(maxed.rough().isEmpty(), maxed.rough().toString());
         PriceCard card = maxed.card(true).orElseThrow();
         assertEquals("Est. value", card.label());
@@ -82,6 +87,53 @@ class ItemEstimateTest {
         prices.lowestBin("IMPLOSION_SCROLL", 900e6);
         assertEquals(List.of("most of the value is upgrades"), estimate(item(MAXED.formatted(
                 ",\"ability_scroll\":[\"IMPLOSION_SCROLL\"]"), "MYTHIC DUNGEON SWORD")).rough());
+    }
+
+    private static ItemUpgrades slots(String slots) throws Exception {
+        var catalog = ItemCatalog.parse(("{\"items\":[{\"id\":\"HYPERION\",\"material\":\"IRON_SWORD\",\"gemstone_slots\":"
+                + slots + "}]}").getBytes(StandardCharsets.UTF_8));
+        return new CatalogItemUpgrades(() -> catalog);
+    }
+
+    /** Costs as NEU gemstonecosts.json lists them for the Hyperion; unlocked_slots as in Skyblocker ItemUtilsTest. */
+    private static final String HYPERION_SLOTS = """
+            [{"slot_type":"SAPPHIRE","costs":[{"type":"COINS","coins":250000},
+              {"type":"ITEM","item_id":"FLAWLESS_SAPPHIRE_GEM","amount":4}]},
+             {"slot_type":"COMBAT","costs":[{"type":"COINS","coins":250000},
+              {"type":"ITEM","item_id":"FLAWLESS_JASPER_GEM","amount":1},
+              {"type":"ITEM","item_id":"FLAWLESS_SAPPHIRE_GEM","amount":1},
+              {"type":"ITEM","item_id":"FLAWLESS_RUBY_GEM","amount":1},
+              {"type":"ITEM","item_id":"FLAWLESS_AMETHYST_GEM","amount":1}]},{"slot_type":"AMBER"}]""";
+
+    @Test
+    void unlockedGemSlotsCountWhatUnlockingCost() throws Exception {
+        for (String gem : List.of("JASPER", "SAPPHIRE", "RUBY")) prices.bazaar("FLAWLESS_" + gem + "_GEM", 1e6, 9e5);
+        var catalog = slots(HYPERION_SLOTS);
+        var one = ItemEstimate.of(item("{\"id\":\"HYPERION\",\"gems\":{\"unlocked_slots\":[\"SAPPHIRE_0\",\"SAPPHIRE_0\",\"AMBER_0\"]}}",
+                "LEGENDARY DUNGEON SWORD"), prices, catalog).orElseThrow();
+        assertEquals(List.of(new ItemEstimate.Line("slots", "Gem slots", "1 unlocked", 4_250_000 * .6, 4_250_000)), one.lines());
+        assertFalse(one.partial());
+        var both = item("{\"id\":\"HYPERION\",\"gems\":{\"SAPPHIRE_0\":\"PERFECT\",\"unlocked_slots\":[\"SAPPHIRE_0\",\"COMBAT_0\"]}}",
+                "LEGENDARY DUNGEON SWORD");
+        var two = ItemEstimate.of(both, prices, catalog).orElseThrow();
+        assertEquals("2 unlocked", two.lines().getLast().detail());
+        assertEquals(500_000 + 7e6, two.lines().getLast().raw());
+        assertEquals(List.of("Flawless Amethyst Gem"), two.missing());
+        // Stars off keeps the slots.
+        assertEquals(two, ItemEstimate.of(both, prices, ItemValue.counted(catalog, false)).orElseThrow());
+        assertTrue(FairPrice.upgraded(item("{\"id\":\"HYPERION\",\"gems\":{\"unlocked_slots\":[\"COMBAT_0\"]}}", "LEGENDARY DUNGEON SWORD")));
+    }
+
+    @Test
+    void lockedAndUnlistedGemSlotsAddNothing() throws Exception {
+        var catalog = slots(HYPERION_SLOTS);
+        // A gem alone does not prove a paid unlock: old items kept their open slots.
+        var old = ItemEstimate.of(item("{\"id\":\"HYPERION\",\"gems\":{\"SAPPHIRE_0\":\"PERFECT\"}}", "LEGENDARY DUNGEON SWORD"),
+                prices, catalog).orElseThrow();
+        assertEquals(List.of("gems"), old.lines().stream().map(ItemEstimate.Line::key).toList());
+        var unlocked = item("{\"id\":\"HYPERION\",\"gems\":{\"unlocked_slots\":[\"TOPAZ_1\"]}}", "LEGENDARY DUNGEON SWORD");
+        assertFalse(ItemEstimate.of(unlocked, prices, slots("[]")).orElseThrow().upgraded());
+        assertEquals(List.of("Topaz gem slot"), ItemEstimate.of(unlocked, prices, catalog).orElseThrow().missing());
     }
 
     @Test

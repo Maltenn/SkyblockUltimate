@@ -131,7 +131,7 @@ public final class TradeValue implements Feature {
         var menu = contents.menu().filter(TradeValue::trade);
         if (menu.isEmpty()) return Element.EMPTY;
         Instant now = clock.instant();
-        var quote = TradeQuote.of(menu.get(), contents.items(), prices, settings.get(ItemValue.STARS) ? upgrades : null,
+        var quote = TradeQuote.of(menu.get(), contents.items(), prices, ItemValue.counted(upgrades, settings.get(ItemValue.STARS)),
                 settings.get(AVG) ? settings.get(AVG_PERCENT) : Long.MAX_VALUE);
         if (name == null) return content(quote, watch, settings, prices, now);
         var events = watch.accept(quote, now, settings.get(MIN), settings.get(WARN));

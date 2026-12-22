@@ -4,9 +4,11 @@ import static io.github.maltenn.skyblockultimate.features.items.SlotLabelPattern
 import static io.github.maltenn.skyblockultimate.features.items.SlotText.AQUA;
 import static io.github.maltenn.skyblockultimate.features.items.SlotText.GOLD;
 import static io.github.maltenn.skyblockultimate.features.items.SlotText.GREEN;
+import static io.github.maltenn.skyblockultimate.features.items.SlotText.PINK;
 import static io.github.maltenn.skyblockultimate.features.items.SlotText.RED;
 import static io.github.maltenn.skyblockultimate.features.items.SlotText.WHITE;
 
+import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -40,7 +42,45 @@ final class SlotLabels {
         if (settings.get(SlotText.VACUUM_PESTS) && (id.contains("VACUUM") || id.equals("HOOVERIUS"))) {
             return pests(item);
         }
-        return settings.get(SlotText.EVOLVING) && EVOLVING_IDS.contains(id) ? evolving(item) : Optional.empty();
+        if (settings.get(SlotText.EVOLVING) && EVOLVING_IDS.contains(id)) return evolving(item);
+        if (settings.get(SlotText.DUNGEON_HEAD) && id.endsWith("_HEAD")) {
+            int floor = headFloor(id);
+            if (floor > 0) return number(floor, id.startsWith("DIAMOND_") ? AQUA : GOLD);
+        }
+        return settings.get(SlotText.EDITION) ? edition(item) : Optional.empty();
+    }
+
+    /** The top left corner: which enchantment a book holds, or that a tool sits in the Hunting Toolkit. */
+    static Optional<SlotDecoration> corner(SkyblockItem item, Settings settings) {
+        if (item.id().equals("ENCHANTED_BOOK")) {
+            if (item.enchantments().size() != 1 || !settings.get(SlotText.BOOK_NAME)) return Optional.empty();
+            String enchant = item.enchantments().keySet().iterator().next();
+            return Optional.of(SlotDecoration.corner(EnchantShort.of(enchant),
+                    enchant.startsWith("ultimate_") ? PINK : WHITE));
+        }
+        return settings.get(SlotText.TOOLKIT_MARK) && lore(TOOLKIT, item.lore()) != null
+                ? Optional.of(SlotDecoration.corner("\u2752", RED)) : Optional.empty();
+    }
+
+    // SkyHanni ItemDisplayOverlayFeatures.kt: a gold or diamond boss head shows its floor.
+    private static int headFloor(String id) {
+        return switch (id) {
+            case "GOLD_BONZO_HEAD", "DIAMOND_BONZO_HEAD" -> 1;
+            case "GOLD_SCARF_HEAD", "DIAMOND_SCARF_HEAD" -> 2;
+            case "GOLD_PROFESSOR_HEAD", "DIAMOND_PROFESSOR_HEAD" -> 3;
+            case "GOLD_THORN_HEAD", "DIAMOND_THORN_HEAD" -> 4;
+            case "GOLD_LIVID_HEAD", "DIAMOND_LIVID_HEAD" -> 5;
+            case "GOLD_SADAN_HEAD", "DIAMOND_SADAN_HEAD" -> 6;
+            case "GOLD_NECRON_HEAD", "DIAMOND_NECRON_HEAD" -> 7;
+            default -> 0;
+        };
+    }
+
+    /** Low numbers are the ones collectors look for; never rounded, so five digits stay out. */
+    private static Optional<SlotDecoration> edition(SkyblockItem item) {
+        long edition = item.number("edition").map(Number::longValue).orElse(0L);
+        return edition < 1 || edition > 9_999 ? Optional.empty()
+                : text(Long.toString(edition), edition < 1_000 ? GOLD : WHITE);
     }
 
     // The items Skyblocker EvolvingItemAdder.java labels; other items may carry a "Current Bonus:" line too.
@@ -134,8 +174,8 @@ final class SlotLabels {
             case "community_shop" -> settings.get(SlotText.COMMUNITY_UPGRADES)
                     ? community(slot, menu) : Optional.empty();
             case "bazaar_item" -> byTitle(slot, menu.title(), settings).or(() ->
-                    settings.get(SlotText.BOOK_LEVEL) ? book(slot) : Optional.empty());
-            case "bazaar_category" -> settings.get(SlotText.BOOK_LEVEL) ? book(slot) : Optional.empty();
+                    book(slot, settings));
+            case "bazaar_category" -> book(slot, settings);
             case Menu.UNKNOWN, "bestiary" -> byTitle(slot, menu.title(), settings);
             default -> Optional.empty();
         };
@@ -152,7 +192,72 @@ final class SlotLabels {
         }
         if (settings.get(SlotText.DUNGEON_LEVELS)
                 && match(DUNGEON_MENU, title) != null) return dungeon(slot);
+        if (settings.get(SlotText.CHIP_LEVELS) && match(CHIP_MENU, title) != null) return chip(slot);
+        if (settings.get(SlotText.ESSENCE_AMOUNT) && match(ESSENCE_MENU, title) != null) {
+            return slot.name().contains("Essence") ? essence(slot) : Optional.empty();
+        }
+        if ((settings.get(SlotText.ESSENCE_PERKS) || settings.get(SlotText.ESSENCE_AMOUNT))
+                && match(EssencePatterns.TITLE, title) != null) return perk(slot, settings);
+        if (settings.get(SlotText.AUTOPET_LEVEL) && match(CHOOSE_PET, title) != null) return pet(slot);
+        if (settings.get(SlotText.BINGO_PLACE) && match(BINGO_CARD, title) != null) return bingo(slot);
         return Optional.empty();
+    }
+
+    // Skyblocker ChipLevelAdder.java: chips sit in slots 18 to 35, a grey dye is one not found yet.
+    private static Optional<SlotDecoration> chip(MenuItem slot) {
+        if (slot.slot() < 18 || slot.slot() > 35 || slot.itemId().equals("minecraft:gray_dye")
+                || slot.lore().isEmpty()) return Optional.empty();
+        Matcher line = match(CHIP_LEVEL, slot.lore().getFirst());
+        if (line == null) return Optional.empty();
+        int level = count(line, "level");
+        int max = line.group("max") == null ? 0 : count(line, "max");
+        // The rarity sets the maximum (10, 15, 20): gold when nothing is left, aqua when a higher rarity is next.
+        return number(level, max == 0 || level < max ? WHITE : max >= 20 ? GOLD : AQUA);
+    }
+
+    private static Optional<SlotDecoration> essence(MenuItem slot) {
+        Matcher line = lore(ESSENCE_OWNED, slot.lore());
+        if (line == null) line = lore(EssencePatterns.HEADER, slot.lore());
+        return line == null ? Optional.empty()
+                : number(Long.parseLong(line.group("amount").replace(",", "")), AQUA);
+    }
+
+    // Skyblocker EssenceShopAdder.java: the name carries the next level until the perk is finished.
+    private static Optional<SlotDecoration> perk(MenuItem slot, Settings settings) {
+        Matcher name = match(LEVEL_SUFFIX, slot.name());
+        if (name == null || Character.isDigit(name.group("level").charAt(0))) {
+            return settings.get(SlotText.ESSENCE_AMOUNT) ? essence(slot) : Optional.empty();
+        }
+        if (!settings.get(SlotText.ESSENCE_PERKS)) return Optional.empty();
+        int next = SlotText.level(name.group("level"));
+        if (lore(EssencePatterns.DONE, slot.lore()) != null) return number(next, GOLD);
+        return next <= 1 ? Optional.empty() : number(next - 1, WHITE);
+    }
+
+    // Skyblocker ChoosePetLevelAdder.java: pets sit in slots 9 to 44.
+    private static Optional<SlotDecoration> pet(MenuItem slot) {
+        if (slot.slot() < 9 || slot.slot() > 44 || !slot.itemId().equals("minecraft:player_head")
+                || lore(PET_EXCEPTION, slot.lore()) != null) return Optional.empty();
+        Matcher pet = null;
+        for (String line : slot.lore()) {
+            Matcher rule = match(PET_LEVEL, line);
+            if (rule != null && rule.start("rule") >= 0) {
+                pet = rule;
+                break;
+            }
+        }
+        if (pet == null) pet = match(PET_LEVEL, slot.name());
+        if (pet == null) return Optional.empty();
+        int level = count(pet, "level");
+        return number(level, level >= 100 ? GOLD : WHITE);
+    }
+
+    private static Optional<SlotDecoration> bingo(MenuItem slot) {
+        if (slot.lore().isEmpty() || match(BINGO_DONE, slot.lore().getLast()) == null) return Optional.empty();
+        Matcher line = lore(BINGO_RANK, slot.lore());
+        if (line == null) return Optional.empty();
+        int rank = count(line, "rank");
+        return rank < 1 || rank > 9_999 ? Optional.empty() : text(Integer.toString(rank), GOLD);
     }
 
     private static Optional<SlotDecoration> skyblock(MenuItem slot) {
@@ -227,10 +332,19 @@ final class SlotLabels {
         return level == null ? Optional.empty() : number(SlotText.level(level.group("level")), WHITE);
     }
 
-    private static Optional<SlotDecoration> book(MenuItem slot) {
-        if (!slot.itemId().equals("minecraft:enchanted_book")) return Optional.empty();
+    private static Optional<SlotDecoration> book(MenuItem slot, Settings settings) {
+        if (!settings.get(SlotText.BOOK_LEVEL) && !settings.get(SlotText.BOOK_NAME)
+                || !slot.itemId().equals("minecraft:enchanted_book")) return Optional.empty();
         Matcher name = match(BAZAAR_BOOK, slot.name());
-        return name == null ? Optional.empty() : text(Format.roman(SlotText.level(name.group("level"))), AQUA);
+        if (name == null) return Optional.empty();
+        var level = settings.get(SlotText.BOOK_LEVEL)
+                ? text(Format.roman(SlotText.level(name.group("level"))), AQUA) : Optional.<SlotDecoration>empty();
+        if (!settings.get(SlotText.BOOK_NAME)) return level;
+        String enchant = slot.name().strip();
+        String corner = EnchantShort.of(enchant.substring(0, enchant.lastIndexOf(' ')));
+        int colour = enchant.startsWith("Ultimate ") ? PINK : WHITE;
+        return Optional.of(level.map(mark -> mark.withCorner(corner, colour))
+                .orElseGet(() -> SlotDecoration.corner(corner, colour)));
     }
 
     private static Matcher lore(TextPattern pattern, List<String> lines) {

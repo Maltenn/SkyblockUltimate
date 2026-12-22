@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,6 +33,14 @@ abstract class GuiGraphicsExtractorMixin {
             ClientTooltipPositioner positioner, Identifier style, int linesBeforeExtraSpace, CallbackInfo ci) {
         io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost.observe(lines);
         if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, positioner, style)) {
+            ci.cancel();
+        }
+    }
+
+    /** Optional: without it, ItemStackMixin still gives the game the same bar in its 13 steps. */
+    @Inject(method = "itemBar", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$movingBar(ItemStack stack, int x, int y, CallbackInfo ci) {
+        if (ItemHooks.movingBar((GuiGraphicsExtractor) (Object) this, stack, x, y)) {
             ci.cancel();
         }
     }

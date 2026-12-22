@@ -46,6 +46,20 @@ class CooldownViewTest {
     }
 
     @Test
+    void textChangesOnTheSecondOfAnyTimer() {
+        var options = new CooldownView.Options(true, true, false, true, true, 2000, 1, 2, 3);
+        assertEquals(1000, CooldownView.nextText(new AbilityCooldowns(List.of(SPELL)), 0, options));
+        assertEquals(1000, CooldownView.nextText(new AbilityCooldowns(List.of(SPELL)), 999, options));
+        assertEquals(10_000, CooldownView.nextText(new AbilityCooldowns(List.of(SPELL)), 9001, options));
+        assertEquals(500, CooldownView.nextText(new AbilityCooldowns(List.of(SPELL,
+                new Entry("Jump", "BOOTS", 0, 12_500))), 0, options));
+        assertEquals(30_000, CooldownView.nextText(new AbilityCooldowns(List.of(
+                new Entry("Slam", "SWORD", 0, 90_000))), 0, options));
+        assertEquals(Long.MAX_VALUE, CooldownView.nextText(new AbilityCooldowns(List.of(SPELL,
+                new Entry("Swing", "STAFF", 0, 1999), new Entry("Mining", "", 0, 90_000))), 10_000, options));
+    }
+
+    @Test
     void nextAbilityOwnsSlotButBothAppearInTooltip() {
         var view = view(1000, true, new Entry("Jump", "STAFF", 0, 3000), SPELL);
         var slot = view.slot().orElseThrow();

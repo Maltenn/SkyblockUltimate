@@ -187,6 +187,42 @@ class ItemOverlaysTest {
     }
 
     @Test
+    void movingBarIsAskedEveryFrameBeforeCachedBarsAndSurvivesFailure() {
+        SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+        SkyblockItem stack = item("A");
+        ItemBar still = new ItemBar(1, 0x00FF00);
+        overlays.addBar(Id.of("still"), ignored -> Optional.of(still));
+        assertTrue(!overlays.hasMovingBars());
+        assertTrue(overlays.movingBar(stack).isEmpty());
+        Subscription bad = overlays.addMovingBar(Id.of("bad"), ignored -> {
+            throw new IllegalStateException();
+        });
+        float[] fill = {0};
+        Subscription moving = overlays.addMovingBar(Id.of("moving"), asked ->
+                asked == stack ? Optional.of(new ItemBar(fill[0] += 0.25f, 0xFFAA00)) : Optional.empty());
+        assertEquals(0.25f, overlays.bar(stack).orElseThrow().fill());
+        assertEquals(0.5f, overlays.bar(stack).orElseThrow().fill());
+        assertEquals(List.of("bad", "bad"), errors);
+        assertEquals(still, overlays.bar(item("B")).orElseThrow());
+        bad.close();
+        moving.close();
+        assertTrue(!overlays.hasMovingBars());
+        assertEquals(still, overlays.bar(stack).orElseThrow());
+    }
+
+    @Test
+    void refreshingMarksAsksDecorationsAgain() {
+        SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(during));
+        SkyblockItem stack = item("A");
+        int[] asked = {0};
+        overlays.add(Id.of("count"), (item, menu) -> Optional.of(SlotDecoration.text("" + ++asked[0], 0xFFFFFF)));
+        overlays.decoration(stack, Optional.empty());
+        assertEquals("1", overlays.decoration(stack, Optional.empty()).orElseThrow().text().orElseThrow());
+        overlays.refreshMarks();
+        assertEquals("2", overlays.decoration(stack, Optional.empty()).orElseThrow().text().orElseThrow());
+    }
+
+    @Test
     void brokenGuardCannotTrapASale() {
         ItemGuardRegistry guard = new ItemGuardRegistry(thread, (owner, during, e) -> errors.add(during),
                 java.time.InstantSource.system());
