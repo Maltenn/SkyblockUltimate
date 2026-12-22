@@ -89,6 +89,44 @@ the switch on and off, same spot and view. Check that nothing visible changes in
 and a dungeon. A mod that draws name tags beyond 64 blocks, or draws something of its own on bare
 invisible stands, would lose that; switch this off then.
 
+## Sludge crowds (performance.sludge)
+
+Off by default. Crystal Hollows only. **Needs recording. FPS not measured.**
+Distance limits can hide any mob beyond a range, even alone. Sludge crowds waits for
+a sustained crowd and only skips drawing distant, healthy Sludges and their linked tags.
+It removes nothing, changes no clicks and sends nothing. Hidden mobs can still hit you
+and can still be hit. There is no server whitelist for this feature.
+
+| Under `performance.sludge.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | off | Request the shared nearby mob read in the Hollows. |
+| `crowd` | 25 | Require 10–100 confirmed bodies for one continuous second. Coleweight counts 50 stands across all loaded entities. |
+| `keep_radius` | 12 | Keep bodies within 8–32 blocks. Once inside, they must move two blocks past the radius before hiding again. |
+| `keep_nearest` | 6 | Always draw the nearest 3–20 Sludges. |
+| `linger` | 5 | Stop after 1–30 seconds continuously below 70% of the crowd threshold. |
+| `commission_pause` | on | Draw everything while `mining.commissions` lists unfinished Sludge Slayer. No pause if the value is absent. |
+
+Each read keeps every Sludge within 10° of your view from eye height, even if several
+line up. Without a look reading the other protections still apply. Damaged bodies,
+unknown health or maximum, bosses, owned, player-spawned and starred mobs stay drawn.
+Closing by more than one block within a second keeps a body visible for three seconds.
+That estimates approach, not aggression. Island and server changes, missing position,
+hook failure or a failed read clear the plan. Other features keep their own limits.
+
+The shared `mob.name` reader supplies the name. Only an exact Sludge match ignoring
+case counts. Coleweight checks for Sludge in stand names and our CommissionTargets
+uses Sludge for Sludge Slayer. SkyHanni's HighlightMiningCommissionMobs supplies
+the 5,000, 10,000 and 25,000 health examples. Bayou Sludge, Corrupted Sludge and
+unlabelled slimes stay drawn. Beyond 48 blocks Sludges stay drawn and uncounted.
+In tight piles a body whose tag went to a neighbour stays drawn. A tag must match
+a hidden body's line within 1.5 blocks sideways and 0–4 above its feet. A drawn
+mob's claim always wins, even if this leaves extra tags.
+
+Record the Jungle with `/sbu record` using the optional Sludge crowds step. Verify
+the level, icon and health format, visible slime bodies and tag pairing, whether
+crowds still form, typical counts against 25, approach speed and FPS in the same view
+with the switch off and on. Existing recordings show Sludge Juice and Bayou Sludge only.
+
 ## How it works
 
 Presets check the island every 20 ticks and respond to settings immediately. Only a changed

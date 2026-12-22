@@ -64,7 +64,7 @@ public final class MinionHelper implements Feature {
     static final ValueKey<Long> PLACED = ValueKey.of("items.minions_placed", Long.class);
     static final ValueKey<Long> SLOTS = ValueKey.of("items.minion_slots", Long.class);
     static final ValueKey<Long> ATTENTION = ValueKey.of("items.minions_attention", Long.class);
-    private static final ValueKey<Boolean> VISIBLE = ValueKey.of("items.minions_visible", Boolean.class);
+    static final ValueKey<Boolean> VISIBLE = ValueKey.of("items.minions_visible", Boolean.class);
     private static final ValueKey<Element> CARD = ValueKey.of("items.minions_card", Element.class);
     private static final Id STATUS_EVENT = Id.of("items.minion_status");
     private static final Id READY_EVENT = Id.of("items.minion_ready");
@@ -124,6 +124,8 @@ public final class MinionHelper implements Feature {
         attention = context.own(values.publish(ATTENTION));
         visible = context.own(values.publish(VISIBLE));
         card = context.own(values.publish(CARD));
+        // Claim the shared Minions position before registering. Close in reverse order.
+        visible.set(false);
         context.own(context.service(Hud.class).add(widget()));
         context.own(this::clearProviders);
         for (Setting<?> s : List.of(PANEL, CRAFTED_LABELS, CHEAPEST, ROWS, PRICE, HUD, STATUS_ALERT, SOUND, OK)) {
@@ -319,12 +321,16 @@ public final class MinionHelper implements Feature {
         active = current;
     }
 
-    private static HudWidget widget() {
+    static HudWidget widget() {
         var example = new MinionStatus.Entry("Snow Minion", 11, 1, "BLOCKED");
         return HudWidget.builder("items.minion_helper").name("Minions")
                 .placement(Placement.below(Id.of("items.sack_contents"), 4))
                 .show(Show.ALWAYS).activity(PLACED, SLOTS, ATTENTION)
+                .happening(v -> v.get(InfernoMinion.RECENT).orElse(false))
                 .content(v -> {
+                    if (v.get(InfernoMinion.RECENT).orElse(false)) {
+                        return v.get(InfernoMinion.CARD).orElse(Element.EMPTY);
+                    }
                     if (!v.get(VISIBLE).orElse(false)) return Element.EMPTY;
                     return v.get(CARD).orElseGet(() -> v.get(HudWidget.EXPANDED).orElse(false)
                             ? Ui.card("Minions", Ui.hint("Tab list Minions widget not shown")) : Element.EMPTY);

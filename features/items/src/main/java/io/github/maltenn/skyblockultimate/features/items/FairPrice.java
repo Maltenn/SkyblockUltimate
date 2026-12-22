@@ -36,7 +36,8 @@ final class FairPrice {
 
     static boolean upgraded(SkyblockItem item) {
         return item.stars() > 0 || item.hotPotatoBooks() > 0 || item.recombobulated() || item.artOfWar()
-                || !item.enchantments().isEmpty() || !item.gems().isEmpty();
+                || !item.enchantments().isEmpty() || !item.gems().isEmpty()
+                || !item.unlockedGemSlots().isEmpty();
     }
 
     static long staleHours(Prices prices, Instant now, long limit) {

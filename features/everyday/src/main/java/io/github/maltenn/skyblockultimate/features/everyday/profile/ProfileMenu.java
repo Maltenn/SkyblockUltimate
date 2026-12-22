@@ -12,7 +12,21 @@ final class ProfileMenu implements ClientMenus.Model {
     private final Runnable close, release;
     private final Deque<View> history = new ArrayDeque<>();
     private record View(String key, Page page) {}
+    private NetWorthTracker net;
+
+    void attach(NetWorthTracker tracker, boolean list) {
+        net = tracker;
+        if (!list) view = new View(view.key, first(view.key));
+    }
     private View view;
+
+    private boolean visible(String key) {
+        return net != null && key.equals(book.current().key()) && net.visible();
+    }
+
+    private boolean available(Page page) {
+        return page == Page.PROFILES || (page == Page.NETWORTH ? visible(view.key) : ProfilePages.known(sheet()).contains(page));
+    }
     private long version;
     private boolean closed;
 
@@ -25,18 +39,18 @@ final class ProfileMenu implements ClientMenus.Model {
     }
 
     private Page first(String key) {
-        return ProfilePages.known(book.own(key).orElseThrow()).stream().findFirst().orElse(Page.PROFILES);
+        return ProfilePages.known(book.own(key).orElseThrow()).stream().findFirst().orElse(visible(key) ? Page.NETWORTH : Page.PROFILES);
     }
 
     private ProfileSheet sheet() { return book.own(view.key).orElse(book.current()); }
     public int rows() { return 6; }
     public long version() { return version; }
     public String title() { return sheet().name() + " · " + ProfilePages.title(view.page); }
-    public List<MenuItem> items() { return ProfilePages.render(sheet(), book.profiles(), view.page, now.getAsLong()); }
+    public List<MenuItem> items() { return ProfilePages.render(sheet(), book.profiles(), view.page, now.getAsLong(), visible(view.key) ? net : null); }
 
     void changed() {
         if (book.own(view.key).isEmpty()) view = new View(book.current().key(), first(book.current().key()));
-        if (view.page != Page.PROFILES && !ProfilePages.known(sheet()).contains(view.page))
+        if (!available(view.page))
             view = new View(view.key, first(view.key));
         version++;
     }
@@ -55,7 +69,7 @@ final class ProfileMenu implements ClientMenus.Model {
         View next;
         if (slot >= 0 && slot < Page.values().length) {
             Page tab = Page.values()[slot];
-            if (tab != Page.PROFILES && !ProfilePages.known(sheet()).contains(tab)) return;
+            if (!available(tab)) return;
             next = new View(view.key, tab);
         } else if (view.page == Page.PROFILES && slot >= 9 && slot < 9 + book.profiles().size()) {
             String key = book.profiles().get(slot - 9).key();

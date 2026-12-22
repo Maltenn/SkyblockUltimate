@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -294,6 +295,11 @@ public final class GameSession {
                             n.firstTickId(), n.lastTickId(), n.gameTime(), n.gameTimeAtMillis(), n.pings(),
                             n.listedLatency(), n.clientGapMillis(), fresh));
                     fresh = false;
+                }
+            }
+            case Facts.Heartbeat beat -> {
+                if (onHypixel && kernel.events().hasSubscribers(ServerHeartbeat.class)) {
+                    kernel.events().post(new ServerHeartbeat(beat.count(), beat.atMillis()));
                 }
             }
             case Facts.Location newLocation -> {

@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.net.NetworkWindow;
+import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 
 public final class NetworkCapture {
@@ -11,8 +13,12 @@ public final class NetworkCapture {
     private long generation;
     private int ticks;
 
-    public NetworkCapture(FactQueue queue) {
+    /** @param heartbeatsWanted whether anything needs single server ticks right now */
+    public NetworkCapture(FactQueue queue, BooleanSupplier heartbeatsWanted) {
         this.queue = queue;
+        NetworkHooks.heartbeats((count, at) -> {
+            if (heartbeatsWanted.getAsBoolean()) queue.offer(new Facts.Heartbeat(count, at));
+        });
     }
 
     public void tick(Minecraft client) {

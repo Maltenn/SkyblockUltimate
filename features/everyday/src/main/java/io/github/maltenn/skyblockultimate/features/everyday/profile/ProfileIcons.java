@@ -4,7 +4,7 @@ import java.util.*;
 
 final class ProfileIcons {
     private static final Map<String, String> ICONS = Map.ofEntries(
-            Map.entry("overview", "nether_star"), Map.entry("skills", "experience_bottle"),
+            Map.entry("networth", "gold_block"), Map.entry("overview", "nether_star"), Map.entry("skills", "experience_bottle"),
             Map.entry("combat", "golden_sword"), Map.entry("gear", "armor_stand"),
             Map.entry("wardrobe", "leather_chestplate"), Map.entry("inventory", "chest"),
             Map.entry("sacks", "bundle"), Map.entry("profiles", "player_head"),

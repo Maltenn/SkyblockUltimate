@@ -86,6 +86,24 @@ public interface SlotOverlays {
     /** Replaces vanilla durability wherever the stack is drawn, including the hotbar. First answer wins. */
     Subscription addBar(Id owner, BarProvider provider);
 
+    /**
+     * A bar that moves with time, such as a recovering ability. Asked once per frame for each drawn
+     * stack, uncached, and drawn finer than one GUI pixel. It wins over {@link #addBar}; the first
+     * answer wins. Answer in constant time, and keep it registered only while something moves.
+     */
+    @Experimental
+    default Subscription addMovingBar(Id owner, BarProvider provider) {
+        return addBar(owner, provider);
+    }
+
+    /**
+     * Asks the {@link #add} and {@link #addFirst} providers again in the next frame instead of up to
+     * a second later. Call it when a shown text changes, not every tick.
+     */
+    @Experimental
+    default void refreshMarks() {
+    }
+
     @Experimental
     @FunctionalInterface
     interface BarProvider {

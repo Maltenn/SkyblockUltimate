@@ -29,9 +29,11 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
+import io.github.maltenn.skyblockultimate.core.command.ModCommandRegistry;
 import io.github.maltenn.skyblockultimate.core.command.RadialRegistry;
 import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
@@ -126,6 +128,7 @@ public final class StandardServices {
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
+    private final ModCommandRegistry modCommands;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final SignSuggestionRegistry signSuggestions;
@@ -343,6 +346,8 @@ public final class StandardServices {
         radialMenus = new RadialRegistry(kernel.clientThread(), errors);
         services.register(MenuButtons.class, menuButtons);
         services.register(RadialMenus.class, radialMenus);
+        modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
+        services.register(ModCommands.class, modCommands);
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
         services.register(Recipes.class, recipes);
@@ -479,6 +484,8 @@ public final class StandardServices {
     public CommandAliasRegistry commandAliases() { return commandAliases; }
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
+
+    public ModCommandRegistry modCommands() { return modCommands; }
     public void registerPrices(Kernel kernel, Prices prices) {
         kernel.services().register(Prices.class, prices);
         var graph = new CraftGraph(recipes, prices);

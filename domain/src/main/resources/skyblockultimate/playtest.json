@@ -58,6 +58,26 @@
           "enable": ["everyday.profile"]
         },
         {
+          "id": "profile_networth",
+          "title": "Profile net worth",
+          "where": "Anywhere on SkyBlock",
+          "optional": true,
+          "todo": [
+            "Open /wardrobe, /pets and /accessories",
+            "Open your Ender Chest and one backpack",
+            "Run /sbu pv and open Net worth",
+            "Move an item from inventory to a backpack"
+          ],
+          "judge": [
+            "Each category shows when it was seen",
+            "Worn armor is not counted twice",
+            "Soulbound items are listed apart",
+            "Total moves only when items move"
+          ],
+          "features": ["qol-networth"],
+          "enable": ["everyday.profile"]
+        },
+        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [
@@ -643,7 +663,7 @@
             "Hold Shift on one of them",
             "Check Essence in Tab and a Pickonimbus tooltip",
             "Hover an egg and larva, then check community upgrades",
-            "Check levels in Dungeon Classes"
+            "Check labels in Dungeon Classes, Choose Pet, Bazaar books"
           ],
           "judge": [
             "Enchants are grouped and coloured",
@@ -1042,6 +1062,34 @@
           ],
           "enable": [
             "items.minion_helper",
+            "items.minion_storage"
+          ],
+          "optional": true
+        },
+        {
+          "id": "inferno_minion",
+          "title": "Inferno minion fuel and profit",
+          "where": "Private Island, with an Inferno Minion",
+          "todo": [
+            "Record with /sbu record",
+            "Turn on the guard, open a fuelled Inferno Minion",
+            "Hover the fuel and the pickup button",
+            "Click the fuel once and do not repeat",
+            "Collect one stack, then use Collect All",
+            "Add one more fuel of the same kind"
+          ],
+          "judge": [
+            "Fuel kind and count match the slot",
+            "With the guard on, the first click is stopped",
+            "Collect All is never stopped",
+            "Profit rises by the loot, falls by the added fuel",
+            "Note seconds between actions with and without fuel"
+          ],
+          "features": [
+            "qol-inferno"
+          ],
+          "enable": [
+            "items.inferno_minion",
             "items.minion_storage"
           ],
           "optional": true
@@ -3132,6 +3180,32 @@
             "mining.compass",
             "mining.metal",
             "mining.gem_profit"
+          ],
+          "optional": true
+        },
+        {
+          "id": "sludge_crowd",
+          "title": "Sludge crowds",
+          "where": "Crystal Hollows, Jungle",
+          "todo": [
+            "Record with /sbu record",
+            "Turn on performance.sludge",
+            "Set crowd to 10 if few Sludges are near",
+            "Stand still, then walk into the crowd and hit one",
+            "Leave the crowd, then come back"
+          ],
+          "judge": [
+            "Far Sludges and their tags vanish",
+            "Near, hit and aimed-at Sludges stay drawn",
+            "No flicker at the edge",
+            "All are back after you leave the crowd",
+            "Nothing you cannot see hurts you"
+          ],
+          "features": [
+            "perf-sludge"
+          ],
+          "enable": [
+            "performance.sludge"
           ],
           "optional": true
         },
@@ -5382,6 +5456,29 @@
           "optional": true
         },
         {
+          "id": "breaker",
+          "title": "Dungeonbreaker charges",
+          "where": "Any dungeon floor, Dungeonbreaker",
+          "todo": [
+            "Record with /sbu record",
+            "Hold it, mine until charges drop",
+            "Mine with 0 charges, then wait"
+          ],
+          "judge": [
+            "Slot number and card show charges",
+            "Card shows full in once it refills",
+            "Card and number gone when full",
+            "Note any recharge line in its lore"
+          ],
+          "features": [
+            "dungeon-breaker"
+          ],
+          "enable": [
+            "dungeons.breaker"
+          ],
+          "optional": true
+        },
+        {
           "id": "term_practice",
           "title": "Terminal practice",
           "where": "Anywhere, e.g. the Hub",
@@ -6374,6 +6471,28 @@
           ],
           "features": ["diana-rates"],
           "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
+          "optional": true
+        },
+        {
+          "id": "diana_lootshare",
+          "title": "Diana loot share",
+          "where": "Hub, while Diana is mayor, with a friend",
+          "todo": [
+            "Record with /sbu record",
+            "Let a friend dig up a rare mob",
+            "Hit it with melee until the line shows, then stop",
+            "Let your friend kill it",
+            "Repeat on another one with a single weak hit"
+          ],
+          "judge": [
+            "No loot share row before your first hit",
+            "Percent rises only with your own hits",
+            "LOOT SHARE line in chat after ~Secured",
+            "Note if loot came although the row was below 100%",
+            "Your own rare mob shows no loot share row"
+          ],
+          "features": ["diana-lootshare"],
+          "enable": ["world.diana_rare", "fishing.lootshare"],
           "optional": true
         },
         {

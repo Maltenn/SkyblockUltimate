@@ -23,6 +23,43 @@ example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other 
 retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
 setting. The viewer defaults on and `everyday.profile.profiles_kept` defaults to 12 (1–30).
 
+### Net worth
+
+Open the gold block in slot 8 of `/sbu pv` on the active profile. Profiles stays at slot 7.
+The breakdown appears after a reading. Hover for the largest stacks, missing price count,
+pricing method and age. The oldest contributing reading sets the category age. A warning
+marks stale readings. Reopen missing menus to fill gaps. The optional card shows the total
+and sellable portion. Nothing is uploaded or requested.
+
+- Purse comes from the sidebar. Bank uses the tab balance, including the full co-op share.
+  The ≈ sign reflects rounding of k, M and B balances.
+- Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
+  that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
+  active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
+- Sacks use known quantities and the oldest entry time. Ender Chest and backpacks use
+  one storage estimate. Donated museum value is separate by default. Both estimates
+  follow their source features' valuation and lack per-item detail. Moves involving
+  cached storage can temporarily double count until both sources refresh.
+- Soulbound and Co-op Soulbound lore and donated items mark locked value. Equipment
+  names and storage lack binding data, so their estimates fall under sellable.
+  Unpriced items contribute no estimate. Upgrades enter only through the equipped
+  wardrobe estimate when fewer than four armor pieces have prices.
+- Personal vault, minions and their storage, essence, quiver, fishing, potion and candy
+  bags, toolkits and Rift inventory remain uncounted.
+
+Search settings under `everyday.profile`. `networth` defaults on. `networth_price` defaults
+to `auto` (normal valuation). `instant_sell` tries Bazaar sell, BIN then NPC. `sell_order`
+uses Bazaar buy then BIN. `lowest_bin` prefers BIN over Bazaar sell. Ironman, Stranded,
+Bingo and NPC valuation use NPC prices for individual items in every mode.
+`networth_museum` and `networth_card` default off. `networth_soulbound` defaults on.
+Turning it off preserves the split and removes bound value from the total.
+`networth_top` defaults to 5 (1–10), `networth_stale_hours` to 72 (1–720).
+`networth_step` defaults to 0 (off). See [widget values and the crossing trigger](customization.md#profile-viewer).
+`profile.known_worth` keeps its original scope.
+
+Pending live recordings include solo and co-op bank suffixes, worn wardrobe columns,
+active pet lore, a borrowed museum item and an Ironman profile.
+
 **Later: other players.** Pages consume version 1 of `ProfileSheet`. A future
 `SheetSource.remote(name)` alongside `own(key)` could fetch a sheet another player explicitly
 opted in to publish. Sharing would default off under [backend privacy rules](backend.md).
@@ -1718,6 +1755,14 @@ In `/sbu settings timers`, press `toggle` for the same single-click action,
 `reset` to discard a run. These switches turn themselves off. A pause alone
 does not save a best.
 
+**Typed or on a key.** `/sbu timer` lists the three timers. `/sbu timer 4m` starts the first free
+countdown, and `start`, `pause`, `finish` and `reset` take a letter or the timer's own name:
+`/sbu timer start b 90s`, `/sbu timer pause gem run`. Lengths read `90s`, `4m`, `1h30m`, `4:00` or
+`1:02:03`. A length turns the slot into a countdown and stays its setting. `pause` also resumes.
+Leave the slot out when only one timer runs. Two running timers ask which one you mean, and a
+running countdown is never taken over unless you name it. Any of these can go on a command key,
+for example `/sbu key set 1 sbu timer pause a`.
+
 To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
 `stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
 set B's `start_on` to `timers.zero`. Trigger actions run on the next tick.
@@ -1758,7 +1803,7 @@ States are `idle`, `running`, `paused` and `done`. The same prefix gives
 off clears the best value without deleting the record.
 
 Every trigger carries `slot` and `name`. When present, `source` is `click`,
-`setting`, `trigger` or `chat`.
+`setting`, `trigger`, `chat` or `command`.
 
 | Trigger | Additional fields |
 | --- | --- |
@@ -1768,8 +1813,7 @@ Every trigger carries `slot` and `name`. When present, `source` is `click`,
 | `timers.warning` | `seconds_left` |
 | `timers.zero` | `seconds`, `repeat` |
 
-**Outside this release.** A typed `/sbu timer` and bindings through `/sbu key`
-need a feature command API. A chat-field hint via `TextInputs` would risk
+**Outside this release.** A chat-field hint via `TextInputs` would risk
 sending the text to the server on a second Enter. Automatic starts match
 trigger names only. Rules can filter fields such as dungeon floor but cannot
 start timers. Laps, split lists, extra slots, mining scores (blocks or powder),

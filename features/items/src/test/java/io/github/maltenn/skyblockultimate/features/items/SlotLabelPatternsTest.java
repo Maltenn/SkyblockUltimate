@@ -34,7 +34,18 @@ class SlotLabelPatternsTest {
                 Map.entry(SlotLabelPatterns.CLASS_LEVEL, "[Lvl 1] Rabbit"),
                 Map.entry(SlotLabelPatterns.CATACOMBS, "Catacombs Floor VII"),
                 Map.entry(SlotLabelPatterns.LEVEL_SUFFIX, "Zombie"),
-                Map.entry(SlotLabelPatterns.BAZAAR_BOOK, "BUY Sharpness V"));
+                Map.entry(SlotLabelPatterns.BAZAAR_BOOK, "BUY Sharpness V"),
+                Map.entry(SlotLabelPatterns.CHIP_MENU, "Manage Crops"),
+                Map.entry(SlotLabelPatterns.CHIP_LEVEL, "Level V"),
+                Map.entry(SlotLabelPatterns.ESSENCE_MENU, "Wither Essence Shop"),
+                Map.entry(SlotLabelPatterns.ESSENCE_OWNED, "You currently own none"),
+                Map.entry(SlotLabelPatterns.CHOOSE_PET, "Choose Pet Skin"),
+                Map.entry(SlotLabelPatterns.PET_LEVEL, "Unequip: [Lvl 3] Bee"),
+                Map.entry(SlotLabelPatterns.PET_EXCEPTION, "Only if:"),
+                Map.entry(SlotLabelPatterns.BINGO_CARD, "Bingo Shop"),
+                Map.entry(SlotLabelPatterns.BINGO_DONE, "GOAL NOT REACHED"),
+                Map.entry(SlotLabelPatterns.BINGO_RANK, "You were the first to"),
+                Map.entry(SlotLabelPatterns.TOOLKIT, "Hunting Toolkit"));
         for (var pattern : SlotLabelPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String example : pattern.examples()) {

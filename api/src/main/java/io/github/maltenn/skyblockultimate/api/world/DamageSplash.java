@@ -1,32 +1,36 @@
-package io.github.maltenn.skyblockultimate.features.combat;
+package io.github.maltenn.skyblockultimate.api.world;
 
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.math.BigDecimal;
 import java.util.Optional;
 
-final class DamageSplash {
+@Experimental
+public final class DamageSplash {
+    private DamageSplash() {}
+
     // Name tag of an invisible armor stand, read as plain text (crit digits are coloured one by one).
     // Uncommaed digits: SkyHanni REGEX-TEST; commas and suffixes: Skyblocker CompactDamageTest.java inputs;
     // k/M/B: SBO LootshareDisplay.kt and Skysoft DamageSplashText.kt accept compacted splashes.
     /** Source: SkyHanni DamageIndicatorManager.kt (damage), Skyblocker CompactDamage.java, SBO LootshareDisplay.kt; OBSERVED */
-    static final TextPattern PATTERN = TextPattern.of("combat.damage_splash",
+    public static final TextPattern PATTERN = TextPattern.of("combat.damage_splash",
             "(?<frame>[✧✯]?)(?<amount>(?:[0-9]{1,3}(?:,[0-9]{3})++|[0-9]++)(?:\\.[0-9]+)?[kKmMbB]?)"
                     + "(?<close>[✧✯]?)(?<suffix>[❤⚔☄♞+✷ﬗ✧✯]*)",
             "86761", "✧3470472✧", "133,972⚔", "✧4,949✧☄", "✧7,214✧", "179,481,824,995",
             "✧1.25M✧✷", "3.5kﬗ+", "2B",
             "12,345", "987", "✧1,234,567✧", "✯98,765,432✯", "5,000❤", "✧45,210✧♞");
 
-    record Splash(long amount, String frame, String close, String suffix) {
-        Splash(long amount, String frame, String suffix) {
+    public record Splash(long amount, String frame, String close, String suffix) {
+        public Splash(long amount, String frame, String suffix) {
             this(amount, frame, frame, suffix);
         }
 
-        boolean crit() {
+        public boolean crit() {
             return !frame.isEmpty() || !close.isEmpty();
         }
     }
 
-    static Optional<Splash> parse(String text) {
+    public static Optional<Splash> parse(String text) {
         if (text.length() > 64 || text.isEmpty() || "0123456789✧✯".indexOf(text.charAt(0)) < 0) {
             return Optional.empty();
         }

@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.TimerClock.St
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -141,6 +142,74 @@ public final class Timers implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> slots.forEach(Slot::loadBest)));
         context.own(() -> { if (listening != null) listening.close(); });
         inputs();
+        context.own(context.service(ModCommands.class).add(context.featureId(), "timer", new ModCommands.Command() {
+            @Override public String run(String input) { return command(input); }
+            @Override public List<String> suggest(String typed) { return suggestions(); }
+        }));
+    }
+
+    private List<String> names() {
+        List<String> names = new ArrayList<>();
+        for (Slot slot : slots) names.add(slot.spec.letter);
+        for (Slot slot : slots) names.add(slot.display);
+        return names;
+    }
+
+    private List<String> suggestions() {
+        List<String> lines = new ArrayList<>(List.of("5m"));
+        for (String action : List.of("start", "pause", "finish", "reset")) {
+            for (Slot slot : slots) {
+                boolean custom = !slot.display.equals(slot.spec.fallback);
+                lines.add(action + " " + (custom ? slot.display : slot.spec.letter));
+            }
+        }
+        return lines;
+    }
+
+    private String command(String text) {
+        TimerInput input = TimerInput.parse(text, names());
+        if (input.action() == TimerInput.Action.LIST) {
+            return String.join(" · ", slots.stream().map(Slot::status).toList());
+        }
+        Slot slot = pick(input);
+        return switch (input.action()) {
+            case START -> slot.startTyped(input.seconds());
+            case TOGGLE -> {
+                if (slot.clock.state() != RUNNING && slot.clock.state() != PAUSED) yield slot.display + " is not running";
+                slot.toggle("command");
+                yield slot.status();
+            }
+            case FINISH -> {
+                if (slot.clock.state() != RUNNING && slot.clock.state() != PAUSED) yield slot.display + " is not running";
+                slot.finish("command");
+                // A stopwatch already shows its own line with the time.
+                yield slot.clock.mode() == STOPWATCH ? "" : slot.display + " stopped";
+            }
+            case RESET -> {
+                slot.reset("command");
+                yield slot.display + " reset";
+            }
+            case LIST -> throw new IllegalStateException();
+        };
+    }
+
+    /** Letters win over names. Without either, the one timer the action makes sense for. */
+    private Slot pick(TimerInput input) {
+        for (Slot slot : slots) if (slot.spec.letter.equalsIgnoreCase(input.slot())) return slot;
+        for (Slot slot : slots) if (slot.display.equalsIgnoreCase(input.slot())) return slot;
+        boolean starts = input.action() == TimerInput.Action.START;
+        List<Slot> fitting = slots.stream().filter(slot -> {
+            boolean busy = slot.clock.state() == RUNNING || slot.clock.state() == PAUSED;
+            if (!starts) return busy;
+            return !busy && (input.seconds() == TimerInput.NONE || slot.clock.mode() == COUNTDOWN);
+        }).toList();
+        if (starts && fitting.isEmpty()) {
+            throw new IllegalArgumentException(input.seconds() == TimerInput.NONE ? "All timers are running"
+                    : "No free countdown. Name one: /sbu timer start a " + TimerFormat.compact(input.seconds()));
+        }
+        if (!starts && fitting.isEmpty()) throw new IllegalArgumentException("No timer is running");
+        if (!starts && fitting.size() > 1) throw new IllegalArgumentException("Which timer? Add a, b, c or its name");
+        return fitting.getFirst();
     }
 
     private void forget() {
@@ -352,6 +421,30 @@ public final class Timers implements Feature {
                 clicked = now;
                 toggle("click");
             }
+        }
+
+        String status() {
+            long now = time.millis();
+            String shown = TimerFormat.clock(clock.mode() == COUNTDOWN ? clock.left(now) : clock.elapsed(now), false);
+            return display + " " + switch (clock.state()) {
+                case RUNNING -> shown;
+                case PAUSED -> shown + " (paused)";
+                case IDLE, DONE -> "ready";
+            };
+        }
+
+        /** A typed length turns the slot into a countdown of that length. */
+        String startTyped(long length) {
+            if (length != TimerInput.NONE) {
+                settings.set(spec.mode, "countdown");
+                settings.set(spec.seconds, length);
+            } else if (clock.state() == RUNNING) {
+                return display + " is already running";
+            }
+            // A paused run would otherwise go on with its old length.
+            if (length != TimerInput.NONE && clock.state() == PAUSED) clock.reset();
+            start("command");
+            return status();
         }
 
         void automatic(boolean stop, String source) {

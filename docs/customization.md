@@ -17,6 +17,19 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | `profile.known_worth` | Long | Positive value of known items in coins, absent at zero |
 | `profile.profiles_known` | Long | Retained profiles including alpha |
 | `profile.open` | Boolean | The local viewer is open |
+| `profile.networth` | Long | Active profile estimate after exclusions |
+| `profile.networth_sellable` | Long | Estimated sellable portion including coins |
+| `profile.networth_soulbound` | Long | Bound portion even if excluded by the soulbound setting |
+| `profile.networth_coins` | Long | Purse plus approximate bank |
+| `profile.networth_categories` | Long | Known sources including separately shown museum |
+| `profile.networth_oldest_hours` | Double | Age of oldest source at computation |
+| `profile.networth_top` | String | Most valuable priced stack name when available |
+
+Net worth keys appear with local readings and reset on profile switches.
+`profile.networth_crossed` supplies `total` and the highest crossed `threshold` in coins.
+Set `everyday.profile.networth_step` above zero to choose the interval. The first reading
+after activation, join, transfer or profile change is silent. Price refreshes and settings
+changes do not fire it. There is no built-in alert.
 
 ### Item values
 
@@ -31,6 +44,9 @@ on to stop features, your own widgets and rules. A small **Paused** chip stays a
 Switch it off or restart the game to resume. **Resume after (minutes)** remembers your preferred
 timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause restarts the
 countdown. The chip rounds remaining minutes up.
+
+`/sbu pause` switches it from chat or a command key, `/sbu pause 15` pauses for 15 minutes and
+`/sbu pause off` resumes. A typed number is remembered like the setting.
 
 Your switches stay as you set them. Edits you make while paused are saved and apply when
 you resume. Features start fresh for your current island. Saved data stays intact, but trackers
@@ -50,7 +66,6 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 
 ### Not in this run
 
-- A `/sbu pause [minutes|off]` command or key bind. Both could use `kernel.settings().set(PauseGate.SWITCH, ...)`.
 - A pause line in `/sbu status`, a warning at playtest start, dimmed or marked settings rows
   and an explanation in the empty HUD editor.
 - Per-area pauses. Add-ons can introduce new areas, and a free-text selector needs input tests.
@@ -95,6 +110,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
+| [Sludge crowds](performance.md#sludge-crowds-performancesludge) | Hide distant Sludges and their tags in Crystal Hollows crowds | `performance.sludge` (off by default) |
 | [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
@@ -219,6 +235,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon salvage](prices.md#dungeon-salvage-546-itemsdungeon_salvage) | Marks dungeon drops safe to salvage or sell, guards good ones | `items.dungeon_salvage` with `marks`, `tooltip`, `guard`, `safe_value`, `keep_quality`, `keep_starred`, `keep_shiny` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Learned storage and stack XP, actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
+| [Inferno minion](prices.md#inferno-minion) | Fuel cost, daily range, profit and a brief collection card | `items.inferno_minion` with `panel`, `expected`, `rare`, `after_collect`, `guard` (off), `guard_grade` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.vote_check`, `.hide_chatter`, `.sound` |
 | [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
@@ -275,7 +292,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
 | [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.air_alert`, `.air_alert_seconds`, `.air_sound`, `.vitality_alert_percent` |
-| [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
+| [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, estimated melee share, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other`, `.alert_end`, `.lootshare`, `.lootshare_alert` and `.lootshare_percent` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
 | [Diana Magic Find](combat-fishing.md#diana-magic-find) | Last, best, average, trend and drop counts by reward | `world.diana_magic_find` with `.hud`, `.scope`, `.rows`, `.show_missing`, `.record_line` and `.sound` |
@@ -292,6 +309,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Water Board](dungeons.md#water-board-dungeonswater_board) | `dungeon.water_board_` values `state`, `next`, `next_in`, `steps_left`, `finish`, `gates` | `dungeons.water_board.enabled`, `.marks`, `.path`, `.preview`, `.hud`, `.color_next`, `.color_later` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
+| [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
@@ -1023,6 +1041,12 @@ To keep a warning when hiding the flames, use
 `performance.smart_skip_available` (Boolean, hook health) and `performance.smart_skip_entities`
 (Long, armor stands skipped per frame).
 
+[Sludge crowds](performance.md#sludge-crowds-performancesludge) publishes
+`performance.sludge_active` (Boolean, crowd gate open), `performance.sludge_available`
+(Boolean, render hook working), `performance.sludge_near` (Long, confirmed bodies counted)
+and `performance.sludge_hidden` (Long, bodies hidden by this feature, absent at zero).
+No built-in card, triggers, alerts or sounds.
+
 [Night Vision](performance.md#night-vision-performancenight_vision) publishes
 `performance.night_vision_active` (rule applies here) and `performance.night_vision_available`
 (hook health) as Booleans. The Long `performance.night_vision_strength` gives the drawn
@@ -1418,6 +1442,8 @@ supplies `expression` and `answer`.
 
 ### Other feature triggers
 
+Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel` or `minion`). Unknown amounts in coins are omitted.
+
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
@@ -1442,6 +1468,11 @@ Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, 
 Diana chains supply `diana.chain_dug` (`index`, `length`, `active`, Boolean `started`), `diana.chain_finished` (`length`, `minutes` since first seen, `active`) and `diana.chain_failed` (`reason` of `death` or `expired`, `index`, `length`, `active`).
 Diana guesses supply `diana.burrow_guessed` (`x`, `y`, `z`, `exact`, `radius`, `distance`, `points`, `source`, `candidate` starting at 1) and `diana.guess_cleared` (`x`, `y`, `z`, `reason` of `found`, `dug`, `disproven`, `invalid`, `replaced` or `expired`). Resets are silent.
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
+Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
+Melee hits only. Ability and arrow damage is not counted.
+The shown assisted encounter supplies `diana.lootshare_damage` (Long) and `diana.lootshare_contested` (Boolean) after matched damage. Known maximum health adds `diana.lootshare_progress` (Long, 0–100 toward the target) and `diana.lootshare_secured` (Boolean).
+The `diana.lootshare_secured` trigger carries `kind`, `damage` and `percent` of maximum health. With `fishing.lootshare.enabled`, `diana.lootshare_result` adds `secured`, `contested` and `received` for each such kill. Unknown percent is -1. One LOOT SHARE message pairs with one kill within five seconds either way, oldest first. Neither trigger includes names.
+
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
 Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `diana.share_filled` (`kind`, `channel`), `diana.share_sent` (`kind`, `channel`), `diana.share_received` (`kind`, `sender`, `channel`, `distance`) and `diana.share_cleared` (`kind`, `sender`, `reason`).
 Diana Sphinx supplies values `diana.sphinx_question`, `diana.sphinx_answer`, `diana.sphinx_state`, `diana.sphinx_right` and `diana.sphinx_wrong` and triggers `diana.sphinx_question` (`question`, `known`), `diana.sphinx_answer` (`question`, `letter`, `text`), `diana.sphinx_unknown` (`question`), `diana.sphinx_mismatch` (`question`, `answer`) and `diana.sphinx_result` (`right`, `question`).
@@ -1565,6 +1596,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
+- Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
 - **Services** (`core/StandardServices`, built by the platform and by
   `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),
@@ -1680,6 +1712,19 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `garden.phantomleaf_found` | None | Success line during a hunt |
 | `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |
 | `garden.weight_complete` | `weight` | First complete score on this profile after baseline |
+
+### Dungeonbreaker
+
+| Value | Type | Available when |
+| --- | --- | --- |
+| `dungeons.breaker_charges` | Long | Known count in a dungeon, including zero from chat |
+| `dungeons.breaker_max` | Long | Capacity known from lore |
+| `dungeons.breaker_full_seconds` | Long | Below full with at least two measured increases |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `dungeons.breaker_empty` | `max`, `source` (lore or chat) | Positive count falls to zero, never on a baseline |
+
 ## Dungeon copilot
 
 | Value or trigger | Meaning |
