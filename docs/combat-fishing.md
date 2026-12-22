@@ -5799,3 +5799,59 @@ checks cached values each frame.
 Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
 (including Kuudra and private islands), changes to lava physics or bobbers,
 and hiding fire particles in lava.
+
+## Fishing hotspots (`fishing.hotspots`)
+
+Hold a rod or cast your own bobber to see nearby bonuses and distances. Guidance stays
+on for 60 seconds after the last bobber sighting. The card disappears when there is
+neither a hotspot nor a radar estimate. Hold the details key for other spots and the
+number of locations learned here.
+
+- A visible `HOTSPOT` stand gives the centre. The bonus can arrive on a second stand
+  one read later. Until then the label simply says Hotspot.
+- Water dust and Crimson Isle smoke give the median surface height. Eight votes for
+  the most common half-block radius bring up a pink ring. Before measurement the
+  inside check uses 5 blocks on Crimson Isle and Torrhus Canyon, 4 in the Hub,
+  Jerry's Workshop and Lotus Atoll, and 3 elsewhere.
+- Your bobber turns the ring green within a quarter block of the edge or anywhere
+  inside it, up to 3 blocks above or below the surface. The card warns when you miss
+  by up to 3 blocks. With a Hotspot Sinker it estimates double the displayed amount
+  on the card only.
+
+Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
+destination. Within 15 blocks a live tag wins, then a location you have seen on this
+island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
+use the radar again or wait 90 seconds to clear it. No click changes or chat output.
+The local tracker stores up to 64 positions per island, merging sightings within
+6 blocks. It uses only your own sightings.
+
+Under `fishing.hotspots.`, `enabled`, `markers`, `ring`, `card`, `radar`, `learn`
+and `gone_line` start on. A spot fished within 30 seconds gets one quiet line after
+a second missing within 40 blocks. Server and island changes reset the watch.
+`spawn_line` starts off and covers only new tags within 32 blocks after the initial
+read. Set `wanted` to comma-separated parts of bonus names such as `sea creature,
+double hook` to dim others and filter spawn lines. Blank accepts all.
+
+Values under `fishing.hotspot_` include `count`, `in`, `bonus`, `stat`, `nearest_bonus`,
+`nearest_distance`, `guess_distance` (metres), `guess_source` (live, seen or guess)
+and `card`. The `entered` trigger carries stat and bonus. The `gone` and `seen` triggers
+accompany their lines and add x, y and z. Only `seen` adds distance.
+
+The feature requests mob scans while fishing or tracking radar and can use shared
+snapshots for values. Only nearby candidate lines need bonus matching. Dust and smoke
+watches run while tags are known, flames for 1.5 seconds per use. Client particles
+are a fallback without packet counts or spread. Unchanged markers reuse their shapes.
+
+### Not verified yet
+
+- Record both plain tags, raw glyphs or symbols, spaces, shard wording, stand offsets
+  and whether the server already doubles the bonus with a Hotspot Sinker.
+- Check dust count 0 and x spread 1, smoke counts 2 and 5, island radii and pet dust.
+- Measure flame count, spacing, duration and landing error against real hotspots.
+- Check lifetime and simultaneous hotspot counts per island. Wiki estimates disagree.
+
+### Not in this run
+
+Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
+shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
+and using `fishing.hotspot_in` in FishingAreas remain follow-ups.

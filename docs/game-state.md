@@ -2315,6 +2315,14 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | --- | --- | --- |
 | `chat.fishing.area_drop` | observed | Skyblocker RareDropSpecialEffects.java, SkyHanni RareDropMessages.kt and GhostTracker.kt · `VERY RARE DROP! (2x Radioactive Vial) (+120% ✯ Magic Find)` or `PET DROP! Baby Yeti`. Reads `kind`, optional `count` and `item`. Check private-use icon, brackets, shard and dye wording and whether lootshare repeats this line. Only items listed for the resolved area count. |
 
+## Fishing hotspots
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `fishing.hotspot.tag` | OBSERVED | Feesh HotspotNametagLoadedPublisher.kt and Skysoft FishingHotspotDetector.kt · `HOTSPOT` |
+| `fishing.hotspot.bonus` | OBSERVED | SkyOcean HotspotAPI.kt HotspotType and Skysoft FishingHotspotDetector.kt · `+5α Sea Creature Chance` or constructed `+5\uE021 Sea Creature Chance` |
+| `fishing.hotspot.shard` | OBSERVED | SkyOcean HotspotAPI.kt HotspotType.SHARD · constructed `Chance of Bayou Shard` |
+
 ## Auction search (#472)
 
 These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.search_title`.

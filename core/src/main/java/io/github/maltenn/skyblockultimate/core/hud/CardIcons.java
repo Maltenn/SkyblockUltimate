@@ -135,6 +135,7 @@ public final class CardIcons {
             Map.entry("everyday.weather", new Icon("minecraft:water_bucket", 0x7AA7FF)),
             Map.entry("fishing.areas", new Icon("minecraft:filled_map", 0x6FD8FF)),
             Map.entry("fishing.barn_timer", new Icon("minecraft:oak_fence_gate", 0xC98D4E)),
+            Map.entry("fishing.hotspots", new Icon("minecraft:magenta_dye", 0xFF69B4)),
             Map.entry("fishing.fights", new Icon("minecraft:trident", 0x6FD8FF)),
             Map.entry("fishing.golden_fish", new Icon("minecraft:tropical_fish", 0xFFB547)),
             Map.entry("fishing.lootshare", new Icon("minecraft:lead", 0xC98D4E)),

@@ -2372,6 +2372,34 @@
             "fishing.thunder_sparks"
           ],
           "optional": true
+        },
+        {
+          "id": "hotspots",
+          "title": "Fishing hotspots",
+          "where": "Backwater Bayou or Hub, after talking to Hattie",
+          "todo": [
+            "Hold a rod near a hotspot",
+            "Cast inside the ring, then just outside it",
+            "Use a Hotspot Radar once",
+            "Fish in one until it disappears",
+            "Change island and come back"
+          ],
+          "judge": [
+            "Label names the right bonus",
+            "Ring matches the pink particles",
+            "Card says In only with the bobber inside",
+            "Radar beam points at a real hotspot",
+            "One small line when your hotspot is gone",
+            "No line after the island change",
+            "Note the HOTSPOT and bonus tag text"
+          ],
+          "features": [
+            "fish-hotspots"
+          ],
+          "enable": [
+            "fishing.hotspots"
+          ],
+          "optional": true
         }
       ]
     },
