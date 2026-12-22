@@ -12,8 +12,11 @@ Nothing here was checked on the live server.
 | Items and prices | [items.md](items.md) |
 | World, Rift, Diana, fishing | [world-fishing.md](world-fishing.md) |
 | Third pass: new dungeon and Diana features, rejoining a run | [new-dungeons-world.md](new-dungeons-world.md) |
+| Third pass: Museum, auction browser, recipe book, profile viewer | [new-items-everyday.md](new-items-everyday.md) |
 | Garden, mining, foraging | [garden-mining-foraging.md](garden-mining-foraging.md) |
 | Shared engine: saves, HUD, downloads, capture | [engine.md](engine.md) |
+| Third pass: engine and domain files not read before | [core-domain-2.md](core-domain-2.md) |
+| Third pass: screens, commands, tooltips, recipe plugins | [platform-2.md](platform-2.md) |
 
 ## The lesson for every feature: a warp is a restart
 

@@ -22,7 +22,8 @@ final class SkillReaders {
         for (String name : COUNTED) {
             var s = skills.get(name);
             if (s == null || s.level < 0) return OptionalDouble.empty();
-            sum += s.level + (s.max ? 0 : Math.max(0, s.percent) / 100);
+            // A full bar stays full at a level cap and is not another level (Hypixel counts whole levels).
+            sum += s.level + (s.max || s.percent >= 100 ? 0 : Math.max(0, s.percent) / 100);
         }
         return OptionalDouble.of(sum / COUNTED.size());
     }

@@ -38,7 +38,7 @@ The two Museum menu tests were not run against the old code.
 - **Sets whose pieces are named differently** ("Vanquisher Set", "Perfect Armor - Tier XII") are still not found.
 - **Skill level-ups:** the action bar gives no level, so the sheet shows the old level with the new percentage until
   the tab list or Your Skills is read.
-- **Capped skills** count as almost one level more in our average (Taming 51 at 100% counts as 52). Hypixel's own
-  average (51.2 in the recording) uses whole levels. Which one do we want?
+- **Capped skills:** decided: a full bar at a level cap adds nothing to our average (it counted as almost one level). Progress
+  below the cap still counts, so the average moves while levelling; Hypixel's own average uses whole levels only.
 - **Profile values from other features** (sacks, wardrobe, accessories) published before the name are not read at
   that moment, because they can still be the previous profile's.

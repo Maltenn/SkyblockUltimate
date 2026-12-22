@@ -42,5 +42,8 @@ class SkillReadersTest {
             skills.put(name, menu(name + " II", "50/100"));
         }
         assertEquals(2.5, SkillReaders.average(skills).orElseThrow());
+        // one skill at its cap: level 2 with a full bar counts as 2, not 3
+        skills.put("Taming", menu("Taming II", "100/100"));
+        assertEquals(2.45, SkillReaders.average(skills).orElseThrow(), 1e-9);
     }
 }
