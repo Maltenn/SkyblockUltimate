@@ -181,12 +181,32 @@ class FishingAreasTest {
         replay.kernel().settings().set(FishingAreas.HUD, false);
         assertEquals(Element.EMPTY, FishingAreas.content(values));
         move("foraging_3");
-        assertTrue(values.get(FishingAreas.SINCE_TOP).isEmpty());
+        assertTrue(values.get(FishingAreas.SINCE_TOP).isPresent());
         replay.kernel().settings().set(Setting.toggle("fishing.areas.enabled", true), false);
         replay.kernel().features().refresh();
         chat("A Squid appeared.");
         assertFalse(values.published().contains(FishingAreas.AREA.id()));
         assertTrue(values.get(FishingAreas.CATCHES).isEmpty());
         assertTrue(replay.alerts().stream().noneMatch(line -> line.startsWith("chat ")));
+    }
+
+    @Test
+    void torrhusAndLotusFollowTheirOwnRares() {
+        move("foraging_3");
+        chat("A Haggard stumbles to the shore, ready for a fight!");
+        chat("A Sprawl emerges from the blue, and it's looking for you!");
+        chat("Something zips through the air - it's a Silkbreeze!");
+        assertEquals("torrhus", values.get(FishingAreas.AREA).orElseThrow());
+        assertEquals("Silkbreeze", values.get(FishingAreas.LAST).orElseThrow());
+        assertEquals(3L, values.get(FishingAreas.CATCHES).orElseThrow());
+        chat("A Giant Isopod was dredged up from the depths!");
+        chat("RARE DROP! Isopod Husk (+210% ✯ Magic Find)");
+        assertEquals("Giant Isopod", values.get(FishingAreas.LAST).orElseThrow());
+        move("lotus_atoll");
+        chat("An inquisitive Atoll Croaker takes the bait!");
+        chat("Bow down before the Frog Prince... or pay the hefty price!");
+        assertEquals("lotus", values.get(FishingAreas.AREA).orElseThrow());
+        assertEquals("Frog Prince", values.get(FishingAreas.LAST).orElseThrow());
+        assertEquals(2L, values.get(FishingAreas.CATCHES).orElseThrow());
     }
 }
