@@ -10,12 +10,15 @@ final class FireSaleBook {
     private FireSaleRead reading;
     private long seen;
     private Long recent;
+    private boolean awaiting;
     private final Set<String> watched = new HashSet<>();
     private final Set<String> low = new HashSet<>();
 
     boolean record(FireSaleRead next, long now) {
         expire(now);
-        boolean started = reading != null && reading.starts().isPresent() && !next.stocks().isEmpty();
+        // The tab can show a line we cannot read, or none, between the countdown and the stock.
+        boolean started = awaiting && !next.stocks().isEmpty();
+        awaiting = next.starts().isPresent() || awaiting && !started;
         if (next.starts().isPresent()) {
             watched.clear();
             low.clear();
@@ -39,9 +42,11 @@ final class FireSaleBook {
     private void expire(long now) {
         if (reading == null) return;
         var start = reading.starts().orElse(null);
-        if (start == null ? age(now) >= 6 * 3600 : remaining(now) <= -start.step()) {
+        // The stock can reach the tab some seconds after zero.
+        if (start == null ? age(now) >= 6 * 3600 : remaining(now) <= -Math.max(60, start.step())) {
             reading = null;
             recent = null;
+            awaiting = false;
         }
     }
 
