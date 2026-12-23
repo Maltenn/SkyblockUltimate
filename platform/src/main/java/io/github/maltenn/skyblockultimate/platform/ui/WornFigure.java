@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
@@ -57,7 +58,8 @@ final class WornFigure {
     private List<WornPiece> builtFor;
     private PlayerSkin builtSkin;
     private int builtParts;
-    private Object builtLevel;
+    /** Weak: this outlives every server, and a level holds all of its chunks. */
+    private WeakReference<Object> builtLevel = new WeakReference<>(null);
     /** Null when the set cannot be drawn: then the icons show. */
     private AvatarRenderState state;
     private long builds;
@@ -92,8 +94,8 @@ final class WornFigure {
                 parts |= part.getMask();
             }
         }
-        if (builtLevel != client.level || skin != builtSkin || parts != builtParts || !pieces.equals(builtFor)) {
-            builtLevel = client.level;
+        if (builtLevel.get() != client.level || skin != builtSkin || parts != builtParts || !pieces.equals(builtFor)) {
+            builtLevel = new WeakReference<>(client.level);
             builtFor = pieces;
             builtSkin = skin;
             builtParts = parts;
