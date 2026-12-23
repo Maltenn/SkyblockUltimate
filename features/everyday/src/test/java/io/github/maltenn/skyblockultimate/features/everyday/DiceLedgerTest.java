@@ -126,6 +126,18 @@ class DiceLedgerTest {
     }
 
     @Test
+    void aRollBeforeTheProfileIdStaysOnTheCard() {
+        roll("Archfiend Dice", 2);
+        game.accept(new Facts.Connection(true));
+        location("mini2");
+        roll("Archfiend Dice", 3);
+        assertNotEquals(Element.EMPTY, card());
+        profile(1);
+        assertNotEquals(Element.EMPTY, card());
+        assertEquals(2L, values.get(DiceLedger.TOTAL_ROLLS).orElseThrow());
+    }
+
+    @Test
     void theDiceItselfSetsTheTerms() {
         assertEquals(DiceTier.NORMAL.fallback, DiceTier.NORMAL.read(dice("666.7k", "15M")));
         assertEquals(DiceTier.HIGH.fallback, DiceTier.HIGH.read(dice("6.7M", "100M")));

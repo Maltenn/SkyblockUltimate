@@ -52,5 +52,9 @@ class MenuButtonsLayoutTest {
         // 90 pixels beside the menu: the names are cut before the list is given up.
         var tight = MenuButtonsLayout.fit(new Rect(90, 24, 176, 222), 356, 270, 14, List.of(), "side", 100);
         assertEquals(82, tight.occupied().width());
+        // A 533 pixel window with the recipe book open: the book stands left of the inventory.
+        var book = MenuButtonsLayout.fit(new Rect(255, 67, 176, 166), 533, 300, 14, List.of(), "side", 100);
+        assertEquals("right", book.side());
+        assertEquals(82, book.occupied().width());
     }
 }

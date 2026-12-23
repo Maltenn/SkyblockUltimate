@@ -31,6 +31,8 @@ final class Form extends Component {
 
     private List<Row> rows = List.of();
     private float scroll;
+    /** A shared cell is not narrower than this while a wide one beside it can give. */
+    private static final float LEAST = 60;
     private float labels;
     private Component shownFocus;
     private boolean dragging;
@@ -39,6 +41,11 @@ final class Form extends Component {
         rows = List.copyOf(value);
         rows.forEach(row -> row.cells().forEach(cell -> adopt(cell.control())));
         relayout();
+    }
+
+    /** A window can be smaller than the page needs; a size below nothing is not one. */
+    static Rect rect(float x, float y, float width, float height) {
+        return new Rect(x, y, Math.max(0, width), Math.max(0, height));
     }
 
     void toTop() {
@@ -91,9 +98,25 @@ final class Form extends Component {
             var widths = new float[cells.size()];
             for (int c = 0; c < widths.length; c++) {
                 var cell = cells.get(c);
-                widths[c] = cell.width() < 0 ? cell.control().measure(ctx, Constraints.UNBOUNDED).width() : cell.width();
+                widths[c] = cell.width() < 0 ? Math.min(right - left, cell.control().measure(ctx, Constraints.UNBOUNDED).width()) : cell.width();
                 free -= widths[c];
                 if (cell.width() == 0) shares++;
+            }
+            if (shares > 0 && free / shares < LEAST) {
+                // A small window: the wide cells give until all are alike.
+                int wide = 0;
+                float room = free;
+                for (float width : widths) {
+                    if (width > LEAST) {
+                        wide++;
+                        room += width;
+                    }
+                }
+                float even = (float) Math.floor(room / (shares + wide));
+                if (wide > 0 && even > free / shares) {
+                    free = even * shares;
+                    for (int c = 0; c < widths.length; c++) if (widths[c] > LEAST) widths[c] = Math.min(even, widths[c]);
+                }
             }
             float x = left, y = b.y() + i * STEP - scroll + 2;
             for (int c = 0; c < widths.length; c++) {
@@ -172,7 +195,7 @@ final class Form extends Component {
         Rect b = bounds();
         var theme = ctx.theme();
         Component focused = uiRoot() == null ? null : uiRoot().focused();
-        if (focused != shownFocus) {
+        if (focused != shownFocus && (uiRoot() == null || !uiRoot().pressed())) {
             shownFocus = focused;
             int at = rowOf(focused);
             if (at >= 0) {

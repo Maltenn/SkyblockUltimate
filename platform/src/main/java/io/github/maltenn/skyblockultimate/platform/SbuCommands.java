@@ -1124,7 +1124,9 @@ final class SbuCommands {
         String name = StringArgumentType.getString(ctx, "name");
         try {
             CustomContent.Rule rule = RuleSpec.parse(name, StringArgumentType.getString(ctx, "rule"));
+            var before = mod.services().custom().rules().stream().filter(r -> r.name().equals(name)).findFirst();
             mod.services().custom().putRule(rule);
+            before.ifPresent(old -> say(ctx, "Replaced " + old.describe()));
             say(ctx, "Rule saved: " + rule.describe());
             return 1;
         } catch (IllegalArgumentException e) {

@@ -310,7 +310,13 @@ public final class UiRoot {
             Component c = captured;
             captured = null;
             c.onPointerUp(event);
+            markPaint();
         }
+    }
+
+    /** Whether a control holds the pointer since a press. What moves now would slip away under the click. */
+    public boolean pressed() {
+        return captured != null;
     }
 
     public boolean scroll(float x, float y, float amount) {

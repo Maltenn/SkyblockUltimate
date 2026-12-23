@@ -181,6 +181,8 @@ final class Rows extends Component {
         public boolean onPointerDown(PointerEvent event) {
             if (event.button() != PointerEvent.LEFT) return false;
             Rows.this.requestFocus();
+            // Leaving a field can make the list shorter, when a command removed one meanwhile.
+            if (index >= items.size()) return true;
             go(index);
             if (clickTakes) take.accept(index);
             return true;

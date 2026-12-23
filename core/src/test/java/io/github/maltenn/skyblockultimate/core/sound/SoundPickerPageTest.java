@@ -130,6 +130,13 @@ class SoundPickerPageTest {
     }
 
     @Test
+    void aWindowTooSmallForThePageDoesNotBreakIt() {
+        root.resize(new Rect(0, 0, 90, 30));
+        root.layout();
+        assertTrue(page.bounds().width() > 0);
+    }
+
+    @Test
     void searchReadsNamesSubtitlesAndGroups() {
         type("bell ring");
         assertEquals(List.of("block.bell.use"), page.shown().stream().map(Entry::label).toList());

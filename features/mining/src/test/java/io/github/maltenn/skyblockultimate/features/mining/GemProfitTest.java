@@ -257,6 +257,19 @@ class GemProfitTest {
         settings.set(GemProfit.PRISTINE_SIZES, "20");
         chat("MINING FIESTA STARTED!");
         assertEquals(List.of(40), heard(20, 40));
+        advance(600);
+        assertEquals(List.of(40), heard(20, 40), "still running ten minutes later");
+        chat("2X POWDER STARTED!");
+        chat("2X POWDER ENDED!");
+        assertEquals(List.of(40), heard(20, 40), "a short event does not end it");
+        game.accept(new Facts.Connection(true));
+        location(MiningTab.CRYSTAL_HOLLOWS);
+        assertEquals(List.of(40), heard(20, 40), "nor does a warp");
+        advance(140 * 60);
+        assertEquals(List.of(20), heard(20, 40), "over although the end was missed");
+        chat("MINING FIESTA STARTED!");
+        advance(1);
+        assertEquals(Optional.of("Mining Fiesta"), values.get(MiningEvents.EVENT));
         chat("MINING FIESTA ENDED!");
         assertEquals(List.of(20), heard(20, 40));
     }

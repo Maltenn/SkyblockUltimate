@@ -16,8 +16,15 @@ import java.util.function.Consumer;
  * next save and at shutdown.
  */
 public final class SaveSlot {
+    /** Puts the content on disk; {@link AtomicFiles#write} unless a store has to look at the file first. */
+    @FunctionalInterface
+    public interface Writer {
+        void write(Path file, byte[] content) throws IOException;
+    }
+
     private final Executor io;
     private final Consumer<Exception> failed;
+    private final Writer writer;
     /** The newest content of each file that is not on disk yet. */
     private final Map<Path, byte[]> waiting = new LinkedHashMap<>();
     /** Held while writing, so two threads never write at the same time. */
@@ -25,6 +32,11 @@ public final class SaveSlot {
 
     /** @param failed told about each write that did not work, on the writing thread */
     public SaveSlot(Executor io, Consumer<Exception> failed) {
+        this(io, failed, AtomicFiles::write);
+    }
+
+    public SaveSlot(Executor io, Consumer<Exception> failed, Writer writer) {
+        this.writer = Objects.requireNonNull(writer);
         this.io = Objects.requireNonNull(io);
         this.failed = Objects.requireNonNull(failed);
     }
@@ -41,6 +53,14 @@ public final class SaveSlot {
         flush();
     }
 
+    /** Tries again in the background what could not be written, if anything. */
+    public void retry() {
+        synchronized (waiting) {
+            if (waiting.isEmpty()) return;
+        }
+        io.execute(this::flush);
+    }
+
     /** Writes everything that is still waiting before it returns. */
     public void flush() {
         synchronized (writing) {
@@ -51,7 +71,7 @@ public final class SaveSlot {
             }
             for (Path file : new ArrayList<>(batch.keySet())) {
                 try {
-                    AtomicFiles.write(file, batch.get(file));
+                    writer.write(file, batch.get(file));
                 } catch (IOException | RuntimeException e) {
                     synchronized (waiting) {
                         waiting.putIfAbsent(file, batch.get(file));
