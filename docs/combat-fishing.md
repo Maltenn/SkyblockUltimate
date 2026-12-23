@@ -1903,7 +1903,7 @@ The Helpers marker look controls the box and label. Even “always” keeps this
 preview behind walls. Turn off `label` or `show_fails` to simplify the mark, or turn on
 `distance` for rounded metres. A miss publishes **Too far** without a world mark
 or HUD hint. Aiming into empty sky is common and gives no honest anchor for a label.
-An unloaded chunk clears the prediction. No sounds, inputs or camera changes.
+An unloaded chunk or an invisible barrier clears the prediction. No sounds, inputs or camera changes.
 
 Like the wand preview, this queries `VisibleBlocks.etherwarp` once a tick while
 equipped. It uses player position and look, independent of smooth teleport,
