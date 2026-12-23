@@ -225,7 +225,7 @@ public final class MineshaftMarks implements Feature {
         confirmed.set(ladder != null && ladder.confirmed());
         if (total > 0) size.set((long) total);
         else size.clear();
-        if (total > corpses.found()) left.set((long) total - corpses.found());
+        if (total > 0 && total >= corpses.found()) left.set((long) total - corpses.found());
         else left.clear();
         var nearest = feet == null ? null : corpses.next(feet);
         if (nearest == null) {

@@ -30,6 +30,14 @@ class MenuTypesTest {
         }
     }
 
+    @Test
+    void petPagesAndSearch() {
+        for (String title : List.of("Pets", "(1/3) Pets", "Pets (1/3)", "Pets: \"a\"",
+                "Pets: \"e\" (1/2)", "(6/6) Pets: \"e\"")) {
+            assertEquals("pets", MenuTypes.recognise(catalog, title).orElseThrow().type());
+        }
+    }
+
     MenuTypesTest() {
         MenuTypes.register(catalog);
     }

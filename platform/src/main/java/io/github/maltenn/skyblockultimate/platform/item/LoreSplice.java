@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform.item;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.item.LoreEdit;
 import io.github.maltenn.skyblockultimate.api.item.LoreLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry.OwnedEdit;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -25,6 +27,18 @@ final class LoreSplice {
             if (i == lore.size()) return start;
         }
         return -1;
+    }
+
+    /** Work backwards so earlier indices still refer to the original tooltip. */
+    static <T> void insertMenuLines(List<T> lines, List<String> lore, List<MenuLine> extra,
+                                    Function<T, String> plain, Function<TooltipLine, T> build) {
+        if (lines.isEmpty() || extra.isEmpty()) return;
+        int start = locate(lines, lore, plain);
+        for (int i = extra.size() - 1; i >= 0; i--) {
+            var entry = extra.get(i);
+            if (entry.after() == -1) lines.add(1, build.apply(entry.line()));
+            else if (start >= 0) lines.add(start + entry.after() + 1, build.apply(entry.line()));
+        }
     }
 
     /** Sorted edits in display order, so the note can keep first appearance order. */

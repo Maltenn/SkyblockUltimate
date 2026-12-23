@@ -107,7 +107,7 @@ class MineshaftMarksTest {
         assertEquals(1L, values.get(LEFT).orElseThrow());
         read(LAPIS);
         read(LAPIS);
-        assertTrue(values.get(LEFT).isEmpty());
+        assertEquals(0L, values.get(LEFT).orElseThrow());
         assertEquals(List.of("All 2 corpses found · 1 to loot"), lines);
         assertEquals(List.of(Map.of("total", 2L, "unlooted", 1L)), completed);
         assertEquals(2, found.size());

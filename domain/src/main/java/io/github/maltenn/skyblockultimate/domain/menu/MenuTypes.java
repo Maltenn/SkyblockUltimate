@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
+import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
@@ -106,6 +107,8 @@ public final class MenuTypes {
             verified("community_shop", "Community Shop", "Community Shop"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("calendar", "Calendar and Events", "Calendar and Events"),
+            new Type("calendar_month", MenuItemPatterns.CALENDAR_MONTH, Confidence.OBSERVED,
+                    "Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("fast_travel", "Fast Travel", "Fast Travel"),
             /* Source: SkyHanni SackApi.kt / SBO DianaState.kt; OBSERVED */
@@ -220,6 +223,9 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
+        catalog.observed("SkyHanni CalendarApi.kt", MenuItemPatterns.CALENDAR_DAY);
+        catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
+                MenuItemPatterns.CALENDAR_TIMER);
         LorePatterns.register(catalog);
         catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
         for (Type type : STORAGE) {

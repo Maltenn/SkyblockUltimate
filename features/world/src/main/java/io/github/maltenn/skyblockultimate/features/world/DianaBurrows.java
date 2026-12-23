@@ -100,6 +100,12 @@ public final class DianaBurrows implements Feature {
     private Subscription expiry;
     private SpadeGuesser guesser;
     public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true).more();
+    public static final Setting<Boolean> SPADE_REMINDER = Setting.toggle(PREFIX + "spade_reminder", true);
+    public static final Setting<Long> SPADE_DISTANCE = Setting.wholeNumber(PREFIX + "spade_distance", 90, 0, 300).more();
+    public static final Setting<Boolean> SPADE_SOUND = Setting.toggle(PREFIX + "spade_sound", false).more();
+    static final ValueKey<Boolean> SPADE_DUE = ValueKey.of("diana.spade_due", Boolean.class);
+    static final Id SPADE_TRIGGER = Id.of("world.diana_spade_due");
+    private SpadeReminder reminder;
     static final ValueKey<String> CAST_FROM = ValueKey.of("diana.cast_from", String.class);
     private final SpadeAdvice advice = new SpadeAdvice();
     private ValuePublisher<String> castFrom;
@@ -215,6 +221,7 @@ public final class DianaBurrows implements Feature {
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
         castFrom = context.own(values.publish(CAST_FROM));
+        reminder = new SpadeReminder(context, this::recommendSpade);
         guesser.onCast(advice::cast);
         guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith("guess/")));
         context.own(() -> {
@@ -235,11 +242,15 @@ public final class DianaBurrows implements Feature {
         }));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RarePatterns.DUG, match -> {
-            if (active()) position.feet().ifPresent(feet -> chains.mob(feet, clock.millis()));
+            if (active()) {
+                reminder.mob(match.group("name"));
+                position.feet().ifPresent(feet -> chains.mob(feet, clock.millis()));
+            }
         }));
         context.own(chat.on(context.featureId(), BurrowPatterns.DEATH, match -> {
             if (active()) {
                 chains.death(clock.millis());
+                reminder.reset();
                 refresh();
             }
         }));
@@ -247,7 +258,9 @@ public final class DianaBurrows implements Feature {
             if (active()) clearSession();
         }));
         context.on(ItemUsed.class, use -> {
-            if (active() && guessing()) {
+            if (!active() || !SpadeCheck.spade(use.item())) return;
+            reminder.reset();
+            if (guessing()) {
                 guesser.use(use);
                 if (guesser.watching()) refresh();
             }
@@ -257,7 +270,9 @@ public final class DianaBurrows implements Feature {
         });
         context.on(ParticleSeen.class, this::particle);
         context.own(chat.on(context.featureId(), BurrowPatterns.DUG, match -> {
-            if (active()) position.feet().ifPresent(player -> {
+            if (!active()) return;
+            reminder.cancel();
+            position.feet().ifPresent(player -> {
                 flush(player);
                 long now = clock.millis();
                 Event event = tracker.dug(player, now);
@@ -272,6 +287,11 @@ public final class DianaBurrows implements Feature {
                     last = !more;
                 } else {
                     chains.resolveMob(at);
+                    if (match.group("finish") != null) {
+                        last = true;
+                        more = false;
+                        reminder.finish(0);
+                    }
                 }
                 advice.dug(last);
                 guesser.dug(player, b, now, more && guessing() && settings.get(ARROW));
@@ -372,7 +392,27 @@ public final class DianaBurrows implements Feature {
         if (dig.finished()) {
             triggers.fire(CHAIN_FINISHED, Map.of("length", length, "minutes", dig.minutes(), "active", dig.active()));
             notice("Chain done");
+            reminder.finish(length);
         }
+    }
+
+    private String recommendSpade() {
+        if (!active() || values.get(CAST_FROM).isPresent()) return null;
+        Vec3 player = position.feet().orElse(null);
+        if (player == null) return null;
+        // Refresh once at the deadline so disproven guesses and expired markers no longer count.
+        refresh();
+        if (values.get(CAST_FROM).isPresent() || guesser.hint(clock.millis())) return null;
+        if (chains.active() > 0 && values.get(NEXT).isPresent()) return null;
+        long range = settings.get(SPADE_DISTANCE);
+        var marked = tracker.burrows();
+        for (Burrow b : marked) if (b.centre().distanceTo(player) <= range) return null;
+        if (guesser.within(player, range)) return null;
+        if (settings.get(CAST_ADVICE)) {
+            String place = advice.place(player, marked.stream().map(Burrow::centre).toList(), landings);
+            if (place != null && !place.equals(SpadeAdvice.HERE)) return "cast from /warp " + place;
+        }
+        return "use your spade";
     }
 
     private void identify(String id) {
@@ -400,6 +440,7 @@ public final class DianaBurrows implements Feature {
     }
 
     private void reset() {
+        reminder.reset();
         faces.clear();
         abortTrip();
         chains.forgetLobby();

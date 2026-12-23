@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import java.util.UUID;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,7 +20,16 @@ import java.util.Optional;
  */
 @Experimental
 public record MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore,
-        boolean glint, char nameColor) {
+        boolean glint, char nameColor, Optional<PetIdentity> pet) {
+    /** Only the identity fields for pairing a pet with this cell. UUID and active may be absent (null). */
+    @Experimental
+    public record PetIdentity(UUID uuid, Rarity tier, Boolean active) {}
+
+    public MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore,
+            boolean glint, char nameColor) {
+        this(slot, itemId, skyblockId, count, name, lore, glint, nameColor, Optional.empty());
+    }
+
     public MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore,
             boolean glint) {
         this(slot, itemId, skyblockId, count, name, lore, glint, '\0');
@@ -29,6 +40,7 @@ public record MenuItem(int slot, String itemId, Optional<String> skyblockId, int
     }
 
     public MenuItem {
+        Objects.requireNonNull(pet);
         Objects.requireNonNull(itemId, "itemId");
         Objects.requireNonNull(skyblockId, "skyblockId");
         Objects.requireNonNull(name, "name");

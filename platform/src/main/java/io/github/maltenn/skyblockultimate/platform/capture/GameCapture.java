@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -251,27 +253,26 @@ public final class GameCapture {
             if (stack.isEmpty() || isPlayerInventory(client, slot)) {
                 continue;
             }
+            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+            var tag = data == null ? null : data.copyTag();
+            String id = tag == null ? null : tag.getString("id").orElse(null);
+            PetIdentity pet = tag == null ? null : tag.getString("petInfo")
+                    .flatMap(json -> ItemReader.pet(json, ""))
+                    .map(p -> new PetIdentity(p.uuid().orElse(null), p.tier(), p.active().orElse(null)))
+                    .orElse(null);
             items.add(new SlotItem(
                     slot.index,
                     BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(),
-                    skyblockId(stack),
+                    id,
                     stack.getCount(),
                     GameTexts.of(stack.getHoverName()),
-                    lore(stack), stack.hasFoil()));
+                    lore(stack), stack.hasFoil(), pet));
         }
         return new Facts.MenuContents(screen.getMenu().containerId, items);
     }
 
     private static boolean isPlayerInventory(Minecraft client, Slot slot) {
         return client.player != null && slot.container == client.player.getInventory();
-    }
-
-    private static String skyblockId(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) {
-            return null;
-        }
-        return data.copyTag().getString("id").orElse(null);
     }
 
     private static List<GameText> lore(ItemStack stack) {

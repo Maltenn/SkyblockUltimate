@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.StringJoiner;
 
 /** Page snapshots in the active profile's tracker. Page zero holds only provisional completions. */
@@ -54,7 +55,7 @@ final class CroesusPages {
         save(0, now, estimates);
     }
 
-    void observe(Menu menu, long now) {
+    void observe(Menu menu, long now, Map<Integer, CroesusLore.Run> runs) {
         String page = menu.titleDetail().orElse("1/1");
         if (!CluePatterns.PAGE.compiled().matcher(page).matches()) return;
         int current = page.charAt(0) - '0';
@@ -66,6 +67,9 @@ final class CroesusPages {
             int slot = item.slot();
             if (slot < 10 || slot > 43 || slot % 9 == 0 || slot % 9 == 8) continue;
             CroesusLore.run(item.name(), item.lore()).ifPresent(run -> {
+                if (menu.type().equals("croesus") && CroesusLore.CATACOMBS.compiled().matcher(item.name()).matches()) {
+                    runs.put(slot, run);
+                }
                 // No stable run id. Keep a matching slot's deadline through redraws and claims.
                 String key = slot + run.label();
                 long expires = run.seconds() >= 0 ? now + run.seconds()

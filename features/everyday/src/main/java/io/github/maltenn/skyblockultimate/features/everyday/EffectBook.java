@@ -13,6 +13,8 @@ final class EffectBook {
     // Feesh observed server lag beyond the estimate. Wait for the game's expiry announcement.
     static final long GRACE_MS = 300_000;
     static final String SMOLDERING = "Smoldering Polarization";
+    /** Saved in place of a timer source: the effect is known not to run. */
+    private static final String NONE = "none";
     boolean smolderingKnown;
     static final String GOD = "God Potion";
     private static final Set<String> BUNDLE = Set.of("Speed", "Strength", "Haste", "Jump Boost",
@@ -153,8 +155,11 @@ final class EffectBook {
     }
 
     String save() {
-        if (timers.isEmpty()) return "";
         StringBuilder out = new StringBuilder();
+        // "None running" is news too. Without it every warp makes the bear unknown again and its reminder silent.
+        if (smolderingKnown && !timers.containsKey(SMOLDERING)) {
+            out.append("0,").append(NONE).append(",0,true,false,").append(SMOLDERING).append('\n');
+        }
         timers.forEach((name, t) -> out.append(t.deadline).append(',').append(t.source).append(',')
                 .append(t.observed).append(',').append(t.warned).append(',').append(t.paused)
                 .append(',').append(name).append('\n'));
@@ -164,9 +169,14 @@ final class EffectBook {
     void load(String saved, long now) {
         timers.clear();
         changes.clear();
+        smolderingKnown = false;
         for (String row : saved.lines().toList()) {
             String[] fields = row.split(",", 6);
             if (fields.length != 6) continue;
+            if (fields[1].equals(NONE)) {
+                smolderingKnown |= fields[5].equals(SMOLDERING);
+                continue;
+            }
             try {
                 timers.put(fields[5], new Timer(Long.parseLong(fields[0]), fields[1], Long.parseLong(fields[2]),
                         Boolean.parseBoolean(fields[3]), Boolean.parseBoolean(fields[4])));
@@ -174,7 +184,7 @@ final class EffectBook {
                 // Skip a damaged row without losing the rest of the profile.
             }
         }
-        smolderingKnown = timers.containsKey(SMOLDERING);
+        smolderingKnown |= timers.containsKey(SMOLDERING);
         age(now);
     }
 }

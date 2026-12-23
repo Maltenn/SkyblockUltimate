@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.fact;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
 import java.util.List;
 import java.util.Objects;
 
@@ -16,7 +17,12 @@ import java.util.Objects;
  * @param glint whether the item shows the enchantment glint (Hypixel marks done terminal items this way)
  */
 public record SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
-        boolean glint) {
+        boolean glint, PetIdentity pet) {
+    public SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
+            boolean glint) {
+        this(slot, itemId, skyblockId, count, name, lore, glint, null);
+    }
+
     public SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore) {
         this(slot, itemId, skyblockId, count, name, lore, false);
     }

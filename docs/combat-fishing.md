@@ -5211,6 +5211,21 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 `diana.chain_dug`, `diana.chain_finished` and `diana.chain_failed` report progress.
 `diana.burrow_found` includes `step` when known.
 
+### Spade reminder
+
+After a chain finishes in the Hub during the Ritual, **Chain done · use your spade**
+appears once above the action bar. You have 1.5 seconds to cast first. A known
+fight delays the check until the mob is gone, up to one minute from the finish.
+A cast, a new burrow dig, death, a profile change or leaving the lobby cancels it.
+
+Under `world.diana_burrows`, `spade_reminder` starts on. Skip the line when the
+route already leads to another active chain or a marked burrow, open guess or
+remaining arrow target is within `spade_distance` (90 blocks, adjustable from
+0 to 300). With `cast_advice` on, the same line can suggest **cast from /warp castle**
+or another better spot. Existing cast advice takes priority. `spade_sound` adds
+an optional ping and starts off. **UNVERIFIED** how soon a new cast works after
+the last dig. Check this in the optional Burrow chains playtest.
+
 ### Behind a dying mob
 
 Hold a spade near a burrow as a mob falls. The normal outline stays and the

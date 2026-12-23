@@ -1,4 +1,10 @@
 {
+  "skyblockultimate.feature.everyday.custom_profit": "My profit",
+  "skyblockultimate.feature.everyday.custom_profit.desc": "Track the value of items you choose in the places you farm with /sbu profit.",
+  "skyblockultimate.feature.everyday.custom_profit.words": "custom profit tracker drops sacks pickups hourly earnings before tax",
+  "skyblockultimate.setting.everyday.custom_profit.trackers": "Profit lists",
+  "skyblockultimate.setting.everyday.custom_profit.trackers.desc": "Use /sbu profit to choose items, places and prices. Invalid entries appear in profit list.",
+  "skyblockultimate.setting.everyday.custom_profit.trackers.words": "custom basket island area item prices profit tracker",
   "skyblockultimate.feature.everyday.enchanted_clock": "Enchanted Clock",
   "skyblockultimate.feature.everyday.enchanted_clock.desc": "See when each activity can skip an hour and get one line when charges return.",
   "skyblockultimate.feature.everyday.enchanted_clock.words": "time warp boost charges cooldown forge minions aging chocolate factory Kat Fann greenhouse",

@@ -235,6 +235,26 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 var previousLeggings = player.getItemBySlot(legs);
                 try {
                     mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", null));
+                    var profitLists = io.github.maltenn.skyblockultimate.api.setting.Setting.text(
+                            "everyday.custom_profit.trackers", "");
+                    String previousLists = mod.kernel().settings().get(profitLists);
+                    String previousClipboard = client.keyboardHandler.getClipboard();
+                    try {
+                        mod.kernel().settings().set(profitLists, """
+                                [{"id":"sample","name":"Sample","items":{"COAL":"inherit"},"price":"sell","places":{}}]
+                                """);
+                        client.getConnection().sendCommand("sbu profit price Sample Coal 25");
+                        check("custom profit command changes local list",
+                                mod.kernel().settings().get(profitLists).contains("\"COAL\":\"25\""));
+                        client.getConnection().sendCommand("sbu profit copy Sample");
+                        check("profit code on clipboard", client.keyboardHandler.getClipboard().startsWith("sbu-profit1:"));
+                        client.getConnection().sendCommand("sbu profit paste");
+                        check("profit paste finds a free name", mod.kernel().settings().get(profitLists).contains("Sample 2"));
+                        check("My profit accepts clicks", mod.hud().runtime().click(Id.of("everyday.custom_profit")));
+                    } finally {
+                        mod.kernel().settings().set(profitLists, previousLists);
+                        client.keyboardHandler.setClipboard(previousClipboard);
+                    }
                     String pants = "MUSIC_PANTS";
                     player.setItemSlot(legs, skyblockItem(Items.LEATHER_LEGGINGS, pants, "Stereo Pants"));
                     check("worn sound hook available", sounds.quietWornAvailable());

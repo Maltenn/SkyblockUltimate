@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Matcher;
 
 /**
@@ -146,7 +147,7 @@ public final class ItemReader {
     }
 
     /** {@code petInfo}: a JSON string on live items, an object in some older copies. */
-    static Optional<PetInfo> pet(Object raw, String name) {
+    public static Optional<PetInfo> pet(Object raw, String name) {
         Map<String, Object> info;
         if (raw instanceof String json) {
             try {
@@ -175,7 +176,25 @@ public final class ItemReader {
                 info.get("exp") instanceof Number exp ? exp.doubleValue() : 0,
                 nonBlank(info.get("heldItem")),
                 nonBlank(info.get("skin")),
-                integer(info.get("candyUsed"))));
+                integer(info.get("candyUsed")),
+                uuid(info.get("uniqueId")).or(() -> uuid(info.get("uuid"))),
+                info.get("active") instanceof Boolean active ? Optional.of(active) : Optional.empty()));
+    }
+
+    private static Optional<UUID> uuid(Object value) {
+        if (!(value instanceof String id)) return Optional.empty();
+        if (id.length() == 32) {
+            id = id.substring(0, 8) + "-" + id.substring(8, 12) + "-" + id.substring(12, 16)
+                    + "-" + id.substring(16, 20) + "-" + id.substring(20);
+        }
+        if (id.length() != 36) return Optional.empty();
+        try {
+            UUID parsed = UUID.fromString(id);
+            return parsed.toString().equalsIgnoreCase(id) && !parsed.equals(new UUID(0, 0))
+                    ? Optional.of(parsed) : Optional.empty();
+        } catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
     }
 
     private static Optional<String> nonBlank(Object value) {

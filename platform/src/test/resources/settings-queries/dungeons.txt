@@ -28,6 +28,7 @@ dungeon guide for beginners > dungeons.copilot
 next step dungeon > dungeons.copilot
 creeper beams > dungeons.creeper
 creeper sea lantern puzzle > dungeons.creeper
+dim claimed runs > dungeons.croesus
 unopened croesus chests > dungeons.croesus
 croesus > dungeons.croesus
 bow device terminal phase > dungeons.devices
@@ -58,6 +59,7 @@ when can i join the next dungeon > dungeons.next_run
 dungeon queue cooldown > dungeons.next_run
 party finder > dungeons.party_finder
 find a dungeon group > dungeons.party_finder
+architect first draft > dungeons.puzzle_status
 puzzles left > dungeons.puzzle_status
 which puzzles are done > dungeons.puzzle_status
 quiz answers > dungeons.quiz

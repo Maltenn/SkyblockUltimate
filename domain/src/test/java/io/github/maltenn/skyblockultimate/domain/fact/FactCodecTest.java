@@ -3,6 +3,9 @@ package io.github.maltenn.skyblockultimate.domain.fact;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem.PetIdentity;
+import java.util.UUID;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +16,14 @@ class FactCodecTest {
                 {"tick":1,"type":"menu_contents","fact":{"containerId":3,"items":[{"slot":10,"itemId":"minecraft:stone","count":1,"name":{"plain":"Stone","formatted":"Stone"},"lore":[]}]}}
                 """);
         assertEquals(false, ((Facts.MenuContents) old.fact()).items().getFirst().glint());
+    }
+
+    @Test
+    void petIdentitySurvivesReplay() {
+        var pet = new SlotItem(10, "minecraft:player_head", "PET", 1, GameText.of("[Lvl 8] Squid"),
+                List.of(), false, new PetIdentity(new UUID(0, 12), Rarity.RARE, true));
+        var current = new TimedFact(2, new Facts.MenuContents(3, List.of(pet)));
+        assertEquals(current, FactCodec.decode(FactCodec.encode(current)));
     }
 
     @Test

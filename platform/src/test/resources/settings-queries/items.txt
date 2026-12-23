@@ -221,3 +221,7 @@ custom item skin > items.custom_look
 ghost recipe in crafting table > items.crafting_helper
 guardian pet experiment table > items.guardian_check
 npc sell limit > items.npc_limit
+pet gear initials > items.slot_text
+pocket sack stitches > items.slot_text
+highlight active pet > items.pet_active
+calendar events local time > items.calendar_time

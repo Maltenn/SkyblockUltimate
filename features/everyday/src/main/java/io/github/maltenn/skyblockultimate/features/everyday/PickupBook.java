@@ -89,6 +89,11 @@ final class PickupBook {
     }
 
     Result accept(long now, Change c, long lifetime, Set<String> ignore) {
+        return accept(now, c, lifetime, ignore, true);
+    }
+
+    /** Match transfers even outside a tracked place. Uncredited changes can still cancel later moves. */
+    Result accept(long now, Change c, long lifetime, Set<String> ignore, boolean credit) {
         prune(now, lifetime);
         if (now < ready || ignore.contains(c.id()) || c.delta() == 0) return new Result(0, 0, 0);
         long left = c.delta();
@@ -109,7 +114,7 @@ final class PickupBook {
         while (left != 0 && it.hasNext()) {
             Pending p = it.next();
             if (!p.change.key().equals(c.key()) || (left > 0) == (p.amount > 0)) continue;
-            if (c.source() == Source.INVENTORY && (p.row == null || now - p.time > REBOUND_MS)) continue;
+            if (c.source() == Source.INVENTORY && (p.change.source() == Source.SHIFT || now - p.time > REBOUND_MS)) continue;
             long undo = left > 0 ? Math.min(left, -p.amount) : Math.max(left, -p.amount);
             if (p.row != null) {
                 double correction = undo * p.change.price();
@@ -127,6 +132,10 @@ final class PickupBook {
             left -= undo;
             p.amount += undo;
             if (p.amount == 0) it.remove();
+        }
+        if (!credit) {
+            if (left != 0 && c.source() == Source.INVENTORY) remember(new Pending(now, c, null, left));
+            return new Result(0, gained, coins);
         }
         if (left != 0) {
             Stats stats = stats(c.key());

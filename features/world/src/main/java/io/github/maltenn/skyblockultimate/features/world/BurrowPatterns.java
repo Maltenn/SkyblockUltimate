@@ -8,7 +8,7 @@ public final class BurrowPatterns {
 
     /** Source: SkyHanni GriffinBurrowHelper.kt; OBSERVED */
     public static final TextPattern DUG = TextPattern.anchored("chat.diana.markers_dug", "urrow",
-            "(?i)You (?:have )?(?:dug(?: out| up)?|finished|completed) "
+            "(?i)You (?:have )?(?:dug(?: out| up)?|(?<finish>finished|completed)) "
                     + "(?:(?:the|your|an?) )?(?:(?:last|final) )?(?:Griffin )?Burrow(?: chain)?[!.]?"
                     + "\\s*(?:\\(\\s*(?<index>\\d+)\\s*/\\s*(?<length>\\d+)\\s*\\)[!.]?)?",
             "You dug out a Griffin Burrow! (1/4)", "You finished the Griffin Burrow chain! (4/4)",

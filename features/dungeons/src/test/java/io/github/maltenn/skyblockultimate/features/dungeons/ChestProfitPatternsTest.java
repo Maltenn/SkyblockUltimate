@@ -11,6 +11,7 @@ class ChestProfitPatternsTest {
     @Test
     void observed() {
         var catalog = new PatternCatalog();
+        catalog.observed("Odin Croesus.kt", CroesusLore.CATACOMBS);
         catalog.observed("Skyblocker CroesusProfit.java", CHEST_NAME);
         catalog.observed("Skyblocker ChestValue.java", CHEST_TITLE);
         catalog.observed("SkyOcean CroesusImpl.kt", COST_HEADER);

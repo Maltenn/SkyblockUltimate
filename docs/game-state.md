@@ -326,6 +326,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore · SkyHanni MineshaftPityDisplay.kt |
 | `chat.mining.mineshaft` | observed | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts · `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts · SkyHanni MiningNotifications.kt |
 | `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) · SkyHanni MiningApi.kt |
+| `sidebar.mining.heat` | observed | SkyHanni MiningApi.kt heat.scoreboard · `Heat: IMMUNE`, `Heat: 14♨`, `Heat: 0♨`. The old icon is optional after sidebar cleanup. |
 | `chat.mining.metal_found` | observed | SkyHanni MetalDetectorSolver.kt · `You found Gemstone Powder with your Metal Detector!` · SkyHanni CrystalNucleusChatFilter.kt |
 | `chat.mining.crystal_found_header` | observed | SkyHanni CrystalNucleusChatFilter.kt · `✦ CRYSTAL FOUND (1/5)` |
 | `chat.mining.crystal_found_name` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Jade Crystal`, `Amethyst Crystal` |
@@ -493,6 +494,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
+| `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
+| `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
@@ -2852,6 +2856,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `chat.dungeon.weirdos.join` | observed | Skyblocker ThreeWeirdos.java |
 | `chat.dungeon.weirdos.answer` | observed | Skyblocker ThreeWeirdos.java (PATTERN), Odin WeirdosSolver.kt (solutions) · `Both of them are telling the truth. Also, Baxter has the reward in their chest!` (new 2026-12-21) |
 | `chat.dungeon.weirdos.wrong` | observed | Odin WeirdosSolver.kt (wrong) · `My chest has the reward.` (new 2026-12-21) |
+| `menu.croesus.catacombs` | observed | Odin Croesus.kt · `The Catacombs` and `Master Mode The Catacombs`. Alongside `menu.croesus.opened`, check `menu.chest_profit.key` in `SkyblockState.struckLore(slot)`. Live capture of that style remains unverified. |
 | `menu.croesus.contents` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
@@ -3618,6 +3623,21 @@ The sidebar crop time comes from examples. The tab examples are constructed from
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
 
+## Mantid and Garden sound inputs
+
+`garden` is both the live mode and the island id. Mantid reuses the OBSERVED
+`chat.garden.pest_loot` (SkyHanni PestApi.kt, chat.pest-death). PestLedger groups different
+items from the same pest within a second of the previous reward. A repeated item starts another
+kill. Armor comes from the four worn slots’ `reforge()`, crop activity from local crop breaks.
+
+UNVERIFIED on the current server, from SkyHanni MantidKillDisplay.kt, PestApi.kt and MuteHoeLevelUp.kt
+
+- One stack per kill, newest 20, independent ten-minute lifetimes and reset on world change.
+- Vacuum shots use `minecraft:entity.wither.shoot`. A held vacuum is evidence of use, not proof
+  of the sound source. Another matching shot nearby can also be suppressed.
+- Hoe level up uses `minecraft:block.portal.travel` within 0.0005 of pitch 94/63. Only individual
+  positional plays are suppressed. Missing playback hooks leave audio unchanged.
+
 ## Garden shops
 
 | Key | Confidence | Source · example |
@@ -4096,3 +4116,17 @@ The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` s
 ### Party outlines
 
 Player tags read the official party snapshot and PartyChanged replies. Activation and changes to the Party widget request a refresh. A changed widget clears the old roster pending a reply. Only UUIDs from PartyInfo.others() and real loaded player profiles are compared.
+
+### Pet identity and calendar cells
+
+Menu captures keep the pet's tier, equipped flag and owned UUID from `petInfo` in the same slot as
+its name and lore. Scrub pet UUIDs consistently before sharing a recording. Old recordings lack
+this optional field. Prefer `uniqueId` to `uuid` as in SkyHanni SkyBlockItemModifierUtils.kt.
+The stack UUID belongs to the item. Active flags and the existing despawn prompt identify the
+equipped pet. A UUID can follow it across pages. Without one, match a single name, level and
+rarity using the Pets reading or the everyday pet values. A profile change or warp clears the match.
+Pocket Sacks use the existing numeric `sack_pss` attribute. No additional lore is parsed.
+
+Calendar annotations use the menu snapshot time. Each changed cell gets a new reading. Other cells
+keep their original targets. SkyBlock dates use the epoch in `SkyblockCalendar`. Duration lines
+such as `Event lasts for 1d 7h!` have no target time and receive no annotation.
