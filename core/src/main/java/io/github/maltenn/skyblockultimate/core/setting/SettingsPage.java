@@ -285,6 +285,24 @@ public final class SettingsPage {
         sheet.relayout();
     }
 
+    private Runnable studio;
+    private final QuietButton studioButton = new QuietButton("Widgets & rules", () -> {
+        if (studio != null) {
+            studio.run();
+        }
+    });
+
+    /** What the button for the player's own widgets and rules opens; without it there is no button. */
+    public void setStudio(Runnable value) {
+        studio = value;
+        sheet.relayout();
+    }
+
+    /** That button, for tests. */
+    public Component studioButton() {
+        return studioButton;
+    }
+
     private java.util.function.Predicate<String> isList = id -> false;
     private Consumer<String> openList = id -> { };
 
@@ -1251,6 +1269,7 @@ public final class SettingsPage {
             kids.add(adopt(tourButton));
             kids.add(adopt(soundsButton));
             kids.add(adopt(keysButton));
+            kids.add(adopt(studioButton));
         }
 
         @Override
@@ -1276,6 +1295,9 @@ public final class SettingsPage {
             }
             if (c == keysButton) {
                 return showsKeys();
+            }
+            if (c == studioButton) {
+                return showsStudio();
             }
             return true;
         }
@@ -1317,12 +1339,18 @@ public final class SettingsPage {
                 keysButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - keysW, top + 1, keysW, 18), ctx);
                 tourW += keysW + 4;
             }
+            if (showsStudio()) {
+                float studioW = studioButton.measure(ctx, Constraints.UNBOUNDED).width();
+                studioButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - studioW, top + 1, studioW, 18), ctx);
+                tourW += studioW + 4;
+            }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
             undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - undoW, top + 1, undoW, 18), ctx);
             if (canUndo()) {
                 tourW += undoW + 4;
             }
-            float searchW = narrow ? w - 2 * PAD - 24 - tourW : Math.min(200, Math.round((w - 2 * PAD) * 0.45f));
+            float room = w - 2 * PAD - 24 - tourW;
+            float searchW = narrow ? room : Math.min(room, Math.min(200, Math.round((w - 2 * PAD) * 0.45f)));
             search.setBounds(new Rect(contentX, top, searchW, BAR_H), ctx);
             barRect = new Rect(x, y, w, top + BAR_H + 6 - y);
             float listTop = barRect.bottom();
@@ -1364,6 +1392,12 @@ public final class SettingsPage {
         private boolean showsKeys() {
             return keys != null && !showsTour()
                     && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("key"));
+        }
+
+        private boolean showsStudio() {
+            String asked = query.toLowerCase(java.util.Locale.ROOT);
+            return studio != null && !showsTour()
+                    && (query.isEmpty() ? "everyday".equals(area) : asked.contains("widget") || asked.contains("rule"));
         }
 
         /** What the hovered setting (else the focused one) says about itself; nothing for a feature. */

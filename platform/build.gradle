@@ -126,6 +126,8 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
 }
 sourceSets.main.resources.srcDir(files(fontDefinitionsDir).builtBy(generateFontDefinitions))
 
+apply from: 'studio-names.gradle'
+
 processResources {
     def props = [version: project.version, minecraft_version: minecraft_version,
                  loader_version: loader_version]
