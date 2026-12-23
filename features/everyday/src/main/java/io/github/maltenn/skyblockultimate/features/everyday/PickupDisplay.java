@@ -7,12 +7,13 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 final class PickupDisplay {
     record Panel(List<PickupBook.Row> rows, boolean session, double total, double hourly, boolean npc) {
         double window() {
-            return rows.stream().mapToDouble(PickupBook.Row::value).sum();
+            double sum = 0;
+            for (var row : rows) sum += row.value();
+            return sum;
         }
     }
 
@@ -24,26 +25,45 @@ final class PickupDisplay {
                 true, 4100000, 9800000, false);
     }
 
+    /** The lines of the last card. A pickup changes one of them, and the others are used again. */
+    private List<PickupBook.Row> drawn = List.of();
+    private List<Element> lines = List.of();
+    private boolean drawnNpc;
+
     static Element content(ValueReader reader) {
+        return new PickupDisplay().draw(reader);
+    }
+
+    Element draw(ValueReader reader) {
         Panel panel = reader.get(PickupLog.PANEL).orElse(null);
         if (panel == null || panel.rows().isEmpty()) {
             return Ui.card("Pickups", Ui.hint("Pick something up"));
         }
         List<Element> rows = new ArrayList<>();
+        boolean priced = false;
         for (var row : panel.rows()) {
-            String name = row.name() + (row.sack() ? " (sack)" : "");
-            String text = String.format(Locale.US, "%+,d", row.amount());
-            if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
-            else if (panel.npc()) text += " · ?";
-            if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
-            Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;
-            rows.add(row.id().isEmpty() ? Ui.row(name, text, tone)
-                    : Ui.itemRow(row.id(), name, Span.of(text, tone.text())));
+            int known = panel.npc() == drawnNpc ? drawn.indexOf(row) : -1;
+            rows.add(known >= 0 ? lines.get(known) : line(row, panel.npc()));
+            priced |= row.value() != 0;
         }
+        drawn = panel.rows();
+        drawnNpc = panel.npc();
+        lines = List.copyOf(rows);
         if (panel.session() && (!panel.npc() || panel.total() != 0)) rows.add(Ui.row("Session value", Format.shortNumber(panel.total())
                 + Ui.perHour(panel.hourly(), Format.shortNumber(panel.hourly()))));
-        String value = panel.rows().stream().anyMatch(row -> row.value() != 0)
+        String value = priced
                 ? Format.shortNumber(panel.window()) + (panel.npc() ? " NPC" : " coins") : "";
         return Ui.card(Ui.header("Pickups", Ui.value(value, Tone.SUCCESS)), rows);
+    }
+
+    private static Element line(PickupBook.Row row, boolean npc) {
+        String name = row.name() + (row.sack() ? " (sack)" : "");
+        String text = Format.signed(row.amount());
+        if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
+        else if (npc) text += " · ?";
+        if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
+        Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;
+        return row.id().isEmpty() ? Ui.row(name, text, tone)
+                : Ui.itemRow(row.id(), name, Span.of(text, tone.text()));
     }
 }

@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -178,5 +180,29 @@ class PickupLogTest {
         assertTrue(values.get(PickupLog.ITEMS).isEmpty());
         post(new ItemGained("COAL", "COAL", "Coal", 1));
         assertEquals(1L, values.get(PickupLog.ITEMS).orElseThrow());
+    }
+
+    /** Lines are used again, and never for another number, price kind or item. */
+    @Test void reusedLinesMatchAFreshCard() {
+        var display = new PickupDisplay();
+        var coal = new PickupBook.Row("COAL", "Coal", 1_234_567, 30, false, 2);
+        var dirt = new PickupBook.Row("DIRT", "Dirt", -1_000, 0, true, 0);
+        var more = new PickupBook.Row("COAL", "Coal", 12, 40, false, 2);
+        for (var panel : List.of(new PickupDisplay.Panel(List.of(coal, dirt), true, 5, 0, false),
+                new PickupDisplay.Panel(List.of(dirt, more), true, 5, 0, false),
+                new PickupDisplay.Panel(List.of(dirt, more), true, 5, 0, true),
+                new PickupDisplay.Panel(List.of(more), false, 5, 0, true))) {
+            var reader = new ValueReader() {
+                @Override
+                @SuppressWarnings("unchecked")
+                public <T> Optional<T> get(ValueKey<T> key) {
+                    return key == PickupLog.PANEL ? Optional.of((T) panel) : values.get(key);
+                }
+            };
+            assertEquals(PickupDisplay.content(reader), display.draw(reader));
+        }
+        for (long n : new long[] {0, 7, -12, 999, 1_000, -1_000, 1_234_567, -98_765_432_100L}) {
+            assertEquals(String.format(Locale.US, "%+,d", n), Format.signed(n));
+        }
     }
 }

@@ -63,11 +63,7 @@ final class Budget {
     record Own(String work, String owner) {
     }
 
-    static final Map<Own, Limit> OWN = Map.of(
-            new Own("inventory change", "everyday.profile"), new Limit(700, 140_000),
-            new Own("diana inventory", "everyday.profile"), new Limit(700, 140_000),
-            new Own("diana frame", "everyday.pickup_log"), new Limit(200, 18_000),
-            new Own("rift frame", "everyday.pickup_log"), new Limit(200, 18_000));
+    static final Map<Own, Limit> OWN = Map.of();
 
     private Budget() {
     }

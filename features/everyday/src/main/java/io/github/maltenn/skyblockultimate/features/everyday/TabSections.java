@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.TabSectionPat
 
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.*;
 
@@ -53,6 +54,22 @@ final class TabSections {
         return out.isEmpty() ? "section" : out.toString();
     }
 
+    /** What a widget's name alone says; {@code null} for one that is never shown. Names repeat with every tab list. */
+    private record Name(String key, Group group) {}
+    private final TextMemo<Name> names = new TextMemo<>(TabSections::name);
+
+    private static Name name(String title) {
+        if (NEVER.compiled().matcher(title).matches()) return null;
+        Group group = null;
+        for (Group candidate : GROUPS) {
+            if (candidate.names.compiled().matcher(title).matches()) {
+                group = candidate;
+                break;
+            }
+        }
+        return new Name(key(title), group);
+    }
+
     private record Input(TabWidget widget, TabWidget timer) {}
     private record Cached(Input input, Section section, Group group) {}
     private final Map<String, Cached> cache = new HashMap<>();
@@ -67,22 +84,25 @@ final class TabSections {
         var used = new HashSet<String>();
         for (Group group : GROUPS) used.add(group.key);
         unknown = 0;
+        names.begin(NEVER.compiled(), GROUP_PROFILE.compiled(), GROUP_TRAPS.compiled(), GROUP_PET.compiled(),
+                GROUP_AREA.compiled(), GROUP_DUNGEON_PARTY.compiled());
         var widgets = tab.widgets();
         for (int i = 0; i < widgets.size(); i++) {
             TabWidget w = widgets.get(i);
-            if (NEVER.compiled().matcher(w.name()).matches()) continue;
+            Name name = names.get(w.name());
+            if (name == null) continue;
             TabWidget timer = null;
             if ((w.name().equals("Mining Event") || w.name().equals("Event")) && i + 1 < widgets.size()
                     && CONTINUATION.compiled().matcher(widgets.get(i + 1).header()).matches()) {
                 timer = widgets.get(++i);
             }
-            String base = key(w.name());
+            String base = name.key;
             String id = base;
             for (int n = 2; !used.add(id); n++) id = base + "_" + n;
             Input input = new Input(w, timer);
             Cached entry = cache.get(id);
             if (entry == null || !entry.input.equals(input)) {
-                entry = derive(id, input);
+                entry = derive(id, input, name.group);
                 cache.put(id, entry);
             }
             if (!w.known()) unknown++;
@@ -107,7 +127,7 @@ final class TabSections {
         return sections;
     }
 
-    private static Cached derive(String id, Input input) {
+    private static Cached derive(String id, Input input, Group group) {
         TabWidget w = input.widget;
         var count = HEADER_COUNT.compiled().matcher(w.header());
         String value = count.matches() ? count.group("chip") : w.headerValue();
@@ -116,8 +136,6 @@ final class TabSections {
             lines.add(input.timer.header());
             lines.addAll(input.timer.lines());
         }
-        Group group = GROUPS.stream().filter(g -> g.names.compiled().matcher(w.name()).matches())
-                .findFirst().orElse(null);
         return new Cached(input, new Section(id, w.name(), value, lines, List.of()), group);
     }
 }

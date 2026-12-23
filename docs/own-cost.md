@@ -44,11 +44,12 @@ rest, about 4 seconds in all, and `BudgetTest` checks them against `Budget.SCENE
 - The clock moves 50 ms a tick and nothing is random. Two runs give the same bytes within a few percent.
 - The limits stand a little above the costliest feature with `-XX:TieredStopAtLevel=1`. Without escape analysis every
   short-lived object is counted, which is the most a slow build machine can show. The Diana spade goes from 7 to 31 KB.
-- `Budget.OWN` holds the few features that already cost far more than the rest. Make one cheaper and drop its line.
+- `Budget.OWN` is for a feature that costs far more than the rest. It is empty since 2026-12-23: keep it so.
 - "diana held item" has one owner, `skyblock.held_item`: the value registry does not tell whose observer runs.
 - Not covered: a warp. The meter does not name the feature that is being activated.
 
-Measured on 2026-12-23 (Windows, JDK 25), bytes per event of the costliest features:
+Measured on 2026-12-23 (Windows, JDK 25), bytes per event of the costliest features. The profile viewer and the
+pickup log were made cheaper after it (Everyday results, second review):
 
 | Work | Bytes |
 | --- | --- |
@@ -190,6 +191,24 @@ to the drop listener. The party cooldown cleanup has no comparable active-party 
 | Extra stats, tick | 0.50 µs, 165 B | 0.04 µs, 3 B | Skip identical speed and vitals polls |
 | Active effects, tick | 0.53 µs, 122 B | 0.35 µs, 88 B | Select rows and next timer together, skip empty timer streams |
 | Rare drops and collection log, busy chat | 16.63 µs, 7453 B | 12.98 µs, 2144 B | Size the history buffer once per save, reuse slot keys, empty rows and name lookups |
+
+### Everyday results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event in `:bench:run`, made-up scenes included, from the expanded owner report. Other builds ran
+on the machine, so no time gain is claimed. The profile viewer and the pickup log now fit the common limits, also
+with `-XX:TieredStopAtLevel=1`, so their lines in `Budget.OWN` are gone.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Profile viewer, inventory change in the Hub | 112,678 B | 7,470 B | Every lore line of all 36 stacks ran the Soulbound expression. Keep the reading of a slot while its item is equal, and check for the literal first |
+| Profile viewer, inventory change in the Rift | 8,978 B | 4,484 B | Make a row only for a changed stack. New prices or a new item list make them all again |
+| Pickup log, frame after a pickup | 14,464 B | 3,423 B | Use the lines that did not change again, write the amount without `String.format` |
+| Tab sections, tab list | 7,858 B | 6,302 B | A widget's key and group follow from its name (`TextMemo`). Join the known titles only when one came or went |
+| Ability cooldowns, use of an item | 7,592 B | 296 B | Keep the abilities of the item last used |
+| Griffin check, inventory change in the Hub | 2,576 B | 226 B | Look only at a hotbar slot that changed |
+| Inventory card, tick after changes | 737 B | 108 B | Keep the cells of unchanged stacks |
+| Full inventory / Archfiend Dice, inventory change | 1,000 / 904 B | 80 / under 20 B | Ask for each slot instead of iterating the map |
+| Archfiend Dice, tick | 149 B | 26 B | Put the counter names together once |
 
 ### Mining results (Windows, JDK 25, 2026-12-21)
 
