@@ -66,10 +66,19 @@ function backend(given) {
     sign_in_offline: ({ name }) => (b.account = { name, kind: "offline" }),
     sign_out: () => { b.account = null; return null; },
   };
+  b.pending = 0; // calls on their way, without the held ones
   const invoke = async (name, args = {}) => {
     b.calls.push([name, args]);
+    b.pending++;
+    try {
+      return await answer(name, args);
+    } finally {
+      b.pending--;
+    }
+  };
+  const answer = async (name, args) => {
     if (!commands[name]) throw `Command ${name} not found`;
-    if (b.hold[name]) await new Promise((go) => { ((b.waiting ??= {})[name] ??= []).push(go); });
+    if (b.hold[name]) await new Promise((go) => { ((b.waiting ??= {})[name] ??= []).push(go); b.pending--; }).then(() => { b.pending++; });
     await new Promise((go) => setTimeout(go));
     if (b.fail[name]) {
       if (/^set_/.test(name) && name !== "set_jvm_args") commands[name](args); // the setting changes, the file does not
@@ -112,7 +121,12 @@ function ui(name, given, work, size = { width: 1040, height: 660 }) {
       set: (values) => page.evaluate((v) => { Object.assign(window.backend, v); }, values),
       go: (command) => page.evaluate((c) => { window.backend.hold[c] = false; window.backend.waiting[c].splice(0).forEach((f) => f()); }, command),
       emit: (event, payload) => page.evaluate(([e, p]) => window.backend.emit(e, p), [event, payload]),
-      settle: () => page.waitForTimeout(60),
+      /** Until every answer is in and drawn, also on a busy machine. */
+      settle: async () => {
+        await page.waitForTimeout(60);
+        await page.waitForFunction(() => !window.backend.pending);
+        await page.evaluate(() => new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go)))));
+      },
     };
     try {
       await ask.settle();
@@ -465,11 +479,14 @@ ui("Hold to compare lets go when Tab leaves it", {}, async ({ page, settle }) =>
   await page.click("#look-open");
   await page.click(".custom");
   await page.click('.tile:has-text("Violet"), .seg .bt:has-text("Violet")');
+  await settle();
   const mine = await theme();
   await page.focus('button:has-text("Hold to compare")');
   await page.keyboard.down("Space");
+  await settle();
   assert.notEqual(await theme(), mine);
   await page.keyboard.up("Space");
+  await settle();
   assert.equal(await theme(), mine);
   await page.keyboard.press("Tab");
   await settle();
@@ -523,6 +540,8 @@ ui("everything fits the smallest window", {
   await inside("#settings-dialog");
   await page.keyboard.press("Escape");
   await page.click("#look-open");
+  await page.waitForSelector(".custom"); // the page opens a moment after the click
+  await settle();
   await inside(".bt");
   await page.click(".custom");
   for (let i = 0; i < 9; i++) {
