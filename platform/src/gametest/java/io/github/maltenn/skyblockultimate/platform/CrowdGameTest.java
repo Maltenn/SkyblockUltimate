@@ -39,6 +39,7 @@ final class CrowdGameTest {
     private static final int NAMED = 150;
     private static final int FAR = 100;
     private static final int HEADS = 60;
+    private static final String HUB = "busy hub";
     private static final int ROUNDS = 15;
     /** So many pairs with the same sign happen by chance less than once in a hundred times. */
     private static final int CLEAR = 13;
@@ -70,6 +71,7 @@ final class CrowdGameTest {
         if (part.isEmpty() || part.equals("stands")) stands();
         if (part.isEmpty() || part.equals("kinds")) kinds();
         if (part.isEmpty() || part.startsWith("fps")) fps(part.startsWith("fps-") ? part.substring(4) : "");
+        if (part.startsWith("window")) windows(part.startsWith("window-") ? part.substring(7) : "");
         if (part.equals("edges")) edges();
         if (part.isEmpty() || part.equals("kinds") || part.equals("pictures")) kindPictures();
     }
@@ -114,6 +116,30 @@ final class CrowdGameTest {
         }
         kinds(only, this::frames);
         context.runOnClient(c -> c.gui.hud.toggle());
+    }
+
+    /** The window's own share, with the players alone and with everything a busy Hub has at once. */
+    private void windows(String only) {
+        context.runOnClient(c -> {
+            if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
+        });
+        clear();
+        kind("80 players", only, this::window, () -> context.runOnClient(c -> CrowdKinds.players(c.level, 80)));
+        context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
+        kind(HUB, only, this::window, () -> {
+            context.runOnClient(c -> CrowdKinds.players(c.level, 80));
+            world.getServer().runOnServer(s -> {
+                spawn(s.overworld());
+                CrowdKinds.mobs(s.overworld(), 120);
+                CrowdKinds.frames(s.overworld(), 100);
+                CrowdKinds.heads(s.overworld(), 300);
+                CrowdKinds.signs(s.overworld(), 100);
+            });
+        });
+        context.runOnClient(c -> {
+            CrowdKinds.removePlayers(c.level);
+            c.gui.hud.toggle();
+        });
     }
 
     private void clear() {
@@ -232,26 +258,56 @@ final class CrowdGameTest {
      */
     private void frames(String scene) {
         context.waitTicks(40);
-        for (boolean shown : new boolean[] {false, true}) {
-            var results = new CrowdFrames.Result[2][ROUNDS];
-            for (int turn = 0; turn < 2 * ROUNDS; turn++) {
-                int on = (turn + 1) / 2 % 2;
-                context.runOnClient(c -> switchTo(on == 1));
-                context.waitTicks(4);
-                results[on][turn / 2] = context.computeOnClient(client -> {
-                    try {
-                        return CrowdFrames.of(client, shown);
-                    } catch (ReflectiveOperationException e) {
-                        throw new IllegalStateException(e);
-                    }
-                });
-            }
-            String what = "CROWD FPS " + scene + (shown ? ", shown in the window" : ", only drawn");
-            report.accept(what + ": frames per second " + compared(results, CrowdFrames.Result::perSecond));
-            if (shown) continue;
-            report.accept(what + ": processor us per frame " + compared(results, CrowdFrames.Result::processor));
-            report.accept(what + ": graphics card us per frame " + compared(results, CrowdFrames.Result::card));
+        var drawn = pairs(new CrowdFrames.Way(false));
+        String what = "CROWD FPS " + scene + ", only drawn: ";
+        report.accept(what + "frames per second " + compared(drawn, CrowdFrames.Result::perSecond));
+        report.accept(what + "processor us per frame " + compared(drawn, CrowdFrames.Result::processor));
+        report.accept(what + "graphics card us per frame " + compared(drawn, CrowdFrames.Result::card));
+        report.accept("CROWD FPS " + scene + ", shown in the window: frames per second "
+                + compared(pairs(new CrowdFrames.Way(true)), CrowdFrames.Result::perSecond));
+    }
+
+    /**
+     * What the window does to the frame rate when a frame takes longer or the player limits it. Where the same scene
+     * with Smart skip on shows more frames for the work added, the window sets the pace and not the drawing.
+     */
+    private void window(String scene) {
+        report.accept("CROWD WINDOW " + context.computeOnClient(c -> (c.windowSurface().isDXGI() ? "DXGI, " : "no DXGI, ")
+                + c.getWindow().findBestMonitor().currentMode().getRefreshRate() + " Hz, "
+                + (c.options.fullscreen().get() ? "full screen" : "windowed")));
+        context.waitTicks(40);
+        boolean hub = scene.equals(HUB);
+        for (int added : hub ? new int[] {0, 2000, 4000} : new int[] {0, 100, 200, 400, 1000, 2000, 4000, 8000}) {
+            window(scene + ", " + added + " us added", new CrowdFrames.Way(true, added, CrowdFrames.NO_LIMIT));
         }
+        for (int limit : new int[] {240, 120}) {
+            window(scene + ", limited to " + limit, new CrowdFrames.Way(true, 0, limit));
+        }
+    }
+
+    private void window(String what, CrowdFrames.Way way) {
+        var results = pairs(way);
+        report.accept("CROWD WINDOW " + what + ": frames per second " + compared(results, CrowdFrames.Result::perSecond));
+        report.accept("CROWD WINDOW " + what + ": us in the window's calls "
+                + compared(results, CrowdFrames.Result::window));
+        report.accept("CROWD WINDOW " + what + ": slowest hundredth, us " + compared(results, CrowdFrames.Result::slow));
+    }
+
+    private CrowdFrames.Result[][] pairs(CrowdFrames.Way way) {
+        var results = new CrowdFrames.Result[2][ROUNDS];
+        for (int turn = 0; turn < 2 * ROUNDS; turn++) {
+            int on = (turn + 1) / 2 % 2;
+            context.runOnClient(c -> switchTo(on == 1));
+            context.waitTicks(4);
+            results[on][turn / 2] = context.computeOnClient(client -> {
+                try {
+                    return CrowdFrames.of(client, way);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        }
+        return results;
     }
 
     private static String compared(CrowdFrames.Result[][] offOn, ToDoubleFunction<CrowdFrames.Result> number) {

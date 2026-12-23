@@ -139,7 +139,23 @@ says "clear" when at least 13 of the 15 pairs agree, which chance does less than
 | Drawing per frame (in software here) | 36.6 ms | 33.3 ms | -11 % (14 of 15) |
 | Frames per second, shown | 19 | 20 | +13 % (13 of 15) |
 
-Nothing here points to a real loss next to those mods. A real graphics card still has to confirm it: **rerun on a PC pending** (#123).
+The same on Marc's PC (2026-12-23, commit 4ef06567, [all numbers](https://github.com/Maltenn/SkyblockUltimate/issues/123#issuecomment-7975287319)):
+the players are **drawn 8 % faster** (1219 to 1327 frames per second; processor -8 %, graphics card -22 %, 15 of 15 pairs), yet the
+**window shows fewer**, 646 to 532 (-13 % in the middle pair, lower in 15 of 15). So the loss repeats and is not chance, but it is
+not in the drawing. The empty world draws 9500 frames and shows 505: on this PC the lightest scenes show about 500 and some
+heavier ones more.
+
+### What the window does
+
+`-PsbuCrowd=window` (about 12 minutes; `=window-80` or `=window-busy` for one scene) checks whether that matters to a player.
+It shows the 80 players, and a "busy hub" of all crowds at once, off and on in pairs again:
+
+- **with work added to every frame**, 0.1 to 8 ms, as a fuller world costs. If a scene shows *more* frames when each takes a
+  little longer, the window sets the pace and not Smart skip;
+- **with the frame limit** at 240 and 120.
+
+It also gives the time spent in the window's calls and the slowest hundredth of the frames. On the cloud machine "on" showed 8 to
+16 % more frames in all 15 cases. **PC run pending** (#123); it decides whether Smart skip has to step aside anywhere.
 
 ### Stray dots
 
