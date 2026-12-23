@@ -97,22 +97,27 @@ class DungeonsTest {
         harness.accept(tab("100", 60, 5, 0, "Water Board: [✔]", "Three Weirdos: [✔]"));
         harness.ticks(10);
         assertEquals(Optional.of(307L), values.get(DungeonRun.SCORE));
-        assertEquals(List.of("title Mimic ?", "sound PING", "title 300 score", "chat [SBU] Score 300: S+ reached", "sound PING"), harness.alerts());
+        assertEquals(List.of("title 300 score · S+ reached", "sound PING"), harness.alerts());
         harness.ticks(30);
-        assertEquals(5, harness.alerts().size(), "the S+ alert comes once");
+        assertEquals(2, harness.alerts().size(), "the S+ alert comes once");
     }
 
     @Test
     void calloutsForKeysBloodAndPuzzles() {
         List<Map<String, Object>> keys = new ArrayList<>();
+        List<String> lines = Lines.of(harness);
         harness.services().triggers().listen(Id.of("dungeon.key"), keys::add);
         harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
         harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
         harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));
         assertEquals("Wither", keys.get(0).get("key"));
         assertEquals("Player1", keys.get(0).get("player"));
-        assertEquals(List.of("title Wither Key", "sound BELL", "title Blood spawned", "sound PING",
-                "title Puzzle failed", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("Wither Key picked up", "Blood spawned", "Puzzle failed"), lines);
+        harness.accept(chat(" ☠ Player1 was killed by Crypt Lurker and became a ghost."));
+        assertEquals(List.of(), harness.alerts(), "chat already says it");
+        harness.kernel().services().get(Settings.class).set(DungeonCallouts.DEATHS, true);
+        harness.accept(chat(" ☠ Player2 was killed by Crypt Lurker and became a ghost."));
+        assertEquals(List.of("sound WARNING"), harness.alerts());
     }
 
     @Test

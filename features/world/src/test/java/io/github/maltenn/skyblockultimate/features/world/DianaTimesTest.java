@@ -99,6 +99,7 @@ class DianaTimesTest {
     @Test
     void fightAndRecords() {
         setup(false);
+        settings.set(DianaTimes.RECORD_ALERT, true);
         start();
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         assertEquals("fight", values.get(STATE).orElseThrow());

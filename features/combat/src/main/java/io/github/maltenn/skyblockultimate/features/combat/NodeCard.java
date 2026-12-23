@@ -20,7 +20,7 @@ final class NodeCard {
     private NodeCard() {}
 
     static HudWidget widget() {
-        return HudWidget.builder("combat.ender_nodes").name("hud.combat.ender_nodes")
+        return HudWidget.builder("combat.ender_nodes").hiddenByDefault().name("hud.combat.ender_nodes")
                 .placement(Placement.below(Id.of("combat.zealots"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(EnderNodes.MINED).content(NodeCard::content)
                 .preview(EnderNodes.MINED, 38L).preview(EnderNodes.PER_HOUR, 112.0)

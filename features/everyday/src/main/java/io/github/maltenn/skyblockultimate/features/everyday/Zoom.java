@@ -22,7 +22,7 @@ import java.util.Map;
 public final class Zoom implements Feature {
     private static final String PREFIX = "everyday.zoom.";
     public static final Setting<String> MODE = Setting.choice(PREFIX + "mode", "smart", "hold", "toggle", "smart");
-    public static final Setting<Double> LEVEL = Setting.number(PREFIX + "level", 4, 2, 16);
+    public static final Setting<Double> LEVEL = Setting.number(PREFIX + "level", 4, 2, 16).main();
     public static final Setting<Boolean> SCROLL = Setting.toggle(PREFIX + "scroll", true);
     public static final Setting<Double> STEP = Setting.number(PREFIX + "step", 1.25, 1.05, 2);
     public static final Setting<Long> TRANSITION = Setting.wholeNumber(PREFIX + "transition_ms", 180, 0, 1000);

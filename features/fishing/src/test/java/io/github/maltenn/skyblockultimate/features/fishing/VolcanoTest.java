@@ -38,6 +38,8 @@ class VolcanoTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("mini1A", "crimson_isle");
         settings = game.kernel().settings();
+        settings.set(Volcano.CHANGE_ALERT, true);
+        settings.set(Volcano.GUSHER_ALERT, true);
         values = game.kernel().services().get(Values.class);
         values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(lines::add));
         game.services().triggers().listen(Id.of("fishing.volcano_changed"), changes::add);

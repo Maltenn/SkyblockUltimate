@@ -25,7 +25,7 @@ public final class HoppityRabbits implements Feature {
     public static final Setting<String> GOLDEN_SOUND = Setting.text(ID + ".golden_sound", "rare");
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(ID + ".slot_text", true);
-    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
     public static final Setting<Boolean> HITMAN_LINE = Setting.toggle(ID + ".hitman_line", true);
     public static final Setting<Boolean> MILESTONE_LINE = Setting.toggle(ID + ".milestone_line", true);
 

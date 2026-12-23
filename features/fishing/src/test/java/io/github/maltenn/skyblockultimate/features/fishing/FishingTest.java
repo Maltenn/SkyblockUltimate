@@ -130,6 +130,7 @@ class FishingTest {
 
     @Test
     void bobberTimerAndBiteTitle() {
+        harness.kernel().services().get(Settings.class).set(BiteAlert.TITLE, true);
         Values values = harness.kernel().services().get(Values.class);
         var bobber = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BOBBER_TENTHS);
         var bite = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BITE);

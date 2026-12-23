@@ -36,7 +36,7 @@ public final class MetalDetector implements Feature {
     public static final Setting<Boolean> WAYPOINT = Setting.toggle("mining.metal.waypoint", true);
     public static final Setting<Boolean> BEAM = Setting.toggle("mining.metal.beam", true);
     public static final Setting<Boolean> CANDIDATES = Setting.toggle("mining.metal.candidates", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle("mining.metal.chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle("mining.metal.chat", false);
     public static final Setting<Boolean> ALL_TOOLS_ALERT = Setting.toggle("mining.metal.all_tools_alert", true);
     public static final Setting<Boolean> LEARN = Setting.toggle("mining.metal.learn", true);
 

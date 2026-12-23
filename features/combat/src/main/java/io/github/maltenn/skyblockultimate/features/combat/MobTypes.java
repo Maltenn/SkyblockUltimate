@@ -48,10 +48,10 @@ public final class MobTypes implements Feature {
     public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", true);
     public static final Setting<String> NAMES = Setting.choice(PREFIX + "names", "long", "long", "short");
     public static final Setting<Boolean> KEEP_ICON = Setting.toggle(PREFIX + "keep_icon", false);
-    public static final Setting<String> COLORS = Setting.text(PREFIX + "colors", "");
+    public static final Setting<String> COLORS = Setting.text(PREFIX + "colors", "").more();
     public static final Setting<Boolean> DUNGEONS = Setting.toggle(PREFIX + "dungeons", false);
-    public static final Setting<Boolean> VALUES = Setting.toggle(PREFIX + "values", true);
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 2, 32);
+    public static final Setting<Boolean> VALUES = Setting.toggle(PREFIX + "values", true).more();
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 2, 32).more();
 
     public static final ValueKey<String> TARGET_TYPES = ValueKey.of("combat.target_types", String.class);
     public static final ValueKey<String> TARGET_TYPE_IDS = ValueKey.of("combat.target_type_ids", String.class);

@@ -39,6 +39,8 @@ class AreaBossesTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(AreaBosses.TITLE, true);
+        settings.set(AreaBosses.SOUND, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("combat_1");
         game.services().triggers().listen(Id.of("area_boss.spawning"), soon::add);

@@ -48,7 +48,7 @@ public final class RareHighlight implements Feature {
     public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", true);
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30);
-    public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary");
+    public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary").main();
     public static final Setting<String> COLOR_EPIC = Setting.text(PREFIX + "color_epic", "FFAA00AA");
     public static final Setting<String> COLOR_LEGENDARY = Setting.text(PREFIX + "color_legendary", "FFFFAA00");
     public static final Setting<String> COLOR_MYTHIC = Setting.text(PREFIX + "color_mythic", "FFFF55FF");

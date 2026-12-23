@@ -51,6 +51,7 @@ class LootshareRangeTest {
         settings.set(RareHighlight.OTHERS_TITLE, false);
         settings.set(RareHighlight.OTHERS_SOUND, false);
         settings.set(LootshareRange.HELPER, true);
+        settings.set(LootshareRange.MISSED_ALERT, true);
     }
 
     @AfterEach

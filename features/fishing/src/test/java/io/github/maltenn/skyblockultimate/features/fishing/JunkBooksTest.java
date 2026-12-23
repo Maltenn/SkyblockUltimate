@@ -33,6 +33,7 @@ class JunkBooksTest {
                 .filter(f -> f.id().equals(Id.of("fishing.junk_books"))).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, only);
         settings = game.kernel().settings();
+        settings.set(MAX_VALUE, 20_000L);
         game.prices().bazaar("ENCHANTMENT_FRAIL_6", 4000, 3200)
                 .bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 30000, 25000);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

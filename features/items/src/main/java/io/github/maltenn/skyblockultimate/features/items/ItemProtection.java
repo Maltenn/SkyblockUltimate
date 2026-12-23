@@ -28,7 +28,7 @@ import java.util.Set;
 @RegisterFeature(id = "items.protection")
 public final class ItemProtection implements Feature, ItemGuard.Guard {
     public static final Setting<Long> MIN_VALUE = Setting.wholeNumber("items.protection.min_value", 1_000_000L, 0L,
-            Long.MAX_VALUE);
+            Long.MAX_VALUE).main();
     public static final Setting<String> MIN_RARITY = Setting.choice("items.protection.min_rarity", "legendary",
             "off", "rare", "epic", "legendary", "mythic");
     public static final Setting<Boolean> SELL = Setting.toggle("items.protection.sell", true);

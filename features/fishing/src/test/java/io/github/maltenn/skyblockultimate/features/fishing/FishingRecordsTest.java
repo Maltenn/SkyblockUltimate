@@ -80,6 +80,7 @@ class FishingRecordsTest {
 
     @Test
     void hooksAndEnd() {
+        replay.kernel().settings().set(CHAT, true);
         var ends = listen("streak_ended");
         replay.kernel().settings().set(SeaCreatureSpecies.COUNT_DOUBLE, false);
         doubles(3, NURSE);
@@ -96,6 +97,7 @@ class FishingRecordsTest {
 
     @Test
     void oneLiveAlert() {
+        replay.kernel().settings().set(ALERT, true);
         var records = listen("record");
         tracker.setLabel("best.double_hook", "3");
         doubles(3, SQUID);

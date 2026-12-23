@@ -34,12 +34,12 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 | `garden.farming` | `Wheat 77k/h  Profit/h 462k` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
-| `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Lead warnings, expiry title and ping, one return summary |
+| `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
-| `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Loss and low supply by default, cheapest change optional |
-| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Title and chat `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
+| `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
+| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
@@ -126,9 +126,10 @@ and the offline wording for a single plot.
 
 ## Plot borders and labels (#376, `garden.plots`)
 
-Walk within six blocks of a border to see a thin wall fade in over four steps. The nearest
+Borders start off. The key below shows your plot any time, or set `borders` to `edge`: then walk within six
+blocks of a border to see a thin wall fade in over four steps. The nearest
 wall names the next plot or the Barn. At an outer edge there's no neighbour label. At a
-corner both walls appear. No key is needed and the middle of the plot stays clear by default.
+corner both walls appear. The middle of the plot stays clear.
 
 Open **Configure Plots** to learn names, presets, locked plots and the Greenhouse marker.
 The 2026-12-14 menus recording shows 19 unlocked plots, including the Greenhouse, and
@@ -162,7 +163,7 @@ All keys start with `garden.plots.`. Colours accept `RRGGBB` or `AARRGGBB` and f
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `borders` | `edge` | Nearby walls only. `current` or `all` adds persistent plot outlines. `off` hides both. |
+| `borders` | `off` | `edge` draws nearby walls only. `current` or `all` adds persistent plot outlines. `off` hides both. |
 | `edge_blocks`, `height` | 6, 12 | Approach range (1–48 blocks) and wall height (2–40 blocks) |
 | `neighbour_label` | on | Name the plot across the nearest wall, snapping the label every four blocks |
 | `labels` | `off` | Centre labels for `current`, `nearby` (including diagonal neighbours) or `all`. Other plots show distance. |
@@ -287,8 +288,8 @@ Spraying raises spawn chance by 50% and weights the associated pests 12 times as
 Field Mouse has no known material. Moondew for Lunar Moth is tentative and may be trap bait only.
 
 - `hud` shows spray details and the ended row. `show_unsprayed` adds an empty plot row (off by default).
-- `warn_minutes` sets the lead for both timers (default 2, range 0–30, zero disables lead warnings).
-  `ended_alert` controls spray expiry chat, title and ping. `repellent_alert` controls repellent alerts.
+- `warn_minutes` sets the lead for both timers (default 0, off, up to 30).
+  `ended_alert` gives one notice and ping naming the plots. `repellent_alert` controls repellent alerts.
   `away_summary` lists plots that expired while away in one chat line. All three switches default on.
 - Values under `garden.` include `spray_material`, `spray_left`, `spray_pests`, `sprayed_plots` (count),
   `spray_next_end`, `repellent_tier` (`regular` or `max`), `repellent_left`, `spray_target` (pest),
@@ -364,8 +365,8 @@ Switch to the Dicer and the warning clears immediately. The check only observes 
   `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Not counting**.
   The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
 
-Under `garden.tool`, `title`, `sound` and `no_tool_warn` default on. `chat` and `generic_warn`
-default off. The latter adds a suggestion for general-purpose Garden tools. Warnings repeat
+Under `garden.tool`, `title` and `sound` default on. `chat`, `no_tool_warn` (farming without a tool)
+and `generic_warn` default off. The last adds a suggestion for general-purpose Garden tools. Warnings repeat
 after `repeat_seconds` (30 by default, 5–600).
 
 Rules can read `garden.tool_state` (`ok`, `wrong`, `generic`, `no_tool`), `garden.tool_crop`,
@@ -542,8 +543,8 @@ run. The card stays hidden until the end ahead is known.
 
 ### Settings
 
-Under `garden.lane_alerts`, `enabled`, `line`, `marker`, `through_walls` and `hud`
-start on. The card starts hidden. `title` and `sound` start off. Choose `ping` or
+Under `garden.lane_alerts`, `enabled`, `marker`, `through_walls` and `hud`
+start on. The card starts hidden. `line`, `title` and `sound` start off. Choose `ping` or
 `bell` for one cue. Set `seconds_before` (3, range 1–10) and `min_pass` (10 blocks,
 range 4–60). `forget` clears the held tool's crop, or every crop without a farming
 tool, then switches itself off.
@@ -747,7 +748,7 @@ the same prefix with these triggers.
 
 - `cheapest_changed` (kind, item, per_thousand) compares successive picks. `cheapest_alert` defaults off.
 - `unprofitable` (profit_per_hour, matter, fuel) fires once below zero and rearms above 5% of cost.
-  `unprofitable_alert` defaults on.
+  `unprofitable_alert` defaults off.
 - `running_low` (minutes, limit) warns below `warn_minutes` (30, zero disables).
   A refill above twice the threshold rearms it.
 
@@ -863,11 +864,11 @@ Open an offer to see rare items in red above the status for this Garden session.
 A cyan **First offer** means the head reports zero accepted offers. The card beside
 the menu lists rare items and warns that refusing loses them. Red highlights Refuse.
 Only the offer valuation feature colours Accept. The warning never blocks either
-button or the NPC. The title, local chat line and ping play once per visitor and item.
+button or the NPC. The notice (item and visitor) and ping play once per visitor and item.
 
 ### Settings
 
-All switches under `garden.visitor_world` start on. Use `labels`, `outline` and
+All switches under `garden.visitor_world` except `outline` start on. Use `labels`, `outline` and
 `hide_click` for world display, `panel` and `refuse_tint` for menus, `first_offer`
 for the cyan notice and `alert` for all three local alerts.
 
@@ -905,7 +906,7 @@ so low water is an unverified inference. Nothing is clicked or sent.
 
 The feature defaults on. Under `garden.greenhouse`, `highlight_harvest` and
 `highlight_water` control the marks. `ready_alert` gives a title and ping anywhere
-on SkyBlock, plus chat outside the Garden. All three default on. Each profile keeps
+on SkyBlock. All three default on. Each profile keeps
 one deadline from its latest reading, including across restarts. An offline stage
 alerts once after joining. Whether crops share a timer still needs a recording.
 `ready_hours` keeps Ready and the values for 4 hours by default (1 to 24).
@@ -995,7 +996,7 @@ Farming between spawns and time with pests alive keep the active clock running.
   coins each (default zero). `sprays` subtracts the sprayed quantity at instant-buy prices.
   Both switches default on. Sprays affect the overall total only.
 - `chat` defaults to `value` (priced loot). Choose `keep` or `hide` without changing accounting.
-  Rare lines remain visible. `alert_value` sets the title and bell threshold (one million, zero disables).
+  Rare lines remain visible. `alert_value` sets the title and bell threshold (zero, off by default).
 
 **Widget values** under `garden.pest_` include `profit_session`, `profit_per_hour`, `profit_total`, `profit_per_kill`, `kills_session`, `loot_value`, `coins_session`, `bits_session`, `spray_cost`, `last_drop`, `last_kill`, `top_drop`, `profit_by_pest`, `profit_unpriced`.
 Only `profit_total` spans sessions on the same profile. Spray cost is positive.
@@ -1151,8 +1152,8 @@ under Unknown. The first break can identify a missing crop. Later swaps do not s
 The countdown uses the announced seconds. A cure ends it early. Three seconds of grace
 allow a late cure without extending credited time. A missing cure, another start, observed
 zero health, leaving or disabling closes the run as a timeout. The card stays for 20 seconds.
-Under `garden.crop_fever`, `alert` defaults on for a title, `end_alert` enables a local
-sound and `always` keeps the card visible. Both latter switches default off.
+Under `garden.crop_fever`, `alert` shows a title at the start, `end_alert` plays a local
+sound and `always` keeps the card visible. All three default off.
 
 Widgets can read `garden.fever_active`, `garden.fever_seconds_left`, `garden.fever_count`,
 `garden.fever_breaks_avg`, `garden.fever_profit`, `garden.fever_drops` and
@@ -1162,6 +1163,7 @@ Widgets can read `garden.fever_active`, `garden.fever_seconds_left`, `garden.fev
 **Harvest Feast** reads Ted's Harvest or Grand Feast menu for four known crop names
 without future or out-of-season lore. Open All Crops for per-crop times. The first
 upcoming change supplies the current countdown. No timed lore means no countdown.
+The card starts hidden: add it in the HUD editor.
 Times are saved per profile to the nearest minute. After the change, two SkyBlock
 month boundaries or 14 real days, reopen Ted's menu to refresh the data. The card shows
 only while there is something to show.
@@ -1224,7 +1226,7 @@ breaks when listed. Avg gap divides all tracked crop breaks by the top crop's dr
 Each profile keeps the last time, break count and longest completed gap for each crop
 and tier. Until a profile is known only session counts appear.
 
-Under `garden.rare_crops`, `alert` chooses a title and ping for `very` (default),
+The card starts hidden: add it in the HUD editor. Under `garden.rare_crops`, `alert` chooses a title and ping for `very` (default),
 `all` rare crops or `off`. Turn on `always` to keep the card visible. Set `rows` to
 1–8 crops (default 4) and toggle `tiers` for bonus rows (on by default).
 
@@ -1630,7 +1632,7 @@ No medal conversion, Anita upgrade planner, unclaimed contest rewards
 ## Farming weight (garden.weight)
 
 Open Collections › Farming Collections to start. Inputs are read on any island. The card
-appears in the Garden once a crop is available. Hold the details key for crops ranked by
+starts hidden. Added in the HUD editor, it appears in the Garden once a crop is available. Hold the details key for crops ranked by
 weight, bonus parts, excluded pest drops, input amounts, states and ages, missing steps
 and the seven latest daily closes. An ≈ marks a partial or approximate result. There are
 no alerts, API keys, requests or simulated clicks.

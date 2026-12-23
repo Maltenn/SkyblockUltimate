@@ -48,9 +48,9 @@ public final class RiftDance implements Feature {
     public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 3, 0, 8);
     public static final Setting<Boolean> COUNTDOWN = Setting.toggle(PREFIX + "countdown", true);
     public static final Setting<Boolean> SOUNDS = Setting.toggle(PREFIX + "sounds", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
-    public static final Setting<Boolean> ALERT_FAIL = Setting.toggle(PREFIX + "alert_fail", false);
+    public static final Setting<Boolean> ALERT_FAIL = Setting.toggle(PREFIX + "alert_fail", false).more();
     public static final Setting<Boolean> HIDE_TITLE = Setting.toggle(PREFIX + "hide_title", true);
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
     /** The room, from SkyHanni DanceRoomHelper.kt. */

@@ -40,9 +40,8 @@ import java.util.Objects;
 @RegisterFeature(id = "items.bazaar_flip")
 public final class BazaarFlip implements Feature {
     private static final String ID = "items.bazaar_flip";
-    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Boolean> INSTANT_SALES = Setting.toggle(ID + ".instant_sales", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
+    public static final Setting<Boolean> INSTANT_SALES = Setting.toggle(ID + ".instant_sales", true).more();
     public static final Setting<Boolean> INSTANT_BUYS = Setting.toggle(ID + ".instant_buys", false);
     public static final Setting<Boolean> SALE_LINE = Setting.toggle(ID + ".sale_line", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
@@ -146,7 +145,7 @@ public final class BazaarFlip implements Feature {
         card = output(context, CARD);
         recent = output(context, RECENT);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Flips")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Flips").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.bazaar_limit"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(FlipCard::draw).orElse(Element.EMPTY))
@@ -174,7 +173,7 @@ public final class BazaarFlip implements Feature {
         context.on(PricesUpdated.class, e -> {
             if (e.source() == PricesUpdated.Source.BAZAAR) refresh();
         });
-        for (var setting : List.of(HUD, PANEL, ROWS, INSTANT_SALES, INSTANT_BUYS, STOCK_DAYS,
+        for (var setting : List.of(PANEL, ROWS, INSTANT_SALES, INSTANT_BUYS, STOCK_DAYS,
                 SALE_LINE, SOUND, SellMethod.TAX_PERCENT)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
@@ -317,8 +316,8 @@ public final class BazaarFlip implements Feature {
         taxPercent.set(rate * 100);
         bestItem.set(ranked.stream().max(Comparator.comparingDouble(FlipLedger.ItemResult::profit))
                 .map(FlipLedger.ItemResult::item).orElse(null));
-        boolean visible = settings.get(HUD) && (orders + basis > 0
-                || ledger.lastSale >= 0 && now - ledger.lastSale < 600000);
+        boolean visible = orders + basis > 0
+                || ledger.lastSale >= 0 && now - ledger.lastSale < 600000;
         card.set(visible ? view : null);
         recent.set(visible && now - lastTrade() < RECENT_MS ? true : null);
         schedule(visible || panelOpen && settings.get(PANEL));

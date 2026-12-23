@@ -37,13 +37,13 @@ import java.util.Map;
 public final class ActiveEffects implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle("everyday.effects.title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("everyday.effects.sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle("everyday.effects.chat", false);
+    public static final Setting<Boolean> CHAT = Setting.toggle("everyday.effects.chat", false).more();
     public static final Setting<Boolean> GOD_WARN = Setting.toggle("everyday.effects.god_warn", true);
     public static final Setting<Boolean> WARN_MIXINS = Setting.toggle("everyday.effects.warn_mixins", true);
     public static final Setting<Boolean> WARN_OTHER = Setting.toggle("everyday.effects.warn_other", true);
-    public static final Setting<Boolean> SHOW_MIXINS = Setting.toggle("everyday.effects.show_mixins", false);
-    public static final Setting<Boolean> SHOW_OTHER = Setting.toggle("everyday.effects.show_other", true);
-    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("everyday.effects.warn_seconds", 60, 10, 1800);
+    public static final Setting<Boolean> SHOW_MIXINS = Setting.toggle("everyday.effects.show_mixins", false).more();
+    public static final Setting<Boolean> SHOW_OTHER = Setting.toggle("everyday.effects.show_other", true).more();
+    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("everyday.effects.warn_seconds", 60, 10, 1800).main();
     public static final Setting<Long> MAX_ROWS = Setting.wholeNumber("everyday.effects.max_rows", 3, 1, 8);
     public static final ValueKey<Long> COUNT = ValueKey.of("effects.count", Long.class);
     public static final ValueKey<Long> GOD_SECONDS = ValueKey.of("effects.god_seconds_left", Long.class);
@@ -225,7 +225,7 @@ public final class ActiveEffects implements Feature {
         if (fallback && settings.get(WARN_OTHER)) {
             String message = (tracked == null ? raw : tracked) + " expired";
             if (settings.get(TITLE)) alerts.notice("minecraft:potion", message, 2);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
             if (settings.get(CHAT)) alerts.chat(message);
         }
         refresh();
@@ -324,7 +324,7 @@ public final class ActiveEffects implements Feature {
         })) return;
         String time = shortTime(e.seconds());
         if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + time, 2);
-        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }
 

@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactCodec;
 import io.github.maltenn.skyblockultimate.domain.fact.FactWindow;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import io.github.maltenn.skyblockultimate.platform.ui.Words;
 import io.github.maltenn.skyblockultimate.platform.ui.NoteScreen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -38,7 +39,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.resources.language.I18n;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -178,7 +178,7 @@ final class NoteHost {
 
     private String cardName(String id) {
         try {
-            return I18n.get(mod.hud().runtime().name(Id.of(id)));
+            return Words.of(mod.hud().runtime().name(Id.of(id)));
         } catch (IllegalArgumentException gone) {
             return id; // its feature was switched off since
         }

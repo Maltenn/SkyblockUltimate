@@ -36,7 +36,7 @@ import java.util.Set;
 @RegisterFeature(id = "world.rift_time", islands = {RiftTime.ISLAND})
 public final class RiftTime implements Feature {
     public static final String ISLAND = "rift";
-    public static final Setting<String> THRESHOLDS = Setting.text("world.rift_time.thresholds", "300, 120, 60, 20");
+    public static final Setting<String> THRESHOLDS = Setting.text("world.rift_time.thresholds", "60, 20");
     public static final Setting<Boolean> TITLE = Setting.toggle("world.rift_time.title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("world.rift_time.sound", true);
     public static final Setting<Boolean> CHANGES = Setting.toggle("world.rift_time.changes", true);
@@ -134,7 +134,7 @@ public final class RiftTime implements Feature {
         } catch (NumberFormatException ignored) {
             // Keep warnings enabled even when the list is malformed.
         }
-        thresholds = new long[] {20, 60, 120, 300};
+        thresholds = new long[] {20, 60};
     }
 
     private void read(long left) {
@@ -203,7 +203,7 @@ public final class RiftTime implements Feature {
         }
         if (lowest >= 0) {
             String suffix = mode.equals("slow") ? " · " + RiftClock.format(real.orElseThrow()) + " real" : "";
-            alert("Rift " + RiftClock.format(left) + " left" + suffix, lowest < 2);
+            alert("Rift " + RiftClock.format(left) + " left" + suffix, lowest == 0);
         }
     }
 
@@ -215,15 +215,18 @@ public final class RiftTime implements Feature {
     }
 
     private void alert(String text, boolean urgent) {
-        if (settings.get(TITLE)) alerts.title(text, 3);
-        if (settings.get(SOUND)) alerts.sound(urgent ? Alerts.Sound.WARNING : Alerts.Sound.PING);
+        if (settings.get(TITLE)) {
+            if (urgent) alerts.title(text, 3);
+            else alerts.line(text, 3);
+        }
+        if (urgent && settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
     }
 
     private Element card(ValueReader reader) {
         if (reader.get(SECONDS).isEmpty()) return Element.EMPTY;
         long left = reader.get(SECONDS).orElseThrow();
         long max = reader.get(MAX_SECONDS).orElse(left);
-        Tone tone = left <= thresholds[Math.min(1, thresholds.length - 1)] ? Tone.DANGER
+        Tone tone = left <= thresholds[thresholds.length > 2 ? 1 : 0] ? Tone.DANGER
                 : left <= thresholds[thresholds.length - 1] ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Rift Time left", RiftClock.format(left) + "/" + RiftClock.format(max), tone));

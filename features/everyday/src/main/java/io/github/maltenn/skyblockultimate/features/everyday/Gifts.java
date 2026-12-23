@@ -151,7 +151,7 @@ public final class Gifts implements Feature {
         context.own(settings.onChange(HUD, ignored -> visibility()));
         context.own(settings.onChange(HELD_ONLY, ignored -> visibility()));
         context.scheduler().every(20, this::tick);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Gifts")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Gifts")
                 .placement(Placement.below(Id.of("everyday.spooky"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(ACTIVE).happening(v -> v.get(ACTIVE).orElse(false))
                 .content(GiftCard::content).preview(ACTIVE, true).preview(UNIQUE, 123L).preview(UNIQUE_GOAL, 600L)

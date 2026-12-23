@@ -35,8 +35,8 @@ public final class KuudraPoison implements Feature {
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "kuudra", "kuudra", "bow_held");
     public static final Setting<Boolean> PRERUN_CHECK = Setting.toggle(PREFIX + "prerun_check", true);
     public static final Setting<Boolean> PRERUN_SUMMARY = Setting.toggle(PREFIX + "prerun_summary", false);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
 
     public static final ValueKey<Long> TOTAL = ValueKey.of("combat.arrow_poison", Long.class);
@@ -151,10 +151,11 @@ public final class KuudraPoison implements Feature {
         }
         if (!poisonAlert && !arrowAlert) return;
         triggers.fire(Id.of("combat.arrow_poison_low"), fields);
-        if (settings.get(TITLE)) {
+        if (settings.get(TITLE) || !arrival) {
             String message = check.total() == 0 ? "No arrow poison!" : "Arrow poison low (" + check.total() + ")";
             if (!poisonAlert) message = "Arrows low (" + check.arrows().orElseThrow() + ")";
-            alerts.title(message, 2);
+            if (settings.get(TITLE)) alerts.title(message, 2);
+            else alerts.line(message, 4);
         }
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
     }

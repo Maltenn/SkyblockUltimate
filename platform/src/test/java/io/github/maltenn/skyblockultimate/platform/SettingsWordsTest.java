@@ -1,0 +1,269 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.ServiceLoader;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Every feature and setting has words a player understands, and the words they would type find it
+ * (docs/settings-search.md). The words live in {@code assets/sbu_<area>/lang/en_us.json}.
+ */
+class SettingsWordsTest {
+    private static final Path ASSETS = Path.of("src/main/resources/assets");
+    private static final Path QUERIES = Path.of("src/test/resources/settings-queries");
+    private static final String PREFIX = "skyblockultimate.";
+    private static final int LONGEST_NAME = 26;
+    private static final int LONGEST_LINE = 95;
+    /** A feature shows at most this many settings before "more". */
+    private static final int MOST_IN_SIGHT = 10;
+    /** How far down the results a feature may be and still count as found. */
+    private static final int IN_REACH = 3;
+
+    /** Areas whose settings are checked for switches that are missing from the screen. */
+    private static final Set<String> ALL_LISTED = Set.of("everyday", "performance", "social", "items",
+            "garden", "fishing", "foraging", "combat", "dungeons", "world", "mining");
+    /** Not switches: what these features remember between sessions. */
+    private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
+            "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
+            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
+            "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",
+            "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
+            "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",
+            "world.warp_suggest.learned", "dungeons.term_practice.practice_times", "mining.ability.learned",
+            "mining.commission_route.learned", "mining.forge.saved", "mining.mineshaft_marks.state");
+
+    private static final List<ModuleDescriptor> MODULES = modules();
+    private static final Map<String, String> TEXT = new HashMap<>();
+    private static final List<String> TWICE = new ArrayList<>();
+    /** Reads its words when it is made, so only after {@link #TEXT} is filled. */
+    private static final SettingsCatalog CATALOG;
+
+    static {
+        try (Stream<Path> spaces = Files.list(ASSETS)) {
+            for (Path space : spaces.sorted().toList()) {
+                Path file = space.resolve("lang/en_us.json");
+                if (Files.exists(file)) {
+                    JsonObject keys = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                    keys.entrySet().forEach(e -> {
+                        if (TEXT.put(e.getKey(), e.getValue().getAsString()) != null) {
+                            TWICE.add(e.getKey());
+                        }
+                    });
+                }
+            }
+        } catch (IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+        CATALOG = new SettingsCatalog(MODULES, (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
+    }
+
+    private static List<ModuleDescriptor> modules() {
+        List<ModuleDescriptor> out = new ArrayList<>();
+        ServiceLoader.load(ModuleProvider.class).forEach(p -> out.addAll(p.modules()));
+        // The parts of the mod that live in this project. Their descriptions need no running game.
+        out.add(Appearance.module(() -> null,
+                new NpcDialogueHost(() -> null, () -> false, Optional::empty, () -> null).feature()));
+        out.add(ChatCopy.module());
+        out.add(CursorKeeper.module());
+        return out;
+    }
+
+    private static List<SettingsCatalog.Row> rows(SettingsCatalog.Kind kind) {
+        return CATALOG.rows("").stream().filter(r -> r.kind() == kind).toList();
+    }
+
+    @Test
+    void everyFeatureSaysWhatItIs() {
+        List<String> problems = new ArrayList<>();
+        Map<String, String> names = new HashMap<>();
+        for (SettingsCatalog.Row row : rows(SettingsCatalog.Kind.FEATURE)) {
+            String id = row.feature().id().value();
+            String name = TEXT.get(PREFIX + "feature." + id);
+            if (name == null) {
+                problems.add(id + ": no name");
+            } else if (name.length() > LONGEST_NAME) {
+                problems.add(id + ": name longer than " + LONGEST_NAME);
+            }
+            if (row.description().isEmpty()) {
+                problems.add(id + ": no description");
+            } else if (row.description().length() > LONGEST_LINE) {
+                problems.add(id + ": description longer than " + LONGEST_LINE);
+            }
+            String other = names.put(row.module() + " " + row.label(), id);
+            if (other != null) {
+                problems.add(id + ": same name as " + other);
+            }
+        }
+        none(problems);
+    }
+
+    @Test
+    void everySettingHasANameOfItsOwn() {
+        List<String> problems = new ArrayList<>();
+        for (SettingsCatalog.Row row : rows(SettingsCatalog.Kind.OPTION)) {
+            String id = row.setting().id().value();
+            String leaf = id.substring(id.lastIndexOf('.') + 1);
+            if (!TEXT.containsKey(PREFIX + "setting." + id) && !TEXT.containsKey(PREFIX + "setting_word." + leaf)) {
+                problems.add(id);
+            } else if (row.label().length() > 40) {
+                problems.add(id + ": name longer than 40");
+            }
+        }
+        none(problems);
+    }
+
+    @Test
+    void noFeatureOpensOnAWallOfSettings() {
+        List<String> problems = new ArrayList<>();
+        Map<String, List<SettingsCatalog.Row>> byFeature = new TreeMap<>();
+        rows(SettingsCatalog.Kind.OPTION).forEach(r -> byFeature
+                .computeIfAbsent(r.feature().id().value(), k -> new ArrayList<>()).add(r));
+        byFeature.forEach((feature, options) -> {
+            if (options.getFirst().module().equals("appearance")) {
+                return; // A list of looks with pictures, kept whole on purpose (SettingsCatalog.split).
+            }
+            int shown = SettingsCatalog.split(options).main().size();
+            if (shown > MOST_IN_SIGHT) {
+                problems.add(feature + " shows " + shown + " of " + options.size() + ": mark fine tuning with .more()");
+            }
+        });
+        none(problems);
+    }
+
+    /**
+     * Only a feature's public settings reach the settings screen. A switch a player should have and nobody can find
+     * is a bug; what a feature merely remembers through the settings file is named in {@link #STORED}.
+     */
+    @Test
+    void noSwitchIsMissingFromTheScreen() throws ReflectiveOperationException {
+        List<String> problems = new ArrayList<>();
+        for (ModuleDescriptor module : MODULES) {
+            if (!ALL_LISTED.contains(module.id().value())) {
+                continue;
+            }
+            for (FeatureDescriptor feature : module.features()) {
+                String id = feature.id().value();
+                Set<String> listed = new HashSet<>();
+                feature.settings().get().forEach(s -> listed.add(s.id().value()));
+                for (Field field : feature.factory().get().getClass().getDeclaredFields()) {
+                    if (field.getType() != Setting.class || !Modifier.isStatic(field.getModifiers())) {
+                        continue;
+                    }
+                    field.setAccessible(true);
+                    String setting = ((Setting<?>) field.get(null)).id().value();
+                    if (setting.startsWith(id + ".") && !setting.equals(id + ".enabled") && !listed.contains(setting)
+                            && !STORED.contains(setting)) {
+                        problems.add(setting + ": make the field public, or name it in STORED");
+                    }
+                }
+            }
+        }
+        none(problems);
+    }
+
+    @Test
+    void noWordsAreLeftOver() {
+        assertEquals(List.of(), TWICE, "the same key in two files");
+        Set<String> known = new HashSet<>();
+        rows(SettingsCatalog.Kind.FEATURE).forEach(r -> known.add("feature." + r.feature().id().value()));
+        rows(SettingsCatalog.Kind.OPTION).forEach(r -> known.add("setting." + r.setting().id().value()));
+        Set<String> areas = new HashSet<>();
+        MODULES.forEach(m -> areas.add(m.id().value()));
+        List<String> problems = new ArrayList<>();
+        for (String key : TEXT.keySet()) {
+            String k = key.startsWith(PREFIX) ? key.substring(PREFIX.length()) : "";
+            if (!k.startsWith("feature.") && !k.startsWith("setting.")) {
+                continue;
+            }
+            String id = k.replaceFirst("\\.(desc|words)$", "");
+            String area = id.split("\\.")[1];
+            if (areas.contains(area) && !known.contains(id) && !known.contains(k)) {
+                problems.add(key);
+            }
+        }
+        none(problems);
+    }
+
+    /** One line per question in {@code settings-queries/<area>.txt}: {@code words a player types > feature id}. */
+    @Test
+    void aPlayersWordsFindTheFeature() throws IOException {
+        List<String> problems = new ArrayList<>();
+        int asked = 0;
+        try (Stream<Path> files = Files.list(QUERIES)) {
+            for (Path file : files.sorted().toList()) {
+                for (String line : Files.readAllLines(file)) {
+                    if (line.isBlank() || line.startsWith("#")) {
+                        continue;
+                    }
+                    String[] parts = line.split(">");
+                    asked++;
+                    List<String> found = CATALOG.rows(parts[0].strip()).stream()
+                            .filter(r -> r.kind() == SettingsCatalog.Kind.FEATURE)
+                            .map(r -> r.feature().id().value()).toList();
+                    int at = found.indexOf(parts[1].strip());
+                    if (at < 0 || at >= IN_REACH) {
+                        problems.add(line + "   (place " + (at + 1) + ", first " + found.stream().limit(3).toList() + ")");
+                    }
+                }
+            }
+        }
+        assertTrue(asked > 0);
+        none(problems);
+    }
+
+    private static void none(List<String> problems) {
+        assertTrue(problems.isEmpty(), () -> problems.size() + " problems (docs/settings-search.md):\n"
+                + String.join("\n", problems));
+    }
+
+    /** {@code I18n.get} without values turns every "%" into "Format error": such texts go through {@code Words}. */
+    @Test
+    void aPercentSignIsNoFormatError() throws IOException {
+        List<String> problems = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String code = Files.readString(file);
+                for (int at = code.indexOf("I18n.get("); at >= 0; at = code.indexOf("I18n.get(", at + 1)) {
+                    int depth = 1;
+                    boolean values = false;
+                    for (int i = at + 9; depth > 0; i++) {
+                        char c = code.charAt(i);
+                        depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+                        values |= depth == 1 && c == ',';
+                    }
+                    if (!values) {
+                        problems.add(file.getFileName().toString());
+                    }
+                }
+            }
+        }
+        assertTrue(problems.isEmpty(), () -> "use Words.of(key): " + problems);
+    }
+}

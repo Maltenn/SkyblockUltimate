@@ -20,11 +20,11 @@ public final class RoomMarks implements Feature {
     private static final String PREFIX = "dungeons.room_marks.";
     public static final Setting<Boolean> PLACED = Setting.toggle(PREFIX + "placed", true);
     public static final Setting<Boolean> SECRETS = Setting.toggle(PREFIX + "secrets", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Boolean> HIDE_TAKEN = Setting.toggle(PREFIX + "hide_taken", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64);
-    public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "");
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64).more();
+    public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "").more();
     public static final ValueKey<Long> MARKS = ValueKey.of("dungeon.room_marks", Long.class);
     public static final ValueKey<Long> KNOWN = ValueKey.of("dungeon.room_known_secrets", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.room_known_left", Long.class);

@@ -32,8 +32,8 @@ import java.util.OptionalLong;
 /** Displays only what Ted's menus have supplied on this profile. */
 @RegisterFeature(id = "garden.harvest_feast")
 public final class HarvestFeast implements Feature {
-    static final Setting<Boolean> ANYWHERE = Setting.toggle("garden.harvest_feast.anywhere", false);
-    static final Setting<Long> ROWS = Setting.wholeNumber("garden.harvest_feast.rows", 4, 1, 8);
+    public static final Setting<Boolean> ANYWHERE = Setting.toggle("garden.harvest_feast.anywhere", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("garden.harvest_feast.rows", 4, 1, 8);
     static final ValueKey<String> CROPS = ValueKey.of("garden.feast_crops", String.class);
     static final ValueKey<String> NEXT = ValueKey.of("garden.feast_next", String.class);
     static final ValueKey<Boolean> OUTDATED = ValueKey.of("garden.feast_outdated", Boolean.class);
@@ -70,7 +70,7 @@ public final class HarvestFeast implements Feature {
         context.own(settings.onChange(ROWS, ignored -> refresh()));
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.harvest_feast")
-                .name("hud.garden.harvest_feast").placement(Placement.below(Id.of("garden.hud"), 6))
+                .name("hud.garden.harvest_feast").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 6))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(HarvestFeast::card).orElse(Element.EMPTY))
                 .preview(PANEL, new Panel(List.of("Melon", "Carrot", "Potato", "Cactus"),

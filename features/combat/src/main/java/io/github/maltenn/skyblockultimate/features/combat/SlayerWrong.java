@@ -38,16 +38,16 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "combat.slayer_wrong")
 public final class SlayerWrong implements Feature {
     private static final String PREFIX = "combat.slayer_wrong.";
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
-    public static final Setting<Boolean> ARRIVAL = Setting.toggle(PREFIX + "arrival", false);
+    public static final Setting<Boolean> ARRIVAL = Setting.toggle(PREFIX + "arrival", false).more();
     public static final Setting<Boolean> ROW = Setting.toggle(PREFIX + "row", true);
     public static final Setting<Boolean> WRONG_TARGET = Setting.toggle(PREFIX + "wrong_target", true);
     public static final Setting<Boolean> UNCOUNTED = Setting.toggle(PREFIX + "uncounted", true);
     public static final Setting<Boolean> NO_QUEST = Setting.toggle(PREFIX + "no_quest", true);
-    public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
-    public static final Setting<Boolean> LEARNED = Setting.toggle(PREFIX + "learned", true);
+    public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true).more();
+    public static final Setting<Boolean> LEARNED = Setting.toggle(PREFIX + "learned", true).more();
     public static final Setting<Long> KILLS = Setting.wholeNumber(PREFIX + "kills", 2, 1, 10);
     public static final Setting<Long> UNCOUNTED_KILLS = Setting.wholeNumber(PREFIX + "uncounted_kills", 3, 2, 20);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(PREFIX + "cooldown_seconds", 60, 10, 600);
@@ -315,10 +315,10 @@ public final class SlayerWrong implements Feature {
         if (values.get(SlayerTracker.BOSS).isEmpty() || !values.get(SHOW_ROW).orElse(true)) return;
         switch (values.get(STATE).orElse("")) {
             case "wrong_area" -> values.get(WHERE).ifPresent(hint -> {
-                rows.add(Ui.row("Area", "Wrong · " + hint.split(" · ", 2)[0], Tone.WARNING));
+                rows.add(Ui.row("Quest mobs in", hint.split(" · ", 2)[0], Tone.WARNING));
                 if (values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint(hint));
             });
-            case "wrong_target" -> rows.add(Ui.row("Target", "Wrong line", Tone.DANGER));
+            case "wrong_target" -> rows.add(Ui.row("Kills", "Wrong mob", Tone.DANGER));
             case "uncounted" -> rows.add(Ui.row("Kills", "Not counting", Tone.DANGER));
         }
     }

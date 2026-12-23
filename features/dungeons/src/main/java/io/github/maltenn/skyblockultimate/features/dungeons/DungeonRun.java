@@ -156,15 +156,14 @@ public final class DungeonRun implements Feature {
                 progress.sAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 270L));
                 if (settings.get(S_ALERT) && total < 300) {
-                    alerts.chat("Score 270: S reached");
+                    alerts.line("Score 270: S reached", 4);
                 }
             }
             if (total >= 300 && !progress.sPlusAlerted) {
                 progress.sPlusAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 300L));
                 if (settings.get(S_PLUS_ALERT)) {
-                    alerts.title("300 score", 2);
-                    alerts.chat("Score 300: S+ reached");
+                    alerts.notice("minecraft:nether_star", "300 score · S+ reached", 4);
                     alerts.sound(Alerts.Sound.PING);
                 }
             }

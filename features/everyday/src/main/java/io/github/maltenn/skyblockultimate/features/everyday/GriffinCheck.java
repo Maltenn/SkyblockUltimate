@@ -51,7 +51,7 @@ public final class GriffinCheck implements Feature {
     public static final Setting<Long> GRACE = Setting.wholeNumber(PREFIX + "grace", 3, 0, 15);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(PREFIX + "cooldown", 60, 10, 600);
     public static final Setting<Boolean> WARN_ON_READY = Setting.toggle(PREFIX + "warn_on_ready", false);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> HUD_ALWAYS = Setting.toggle(PREFIX + "hud_always", false);

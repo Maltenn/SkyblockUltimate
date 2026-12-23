@@ -52,8 +52,8 @@ with identical fields still prevents a duplicate.
 
 On entering Kuudra's Hollow, the first inventory snapshot starts one supply check. It adds
 Toxic and Twilight Arrow Poison across your hotbar and storage and reads arrows from Quiver.
-Missing poison, fewer than 32 poison or fewer than 256 arrows prompt a chat breakdown, title
-and sound. Unknown arrows show as `?` on the card and never cause a warning. Hold the HUD
+Missing poison, fewer than 32 poison or fewer than 256 arrows prompt a chat breakdown (`title` and
+`sound` add a banner and a sound, both start off). Unknown arrows show as `?` on the card and never cause a warning. Hold the HUD
 details key to see the full breakdown.
 
 - Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
@@ -87,7 +87,7 @@ A dash means there's no known target. All guidance is display only.
 - Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
   (default `all`). Turn on `line` for a connecting line. Toggle `markers`, `drop_spots`,
   `fuel` and `hud` separately. These four start on.
-- `alert_done` shows **Supplies done** once per run by default. There is no sound.
+- `alert_done` shows **Supplies done** once per run in a corner notice. There is no sound.
   Set `color_pile`, `color_target` and `color_drop` in AARRGGBB hex. Defaults are
   `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
 - Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
@@ -576,7 +576,8 @@ chest and is required for Free. Opening old history alone counts nothing. Each k
 counts once per run. The session survives travel. Expand the card for the tier's
 lifetime total and best on this profile.
 
-`card`, `panel`, `slot_marks`, `essence` and `pet_bonus` start on.
+`card`, `panel`, `slot_marks`, `essence` and `pet_bonus` start on. The card itself waits hidden
+in `/sbu hud` until you show it, as it is a session statistic.
 `extra_essence_percent` defaults to 0 (0–50), `key_cost` to `full` (also `coins`
 or `off`), and `result_seconds` to 30 (0–300). No alerts or automatic clicks.
 
@@ -622,7 +623,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.
 - Each boss has a switch (`broodmother`, `protector`, `dragon`, `arachne`) for its row and alerts.
-  Titles and sounds default on. Enable `chat` for a local warning. Broodmother warns at
+  An alert is a small line. `title` turns it into a banner and `sound` adds a sound (both off).
+  Enable `chat` for a local warning. Broodmother warns at
   `remind_seconds` (default 30, range 0–300) or Imminent, whichever comes first. Protector
   warns at Imminent, Dragon at eight eyes and Arachne at summoning.
 - Rules keep working with rows off. Under `area_boss.`, read `broodmother_stage`,
@@ -636,7 +638,7 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
 ### Superior Dragon (#558, `combat.superior_dragon`)
 
 In the Dragon's Nest, a Superior gets a **SUPERIOR DRAGON** title, a bell and a rare sound
-six ticks apart, and a local summary such as “Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown”.
+six ticks apart and, with `chat` on, a local summary such as “Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown”.
 Hover the line for the number of dragons since your previous Superior and your Superior
 count and percentage. Compare that share with the usual roughly 4% chance.
 
@@ -652,8 +654,8 @@ Each profile keeps counts by kind, total dragons, Superiors, dragons since the l
 the last Superior time, the newest ten kinds, fights you contributed to and your eyes spent.
 Late sightings count toward dragon history but give no contribution credit.
 
-**Settings** under `combat.superior_dragon.` apply immediately. `enabled`, `title`, `sound`,
-`chat` and `late_join` default on. `title_seconds` defaults to 3 (1–10). `every_kind` defaults
+**Settings** under `combat.superior_dragon.` apply immediately. `enabled`, `title`, `sound`
+and `late_join` default on, `chat` (the eye summary) off. `title_seconds` defaults to 3 (1–10). `every_kind` defaults
 off and adds a short local line for other kinds.
 
 **Values** for `/sbu widget` under `dragon.` include `kind`, `superior`, `my_eyes`, `eyes_by`,
@@ -713,7 +715,7 @@ further pearls and makes the result partial. The next own eye, spawn or Protecto
 ends collection early. Leaving or disabling saves partial progress quietly.
 One local chat line has the full breakdown. The card lingers for 20 seconds.
 
-Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
+The card starts hidden in `/sbu hud`. Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
 default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
 profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
 (≈5, ≈10 for Superior). `eye_cost` freezes sell value at spawn or uses Bazaar buy with
@@ -772,8 +774,8 @@ Four sources update the Protector values. The latest signal wins during the buil
 | North | -678 | -332 |
 
 At imminent, chat shows **Protector rising · North-east · 74 blocks** with coordinates
-on hover. Distance is horizontal. Missing distance is omitted and an unknown spot reads
-“location unknown”. The temporary waypoint lasts from imminent through the fight.
+on hover. Distance is horizontal. Missing distance is omitted. With an unknown spot nothing is
+said, since the game already announces the rise. The temporary waypoint lasts from imminent through the fight.
 
 Nearby Zealot deaths since joining this lobby or the last DOWN estimate your contribution.
 The card caps the count at 100, uses sidebar HP with the body as fallback and shows your
@@ -840,8 +842,8 @@ stage. Subtract elapsed time for a known start. For a late join the current stag
 end immediately, so only later stages contribute to the earliest time.
 
 The last eight named lobbies survive hops and restarts for 15 minutes by default. A return
-keeps the stage start and labels the arrival estimate **from your last visit**. The first
-known stage gets one local chat line once the server or profile is known. An optional slain
+keeps the stage start and labels the arrival estimate **from your last visit**. With
+`arrival` on, the first known stage gets one local chat line once the server or profile is known. An optional slain
 line gives time alive and the next window. A matching sidebar line in the last ten seconds
 can silence that line at the nest. A nearby death counts with Slain or after 30 seconds
 without confirmation. History belongs to the profile and includes spawns, kills seen,
@@ -852,8 +854,8 @@ Imminent arrives, whichever comes first. The existing `combat.area_bosses` switc
 `broodmother`, `title`, `sound`, `chat` and `remind_seconds` still apply. Area bosses
 keeps the spawn title, rare sound and its own rule events.
 
-**Settings** under `combat.broodmother` are `enabled`, `arrival`, `nest_quiet`, `learn` and
-`mob` (on), `slain_line` (off) and `forget_minutes` (15, range 1–60). Turning off learning
+**Settings** under `combat.broodmother` are `enabled`, `nest_quiet`, `learn` and
+`mob` (on), `arrival` and `slain_line` (off) and `forget_minutes` (15, range 1–60). Turning off learning
 suspends sampling and uses the original windows. Turning off mob reads releases the request.
 
 **Values** under `broodmother.`
@@ -912,11 +914,11 @@ within 1% for the respective kind.
 The card shows health, next split, elapsed time and a ten-minute despawn clock. Crossing
 50% or 20% from above warns once per threshold. A rise in visible Brood or Brood without
 the boss replaces health with the count. Losing the last Brood before she reappears gives
-a return title. Venom hits count during the fight. The optional compact line keeps the
+a small “returns” line. Venom hits count during the fight. The optional compact line keeps the
 original on hover and all readers still receive it.
 
 At ARACHNE DOWN the card shows the time for 30 seconds. Known times and bests are stored
-per profile and kind, with separate Runic records. The local recap includes damage and
+per profile and kind, with separate Runic records. With `recap` on, the local recap includes damage and
 position if they arrive within 15 seconds, otherwise it prints just the timing result.
 A bored message shows Despawned and saves nothing. In the Burrow or near Keepers the card
 also works alone, showing their count, nearest distance and any credited session kills.
@@ -924,10 +926,10 @@ also works alone, showing their count, nearest distance and any credited session
 #### Settings
 
 All keys use `combat.arachne.`. The defaults enable `hud`, `altar_label`, `particle_refine`,
-`learn`, `recap`, `phase_alert`, `keepers`, `outline_arachne`, `outline_brood` and `outline_keepers`.
+`learn`, `phase_alert`, `keepers`, `outline_arachne`, `outline_brood` and `outline_keepers`.
 Set `dust_threshold` from 1 to 200 (20) and `range` from 8 to 96 blocks (48). Nearest targets
 come first, capped at 30 shapes. ARGB defaults are `arachne_color` FFFF5555, `brood_color`
-FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `venom_alert` and `compact_venom`
+FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `recap`, `venom_alert` and `compact_venom`
 start off. **Only enabling `through_walls` shows mobs, tracer or altar label behind walls.**
 
 #### Values and triggers
@@ -987,9 +989,10 @@ Under `combat.crimson_minibosses.`, `enabled`, `show_unknown` and all five boss 
 default on. Turning off `bladesoul`, `ashfang`, `mage_outlaw`, `barbarian_duke_x` or
 `magma_boss` hides and silences that boss while keeping its individual values and triggers.
 
-- `title` and `sound` default on. `chat` defaults off and adds local kill and reminder lines.
-  `remind_seconds` defaults to 15 (0–120). `alert_scope` defaults to `all` enabled bosses.
-  `zone` selects the local boss or the next boss outside those areas. `off` silences all alerts.
+- A reminder is a small line. `title` makes it a banner and `sound` adds a sound (both off).
+  `chat` defaults off and adds local kill and reminder lines.
+  `remind_seconds` defaults to 15 (0–120). `alert_scope` defaults to `zone`:
+  the local boss, or the next boss outside those areas. `all` covers every enabled boss. `off` silences all alerts.
 - `respawn_seconds` defaults to 120 (30–900). `learn` defaults on. Turning it off ignores
   saved samples and stops collecting them. `forget_minutes` defaults to 15 (1–60) away.
 
@@ -1105,8 +1108,8 @@ no hint. Missing targets and messages over 256 characters get a warning without 
 
 Your newest living mob comes first, then an approximate spot for 60 seconds after an unmatched
 claim expires, then the nearest other Vanquisher seen in the last minute if allowed.
-Trusted [chat coordinates](#formats) markers with Vanquisher in the note give a title, sound
-and 60-second card row. Your own echo is ignored and repeat alerts are muted for 30 seconds.
+Trusted [chat coordinates](#formats) markers with Vanquisher in the note give a small line
+and a 60-second card row. Your own echo is ignored and repeat alerts are muted for 30 seconds.
 The original line stays visible. `world.chat_coords` handles trust, merging, expiry and arrival.
 Turning it off also turns off received-share alerts here.
 
@@ -1523,7 +1526,7 @@ the 32-block range limit even for long-distance packets. Range and expiry refres
   value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
   Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
   `/sbu tracker reset ender_nodes` clears session counts and active-hour rates, keeping totals.
-- Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
+- The card starts hidden in `/sbu hud`. Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
   off, `color` is ARGB `FFC77DFF`, `range` defaults to 32 blocks (8–32) and `hold` to five
   seconds (2–15) after confirmation. Tracking works without the packet hook or outlines.
 - Under `ender_nodes.`, widgets read `near`, `nearest`, `mined`, `mined_total`, `per_hour`, `nests`,
@@ -1551,7 +1554,7 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
   sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
 - `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
   Other gains in that range can slip in. The million-coin bag counts separately from chat.
-  `bag_alert` rings a bell. `alert_value` sets the title and sound threshold for rare drops
+  `bag_alert` shows a small line. `alert_value` sets the threshold for a line about rare drops
   (default 1,000,000, zero includes unpriced drops). Sorrow also shows the previous streak.
 - `/sbu tracker reset ghosts` clears session counts and rates. Profile totals, the streak
   since Sorrow, the best expired Kill Combo and the Bestiary baseline survive.
@@ -1655,8 +1658,9 @@ All keys start with `combat.summons.`. The feature is on by default on SkyBlock.
 - `warn_percent` defaults to 25 (5–90). `valuable_health` sets the minimum maximum HP
   (0–2,000,000,000, default 0). An empty `valuable_names` accepts any name. Otherwise
   one comma-separated substring must also match, ignoring case.
-- `warn_title`, `warn_sound` and `death_alert` start on. The last adds a title and sound
-  for valuable deaths. All deaths still appear in local chat.
+- A low summon gives a small line. `warn_title` and `warn_sound` (both off) make it a banner
+  and a sound. `death_alert` (on) tells a death in local chat, with a title and sound only once
+  you set `valuable_health` or `valuable_names`.
 - `soul_labels` and `soul_guess` start on. `soul_textures` takes comma-separated hashes,
   initially empty.
 - `compact_chat` and `short_tags` start off. Compact chat shows the name and mana cost
@@ -1758,9 +1762,9 @@ a partly used first sighting can look full. A nearby stranger's placement can al
 
 Under `combat.deployables` in `/sbu settings`, adjust the following options.
 
-- `warn_seconds` defaults to 10 (0–60). The title and sound fire once. Set it to 0 to silence
-  expiry alerts. `warn_title` and `warn_sound` default on, `warn_others` off.
-- `range_warning` defaults on. Leaving your active deployable for two seconds gives one title.
+- `warn_seconds` defaults to 10 (0–60). A small line fires once. Set it to 0 to silence
+  expiry alerts. `warn_title` and `warn_sound` make it louder and default off, as does `warn_others`.
+- `range_warning` defaults on. Leaving your active deployable for two seconds gives one line.
   `show_covered` defaults on and controls overlap hints.
 - `remind` defaults on. After your slayer boss appears, you enter a Mineshaft or your trophy
   total rises on Crimson Isle, the mod waits `remind_delay_seconds` (5 by default, 0–30).
@@ -2268,7 +2272,7 @@ doesn’t check the 50 mana cost, Slayer requirements or cooldown.
 On your own tier V Revenant quest, the first `Boom!` tag starts a countdown on the Slayer
 card and above the boss. A title and sound warn you. The ring turns red at or inside the
 horizontal radius. Step outside it. If you are still inside with two seconds or less left,
-you get one “Back off” line and ping. The ring and label respect walls.
+you get one “Back off” line, and a ping when `sound` is on. The ring and label respect walls.
 
 **Settings** under `combat.revenant` default to on for `title`, `sound`, `back_off`, `label`,
 `ring` and `learn`. The [wiki snapshot](game/combat-slayers.md) suggests 5 seconds
@@ -2348,7 +2352,7 @@ Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves 
 The `slayer_level` tracker saves levels and measured rewards per profile once its ID arrives.
 
 The `hud`, `panel`, `tooltip` and `alert` switches default on. Set `near_bosses` to 0–20
-(default 1, zero disables the near warning). Turning off titles and sounds keeps rule triggers
+(default 1, zero disables the near warning). An alert is one small line. Turning it off keeps rule triggers
 `slayer.level_up` (type, level reached) and `slayer.level_near` (type, current level, bosses,
 tier). Both fire once per line and level during a session. Under `slayer.level.`, rules can
 read `type`, `current`, `xp`, `xp_to_next`, `percent`, `xp_per_boss`, `bosses_to_next`,
@@ -2403,7 +2407,8 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 
 **Settings** under `combat.slayer_profit`
 
-- `alert_value` defaults to 1M for a priced drop title and bell. `half_price` defaults off.
+- `alert_value` defaults to 1M for a small line about a priced drop. The banner for rare drops
+  belongs to `everyday.chat_alerts`. `half_price` defaults off.
   `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
 - `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
   loot. `sack_window_seconds` defaults to 45 (10–120).
@@ -2447,13 +2452,13 @@ Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
 ##### Settings
 
 The feature is on by default across SkyBlock. All feedback stays on your client.
-Under `combat.slayer_best`, every switch except `announce_first` defaults to on.
+Under `combat.slayer_best`, `hud`, `pace` and `announce` default to on, the rest to off.
 
 | Setting | Effect |
 | --- | --- |
 | `hud` | Show the Fight card. |
 | `pace` | Change the clock and meter tone when slower than the best. |
-| `announce` | Show a record title and local chat with the improvement. Hover for the old time and date. |
+| `announce` | Tell a record in local chat with the improvement. Hover for the old time and date. |
 | `sound` | Play a level-up sound with that announcement. |
 | `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
 | `every_kill` | Show a brief line for slower times, ties and estimates. |
@@ -2553,7 +2558,7 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **No quest.** After a kill, failure, cancellation or the quest disappearing from the sidebar,
   Auto-Slayer gets five seconds to restart. Two more Slayer mob kills in 30 seconds warn
   once per gap. If the timed `combat.slayer_rewards` reminder fired within 20 seconds, the
-  title and sound remain but the extra chat line is omitted.
+  extra chat line is omitted.
 
 Only deaths attributed to your recent hits qualify. Minibosses and skull tags are excluded.
 A progress increase from 1.5 seconds before to two seconds after death counts the kill.
@@ -2563,7 +2568,8 @@ These are display marks only. Clicks always pass through.
 
 ##### Settings
 
-Under `combat.slayer_wrong`, `enabled`, `title`, `sound`, `chat`, `row`, `wrong_target`,
+A warning is one local chat line. `title` and `sound` add a banner and a sound and default off.
+Under `combat.slayer_wrong`, `enabled`, `chat`, `row`, `wrong_target`,
 `uncounted`, `no_quest`, `menu_marks` and `learned` default on. `arrival` (a line when you land on an
 island without your quest's mobs) is off. Set `kills` (2, range 1–10)
 for wrong targets and gaps, `uncounted_kills` (3, 2–20), `grace_seconds` (5, 0–30) and the
@@ -2671,7 +2677,7 @@ are outside this feature. See `combat.damage` for damage limits.
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
-The first threshold reached gives one title and warning sound per quest. Under `combat.slayer`,
+The first threshold reached gives one small line per quest. Under `combat.slayer`,
 `spawn_soon` defaults to on, `spawn_soon_percent` to 85 (50–99), `spawn_soon_seconds` to 10
 and `spawn_soon_kills` to 2. Set seconds or kills to 0 to disable that threshold. A full bar or
 a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
@@ -2718,7 +2724,8 @@ deaths arriving after that match can skew a sample.
 
 ### Cocoons (`combat.cocoon`)
 
-Your catches and cocooned slayer bosses get a local title and bell. Nothing goes to party chat.
+A cocooned Slayer boss gets a small line, since it is about to come back. Titles and bells for it
+and for your own catches are switches. Nothing goes to party chat.
 Outside the Rift, labels above nearby stands show the mob and remaining time, then **hatching**
 if the stand stays longer. Walls hide labels. The card counts up to eight within 32 blocks,
 shows the nearest four and keeps your last catch for 20 seconds even without a stand read.
@@ -2734,8 +2741,8 @@ as a hatch only when a same-name mob appears within three blocks within one seco
 
 #### Settings
 
-`hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `others` and `guess`
-default on. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
+`hud`, `labels`, `others` and `guess` default on, `own_title`, `own_sound`, `slayer_title` and
+`slayer_sound` off. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
 names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
 `default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
 
@@ -2789,8 +2796,8 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 
 ### Sea creature fights (#449, `fishing.fights`)
 
-**Fights** sits below Rare and starts on for every rarity across SkyBlock except Dungeons and
-Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
+**Fights** starts hidden: add it in the HUD editor, below Rare. It covers every rarity across SkyBlock except
+Dungeons and Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
 Your most recently damaged creature gets the meter. Before any hit, the nearest of yours gets
 it. Other players' creatures appear last with an “other” label if enabled. The card hides when
 there are no rows and no kills this session. All feedback is local. Nothing is sent or clicked.
@@ -2817,7 +2824,7 @@ Under `fishing.fights.`, `rows` limits each list separately (4, range 1–8). `o
 and affects only the card. `min_rarity` starts at `common` and uses Rare's rarity filter,
 including its always-rare entries. `forget_minutes` sets the estimated lifetime (6, range 1–15).
 `line` shows your result for two seconds. `record_alert` shows a title and plays a level-up
-sound for a faster time after at least three earlier clean kills of that species. Both start on.
+sound for a faster time after at least three earlier clean kills of that species. Both start off.
 
 #### Values and triggers
 
@@ -2850,7 +2857,7 @@ labels and Rare boxes remain separate.
 
 ### Lootshare range (#465, `fishing.lootshare`)
 
-On by default (SAFE). The Lootshare card below Fights shows the nearest damaged creature
+On by default (SAFE) with its ring and leaving line. The Lootshare card starts hidden. Added in the HUD editor it shows the nearest damaged creature
 someone else caught, then the nearest other catch, then yours. Read the distance in blocks
 beside its name, the margin, health percent when known and the distance meter. Your own
 catch says “yours” because its loot does not depend on assisting. With several bodies the
@@ -2879,8 +2886,8 @@ Under `fishing.lootshare.` the `radius` starts at 30 blocks (5–64). `min_rarit
 keeps reading without a rod. `forget_minutes` sets the detector lifetime (6, 1–15), while
 distance samples expire after ten seconds unseen. `confirm_seconds` allows 5 seconds (1–15).
 
-`ring`, `edge_label`, `hud`, `left_alert`, `missed_alert` and `call_alert` start on.
-`sound` starts off. `rings` selects 1–3 circles of 48 lines each (default 1).
+`ring`, `edge_label`, `hud`, `left_alert` and `call_alert` start on.
+`missed_alert` and `sound` start off. `rings` selects 1–3 circles of 48 lines each (default 1).
 `color_inside`, `color_edge` and `color_outside` accept RRGGBB or AARRGGBB. Empty uses green,
 amber within three blocks of the edge and translucent pale blue. Own catches use half-alpha green.
 
@@ -2998,10 +3005,10 @@ for your oldest creature. A ≥ hint flags ages measured from the first snapshot
 
 All keys start with `fishing.barn_timer.` and apply immediately.
 
-- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (2, range 1–20),
+- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (5, range 1–20),
   the card stays through the cycle and for up to 60 seconds after clearing. A new pile must
   qualify again. `always` follows fishing activity and `off` hides only the card.
-- `time_alert` warns once at `alert_seconds` (240, range 30–900). Turn the switch off to mute it.
+- `time_alert` warns once at `alert_seconds` (240, range 30–900) if the pile reached `show_from`. Turn the switch off to mute it.
 - `own_cap` (10, range 1–50) sets the meter. `learn_cap` uses your current positive count
   when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
   gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
@@ -3009,7 +3016,7 @@ All keys start with `fishing.barn_timer.` and apply immediately.
   its warning. `total_alert` starts off. Both cap defaults are community estimates.
 - `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
   `despawn_warn_seconds` (30, range 5–120) remaining.
-- All other switches start on. `title` shows two-second titles with a two-second minimum gap.
+- `near_cap_alert` and `despawn_alert` start off. All other switches start on. `title` shows two-second titles with a two-second minimum gap.
   Other warnings use three-second local lines. `sound` adds a warning sound except at one below cap.
 
 #### Values and triggers
@@ -3056,7 +3063,7 @@ disappearing and whether area weapons end every track within the three-second gr
 `fishing.bite` alerts once per cast. The old tracker title preference is ignored.
 Under `fishing.bite.` the settings are
 
-- `title` (on) shows `title_text` for one second. Text is trimmed to 24 characters and
+- `title` (off) shows `title_text` for one second. Text is trimmed to 24 characters and
   blank text uses the default `!!!`.
 - `sound` defaults to `ping`. Choices also include `level_up`, `bell`, `rare`, `warning`
   and `none`. Set `lava_sound` separately or leave it on `same`.
@@ -3090,12 +3097,12 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
 - Values under `fishing.` are `bait_type` (display name), `bait_left`, `bait_is_low`,
   `bait_casts_per_minute`, `bait_minutes_left` and `bait_bag_left` (last known bag count).
 - `fishing.bait_low` carries type, left and minutes (-1 before pace is known). It fires once per
-  type at 64 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
+  type at 16 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
   thresholds to rearm. Adjust `fishing.bait.warn_at` and `fishing.bait.warn_minutes`.
 - Low and empty only fire while your bobber is out, never for just holding a rod.
 - `fishing.bait_empty` fires once until bait returns. `fishing.bait_changed` carries from and to.
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
-  `no_bait_alert`, `change_alert` and `mismatch_alert`, all on by default. Rules still receive events.
+  `no_bait_alert` and `mismatch_alert` (on) and `change_alert` (off). Rules still receive events.
 - Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
   Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line and Spooky Bait
   uses the scheduled festival. Missing sidebar data can cause a false warning.
@@ -3144,7 +3151,7 @@ Double counts doubled catches. Trophy fish stay separate.
 - Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
-  catch consumes the announcement. `first_alert` defaults on for a new species title and
+  catch consumes the announcement. `first_alert` (off) adds a new species title and
   level-up sound. The rare alerts retain their own title and sound controls.
 - `/sbu tracker reset sea_creature_species` clears this session. Profile counts, collection
   and droughts survive. Stable `species.<key>` counters support session, total and active
@@ -3263,8 +3270,8 @@ records the sync time, and the first change fires a sync event.
 
 #### Settings
 
-Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `new_tier_alert`, `item_fallback` and
-`menu_panel` default on. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
+Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback` and
+`menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
 `(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
@@ -3317,12 +3324,12 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
     and tiers. A future dungeon meter can use its own namespace. Until the profile UUID arrives
     readings stay in memory. Switching boss types restores the corresponding meter.
   - Widget values include `slayer.rng.percent` (0 to 100), `slayer.rng.bosses_left`,
-    `slayer.rng.drop` and `slayer.rng.xp`. A title, sound and trigger fire once on reaching
-    90% (`slayer.rng.near`) and full (`slayer.rng.full`), with fields `type`, `drop`, `percent`.
+    `slayer.rng.drop` and `slayer.rng.xp`. A small line and a trigger fire once
+    on reaching 90% (`slayer.rng.near`) and full (`slayer.rng.full`, with a soft bell), with fields `type`, `drop`, `percent`.
     Jumping straight to full gives only the full alert.
 - **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
   and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
-  title and ping even without a visible mob. The nearest matching body first seen within three
+  small line and ping even without a visible mob (`title` makes it a banner, off). The nearest matching body first seen within three
   seconds either side of that message gets your blue outline (`own_color`). Turn on `others`
   to include other players' minibosses in aqua (`color`) and hear their alerts too. A loose
   name tag without a body can still give the original one-time alert, but gets no outline.
@@ -3716,9 +3723,9 @@ this visit or the saved profile maximum, whichever is larger. Fire `world.rift_r
 changing gear to clear the `world_rift` tracker label `max` and start again from the current reading.
 
 Under `world.rift_time`, `thresholds` accepts comma-separated positive seconds (default and
-fallback `300, 120, 60, 20`). Each downward crossing fires a rule trigger, including on low
-entry. Only the lowest crossed threshold alerts. The lowest two use a warning sound, the rest
-ping. Recover 10 seconds above a threshold to arm it again. The card turns warning at the
+fallback `60, 20`, #1118). Each downward crossing fires a rule trigger, including on low
+entry. Only the lowest crossed threshold alerts. The last one is a banner with a warning sound,
+the ones before are a small line without a sound. Recover 10 seconds above a threshold to arm it again. The card turns warning at the
 highest threshold and danger at the second lowest. All four switches default on. `title` and
 `sound` control alerts independently, `changes` shows jumps for four seconds and `real_time`
 shows real time during slow drain when the difference reaches ten seconds.
@@ -3922,6 +3929,7 @@ The name or SkyBlock id must contain `crux` and the lore must include a progress
 line. A crafting drop such as Scribe Crux alone cannot replace the book. Changed lore replaces
 the estimates. Identical lore leaves them intact. Each profile remembers confirmed counts,
 the sync time and the kind last killed in each sidebar area, even with the accessory put away.
+Nothing shows until a Crux has been read once.
 
 The card shows maxed kinds, the local kind's remaining kills and the closest unfinished
 tiers first. A tilde marks estimates from deaths credited by a recent player hit. At the
@@ -4145,7 +4153,7 @@ bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu o
 * Under `world.rift_vermin`, `hud` and the local goal `alert` start on. `show_everywhere` (in the
   Rift) and `sound` start off. `goal` ranges from 0 (off) to 100,000. `recent_minutes` defaults
   to 10 and accepts 1–60.
-* Under `world.mcgrubber`, `hud` starts on and the local count-change `alert` starts off.
+* The card starts hidden in the HUD editor (#1118). Under `world.mcgrubber`, `hud` starts on and the local count-change `alert` starts off.
   `override` defaults to -1 for automatic readings. A value from 0 to 5 pins the count.
 
 ### Values and triggers
@@ -4435,8 +4443,8 @@ wiki transcription. Never use another mod's coordinates. The feature reads the b
 ### Settings
 
 Under `world.rift_effigies.`, `hud`, `markers` and the local back `alert` start on.
-`sound` adds a ping to that alert. `soon_seconds` warns once when crossing 60 seconds by
-default (0 disables it, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
+`sound` adds a ping to that alert. `soon_seconds` warns once when crossing that many
+seconds (0, off, by default since #1118, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
 `forget` clears only learned positions and switches itself off.
 
 Markers appear only in Stillgore. Outlines and distance labels respect walls. Optional
@@ -4873,6 +4881,10 @@ Ritual, hold an Ancestral, Archaic or Deific Spade to scan. An unknown mayor per
 allows scanning. A known inactive perk stops it. The markers show places the client
 has seen, never mobs. The feature sends nothing to the server.
 
+**Only for people who hunt (#1118).** Rare mobs of others, the mob info card, the lobby alert,
+shared spots and the gear panel stay silent until this profile has held one of the spades or had
+a Griffin out once. A walk through the Hub during the event shows nothing.
+
 ### How it finds burrows
 
 We see individual particles before our render limits. Within 40 blocks we average
@@ -4970,8 +4982,8 @@ inside the Hub changes server. There is no terrain penalty map.
 
 ### Settings
 
-Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers`, `line` and
-`hud` start on. `filled` and `through_walls` start off. Beams appear beyond
+Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers` and
+`hud` start on. `line`, `filled` and `through_walls` start off. Beams appear beyond
 `beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
@@ -5374,7 +5386,7 @@ All settings start with `world.diana_info.` and apply immediately.
 | --- | --- |
 | `hud`, `labels`, `range` | Card and labels on, 32 blocks (8–64). |
 | `phases`, `alert_phase` | Track King counters and announce phase changes, both on. |
-| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning and notice on, 16 blocks (4–64). |
+| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning off (since #1118), its notice on once the warning is, 16 blocks (4–64). |
 | `shuriken_kinds` | `minos_inquisitor,sphinx,manticore,king_minos`. |
 | `low_percent`, `low_health` | 0–99 percent and 0–1,000,000,000 HP. Both default to 0 (off). |
 | `low_alert`, `low_title`, `sound` | Low notice, title instead of line and ping for enabled notices all off. |
@@ -5432,7 +5444,7 @@ Only confirmed own kills measured from an undamaged baseline enter averages and 
 Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
 count only. Both profile and election histories update together. Under `world.diana_times`,
 `scope` selects profile (default) or term for comparison, `hud` controls the live card,
-`line` controls local results and `record_alert` celebrates improvements from the third
+`line` controls local results and `record_alert` (off by default) celebrates improvements from the third
 timed kill onward. Optional `others` counts nearby kills separately. Hit credit is unknown.
 
 Rules can read `diana.time_kind`, `diana.time_tenths`, `diana.time_state` (ready, fight,
@@ -5471,6 +5483,7 @@ change your readings. Each reward saves totals and the latest ten timed samples 
 both this election term and the profile. A new term clears only the term figures.
 `/sbu tracker reset` clears session counters and leaves this saved history intact.
 
+The card starts hidden in the HUD editor and `record_line` off (#1118).
 Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
 first, up to `rows` (5 by default, 1–10). Enable `show_missing` to include unseen rewards.
 Hold HUD details for the average, own and shared counts and, after six readings,
@@ -5621,8 +5634,8 @@ changing server or losing the ritual clears the session.
 
 ### Settings
 
-Under `world.diana_share`, `share`, `notify`, `receive`, `title`, `sound`, `labels` and
-`hud` default on. `channel` is where the Share key sends: `party` (default), `guild`, `co-op` or `all`.
+Under `world.diana_share`, `share`, `receive`, `title`, `sound`, `labels` and
+`hud` default on. `notify`, a chat line about your own mob, is off because the card says it. `channel` is where the Share key sends: `party` (default), `guild`, `co-op` or `all`.
 `token` defaults to `!inq` (2–8 characters without spaces or
 formatting codes). `share_others` defaults off. Turn it on to offer the closest
 visible rare within 32 blocks from available mob reads when you have no target
@@ -5719,7 +5732,7 @@ of an Inquisitor, Sphinx and, at Mythic, Manticore and King Minos. Hold HUD deta
 for sources, dry streaks and drops per kill and per loot share. There are no alerts.
 
 **Inputs and settings.** Under `world.diana_rates`, `enabled`, `hud` and `streak`
-start on. Changes apply immediately. Open Stats & Equipment once on any island.
+start on. The card itself starts hidden in the HUD editor (#1118). Changes apply immediately. Open Stats & Equipment once on any island.
 The latest changed reading from Miscellaneous Stats or the Stats tab widget
 persists per profile, independently for each stat.
 
@@ -5852,6 +5865,8 @@ Add comma-separated IDs to `extra_items` for new drops. Prices follow the profil
 valuation and refresh with the price service. Unpriced items stay visible and
 contribute no estimate. LS marks shared items.
 
+The card starts hidden in the HUD editor (#1118); counting runs either way.
+
 **Settings** under `world.diana_loot` include `hud` (on), `rows` (6, range 1–15),
 `scope` (term by default, session or profile), and `pause_after` (2 minutes since
 activity). The session resets on restart or tracker reset. Term labels change at
@@ -5964,7 +5979,7 @@ All settings use `world.warp_suggest.` as the prefix.
 | `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
 | `landings` | empty | Separate `id x y z` entries with semicolons. Invalid entries are ignored |
 | `chat_hint` | on | Offer a local chat-field edit |
-| `hud`, `hud_learning` | on, on | Show the card and a learning hint when a target has no known landings on its island |
+| `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
 The hidden `learned` setting stores observations and access. The shortest walk wins,
@@ -6726,7 +6741,7 @@ All keys start with `fishing.totem.`.
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
 | `warn_sound` | on | Play a warning sound with the expiry title. |
-| `range_warning` | on | Show “Outside your totem” after two seconds outside. Re-entry rearms it with a 30-second cooldown between titles. |
+| `range_warning` | on | Show “Outside your totem” after two seconds outside. It is a small line above the action bar. Re-entry rearms it with a 30-second cooldown. |
 
 ### Values and triggers
 
@@ -6840,7 +6855,7 @@ All keys start with `fishing.golden_fish.` and apply immediately.
 | `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
 | `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
 | `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
-| `recast_limit_seconds`, `recast_warn_seconds` | 180, 20 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
 | `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
 | `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
 | `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
@@ -6905,7 +6920,7 @@ lowest BIN, falling back to the one-day average. Missing prices add zero and inc
 
 Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
 `session` and also accepts `profile`. `alert_outstanding` and `alert_dye` default on
-for a title and sound. `streak_alert` (0–50, default 3) alerts at the chosen length.
+for a title and sound. `streak_alert` (0–50, default 0) alerts at the chosen length.
 `dry_alert` (0–100000, default 0) fires a rule once per spell and highlights Dry
 at the threshold. Zero disables either threshold. For example, set `dry_alert` to
 300 and use the dry trigger for a reminder after 300 reels without treasure.
@@ -6972,11 +6987,11 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 
 ### Settings and rules
 
-Under `fishing.ready_check.`, `enabled`, `bait_sack`, `bait`, `armor`, `rod_liquid`,
-`wrong_tool` and `chat` default on. Set `armor_pieces` to 1–4 (default 3).
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`,
+`wrong_tool` and `chat` default on, `bait` and `armor` off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
-`sound` accepts warning (default), ping, bell or none.
+`sound` accepts warning, ping, bell or none (default).
 
 - `fishing.ready` and `fishing.ready_issues` hold the last setup result and comma-separated
   issue ids (empty when ready). Both are absent until a check this session.
@@ -7057,13 +7072,13 @@ a charged bottle. A thin bar tracks the same percentage. Hover for the exact cou
 for example `Charge 18,500 / 50,000 · 37%`. An explicit percentage wins over the ratio.
 With only a count the slot shows e.g. `18.5k` and the bar stays hidden.
 
-Under `fishing.charge_bottle`, `enabled`, `slot`, `bar`, `tooltip`, `full_alert` and
-`reminder` default on. A drop in empty bottles and a rise in full bottles of the same
+Under `fishing.charge_bottle`, `enabled`, `slot`, `bar`, `tooltip` and `full_alert`
+default on, `reminder` off. A drop in empty bottles and a rise in full bottles of the same
 kind fires `fishing.bottle_charged` with `kind` and gives a title and level-up sound.
 The trigger works with the alert muted. UUIDs must match when available on both sides.
 The first inventory, a pickup alone and a profile switch never trigger a charge.
 
-Every ten seconds, if `fishing.active` is true and only full bottles are carried, a
+With `reminder` on, every ten seconds, if `fishing.active` is true and only full bottles are carried, a
 chat reminder can fire with `fishing.bottle_full_reminder` and comma-separated `kinds`.
 `reminder_minutes` sets the minimum interval (10 by default, 1 to 60).
 `fishing.bottle_percent` and `fishing.bottle_kind` describe the highest known charge
@@ -7109,7 +7124,7 @@ Check `hook`, `line` and `sinker` compounds, the case of each `part` ID and whet
 ## Junk books (#616, `fishing.junk_books`)
 
 On by default everywhere in SkyBlock. Red marks books on your list or worth less than
-20,000 coins each. A combined book qualifies if every enchant is listed or the sum of
+1,000 coins each. A combined book qualifies if every enchant is listed or the sum of
 all enchant prices is below the limit. One unknown price rules out the price check.
 Prices use Bazaar instant sell, then lowest BIN, then NPC. A locked book or any
 enchant on your keep list always protects the whole book. Nothing is sold or dropped.
@@ -7249,8 +7264,8 @@ numbers are integers and unset bests read zero. The end line closes the run, wit
 for Foxy or Perkpocalypse. A timeout shows only local chat during play and is silent
 when restored after a restart.
 
-Under `fishing.records.`, `enabled`, `hud`, `alert`, `sound`, `chat` (record streak
-endings) and `festival_summary` default on. The first improvement per run can show
+Under `fishing.records.`, `enabled`, `hud`, `sound` and `festival_summary` default on,
+`alert` and `chat` (record streak endings) off. The first improvement per run can show
 a title and sound if the previous best reaches `min_alert` (default 3, range 0–50).
 Every improvement saves its date immediately. Hover over the streak message for the
 previous best and date, or over the festival summary for both bests and dates.
@@ -7384,8 +7399,8 @@ of the trophy hint when both boundaries are known.
 
 Under `fishing.volcano.`, `hud` defaults on. Set `show` to `always` for every reading.
 The default `auto` shows it while fishing in lava, for one minute after a change,
-during an eruption and while the window is waiting or open. `change_alert`, `gusher`
-and `gusher_alert` default on. Both local alerts last three seconds. `sound` adds a
+during an eruption and while the window is waiting or open. `gusher` defaults on,
+`change_alert` and `gusher_alert` off. Both local alerts last three seconds. `sound` adds a
 ping and defaults off.
 
 Rules can read `fishing.volcano_status`, `fishing.volcano_seconds`, `fishing.volcano_since_known`,
@@ -7567,8 +7582,8 @@ ring fished within 30 seconds disappears immediately. Server or island changes
 clear live state. Fishing watches end 60 seconds after the last sighting of your
 bobber unless you still hold a rod.
 
-Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card`, `closed_line` and
-`learn` start on. Learning saves each confirmed centre once on this PC per profile,
+Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card` and
+`learn` start on, `closed_line` off. Learning saves each confirmed centre once on this PC per profile,
 network and island, merging nearby sightings and keeping up to 64 places.
 `seen_spots` starts off. Enable it for grey history labels within 64 blocks,
 omitted within 15 blocks of a live wormhole.

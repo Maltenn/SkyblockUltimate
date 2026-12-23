@@ -19,7 +19,7 @@ import java.util.*;
 @RegisterFeature(id = "items.shopping_list")
 public final class ShoppingList implements Feature {
     private static final String ID = "items.shopping_list";
-    public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
+    public static final Setting<String> ITEMS = Setting.text(ID + ".items", "").main();
     public static final Setting<Boolean> FOLLOW = Setting.toggle(ID + ".follow_plans", true);
     public static final Setting<String> PRICE = Setting.choice(ID + ".price", "instant", "instant", "order");
     public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".depth", 6, 1, 10);

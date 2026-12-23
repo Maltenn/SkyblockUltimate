@@ -34,21 +34,21 @@ public final class Critters implements Feature {
     public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
             "clicked", "nearest", "off");
     /** Maximum distance to a live critter in blocks. */
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
     /** Show live names and distances. */
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     /** Announce new sightings locally. */
-    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
+    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     /** Ping with sighting alerts. */
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     /** Remember sightings and suggest places to check. */
     public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
     /** Maximum number of places to mark. */
-    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 3, 0, 10);
+    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 1, 0, 10);
     /** Search distance for learned places in blocks. */
     public static final Setting<Long> SPOT_RANGE = Setting.wholeNumber(PREFIX + "spot_range", 200, 32, 500);
     /** Draw beams over suggested places. */
-    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", true);
+    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", false).more();
     /** Seconds to skip a checked place. */
     public static final Setting<Long> RECHECK_SECONDS = Setting.wholeNumber(PREFIX + "recheck_seconds", 120, 10, 1800);
     /** Comma-separated kind=RRGGBB colours. */

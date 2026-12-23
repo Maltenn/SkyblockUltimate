@@ -17,12 +17,12 @@ import static io.github.maltenn.skyblockultimate.features.everyday.ServerBook.*;
 @RegisterFeature(id = "everyday.server_history")
 public final class ServerHistory implements Feature {
     private static final String PREFIX = "everyday.server_history.";
-    static final Setting<String> NOTICE = Setting.choice(PREFIX + "notice", "line", "line", "chat", "off");
-    static final Setting<Long> WITHIN = Setting.wholeNumber(PREFIX + "within_minutes", 120, 1, 1440);
-    static final Setting<Long> MINIMUM = Setting.wholeNumber(PREFIX + "min_away_seconds", 10, 0, 600);
-    static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    static final Setting<Boolean> SHOW_ID = Setting.toggle(PREFIX + "show_id", true);
-    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
+    public static final Setting<String> NOTICE = Setting.choice(PREFIX + "notice", "off", "line", "chat", "off");
+    public static final Setting<Long> WITHIN = Setting.wholeNumber(PREFIX + "within_minutes", 120, 1, 1440);
+    public static final Setting<Long> MINIMUM = Setting.wholeNumber(PREFIX + "min_away_seconds", 10, 0, 600);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SHOW_ID = Setting.toggle(PREFIX + "show_id", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
 
     static final ValueKey<String> STATE = ValueKey.of("server.state", String.class);
     static final ValueKey<Long> AWAY = ValueKey.of("server.away_seconds", Long.class);

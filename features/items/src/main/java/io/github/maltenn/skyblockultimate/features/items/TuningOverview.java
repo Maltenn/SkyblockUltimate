@@ -38,6 +38,7 @@ public final class TuningOverview implements Feature {
     private static final ValueKey<Boolean> AUTO = ValueKey.of("accessory.tuning_stale", Boolean.class);
     private static final ValueKey<Long> MP = ValueKey.of("accessory.magical_power", Long.class);
     private static final ValueKey<Long> NEXT = ValueKey.of("accessory.mp_to_next_point", Long.class);
+    private static final Setting<Boolean> POWERS = Setting.toggle("items.power_stones.enabled", true);
 
     private ValuePublisher<Long> assignedValue;
     private ValuePublisher<Long> unspentValue;
@@ -145,7 +146,9 @@ public final class TuningOverview implements Feature {
         boolean tuning = current.type().equals("stats_tuning");
         if (!tuning && !current.type().equals("thaumaturgy")) return;
         slots = overlays.addMenuSlots(owner, this::decorate);
-        if (settings.get(PANEL)) {
+        // Thaumaturgy lists the powers: one card there, and the Powers card is the one about them.
+        boolean powers = !tuning && settings.get(POWERS) && settings.get(PowerStones.PANEL);
+        if (settings.get(PANEL) && !powers) {
             panel = panels.add(owner, contents -> contents.menu().filter(current::equals).isPresent()
                     ? TuningCard.panel(book, values, values.get(TOTAL).or(() -> values.get(MP).map(mp -> mp / 10)),
                             values.get(NEXT)) : Element.EMPTY);

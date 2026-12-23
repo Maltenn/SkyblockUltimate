@@ -53,14 +53,14 @@ public final class EnigmaSouls implements Feature {
     private static final String PREFIX = "world.enigma_souls.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 5, 1, 52);
-    public static final Setting<Boolean> ZONE_ONLY = Setting.toggle(PREFIX + "zone_only", false);
+    public static final Setting<Boolean> ZONE_ONLY = Setting.toggle(PREFIX + "zone_only", false).more();
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 0, 0, 500);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
-    public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false);
+    public static final Setting<Boolean> SHOW_FOUND = Setting.toggle(PREFIX + "show_found", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> MENU_MARKS = Setting.toggle(PREFIX + "menu_marks", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     public static final Setting<String> IMPORT = Setting.text(PREFIX + "import", "");
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
@@ -363,6 +363,8 @@ public final class EnigmaSouls implements Feature {
         if (reader.get(FOUND).isEmpty()) return Element.EMPTY;
         long done = reader.get(FOUND).orElseThrow();
         long max = reader.get(TOTAL).orElse(52L);
+        // Quiet until the player has found one or has a list.
+        if (done == 0 && reader.get(KNOWN).orElse(0L) == 0) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Found", done + "/" + max, tone));

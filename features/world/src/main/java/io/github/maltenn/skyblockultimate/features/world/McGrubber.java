@@ -155,7 +155,7 @@ public final class McGrubber implements Feature {
     private void hud() {
         if (widget != null) widget.close();
         widget = settings.get(HUD) && inRift() ? context.service(Hud.class).add(
-                HudWidget.builder("world.mcgrubber").name("McGrubber").show(Show.WHEN_ACTIVE)
+                HudWidget.builder("world.mcgrubber").hiddenByDefault().name("McGrubber").show(Show.WHEN_ACTIVE)
                         .activity(STACKS).happening(reader -> true)
                         .preview(STACKS, 3L).preview(HINT, "From Consumable Items")
                         .content(reader -> card(reader.get(STACKS).orElse(-1L), reader.get(HINT).orElse("")))

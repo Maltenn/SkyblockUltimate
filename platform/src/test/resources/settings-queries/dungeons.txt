@@ -1,0 +1,131 @@
+# words a player types > feature id
+arrows on the wall f7 device > dungeons.arrow_align
+arrow align > dungeons.arrow_align
+higher or lower blaze > dungeons.blaze
+blaze puzzle solver > dungeons.blaze
+dungeon blessings power > dungeons.blessings
+what blessings do we have > dungeons.blessings
+blood room timer > dungeons.blood
+watcher blood camp > dungeons.blood
+boulder puzzle > dungeons.boulder
+dungeonbreaker charges > dungeons.breaker
+dungeon breaker > dungeons.breaker
+dungeonbreaker number on item > dungeons.breaker_slots
+wither key picked up alert > dungeons.callouts
+who died in dungeon > dungeons.callouts
+is this dungeon chest worth it > dungeons.chest_profit
+dungeon chest profit > dungeons.chest_profit
+kismet reroll > dungeons.chest_profit
+chest opening animation > dungeons.chest_reveal
+case opening dungeon > dungeons.chest_reveal
+class milestone 3 > dungeons.class_milestone
+milestone dungeon > dungeons.class_milestone
+hide healer orbs > dungeons.cleanup
+annoying soulweaver skulls > dungeons.cleanup
+hide dungeon clutter > dungeons.cleanup
+what do i do now in dungeon > dungeons.copilot
+dungeon guide for beginners > dungeons.copilot
+next step dungeon > dungeons.copilot
+creeper beams > dungeons.creeper
+creeper sea lantern puzzle > dungeons.creeper
+unopened croesus chests > dungeons.croesus
+croesus > dungeons.croesus
+bow device terminal phase > dungeons.devices
+target practice > dungeons.devices
+wither door > dungeons.door_keys
+blood key location > dungeons.door_keys
+f3 guardians > dungeons.guardians
+professor guardians health > dungeons.guardians
+ice fill > dungeons.ice_fill
+ice puzzle walk every block > dungeons.ice_fill
+bonzo mask cooldown > dungeons.invincibility
+spirit mask > dungeons.invincibility
+phoenix pet saved me timer > dungeons.invincibility
+kuudra best time > dungeons.kuudra_records
+kuudra runs history > dungeons.kuudra_records
+kuudra splits > dungeons.kuudra_splits
+kuudra phase times > dungeons.kuudra_splits
+spirit leap classes > dungeons.leap
+leap menu > dungeons.leap
+which livid is real > dungeons.livid
+f5 livid solver > dungeons.livid
+m7 dragons > dungeons.m7_dragons
+wither king dragon priority > dungeons.m7_dragons
+dungeon map > dungeons.map
+minimap dungeon > dungeons.map
+hide map in boss > dungeons.map
+when can i join the next dungeon > dungeons.next_run
+dungeon queue cooldown > dungeons.next_run
+party finder > dungeons.party_finder
+find a dungeon group > dungeons.party_finder
+puzzles left > dungeons.puzzle_status
+which puzzles are done > dungeons.puzzle_status
+quiz answers > dungeons.quiz
+oruo the omniscient > dungeons.quiz
+trivia dungeon > dungeons.quiz
+rare dungeon drop > dungeons.rare_rewards
+necrons handle > dungeons.rare_rewards
+trinity > dungeons.rare_room
+rare dungeon room > dungeons.rare_room
+m7 relic > dungeons.relics
+corrupted relic cauldron > dungeons.relics
+secret waypoints > dungeons.room_marks
+where are the secrets in this room > dungeons.room_marks
+room name > dungeons.rooms
+what room am i in > dungeons.rooms
+totem animation mask pop > dungeons.save_animation
+totem pop > dungeons.save_animation
+dungeon score > dungeons.score
+300 score > dungeons.score
+s+ alert > dungeons.score
+secret found sound > dungeons.secret_chime
+secret click sound > dungeons.secret_chime
+my secrets this run > dungeons.secrets
+how many secrets did i get > dungeons.secrets
+shadow assassin behind me > dungeons.shadow_assassin
+sa teleport warning > dungeons.shadow_assassin
+silverfish puzzle > dungeons.silverfish
+ice path > dungeons.silverfish
+simon says > dungeons.simon_says
+ss device buttons > dungeons.simon_says
+mimic killed > dungeons.special
+prince bonus score > dungeons.special
+f4 spirit bear > dungeons.spirit_bear
+thorn bear spawn > dungeons.spirit_bear
+dungeon splits > dungeons.splits
+time per phase dungeon > dungeons.splits
+spring boots > dungeons.spring_boots
+jump height f7 crystals > dungeons.spring_boots
+starred mobs > dungeons.starred
+star mob esp > dungeons.starred
+fels > dungeons.starred
+dungeon personal best > dungeons.stats
+fastest dungeon run > dungeons.stats
+dungeon party health > dungeons.teammates
+teammate low health > dungeons.teammates
+teleport maze > dungeons.teleport_maze
+tp maze pads > dungeons.teleport_maze
+practice terminals > dungeons.term_practice
+terminal simulator > dungeons.term_practice
+terminal times > dungeons.term_times
+how fast did i do terminals > dungeons.term_times
+select all the items color terminal > dungeons.terminal_color
+terminals left goldor > dungeons.terminal_hud
+where are the terminals > dungeons.terminal_hud
+correct all the panes > dungeons.terminal_lights
+red green panes terminal > dungeons.terminal_lights
+click in order terminal > dungeons.terminal_order
+numbers terminal > dungeons.terminal_order
+change all to same color > dungeons.terminal_same_color
+rubix terminal > dungeons.terminal_same_color
+what starts with > dungeons.terminal_text
+f6 terracotta respawn > dungeons.terracotta
+sadan statues timer > dungeons.terracotta
+storm crush timer > dungeons.tick_timers
+necron tick timer > dungeons.tick_timers
+f7 boss timers > dungeons.tick_timers
+tic tac toe > dungeons.tictactoe
+water board solver > dungeons.water_board
+water puzzle levers > dungeons.water_board
+three weirdos > dungeons.weirdos
+which npc is lying chest > dungeons.weirdos

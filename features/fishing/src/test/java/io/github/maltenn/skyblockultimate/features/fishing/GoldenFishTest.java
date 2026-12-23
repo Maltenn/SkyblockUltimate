@@ -139,6 +139,7 @@ class GoldenFishTest {
 
     @Test
     void recastAndLossOnlyOnce() {
+        game.kernel().settings().set(GoldenFish.RECAST_WARN_SECONDS, 20L);
         cast("lava");
         advance(160);
         assertEquals("recast", get("problem"));

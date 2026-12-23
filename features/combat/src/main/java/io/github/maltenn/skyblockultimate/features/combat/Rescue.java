@@ -41,14 +41,14 @@ public final class Rescue implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> AGENT = Setting.toggle(ID + ".agent", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(ID + ".route", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
-    public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true);
-    public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
+    public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
+    public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false).more();
     public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 3, 1, 6);
     public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFFF8A94");
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off",
-            Stream.concat(Stream.of("off", "all"), RescueRoutes.KEYS.stream()).toArray(String[]::new));
+            Stream.concat(Stream.of("off", "all"), RescueRoutes.KEYS.stream()).toArray(String[]::new)).more();
     static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
     static final Setting<String> PROFILES = Setting.text(ID + ".profiles", "");
 

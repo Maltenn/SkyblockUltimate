@@ -74,7 +74,7 @@ class ItemsTest {
         var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA).asDetail(),
                 new TooltipLine("To next: 38 XP", TooltipLine.GRAY),
                 new TooltipLine("To max: 5.6M XP", TooltipLine.GRAY));
-        var cost = new TooltipLine("Craft cost 4k", TooltipLine.AQUA);
+        var cost = new TooltipLine("Craft cost 4k", TooltipLine.AQUA, true);
         var withCost = new java.util.ArrayList<>(expected);
         withCost.addFirst(cost);
         assertEquals(withCost, registry.lines(pet));
@@ -135,7 +135,7 @@ class ItemsTest {
         assertEquals(0.09f, overlays.bar(low).orElseThrow().fill());
         assertEquals(Optional.of("9%"), slotText(low));
         assertEquals(List.of(Map.of("item", "DRILL", "remaining", 90L, "percent", 9.0)), events);
-        assertTrue(harness.alerts().contains("sound WARNING"));
+        assertTrue(harness.alerts().contains("sound PING"));
         assertTrue(harness.alerts().contains("title Drill fuel low (90 left)"));
         held.clear();
         assertTrue(values.get(FuelBar.HELD).isEmpty());

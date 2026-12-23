@@ -47,6 +47,8 @@ class SlayerBestTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
         game.kernel().settings().set(SlayerTracker.SPAWN_ALERT, false);
+        game.kernel().settings().set(SlayerBest.EVERY_KILL, true);
+        game.kernel().settings().set(SlayerBest.SOUND, true);
         game.showEveryCard();
     }
 
@@ -123,7 +125,6 @@ class SlayerBestTest {
         assertEquals(true, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
         assertEquals(-6.7, values.get(SlayerBest.FIGHT_DELTA).orElseThrow());
         assertEquals(41.2, records.getFirst().get("previous"));
-        assertTrue(game.alerts().contains("title New best 34.5s"));
         assertTrue(game.alerts().contains("sound LEVEL_UP"));
         assertTrue(game.alerts().stream().anyMatch(a -> a.endsWith("Revenant Horror IV 34.5s, new best (−6.7s)")));
         assertTrue(game.hovers().getFirst().contains("41.2s · 2026-12-14"));
@@ -210,7 +211,7 @@ class SlayerBestTest {
         settings.set(SlayerBest.ANNOUNCE, true);
         settings.set(SlayerBest.SOUND, false);
         fight(3000);
-        assertTrue(game.alerts().contains("title New best 3.0s"));
+        assertTrue(game.alerts().getLast().contains("Revenant Horror IV 3.0s, new best"));
         assertFalse(game.alerts().contains("sound LEVEL_UP"));
         sidebar(PROGRESS);
         boss("Me", "02:10");

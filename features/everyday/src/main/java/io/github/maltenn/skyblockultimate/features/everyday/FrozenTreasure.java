@@ -45,6 +45,8 @@ public final class FrozenTreasure implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12);
     public static final Setting<Boolean> RARE_TITLE = Setting.toggle(ID + ".rare_title", true);
     public static final Setting<String> RARE_ITEMS = Setting.text(ID + ".rare_items", "Einary's Red Hoodie");
+    public static final Setting<Boolean> HIGHLIGHT = TreasureMarks.HIGHLIGHT;
+    public static final Setting<String> HIGHLIGHT_COLOR = TreasureMarks.COLOR;
     public static final Setting<String> CHAT = Setting.choice(ID + ".chat", "keep", "keep", "compact", "hide");
 
     public static final ValueKey<Long> FINDS = ValueKey.of("frozen_treasure.finds", Long.class);
@@ -166,7 +168,7 @@ public final class FrozenTreasure implements Feature {
             reprice();
         });
         context.scheduler().every(20, this::tick);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Frozen Treasure")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Frozen Treasure")
                 .placement(Placement.below(Id.of("everyday.jerry"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(SHOW, FINDS, COMPACT).happening(v -> v.get(SHOW).orElse(false))
                 .content(TreasureCard::content).preview(SHOW, true).preview(FINDS, 5L).preview(COINS, 1200L)
@@ -266,7 +268,7 @@ public final class FrozenTreasure implements Feature {
         if (!rare(item)) return;
         triggers.fire(Id.of("frozen_treasure.rare"), Map.of("item", item, "session", session));
         if (settings.get(RARE_TITLE)) {
-            alerts.title(item + "!", 3);
+            alerts.notice("minecraft:packed_ice", item + "!", 3);
             alerts.sound(Alerts.Sound.RARE);
         }
     }

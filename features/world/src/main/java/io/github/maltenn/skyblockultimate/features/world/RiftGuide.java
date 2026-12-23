@@ -270,7 +270,7 @@ public final class RiftGuide implements Feature {
     }
 
     private Element card(ValueReader reader) {
-        if (reader.get(DONE).isEmpty()) return Ui.card("Rift Guide", Ui.hint("Open the Rift Guide to sync"));
+        if (reader.get(DONE).isEmpty()) return Element.EMPTY; // the Rift Guide menu was not open yet
         long count = reader.get(DONE).orElseThrow();
         long max = reader.get(TOTAL).orElseThrow();
         Tone tone = reader.get(CATEGORIES_LEFT).orElse(0L) == 0 ? Tone.SUCCESS : Tone.ACCENT;

@@ -21,6 +21,16 @@ public final class Setting<T> {
     /** How a value is stored and edited. */
     public enum Kind { TOGGLE, WHOLE_NUMBER, NUMBER, TEXT, CHOICE }
 
+    /** Where the settings screen lists a setting of a feature that has many. */
+    public enum Place {
+        /** Switches and choices in sight; numbers, colours and free text under "more". */
+        AUTO,
+        /** Always in sight: what most players come for. */
+        MAIN,
+        /** Under "more": fine tuning. */
+        MORE
+    }
+
     private final Id id;
     private final Kind kind;
     private final Class<T> valueType;
@@ -28,8 +38,14 @@ public final class Setting<T> {
     private final double min;
     private final double max;
     private final List<String> choices;
+    private final Place place;
 
     private Setting(Id id, Kind kind, Class<T> valueType, T defaultValue, double min, double max, List<String> choices) {
+        this(id, kind, valueType, defaultValue, min, max, choices, Place.AUTO);
+    }
+
+    private Setting(Id id, Kind kind, Class<T> valueType, T defaultValue, double min, double max, List<String> choices,
+            Place place) {
         this.id = Objects.requireNonNull(id);
         this.kind = kind;
         this.valueType = valueType;
@@ -37,6 +53,7 @@ public final class Setting<T> {
         this.min = min;
         this.max = max;
         this.choices = choices;
+        this.place = place;
         if (validate(defaultValue).isEmpty()) {
             throw new IllegalArgumentException("default of setting " + id + " is not a valid value: " + defaultValue);
         }
@@ -61,6 +78,20 @@ public final class Setting<T> {
     /** One of a fixed list of choices, stored by name so the list can be reordered or extended. */
     public static Setting<String> choice(String id, String defaultValue, String... choices) {
         return new Setting<>(Id.of(id), Kind.CHOICE, String.class, defaultValue, 0, 0, List.of(choices));
+    }
+
+    /** This setting, always in sight on the settings screen ({@link Place#MAIN}). */
+    public Setting<T> main() {
+        return new Setting<>(id, kind, valueType, defaultValue, min, max, choices, Place.MAIN);
+    }
+
+    /** This setting, under "more" on the settings screen ({@link Place#MORE}): fine tuning most players never need. */
+    public Setting<T> more() {
+        return new Setting<>(id, kind, valueType, defaultValue, min, max, choices, Place.MORE);
+    }
+
+    public Place place() {
+        return place;
     }
 
     public Id id() {

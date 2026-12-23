@@ -1,0 +1,85 @@
+# words a player types > feature id
+crystal hollows borders > mining.area_walls
+where does jungle end > mining.area_walls
+ticks per block > mining.breakpoints
+mining speed breakpoint > mining.breakpoints
+is my mining speed enough to softcap > mining.breakpoints
+royal mines carpets > mining.carpets
+change carpet color > mining.carpets
+freezing in glacite > mining.cold
+cold warning > mining.cold
+where to go for commissions > mining.commission_route
+emissary waypoint > mining.commission_route
+highlight goblins for commission > mining.commission_target
+commision progress > mining.commissions
+comms > mining.commissions
+frozen corpse loot value > mining.corpse_profit
+vanguard corpse profit > mining.corpse_profit
+nucleus run crystals > mining.nucleus
+which crystals am i missing > mining.nucleus
+fetchur item today > mining.fetchur
+what does fetchur want > mining.fetchur
+flowstate counter > mining.flowstate
+forge ready reminder > mining.forge
+how long does my forge take > mining.forge
+fossil excavator profit > mining.fossil_profit
+scrap excavation money > mining.fossil_profit
+gemstone coins per hour > mining.gem_profit
+ruby money per hour > mining.gem_profit
+goblin raid > mining.goblins
+golden goblin outline > mining.goblins
+jungle temple coords > mining.hollows_locations
+goblin queen den location > mining.hollows_locations
+share mines of divan coords > mining.hollows_locations
+crystal hollows map > mining.hollows_map
+ch map > mining.hollows_map
+heart of the mountain disabled perks > mining.hotm
+hotm upgrade cost > mining.hotm_cost
+how much powder to max perk > mining.hotm_cost
+metal detector solver > mining.metal
+divan treasure > mining.metal
+mineshaft corpses > mining.mineshaft_marks
+exit of the mineshaft > mining.mineshaft_marks
+mineshaft pity > mining.mineshaft
+how long until a mineshaft > mining.mineshaft
+king of the day > mining.dailies
+king talisman > mining.dailies
+cult of the fallen star > mining.dailies
+2x powder event > mining.events
+fallen star alert > mining.events
+powder ghast > mining.events
+mining overlay > mining.hud
+coleweight > mining.weight
+mining weight > mining.weight
+dark monolith > mining.monolith
+dragon egg in dwarven mines > mining.monolith
+fossil muncher request > mining.fossil_muncher
+which fossil does the muncher want > mining.fossil_muncher
+nucleus bundle profit > mining.nucleus_profit
+crystal nucleus loot chat > mining.nucleus_profit
+drill ability cooldown > mining.ability
+mining speed boost ready > mining.ability
+pickobulus area > mining.pickobulus
+which blocks does pickobulus break > mining.pickobulus
+mithril powder per hour > mining.powder
+powder tracker > mining.powder
+precision mining particles > mining.precision_target
+where do i aim precision miner > mining.precision_target
+puzzler solver > mining.puzzler
+puzzler block > mining.puzzler
+scatha alert > mining.scatha
+worm spawn > mining.scatha
+scatha pet > mining.scatha
+suspicious scrap time > mining.scrap
+sky mall buff > mining.sky_mall
+skymall > mining.sky_mall
+efficient miner > mining.spread_map
+tungsten best block > mining.spread_map
+powder chest timer > mining.treasure_chests
+treasure chest highlight > mining.treasure_chests
+glacite gemstone veins > mining.tunnel_gems
+where is aquamarine > mining.tunnel_gems
+glacite tunnels map > mining.tunnels_map
+way back to base camp > mining.tunnels_map
+wishing compass solver > mining.compass
+gemstone locations crystal hollows > mining.hollows_veins

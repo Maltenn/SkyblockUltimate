@@ -35,7 +35,7 @@ import java.util.Map;
 @RegisterFeature(id = "everyday.full_inventory")
 public final class FullInventory implements Feature {
     private static final String PREFIX = "everyday.full_inventory.";
-    public static final Setting<Long> THRESHOLD = Setting.wholeNumber(PREFIX + "threshold", 3, 0, 35);
+    public static final Setting<Long> THRESHOLD = Setting.wholeNumber(PREFIX + "threshold", 3, 0, 35).main();
     public static final Setting<Long> REARM = Setting.wholeNumber(PREFIX + "rearm", 2, 1, 35);
     public static final Setting<Long> SETTLE_TICKS = Setting.wholeNumber(PREFIX + "settle_ticks", 10, 0, 100);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(PREFIX + "cooldown", 30, 0, 600);

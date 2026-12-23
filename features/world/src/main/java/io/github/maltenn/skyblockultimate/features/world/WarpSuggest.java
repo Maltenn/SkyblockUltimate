@@ -43,19 +43,19 @@ import java.util.Set;
 @RegisterFeature(id = "world.warp_suggest")
 public final class WarpSuggest implements Feature {
     private static final String PREFIX = "world.warp_suggest.";
-    public static final Setting<Boolean> USE_MARKERS = Setting.toggle(PREFIX + "use_markers", true);
+    public static final Setting<Boolean> USE_MARKERS = Setting.toggle(PREFIX + "use_markers", true).more();
     public static final Setting<String> TARGET = Setting.text(PREFIX + "target", "");
     public static final Setting<Long> TARGET_MINUTES = Setting.wholeNumber(PREFIX + "target_minutes", 5, 1, 60);
     public static final Setting<Long> MIN_SAVING = Setting.wholeNumber(PREFIX + "min_saving", 50, 10, 500);
     public static final Setting<Long> WARP_COST = Setting.wholeNumber(PREFIX + "warp_cost", 15, 0, 200);
-    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true);
+    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true).more();
     public static final Setting<Long> REACHED = Setting.wholeNumber(PREFIX + "reached", 10, 2, 64);
     public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
     public static final Setting<String> SKIP_ISLANDS = Setting.text(PREFIX + "skip_islands", "the_rift");
     public static final Setting<String> LANDINGS = Setting.text(PREFIX + "landings", "");
     public static final Setting<Boolean> CHAT_HINT = Setting.toggle(PREFIX + "chat_hint", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> HUD_LEARNING = Setting.toggle(PREFIX + "hud_learning", true);
+    public static final Setting<Boolean> HUD_LEARNING = Setting.toggle(PREFIX + "hud_learning", false).more();
     public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");

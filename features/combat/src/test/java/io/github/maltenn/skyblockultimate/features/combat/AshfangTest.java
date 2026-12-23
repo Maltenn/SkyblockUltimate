@@ -36,6 +36,7 @@ class AshfangTest {
         values = game.kernel().services().get(Values.class);
         // Keep the independent damaged-mob percentage labels out of the shape assertions.
         game.kernel().settings().set(MobHealth.LABELS, false);
+        game.kernel().settings().set(CrimsonMinibosses.SCOPE, "off");
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         visit();
         game.services().triggers().listenAll((id, fields) -> {

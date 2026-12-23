@@ -220,6 +220,8 @@ class BazaarFlipTest {
         assertEquals(50L, get(INVESTED));
         assertTrue(values.get(BazaarWatch.COINS).isEmpty());
         var product = menu("Farming ➜ Wheat");
+        assertFalse(panel(product), "off by default: the price graph has this side");
+        settings.set(PANEL, true);
         assertTrue(panel(product));
         assertFalse(panel(menu("Storage")));
         settings.set(PANEL, false);

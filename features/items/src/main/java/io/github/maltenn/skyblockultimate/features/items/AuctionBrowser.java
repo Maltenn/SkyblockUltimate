@@ -23,11 +23,11 @@ public final class AuctionBrowser implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
     public static final Setting<String> RANK = Setting.choice(PREFIX + "rank", "deal", "deal", "price", "ending", "gap");
     public static final Setting<Long> MEMORY_PAGES = Setting.wholeNumber(PREFIX + "memory_pages", 10, 1, 30);
-    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> SUGGEST = Setting.toggle(PREFIX + "suggest", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true).more();
+    public static final Setting<Boolean> SUGGEST = Setting.toggle(PREFIX + "suggest", true).more();
     public static final Setting<String> HOVER = Setting.choice(PREFIX + "hover", "shift", "off", "shift", "always");
-    public static final Setting<Long> MIN_DEAL_PERCENT = Setting.wholeNumber(PREFIX + "min_deal_percent", 0, 0, 90);
-    public static final Setting<Long> MAX_PRICE = Setting.wholeNumber(PREFIX + "max_price", 0, 0, 50_000_000_000L);
+    public static final Setting<Long> MIN_DEAL_PERCENT = Setting.wholeNumber(PREFIX + "min_deal_percent", 0, 0, 90).main();
+    public static final Setting<Long> MAX_PRICE = Setting.wholeNumber(PREFIX + "max_price", 0, 0, 50_000_000_000L).main();
     public static final Setting<Boolean> HIDE_UNCERTAIN = Setting.toggle(PREFIX + "hide_uncertain", false);
     public static final Setting<String> IGNORE_SELLERS = Setting.text(PREFIX + "ignore_sellers", "");
     public static final Setting<Long> ENDS_WITHIN_MINUTES = Setting.wholeNumber(PREFIX + "ends_within_minutes", 0, 0, 1440);

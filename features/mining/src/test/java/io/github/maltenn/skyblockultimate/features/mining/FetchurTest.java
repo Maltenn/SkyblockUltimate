@@ -53,6 +53,21 @@ class FetchurTest {
         assertEquals(List.of(), game.errors());
     }
 
+    /** Forecasts only speak to a player who has dealt with Fetchur before. */
+    private void askedBefore() {
+        game.services().trackers().tracker(Id.of("mining.fetchur")).setLabel("met", "yes");
+    }
+
+    @Test
+    void silentUntilFetchurHasAskedOnce() {
+        island(MINES);
+        inventory(Map.of());
+        assertFalse(get(Fetchur.SHOW));
+        assertEquals(List.of(), game.alerts());
+        chat(FIREWORK);
+        assertTrue(get(Fetchur.SHOW));
+    }
+
     private void island(String island) {
         game.accept(new Facts.Location("mini12B", "SKYBLOCK", null, island, null));
     }
@@ -82,6 +97,7 @@ class FetchurTest {
 
     @Test
     void reminderOnFirstArrivalWithInventoryAndOneRequest() {
+        askedBefore();
         var requests = listen("request");
         island(MINES);
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 3)));
@@ -212,6 +228,7 @@ class FetchurTest {
 
     @Test
     void liveSwitchesWithdrawValuesAndSilenceOnlyTheirPart() {
+        askedBefore();
         island("hub");
         var settings = game.kernel().settings();
         settings.set(Fetchur.REMIND, false);
@@ -268,6 +285,7 @@ class FetchurTest {
 
     @Test
     void panelRowMarksForecastAndReadyTone() {
+        askedBefore();
         island(MINES);
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 3)));
         assertRow("Yellow Stained Glass? · have 3/20", Tone.INFO);

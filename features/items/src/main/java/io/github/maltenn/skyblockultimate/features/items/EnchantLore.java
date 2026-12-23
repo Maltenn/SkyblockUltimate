@@ -16,14 +16,14 @@ import java.util.*;
 public final class EnchantLore implements Feature {
     private static final String PREFIX = "items.enchant_lore.";
     public static final Setting<Boolean> COLORS = Setting.toggle(PREFIX + "colors", true);
-    public static final Setting<Boolean> BOLD_MAX = Setting.toggle(PREFIX + "bold_max", true);
+    public static final Setting<Boolean> BOLD_MAX = Setting.toggle(PREFIX + "bold_max", true).more();
     public static final Setting<String> LAYOUT = Setting.choice(PREFIX + "layout", "compact", "compact", "list", "game");
     public static final Setting<Long> PER_LINE = Setting.wholeNumber(PREFIX + "per_line", 3, 1, 4);
     public static final Setting<String> DESCRIPTIONS = Setting.choice(PREFIX + "descriptions", "books",
             "books", "always", "never");
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "best_first", "best_first", "game", "a_z");
     public static final Setting<Boolean> STACKING_PROGRESS = Setting.toggle(PREFIX + "stacking_progress", true);
-    public static final Setting<Boolean> UPGRADE_COST = Setting.toggle(PREFIX + "upgrade_cost", true);
+    public static final Setting<Boolean> UPGRADE_COST = Setting.toggle(PREFIX + "upgrade_cost", true).more();
 
     public static final ValueKey<String> ULTIMATE = ValueKey.of("items.held_ultimate", String.class);
     public static final ValueKey<Long> MAX = ValueKey.of("items.held_enchants_max", Long.class);

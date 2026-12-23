@@ -45,6 +45,8 @@ class ReadyCheckTest {
         location("hub");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(ReadyCheck.BAIT, true);
+        settings.set(ReadyCheck.ARMOR, true);
         held = values.publish(HELD_ITEM);
         hook = values.publish(BOBBER_TENTHS);
         liquid = values.publish(BOBBER_LIQUID);

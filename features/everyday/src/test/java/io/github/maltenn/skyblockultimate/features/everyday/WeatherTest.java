@@ -33,6 +33,10 @@ class WeatherTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(Weather.TITLE, true);
+        game.kernel().settings().set(Weather.SOUND, true);
+        game.kernel().settings().set(Weather.START_ALERT, true);
+        game.kernel().settings().set(Weather.END_ALERT, true);
         island("combat_1");
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("weather.")) {
@@ -125,12 +129,10 @@ class WeatherTest {
     }
 
     @Test
-    void cardShowsOnArrivalBeforeAndDuringAnyWeatherHere() {
+    void cardShowsBeforeAndDuringAnyWeatherHere() {
         assertTrue(game.hud().widget(CARD).shownByDefault());
-        info(" Rain: in 37m \ue09a");
+        info(" Rain: in 37m \ue09a"); // no news yet
         advance(1);
-        assertTrue(happening());
-        advance(10);
         assertFalse(happening());
         info(" Rain: in 2m \ue09a");
         advance(1);

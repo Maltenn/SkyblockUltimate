@@ -24,8 +24,8 @@ public final class PlayerArmor implements Feature {
     public static final Setting<Boolean> CHEST = Setting.toggle(PREFIX + "chest", true);
     public static final Setting<Boolean> LEGS = Setting.toggle(PREFIX + "legs", true);
     public static final Setting<Boolean> FEET = Setting.toggle(PREFIX + "feet", true);
-    public static final Setting<Boolean> HEADS = Setting.toggle(PREFIX + "heads", false);
-    public static final Setting<Boolean> PREVIEWS = Setting.toggle(PREFIX + "previews", true);
+    public static final Setting<Boolean> HEADS = Setting.toggle(PREFIX + "heads", false).more();
+    public static final Setting<Boolean> PREVIEWS = Setting.toggle(PREFIX + "previews", true).more();
     public static final Setting<String> WHERE = Setting.choice(PREFIX + "where", "busy", "everywhere", "busy");
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("performance.armor_active", Boolean.class);

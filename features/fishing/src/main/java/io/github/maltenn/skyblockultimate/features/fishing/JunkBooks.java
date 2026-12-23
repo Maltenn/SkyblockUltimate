@@ -21,13 +21,13 @@ import java.util.*;
 @RegisterFeature(id = "fishing.junk_books")
 public final class JunkBooks implements Feature {
     private static final String PREFIX = "fishing.junk_books.";
-    public static final Setting<String> NAMES = Setting.text(PREFIX + "names", "Corruption I");
+    public static final Setting<String> NAMES = Setting.text(PREFIX + "names", "Corruption I").main();
     public static final Setting<String> KEEP = Setting.text(PREFIX + "keep", "");
-    public static final Setting<Long> MAX_VALUE = Setting.wholeNumber(PREFIX + "max_value", 20000, 0, 100_000_000);
+    public static final Setting<Long> MAX_VALUE = Setting.wholeNumber(PREFIX + "max_value", 1000, 0, 100_000_000).main();
     public static final Setting<Boolean> MENUS = Setting.toggle(PREFIX + "menus", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(PREFIX + "inventory", true);
-    public static final Setting<Boolean> HOTBAR = Setting.toggle(PREFIX + "hotbar", false);
-    public static final Setting<Boolean> LEVEL = Setting.toggle(PREFIX + "level", true);
+    public static final Setting<Boolean> HOTBAR = Setting.toggle(PREFIX + "hotbar", false).more();
+    public static final Setting<Boolean> LEVEL = Setting.toggle(PREFIX + "level", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final ValueKey<Long> COUNT = ValueKey.of("fishing.junk_books", Long.class);
     public static final ValueKey<Long> VALUE = ValueKey.of("fishing.junk_books_value", Long.class);

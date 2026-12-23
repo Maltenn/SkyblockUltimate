@@ -39,6 +39,8 @@ class ScrapTrackerTest {
         game = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(ScrapTracker.CHAT_LINE, true);
+        game.kernel().settings().set(ScrapTracker.BEST_ALERT, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("mining_3");
         profile(1);

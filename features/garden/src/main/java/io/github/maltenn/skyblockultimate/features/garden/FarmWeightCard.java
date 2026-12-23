@@ -12,7 +12,7 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, List<String> 
     static final ValueKey<FarmWeightCard> KEY = ValueKey.of("garden.weight_card", FarmWeightCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.weight").name("Farming weight").settings("garden.weight")
+        return HudWidget.builder("garden.weight").name("Farming weight").hiddenByDefault().settings("garden.weight")
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))

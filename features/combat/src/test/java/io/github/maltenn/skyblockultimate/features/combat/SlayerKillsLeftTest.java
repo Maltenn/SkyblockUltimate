@@ -29,6 +29,7 @@ class SlayerKillsLeftTest {
     private static final String KEY = "Revenant Horror|Crypt Ghoul";
     private Instant now = Instant.parse("2026-12-16T12:00:00Z");
     private ReplayHarness harness;
+    private List<String> lines;
     private Values values;
     private Tracker history;
     private int id;
@@ -37,6 +38,7 @@ class SlayerKillsLeftTest {
     void start(@TempDir Path folder) {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(harness);
         values = harness.kernel().services().get(Values.class);
         history = harness.kernel().services().get(Trackers.class).tracker(Id.of("slayer_mobs"));
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -224,7 +226,7 @@ class SlayerKillsLeftTest {
         chat("SLAYER QUEST STARTED!");
         bar("Revenant Horror III", "300/1000 Combat XP");
         assertEquals(2L, warnings.getFirst().get("kills_left"));
-        assertEquals("title Boss in ~2 kills", harness.alerts().getFirst());
+        assertEquals("Boss in ~2 kills", lines.getFirst());
         now = now.plusSeconds(301);
         bar("Revenant Horror III", "301/1000 Combat XP");
         hidden();

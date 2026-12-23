@@ -104,11 +104,11 @@ class GreenhouseTest {
     }
 
     @Test
-    void chatElsewhere() {
+    void alertsElsewhereWithoutChat() {
         open();
         island("hub");
         advance(6020);
-        assertTrue(game.alerts().contains("chat [SBU] Greenhouse growth stage is ready"));
+        assertEquals(List.of("title Greenhouse ready", "sound PING"), game.alerts());
     }
 
     private void restart() {

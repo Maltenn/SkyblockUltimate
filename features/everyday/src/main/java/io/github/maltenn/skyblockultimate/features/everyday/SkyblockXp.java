@@ -27,14 +27,14 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "everyday.skyblock_xp")
 public final class SkyblockXp implements Feature {
     private static final String ID = "everyday.skyblock_xp";
-    static final Setting<String> CHAT = Setting.choice(ID + ".chat", "grouped", "grouped", "each", "level_up", "off");
-    static final Setting<Long> GROUP_SECONDS = Setting.wholeNumber(ID + ".group_seconds", 3, 1, 30);
-    static final Setting<Long> MIN_XP = Setting.wholeNumber(ID + ".min_xp", 0, 0, 1000);
-    static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
-    static final Setting<Boolean> LEVEL_TITLE = Setting.toggle(ID + ".level_title", true);
-    static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true);
+    public static final Setting<String> CHAT = Setting.choice(ID + ".chat", "off", "grouped", "each", "level_up", "off");
+    public static final Setting<Long> GROUP_SECONDS = Setting.wholeNumber(ID + ".group_seconds", 3, 1, 30);
+    public static final Setting<Long> MIN_XP = Setting.wholeNumber(ID + ".min_xp", 0, 0, 1000);
+    public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true).more();
+    public static final Setting<Boolean> LEVEL_TITLE = Setting.toggle(ID + ".level_title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true).more();
 
     static final ValueKey<Long> LAST = ValueKey.of("skyblock_xp.last", Long.class);
     static final ValueKey<String> LAST_REASON = ValueKey.of("skyblock_xp.last_reason", String.class);

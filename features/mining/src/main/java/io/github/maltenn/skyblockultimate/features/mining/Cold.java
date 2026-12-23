@@ -162,7 +162,10 @@ public final class Cold implements Feature {
         if (crossed > 0 && !news.again(String.valueOf(crossed))) {
             boolean last = crossed == thresholds[thresholds.length - 1];
             boolean leave = last && values.get(SkyblockValues.ISLAND).filter(MiningTab.MINESHAFT::equals).isPresent();
-            alerts.title("Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : ""), last ? 4 : 2);
+            String text = "Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : "");
+            // Only the last level is the big one: the earlier ones leave plenty of time.
+            if (last) alerts.title(text, 4);
+            else alerts.line(text, 3);
             alerts.sound(last ? Alerts.Sound.WARNING : Alerts.Sound.PING);
         }
     }

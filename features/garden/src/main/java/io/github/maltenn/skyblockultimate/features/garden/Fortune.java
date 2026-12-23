@@ -22,11 +22,11 @@ import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot
 @RegisterFeature(id = "garden.fortune", enabledByDefault = true)
 public final class Fortune implements Feature {
     private static final String ID = "garden.fortune";
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true);
-    static final Setting<Boolean> ADVICE = Setting.toggle(ID + ".advice", true);
-    static final Setting<String> PREFER = Setting.choice(ID + ".prefer", "auto", "auto", "tab", "menu");
-    static final Setting<Long> STEP = Setting.wholeNumber(ID + ".change_step", 1, 1, 100);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true);
+    public static final Setting<Boolean> ADVICE = Setting.toggle(ID + ".advice", true);
+    public static final Setting<String> PREFER = Setting.choice(ID + ".prefer", "auto", "auto", "tab", "menu");
+    public static final Setting<Long> STEP = Setting.wholeNumber(ID + ".change_step", 1, 1, 100);
     static final ValueKey<Long> TOTAL = ValueKey.of(ID, Long.class);
     static final ValueKey<String> CROP = ValueKey.of(ID + "_crop", String.class);
     static final ValueKey<String> SOURCE = ValueKey.of(ID + "_source", String.class);
@@ -143,7 +143,7 @@ public final class Fortune implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.fortune").name("Fortune").settings(ID)
+        return HudWidget.builder("garden.fortune").name("Fortune").hiddenByDefault().settings(ID)
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(TOTAL).happening(v -> v.get(CARD).isPresent())
                 .content(v -> FortuneCards.hud(v.get(CARD).orElse(null),

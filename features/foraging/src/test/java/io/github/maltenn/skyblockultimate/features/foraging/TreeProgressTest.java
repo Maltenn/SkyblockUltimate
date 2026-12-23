@@ -35,6 +35,8 @@ class TreeProgressTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(TreeProgress.TITLE, true);
+        settings.set(TreeProgress.SOUND, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("foraging_2");
     }

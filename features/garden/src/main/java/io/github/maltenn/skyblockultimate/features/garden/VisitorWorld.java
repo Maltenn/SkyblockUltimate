@@ -30,13 +30,13 @@ import java.util.*;
 @RegisterFeature(id = "garden.visitor_world", islands = {"garden"})
 public final class VisitorWorld implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle("garden.visitor_world.labels", true);
-    public static final Setting<Boolean> OUTLINE = Setting.toggle("garden.visitor_world.outline", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle("garden.visitor_world.outline", false);
     public static final Setting<Boolean> HIDE_CLICK = Setting.toggle("garden.visitor_world.hide_click", true);
-    public static final Setting<Boolean> USE_VALUE = Setting.toggle("garden.visitor_world.use_value", true);
+    public static final Setting<Boolean> USE_VALUE = Setting.toggle("garden.visitor_world.use_value", true).more();
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.visitor_world.alert", true);
     public static final Setting<Boolean> REFUSE_TINT = Setting.toggle("garden.visitor_world.refuse_tint", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("garden.visitor_world.panel", true);
-    public static final Setting<Boolean> FIRST_OFFER = Setting.toggle("garden.visitor_world.first_offer", true);
+    public static final Setting<Boolean> FIRST_OFFER = Setting.toggle("garden.visitor_world.first_offer", true).more();
     public static final Setting<String> REWARDS = Setting.text("garden.visitor_world.rewards",
             String.join(", ", VisitorRewards.defaults()));
     public static final ValueKey<Long> NEW = ValueKey.of("garden.visitors_new", Long.class);
@@ -202,8 +202,7 @@ public final class VisitorWorld implements Feature {
             triggers.fire(Id.of("garden.visitor_rare_found"), Map.of("name", name, "item", reward.item(),
                     "reason", reward.reason(), "value", reward.value().orElse(-1)));
             if (settings.get(ALERT)) {
-                alerts.notice("minecraft:emerald", "Rare reward: " + reward.item(), 2);
-                alerts.chat(name + " offers " + reward.item());
+                alerts.notice("minecraft:emerald", "Rare reward: " + reward.item() + " · " + name, 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }

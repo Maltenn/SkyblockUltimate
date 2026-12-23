@@ -33,10 +33,10 @@ public final class KuudraPriority implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Boolean> ADVANCED = Setting.toggle(PREFIX + "advanced", false);
+    public static final Setting<Boolean> ADVANCED = Setting.toggle(PREFIX + "advanced", false).more();
     public static final Setting<String> PRE = Setting.choice(PREFIX + "pre", "auto", "auto", "triangle", "x", "equals", "slash");
-    public static final Setting<Boolean> USE_CALLS = Setting.toggle(PREFIX + "use_calls", true);
-    public static final Setting<Boolean> INFER = Setting.toggle(PREFIX + "infer", true);
+    public static final Setting<Boolean> USE_CALLS = Setting.toggle(PREFIX + "use_calls", true).more();
+    public static final Setting<Boolean> INFER = Setting.toggle(PREFIX + "infer", true).more();
 
     public static final ValueKey<String> SPOT = ValueKey.of("combat.kuudra_pre", String.class);
     public static final ValueKey<String> MISSING = ValueKey.of("combat.kuudra_missing", String.class);

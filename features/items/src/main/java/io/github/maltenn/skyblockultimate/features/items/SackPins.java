@@ -48,7 +48,7 @@ import java.util.StringJoiner;
 @RegisterFeature(id = "items.sack_pins")
 public final class SackPins implements Feature {
     private static final String ID = "items.sack_pins";
-    public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
+    public static final Setting<String> ITEMS = Setting.text(ID + ".items", "").main();
     public static final Setting<String> FILL = Setting.choice(ID + ".fill", "recent", "recent", "none");
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
     public static final Setting<String> DETAIL = Setting.choice(ID + ".detail", "rate", "rate", "value", "fill");

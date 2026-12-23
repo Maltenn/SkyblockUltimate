@@ -214,6 +214,7 @@ class GardenWarpTest {
     }
 
     @Test void repellentWarningIsNotRepeatedByAnEarlyTabList() {
+        game.kernel().settings().set(Sprays.WARN_MINUTES, 2L);
         tab("Pests:", " Alive: 0", " Repellent: MAX (1m 40s)");
         game.ticks(20);
         long first = game.alerts().stream().filter(a -> a.contains("Repellent ends")).count();

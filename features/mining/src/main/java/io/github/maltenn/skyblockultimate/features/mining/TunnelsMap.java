@@ -32,7 +32,7 @@ public final class TunnelsMap implements Feature {
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "moving", "moving", "always");
     public static final Setting<String> SIZE = Setting.choice(ID + ".size", "normal", "small", "normal", "large");
     public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 3, 2, 5);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> VEINS = Setting.toggle(ID + ".veins", true);
     public static final Setting<Boolean> LANDMARKS = Setting.toggle(ID + ".landmarks", true);
     public static final Setting<Boolean> PORTAL = Setting.toggle(ID + ".portal", true);

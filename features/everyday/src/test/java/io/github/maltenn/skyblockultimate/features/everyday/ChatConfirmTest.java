@@ -43,6 +43,7 @@ class ChatConfirmTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         settings = game.kernel().settings();
+        settings.set(ChatConfirm.TITLE, true);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listenAll((id, payload) -> {
             if (id.value().startsWith("chat_prompt.")) {

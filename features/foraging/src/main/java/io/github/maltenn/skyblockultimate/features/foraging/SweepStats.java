@@ -447,8 +447,7 @@ public final class SweepStats implements Feature {
                     "lost", swing.lost()));
             if (settings.get(STYLE_ALERT) && clock.millis() - alertedAt >= 3000) {
                 alertedAt = clock.millis();
-                alerts.title("Wrong style" + (swing.tip().isEmpty() ? "" : ": " + swing.tip()), 1.5);
-                alerts.sound(Alerts.Sound.PING);
+                alerts.line("Wrong style" + (swing.tip().isEmpty() ? "" : ": " + swing.tip()), 2);
             }
         }
         if (settings.get(COMPACT_CHAT)) {

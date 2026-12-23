@@ -44,7 +44,7 @@ public final class BazaarQuantity implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SIGN = Setting.toggle(ID + ".sign", true);
     public static final Setting<String> PRESETS = Setting.text(ID + ".presets", "max,space,half,stack");
-    public static final Setting<Long> RESERVE_K = Setting.wholeNumber(ID + ".reserve_k", 0, 0, 1_000_000);
+    public static final Setting<Long> RESERVE_K = Setting.wholeNumber(ID + ".reserve_k", 0, 0, 1_000_000).main();
     public static final Setting<Long> BUDGET_K = Setting.wholeNumber(ID + ".budget_k", 0, 0, 10_000_000);
     public static final Setting<Long> MARGIN_PERCENT = Setting.wholeNumber(ID + ".margin_percent", 4, 0, 10);
     public static final Setting<String> ORDER_PRICE = Setting.choice(ID + ".order_price", "top_plus", "top_plus", "top");

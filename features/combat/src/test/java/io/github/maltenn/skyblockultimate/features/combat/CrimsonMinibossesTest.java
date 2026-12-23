@@ -47,6 +47,9 @@ class CrimsonMinibossesTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(TITLE, true);
+        settings.set(SOUND, true);
+        settings.set(SCOPE, "all");
         tracker = game.services().trackers().tracker(Id.of("combat.crimson_minibosses"));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         visit("mini1A", "Stronghold");

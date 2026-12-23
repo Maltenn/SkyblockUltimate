@@ -34,9 +34,9 @@ public final class FarmStart implements Feature {
     private static final String PREFIX = "garden.farm_start.";
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "both", "both", "start", "last_stop");
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", true);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> ALL_PLOTS = Setting.toggle(PREFIX + "all_plots", false);
+    public static final Setting<Boolean> ALL_PLOTS = Setting.toggle(PREFIX + "all_plots", false).more();
     public static final Setting<Boolean> PIN_START = Setting.toggle(PREFIX + "pin_start", false);
     public static final Setting<Boolean> UNPIN = Setting.toggle(PREFIX + "unpin", false);
     public static final Setting<Boolean> FORGET = Setting.toggle(PREFIX + "forget", false);

@@ -124,6 +124,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     static final int SETTLE_SECONDS = 5;
     /** Every card added since the start of the game, to tell a returning one from a new one. */
     private final Set<Id> added = new HashSet<>();
+    /** What is known of every card added this session, also while its feature sleeps on another island. */
+    private final Map<Id, Known> known = new LinkedHashMap<>();
     private final AlphaPainter fader = new AlphaPainter();
     /**
      * Stacks drawn as one card (round 3, "merge related cards"): HUD cards stacked straight on
@@ -190,6 +192,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Slot slot = new Slot(widget, !added.add(widget.id()));
         slot.visibility = visibility;
         slots.put(widget.id(), slot);
+        if (!widget.system()) {
+            known.put(widget.id(), new Known(widget.id(), widget.settings(), widget.shownByDefault(),
+                    defaultLayout(widget)));
+        }
         order.add(slot);
         sharePlaces();
         placementsDirty = true;
@@ -976,6 +982,24 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     s.children().stream().map(c -> withShadow(c, style)).toList(), s.alignment());
             default -> e;
         };
+    }
+
+    /** A card that was added this session: who owns it and how it starts. */
+    record Known(Id id, Id feature, boolean shownByDefault, WidgetLayout layout) {
+    }
+
+    /** The one card of a feature: the one with its id, else its only one. */
+    java.util.Optional<Known> cardOf(Id feature) {
+        Known same = known.get(feature);
+        if (same != null) {
+            return java.util.Optional.of(same);
+        }
+        List<Known> own = known.values().stream().filter(k -> k.feature().equals(feature)).toList();
+        return own.size() == 1 ? java.util.Optional.of(own.getFirst()) : java.util.Optional.empty();
+    }
+
+    Known known(Id widget) {
+        return known.get(widget);
     }
 
     // ---- WidgetCatalog (for the editor) ---------------------------------------------------------

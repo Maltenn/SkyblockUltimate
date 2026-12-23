@@ -30,12 +30,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 class DungeonBonusTest {
     private ReplayHarness game;
+    private List<String> lines;
     private Values values;
 
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(game);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
@@ -72,7 +74,7 @@ class DungeonBonusTest {
         assertEquals(base + 2, values.get(DungeonRun.SCORE).orElseThrow());
         assertEquals(List.of(Map.of("source", "hypixel", "player", "")), prince);
         assertEquals(prince, bat);
-        assertEquals(List.of("chat [SBU] Prince +1", "chat [SBU] Bat +1"), game.alerts());
+        assertEquals(List.of("Prince +1", "Bat +1"), lines);
     }
 
     @Test
@@ -95,7 +97,7 @@ class DungeonBonusTest {
         game.accept(chat("Mimic Killed!"));
         assertEquals(List.of(Map.of("source", "party", "player", "Alex")), reports);
         assertEquals(2L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
-        assertEquals(List.of("title Mimic killed", "sound PING"), game.alerts());
+        assertEquals(List.of("Mimic killed"), lines);
     }
 
     @Test
@@ -122,7 +124,7 @@ class DungeonBonusTest {
         game.accept(chat("Mimic Killed!"));
         assertEquals("killed", values.get(DungeonSpecial.MIMIC_STATE).orElseThrow());
         assertEquals(List.of(Map.of("source", "inferred", "player", "")), reports);
-        assertEquals(List.of("title Mimic ?", "sound PING"), game.alerts());
+        assertEquals(List.of("Mimic ?"), lines);
         game.accept(chat("Party > Alex: BAT KILLED"));
         game.accept(chat("Party > Alex: prince dead"));
         assertEquals(4L, values.get(DungeonSpecial.BONUS_POINTS).orElseThrow());
@@ -144,8 +146,7 @@ class DungeonBonusTest {
         game.kernel().events().post(new MobDied(2, "Mimic", OptionalLong.empty(), List.of(), false));
         game.accept(chat("Party > Alex: Mimic dead!"));
         assertEquals(List.of(Map.of("source", "seen", "player", "")), reports);
-        assertEquals(List.of("title Mimic killed", "sound PING", "chat [SBU] Mimic killed: tell your party"),
-                game.alerts());
+        assertEquals(List.of("Mimic killed: tell your party"), lines);
         sidebar("M5", 7, 1);
         assertFalse(game.session().mobs().wanted());
         sidebar("M6", 8, 1);
@@ -170,7 +171,7 @@ class DungeonBonusTest {
         sidebar("F7", 12, 50);
         game.ticks(10);
         assertEquals(2, reports.size());
-        assertEquals(List.of("chat [SBU] Mimic not found yet"), game.alerts());
+        assertEquals(List.of("Mimic not found yet"), lines);
         game.accept(chat("Mimic Killed!"));
         assertFalse(values.get(DungeonSpecial.MISSING).orElseThrow());
     }

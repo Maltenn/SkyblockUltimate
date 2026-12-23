@@ -25,16 +25,16 @@ import java.util.List;
 @RegisterFeature(id = "combat.atoms", islands = {"crimson_isle"})
 public final class Atoms implements Feature {
     private static final String PREFIX = "combat.atoms.";
-    static final Setting<Boolean> TOOL_ONLY = Setting.toggle(PREFIX + "tool_only", true);
-    static final Setting<Boolean> EXE = Setting.toggle(PREFIX + "exe", true);
-    static final Setting<Boolean> WAI = Setting.toggle(PREFIX + "wai", true);
-    static final Setting<Boolean> ZEE = Setting.toggle(PREFIX + "zee", true);
-    static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true);
-    static final Setting<Boolean> PAIR = Setting.toggle(PREFIX + "pair", true);
-    static final Setting<String> COLOR_EXE = Setting.text(PREFIX + "color_exe", AtomKind.EXE.color);
-    static final Setting<String> COLOR_WAI = Setting.text(PREFIX + "color_wai", AtomKind.WAI.color);
-    static final Setting<String> COLOR_ZEE = Setting.text(PREFIX + "color_zee", AtomKind.ZEE.color);
+    public static final Setting<Boolean> TOOL_ONLY = Setting.toggle(PREFIX + "tool_only", true);
+    public static final Setting<Boolean> EXE = Setting.toggle(PREFIX + "exe", true);
+    public static final Setting<Boolean> WAI = Setting.toggle(PREFIX + "wai", true);
+    public static final Setting<Boolean> ZEE = Setting.toggle(PREFIX + "zee", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> GIVES = Setting.toggle(PREFIX + "labels_gives", true).more();
+    public static final Setting<Boolean> PAIR = Setting.toggle(PREFIX + "pair", true).more();
+    public static final Setting<String> COLOR_EXE = Setting.text(PREFIX + "color_exe", AtomKind.EXE.color);
+    public static final Setting<String> COLOR_WAI = Setting.text(PREFIX + "color_wai", AtomKind.WAI.color);
+    public static final Setting<String> COLOR_ZEE = Setting.text(PREFIX + "color_zee", AtomKind.ZEE.color);
     static final ValueKey<String> NEAREST = ValueKey.of("combat.atom_nearest", String.class);
     static final ValueKey<Double> DISTANCE = ValueKey.of("combat.atom_distance", Double.class);
 

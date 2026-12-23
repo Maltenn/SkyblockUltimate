@@ -27,15 +27,15 @@ public final class Summons implements Feature {
     public static final Setting<Long> WARN_PERCENT = Setting.wholeNumber(PREFIX + "warn_percent", 25, 5, 90);
     public static final Setting<Long> VALUABLE_HEALTH = Setting.wholeNumber(PREFIX + "valuable_health", 0, 0, 2_000_000_000);
     public static final Setting<String> VALUABLE_NAMES = Setting.text(PREFIX + "valuable_names", "");
-    public static final Setting<Boolean> WARN_TITLE = Setting.toggle(PREFIX + "warn_title", true);
-    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", true);
+    public static final Setting<Boolean> WARN_TITLE = Setting.toggle(PREFIX + "warn_title", false);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false);
     public static final Setting<Boolean> DEATH_ALERT = Setting.toggle(PREFIX + "death_alert", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 64);
     public static final Setting<Boolean> SOUL_LABELS = Setting.toggle(PREFIX + "soul_labels", true);
     public static final Setting<String> SOUL_TEXTURES = Setting.text(PREFIX + "soul_textures", "");
-    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true);
+    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true).more();
     public static final Setting<Boolean> COMPACT_CHAT = Setting.toggle(PREFIX + "compact_chat", false);
-    public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false);
+    public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false).more();
 
     public static final ValueKey<Long> COUNT = ValueKey.of("summons.count", Long.class);
     public static final ValueKey<Long> LOWEST_PERCENT = ValueKey.of("summons.lowest_percent", Long.class);
@@ -234,6 +234,7 @@ public final class Summons implements Feature {
         if (s.fraction() > (threshold + 10) / 100.0) warned.remove(s.tagId());
         if (s.fraction() <= threshold / 100.0 && roster.valuable(s) && warned.add(s.tagId())) {
             if (settings.get(WARN_TITLE)) alerts.title(s.summary(), 1.5);
+            else alerts.line(s.summary(), 2);
             if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.BELL);
             triggers.fire(Id.of("summons.low"), Map.of("name", s.name(), "percent", s.percent(), "max_health", s.max()));
         }
@@ -248,10 +249,13 @@ public final class Summons implements Feature {
         }
         deaths.incrementAndGet();
         String message = gone.name() + " died";
-        alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max)");
-        if (gone.wasValuable() && settings.get(DEATH_ALERT)) {
-            alerts.title(message, 1.5);
-            alerts.sound(Alerts.Sound.BELL);
+        if (settings.get(DEATH_ALERT)) {
+            alerts.chat(message + " (" + SlayerTracker.shortNumber(gone.max()) + " max)");
+            // Every summon counts as valuable until the player names the ones that matter.
+            if (gone.wasValuable() && (settings.get(VALUABLE_HEALTH) > 0 || !settings.get(VALUABLE_NAMES).isBlank())) {
+                alerts.title(message, 1.5);
+                alerts.sound(Alerts.Sound.BELL);
+            }
         }
         triggers.fire(Id.of("summons.died"), Map.of("name", gone.name(), "max_health", gone.max(),
                 "valuable", gone.wasValuable()));

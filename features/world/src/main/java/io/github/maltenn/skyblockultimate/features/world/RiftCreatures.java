@@ -41,7 +41,7 @@ public final class RiftCreatures implements Feature {
     public static final Setting<Boolean> HOLD_TIMER = Setting.toggle(PREFIX + "hold_timer", true);
     public static final Setting<Long> BOTTLE_RANGE = Setting.wholeNumber(PREFIX + "bottle_range", 4, 2, 8);
     public static final Setting<Long> FACING_DEGREES = Setting.wholeNumber(PREFIX + "facing_degrees", 15, 5, 45);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     // Skysoft mobs.json LARVA_MONSTER, unverified in the Wyld Woods.
     public static final Setting<String> LARVA_TEXTURES = Setting.text(PREFIX + "larva_textures",
             "4ceb0ed8fc2272b3d3d820676d52a38e7b2e8da8c687a233e0dabaa16c0e96df");

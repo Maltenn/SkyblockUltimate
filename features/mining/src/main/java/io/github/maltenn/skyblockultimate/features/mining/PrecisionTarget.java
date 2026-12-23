@@ -26,7 +26,7 @@ public final class PrecisionTarget implements Feature {
     public static final Setting<Boolean> FACE = Setting.toggle(ID + ".face", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 70, 20, 100);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", false);
-    public static final Setting<Boolean> RESET = Setting.toggle(ID + ".reset_uptime", false);
+    public static final Setting<Boolean> RESET = Setting.toggle(ID + ".reset_uptime", false).more();
 
     public static final ValueKey<Boolean> LIVE = ValueKey.of("mining.precision_live", Boolean.class);
     public static final ValueKey<Boolean> ON_TARGET = ValueKey.of("mining.precision_on_target", Boolean.class);

@@ -19,12 +19,12 @@ import java.util.function.Consumer;
 @RegisterFeature(id = "garden.contest_rewards")
 public final class ContestRewards implements Feature {
     private static final String PREFIX = "garden.contest_rewards.";
-    static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
-    static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);
-    static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
-    static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
-    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 13);
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);
+    public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 13);
 
     static final ValueKey<Long> UNCLAIMED = ValueKey.of("garden.contest_unclaimed", Long.class);
     static final ValueKey<String> UNCLAIMED_BRACKETS = ValueKey.of("garden.contest_unclaimed_brackets", String.class);

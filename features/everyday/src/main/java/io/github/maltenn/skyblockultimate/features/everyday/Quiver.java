@@ -314,7 +314,7 @@ public final class Quiver implements Feature {
         if (threshold <= 0 || count > threshold) return;
         warned.putIfAbsent(selected, Math.min(FULL - 1, threshold));
         alerts.notice("minecraft:arrow", "Quiver low (" + count + " left)", 2);
-        alerts.sound(Alerts.Sound.WARNING);
+        alerts.sound(Alerts.Sound.BELL);
         fire(count, speed);
     }
 

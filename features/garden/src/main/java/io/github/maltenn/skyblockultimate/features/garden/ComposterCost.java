@@ -36,7 +36,7 @@ public final class ComposterCost implements Feature {
     public static final Setting<String> OUTPUT = Setting.choice(PREFIX + "output_price", "insta", "insta", "order");
     public static final Setting<Long> TOP = Setting.wholeNumber(PREFIX + "top", 5, 1, 10);
     public static final Setting<Long> WARN = Setting.wholeNumber(PREFIX + "warn_minutes", 30, 0, 1440);
-    public static final Setting<Boolean> LOSS_ALERT = Setting.toggle(PREFIX + "unprofitable_alert", true);
+    public static final Setting<Boolean> LOSS_ALERT = Setting.toggle(PREFIX + "unprofitable_alert", false);
     public static final Setting<Boolean> CHANGE_ALERT = Setting.toggle(PREFIX + "cheapest_alert", false);
 
     public static final ValueKey<String> CHEAPEST_MATTER =
@@ -310,6 +310,6 @@ public final class ComposterCost implements Feature {
 
     private void alert(String title) {
         alerts.notice("minecraft:composter", title, 2);
-        alerts.sound(Alerts.Sound.WARNING);
+        alerts.sound(Alerts.Sound.BELL);
     }
 }

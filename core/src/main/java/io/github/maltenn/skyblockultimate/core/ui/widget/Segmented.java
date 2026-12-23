@@ -34,6 +34,8 @@ public final class Segmented extends Component {
     private int index;
     private int hoverIndex = -1;
     private Mover pill;
+    /** What each label needs, by option. */
+    private float[] needs = {};
 
     /**
      * @param text the setting's name, for narration (the row draws it)
@@ -78,8 +80,24 @@ public final class Segmented extends Component {
     /** The bounds of one segment. */
     public Rect segment(int i) {
         Rect b = bounds();
-        float w = b.width() / options.size();
-        return new Rect(b.x() + i * w, b.y(), w, b.height());
+        int n = options.size();
+        float w = b.width() / n;
+        float widest = 0;
+        float sum = 0;
+        for (float need : needs) {
+            widest = Math.max(widest, need);
+            sum += need;
+        }
+        if (widest <= w || sum > b.width()) {
+            return new Rect(b.x() + i * w, b.y(), w, b.height());
+        }
+        // Too tight for equal segments: each gets what its label needs and a share of the rest.
+        float spare = (b.width() - sum) / n;
+        float x = b.x();
+        for (int j = 0; j < i; j++) {
+            x += needs[j] + spare;
+        }
+        return new Rect(x, b.y(), needs[i] + spare, b.height());
     }
 
     @Override
@@ -107,18 +125,23 @@ public final class Segmented extends Component {
         // The token width, or wider only when a label would not fit its segment (the game font's bold
         // labels are wider tha Oxanium's), so the strips in a column keep one edge in the usual case.
         float widest = 0;
-        for (String option : options) {
-            widest = Math.max(widest, ctx.measurer().width(names.apply(option), TextStyle.MEDIUM));
+        needs = new float[options.size()];
+        for (int i = 0; i < needs.length; i++) {
+            needs[i] = (float) Math.ceil(ctx.measurer().width(names.apply(options.get(i)), TextStyle.MEDIUM) + 2 * PILL_INSET + 2);
+            widest = Math.max(widest, needs[i]);
         }
         float width = Math.max(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116),
-                options.size() * (float) Math.ceil(widest + 2 * PILL_INSET + 2));
+                options.size() * widest);
         return new Size(c.clampWidth(width), c.clampHeight(16));
     }
 
     private int indexAt(float x) {
-        Rect b = bounds();
-        int i = (int) Math.floor((x - b.x()) / (b.width() / options.size()));
-        return Math.max(0, Math.min(options.size() - 1, i));
+        for (int i = 0; i < options.size() - 1; i++) {
+            if (x < segment(i).right()) {
+                return i;
+            }
+        }
+        return options.size() - 1;
     }
 
     @Override
@@ -174,11 +197,14 @@ public final class Segmented extends Component {
         }
         pill.to(index, Motion.SWITCH_MS, options.size() > 1 ? Motion.SNAP / 2 : 0);
         float inset = blocky ? 1 : PILL_INSET;
-        float segment = b.width() / options.size();
         // The chosen block slides to its place, and never past the strip's own ends.
-        float px = b.x() + inset + Motion.px(Math.max(0, Math.min(options.size() - 1, pill.value())) * segment, pixel);
+        float at = Math.max(0, Math.min(options.size() - 1, pill.value()));
+        Rect from = segment((int) at);
+        Rect to = segment(Math.min(options.size() - 1, (int) at + 1));
+        float part = at - (int) at;
+        float px = b.x() + inset + Motion.px(from.x() - b.x() + (to.x() - from.x()) * part, pixel);
         float py = b.y() + inset;
-        float pw = segment - 2 * inset;
+        float pw = from.width() + (to.width() - from.width()) * part - 2 * inset;
         float ph = b.height() - 2 * inset;
         float pr = Math.max(0, radius - 1);
         if (blocky) {

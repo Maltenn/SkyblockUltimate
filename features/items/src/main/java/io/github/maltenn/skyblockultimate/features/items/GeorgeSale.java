@@ -166,7 +166,7 @@ public final class GeorgeSale implements Feature {
                 text += " · " + verdict(q);
                 if (q.levelled()) text += " (AH price is for any level)";
             }
-            lines.add(new TooltipLine(text, TooltipLine.GOLD));
+            lines.add(new TooltipLine(text, TooltipLine.GOLD).asDetail());
         } else if (settings.get(SHOW_UNKNOWN)) {
             lines.add(new TooltipLine("George: unknown, offer one to learn", TooltipLine.GRAY));
         }

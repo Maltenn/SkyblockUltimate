@@ -120,6 +120,7 @@ class ChocolateFactoryTest {
     }
 
     @Test void restoredWalletCanCrossAfterItsSilentBaseline() {
+        game.kernel().settings().set(NOTIFY, true);
         profile(1);
         show(factory(14, 400));
         show(null);
@@ -132,6 +133,7 @@ class ChocolateFactoryTest {
     }
 
     @Test void crossingAndExpiry() {
+        game.kernel().settings().set(NOTIFY, true);
         show(factory(14, 400));
         assertEquals(2L, values.get(BEST_IN).orElseThrow());
         show(null);

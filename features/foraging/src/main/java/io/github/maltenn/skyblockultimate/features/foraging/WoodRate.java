@@ -39,12 +39,12 @@ public final class WoodRate implements Feature {
             Stream.concat(Stream.of("all"), Woods.ALL.stream().map(Woods.Wood::type)).toArray(String[]::new));
     public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true);
     public static final Setting<Long> GUARD_SECONDS = Setting.wholeNumber(PREFIX + "guard_seconds", 15, 0, 120);
-    public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true);
+    public static final Setting<Boolean> AXE_GUARD = Setting.toggle(PREFIX + "axe_guard", true).more();
     public static final Setting<Long> LIVE_SECONDS = Setting.wholeNumber(PREFIX + "live_seconds", 60, 15, 300);
     public static final Setting<Long> PAUSE_SECONDS = Setting.wholeNumber(PREFIX + "pause_seconds", 20, 5, 180);
     public static final Setting<Long> MILESTONE_EVERY = Setting.wholeNumber(PREFIX + "milestone_every", 0, 0, 1_000_000);
-    public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false);
-    public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 10_000_000);
+    public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false).more();
+    public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 10_000_000).main();
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 9);
     public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);
     public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", true);

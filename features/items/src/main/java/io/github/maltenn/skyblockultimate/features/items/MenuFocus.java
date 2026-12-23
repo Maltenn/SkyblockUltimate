@@ -34,16 +34,16 @@ public final class MenuFocus implements Feature {
     public static final Setting<Boolean> BAZAAR = Setting.toggle("items.menu_focus.bazaar", true);
     public static final Setting<Boolean> TRADE = Setting.toggle("items.menu_focus.trade", true);
     public static final Setting<Boolean> ACCESSORY_BAG = Setting.toggle("items.menu_focus.accessory_bag", true);
-    public static final Setting<Boolean> SACK_OF_SACKS = Setting.toggle("items.menu_focus.sack_of_sacks", true);
+    public static final Setting<Boolean> SACK_OF_SACKS = Setting.toggle("items.menu_focus.sack_of_sacks", true).more();
     public static final Setting<Boolean> NPC_SHOP = Setting.toggle("items.menu_focus.npc_shop", true);
-    public static final Setting<Boolean> SALVAGE = Setting.toggle("items.menu_focus.salvage", true);
+    public static final Setting<Boolean> SALVAGE = Setting.toggle("items.menu_focus.salvage", true).more();
     public static final Setting<Boolean> STORAGE = Setting.toggle("items.menu_focus.storage", true);
-    public static final Setting<Boolean> BAGS = Setting.toggle("items.menu_focus.bags", true);
-    public static final Setting<Boolean> EQUIPMENT = Setting.toggle("items.menu_focus.equipment", true);
-    public static final Setting<Boolean> RIFT = Setting.toggle("items.menu_focus.rift", true);
-    public static final Setting<Boolean> STATIONS = Setting.toggle("items.menu_focus.stations", true);
+    public static final Setting<Boolean> BAGS = Setting.toggle("items.menu_focus.bags", true).more();
+    public static final Setting<Boolean> EQUIPMENT = Setting.toggle("items.menu_focus.equipment", true).more();
+    public static final Setting<Boolean> RIFT = Setting.toggle("items.menu_focus.rift", true).more();
+    public static final Setting<Boolean> STATIONS = Setting.toggle("items.menu_focus.stations", true).more();
     public static final Setting<Boolean> REASON = Setting.toggle("items.menu_focus.reason", true);
-    public static final Setting<Long> STRENGTH = Setting.wholeNumber("items.menu_focus.strength", 55, 20, 85);
+    public static final Setting<Long> STRENGTH = Setting.wholeNumber("items.menu_focus.strength", 55, 20, 85).main();
     private static final int BLACK = 0x000000;
 
     private final SkyblockItem[] items = new SkyblockItem[36];

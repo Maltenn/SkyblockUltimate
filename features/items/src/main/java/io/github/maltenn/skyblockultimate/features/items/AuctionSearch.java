@@ -21,15 +21,15 @@ import static io.github.maltenn.skyblockultimate.features.items.SignLayout.LINE_
 public final class AuctionSearch implements Feature {
     private static final String PREFIX = "items.ah_search.";
     public static final Setting<Boolean> SIGN = Setting.toggle(PREFIX + "sign", true);
-    public static final Setting<Boolean> PREFILL = Setting.toggle(PREFIX + "prefill", true);
-    public static final Setting<Boolean> SHORTHAND = Setting.toggle(PREFIX + "shorthand", true);
-    public static final Setting<Boolean> NAMES = Setting.toggle(PREFIX + "names", true);
-    public static final Setting<Boolean> PRICES = Setting.toggle(PREFIX + "prices", true);
-    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> PREFILL = Setting.toggle(PREFIX + "prefill", true).more();
+    public static final Setting<Boolean> SHORTHAND = Setting.toggle(PREFIX + "shorthand", true).more();
+    public static final Setting<Boolean> NAMES = Setting.toggle(PREFIX + "names", true).more();
+    public static final Setting<Boolean> PRICES = Setting.toggle(PREFIX + "prices", true).more();
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", false);
     public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(PREFIX + "panel_rows", 6, 1, 9);
-    public static final Setting<Boolean> COMMANDS = Setting.toggle(PREFIX + "commands", true);
+    public static final Setting<Boolean> COMMANDS = Setting.toggle(PREFIX + "commands", true).more();
     public static final Setting<Long> HISTORY = Setting.wholeNumber(PREFIX + "history", 8, 0, 20);
-    public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "");
+    public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "").main();
     public static final Setting<String> RECENT = Setting.text(PREFIX + "recent", "");
 
     public static final Setting<Boolean> CHOICES = Setting.toggle(PREFIX + "choices", true);

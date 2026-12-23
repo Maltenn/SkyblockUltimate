@@ -61,7 +61,7 @@ public final class Composter implements Feature {
             if (settings.get(STOP_ALERT) && inactive(left) && lastTime != null
                     && !inactive(lastTime)) {
                 alerts.notice("minecraft:composter", "Composter stopped", 2);
-                alerts.sound(Alerts.Sound.WARNING);
+                alerts.sound(Alerts.Sound.BELL);
             }
             lastTime = left;
         });

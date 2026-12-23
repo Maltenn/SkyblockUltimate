@@ -38,7 +38,7 @@ public final class MiningEvents implements Feature {
     public static final ValueKey<String> EVENT = ValueKey.of("mining.event", String.class);
     public static final ValueKey<Long> ELAPSED = ValueKey.of("mining.event_elapsed", Long.class);
     public static final ValueKey<String> SOON = ValueKey.of("mining.event_soon", String.class);
-    public static final Setting<Boolean> EVENT_ALERTS = Setting.toggle("mining.events.event_alerts", true);
+    public static final Setting<Boolean> EVENT_ALERTS = Setting.toggle("mining.events.event_alerts", false);
     public static final Setting<Boolean> RARE_ALERTS = Setting.toggle("mining.events.rare_alerts", true);
 
     private static final String EVENTS = "2X POWDER|GONE WITH THE WIND|BETTER TOGETHER|MITHRIL GOURMAND|GOBLIN RAID"

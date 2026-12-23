@@ -46,6 +46,7 @@ class DianaShareTest {
         values = game.kernel().services().get(Values.class);
         // With nothing to say about Diana the key would offer your own spot, which CoordShareTest covers.
         settings.set(CoordShare.KEY, false);
+        settings.set(DianaShare.NOTIFY, true);
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }
@@ -55,6 +56,7 @@ class DianaShareTest {
                 events.add(event);
                 data.add(fields);
             });
+        DianaHunter.remember(values);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));

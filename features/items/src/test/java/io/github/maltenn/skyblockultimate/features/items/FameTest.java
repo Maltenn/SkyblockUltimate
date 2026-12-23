@@ -101,6 +101,7 @@ class FameTest {
 
     @Test
     void chatAloneAnnounces() {
+        game.kernel().settings().set(Fame.LINE, true);
         menu("Community Shop", SHOP);
         assertEquals(List.of("Next: Minister at 100M Fame"), tips(SHOP, true));
         menu("Booster Cookie", LORE);

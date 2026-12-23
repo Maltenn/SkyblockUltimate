@@ -24,8 +24,8 @@ public final class RiftBacte implements Feature {
     public static final Setting<Boolean> KILL_ZONE = Setting.toggle(PREFIX + "kill_zone", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> WAY_BACK = Setting.toggle(PREFIX + "way_back", true);
-    public static final Setting<Boolean> KILL_LINE = Setting.toggle(PREFIX + "kill_line", true);
-    public static final Setting<Boolean> PHASE_LINE = Setting.toggle(PREFIX + "phase_line", false);
+    public static final Setting<Boolean> KILL_LINE = Setting.toggle(PREFIX + "kill_line", true).more();
+    public static final Setting<Boolean> PHASE_LINE = Setting.toggle(PREFIX + "phase_line", false).more();
     public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(PREFIX + "max_marks", 6, 1, 12);
 
     static final ValueKey<Long> PHASE = ValueKey.of("world.bacte_phase", Long.class);

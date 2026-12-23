@@ -48,6 +48,7 @@ class RoomDoneNoticeTest {
         });
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(DungeonMap.ROOM_DONE, "both");
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.kernel().services().get(Triggers.class).listen(Id.of("dungeons.room_done"), events::add);
         warp("mini1A", "dungeon");
@@ -225,6 +226,10 @@ class RoomDoneNoticeTest {
         assertTrue(values.get(DungeonMap.CARD).isEmpty());
         assertEquals(List.of("Room cleared", "All secrets found"), lines);
         assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test void onlySecretsAreNewsByDefault() {
+        assertEquals("secrets", DungeonMap.ROOM_DONE.defaultValue());
     }
 
     @Test void soundWithoutLine() {

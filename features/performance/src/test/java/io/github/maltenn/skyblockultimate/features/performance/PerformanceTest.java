@@ -46,4 +46,30 @@ class PerformanceTest {
         assertEquals(Set.of("minecraft:crit", "minecraft:flame"), limits.current().hiddenParticles());
         assertTrue(limits.current().keepNames().contains("slayer"));
     }
+
+    @Test
+    void hidingPlayersWorksUnderEveryPreset() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        ReplayHarness harness = ReplayHarness.withServices(folder,
+                (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"), modules.toArray(ModuleDescriptor[]::new));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        RenderLimits limits = harness.kernel().services().get(RenderLimits.class);
+        Settings settings = harness.kernel().services().get(Settings.class);
+        for (String preset : List.of("off", "light", "strong", "custom")) {
+            settings.set(PerformanceLimits.PRESET, preset);
+            settings.set(PerformanceLimits.HIDE_PLAYERS, "busy");
+            harness.ticks(1);
+            assertTrue(limits.current().hideOtherPlayers(), preset);
+            settings.set(PerformanceLimits.HIDE_PLAYERS, "off");
+            harness.ticks(1);
+            assertFalse(limits.current().hideOtherPlayers(), preset);
+        }
+
+        settings.set(PerformanceLimits.PRESET, "off");
+        settings.set(PerformanceLimits.HIDE_PLAYERS, "busy");
+        harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
+        harness.ticks(20);
+        assertTrue(limits.current().none(), "the Garden is not a busy island");
+    }
 }

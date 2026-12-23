@@ -27,6 +27,8 @@ class RiftTimeTest {
     private ReplayHarness harness;
     private long now;
 
+    private static final ValueKey<String> LINE = ValueKey.of("sbu.alert.line", String.class);
+
     @BeforeEach
     void enter(@TempDir Path folder) {
         harness = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
@@ -58,23 +60,37 @@ class RiftTimeTest {
     }
 
     @Test
+    void onlyTheLastWarningIsLoud() {
+        bar(452);
+        bar(61);
+        assertEquals(List.of(), warnings);
+        bar(60);
+        assertEquals(1, warnings.size());
+        assertEquals("Rift 1:00 left", get(LINE));
+        assertEquals(List.of(), harness.alerts());
+        bar(20);
+        assertEquals(List.of("title Rift 0:20 left", "sound WARNING"), harness.alerts());
+    }
+
+    @Test
     void crossingAndOrbDoNotRepeatWarning() {
+        harness.kernel().services().get(Settings.class).set(RiftTime.THRESHOLDS, "300, 120, 60");
         bar(452);
         assertEquals(452L, get(RiftTime.SECONDS));
         bar(61);
         assertEquals(2, warnings.size());
-        assertEquals(List.of("title Rift 1:01 left", "sound PING"), harness.alerts());
+        assertEquals("Rift 1:01 left", get(LINE));
+        assertEquals(List.of(), harness.alerts());
         assertEquals(390L, get(RiftTime.LOST_SESSION));
         bar(60);
         assertEquals(Map.of("seconds", 60L, "threshold", 60L, "real_seconds", 60L), warnings.getLast());
-        assertEquals(List.of("title Rift 1:00 left", "sound WARNING"), harness.alerts().subList(2, 4));
-        assertEquals(4, harness.alerts().size());
+        assertEquals(List.of("title Rift 1:00 left", "sound WARNING"), harness.alerts());
         bar(61);
         assertEquals(2L, get(RiftTime.LAST_CHANGE));
         assertEquals(2L, get(RiftTime.GAINED_SESSION));
         bar(60);
         assertEquals(3, warnings.size());
-        assertEquals(4, harness.alerts().size());
+        assertEquals(2, harness.alerts().size());
         bar(70);
         bar(60);
         assertEquals(4, warnings.size());
@@ -87,7 +103,7 @@ class RiftTimeTest {
         assertEquals("slow", get(RiftTime.STATE));
         assertEquals(120L, get(RiftTime.REAL_SECONDS));
         assertEquals(60L, warnings.getLast().get("threshold"));
-        assertTrue(harness.alerts().contains("title Rift 1:00 left · 2:00 real"));
+        assertEquals("Rift 1:00 left · 2:00 real", get(LINE));
     }
 
     @Test

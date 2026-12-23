@@ -90,6 +90,7 @@ class ExperimentProfitTest {
     }
 
     @Test void previewClaimAndProfile() {
+        settings.set(PANEL, true);
         over("Smite VII");
         assertEquals(1200L, values.get(PENDING_VALUE).orElseThrow());
         assertTrue(draw(true).contains("Smite VII"));

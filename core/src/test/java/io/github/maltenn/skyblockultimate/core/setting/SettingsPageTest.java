@@ -92,6 +92,10 @@ class SettingsPageTest {
             eight[i] = i == 2 ? BIG_AT : Setting.toggle("big.card.t" + i, false);
         }
         modules.add(new ModuleDescriptor(Id.of("big"), Set.of(), List.of(feature("big.card", eight))));
+        modules.add(new ModuleDescriptor(Id.of("tuned"), Set.of(), List.of(feature("tuned.one"), feature("big.tuned", Setting.toggle("big.tuned.a", true), Setting.toggle("big.tuned.b", true),
+                        Setting.wholeNumber("big.tuned.n1", 1, 0, 9), Setting.wholeNumber("big.tuned.n2", 1, 0, 9),
+                        Setting.wholeNumber("big.tuned.n3", 1, 0, 9), Setting.wholeNumber("big.tuned.n4", 1, 0, 9),
+                        Setting.wholeNumber("big.tuned.n5", 1, 0, 9)))));
         catalog = new SettingsCatalog(modules, (key, fallback) -> switch (key) {
             case "setting.look.style.motion.desc" -> "Slow colour drift on meters.";
             case "feature.garden.pests.desc" -> "Pests alive and the next spray.";
@@ -685,6 +689,33 @@ class SettingsPageTest {
         root.focus(toggle(page, "t1"));
         root.key(key(Key.LEFT));
         root.render(new RecordingPainter());
+    }
+
+    @Test
+    void fineTuningOpensBehindOneRow() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "big.tuned");
+        UiRoot root = open(page, 480, 270);
+        assertEquals(4, page.rows().size()); // both features of the area and two switches
+        Component row = row(root, "5 more");
+        click(root, row);
+        assertTrue(page.showsMore());
+        assertEquals(9, page.rows().size());
+        // Left closes it again, and Left once more goes to the feature.
+        root.focus(row(root, "5 more"));
+        root.key(key(Key.LEFT));
+        assertFalse(page.showsMore());
+        root.render(new RecordingPainter());
+        root.key(key(Key.RIGHT));
+        assertTrue(page.showsMore());
+        // Another visit starts tidy.
+        page.closeFeature();
+        page.openFeature("big.tuned");
+        assertFalse(page.showsMore());
+    }
+
+    private static Component row(UiRoot root, String label) {
+        root.render(new RecordingPainter());
+        return root.focusOrder().stream().filter(c -> label.equals(c.label())).findFirst().orElseThrow();
     }
 
     @Test

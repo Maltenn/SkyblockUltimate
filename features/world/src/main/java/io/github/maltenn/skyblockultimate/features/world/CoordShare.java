@@ -41,8 +41,8 @@ public final class CoordShare implements Feature {
     public static final Setting<Boolean> AREA_NOTE = Setting.toggle(PREFIX + "area_note", true);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 5);
-    public static final Setting<Boolean> KEEP = Setting.toggle(PREFIX + "keep", true);
-    public static final Setting<Boolean> REFUSED_LINE = Setting.toggle(PREFIX + "refused_line", true);
+    public static final Setting<Boolean> KEEP = Setting.toggle(PREFIX + "keep", true).more();
+    public static final Setting<Boolean> REFUSED_LINE = Setting.toggle(PREFIX + "refused_line", true).more();
 
     /** The Share key offers your spot while no other line waits on it. */
     public static final Setting<Boolean> KEY = Setting.toggle(PREFIX + "key", true);

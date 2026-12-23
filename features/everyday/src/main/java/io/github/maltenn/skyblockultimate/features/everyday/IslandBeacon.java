@@ -39,14 +39,14 @@ public final class IslandBeacon implements Feature {
     private static final String ID = "everyday.beacon";
     private static final String LABEL = "beacon";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> SHOW_STAT = Setting.toggle(ID + ".show_stat", true);
+    public static final Setting<Boolean> SHOW_STAT = Setting.toggle(ID + ".show_stat", true).more();
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(ID + ".low_alert", true);
     public static final Setting<Boolean> EMPTY_ALERT = Setting.toggle(ID + ".empty_alert", true);
     public static final Setting<Boolean> EMPTY_REMIND = Setting.toggle(ID + ".empty_remind", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    public static final Setting<Long> WARN_HOURS = Setting.wholeNumber(ID + ".warn_hours", 6, 0, 72);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false).more();
+    public static final Setting<Long> WARN_HOURS = Setting.wholeNumber(ID + ".warn_hours", 6, 0, 72).main();
 
     public static final ValueKey<Boolean> KNOWN = ValueKey.of(ID + "_known", Boolean.class);
     public static final ValueKey<Long> SECONDS_LEFT = ValueKey.of(ID + "_seconds_left", Long.class);
@@ -208,7 +208,7 @@ public final class IslandBeacon implements Feature {
             save();
             fire("low", now);
             if (!muted && settings.get(LOW_ALERT)) {
-                alert("Beacon low", Alerts.Sound.WARNING, "Beacon power: " + duration(seconds) + " left");
+                alert("Beacon low · " + duration(seconds), Alerts.Sound.BELL, "Beacon power: " + duration(seconds) + " left");
             }
             return;
         }
@@ -224,7 +224,11 @@ public final class IslandBeacon implements Feature {
         }
         if (joinReminder && !muted) {
             joinReminder = false;
-            if (settings.get(EMPTY_REMIND) && settings.get(CHAT)) alerts.chat("Island Beacon has no power");
+            if (settings.get(EMPTY_REMIND)) {
+                String message = "Island Beacon has no power";
+                if (settings.get(CHAT)) alerts.chat(message);
+                else alerts.line(message, 3);
+            }
         }
     }
 

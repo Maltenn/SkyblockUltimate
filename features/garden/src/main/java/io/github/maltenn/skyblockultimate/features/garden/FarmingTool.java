@@ -35,8 +35,8 @@ public final class FarmingTool implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle("garden.tool.sound", true);
     public static final Setting<Boolean> CHAT = Setting.toggle("garden.tool.chat", false);
     public static final Setting<Boolean> GENERIC_WARN = Setting.toggle("garden.tool.generic_warn", false);
-    public static final Setting<Boolean> NO_TOOL_WARN = Setting.toggle("garden.tool.no_tool_warn", true);
-    public static final Setting<Boolean> COUNTER_CHECK = Setting.toggle("garden.tool.counter_check", true);
+    public static final Setting<Boolean> NO_TOOL_WARN = Setting.toggle("garden.tool.no_tool_warn", false);
+    public static final Setting<Boolean> COUNTER_CHECK = Setting.toggle("garden.tool.counter_check", true).more();
     public static final Setting<Long> BREAKS = Setting.wholeNumber("garden.tool.breaks", 3, 1, 10);
     public static final Setting<Long> REPEAT_SECONDS = Setting.wholeNumber("garden.tool.repeat_seconds", 30, 5, 600);
 

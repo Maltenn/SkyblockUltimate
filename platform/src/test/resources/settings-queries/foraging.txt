@@ -1,0 +1,73 @@
+# words a player types > feature id
+attribute levels > foraging.attributes
+cheapest shards to level > foraging.attributes
+syphon shards > foraging.attributes
+moonglade beacon solver > foraging.beacon
+tune frequency > foraging.beacon
+critter capsule > foraging.capsule
+did my capsule catch it > foraging.capsule
+capsule aim line > foraging.capsule_aim
+where will my capsule land > foraging.capsule_aim
+hide capsules > foraging.capsule_filter
+capsule blocks my view > foraging.capsule_filter
+floating logs > foraging.clean_trees
+hide tree breaking animation > foraging.clean_trees
+floating leaves in the way > foraging.clean_trees
+agatha shop > foraging.coupons
+best use of starlyn coupons > foraging.coupons
+birries > foraging.critters
+find hideonleaf > foraging.critters
+lotum frog > foraging.critters
+desert temple buttons > foraging.desert_temple
+torrhus glass floor puzzle > foraging.desert_temple
+floor drops > foraging.floor_drops
+green sparkles on the ground > foraging.floor_drops
+fusion machine profit > foraging.fusion
+shard fusion > foraging.fusion
+honeyhive timer > foraging.honeyhive
+beehive refill > foraging.honeyhive
+honeycomb > foraging.honeyhive
+hotf > foraging.hotf
+heart of the forest > foraging.hotf
+forest whispers cost > foraging.hotf
+hunting box value > foraging.hunting_box
+which shards can i sell > foraging.hunting_box
+empty trap click > foraging.huntrap_guard
+huntrap > foraging.huntrap_guard
+invisibug > foraging.invisibug
+invisible bug sparkles > foraging.invisibug
+lasso > foraging.lasso
+when to reel lasso > foraging.lasso
+daily lottery buff > foraging.lottery
+beekeeper buff > foraging.lottery
+phantom sounds > foraging.phantoms
+annoying phantoms galatea > foraging.phantoms
+sea lumies > foraging.plants
+lushlilac > foraging.plants
+pink boxes on galatea > foraging.plants
+queen ant > foraging.queen_ant
+anthill > foraging.queen_ant
+how do i get into the park > foraging.quests
+birch park logs quest > foraging.quests
+charlie quest > foraging.quests
+unlock spruce woods > foraging.quests
+safari checklist > foraging.safari
+hideyho > foraging.safari
+critters i have not caught > foraging.safari
+shard profit > foraging.shards
+shards per hour > foraging.shards
+change shulker color > foraging.shulker_colors
+sweep > foraging.sweep
+wrong style tree > foraging.sweep
+how many logs per swing > foraging.sweep
+forest temple puzzle > foraging.terracotta
+terracotta rotation > foraging.terracotta
+throwing axe preview > foraging.throwing_axe
+axe throw logs > foraging.throwing_axe
+tree progress > foraging.tree_progress
+tree percent > foraging.tree_progress
+stop tree felled popup > foraging.tree_progress
+logs per hour > foraging.wood_rate
+wood profit > foraging.wood_rate
+foraging xp per hour > foraging.wood_rate
+oak log goal > foraging.wood_rate

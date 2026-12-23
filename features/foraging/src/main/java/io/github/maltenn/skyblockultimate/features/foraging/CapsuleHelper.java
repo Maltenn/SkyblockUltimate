@@ -45,9 +45,9 @@ public final class CapsuleHelper implements Feature {
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     /** Used while {@link #COLOR} is blank. */
-    public static final Setting<Boolean> RARITY_COLORS = Setting.toggle(PREFIX + "rarity_colors", true);
+    public static final Setting<Boolean> RARITY_COLORS = Setting.toggle(PREFIX + "rarity_colors", true).more();
     public static final Setting<Boolean> CROSSHAIR_LINE = Setting.toggle(PREFIX + "crosshair_line", false);
-    public static final Setting<Boolean> SKIP_SURE = Setting.toggle(PREFIX + "skip_sure", true);
+    public static final Setting<Boolean> SKIP_SURE = Setting.toggle(PREFIX + "skip_sure", true).more();
     public static final Setting<Boolean> RESULT_CARD = Setting.toggle(PREFIX + "result_card", true);
     public static final Setting<Long> LOW_CAPSULES = Setting.wholeNumber(PREFIX + "low_capsules", 3, 0, 64);
     public static final Setting<Long> TIMEOUT_SECONDS = Setting.wholeNumber(PREFIX + "timeout_seconds", 20, 5, 60);

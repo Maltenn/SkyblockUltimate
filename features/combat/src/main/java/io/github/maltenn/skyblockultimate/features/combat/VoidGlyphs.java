@@ -40,18 +40,18 @@ public final class VoidGlyphs implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.void_glyph.title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.void_glyph.sound", true);
     public static final Setting<Boolean> URGENT = Setting.toggle("combat.void_glyph.urgent", true);
-    public static final Setting<Boolean> MISS_CHAT = Setting.toggle("combat.void_glyph.miss_chat", false);
+    public static final Setting<Boolean> MISS_CHAT = Setting.toggle("combat.void_glyph.miss_chat", false).more();
     public static final Setting<Long> GLYPH_TENTHS = Setting.wholeNumber("combat.void_glyph.glyph_tenths", 50, 20, 100);
     public static final Setting<Long> REACH_TENTHS = Setting.wholeNumber("combat.void_glyph.reach_tenths", 45, 20, 80);
     public static final Setting<Long> LINK_RANGE = Setting.wholeNumber("combat.void_glyph.link_range", 12, 4, 24);
     public static final Setting<Boolean> MARKER = Setting.toggle("combat.void_glyph.marker", true);
-    public static final Setting<Boolean> LINE = Setting.toggle("combat.void_glyph.line", true);
+    public static final Setting<Boolean> LINE = Setting.toggle("combat.void_glyph.line", true).more();
     public static final Setting<String> GLYPH_COLOR = Setting.text("combat.void_glyph.glyph_color", "FFFF3355");
     public static final Setting<Boolean> SHOW_SKULLS = Setting.toggle("combat.void_glyph.skulls", true);
     public static final Setting<String> SKULL_COLOR = Setting.text("combat.void_glyph.skull_color", "FFFFAA00");
     public static final Setting<String> EXTRA_TEXTURES = Setting.text("combat.void_glyph.skull_textures", "");
-    public static final Setting<Boolean> SKULL_GUESS = Setting.toggle("combat.void_glyph.skull_guess", true);
-    public static final Setting<Boolean> SKULL_ALERT = Setting.toggle("combat.void_glyph.skull_alert", false);
+    public static final Setting<Boolean> SKULL_GUESS = Setting.toggle("combat.void_glyph.skull_guess", true).more();
+    public static final Setting<Boolean> SKULL_ALERT = Setting.toggle("combat.void_glyph.skull_alert", false).more();
 
     public static final ValueKey<String> STATE = ValueKey.of("slayer.void_glyph_state", String.class);
     public static final ValueKey<Double> SECONDS = ValueKey.of("slayer.void_glyph_seconds", Double.class);

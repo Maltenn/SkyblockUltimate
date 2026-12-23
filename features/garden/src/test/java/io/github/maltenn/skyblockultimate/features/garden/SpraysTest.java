@@ -71,6 +71,7 @@ class SpraysTest {
 
     @Test
     void plotTimersAndRules() {
+        settings.set(Sprays.WARN_MINUTES, 2L);
         var events = new ArrayList<Map<String, Object>>();
         game.kernel().services().get(Triggers.class).listen(Id.of("garden.spray_ended"), events::add);
         settings.set(Sprays.AIM, "Earthworm");
@@ -90,7 +91,7 @@ class SpraysTest {
         assertEquals(1, game.alerts().stream().filter(s -> s.contains("Spray on Plot 6 (Compost) ends in 2m")).count());
         advance(120);
         advance(1);
-        assertEquals(1, game.alerts().stream().filter("title Spray ended"::equals).count());
+        assertEquals(1, game.alerts().stream().filter("title Spray ended · Plot 6"::equals).count());
         assertEquals(List.of(Map.of("plot", "6", "material", "Compost")), events);
         assertTrue(plain(GardenHud.content(values)).contains("Spray ended Plot 6"));
         assertTrue(values.get(Sprays.SPRAY_LEFT).isEmpty());

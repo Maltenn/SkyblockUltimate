@@ -43,6 +43,8 @@ class AreaWallsTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
         settings = game.kernel().settings();
+        game.showEveryCard();
+        settings.set(RANGE, 16L);
         disk = new SettingsPersistence(game.kernel().settings(), folder.resolve("settings.json"), Runnable::run, message -> fail(message));
         disk.load();
         values = game.session().values();

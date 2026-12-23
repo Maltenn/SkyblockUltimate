@@ -29,9 +29,9 @@ import java.util.Map;
 
 @RegisterFeature(id = "fishing.bait")
 public final class FishingBait implements Feature {
-    public static final Setting<Long> WARN_AT = Setting.wholeNumber("fishing.bait.warn_at", 64, 0, 1000000);
+    public static final Setting<Long> WARN_AT = Setting.wholeNumber("fishing.bait.warn_at", 16, 0, 1000000);
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("fishing.bait.warn_minutes", 5, 0, 1440);
-    public static final Setting<Boolean> CHANGE = Setting.toggle("fishing.bait.change_alert", true);
+    public static final Setting<Boolean> CHANGE = Setting.toggle("fishing.bait.change_alert", false);
     public static final Setting<Boolean> MISMATCH = Setting.toggle("fishing.bait.mismatch_alert", true);
     public static final Setting<Boolean> EMPTY = Setting.toggle("fishing.bait.no_bait_alert", true);
     public static final ValueKey<String> TYPE = ValueKey.of("fishing.bait_type", String.class);

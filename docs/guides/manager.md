@@ -53,6 +53,11 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - **Island check (#663):** scopes and comparisons use Hypixel's live mode (`dynamic`, `combat_3`,
      `kuudra`, `foraging_1`), not only our data ids: list both names in `islands`, compare through
      `Islands.id`, and the tests feed the live mode. Every brief says so.
+   - **Words and quiet defaults (#1118, 2026-12-23):** `SettingsWordsTest` fails a feature or setting without a plain
+     name and line, and `FirstHoursTest` one that makes a new player's screen busier. Every brief says: words in
+     `assets/sbu_<area>/lang/en_us.json` (with `.words`, what a player would type), a line in
+     `settings-queries/<area>.txt`, `public static final` settings, loud parts and statistic cards off by default,
+     no `hud` switch (the settings screen adds "Show card"). Rules: [docs/settings-search.md](../settings-search.md).
    - **Warp check:** the build warps after every feature test and fails on news told twice or a
      damaged save that breaks a feature ([docs/testing.md](../testing.md)). A `@NoWarpAfter` in the
      diff needs a reason you believe; "the test fails without it" is a reject.

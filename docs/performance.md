@@ -273,21 +273,21 @@ Pick a preset in game with `/sbu perf off|light|strong|custom`.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `preset` | `off` | `off`, `light`, `strong`, or `custom` (the settings below) |
+| `preset` | `off` | `off`, `light`, `strong`, or `custom` (the settings below, `hide_players` aside) |
 | `decorative_stands` | true | hide decorative stands |
 | `name_tag_distance` | 0 | hide name tags farther than this (0 = no limit) |
 | `max_name_tags` | 0 | at most this many name tags, nearest first |
 | `keep_names` | | comma list; a name tag containing one is always drawn |
 | `max_damage_numbers` | 30 | cap on floating damage numbers |
 | `max_items` | 0 | cap on ground items |
-| `hide_players` | `off` | `off`, `busy` (hub, Dungeon Hub, Crimson Isle, Dwarven Mines), `everywhere` |
+| `hide_players` | `off` | works under every preset: `off`, `busy` (hub, Dungeon Hub, Crimson Isle, Dwarven Mines), `everywhere` |
 | `hidden_particles` | | comma list of particle ids (`crit`, `minecraft:flame`) |
 | `particle_percent` | 100 | share of the other particles drawn |
 
 `light`: decorative stands, 30 damage numbers, 150 items. `strong`: plus name tags within 48
 blocks and at most 80, 15 damage numbers, 60 items, and 50 % particles on busy islands (75 %
 elsewhere). No preset hides other players (2026-12-17: `strong` used to on busy islands, and in
-the playtest the hub looked empty); that is only `hide_players` under `custom`. Every preset keeps name tags containing `✯`, `[Lv`, `Slayer` or
+the playtest the hub looked empty); that is only the `hide_players` switch, which works under every preset, `off` too. Every preset keeps name tags containing `✯`, `[Lv`, `Slayer` or
 `Spawned by`, so mobs and slayer bosses stay visible.
 
 ## Next
@@ -384,7 +384,7 @@ with a recorded owner, starred mobs and matching mob names keep their entity IDs
 that read these exceptions cannot protect a body. Floating names have a separate range.
 
 Presets and fishing filters still apply. The strictest limit wins and keep lists combine.
-For example, a named friend can still be hidden by the custom `hide_players` switch.
+For example, a named friend can still be hidden by the `hide_players` switch.
 Check `/sbu status` for hook health. A render failure restores drawing.
 
 ### Settings
@@ -653,7 +653,7 @@ tuning defaults. Compare FPS on and off in the same full Hub.
 
 ## Status icons (performance.status_icons)
 
-Off by default. Turn on **Game UI → Potion effects** first. With that switch
+Off by default. Turn on **Tooltip, tab, scoreboard → Potion effects** first. With that switch
 off, both surfaces stay empty and both counts read zero. Enable this filter
 on SkyBlock to hide long buffs until their final 30 seconds, including vanilla's
 expiry blink. Short buffs and debuffs stay visible by default except Mining

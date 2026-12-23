@@ -48,8 +48,8 @@ import java.util.Set;
 @RegisterFeature(id = "items.supercraft_presets")
 public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider {
     private static final String ID = "items.supercraft_presets";
-    public static final Setting<String> TARGETS = Setting.text(ID + ".targets", "");
-    public static final Setting<String> AMOUNTS = Setting.text(ID + ".amounts", "");
+    public static final Setting<String> TARGETS = Setting.text(ID + ".targets", "").main();
+    public static final Setting<String> AMOUNTS = Setting.text(ID + ".amounts", "").main();
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(ID + ".hud_rows", 6, 1, 12);

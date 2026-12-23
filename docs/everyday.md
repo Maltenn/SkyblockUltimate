@@ -221,7 +221,7 @@ Rules receive `jerry.found` with `colour`, `gap_seconds` (−1 for the first) an
 `jerry.golden` with `session`, and `jerry.ready` once on expiry with `since_seconds`.
 
 Under `everyday.jerry`, `cooldown_seconds` defaults to 360 (60–1800). `learn`, `hud`,
-`ready_title`, `ready_sound` and `golden_alert` start on. `ready_chat` and `found_sound` start off.
+`ready_title` and `golden_alert` start on. `ready_sound`, `ready_chat` and `found_sound` start off.
 
 ### Not verified yet
 
@@ -287,13 +287,13 @@ is never marked, counted or named. Players' heads are skipped. `highlight` (on) 
 
 ### Settings
 
-Under `everyday.frozen_treasure`, `hud` and `cave_only` default on. The card waits for
-the first session find and hides after five minutes without a find or Compact
+Under `everyday.frozen_treasure`, `hud` and `cave_only` default on. The card itself is hidden until you
+show it in `/sbu hud`. It then waits for the first session find and hides after five minutes without a find or Compact
 proc. When the sidebar area is unknown it can appear anywhere on the island.
 The compact HUD shows two lines. Hold the HUD details key for the full list, ordered
 by value and limited by `rows` (5 by default, 1–12).
 `rare_items` is a comma-separated list, initially Einary's Red Hoodie. `rare_title`
-enables a three-second title and sound by default. `chat` defaults to `keep`.
+enables a three-second pop-up notice and sound by default. `chat` defaults to `keep`.
 `compact` shows the item and its session count and hides Compact procs. `hide` hides
 both messages. All three modes count the same finds.
 
@@ -415,7 +415,7 @@ Skill XP and extra North Stars are separate counts.
 | Under `everyday.gifts` | Default | Effect |
 | --- | --- | --- |
 | `enabled` | On | Track gifts across islands |
-| `hud` | On | Show the card during gifting |
+| `hud` | On | Show the card during gifting, once you show it in `/sbu hud` (hidden by default) |
 | `held_only` | Off | Require a gift in hand for the card |
 | `unique_goal` | 600 | Choose 1 to 5000 players. The default comes from SkyHanni's 2023 counter |
 | `rare_line` | On | One small line for Santa and Party rewards only |
@@ -592,7 +592,7 @@ last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A 
 the reading is old. Open Your Bags to refresh it. Power selection chat updates the name immediately.
 
 Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
-`unassigned_alert` enables a title and warning sound once per profile per session. `tooltip` shows
+`unassigned_alert` enables a title and a soft bell once per profile per session. `tooltip` shows
 accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP and
 Rift Prism gives 11. Other items use their displayed rarity.
 
@@ -696,10 +696,10 @@ charges left. `charge` gives `charges` and `max` when a charge arrives while ina
 `full` gives `charges` when full and repeats while inactive. The factory menu mutes local
 charge and full alerts. An active boost silences all reminders.
 
-Under `everyday.time_tower`, `hud`, `title`, `sound` and `chat` default on.
-`full_alert` and `expired_alert` default on and use all three alert channels.
-`charge_alert` is chat only and defaults off. `full_repeat_minutes` defaults to 30
-and accepts 5–240. Muting alerts leaves rule triggers available.
+Under `everyday.time_tower`, `hud`, `title` and `sound` default on, `chat` off.
+`full_alert` and `expired_alert` default on and use the channels that are on. The sound is a soft bell.
+`charge_alert` defaults off and shows a small line, or a chat line with `chat` on.
+`full_repeat_minutes` defaults to 0, one reminder each time it fills, and accepts up to 240. Muting alerts leaves rule triggers available.
 
 ### Not verified yet
 
@@ -735,12 +735,12 @@ explicit off reading). Muting local alerts leaves these triggers available.
 
 ### Settings
 
-Under `everyday.beacon.`, all switches default to on. `hud` controls the row and
+Under `everyday.beacon.`, all switches but `chat` default to on. `hud` controls the row and
 `show_stat` controls the stat. `warn_hours` defaults to 6 (0–72, zero disables the low
 threshold). `low_alert` and `empty_alert` each warn once per deadline, including expiry
 detected on return. Small changes of up to 90 seconds preserve warning history.
-`empty_remind` adds one chat reminder per profile per game session when joining with an
-empty Beacon. `title`, `sound` and `chat` control local channels. Beacon menus mute alerts.
+`empty_remind` adds one small line (a chat line with `chat` on) per profile per game session when
+joining with an empty Beacon. The low warning rings a soft bell. `title`, `sound` and `chat` control local channels. Beacon menus mute alerts.
 
 ### Not verified yet
 
@@ -810,12 +810,12 @@ All keys start with `everyday.weather.`.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `types` | `thunderstorm,tropical_rain,blizzard` | Comma-separated wanted ids. Can include `rain` and `clear`. |
-| `start_alert`, `start_minutes` | on, 2 | Warn before a forecast start on any island (0–30 minutes). |
+| `start_alert`, `start_minutes` | off, 2 | Warn before a forecast start on any island (0–30 minutes). |
 | `alert_learned` | off | Include learned starts in warnings. |
-| `started_alert`, `title` | on, on | Local start line and optional title. |
-| `end_alert`, `end_minutes` | on, 1 | Warn before local weather ends (0–10 minutes). |
+| `started_alert`, `title` | on, off | Local start line and optional title. |
+| `end_alert`, `end_minutes` | off, 1 | Warn before local weather ends (0–10 minutes). |
 | `ended_alert` | off | Line on an observed end. |
-| `sound`, `chat` | on, off | Ping for upcoming and observed starts, optionally repeat lines in local chat. |
+| `sound`, `chat` | off, off | Ping for upcoming and observed starts, optionally repeat lines in local chat. |
 | `hud` | on | Show the Weather card. |
 | `warp_hint`, `warp_minutes` | on, 5 | Offer a local chat edit for active or upcoming weather (0–30 minutes). |
 | `learned` | empty, hidden | Shared across profiles. Saves changed forecasts, anchor and history at most once a minute, up to eight windows per type per island and twelve islands. |
@@ -843,8 +843,9 @@ leading, red means outbid and a dash means unknown. Open Your Bids to refresh de
 Placing a bid, a leading status, a bidder marked You or a matching top and personal bid
 establishes the lead. A named bidder alone leaves it uncertain.
 
-Outbid notices show the bidder and increase in local chat. When your bid is known, the
-line adds the estimated top bid and compares it with the cached lowest BIN when available.
+Hypixel's own chat line names the bidder, so ours stays out of chat until it can add something:
+with your bid and the lowest BIN known, one line gives the increase, the top bid and how it
+compares. Leading close to the end shows a pop-up notice without a sound.
 The sound changes to a warning under two minutes. Repeated messages for one item and bidder
 within five seconds count once. Further changes during the title cooldown still update
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
@@ -1065,7 +1066,7 @@ Settings under `everyday.effects`:
 | Setting | Default and behavior |
 | --- | --- |
 | `warn_seconds` | 60, range 10 to 1800 |
-| `title`, `sound`, `chat` | Two-second title and one warning sound on, local chat off |
+| `title`, `sound`, `chat` | Two-second title and one soft bell on, local chat off |
 | `god_warn` | On, including the God off row |
 | `warn_mixins`, `warn_other` | Both on, independent of visibility and rule triggers |
 | `show_mixins`, `show_other` | Mixins hidden, other timers shown |
@@ -1119,7 +1120,7 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
 | --- | --- | --- |
 | `enabled` | true | Track item cooldowns |
 | `title` | false | One-second ready title |
-| `sound` | true | Ready ping |
+| `sound` | false | Ready ping |
 | `alert_min_seconds` | 10 | Minimum total duration for title and sound (0–600) |
 | `min_seconds` | 1 | Minimum total duration to show (0–60) |
 | `max_rows` | 5 | Visible rows (1–10) |
@@ -1633,7 +1634,7 @@ panel off, the election snapshot still covers mayor and minister. An unread Jerr
 missing election permits checks only while digging. The last pet comes from profile history,
 then tab, Pets menu or pet chat updates it. An unknown pet or unknown Griffin rarity gives
 only a menu hint. Explicit dismissal, another pet or insufficient rarity can trigger a local
-line, title and ping. Nothing sends a message or command to the server.
+line and ping, and a title if you turn it on. Nothing sends a message or command to the server.
 
 SkyHanni accepts any Griffin and repeats chat while the spade is held. Skyblocker offers
 burrow waypoints and SBO checks gear in a menu. Here the live rarity check waits for
@@ -1653,7 +1654,7 @@ All settings use the `everyday.griffin_check.` prefix and apply immediately.
 | `grace` | 3 | Seconds to wait for Autopet on a new problem, pet change or first dig (0–15). |
 | `cooldown` | 60 | Seconds between reminders for the same problem (10–600). |
 | `warn_on_ready` | off | Allow alerts with the spade in the hotbar alone. |
-| `title`, `sound` | both on | Independently enable the two-second Griffin title and ping. |
+| `title`, `sound` | off, on | Independently enable the two-second Griffin title and ping. A small line always shows. |
 | `hud`, `hud_always` | on, off | Show the card while checking. The second switch keeps it visible even when the Griffin passes. |
 
 ### Values and triggers
@@ -1680,8 +1681,9 @@ right-click outside the ritual to confirm the inactive reply.
 
 ## SkyBlock XP (#415)
 
-`everyday.skyblock_xp` is on by default on SkyBlock, rated SAFE. A collection rush can
-leave one line in local chat, for example `+14 SkyBlock XP · Collections ×3, Fairy Souls · 59/100`.
+`everyday.skyblock_xp` is on by default on SkyBlock, rated SAFE. Hypixel already
+announces gains and levels, so chat and the level title are off. With `chat` on `grouped`, a
+collection rush leaves one line in local chat, for example `+14 SkyBlock XP · Collections ×3, Fairy Souls · 59/100`.
 Hover for each individual gain, session XP and XP left to level. Repeated action bars count
 once while the segment stays unchanged. After it disappears, even an identical gain counts
 immediately. Nothing is sent to the server.
@@ -1699,11 +1701,11 @@ All keys start with `everyday.skyblock_xp.`.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `chat` | `grouped` | One line per burst, `each` for each gain, `level_up` for level-ups alone or `off` for silence in chat. |
+| `chat` | `off` | `grouped` for one line per burst, `each` for each gain, `level_up` for level-ups alone or `off` for silence in chat. |
 | `group_seconds` | 3 | Wait 1–30 seconds after the last gain. A burst lasts at most 20 seconds. |
 | `min_xp` | 0 | Minimum single gain to start a line (0–1000). Smaller gains count and join a qualifying burst. |
 | `hover` | on | Show the breakdown on hover. |
-| `level_title` | on | Show a three-second level title even with chat off. |
+| `level_title` | off | Show a three-second level title even with chat off. |
 | `sound` | off | Play the local level-up chime. |
 | `hud` | on | Show the activity card. |
 | `next_unlock` | on | Include the next unlock on the card. |
@@ -1789,8 +1791,8 @@ hotbar spacing at GUI scales 2, 3 and 4 with the offhand on each side.
 
 ## Confirmation prompts (#422)
 
-`everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
-ping draw attention to an offer even with chat closed. The movable **Confirm** card
+`everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A card and
+a ping draw attention to an offer even with chat closed. The movable **Confirm** card
 at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
 countdown. When the question is missing, it uses the latest NPC name and text from
 the last four non-prompt lines, shortened to 48 characters, or the offer type.
@@ -1829,9 +1831,9 @@ All settings start with `everyday.chat_confirm.` and apply immediately.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `title`, `sound`, `hud` | on | Show the title and reminder line, play pings, or show the card independently. |
+| `title`, `sound`, `hud` | off, on, on | Show a title, play pings, or show the card independently. |
 | `window_seconds` | 30 (5–120) | Local estimate of how long the offer lasts, measured from opening. |
-| `remind_seconds` | 10 (0–60) | Warn once and change the timer tone with this many seconds left. Zero turns the reminder off. |
+| `remind_seconds` | 10 (0–60) | One small line, and the timer changes tone, with this many seconds left. Zero turns the reminder off. |
 | `yes_no`, `options`, `calls`, `requeue` | on | Watch confirmations, NPC choices, Abiphone calls and repeat runs independently. |
 | `ignore` | empty | Skip offers containing any comma-separated word in the subject or line, ignoring case. |
 
@@ -2513,7 +2515,7 @@ hello or location while queued, the feature stays silent.
 
 ## Recent servers (`everyday.server_history`)
 
-When you return to a public SkyBlock server, a four-second line shows how long ago you left
+When you return to a public SkyBlock server, a four-second line can show how long ago you left
 and which visit this is. If world ticks went backwards or jumped implausibly far ahead,
 the line says “looks restarted” instead. Missing readings never suppress a return.
 An island and a case-sensitive sidebar ID identify a slot. The world in that slot can change.
@@ -2524,7 +2526,7 @@ It skips Private Island, Garden, dungeons, Kuudra and Glacite Mineshafts. It rem
 session history. Saving waits for a profile ID, then merges by latest departure and highest count.
 A profile arriving within 15 seconds of settling can still produce one return notice.
 
-Under `everyday.server_history`, choose `notice` (default `line`, also `chat` or `off`) and
+Under `everyday.server_history`, choose `notice` (default `off`, also `line` or `chat`) and
 optional `sound` (off). Returns within `within_minutes` (120, range 1–1440) qualify.
 Gaps shorter than `min_away_seconds` (10, range 0–600) silently continue the visit.
 Add **Recent servers** in the HUD editor for time here and `card_rows` earlier servers
@@ -2989,7 +2991,7 @@ chip positions once per opening or resize.
 
 ## Held HUD layer (`everyday.hud_layer`)
 
-Enabled everywhere. Bind **Held HUD layer** in Controls (initially unbound). In `/sbu hud`,
+Enabled everywhere. Bind **HUD cards on a key (hold or press)** in Controls (initially unbound). In `/sbu hud`,
 choose the scope with **E**, then press **G** to edit its held layout. Select a card and press
 **H** to change visibility, or move and scale it. Press **G** again to compare, then Done.
 An island inherits held cards from everywhere unless you edit them for that island.
@@ -3176,7 +3178,8 @@ within three seconds resolves the find. Another rabbit or a timeout leaves the o
 unknown. Warping drops an unfinished find. A crushed rabbit does not increase the collection.
 
 The per-profile history separates each SkyBlock year's spring Hunt from finds outside it.
-The Rabbits card appears only after a find during the current Hunt. Hold HUD details for
+The Rabbits card is hidden until you show it in `/sbu hud`, and then appears only after a find
+during the current Hunt. Hold HUD details for
 rarities, sources, meal eggs, boosts, cap counts and previous totals. “Of seen” covers learned
 rarities only. Hunt numbers use the year minus 345.
 

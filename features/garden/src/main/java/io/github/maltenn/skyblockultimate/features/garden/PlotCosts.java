@@ -43,7 +43,7 @@ import java.util.OptionalInt;
 public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
     private static final String PREFIX = "garden.plot_cost.";
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "buy", "buy", "order");
-    public static final Setting<Boolean> COMPARE = Setting.toggle(PREFIX + "compare_composter", true);
+    public static final Setting<Boolean> COMPARE = Setting.toggle(PREFIX + "compare_composter", true).more();
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
