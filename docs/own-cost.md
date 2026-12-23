@@ -24,13 +24,46 @@ every second.
 
 ## The budget
 
-`BudgetTest` (in `:bench`, part of `./gradlew build`, about 25 seconds) fails when one feature costs
+`BudgetTest` (in `:bench`, part of `./gradlew build`, about 30 seconds) fails when one feature costs
 more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
 the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
 the fastest of three rounds, so one pause of a busy build machine does not fail the build, and a failure
 prints what was measured next to its limit. Over budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
 needed, and say why in the pull request.
+
+### Made-up scenes (#1237)
+
+The recordings hold no inventory, draw no player slots and have no Diana event, so `Scenes` (in `:bench`) plays them:
+a full inventory of 36 stacks with 17 lore lines where one stack changes at a time, those slots drawn with and without
+a menu, Diana's event in the Hub (spade and blade, Griffin, burrows, a creature, price updates) and the West Village
+in the Rift. Every card is shown and every text is made up or a catalogue example. `:bench:run` lists them like the
+rest, about 4 seconds in all, and `BudgetTest` checks them against `Budget.SCENES`.
+
+- The first 36 steps of a scene are not counted. They hold what happens once, such as learning an item.
+- The clock moves 50 ms a tick and nothing is random. Two runs give the same bytes within a few percent.
+- The limits stand a little above the costliest feature with `-XX:TieredStopAtLevel=1`. Without escape analysis every
+  short-lived object is counted, which is the most a slow build machine can show. The Diana spade goes from 7 to 31 KB.
+- `Budget.OWN` holds the few features that already cost far more than the rest. Make one cheaper and drop its line.
+- "diana held item" has one owner, `skyblock.held_item`: the value registry does not tell whose observer runs.
+- Not covered: a warp. The meter does not name the feature that is being activated.
+
+Measured on 2026-12-23 (Windows, JDK 25), bytes per event of the costliest features:
+
+| Work | Bytes |
+| --- | --- |
+| Inventory change in the Hub | Profile viewer 112,800, junk books 12,000, trophy fish 9,000, visitor stock 7,300, Diana gear 1,500 |
+| 36 player slots, first frame / unchanged | Junk books 6,500 / 6,500, rod parts 480 / 0 |
+| The same below a menu | Junk books 7,100 / 6,500, rod parts 5,700 / 0, menu focus 180 / 0 |
+| Diana: switch between spade and blade, all features | 39,900 |
+| Diana: creature or burrow dug, chat | Creatures 16,900, burrows 4,800 |
+| Diana: prices | Diana history 9,900, profile viewer 9,200, Diana gear 5,300 |
+| Diana: frame after an inventory change | Pickup log 14,200, rare creatures 3,800 |
+| Rift: inventory change | Junk books 12,000, trophy fish 9,000, profile viewer 8,900, Crux 7,800 |
+
+`Rarity.parse` and the catalogue's `compiled` were left as they are. In these scenes and the recordings `parse` never
+met unknown text, and `compiled` threw only while features start, 106 times per island change (`CompactCatch` and
+`ChatCompact` ask for patterns that are not in the catalogue).
 
 The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
 mostly loading classes, a few milliseconds per feature, so it is done behind the loading bar (up to 15 ms per tick)
