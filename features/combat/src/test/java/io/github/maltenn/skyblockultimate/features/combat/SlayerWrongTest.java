@@ -45,6 +45,8 @@ class SlayerWrongTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
+        settings.set(SlayerWrong.TITLE, true);
+        settings.set(SlayerWrong.SOUND, true);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         island("hub");
         values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(text -> arrivals.add(text.toString())));

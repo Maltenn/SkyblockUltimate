@@ -227,7 +227,7 @@ public final class Revenant implements Feature {
         if (!warned && remaining <= 2 && danger && settings.get(BACK_OFF)) {
             warned = true;
             alerts.line("Back off", 1.5);
-            alerts.sound(Alerts.Sound.PING);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         int color = BossHighlight.color(settings.get(danger ? COLOR_DANGER : COLOR_SAFE));
         var draw = new ArrayList<Shape>();

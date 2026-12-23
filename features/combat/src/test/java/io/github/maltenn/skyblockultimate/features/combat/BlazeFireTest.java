@@ -21,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class BlazeFireTest {
     private ReplayHarness game;
+    private List<String> lines;
     private Settings settings;
     private Values values;
     private long millis;
@@ -30,6 +31,7 @@ class BlazeFireTest {
     void setup(@TempDir Path dir) {
         game = ReplayHarness.withServices(dir, () -> Instant.ofEpochMilli(millis),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(game);
         settings = game.kernel().services().get(Settings.class);
         values = game.kernel().services().get(Values.class);
         for (var suffix : List.of("pillar", "pillar_urgent", "pillar_broken", "pillar_missed", "pits", "in_pit")) {
@@ -106,7 +108,7 @@ class BlazeFireTest {
         card(Tone.DANGER, "Hit faster");
         read(45, 15, "2s 2 hits");
         read(45, 15, "2s 0 hits");
-        assertEquals(1, alerts("title Pillar broken"));
+        assertEquals(1, Collections.frequency(lines, "Pillar broken"));
         assertEquals(2, alerts("sound WARNING"));
         read(45, 15, null);
         assertEquals(List.of("pillar", "pillar_urgent", "pillar_broken"), events);

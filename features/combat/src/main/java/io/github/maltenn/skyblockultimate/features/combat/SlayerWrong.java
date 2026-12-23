@@ -38,8 +38,8 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "combat.slayer_wrong")
 public final class SlayerWrong implements Feature {
     private static final String PREFIX = "combat.slayer_wrong.";
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
     public static final Setting<Boolean> ARRIVAL = Setting.toggle(PREFIX + "arrival", false);
     public static final Setting<Boolean> ROW = Setting.toggle(PREFIX + "row", true);

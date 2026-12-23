@@ -89,7 +89,7 @@ public final class KuudraProfit implements Feature {
         for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, LAST_RUN, SESSION, SESSION_RUNS,
                 PER_RUN, PER_HOUR, TOTAL, INCOMPLETE, RECENT, HUD))
             outputs.put(key, context.own(values.publish(key)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Kuudra profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Kuudra profit")
                 .placement(Placement.below(Id.of("combat.kuudra_keys"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(RECENT).orElse(false))
                 .content(v -> v.get(HUD).map(card -> v.get(HudWidget.EXPANDED).orElse(false)

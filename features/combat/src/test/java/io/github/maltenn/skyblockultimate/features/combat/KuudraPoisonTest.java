@@ -39,6 +39,8 @@ class KuudraPoisonTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = replay.kernel().services().get(Values.class);
         settings = replay.kernel().services().get(Settings.class);
+        settings.set(KuudraPoison.TITLE, true);
+        settings.set(KuudraPoison.SOUND, true);
         replay.services().triggers().listen(Id.of("combat.kuudra_check"), checks::add);
         replay.services().triggers().listen(Id.of("combat.arrow_poison_low"), warnings::add);
         replay.accept(new Facts.HypixelHello("PRODUCTION"));

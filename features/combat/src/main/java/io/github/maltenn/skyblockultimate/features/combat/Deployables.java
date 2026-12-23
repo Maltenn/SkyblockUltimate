@@ -47,8 +47,8 @@ import java.util.StringJoiner;
 @RegisterFeature(id = "combat.deployables")
 public final class Deployables implements Feature {
     public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("combat.deployables.warn_seconds", 10, 0, 60);
-    public static final Setting<Boolean> WARN_TITLE = Setting.toggle("combat.deployables.warn_title", true);
-    public static final Setting<Boolean> WARN_SOUND = Setting.toggle("combat.deployables.warn_sound", true);
+    public static final Setting<Boolean> WARN_TITLE = Setting.toggle("combat.deployables.warn_title", false);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle("combat.deployables.warn_sound", false);
     public static final Setting<Boolean> WARN_OTHERS = Setting.toggle("combat.deployables.warn_others", false);
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("combat.deployables.range_warning", true);
     public static final Setting<Boolean> REMIND = Setting.toggle("combat.deployables.remind", true);
@@ -302,8 +302,11 @@ public final class Deployables implements Feature {
             if (!warned && seconds > 0 && seconds <= threshold && (own || settings.get(WARN_OTHERS))) {
                 warned = true;
                 announce("expiring", seconds);
+                String text = kind.label + " ends in " + seconds + "s";
                 if (settings.get(WARN_TITLE)) {
-                    alerts.title(kind.label + " ends in " + seconds + "s", 2);
+                    alerts.title(text, 2);
+                } else {
+                    alerts.line(text, 3);
                 }
                 if (settings.get(WARN_SOUND)) {
                     alerts.sound(Alerts.Sound.WARNING);
@@ -314,7 +317,7 @@ public final class Deployables implements Feature {
                 triggers.fire(Id.of("deployable.left_range"), Map.of("kind", kind.label,
                         "category", kind.category, "distance", seen.distance()));
                 if (settings.get(RANGE_WARNING)) {
-                    alerts.title("Out of " + kind.label + " range", 2);
+                    alerts.line("Out of " + kind.label + " range", 3);
                 }
             }
         }
@@ -409,14 +412,14 @@ public final class Deployables implements Feature {
         if (!settings.get(REMIND) || previous != null && now.isBefore(previous.plusSeconds(60))) {
             return;
         }
-        // Only one title per reason. Prefer the most recently placed missing category.
+        // Only one line per reason. Prefer the most recently placed missing category.
         CATEGORIES.stream().filter(c -> !winners.containsKey(c) && tracker.total(c) > 0)
                 .filter(c -> tracker.total(c + "_last") >= now.minus(Duration.ofDays(7)).getEpochSecond())
                 .max(Comparator.comparingDouble(c -> tracker.total(c + "_last")))
                 .ifPresent(category -> tracker.label(category).ifPresent(label -> {
                     reminded.put(reason, now);
                     triggers.fire(Id.of("deployable.missing"), Map.of("category", category, "reason", reason));
-                    alerts.title("Place your " + label, 2);
+                    alerts.line("Place your " + label, 4);
                 }));
     }
 

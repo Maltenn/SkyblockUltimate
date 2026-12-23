@@ -47,6 +47,7 @@ class SlayerLevelTest {
     @TempDir Path folder;
     private Instant now = Instant.parse("2026-12-16T12:00:00Z");
     private ReplayHarness harness;
+    private List<String> lines;
     private Values values;
     private Settings settings;
 
@@ -54,6 +55,7 @@ class SlayerLevelTest {
     void start() {
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(harness);
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -145,7 +147,7 @@ class SlayerLevelTest {
         assertEquals(400200L, values.get(SlayerLevel.XP).orElseThrow());
         assertEquals("500.0;1", learned());
         assertEquals(List.of(Map.of("type", "zombie", "level", 8L)), up);
-        assertTrue(harness.alerts().contains("title Zombie Slayer LVL 8!"));
+        assertTrue(lines.contains("Zombie Slayer LVL 8!"));
         chat("Wolf Slayer LVL 7 - Next LVL in 1 XP!");
         chat("Wolf Slayer LVL 8 - Next LVL in 599,501 XP!");
         chat("LVL UP! ➜ Wolf Slayer LVL 8");
@@ -177,7 +179,7 @@ class SlayerLevelTest {
         zombie("1,500");
         zombie("1,000");
         assertEquals(List.of(Map.of("type", "zombie", "level", 7L, "bosses", 3L, "tier", 4L)), near);
-        assertEquals(List.of("title 3 bosses to Zombie LVL 8", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("3 bosses to Zombie LVL 8"), lines);
         assertEquals(Ui.row("To slayer level 8", "1,000 XP · ~2 bosses", Tone.WARNING), rows().getFirst());
         settings.set(SlayerLevel.HUD, false);
         assertTrue(rows().isEmpty());
@@ -267,7 +269,7 @@ class SlayerLevelTest {
         open("Revenant Horror", item(1, "Boss Leveling Rewards", "Max level reached"));
         assertTrue(tips.lines(item).isEmpty());
         assertTrue(values.get(SlayerLevel.MAXED).orElseThrow());
-        assertEquals(List.of("title Zombie Slayer LVL 9!", "sound LEVEL_UP"), harness.alerts());
+        assertEquals(List.of("Zombie Slayer LVL 9!"), lines);
     }
 
     private static SlotItem item(int slot, String name, String lore) {

@@ -332,9 +332,9 @@ public final class EndProtector implements Feature {
             values.get(Z).ifPresent(z -> fields.put("z", z));
             values.get(DISTANCE).ifPresent(d -> fields.put("distance", d));
             triggers.fire(Id.of("protector.rising"), fields);
-            // AreaBosses owns the Protector soon title and sound.
-            if (settings.get(RISE_ALERT)) {
-                String where = location.isEmpty() ? "location unknown" : location
+            // AreaBosses says Protector soon. This line only adds where.
+            if (settings.get(RISE_ALERT) && !location.isEmpty()) {
+                String where = location
                         + values.get(DISTANCE).map(d -> " · " + d + " m").orElse("");
                 String hover = stage.spot().map(s -> s.x() + ", " + s.z() + " · ").orElse("")
                         + "stage " + stage.stage() + "/5";

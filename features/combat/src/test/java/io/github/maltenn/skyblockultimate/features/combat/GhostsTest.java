@@ -30,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 class GhostsTest {
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
+    private List<String> lines;
     private Settings settings;
     private Tracker tracker;
     private Values values;
@@ -38,6 +39,7 @@ class GhostsTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(game);
         game.prices().name("SORROW", "Sorrow").lowestBin("SORROW", 1_200_000)
                 .name("VOLTA", "Volta").lowestBin("VOLTA", 500)
                 .name("COAL", "Enchanted Coal").lowestBin("COAL", 100);
@@ -146,7 +148,7 @@ class GhostsTest {
         assertEquals(0L, values.get(SINCE).orElseThrow());
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals(1200000L, values.get(PROFIT_SESSION).orElseThrow());
-        assertTrue(game.alerts().getFirst().endsWith("after 40"));
+        assertTrue(lines.getFirst().endsWith("after 40"));
         chat("RARE DROP! Volta");
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals("Sorrow 1 · Volta 1", values.get(DROPS).orElseThrow());
@@ -154,11 +156,11 @@ class GhostsTest {
         assertTrue(values.get(UNPRICED).orElseThrow());
         assertFalse(drops.getLast().containsKey("value"));
         assertFalse(drops.getLast().containsKey("mf"));
-        assertEquals(2, game.alerts().size());
+        assertEquals(1, lines.size());
         settings.set(ALERT_VALUE, 0L);
         chat("RARE DROP! Plasma");
         chat("RARE DROP! Volta");
-        assertEquals(6, game.alerts().size());
+        assertEquals(3, lines.size());
     }
 
     @Test
@@ -175,7 +177,7 @@ class GhostsTest {
         assertEquals(1000500L, values.get(COINS).orElseThrow());
         assertEquals(1000500L, values.get(PROFIT_SESSION).orElseThrow());
         assertEquals(List.of(Map.of()), bags);
-        assertTrue(game.alerts().contains("sound BELL"));
+        assertTrue(lines.contains("Bag of cash · 1M"));
     }
 
     @Test

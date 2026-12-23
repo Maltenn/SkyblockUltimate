@@ -40,8 +40,8 @@ import java.util.function.Function;
 
 @RegisterFeature(id = "combat.area_bosses", islands = {"combat_1", "combat_3"})
 public final class AreaBosses implements Feature {
-    public static final Setting<Boolean> TITLE = Setting.toggle("combat.area_bosses.title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle("combat.area_bosses.sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle("combat.area_bosses.title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle("combat.area_bosses.sound", false);
     public static final Setting<Boolean> CHAT = Setting.toggle("combat.area_bosses.chat", false);
     public static final Setting<Long> REMIND = Setting.wholeNumber("combat.area_bosses.remind_seconds", 30, 0, 300);
     public static final Setting<Boolean> BROODMOTHER = Setting.toggle("combat.area_bosses.broodmother", true);
@@ -262,7 +262,9 @@ public final class AreaBosses implements Feature {
         boolean soon = change.edge() == BossClock.Edge.SPAWNING;
         // The measured window owns the warning. Keep the rule edge above.
         if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
-        if (settings.get(TITLE)) alerts.title(boss + (soon ? " soon" : "!"), soon ? 2 : 3);
+        String text = boss + (soon ? " soon" : "!");
+        if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
+        else alerts.line(text, 4);
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
             alerts.chat(boss + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawning soon"));

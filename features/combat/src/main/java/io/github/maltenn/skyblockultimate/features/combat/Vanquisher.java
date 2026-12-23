@@ -371,7 +371,7 @@ public final class Vanquisher implements Feature {
         shared = new Shared(sender, d, point, now + Sighting.SHARE_MILLIS);
         triggers.fire(Id.of("vanquisher.share_received"), Map.of("sender", sender, "channel", channel, "distance", d));
         if (settings.get(PARTY_ALERT)) {
-            alerts.title("Vanquisher from " + sender, 3);
+            alerts.line("Vanquisher from " + sender, 5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         refresh();

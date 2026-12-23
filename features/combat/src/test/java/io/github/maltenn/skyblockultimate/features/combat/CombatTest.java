@@ -33,12 +33,14 @@ class CombatTest {
 
     private Instant now = Instant.parse("2026-12-14T12:00:00Z");
     private ReplayHarness harness;
+    private List<String> lines;
     private Values values;
 
     @BeforeEach
     void start() {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now, modules.toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(harness);
         harness.prices().name("SCYTHE_BLADE", "Scythe Blade").lowestBin("SCYTHE_BLADE", 18_200_000)
                 .name("FOUL_FLESH", "Foul Flesh").bazaar("FOUL_FLESH", 30_000, 25_000);
         values = harness.kernel().services().get(Values.class);
@@ -101,7 +103,8 @@ class CombatTest {
         harness.accept(chat("   RNG Meter - 10,000 Stored XP"));
         harness.accept(chat("   RNG Meter - 10,000 Stored XP"));
         assertEquals(1, full.size());
-        assertEquals(4, harness.alerts().size());
+        assertEquals(List.of("Scythe Blade meter at 90%", "Scythe Blade meter full!"), lines);
+        assertEquals(List.of("sound BELL"), harness.alerts());
         assertEquals(Optional.of(0L), values.get(SlayerRng.LEFT));
         now = now.plusSeconds(16);
         harness.accept(chat("   RNG Meter - 0 Stored XP"));
@@ -141,7 +144,7 @@ class CombatTest {
         assertEquals(Optional.of(90.0), values.get(SlayerRng.PERCENT));
         assertEquals(Optional.of(2L), values.get(SlayerRng.LEFT));
         assertEquals(Optional.of("Scythe Blade 18.2M"), values.get(SlayerRng.DROP));
-        assertEquals(2, harness.alerts().size());
+        assertEquals(1, lines.size());
     }
 
     @Test
@@ -176,7 +179,7 @@ class CombatTest {
         progress("90/100 Combat XP");
         progress("95/100 Combat XP");
         assertEquals(1, warnings.size());
-        assertEquals(List.of("title Boss in ~15 kills", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("Boss in ~15 kills"), lines);
         progress("86/100 Combat XP");
         assertEquals(2, warnings.size());
         for (String message : List.of("SLAYER QUEST STARTED!", "SLAYER QUEST FAILED!", "NICE! SLAYER BOSS SLAIN!")) {
@@ -240,12 +243,12 @@ class CombatTest {
         harness.accept(sidebar("Slayer Quest", "Revenant Horror IV", "20/100 Combat XP", "Extra"));
         progress("50/100 Combat XP");
         assertEquals(Optional.of(25.0), values.get(SlayerTracker.XP_PER_KILL));
-        assertEquals(List.of("title Boss in ~2 kills", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("Boss in ~2 kills"), lines);
         harness.accept(chat("SLAYER QUEST STARTED!"));
         progress("49/100 Combat XP");
         assertEquals(Optional.of(3L), values.get(SlayerTracker.KILLS_LEFT));
         assertEquals(Optional.empty(), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
-        assertEquals(2, harness.alerts().size());
+        assertEquals(1, lines.size());
         harness.accept(chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"));
         assertEquals(Optional.of(25.0), values.get(SlayerTracker.XP_PER_KILL));
         harness.accept(chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17"));
@@ -272,7 +275,7 @@ class CombatTest {
         assertEquals(Optional.of(8L), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
         assertEquals(List.of(Map.of("boss", "Revenant Horror IV", "percent", 55.0, "xp_left", 45L,
                 "kills_left", 2L, "eta_seconds", 8L)), warnings);
-        assertEquals(List.of("title Boss in ~8s", "sound WARNING"), harness.alerts());
+        assertEquals(List.of("Boss in ~8s"), lines);
         now = now.plusSeconds(61);
         harness.ticks(21);
         assertEquals(Optional.empty(), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
@@ -426,10 +429,10 @@ class CombatTest {
         assertEquals(Optional.of(-50_000L), values.get(SlayerProfit.PROFIT_SESSION));
         harness.accept(chat("VERY RARE DROP! (2x Foul Flesh) (+150% ✯ Magic Find)"));
         assertEquals(Optional.of("2x Foul Flesh 50k"), values.get(SlayerProfit.LAST_DROP));
-        assertEquals(List.of(), harness.alerts(), "below the alert value");
+        assertEquals(List.of(), lines, "below the alert value");
         harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
         assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
-        assertEquals(List.of("title Scythe Blade 18.2M", "sound BELL"), harness.alerts());
+        assertEquals(List.of("Scythe Blade 18.2M"), lines);
         harness.accept(sidebar());
         now = now.plusSeconds(60);
         harness.accept(chat("RARE DROP! (Scythe Blade)"));
@@ -453,7 +456,8 @@ class CombatTest {
         harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph IV", "(100/5,000) Combat XP"));
         harness.accept(mini);
         harness.accept(mini);
-        assertEquals(List.of("title Voidcrazed Maniac", "sound PING"), harness.alerts());
+        assertEquals(List.of("sound PING"), harness.alerts());
+        assertEquals(List.of("Voidcrazed Maniac"), lines);
     }
 
     @Test

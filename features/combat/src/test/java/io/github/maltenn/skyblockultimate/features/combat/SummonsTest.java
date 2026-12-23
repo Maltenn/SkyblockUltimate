@@ -35,6 +35,8 @@ class SummonsTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(WARN_TITLE, true);
+        settings.set(WARN_SOUND, true);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

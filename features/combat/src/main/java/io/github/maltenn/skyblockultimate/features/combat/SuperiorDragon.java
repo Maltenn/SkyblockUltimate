@@ -36,7 +36,7 @@ import java.util.function.Supplier;
 public final class SuperiorDragon implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle("combat.superior_dragon.title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("combat.superior_dragon.sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle("combat.superior_dragon.chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle("combat.superior_dragon.chat", false);
     public static final Setting<Boolean> LATE_JOIN = Setting.toggle("combat.superior_dragon.late_join", true);
     public static final Setting<Boolean> EVERY_KIND = Setting.toggle("combat.superior_dragon.every_kind", false);
     public static final Setting<Long> TITLE_SECONDS = Setting.wholeNumber("combat.superior_dragon.title_seconds", 3, 1, 10);

@@ -31,7 +31,7 @@ public final class Arachne implements Feature {
     public static final Setting<Boolean> PARTICLE_REFINE = Setting.toggle("combat.arachne.particle_refine", true);
     public static final Setting<Long> DUST_THRESHOLD = Setting.wholeNumber("combat.arachne.dust_threshold", 20, 1, 200);
     public static final Setting<Boolean> LEARN = Setting.toggle("combat.arachne.learn", true);
-    public static final Setting<Boolean> RECAP = Setting.toggle("combat.arachne.recap", true);
+    public static final Setting<Boolean> RECAP = Setting.toggle("combat.arachne.recap", false);
     public static final Setting<Boolean> PHASE_ALERT = Setting.toggle("combat.arachne.phase_alert", true);
     public static final Setting<Boolean> VENOM_ALERT = Setting.toggle("combat.arachne.venom_alert", false);
     public static final Setting<Boolean> COMPACT_VENOM = Setting.toggle("combat.arachne.compact_venom", false);
@@ -356,7 +356,7 @@ public final class Arachne implements Feature {
         }
         if (edges.returned()) {
             fire("returned", Map.of());
-            if (settings.get(PHASE_ALERT)) alerts.title("Arachne returns", 1.5);
+            if (settings.get(PHASE_ALERT)) alerts.line("Arachne returns", 3);
         }
     }
 

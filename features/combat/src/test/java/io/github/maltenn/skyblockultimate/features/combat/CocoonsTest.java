@@ -34,6 +34,10 @@ class CocoonsTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(OWN_TITLE, true);
+        settings.set(OWN_SOUND, true);
+        settings.set(SLAYER_TITLE, true);
+        settings.set(SLAYER_SOUND, true);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

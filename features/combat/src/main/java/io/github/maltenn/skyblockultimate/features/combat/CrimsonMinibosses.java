@@ -52,11 +52,11 @@ public final class CrimsonMinibosses implements Feature {
     private static final String ID = "combat.crimson_minibosses";
     private static final String PREFIX = "crimson_miniboss.";
     private static final List<CrimsonBoss> BOSSES = List.of(CrimsonBoss.values());
-    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false);
     public static final Setting<Long> REMIND = Setting.wholeNumber(ID + ".remind_seconds", 15, 0, 120);
-    public static final Setting<String> SCOPE = Setting.choice(ID + ".alert_scope", "all", "all", "zone", "off");
+    public static final Setting<String> SCOPE = Setting.choice(ID + ".alert_scope", "zone", "all", "zone", "off");
     // Unverified fallback. Wiki pages disagree even for the same boss.
     public static final Setting<Long> RESPAWN = Setting.wholeNumber(ID + ".respawn_seconds", 120, 30, 900);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
@@ -289,6 +289,7 @@ public final class CrimsonMinibosses implements Feature {
 
     private void notifyLocal(String title, int seconds, Alerts.Sound sound) {
         if (settings.get(TITLE)) alerts.title(title, seconds);
+        else alerts.line(title, seconds + 1);
         if (settings.get(SOUND)) alerts.sound(sound);
     }
 
