@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.FrogMaskPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -181,6 +182,8 @@ public final class GameSession {
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish", HoppityEggPatterns.FISH);
         patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue", HoppityEggPatterns.FACTORY);
         patterns.observed("SkyHanni HoppityEventSummary.kt rabbit.thefish", HoppityEggPatterns.TAKEN);
+        patterns.observed("SkyHanni misc.frogmask description.active / Skysoft items.json FROG_MASK",
+                FrogMaskPatterns.REGION);
         patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
                 TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
                 TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);

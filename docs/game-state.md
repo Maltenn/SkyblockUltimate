@@ -1411,6 +1411,7 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `menu.foraging.hotf_heart` | observed | SkyHanni HotfData.kt | Heart of the Forest |
 | `menu.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | Reset Heart of the Forest |
 | `menu.foraging.hotf_filler` | unverified | no reference | Tier 2, HotF Locked, navigation buttons |
+| `item.foraging.frog_mask_region` | observed | SkyHanni misc.frogmask description.active / Skysoft items.json FROG_MASK | Today's region: Dark Thicket / Today's region: Jungle Island (stripped helmet lore) |
 | `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
 | `menu.hunting_toolkit.title` | observed | SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java | Hunting Toolkit menu title |
 | `menu.hunting_toolkit.trap_empty` | observed | SkyHanni HuntrapMisclickPrevention.kt | Status: EMPTY lore line on a huntrap |

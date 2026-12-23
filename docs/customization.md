@@ -2180,6 +2180,18 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
 
+### Frog Mask
+
+`foraging.frog_mask` runs in The Park. Its `alert` line and expanded Wood `row` start on,
+`sound` starts off. Set `repeat_minutes` to 1–20 to allow another reminder while chopping,
+or leave it at 0 for once per area per SkyBlock day.
+
+With readable worn lore, `foraging.frog_mask_region` names today's region,
+`foraging.frog_mask_active` says whether it matches the sidebar and
+`foraging.frog_mask_left` counts seconds to midnight. Region and match are absent while
+waiting for fresh lore. All three disappear outside The Park or without the mask.
+`foraging.frog_mask_wrong` sends `region` and `area` on the same schedule even with the line off.
+
 ### Tree gifts
 
 `foraging.tree_gifts` and `foraging.tree_gifts.compact` start on. Session values follow

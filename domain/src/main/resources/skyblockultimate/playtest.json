@@ -5150,6 +5150,23 @@
           ]
         },
         {
+          "id": "frog-mask",
+          "title": "Frog Mask region",
+          "where": "The Park",
+          "optional": true,
+          "todo": [
+            "Wear a Frog Mask and read today's region",
+            "Chop two logs within 10 seconds in another tree region",
+            "Walk into today's region and expand the Wood card"
+          ],
+          "judge": [
+            "One line names today's region after the second log",
+            "The Wood row turns green and shows the time left"
+          ],
+          "features": ["forage-frog-mask"],
+          "enable": ["foraging.frog_mask", "foraging.wood_rate"]
+        },
+        {
           "id": "hotf",
           "title": "Heart of the Forest",
           "todo": [

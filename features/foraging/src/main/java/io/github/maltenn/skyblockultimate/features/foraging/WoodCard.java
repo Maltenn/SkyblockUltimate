@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -67,6 +68,16 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
                 .ifPresent(n -> lines.add(Ui.row("Profit/h", number(n), Tone.SUCCESS)));
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {
+            if (reader.get(FrogMask.SHOW_ROW).orElse(false)) {
+                String region = reader.get(FrogMask.REGION).orElse("");
+                long seconds = reader.get(FrogMask.LEFT).orElse(0L);
+                if (!region.isEmpty() && seconds > 0) {
+                    String time = seconds >= 60 ? seconds / 60 + "m"
+                            : SkyblockCalendar.countdown(java.time.Duration.ofSeconds(seconds));
+                    lines.add(Ui.value("Frog Mask · " + region + " · " + time + " left",
+                            reader.get(FrogMask.ACTIVE).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL));
+                }
+            }
             if (view.coins) {
                 reader.get(TreeGifts.COINS).ifPresent(n -> lines.add(Ui.row("Gifts/h", number(n), Tone.SUCCESS)));
                 reader.get(TreeGifts.UNPRICED).ifPresent(names -> lines.add(Ui.hint("Unpriced · " + names)));
