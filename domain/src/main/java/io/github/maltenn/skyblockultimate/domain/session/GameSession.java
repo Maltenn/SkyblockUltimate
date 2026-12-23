@@ -307,6 +307,11 @@ public final class GameSession {
             public List<String> menuTooltip(int slot) {
                 return menus.tooltip(slot);
             }
+
+            @Override
+            public List<String> struckLore(int slot) {
+                return menus.struckLore(slot);
+            }
         });
     }
 

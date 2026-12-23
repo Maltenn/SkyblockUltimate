@@ -2852,6 +2852,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `chat.dungeon.weirdos.join` | observed | Skyblocker ThreeWeirdos.java |
 | `chat.dungeon.weirdos.answer` | observed | Skyblocker ThreeWeirdos.java (PATTERN), Odin WeirdosSolver.kt (solutions) · `Both of them are telling the truth. Also, Baxter has the reward in their chest!` (new 2026-12-21) |
 | `chat.dungeon.weirdos.wrong` | observed | Odin WeirdosSolver.kt (wrong) · `My chest has the reward.` (new 2026-12-21) |
+| `menu.croesus.catacombs` | observed | Odin Croesus.kt · `The Catacombs` and `Master Mode The Catacombs`. Alongside `menu.croesus.opened`, check `menu.chest_profit.key` in `SkyblockState.struckLore(slot)`. Live capture of that style remains unverified. |
 | `menu.croesus.contents` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
 | `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |

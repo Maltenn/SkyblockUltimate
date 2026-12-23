@@ -395,6 +395,14 @@ empty storage menu. Expiry uses the displayed duration when available. Otherwise
 at 72 hours from first sight of that slot and floor/tier, or completion for provisional runs.
 Reordering can change this estimate. Expired entries leave both counts.
 
+On the open Croesus page, **Finished runs** defaults to `dim`. Choose `keep` to leave the
+usual floor label and brightness. A Catacombs or Master Mode run is finished when it says
+`No more chests to open!` or shows an opened chest and a crossed-out Dungeon Chest Key.
+Without formatting only the first signal works. A small `+1` on an opened run means you own
+a Dungeon Chest Key and may have another chance. All slots keep their tooltips and clicks.
+Chest profit marks clear on return from the rewards list.
+
+- `dungeon.croesus_finished` counts confirmed finishes on the open page only.
 - `dungeon.croesus_unclaimed` appears on the dungeon panel when positive.
 - `dungeon.croesus_capacity_left` gives free spaces. Both counts reflect seen pages and estimates.
 - `dungeon.croesus_next_expiry_seconds` counts down to the earliest unopened expiry when known.
@@ -2367,6 +2375,13 @@ for a new best at that step. Both give `steps` and `height` in blocks.
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
 
 ## Puzzle status (`dungeons.puzzle_status`)
+
+**Architect's First Draft** (`draft`, on by default) adds one local line per newly failed
+puzzle before boss entry. It leaves the original failure visible. The reminder checks
+inventory first. For sacks it gives the count and the command to type yourself,
+`/gfs architect's first draft 1`. Both this reminder and the Croesus key mark accept only
+exact sack readings at most 24 hours old. Joining with failed rows gives no reminder.
+Whether a draft still resets Quiz needs a live check.
 
 Puzzles shows how many rooms are open and who solved or failed each one. Open rooms come
 first, followed by failed, solved and unknown rows. Within each group the first tab order

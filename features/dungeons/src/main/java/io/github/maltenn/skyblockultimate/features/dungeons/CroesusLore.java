@@ -11,6 +11,9 @@ import java.util.OptionalInt;
 
 /** Plain-text menu patterns. A live recording is still needed for both NPCs. */
 final class CroesusLore {
+    /** Source: Odin Croesus.kt; OBSERVED */
+    static final TextPattern CATACOMBS = pattern("catacombs", "(?:Master Mode )?The Catacombs",
+            "The Catacombs", "Master Mode The Catacombs");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
     static final TextPattern MASTER = pattern("master", ".*Master.*", "Master Mode The Catacombs");
     /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
@@ -51,6 +54,14 @@ final class CroesusLore {
     enum Status { UNOPENED, OPENED, DONE }
 
     record Run(Status status, String label, long seconds) {
+        SlotDecoration decoration(boolean dim, boolean hasKey) {
+            if (status == Status.DONE && dim) {
+                return new SlotDecoration(decoration().text(), 0x999999, OptionalInt.of(0x90000000));
+            }
+            if (status == Status.OPENED && hasKey) return decoration().withCorner("+1", 0x55FF55);
+            return decoration();
+        }
+
         SlotDecoration decoration() {
             return new SlotDecoration(Optional.of(label).filter(s -> !s.isEmpty()), 0xffffff,
                     status == Status.UNOPENED ? OptionalInt.of(0x403adf86) : OptionalInt.empty());

@@ -6550,6 +6550,7 @@
             "Open Croesus (by the spawn)",
             "Open an unclaimed run, hover each chest",
             "Open one chest, then go back to the run",
+            "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
             "Press Tab and note the Essence widget lines",
             "Claim a chest with a rare item, record the chat lines"

@@ -105,6 +105,18 @@ class ChestProfitTest {
     }
 
     @Test
+    void returningToAFinishedRunClearsProfitAtTheSameSlot() {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon_hub", null));
+        var rewards = run("");
+        assertTrue(decoration(rewards, 11).orElseThrow().text().isPresent());
+        var list = page("Croesus", item(11, "The Catacombs", "Floor V", "No more chests to open!"));
+        var finished = decoration(list, 11).orElseThrow();
+        assertEquals("F5", finished.text().orElseThrow());
+        assertEquals(0x90000000, finished.highlight().orElseThrow());
+        assertTrue(values.get(BEST_PROFIT).isEmpty());
+    }
+
+    @Test
     void latePricesAndSettings() {
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon_hub", null));
         settings.set(ALERT_VALUE, 100L);

@@ -105,6 +105,36 @@ public final class MenuState {
         return List.of();
     }
 
+    /** Read styles on demand. A colour code resets strikethrough just like an explicit reset. */
+    public List<String> struckLore(int slot) {
+        for (SlotItem item : raw) {
+            if (item.slot() != slot) continue;
+            List<String> spans = new ArrayList<>();
+            for (GameText line : item.lore()) {
+                String text = line.formatted();
+                if (!text.contains("§m") && !text.contains("§M")) continue;
+                boolean strike = false;
+                StringBuilder span = new StringBuilder();
+                for (int i = 0; i < text.length(); i++) {
+                    char c = text.charAt(i);
+                    if (c == '§' && i + 1 < text.length()) {
+                        char code = Character.toLowerCase(text.charAt(++i));
+                        if (code == 'm') strike = true;
+                        else if (code == 'r' || Character.digit(code, 16) >= 0) strike = false;
+                    } else if (strike) {
+                        span.append(c);
+                    } else if (!span.isEmpty()) {
+                        spans.add(span.toString().strip());
+                        span.setLength(0);
+                    }
+                }
+                if (!span.isEmpty()) spans.add(span.toString().strip());
+            }
+            return List.copyOf(spans);
+        }
+        return List.of();
+    }
+
     public void leaveSkyblock() {
         close();
         values.withdrawAll();

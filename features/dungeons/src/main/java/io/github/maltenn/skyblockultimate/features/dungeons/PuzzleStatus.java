@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -10,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -18,6 +23,9 @@ import io.github.maltenn.skyblockultimate.features.dungeons.PuzzleEntry.State;
 @RegisterFeature(id = "dungeons.puzzle_status", islands = {"dungeon"})
 public final class PuzzleStatus implements Feature {
     private static final String ID = "dungeons.puzzle_status";
+    public static final Setting<Boolean> DRAFT = Setting.toggle(ID + ".draft", true);
+    public static final ValueKey<Long> DRAFTS = ValueKey.of("dungeon.drafts_owned", Long.class);
+    private static final String ITEM = "Architect's First Draft";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> WHO = Setting.toggle(ID + ".who", true);
     public static final Setting<Boolean> HIDE_DONE = Setting.toggle(ID + ".hide_done", false);
@@ -36,6 +44,14 @@ public final class PuzzleStatus implements Feature {
     private TabList snapshot;
     private List<String> last = List.of();
     private boolean started;
+    private boolean boss;
+    private long carried = -1;
+    private long expires = Long.MAX_VALUE;
+    private Alerts alerts;
+    private InventoryQuery inventory;
+    private Values values;
+    private InstantSource clock;
+    private ValuePublisher<Long> drafts;
     private long nextHide = Long.MAX_VALUE;
     private SkyblockState game;
     private Settings settings;
@@ -50,7 +66,23 @@ public final class PuzzleStatus implements Feature {
         game = context.service(SkyblockState.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        inventory = context.service(InventoryQuery.class);
+        drafts = context.own(values.publish(DRAFTS));
+        context.on(InventorySnapshot.class, snapshot -> {
+            long count = 0;
+            for (var item : snapshot.slots().values()) {
+                if (DungeonStock.DRAFT.equals(item.id())) count += item.count();
+            }
+            if (count != carried) {
+                carried = count;
+                stock();
+            }
+        });
+        context.own(values.observe(SackStock.STOCK, ignored -> stock()));
+        stock();
         mapBoard = context.own(values.publish(MapPuzzleLinks.BOARD));
         total = context.own(values.publish(TOTAL));
         open = context.own(values.publish(OPEN));
@@ -66,13 +98,23 @@ public final class PuzzleStatus implements Feature {
         for (var setting : List.of(HUD, WHO, HIDE_DONE, BEFORE_RUN)) {
             context.own(settings.onChange(setting, ignored -> redraw()));
         }
-        context.on(ProfileChanged.class, ignored -> reset());
+        context.on(ProfileChanged.class, event -> {
+            reset();
+            if (event.previous().isPresent()) {
+                carried = -1;
+                drafts.clear();
+                expires = Long.MAX_VALUE;
+            }
+        });
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().contains("Puzzles")) read();
         });
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();
+        context.own(chat.on(owner, SplitCues.ENTRY, ignored -> boss = true));
+        context.own(chat.on(owner, SplitCues.END, ignored -> boss = true));
+        context.own(chat.on(owner, SplitCues.START, ignored -> boss = false));
         context.own(chat.on(owner, WeirdoPatterns.SOLVED, m ->
                 result("Three Weirdos", State.SOLVED, m.group("player"), m.text())));
         context.own(chat.on(owner, PuzzlePatterns.TTT, m ->
@@ -100,6 +142,7 @@ public final class PuzzleStatus implements Feature {
     }
 
     private void reset() {
+        boss = false;
         ledger.reset();
         mapBoard.clear();
         started = false;
@@ -111,6 +154,7 @@ public final class PuzzleStatus implements Feature {
     }
 
     private void read() {
+        if (expires != Long.MAX_VALUE && clock.millis() >= expires) stock();
         var tab = game.tabList();
         if (tab.equals(snapshot)) return;
         snapshot = tab;
@@ -132,6 +176,31 @@ public final class PuzzleStatus implements Feature {
     private void lost(String puzzle, String player, String text) {
         triggers.fire(Id.of("dungeon.puzzle_lost"),
                 Map.of("puzzle", puzzle, "player", player, "seconds", run.seconds(), "text", text));
+        if (boss || puzzle.isEmpty() || puzzle.equals("???") || !settings.get(DRAFT)) return;
+        boolean held = carried > 0 || (carried < 0 && inventory.contains(
+                item -> DungeonStock.DRAFT.equals(item.id()) && item.count() > 0));
+        long amount = stock();
+        if (!held && amount <= 0) return;
+        String where = held ? "inventory" : "sacks";
+        alerts.chat(puzzle + " failed · " + ITEM + " in your " + where
+                + (held ? "" : " (" + amount + ") · /gfs architect's first draft 1"));
+        triggers.fire(Id.of("dungeons.draft_available"), Map.of("puzzle", puzzle, "player", player, "where", where));
+    }
+
+    private long stock() {
+        expires = Long.MAX_VALUE;
+        if (carried > 0) {
+            drafts.set(carried);
+            return carried;
+        }
+        var entry = DungeonStock.reading(values, DungeonStock.DRAFT, ITEM, clock.millis()).orElse(null);
+        if (entry == null || (entry.amount() == 0 && carried < 0)) {
+            drafts.clear();
+            return -1;
+        }
+        expires = entry.readMillis() + DungeonStock.MAX_AGE + 1;
+        drafts.set(entry.amount());
+        return entry.amount();
     }
 
     private PuzzleCard.View view() {

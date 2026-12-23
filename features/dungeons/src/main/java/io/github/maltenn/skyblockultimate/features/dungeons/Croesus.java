@@ -5,13 +5,16 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -19,12 +22,17 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 @RegisterFeature(id = "dungeons.croesus")
 public final class Croesus implements Feature {
+    public static final Setting<String> FINISHED = Setting.choice("dungeons.croesus.finished", "dim", "keep", "dim");
+    public static final ValueKey<Long> FINISHED_COUNT = ValueKey.of("dungeon.croesus_finished", Long.class);
+    private final Map<Integer, CroesusLore.Run> runs = new HashMap<>();
+    private boolean key;
     public static final ValueKey<Long> UNCLAIMED = ValueKey.of("dungeon.croesus_unclaimed", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.croesus_capacity_left", Long.class);
     public static final ValueKey<Long> EXPIRY = ValueKey.of("dungeon.croesus_next_expiry_seconds", Long.class);
@@ -51,19 +59,46 @@ public final class Croesus implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
-        context.own(context.service(SlotOverlays.class).addIcons(context.featureId(),
-                (name, lore, menu) -> decorate(name, lore, menu, prices)));
-        context.on(MenuChanged.class, event -> event.menu().filter(Croesus::storage).ifPresent(menu -> {
-            pages.observe(menu, now());
-            refresh(false);
+        var overlays = context.service(SlotOverlays.class);
+        var inventory = context.service(InventoryQuery.class);
+        var game = context.service(SkyblockState.class);
+        var finished = context.own(values.publish(FINISHED_COUNT));
+        context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> {
+            var run = runs.get(item.slot());
+            if (run == null || !menu.type().equals("croesus")) return Optional.empty();
+            return Optional.of(run.decoration(settings.get(FINISHED).equals("dim"), key));
         }));
+        context.own(overlays.addIcons(context.featureId(),
+                (name, lore, menu) -> decorate(name, lore, menu, prices)));
+        context.on(MenuChanged.class, event -> {
+            runs.clear();
+            var menu = event.menu().filter(Croesus::storage).orElse(null);
+            if (menu == null || !menu.type().equals("croesus")) finished.clear();
+            if (menu == null) return;
+            pages.observe(menu, now(), runs);
+            if (menu.type().equals("croesus")) {
+                runs.replaceAll((slot, run) -> run.status() == CroesusLore.Status.OPENED
+                        && game.struckLore(slot).stream().anyMatch(line -> ChestProfitReader.matches(ChestProfitPatterns.KEY, line))
+                        ? new CroesusLore.Run(CroesusLore.Status.DONE, run.label(), run.seconds()) : run);
+                finished.set(runs.values().stream().filter(r -> r.status() == CroesusLore.Status.DONE).count());
+                key = runs.values().stream().anyMatch(r -> r.status() == CroesusLore.Status.OPENED)
+                        && (inventory.contains(item -> item.id().equals(DungeonStock.KEY) && item.count() > 0)
+                        || DungeonStock.reading(values, DungeonStock.KEY, "Dungeon Chest Key", clock.millis())
+                                .filter(e -> e.amount() > 0).isPresent());
+            }
+            refresh(false);
+        });
         context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> {
             if (counts != null && now() >= counts.refreshAt()) refresh(false);
             pages.finished(now());
             refresh(true);
         }));
-        context.own(values.observe(SkyblockValues.ISLAND, island -> refresh(island.orElse("").equals("dungeon_hub"))));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> refresh(inHub(values))));
+        context.own(values.observe(SkyblockValues.ISLAND, island -> refresh(inHub(values))));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            runs.clear();
+            finished.clear();
+            refresh(inHub(values));
+        }));
         refresh(inHub(values));
         context.scheduler().every(20, () -> {
             long time = now();
@@ -73,7 +108,7 @@ public final class Croesus implements Feature {
     }
 
     private static boolean inHub(Values values) {
-        return values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon_hub");
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("dungeon_hub");
     }
 
     private long now() {
