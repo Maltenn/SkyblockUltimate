@@ -4624,6 +4624,7 @@
             "Hand the Sapphire parts or the Apparatus to Professor Robot",
             "Place all five crystals",
             "Open the loot bundle at the Nucleus Vault",
+            "Hover crystal, Robot and run summaries. Check loot stays.",
             "Hover the run line"
           ],
           "judge": [
@@ -6452,6 +6453,7 @@
             "Hover a waiting and a claimed contest",
             "Open page 2 if there is one",
             "Claim one reward, then use the bulk claim",
+            "Hover contest rewards. Check medals, tickets, books and Bits",
             "Close the menu and read the card"
           ],
           "judge": [

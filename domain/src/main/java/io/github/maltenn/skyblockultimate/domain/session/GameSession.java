@@ -175,6 +175,12 @@ public final class GameSession {
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
         patterns.observed("SkyHanni PowderMiningChatFilter.kt", PayoutPatterns.FOUND, PayoutPatterns.OPENED,
                 PayoutPatterns.LOOT, PayoutPatterns.REWARD, PayoutPatterns.PICKED, PayoutPatterns.LOOTED, PayoutPatterns.POWER);
+        patterns.observed("SkyHanni CompactJacobClaim.kt", PayoutPatterns.CLAIM_OPEN, PayoutPatterns.CLAIM_CONTEST,
+                PayoutPatterns.CLAIM_TICKET, PayoutPatterns.CLAIM_MEDAL, PayoutPatterns.CLAIM_BITS,
+                PayoutPatterns.CLAIM_BOOK, PayoutPatterns.CLAIM_OVERCLOCKER);
+        patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.PROFESSOR, NucleusPatterns.VAULT,
+                NucleusPatterns.EXPLORE, MetalPatterns.PICKUP);
+        patterns.observed("SBO MessageHider.kt / ChatSettings.kt", PayoutPatterns.SPADE);
         patterns.observed("SkyHanni CompactJacobClaim.kt / PowderMiningChatFilter.kt", PayoutPatterns.CLAIM_REWARDS);
         patterns.observed("SkyHanni ExperimentationTableApi.kt / CompactExperimentRewards.kt",
                 PayoutPatterns.CLAIMED, PayoutPatterns.DROP, PayoutPatterns.ENCHANTING_XP);

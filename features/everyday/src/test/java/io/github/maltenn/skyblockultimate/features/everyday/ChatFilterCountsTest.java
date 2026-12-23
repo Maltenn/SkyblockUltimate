@@ -25,6 +25,37 @@ import org.junit.jupiter.api.io.TempDir;
 class ChatFilterCountsTest {
     private static final Id FILTER = Id.of("everyday.chat_filter");
 
+    @Test void selectiveHollowsAndHubFilters(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, InstantSource.system(),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.warp("mini1", "crystal_hollows", "Apple", "00000000-0000-0000-0000-000000000001");
+        var settings = harness.kernel().settings();
+        var filter = harness.services().chatFilter();
+        settings.set(ChatFilters.METAL_ON, true);
+        settings.set(ChatFilters.SPADE_ON, true);
+        assertTrue(filter.decide("PICK IT UP!").keeps());
+        for (String example : FilterPatterns.METAL.examples()) {
+            boolean tool = example.contains("Scavenged");
+            assertEquals(tool, filter.decide(example).keeps());
+            assertEquals(tool, filter.decide("PICK IT UP!").keeps());
+            assertTrue(filter.decide("Alex: " + example).keeps());
+        }
+        assertTrue(filter.decide("Follow the arrows!").keeps());
+        assertTrue(filter.decide(FilterPatterns.METAL.examples().getFirst()).hide());
+        assertTrue(filter.decide("Alex: hello").keeps());
+        assertTrue(filter.decide("PICK IT UP!").keeps());
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(filter.decide(FilterPatterns.METAL.examples().getFirst()).keeps());
+        settings.set(ChatFilters.COOLDOWNS_ON, true);
+        for (String line : FilterPatterns.SPADE.examples()) {
+            assertTrue(filter.decide(line).hide());
+            assertTrue(filter.decide("Alex: " + line).keeps());
+        }
+        harness.ticks(20);
+        assertEquals(4L, harness.session().values().get(Id.of("chat_filter.hidden_spade")).orElseThrow());
+        assertEquals(List.of(), harness.errors());
+    }
+
     @Test
     void presetIsFirstOptionInChatSearch() {
         var catalog = new SettingsCatalog(new GeneratedModule().modules(), (key, fallback) -> fallback);
@@ -33,7 +64,7 @@ class ChatFilterCountsTest {
                 && row.feature().id().equals(FILTER)));
         var options = catalog.rows("").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
-        assertEquals(52, options.size());
+        assertEquals(56, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
         assertEquals(8, SettingsCatalog.split(options).main().size());
     }

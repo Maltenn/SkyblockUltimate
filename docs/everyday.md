@@ -1199,8 +1199,11 @@ Existing settings carry over. Changes apply to the next line.
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Public player messages containing advertising keywords | Any | No |
 | `chest_notices` | Uncovered a chest, picked the lock or already looted | Any | No |
+| `metal` | Metal Detector finds except Scavenged tools, plus the immediately following pickup prompt within one second | Crystal Hollows | No |
+| `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
 
+The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
 disables both dungeon filters. Teammate deaths stay visible during a run. Ads checks only
 the message after a public player name, ignoring case and matching whole words such as
@@ -1233,7 +1236,7 @@ drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 24 switches has a matching
+Under `/sbu settings chat`, each of the 26 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1382,11 +1385,18 @@ closing border still releases the summary through raw chat dispatch.
 
 ### Reward summaries
 
-All three switches start on. The game shows each original immediately. A summary replaces
+All five switches start on. The game shows each original immediately. A summary replaces
 only matching consecutive rows. A signed line, click, player interruption or missing row
 prevents replacement. Every successful summary keeps the originals and their text details
 on hover, even with `hover` off. Warping or changing profile clears pending groups.
 
+- **Contest rewards** (`contest`) totals medals by tier, Jacob's and Carnival tickets separately,
+  Turbo books, Bits and Overclockers. Unfamiliar indented rewards stay named. A wrapped claim
+  needs a closing border. An unwrapped claim needs the final Bits line. Both expire after three seconds.
+- **Nucleus** (`nucleus`) turns a bordered find into “Amethyst Crystal · 1/5” and a bordered
+  vault notice into “Nucleus run done”. Placement and its exploration hint become one line.
+  Professor Robot receipts show the part and remaining count. Loot, task lists and other NPC
+  dialogue stay visible. Hover for the original wording.
 - The **Chests** switch (`chests`) needs both borders, a chest heading and indented loot within three
   seconds. Powder, valuable items and unfamiliar drops stay named. Common drops can read
   as “4 more”. Blank lines and a REWARDS heading can appear inside the block.
@@ -1412,7 +1422,7 @@ the game's colours. `coins_min` defaults to 10,000 and accepts 1,000 to 1,000,00
 ### Values and triggers
 
 `chat_compact.compacted` counts replacements this session, including each displayed update to a reward summary.
-`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `rabbit` or `experiment`. Changes publish every
+`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `contest`, `nucleus`, `rabbit` or `experiment`. Changes publish every
 20 ticks. The `chat_compact.bestiary` trigger gives the first nonblank body `line`,
 `from` and `to` (both -1 without a milestone), and `closed_by` (`border`, `timeout`,
 `other_filter` or `limit`, including interruptions and context resets).

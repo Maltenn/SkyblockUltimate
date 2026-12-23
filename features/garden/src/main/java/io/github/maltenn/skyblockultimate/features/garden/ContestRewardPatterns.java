@@ -62,55 +62,14 @@ final class ContestRewardPatterns {
             "Click +to +claim +reward!",
             "Click to claim reward!");
 
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_OPEN = TextPattern.of("chat.garden.contest_claim_open",
-            "\\s*FARMING CONTEST REWARDS CLAIMED\\s*",
-            "  FARMING CONTEST REWARDS CLAIMED");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_CONTEST = TextPattern.of("chat.garden.contest_claim_contest",
-            "\\s*» " + CROP_FORM + " Contest on " + DATE_FORM + "\\s*",
-            "   » Sunflower Contest on Autumn 31st, Year 472",
-            "   » Melon Slice Contest on Early Spring 17th, Year 473");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    static final TextPattern CLAIM_OPEN = PayoutPatterns.CLAIM_OPEN;
+    static final TextPattern CLAIM_CONTEST = PayoutPatterns.CLAIM_CONTEST;
     static final TextPattern CLAIM_REWARDS = PayoutPatterns.CLAIM_REWARDS;
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_TICKET = TextPattern.of("chat.garden.contest_claim_ticket",
-            "\\s*(?<type>Jacob's|Carnival) Ticket(?: x" + AMOUNT_FORM + ")?\\s*",
-            "    Jacob's Ticket x271",
-            "    Carnival Ticket x21",
-            "    Carnival Ticket");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_BOOK = TextPattern.of("chat.garden.contest_claim_book",
-            "\\s*" + AMOUNT_FORM + "x Turbo-(?<crop>\\S+) I Book\\s*",
-            "    1x Turbo-Cacti I Book",
-            "    1x Turbo-Pumpkin I Book",
-            "    4x Turbo-Wheat I Book",
-            "    6x Turbo-Mushrooms I Book",
-            "    1x Turbo-Warts I Book",
-            "    1x Turbo-Sunflower I Book");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_MEDAL = TextPattern.of("chat.garden.contest_claim_medal",
-            "\\s*\\+" + AMOUNT_FORM + " (?<tier>gold|silver|bronze) medals?\\s*",
-            "    +8 gold medals",
-            "    +7 silver medals",
-            "    +5 bronze medals",
-            "    +1 gold medal");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_BITS = TextPattern.of("chat.garden.contest_claim_bits",
-            "\\s*\\+" + AMOUNT_FORM + " Bits\\s*",
-            "    +2,293 Bits");
-
-    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_OVERCLOCKER = TextPattern.of("chat.garden.contest_claim_overclocker",
-            "\\s*Overclocker 3000(?: x" + AMOUNT_FORM + ")?\\s*",
-            "    Overclocker 3000",
-            "    Overclocker 3000 x4");
+    static final TextPattern CLAIM_TICKET = PayoutPatterns.CLAIM_TICKET;
+    static final TextPattern CLAIM_BOOK = PayoutPatterns.CLAIM_BOOK;
+    static final TextPattern CLAIM_MEDAL = PayoutPatterns.CLAIM_MEDAL;
+    static final TextPattern CLAIM_BITS = PayoutPatterns.CLAIM_BITS;
+    static final TextPattern CLAIM_OVERCLOCKER = PayoutPatterns.CLAIM_OVERCLOCKER;
 
     /** Source: SkyHanni FarmingPersonalBestGain.kt; OBSERVED */
     static final TextPattern BEST_NEW = TextPattern.of("chat.garden.contest_best_new",

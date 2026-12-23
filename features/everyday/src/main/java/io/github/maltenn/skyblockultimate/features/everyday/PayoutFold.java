@@ -1,8 +1,10 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.InstantSource;
@@ -16,6 +18,7 @@ final class PayoutFold {
     private final Settings settings;
     private final InstantSource clock;
     private final Consumer<String> count;
+    private RewardMessages messages;
     private Chest chest;
     private Experiment experiment;
     private RabbitFold rabbits;
@@ -29,6 +32,7 @@ final class PayoutFold {
     }
 
     void clear() {
+        messages = null;
         chest = null;
         experiment = null;
         rabbits = null;
@@ -37,12 +41,35 @@ final class PayoutFold {
 
     Decision accept(String line) {
         generation++;
-        if (chest == null && experiment == null && rabbits == null && line.indexOf('▬') < 0
+        if (messages == null && chest == null && experiment == null && rabbits == null && line.indexOf('▬') < 0
+                && !line.contains("FARMING CONTEST") && !line.contains("You placed the ")
+                && !line.startsWith("[NPC] Professor Robot:")
                 && !line.startsWith("HOPPITY'S HUNT ") && !line.startsWith("You bought ")
                 && !line.contains("You claimed the ")) return Decision.KEEP;
         long now = clock.millis();
         if (now > deadline) clear();
+        if (messages != null) {
+            var candidate = messages;
+            if (candidate.rows.size() < Decision.MAX_HOVER_LINES) {
+                boolean edge = border(line);
+                if (edge || candidate.read(line)) {
+                    String summary = candidate.summary(edge);
+                    if (summary != null) {
+                        clear();
+                        if (edge) candidate.rows.add(line);
+                        return Decision.compact(candidate.rows, summary, () -> count.accept(candidate.kind));
+                    }
+                    if (!edge) return Decision.KEEP;
+                }
+            }
+            clear();
+        }
         if (chest != null) {
+            if (chest.title == null && !line.isBlank() && chest.lines.size() < Decision.MAX_HOVER_LINES
+                    && startMessage(line, chest.lines)) {
+                chest = null;
+                return Decision.KEEP;
+            }
             if (chest.lines.size() < Decision.MAX_HOVER_LINES && chest.read(line)) return Decision.KEEP;
             var previous = chest;
             clear();
@@ -83,7 +110,23 @@ final class PayoutFold {
                 });
             }
         }
-        if (border(line) && settings.get(ChatCompact.CHESTS)) {
+        if (line.startsWith("[NPC] Professor Robot:") && settings.get(ChatCompact.NUCLEUS)) {
+            var robot = NucleusPatterns.PROFESSOR.compiled().matcher(line);
+            if (!robot.matches()) return Decision.KEEP;
+            String summary;
+            if (robot.end("task") == line.length()) {
+                String left = robot.group("left");
+                summary = robot.group("part") + " handed in · " + (left.equals("one") ? "1" : left) + " left";
+            } else if (robot.end("wait") == line.length() || robot.end("ending") == line.length()) {
+                summary = "All components handed in";
+            } else return Decision.KEEP;
+            count.accept("nucleus");
+            return Decision.styled(List.of(new Span(summary, 0xFFFFFF, false)), line);
+        }
+        if (startMessage(line, List.of())) {
+            deadline = now + 3000;
+        } else if (border(line) && (settings.get(ChatCompact.CHESTS) || settings.get(ChatCompact.CONTEST)
+                || settings.get(ChatCompact.NUCLEUS))) {
             chest = new Chest(line);
             deadline = now + 3000;
         } else if (line.contains("You claimed the ") && settings.get(ChatCompact.EXPERIMENTS)) {
@@ -103,6 +146,16 @@ final class PayoutFold {
         return Decision.KEEP;
     }
 
+    private boolean startMessage(String line, List<String> prefix) {
+        if (line.contains("FARMING CONTEST") && settings.get(ChatCompact.CONTEST)
+                && CLAIM_OPEN.compiled().matcher(line).matches()) {
+            messages = new RewardMessages.Contest(prefix, line);
+        } else if (settings.get(ChatCompact.NUCLEUS)) {
+            messages = RewardMessages.nucleus(prefix, line);
+        }
+        return messages != null;
+    }
+
     private static boolean border(String line) {
         return line.indexOf('▬') >= 0 && TreeGiftPatterns.BORDER.compiled().matcher(line).matches();
     }
@@ -115,7 +168,7 @@ final class PayoutFold {
                 + List.of("", "k", "M", "B").get(unit);
     }
 
-    private static final class Chest {
+    private final class Chest {
         final List<String> lines = new ArrayList<>();
         final List<String> named = new ArrayList<>();
         String title;
@@ -133,6 +186,7 @@ final class PayoutFold {
         boolean read(String line) {
             if (!line.isBlank()) {
                 if (title == null) {
+                    if (!settings.get(ChatCompact.CHESTS)) return false;
                     if (OPENED.compiled().matcher(line).matches()) title = "Chest";
                     else if (LOOT.compiled().matcher(line).matches()) title = "Loot chest";
                     else return false;

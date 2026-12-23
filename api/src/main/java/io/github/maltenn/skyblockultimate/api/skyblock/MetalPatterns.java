@@ -16,5 +16,8 @@ public final class MetalPatterns {
             "You found Scavenged Diamond Axe with your Metal Detector!",
             "You found Scavenged Emerald Hammer with your Metal Detector!");
 
+    /** Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
+    public static final TextPattern PICKUP = TextPattern.of("chat.mining.metal_pickup", "PICK IT UP!", "PICK IT UP!");
+
     private MetalPatterns() {}
 }

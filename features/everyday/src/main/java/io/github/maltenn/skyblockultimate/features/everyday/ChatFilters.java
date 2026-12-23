@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -85,10 +87,14 @@ public final class ChatFilters implements Feature {
             FilterPatterns.UNCOVERED, FilterPatterns.PICKED, FilterPatterns.LOOTED);
     public static final Category TOOL_WARNINGS = category("tool_warnings", false, FilterPatterns.POWER);
 
+    public static final Category METAL = category("metal", false,
+            Set.of("crystal_hollows"), Set.of(), FilterPatterns.METAL);
+    public static final Category SPADE = category("spade", false, Set.of("hub"), Set.of(), FilterPatterns.SPADE);
+
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
-            CHEST_NOTICES, TOOL_WARNINGS);
+            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -140,6 +146,10 @@ public final class ChatFilters implements Feature {
     public static final Setting<Boolean> TOOL_WARNINGS_ON = TOOL_WARNINGS.setting();
     public static final Setting<String> ROUTE_CHEST_NOTICES = CHEST_NOTICES.route();
     public static final Setting<String> ROUTE_TOOL_WARNINGS = TOOL_WARNINGS.route();
+    public static final Setting<Boolean> METAL_ON = METAL.setting();
+    public static final Setting<Boolean> SPADE_ON = SPADE.setting();
+    public static final Setting<String> ROUTE_METAL = METAL.route();
+    public static final Setting<String> ROUTE_SPADE = SPADE.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
@@ -156,6 +166,7 @@ public final class ChatFilters implements Feature {
 
     private String island;
     private Subscription card;
+    private long pickupUntil = Long.MIN_VALUE;
 
     private static Category category(String id, boolean preset, TextPattern... patterns) {
         return category(id, preset, Set.of(), Set.of(), patterns);
@@ -174,8 +185,13 @@ public final class ChatFilters implements Feature {
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
         Values values = context.service(Values.class);
-        island = values.get(SkyblockValues.ISLAND).orElse("");
-        context.own(values.observe(SkyblockValues.ISLAND, next -> island = next.orElse("")));
+        island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        context.own(values.observe(SkyblockValues.ISLAND, next -> {
+            island = Islands.id(next.orElse(""));
+            pickupUntil = Long.MIN_VALUE;
+        }));
+        context.own(settings.onChange(METAL_ON, ignored -> pickupUntil = Long.MIN_VALUE));
+        var clock = context.service(InstantSource.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         RouteDesk desk = new RouteDesk(context.service(InstantSource.class), (category, delivery) -> {
@@ -191,9 +207,13 @@ public final class ChatFilters implements Feature {
         context.scheduler().every(5, desk::flush);
         FilterCounts counts = new FilterCounts();
         context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
-            var hit = match(line, settings, island);
+            boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
+                    && MetalPatterns.PICKUP.compiled().matcher(line).matches();
+            pickupUntil = Long.MIN_VALUE;
+            var hit = pickup ? Optional.of(METAL) : match(line, settings, island);
             if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
             Category category = hit.get();
+            if (category == METAL && !pickup) pickupUntil = clock.millis() + 1000;
             counts.hide(category.id(), line);
             String destination = settings.get(category.route());
             if (!destination.equals("hide")) desk.route(category.id(), destination, line);
@@ -243,7 +263,12 @@ public final class ChatFilters implements Feature {
             if (!category.active(settings, island, quiet)) continue;
             for (TextPattern pattern : category.patterns()) {
                 if (pattern.anchor().isPresent() && !line.contains(pattern.anchor().get())) continue;
-                if (pattern.compiled().matcher(line).matches()) return Optional.of(category);
+                if (!pattern.compiled().matcher(line).matches()) continue;
+                if (category == METAL && line.startsWith("You found Scavenged ")) continue;
+                // The generic teleport cooldown group also includes the blocked-spade line.
+                if (category == COOLDOWNS && SPADE.active(settings, island, quiet)
+                        && FilterPatterns.SPADE.compiled().matcher(line).matches()) return Optional.of(SPADE);
+                return Optional.of(category);
             }
         }
         return Optional.empty();

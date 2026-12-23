@@ -26,10 +26,11 @@ class FilterPatternsTest {
     @Test
     void keysAreUniqueAndAllNewExamplesMatch() {
         var keys = new HashSet<Id>();
-        assertEquals(24, ChatFilters.CATEGORIES.size());
+        assertEquals(26, ChatFilters.CATEGORIES.size());
         for (var category : ChatFilters.CATEGORIES) {
             for (var pattern : category.patterns()) {
                 if (pattern == FilterPatterns.UNCOVERED) assertEquals("chat.mining.chest_found", pattern.key().value());
+                else if (pattern == FilterPatterns.METAL) assertEquals("chat.mining.metal_found", pattern.key().value());
                 else assertTrue(pattern.key().value().startsWith("chat.filter."));
                 assertTrue(keys.add(pattern.key()), pattern.key().value());
             }

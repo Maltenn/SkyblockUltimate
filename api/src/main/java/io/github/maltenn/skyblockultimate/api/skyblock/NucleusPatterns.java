@@ -6,6 +6,29 @@ import java.util.List;
 
 @Experimental
 public final class NucleusPatterns {
+    /** Source: SkyHanni CrystalNucleusChatFilter.kt (filter.crystalnucleus.precursor.submitted); OBSERVED */
+    public static final TextPattern PROFESSOR = TextPattern.anchored("chat.mining.professor_part", "Professor Robot",
+            "\\[NPC] Professor Robot: (?:Thanks for bringing me the (?<part>.+?)! Bring me (?<left>\\d|one) more components?(?<task> to fix the giant!)?.*"
+                    + "|(?<all>You've brought me all of the components)(?<ending>!|[.]{3} I think[?] To be honest, I kind of lost count[.]{3})?.*"
+                    + "|(?<wait>Wait a minute\\. This will work just fine\\.).*)",
+            "[NPC] Professor Robot: Thanks for bringing me the Synthetic Heart! Bring me 5 more components to fix the giant!",
+            "[NPC] Professor Robot: Thanks for bringing me the Robotron Reflector! Bring me 5 more components to fix the giant!",
+            "[NPC] Professor Robot: Thanks for bringing me the Superlite Motor! Bring me 4 more components to fix the giant!",
+            "[NPC] Professor Robot: Thanks for bringing me the Synthetic Heart! Bring me 3 more components to fix the giant!",
+            "[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 2 more components to fix the giant!",
+            "[NPC] Professor Robot: Thanks for bringing me the Electron Transmitter! Bring me one more component to fix the giant!",
+            "[NPC] Professor Robot: You've brought me all of the components!",
+            "[NPC] Professor Robot: You've brought me all of the components... I think? To be honest, I kind of lost count...",
+            "[NPC] Professor Robot: Wait a minute. This will work just fine.");
+
+    /** Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
+    public static final TextPattern VAULT = TextPattern.anchored("chat.mining.nucleus_vault", "Nucleus Vault",
+            "\\s*Pick it up near the Nucleus Vault!\\s*", "Pick it up near the Nucleus Vault!");
+    /** Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
+    public static final TextPattern EXPLORE = TextPattern.anchored("chat.mining.crystal_explore", "Keep exploring",
+            "\\s*Keep exploring the Crystal Hollows to find the rest!\\s*",
+            "  Keep exploring the Crystal Hollows to find the rest!");
+
     private static final String GEM = "(?<gem>Jade|Amber|Amethyst|Sapphire|Topaz)";
     /** Source: SkyHanni CrystalNucleusChatFilter.kt; OBSERVED */
     public static final TextPattern HEADER = TextPattern.anchored("chat.mining.crystal_found_header",
@@ -40,6 +63,7 @@ public final class NucleusPatterns {
             "[NPC] King Yolkar: Bring me back a Goblin Egg of any type and we can teach her a lesson!",
             "[NPC] King Yolkar: This egg will help me stomach my pain.",
             "[NPC] Keeper of Gold: Excellent! You have returned the Scavenged Golden Hammer to its rightful place!",
+            "[NPC] Keeper of Emerald: Excellent! You have returned the Scavenged Emerald Hammer to its rightful place!",
             "[NPC] Keeper of Diamond: Excellent! You have returned the Scavenged Diamond Axe to its rightful place!",
             "[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!");
     /** OBSERVED coordinate forms from Skyblocker CrystalsLocationManagerTest and SkyHanni PlayerChatManager party prefix. */
@@ -58,7 +82,7 @@ public final class NucleusPatterns {
     /** Source: Skyblocker WishingCompassSolver.java ("✖ Not Found" only); OBSERVED. Found/Placed forms unverified. */
     public static final TextPattern STATUS = TextPattern.of("tab.mining.crystal_status",
             "(?i)[✔✖✓✗]?\\s*(?<status>Placed|Not Found|Missing|Found)", "✔ Placed", "✖ Not Found", "✔ Found");
-    public static final List<TextPattern> ALL = List.of(HEADER, NAME, PLACED, KEEPER, BUNDLE, NPC, SHARE, STATUS);
+    public static final List<TextPattern> ALL = List.of(HEADER, NAME, PLACED, KEEPER, BUNDLE, NPC, SHARE, STATUS, EXPLORE, VAULT, PROFESSOR);
 
     private NucleusPatterns() {}
 }

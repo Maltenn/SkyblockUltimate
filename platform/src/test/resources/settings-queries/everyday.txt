@@ -171,3 +171,9 @@ hide chest notices > everyday.chat_filter
 hide tool warnings > everyday.chat_filter
 where chest notices go > everyday.chat_filter
 where tool warnings go > everyday.chat_filter
+contest rewards in a line > everyday.chat_compact
+short nucleus messages > everyday.chat_compact
+hide metal detector finds > everyday.chat_filter
+hide spade messages > everyday.chat_filter
+where detector finds go > everyday.chat_filter
+where spade messages go > everyday.chat_filter
