@@ -237,6 +237,8 @@ async function refresh() {
     now = await invoke("overview");
   }
   if (mine !== asked) return; // a newer answer is here or on its way
+  // The page was reloaded while the game ran. Only the first answer: later ones may be older than its end.
+  if (!state && now.running && !exits) running = true;
   state = now;
   $("version").textContent = `v${state.version}`;
   showMemory(state.settings.memoryMb || 4096);
@@ -339,7 +341,8 @@ async function loadContent() {
 
 /* ---- actions ---- */
 async function signIn() {
-  if (signingIn) return;
+  // Clicked again, mostly because the tab was closed: this opens the same page once more, and the first call answers.
+  if (signingIn) return void invoke("sign_in_microsoft").catch(() => {});
   if (state.microsoft.status !== "ready") {
     $("offline-dialog").returnValue = ""; // Escape keeps the answer of the last time
     $("offline-dialog").showModal();

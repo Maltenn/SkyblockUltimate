@@ -7,15 +7,18 @@ mod loopback;
 mod own;
 mod secrets;
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use std::sync::{Arc, Mutex};
 
 use sbu_launcher_core::auth::{
-    Account, AccountKind, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus, SecretStore,
+    self, Account, AccountKind, AccountProvider, AuthError, MicrosoftAuth, OfflineAuth, ProviderStatus,
 };
 use sbu_launcher_core::fetch::{FetchError, Fetcher, HttpFetcher, Request};
+use sbu_launcher_core::files::{self, GameLock};
 use sbu_launcher_core::instance::{Action, GameDir};
 use sbu_launcher_core::manifest::{ContentManifest, Kind, TrustedKeys};
 use sbu_launcher_core::modules::{self, Choices, ModuleAccess, NoAccess, Skipped};
@@ -33,7 +36,6 @@ const MSA_CLIENT_ID: Option<&str> = match option_env!("SBU_MSA_CLIENT_ID") {
     None => Some(DEFAULT_MSA_CLIENT_ID),
 };
 const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
-/// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
 /// Keychain entry holding the Microsoft refresh token.
 const REFRESH_KEY: &str = "microsoft-refresh";
 /// Signed manifests live on this repository's release `content-<channel>` (Launcher content workflow).
@@ -109,6 +111,50 @@ impl Default for Settings {
     }
 }
 
+impl Settings {
+    /// Memory in MiB as the settings sheet offers it: whole GiB, 2 to 16.
+    fn memory(mb: u32) -> u32 {
+        (mb.clamp(2048, 16384) / 1024) * 1024
+    }
+
+    /// Reads settings.json one value at a time: something this version does not know (a newer launcher's
+    /// file, an edit by hand) costs that value only, not all of them. `None` when it is no settings file.
+    fn read(bytes: &[u8]) -> Option<Settings> {
+        let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+        let saved: serde_json::Map<String, serde_json::Value> = serde_json::from_slice(bytes).ok()?;
+        let mut good = serde_json::Map::new();
+        let mut settings = Settings::default();
+        for (key, value) in saved {
+            let mut next = good.clone();
+            next.insert(key, value);
+            if let Ok(read) = serde_json::from_value(serde_json::Value::Object(next.clone())) {
+                settings = read;
+                good = next;
+            }
+        }
+        settings.memory_mb = Settings::memory(settings.memory_mb);
+        Some(settings)
+    }
+
+    /// The saved settings, or the defaults. A damaged file is kept beside the new one.
+    fn load(path: &Path) -> Settings {
+        let Ok(bytes) = std::fs::read(path) else { return Settings::default() };
+        Settings::read(&bytes).unwrap_or_else(|| {
+            let _ = std::fs::copy(path, files::beside(path, ".damaged"));
+            Settings::default()
+        })
+    }
+}
+
+/// A sign-in in the browser that is not finished yet.
+struct SignIn {
+    /// Its page; gone once the browser came back.
+    url: Option<String>,
+    deadline: Instant,
+}
+
+const SIGN_IN_TIME: Duration = Duration::from_secs(300);
+
 struct AppState {
     data_dir: PathBuf,
     settings: Mutex<Settings>,
@@ -119,9 +165,31 @@ struct AppState {
     prepared: Mutex<Option<own::Prepared>>,
     /// The game we started in own mode, while it runs.
     game: Mutex<Option<std::process::Child>>,
+    /// The player pressed Stop: how the game ends then is no crash.
+    stopped: AtomicBool,
+    /// Held during an install, a repair or the way to a started game.
+    busy: Mutex<()>,
+    sign_in: Mutex<Option<SignIn>>,
+    /// How the last sign-in ended, for a second click that waited for the same one.
+    signed_in: Mutex<Result<AccountView, String>>,
 }
 
 impl AppState {
+    /// One install, repair or start at a time.
+    fn work(&self) -> Result<std::sync::MutexGuard<'_, ()>, String> {
+        match self.busy.try_lock() {
+            Ok(guard) => Ok(guard),
+            Err(std::sync::TryLockError::Poisoned(p)) => Ok(p.into_inner()),
+            Err(std::sync::TryLockError::WouldBlock) => Err("Still working on the files. Wait a moment.".into()),
+        }
+    }
+    /// Keeps the sign-in for the next start. Best effort: without the keychain the player signs in again.
+    fn remember(&self, account: Account) {
+        if let Some(token) = &account.refresh_token {
+            let _ = auth::save_token(&secrets::Keychain, REFRESH_KEY, token);
+        }
+        *self.account.lock().unwrap() = Some(account);
+    }
     fn settings_path(&self) -> PathBuf {
         self.data_dir.join("settings.json")
     }
@@ -170,10 +238,12 @@ struct Overview {
     own_available: bool,
     /// Own mode has been installed once (the play button says Play, not Install).
     installed: bool,
+    /// The game this launcher started still runs (the page may have been reloaded meanwhile).
+    running: bool,
     account: Option<AccountView>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 struct AccountView {
     name: String,
@@ -190,6 +260,7 @@ fn overview(state: State<AppState>) -> Overview {
         microsoft: state.microsoft.status(),
         own_available: state.microsoft.status() == ProviderStatus::Ready || cfg!(debug_assertions),
         installed: own::Paths::new(&state.data_dir).game_dir.join(".sbu-launcher").join("managed.json").is_file(),
+        running: state.game.lock().unwrap().is_some(),
         account: state.account.lock().unwrap().as_ref().map(|a| AccountView { name: a.name.clone(), kind: a.kind }),
         settings,
     }
@@ -205,19 +276,19 @@ async fn player_skin(app: tauri::AppHandle) -> Option<String> {
         let url = state.account.lock().unwrap().as_ref()?.skin_url.clone()?;
         let id = url.rsplit('/').next().filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric()))?;
         let path = state.data_dir.join("skins").join(format!("{id}.png"));
-        let bytes = match std::fs::read(&path) {
-            Ok(bytes) => bytes,
-            Err(_) => {
-                let bytes = state.fetcher.get(&url).ok()?;
+        let is_png = |bytes: &Vec<u8>| bytes.starts_with(b"\x89PNG\r\n\x1a\n");
+        let bytes = match std::fs::read(&path).ok().filter(is_png) {
+            Some(bytes) => bytes,
+            None => {
+                // Only a picture is kept, or an error page would be the head for good.
+                let bytes = state.fetcher.get(&url).ok().filter(is_png)?;
                 if std::fs::create_dir_all(path.parent()?).is_ok() {
-                    let _ = std::fs::write(&path, &bytes);
+                    let _ = files::write_atomic(&path, &bytes);
                 }
                 bytes
             }
         };
-        bytes
-            .starts_with(b"\x89PNG\r\n\x1a\n")
-            .then(|| format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes)))
+        Some(format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes)))
     })
     .await
     .ok()
@@ -265,10 +336,8 @@ fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
         (s.channel.clone(), s.last_serial)
     };
     let url = format!("{MANIFEST_BASE}{channel}/launcher-{channel}.json");
-    let bytes = state.fetcher.get(&url).map_err(|e| e.to_string())?;
-    let sig = state.fetcher.get(&format!("{url}.sig")).map_err(|e| e.to_string())?;
-    ContentManifest::verify_and_parse(&bytes, &String::from_utf8_lossy(&sig), &keys, last_serial)
-        .map_err(|e| e.to_string())
+    let cache = state.data_dir.join("content").join(format!("launcher-{channel}.json"));
+    ContentManifest::fetch_or_saved(state.fetcher.as_ref(), &url, &cache, &keys, last_serial)
 }
 
 #[tauri::command]
@@ -312,7 +381,7 @@ fn set_target(state: State<AppState>, target: TargetKind) -> Result<(), String> 
 /// Memory for the game in MiB, 2 to 16 GiB in whole GiB (Settings sheet).
 #[tauri::command]
 fn set_memory(state: State<AppState>, mb: u32) -> Result<u32, String> {
-    let mb = (mb.clamp(2048, 16384) / 1024) * 1024;
+    let mb = Settings::memory(mb);
     let mut s = state.settings.lock().unwrap();
     s.memory_mb = mb;
     state.save(&s)?;
@@ -373,7 +442,15 @@ struct InstallReport {
 
 #[tauri::command]
 async fn install(app: tauri::AppHandle) -> Result<InstallReport, String> {
-    tauri::async_runtime::spawn_blocking(move || install_blocking(&app)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let _work = state.work()?;
+        // Never while the game runs, whoever started it (docs/launcher.md §4).
+        let _lock = GameLock::take(&own::Paths::new(&state.data_dir).lock()).map_err(|e| e.to_string())?;
+        install_blocking(&app)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
@@ -383,10 +460,12 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     };
     let settings = state.settings.lock().unwrap().clone();
     let target = settings.target.ok_or("Choose where to install first.")?;
-    let manifest = match state.manifest.lock().unwrap().clone() {
-        Some(m) => m,
-        None => fetch_manifest(&state)?,
+    // Asked for every time: the launcher may have been open for days.
+    let manifest = match fetch_manifest(&state) {
+        Ok(manifest) => manifest,
+        Err(e) => state.manifest.lock().unwrap().clone().ok_or(e)?,
     };
+    *state.manifest.lock().unwrap() = Some(manifest.clone());
     let detected = state.detected(&settings);
 
     progress("Preparing the profile", 0, 0);
@@ -477,12 +556,18 @@ struct GameExit {
 async fn play(app: tauri::AppHandle) -> Result<u32, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
-        if state.game.lock().unwrap().is_some() {
-            return Err("The game is already running.".to_string());
-        }
-        let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
-        install_blocking(&app)?;
+        let _work = state.work()?;
         let paths = own::Paths::new(&state.data_dir);
+        let lock = GameLock::take(&paths.lock()).map_err(|e| e.to_string())?;
+        // A game that just ended lets go of the lock a moment before its watcher has noticed.
+        for _ in 0..20 {
+            if state.game.lock().unwrap().is_none() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        let account = account_for_play(&app)?;
+        install_blocking(&app)?;
         let settings = state.settings.lock().unwrap().clone();
         let extra = sbu_launcher_core::launch::parse_jvm_args(&settings.jvm_args)
             .map_err(|e| format!("Java arguments (Settings): {e}"))?;
@@ -495,9 +580,10 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
         let child = {
             let prepared = state.prepared.lock().unwrap();
             let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
-            own::start(&paths, prepared, &account, &options, VERSION)?
+            own::start(&paths, prepared, &account, &options, VERSION, lock)?
         };
         let pid = child.id();
+        state.stopped.store(false, Ordering::SeqCst);
         *state.game.lock().unwrap() = Some(child);
         let started = std::time::SystemTime::now();
         let watcher = app.clone();
@@ -513,8 +599,11 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
                 // Give Java a moment to come up; the game keeps running without us.
                 let app = app.clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(4));
-                    app.exit(0);
+                    std::thread::sleep(Duration::from_secs(4));
+                    // A game that stopped at once needs us to say why.
+                    if app.state::<AppState>().game.lock().unwrap().is_some() {
+                        app.exit(0);
+                    }
                 });
             }
         }
@@ -522,6 +611,31 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// The signed-in account with a game token that lasts. One lives about a day; the launcher may have been open
+/// longer, and Hypixel would answer "Invalid session".
+fn account_for_play(app: &tauri::AppHandle) -> Result<Account, String> {
+    let state = app.state::<AppState>();
+    let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
+    if account.kind != AccountKind::Microsoft || !account.is_stale() {
+        return Ok(account);
+    }
+    match state.microsoft.refresh(&account) {
+        Ok(fresh) => {
+            state.remember(fresh.clone());
+            Ok(fresh)
+        }
+        Err(e @ AuthError::Expired) => {
+            let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
+            *state.account.lock().unwrap() = None;
+            let _ = app.emit("account-changed", ());
+            Err(e.to_string())
+        }
+        // Mojang or Microsoft is down, but the token we have still works.
+        Err(_) if !account.is_expired() => Ok(account),
+        Err(e) => Err(e.to_string()),
+    }
 }
 
 fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::SystemTime) {
@@ -542,9 +656,13 @@ fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::Sy
             }
         }
     };
-    let log = std::fs::read_to_string(paths.logs.join("game.log")).unwrap_or_default();
     let report = own::newest_crash_report(paths, started);
-    let mut diagnosis = sbu_launcher_core::crash::diagnose(&log, report.as_ref().map(|r| r.1.as_str()), code);
+    let mut diagnosis = if state.stopped.load(Ordering::SeqCst) {
+        None
+    } else {
+        let log = own::read_text(&paths.logs.join("game.log")).unwrap_or_default();
+        sbu_launcher_core::crash::diagnose(&log, report.as_ref().map(|r| r.1.as_str()), code)
+    };
     if let (Some(d), Some((path, _))) = (diagnosis.as_mut(), report.as_ref())
         && d.report.is_none()
     {
@@ -562,6 +680,7 @@ fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::Sy
 #[tauri::command]
 fn stop_game(state: State<AppState>) -> Result<(), String> {
     if let Some(child) = state.game.lock().unwrap().as_mut() {
+        state.stopped.store(true, Ordering::SeqCst);
         child.kill().map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -599,22 +718,56 @@ fn wear_style(state: State<AppState>, code: String) -> Result<bool, String> {
 async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
-        let start = state.microsoft.begin().map_err(|e| e.to_string())?;
-        let listener = loopback::Listener::bind().map_err(|e| e.to_string())?;
-        let url = start.browser_url.clone().expect("Microsoft sign-in has a browser page");
-        tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())?;
-        let answer = listener.wait(std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
-        let account = state.microsoft.finish(&start, &answer.code, &answer.state).map_err(|e| e.to_string())?;
-        if let Some(token) = &account.refresh_token {
-            // Best effort: without the keychain the player signs in again next start.
-            let _ = secrets::Keychain.set(REFRESH_KEY, token);
-        }
-        let view = AccountView { name: account.name.clone(), kind: account.kind };
-        *state.account.lock().unwrap() = Some(account);
-        Ok(view)
+        let (start, listener) = {
+            let mut current = state.sign_in.lock().unwrap();
+            if let Some(sign_in) = current.as_mut() {
+                // Clicked again, mostly because the tab was closed: the same page once more.
+                sign_in.deadline = Instant::now() + SIGN_IN_TIME;
+                let url = sign_in.url.clone();
+                drop(current);
+                if let Some(url) = url {
+                    open_browser(&url)?;
+                }
+                while state.sign_in.lock().unwrap().is_some() {
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+                return state.signed_in.lock().unwrap().clone();
+            }
+            let start = state.microsoft.begin().map_err(|e| e.to_string())?;
+            let listener = loopback::Listener::bind()?;
+            *current = Some(SignIn { url: start.browser_url.clone(), deadline: Instant::now() + SIGN_IN_TIME });
+            (start, listener)
+        };
+        let result = sign_in_with_browser(&state, &start, &listener);
+        drop(listener);
+        *state.signed_in.lock().unwrap() = result.clone();
+        *state.sign_in.lock().unwrap() = None;
+        result
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn open_browser(url: &str) -> Result<(), String> {
+    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| format!("Your browser didn't open: {e}"))
+}
+
+fn sign_in_with_browser(
+    state: &AppState,
+    start: &auth::SignInStart,
+    listener: &loopback::Listener,
+) -> Result<AccountView, String> {
+    open_browser(start.browser_url.as_deref().ok_or("Microsoft sign-in has no page.")?)?;
+    let first = Instant::now() + SIGN_IN_TIME;
+    let deadline = || state.sign_in.lock().unwrap().as_ref().map_or(first, |s| s.deadline);
+    let answer = listener.wait(&start.state, deadline)?;
+    if let Some(sign_in) = state.sign_in.lock().unwrap().as_mut() {
+        sign_in.url = None;
+    }
+    let account = state.microsoft.finish(start, &answer.code, &answer.state).map_err(|e| e.to_string())?;
+    let view = AccountView { name: account.name.clone(), kind: account.kind };
+    state.remember(account);
+    Ok(view)
 }
 
 #[tauri::command]
@@ -633,7 +786,7 @@ fn sign_in_offline(state: State<AppState>, name: String) -> Result<AccountView, 
 fn sign_out(state: State<AppState>) {
     let was = state.account.lock().unwrap().take();
     if was.is_some_and(|a| a.kind == AccountKind::Microsoft) {
-        let _ = secrets::Keychain.delete(REFRESH_KEY);
+        let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
     }
 }
 
@@ -644,7 +797,7 @@ fn restore_account(app: tauri::AppHandle) {
         if state.microsoft.status() != ProviderStatus::Ready {
             return;
         }
-        let Some(token) = secrets::Keychain.get(REFRESH_KEY) else { return };
+        let Some(token) = auth::load_token(&secrets::Keychain, REFRESH_KEY) else { return };
         let stub = Account {
             kind: AccountKind::Microsoft,
             name: String::new(),
@@ -655,19 +808,28 @@ fn restore_account(app: tauri::AppHandle) {
             refresh_token: Some(token),
             skin_url: None,
         };
-        match state.microsoft.refresh(&stub) {
-            Ok(account) => {
-                if let Some(t) = &account.refresh_token {
-                    let _ = secrets::Keychain.set(REFRESH_KEY, t);
-                }
-                *state.account.lock().unwrap() = Some(account);
-                let _ = app.emit("account-changed", ());
+        // The servers may be down or the network not up yet: a few more tries, then the next start.
+        for wait in [0, 10, 30, 60, 120] {
+            std::thread::sleep(Duration::from_secs(wait));
+            if state.account.lock().unwrap().is_some() || state.sign_in.lock().unwrap().is_some() {
+                return; // the player was faster
             }
-            // Network trouble or a server error: keep the token and try again next start.
-            Err(sbu_launcher_core::auth::AuthError::Fetch(e))
-                if !e.status().is_some_and(|s| (400..500).contains(&s)) => {}
-            Err(_) => {
-                let _ = secrets::Keychain.delete(REFRESH_KEY);
+            match state.microsoft.refresh(&stub) {
+                Ok(account) => {
+                    if state.account.lock().unwrap().is_none() {
+                        state.remember(account);
+                        let _ = app.emit("account-changed", ());
+                    }
+                    return;
+                }
+                Err(AuthError::Fetch(_)) => {}
+                // Only Microsoft's own no forgets the sign-in. Anything else (a strange answer, no game on the
+                // account) keeps it; the Sign in button then says what is wrong.
+                Err(AuthError::Expired) => {
+                    let _ = auth::delete_token(&secrets::Keychain, REFRESH_KEY);
+                    return;
+                }
+                Err(_) => return,
             }
         }
     });
@@ -700,10 +862,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
-            let settings = std::fs::read(data_dir.join("settings.json"))
-                .ok()
-                .and_then(|b| serde_json::from_slice(&b).ok())
-                .unwrap_or_default();
+            let settings = Settings::load(&data_dir.join("settings.json"));
             let fetcher: Arc<dyn Fetcher> =
                 Arc::new(AppFetcher(HttpFetcher::new(&format!("SkyblockUltimateLauncher/{VERSION}"))));
             let microsoft =
@@ -717,6 +876,10 @@ fn main() {
                 manifest: Mutex::new(None),
                 prepared: Mutex::new(None),
                 game: Mutex::new(None),
+                stopped: AtomicBool::new(false),
+                busy: Mutex::new(()),
+                sign_in: Mutex::new(None),
+                signed_in: Mutex::new(Err("Sign in first.".into())),
             });
             restore_account(app.handle().clone());
             Ok(())
@@ -748,9 +911,34 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn dates() {
         assert_eq!(super::civil_from_days(0), (1970, 1, 1));
         assert_eq!(super::civil_from_days(20_436), (2025, 12, 14));
+    }
+
+    #[test]
+    fn one_unknown_setting_does_not_cost_the_others() {
+        let text = r#"{"memoryMb":8192,"onPlay":"hide-in-tray","window":"fullHd","jvmArgs":"-XX:+UseZGC",
+            "choices":{"enabled":{"iris":true},"modules":true},"lastSerial":7,"target":"own","fromTheFuture":[1]}"#;
+        let s = Settings::read(text.as_bytes()).unwrap();
+        assert_eq!((s.memory_mb, s.last_serial, s.jvm_args.as_str()), (8192, 7, "-XX:+UseZGC"));
+        assert_eq!((s.window, s.on_play, s.target), (GameWindow::FullHd, OnPlay::Stay, Some(TargetKind::Own)));
+        assert!(s.choices.enabled["iris"]);
+        let written = serde_json::to_vec(&s).unwrap();
+        assert_eq!(Settings::read(&written).unwrap().window, GameWindow::FullHd);
+        assert_eq!(Settings::read(b"\xef\xbb\xbf{\"memoryMb\":7}").unwrap().memory_mb, 2048);
+    }
+
+    #[test]
+    fn a_damaged_settings_file_is_kept_aside() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        assert_eq!(Settings::load(&path).channel, "stable");
+        std::fs::write(&path, r#"{"memoryMb":8192,"jvmA"#).unwrap();
+        assert_eq!(Settings::load(&path).channel, "stable");
+        assert!(std::fs::read_to_string(dir.path().join("settings.json.damaged")).unwrap().contains("8192"));
     }
 }

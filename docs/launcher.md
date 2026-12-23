@@ -28,11 +28,17 @@ keeps its history. **The closed modules do not live here**: they go in the priva
 
 The page has its own tests, `tools/launcher/test/ui.test.mjs`: the real page in a browser against a stand-in
 for the commands of `app/src/main.rs`. They need Playwright (`npm i -g playwright`, or `PLAYWRIGHT=<node_modules>`)
-and are skipped without it, as in CI today. A command that changes in `main.rs` changes there too.
+and are skipped without it; the launcher workflow runs them in the runner's own Chrome (`PLAYWRIGHT_CHANNEL=chrome`). A command that changes in `main.rs` changes there too.
 
-Build: Rust stable (1.85 or newer) in `launcher/`: `cargo test --workspace`, run the app with
+Build: Rust stable (1.89 or newer) in `launcher/`: `cargo test --workspace`, run the app with
 `cargo run -p skyblock-ultimate-launcher`. Linux needs the WebKitGTK 4.1 packages (see the
 workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11 ships with.
+
+**Windows checks from Linux:** `apt install gcc-mingw-w64-x86-64 wine64`, `rustup target add
+x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-launcher-core` with
+`CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUNNER` set to a script that runs `/usr/lib/wine/wine64 "$@"` under `env -i` with
+`HOME`, `WINEPREFIX` and `LC_ALL=C.UTF-8`. That tests Windows' file locks and renames. The app crate also needs
+`WebView2Loader.dll` (in the target folder of `webview2-com-sys`) beside its test program.
 
 ## 3. Two modes
 
@@ -61,7 +67,10 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
   stops with an error, the launcher says in one line what went wrong and which mod to blame
   (`core/src/crash.rs`: out of memory, incompatible mods, failed mixins, the crash report's
   suspected mods). The log and crash-report wording it reads was written from memory of Fabric's
-  format; check it against a real crash on Marc's PC.
+  format; check it against a real crash on Marc's PC. A normal quit and the **Stop** button never count as a crash.
+  Every Play asks for the newest content and for Mojang's and Fabric's lists; **when a server is down the
+  saved lists are used**, so an installed game still starts. A game token older than about 18 hours is
+  renewed first (Hypixel would answer "Invalid session").
 
 ## 4. Instance rules
 
@@ -71,7 +80,17 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
   a conflict and left alone.
 - Every download is checked (size and SHA-512) before it is moved into `mods/`; old files go only
   after every new one is in place. A failed update leaves the previous set working.
-- Updates run before the game starts, never while it runs.
+- Updates run before the game starts, never while it runs. `instances/skyblock/game.lock` enforces that
+  (`core/src/files.rs`): install, repair and Play take it, and the game keeps it as its standard input until it
+  ends. So a second launcher, or one opened again after the first was closed, cannot start a second game or
+  change files under a running one.
+- What becomes ours is written to `managed.json` before the jars move, with a copy beside it
+  (`managed.json.bak`): a launcher that dies halfway, or a damaged list, never leaves two versions of a mod. When a move
+  fails the new jars go again and the old set stays.
+- Every file is written beside its place under its **whole** name plus `.part` or `.tmp` and then renamed (`java.exe` and
+  `java.dll` are fetched at the same time). On Windows a rename is tried for a second, since virus scanners hold files.
+- Another launcher's files (`launcher_profiles.json`, `instance.cfg`) that cannot be read are left alone with a
+  message, never replaced.
 
 ## 5. Content manifest
 
@@ -79,7 +98,10 @@ One signed JSON per channel (`stable`, `beta`): Minecraft and Loader versions, J
 every jar with id, kind (`mod`, `dependency`, `module`, `performance`), version, file name, https
 URL, size, SHA-512, SPDX licence, optional or not, and `requires` ranges. Same trust model as the
 data repository: Ed25519 over the exact bytes, several keys allowed for rotation, **a serial that
-never goes down** (no rollback), schema version check, safe file names only.
+never goes down** (no rollback), schema version check, safe file names only. The last good manifest and its signature are
+kept in `<app data>/content/` and used, after the same checks, while the server is down or a publish is halfway.
+Downloads have no time limit as a whole, only 30 seconds of silence; a dropped connection, 429 or 5xx is
+asked again twice.
 
 - Performance mods are **downloaded unmodified from their own host** (Modrinth CDN), never
   re-hosted (client.md §4.4); Modrinth publishes SHA-512, which is why the manifest uses it.
@@ -147,7 +169,11 @@ never goes down** (no rollback), schema version check, safe file names only.
   accounts cannot join Hypixel.
 - Only the Microsoft refresh token is kept, in the OS keychain (Windows Credential Manager, macOS
   Keychain, Secret Service on Linux; `app/src/secrets.rs`). At start the launcher signs back in
-  from it in the background; a refused token is deleted, a network error keeps it for next time.
+  from it in the background, with a few more tries over about four minutes. The token is deleted only when Microsoft
+  itself says it no longer counts (`invalid_grant`); outages, rate limits (429) and strange answers keep it. Long
+  tokens are split over several entries, since Windows takes 1280 characters per entry.
+- The loopback ignores connections without a request, other paths and answers with another `state`. Clicking
+  **Sign in** again (a closed tab) opens the same page again and gives five more minutes.
   Tokens never reach our backend, a file or a log.
 
 ## 8. Updater design
@@ -166,7 +192,8 @@ Two separate updates, both signed, both applied only while the game is not runni
    and the client ships for **Windows first** (2.4). Steps: [guides/marc-steps.md](guides/marc-steps.md)
    §2 and §3. Module download tokens in profile mode are decided with the first closed module (4.4).
 2. **Content update**: the manifest (§5), checked at start and before every Play. Changes apply
-   with the rules in §4. Rollback protection is per install.
+   with the rules in §4. Rollback protection is per install. `settings.json` is read value by value, so going
+   back to an older launcher only loses the values it does not know; a damaged file is kept as `settings.json.damaged`.
 
 Channels: `stable` and `beta` for both. A bad release is fixed forward with a higher serial (the
 launcher never accepts an older one); a broken mod feature is switched off faster through the

@@ -11,11 +11,13 @@
 //! - [`launch`]: Mojang and Fabric version files to a Java command line.
 //! - [`mojang`]: own mode downloads (client jar, libraries, assets, Java runtime).
 //! - [`crash`]: what went wrong when the game stopped, and which mod to blame.
+//! - [`files`]: whole files or none, and the lock that says the game is running.
 //! - [`fetch`]: the network seam; tests use [`fetch::MemoryFetcher`].
 
 pub mod auth;
 pub mod crash;
 pub mod fetch;
+pub mod files;
 pub mod hash;
 pub mod instance;
 pub mod launch;

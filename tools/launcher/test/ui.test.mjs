@@ -20,7 +20,7 @@ const { chromium } = (() => {
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 const NO_ROOM = "No space left on device (os error 28)";
 let browser;
-before(async () => { browser = chromium && await chromium.launch(); });
+before(async () => { browser = chromium && await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL }); });
 after(() => browser?.close());
 
 /** Runs in the page before its own scripts: window.__TAURI__ with the backend's state and rules. */
@@ -38,7 +38,7 @@ function backend(given) {
   };
   const commands = {
     overview: () => ({ version: "0.1.0", devBuild: b.dev, detected: { official: null, prism: null }, settings: b.settings,
-      microsoft: b.dev ? { status: "not-approved", reason: "" } : { status: "ready" }, ownAvailable: true, installed: b.installed, account: b.account }),
+      microsoft: b.dev ? { status: "not-approved", reason: "" } : { status: "ready" }, ownAvailable: true, installed: b.installed, running: b.running, account: b.account }),
     load_manifest: () => ({ channel: "stable", serial: 1, minecraft: "26.4", fabricLoader: "0.20.1",
       files: b.files.map(([id, kind, on = true]) => ({ id, kind, version: "1.0", license: "MIT", optional: kind === "performance", enabled: b.settings.choices.enabled[id] ?? on })) }),
     player_skin: () => null,
@@ -69,7 +69,7 @@ function backend(given) {
   const invoke = async (name, args = {}) => {
     b.calls.push([name, args]);
     if (!commands[name]) throw `Command ${name} not found`;
-    if (b.hold[name]) await new Promise((go) => { (b.waiting ??= {})[name] = go; });
+    if (b.hold[name]) await new Promise((go) => { ((b.waiting ??= {})[name] ??= []).push(go); });
     await new Promise((go) => setTimeout(go));
     if (b.fail[name]) {
       if (/^set_/.test(name) && name !== "set_jvm_args") commands[name](args); // the setting changes, the file does not
@@ -110,7 +110,7 @@ function ui(name, given, work, size = { width: 1040, height: 660 }) {
       off: (at) => page.locator(at).isDisabled(),
       count: (command) => page.evaluate((c) => window.backend.calls.filter(([n]) => n === c).length, command),
       set: (values) => page.evaluate((v) => { Object.assign(window.backend, v); }, values),
-      go: (command) => page.evaluate((c) => { window.backend.hold[c] = false; window.backend.waiting[c](); }, command),
+      go: (command) => page.evaluate((c) => { window.backend.hold[c] = false; window.backend.waiting[c].splice(0).forEach((f) => f()); }, command),
       emit: (event, payload) => page.evaluate(([e, p]) => window.backend.emit(e, p), [event, payload]),
       settle: () => page.waitForTimeout(60),
     };
@@ -223,10 +223,10 @@ ui("an older answer does not undo a newer one", {}, async ({ page, text, emit, s
   assert.equal(await text("#account-name"), "Not signed in");
 });
 
-ui("a second click while the browser is open does not start a second sign-in", { account: null, hold: { sign_in_microsoft: true } }, async ({ page, text, count, go, settle }) => {
+ui("a second click while the browser is open asks for the same page again", { account: null, hold: { sign_in_microsoft: true } }, async ({ page, text, count, go, settle }) => {
   await page.dblclick(PLAY);
   await settle();
-  assert.equal(await count("sign_in_microsoft"), 1);
+  assert.equal(await count("sign_in_microsoft"), 2); // main.rs opens the waiting page and gives both the same answer
   assert.equal(await text(RESULT), "Continue in your browser…");
   await go("sign_in_microsoft");
   await settle();
@@ -275,6 +275,14 @@ ui("a reload would lose the running game, so there is none", {}, async ({ page, 
   const menu = (at) => page.evaluate((q) => document.querySelector(q).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), at);
   assert.equal(await menu("main"), false);
   assert.equal(await menu("#jvm"), true, "paste stays");
+});
+
+ui("a page that comes up while the game runs shows Stop", { running: true }, async ({ text, emit, set, settle }) => {
+  assert.equal(await text(LABEL), "Stop");
+  await set({ running: false });
+  await emit("game-exit", { code: 0, diagnosis: null });
+  await settle();
+  assert.equal(await text(LABEL), "Play");
 });
 
 ui("play time goes to the day it was played", {}, async ({ page, emit, settle }) => {
