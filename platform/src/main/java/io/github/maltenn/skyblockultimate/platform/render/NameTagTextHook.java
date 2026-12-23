@@ -66,7 +66,7 @@ public final class NameTagTextHook {
      * item frames has a name of its own and never asks us.
      */
     public static void culled(Entity entity, EntityRenderState state) {
-        if (seen || state == null || state.nameTag == null || entity instanceof ItemFrame) return;
+        if (UnseenWork.buildsAllNames() || seen || state == null || state.nameTag == null || entity instanceof ItemFrame) return;
         try {
             state.nameTag = replace(entity, state.nameTag);
         } catch (RuntimeException | LinkageError e) {
