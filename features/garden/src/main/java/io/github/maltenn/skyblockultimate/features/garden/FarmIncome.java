@@ -70,7 +70,21 @@ final class FarmIncome {
         }
     }
 
-    private record Gain(long time, Drop drop, long amount, boolean inventory) {}
+    private record Gain(long time, Drop drop, long amount, boolean inventory, long from) {
+        Gain(long time, Drop drop, long amount, boolean inventory) {
+            this(time, drop, amount, inventory, time);
+        }
+
+        /** One amount for everything since {@code from}, unlike a pickup or a payment. */
+        boolean sack() {
+            return drop != null && !inventory;
+        }
+
+        /** The part of a summary that belongs to the time after {@code start}. */
+        double since(long start) {
+            return from >= start || time <= from ? amount : (double) amount * (time - start) / (time - from);
+        }
+    }
     private final ArrayDeque<Gain> gains = new ArrayDeque<>();
     private final Map<Drop, Long> excluded = new EnumMap<>(Drop.class);
     private final Map<Drop, Long> moved = new EnumMap<>(Drop.class);
@@ -206,7 +220,7 @@ final class FarmIncome {
                 }
                 long amount = entry.getValue() - excluded.getOrDefault(drop, 0L)
                         - Math.max(pickups, moved.getOrDefault(drop, 0L));
-                if (amount > 0) gains.add(new Gain(now, drop, amount, false));
+                if (amount > 0) gains.add(new Gain(now, drop, amount, false, start));
             }
         }
         sackSeen = true;
@@ -222,12 +236,19 @@ final class FarmIncome {
     Split quote(long now, long first, double cropsPerHour, long primary, String crop, double bps,
                 Prices prices, String source, Options options) {
         long start = Math.max(since, Math.max(first, now - FarmingRate.WINDOW.toMillis()));
-        while (!gains.isEmpty() && gains.getFirst().time < start) gains.removeFirst();
-        long coins = 0, red = 0, brown = 0, seeds = 0;
+        // Summaries come every 5 to 30 seconds. Rate them over the time up to the last one, or two of
+        // them in one window count more than was farmed and a late one leaves none.
+        long sackStart = Math.max(since, lastSack - FarmingRate.WINDOW.toMillis());
+        boolean sacks = now - lastSack < 2 * FarmingRate.WINDOW.toMillis();
+        gains.removeIf(g -> g.sack() ? !sacks || g.time <= sackStart : g.time < start);
+        double picked = hourly(start, now), stored = hourly(sackStart, lastSack);
+        double pickedCow = hourly(Math.max(start, cowSince), now), storedCow = hourly(Math.max(sackStart, cowSince), lastSack);
+        long coins = 0;
+        double red = 0, brown = 0, seeds = 0;
         long earliest = Long.MAX_VALUE, latest = Long.MIN_VALUE;
         long smallest = Long.MAX_VALUE, largest = 0;
         for (Gain gain : gains) {
-            if (gain.time == start && start > since) continue;
+            if (!gain.sack() && gain.time == start && start > since) continue;
             switch (gain.drop) {
                 case null -> {
                     coins += gain.amount;
@@ -236,9 +257,9 @@ final class FarmIncome {
                     earliest = Math.min(earliest, gain.time);
                     latest = gain.time;
                 }
-                case RED -> red += gain.amount;
-                case BROWN -> brown += gain.amount;
-                case SEED -> seeds += gain.amount;
+                case RED -> red += gain.sack() ? gain.since(sackStart) * storedCow : gain.amount * pickedCow;
+                case BROWN -> brown += gain.sack() ? gain.since(sackStart) * storedCow : gain.amount * pickedCow;
+                case SEED -> seeds += gain.sack() ? gain.since(sackStart) * stored : gain.amount * picked;
             }
         }
         var missing = new ArrayList<String>();
@@ -253,13 +274,12 @@ final class FarmIncome {
         if (options.mooshroom && cow && !mushroom) {
             boolean estimate = red + brown == 0;
             double each = bps * 3600 * level / 200.0;
-            double scale = hourly(Math.max(start, cowSince), now);
-            mushrooms = Part.of(Drop.RED.value(prices, source, estimate ? each : red * scale, missing)
-                    + Drop.BROWN.value(prices, source, estimate ? each : brown * scale, missing), estimate);
+            mushrooms = Part.of(Drop.RED.value(prices, source, estimate ? each : red, missing)
+                    + Drop.BROWN.value(prices, source, estimate ? each : brown, missing), estimate);
         }
         Part grain = Part.NONE;
         if (options.seeds && wheat) {
-            double count = seeds > 0 ? seeds * hourly(start, now) : cropsPerHour * 1.5 - bps * 3600;
+            double count = seeds > 0 ? seeds : cropsPerHour * 1.5 - bps * 3600;
             grain = Part.of(Drop.SEED.value(prices, source, count, missing), seeds == 0);
         }
         double rare = 0;
