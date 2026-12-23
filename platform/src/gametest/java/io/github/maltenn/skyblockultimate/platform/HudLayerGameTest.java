@@ -169,7 +169,9 @@ final class HudLayerGameTest {
             context.getInput().releaseKey(InputConstants.KEY_LALT);
             context.getInput().releaseKey(K);
             context.runOnClient(c -> {
-                mod.hud().runtime().preview(java.util.Set.of());
+                // The showcase cards the later editor steps click.
+                mod.hud().runtime().preview(java.util.Set.of(Id.of("everyday.event_timers"),
+                        Id.of("everyday.skill_tracker"), Id.of("garden.hud")));
                 layout.replaceWith(saved);
                 c.gui.setScreen(screen);
                 widgets.forEach(Subscription::close);
