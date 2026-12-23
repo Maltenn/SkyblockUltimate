@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.SlotLock;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatFormat;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatMarkdown;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -28,6 +29,9 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ChestMenu;
@@ -83,7 +87,7 @@ final class InputGameTest {
             chatCalculator();
             signCalculator();
             chatCopy();
-            chatMarks();
+            chatMarks(false);
             keepCursor();
         } finally {
             context.setScreen(() -> null);
@@ -319,7 +323,7 @@ final class InputGameTest {
         }
     }
 
-    private void chatMarks() {
+    void chatMarks(boolean markdownOnly) {
         var markdown = Setting.toggle("everyday.chat_markdown.enabled", false);
         var enabled = Setting.toggle("everyday.chat_format.enabled", false);
         var settings = mod.kernel().settings();
@@ -329,6 +333,8 @@ final class InputGameTest {
         try {
             context.runOnClient(c -> {
                 settings.override(markdown, true);
+                settings.override(ChatMarkdown.UNDERLINE, true);
+                settings.override(ChatMarkdown.SPOILERS, true);
                 settings.override(ChatFormat.PREVIEW, false);
                 settings.override(ChatFormat.PREFIX, "icon");
                 settings.override(ChatFormat.TIME, "24h");
@@ -341,6 +347,9 @@ final class InputGameTest {
                 var chat = c.gui.hud.getChat();
                 chat.clearMessages(false);
                 ChatStyle.reset();
+                markdownFonts(c);
+                chat.clearMessages(false);
+                if (markdownOnly) return;
                 ChatStyle.select(ChatStyle.Tab.GUILD);
                 chat.addClientSystemMessage(Component.literal(probe).withStyle(net.minecraft.ChatFormatting.BLUE));
                 var view = (ChatStyle.View) chat;
@@ -357,6 +366,7 @@ final class InputGameTest {
                 settings.override(ChatFormat.TIME, "24h");
                 check.accept("old stamp survives toggling", ChatHistory.stamp(message) == stamp);
             });
+            if (markdownOnly) return;
             context.setScreen(() -> new ChatScreen("", false));
             context.waitTicks(4);
             context.runOnClient(c -> {
@@ -373,22 +383,6 @@ final class InputGameTest {
                 check.accept("right click copies full original party line", probe.equals(rightClick(c, y, 0)));
                 check.accept("Shift copies original colours", ("§9" + probe).equals(rightClick(c, y, InputConstants.MOD_SHIFT)));
                 ChatStyle.select(ChatStyle.Tab.ALL);
-                chat.clearMessages(false);
-                var hover = new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("details"));
-                var click = new net.minecraft.network.chat.ClickEvent.SuggestCommand("/party ");
-                chat.addClientSystemMessage(Component.literal("Party > Name: **")
-                        .append(Component.literal("x").withStyle(style -> style.withHoverEvent(hover).withClickEvent(click)))
-                        .append("**"));
-                var row = view.sbu$lines().getFirst();
-                boolean[] styled = {false};
-                row.content().accept((index, style, code) -> {
-                    if (code == 'x') styled[0] = style.isBold() && hover.equals(style.getHoverEvent())
-                            && click.equals(style.getClickEvent());
-                    return true;
-                });
-                check.accept("party Markdown keeps hover, click and original marks for copy",
-                        styled[0] && ChatStyle.plain(row.content()).endsWith("☻ Name: x")
-                                && row.parent().content().getString().equals("Party > Name: **x**"));
                 chat.clearMessages(false);
                 chat.addClientSystemMessage(Component.literal("--------\nExample\n--------"));
                 check.accept("decorated separator rows still fold", view.sbu$lines().size() == 1
@@ -418,10 +412,54 @@ final class InputGameTest {
                 ChatStyle.select(ChatStyle.Tab.ALL);
                 c.gui.hud.getChat().clearMessages(false);
                 settings.clearOverride(markdown);
+                settings.clearOverride(ChatMarkdown.UNDERLINE);
+                settings.clearOverride(ChatMarkdown.SPOILERS);
                 for (var key : List.of(enabled, ChatFormat.PREFIX, ChatFormat.TIME, ChatFormat.PREVIEW, presence,
                         ChatStyle.SMOOTH, ChatStyle.TAB_SENDS, ChatStyle.TABS, ChatStyle.MERGE)) settings.clearOverride(key);
                 mod.kernel().features().refresh();
             });
+        }
+    }
+
+    private void markdownFonts(Minecraft client) {
+        var chat = client.gui.hud.getChat();
+        var hover = new HoverEvent.ShowText(Component.literal("details"));
+        var click = new net.minecraft.network.chat.ClickEvent.SuggestCommand("/party ");
+        var source = Component.literal("Party > Name: p **")
+                .append(Component.literal("x").setStyle(Style.EMPTY.withColor(0x123456)
+                        .withHoverEvent(hover).withClickEvent(click)))
+                .append("** *i* ~~s~~ __u__ ||z||");
+        String original = source.getString();
+        chat.addClientSystemMessage(source);
+        for (boolean smooth : List.of(true, false, true)) {
+            mod.kernel().settings().override(ChatStyle.SMOOTH, smooth);
+            var row = ((ChatStyle.View) chat).sbu$lines().getFirst();
+            var styles = new java.util.HashMap<Integer, Style>();
+            row.content().accept((index, style, code) -> {
+                styles.put(code, style);
+                return true;
+            });
+            String text = ChatStyle.plain(row.content());
+            Style plain = styles.getOrDefault((int) 'p', Style.EMPTY);
+            Style bold = styles.getOrDefault((int) 'x', Style.EMPTY);
+            int normalWidth = client.font.width(Component.literal("xxxxxxxx").setStyle(plain));
+            int boldWidth = client.font.width(Component.literal("xxxxxxxx").setStyle(bold));
+            String detail = " smooth=" + smooth + " text=" + text + " plain=" + plain + " bold=" + bold
+                    + " widths=" + normalWidth + "/" + boldWidth;
+            check.accept("party Markdown bold, hover, click, colour and original marks for copy" + detail,
+                    ChatStyle.smooth() == smooth && text.endsWith("☻ Name: p x i s u █")
+                            && row.parent().content().getString().equals(original)
+                            && !plain.isBold() && bold.isBold() && boldWidth > normalWidth
+                            && plain.getFont().equals(bold.getFont())
+                            && FontDescription.DEFAULT.equals(plain.getFont()) == !smooth
+                            && hover.equals(bold.getHoverEvent()) && click.equals(bold.getClickEvent())
+                            && bold.getColor() != null && bold.getColor().getValue() == 0x123456);
+            check.accept("party Markdown italic, strike, underline and spoiler" + detail + " styles=" + styles,
+                    styles.getOrDefault((int) 'i', Style.EMPTY).isItalic()
+                            && styles.getOrDefault((int) 's', Style.EMPTY).isStrikethrough()
+                            && styles.getOrDefault((int) 'u', Style.EMPTY).isUnderlined()
+                            && new HoverEvent.ShowText(Component.literal("z")).equals(
+                                    styles.getOrDefault((int) '█', Style.EMPTY).getHoverEvent()));
         }
     }
 

@@ -1340,6 +1340,10 @@ Nest them as in `**bring *two* rods**`. Keep marks against the words and start
 at a word boundary. Maths, links, clickable delimiters, NPCs and server lines stay literal.
 Use `\**literal**` to show the stars.
 
+Bold uses Minecraft's bold stroke in both smooth and vanilla chat. Switching the font
+rewraps old lines too. Smooth chat uses Minecraft's Unicode font for bold characters
+missing from Oxanium. Custom fonts, colours, hover text and click actions stay attached.
+
 Turn on `underline` for `__text__`, `spoilers` for `||text||` (hover the blocks to read)
 or `underscore` for `_text_` italics. All three start off. With underscore italics on,
 lowercase handles in the message can look like emphasis. Sender names are always excluded.

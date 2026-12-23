@@ -3,15 +3,51 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.*;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
+    @Test
+    void boldUsesTheCurrentChatFontWithoutChangingNeighboursOrEvents() {
+        var source = Style.EMPTY.withColor(0x123456)
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));
+        var action = source.withClickEvent(new ClickEvent.SuggestCommand("/party "));
+        var message = Component.literal("x **").setStyle(source)
+                .append(Component.literal("x界x").setStyle(action)).append("**");
+        var decision = Decision.inline(List.of(new Inline(2, 9, 2, Effect.BOLD)));
+        var medium = UiFonts.font(TextStyle.MEDIUM, UiFonts.guiScale());
+        for (boolean smooth : List.of(true, false, true)) {
+            var drawn = ChatFilterHook.decorate(message, message.getString(), decision, smooth);
+            var parts = drawn.getSiblings();
+            var plain = parts.getFirst().getStyle();
+            var bold = parts.getLast().getStyle();
+            String detail = "smooth=" + smooth + " " + drawn.getString() + " plain=" + plain + " bold=" + bold;
+            assertEquals("x x界x", drawn.getString(), detail);
+            assertEquals(source, plain, detail);
+            assertEquals(smooth ? action.withBold(true).withFont(medium) : action.withBold(true), bold, detail);
+            if (smooth) {
+                assertEquals(bold, parts.get(1).getStyle(), detail);
+                var fallback = parts.get(2);
+                assertEquals("界", fallback.getString(), detail);
+                assertTrue(fallback.getStyle().isBold(), detail);
+                assertNotEquals(medium, fallback.getStyle().getFont(), detail);
+                assertNotEquals(FontDescription.DEFAULT, fallback.getStyle().getFont(), detail);
+            }
+        }
+        var custom = action.withFont(UiFonts.font(TextStyle.BODY, 2));
+        var other = Component.literal("x **").append(Component.literal("x界x").setStyle(custom)).append("**");
+        var drawn = ChatFilterHook.decorate(other, other.getString(), decision, true);
+        assertEquals(custom.withBold(true), drawn.getSiblings().getLast().getStyle());
+    }
+
     @Test
     void inlineCombinesWithLegacyColourAndEventsButSkipsClickableDelimiters() {
         var action = Style.EMPTY.withClickEvent(new ClickEvent.SuggestCommand("/party "))

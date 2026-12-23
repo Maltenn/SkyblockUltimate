@@ -6,6 +6,9 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Effect;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,9 +17,11 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,6 +119,11 @@ public final class ChatFilterHook {
     }
 
     static Component decorate(Component message, String plain, ChatFilter.Decision decision) {
+        // Re-evaluate on each wrap, including old messages after a font change.
+        return decorate(message, plain, decision, !decision.inline().isEmpty() && ChatStyle.smooth());
+    }
+
+    static Component decorate(Component message, String plain, ChatFilter.Decision decision, boolean smooth) {
         var texts = new ArrayList<String>();
         var styles = new ArrayList<Style>();
         // Hypixel puts legacy codes inside literal text (live action bar and sidebar recordings,
@@ -150,7 +160,7 @@ public final class ChatFilterHook {
                         else if (rgb >= 0) style = style.withColor(rgb);
                         if (inline == null) {
                             line.append(Component.literal(texts.get(index).substring(start, end)).setStyle(style));
-                        } else inline.append(line, bases[index] + start, bases[index] + end, style);
+                        } else inline.append(line, bases[index] + start, bases[index] + end, style, smooth);
                     }
                     case ChatLayout.Addition(var insert) -> {
                         for (var span : insert.spans()) {
@@ -188,6 +198,8 @@ public final class ChatFilterHook {
 
     /** Overlay only at draw time. The text here already includes any streamer masks. */
     private static final class InlineRenderer {
+        private static final FontDescription UNICODE =
+                new FontDescription.Resource(Identifier.withDefaultNamespace("uniform"));
         private final String plain;
         private final ChatLayout.Ink[] ink;
         private final java.util.Map<ChatFilter.Inline, HoverEvent> spoilers = new java.util.HashMap<>();
@@ -198,7 +210,7 @@ public final class ChatFilterHook {
                     i -> original[i].getClickEvent() instanceof ClickEvent.OpenUrl);
         }
 
-        void append(MutableComponent line, int start, int end, Style base) {
+        void append(MutableComponent line, int start, int end, Style base, boolean smooth) {
             while (start < end) {
                 int from = start;
                 var run = ink[start++];
@@ -218,7 +230,27 @@ public final class ChatFilterHook {
                     text = "█".repeat(plain.codePointCount(from, start));
                     style = style.withHoverEvent(spoilers.computeIfAbsent(run.spoiler(), this::reveal));
                 }
-                line.append(Component.literal(text).setStyle(style));
+                if (smooth && effects.contains(Effect.BOLD) && FontDescription.DEFAULT.equals(style.getFont())) {
+                    appendSmoothBold(line, text, style);
+                } else {
+                    line.append(Component.literal(text).setStyle(style));
+                }
+            }
+        }
+
+        // StyledText converts default-font bold to the same cut as plain chat. Explicit fonts
+        // keep Minecraft's bold stroke and advance, including on the vanilla Unicode fallback.
+        private static void appendSmoothBold(MutableComponent line, String text, Style style) {
+            var medium = UiFonts.font(TextStyle.MEDIUM, UiFonts.guiScale());
+            for (int start = 0; start < text.length();) {
+                boolean covered = UiFonts.covers(text.codePointAt(start));
+                int end = start;
+                do {
+                    end += Character.charCount(text.codePointAt(end));
+                } while (end < text.length() && UiFonts.covers(text.codePointAt(end)) == covered);
+                line.append(Component.literal(text.substring(start, end))
+                        .setStyle(style.withFont(covered ? medium : UNICODE)));
+                start = end;
             }
         }
 
