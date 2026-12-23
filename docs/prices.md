@@ -1912,8 +1912,9 @@ enchantments, reforges and stars. Cards cannot open pages, export contents or sh
 theme; `MenuContents` has the menu (if the reader knows it) and the SkyBlock items in the menu's
 own slots, not the player's inventory. Panels rebuild only when the contents change or once a
 second, otherwise the cached draw list is replayed (`core.item.MenuPanelRegistry`). The platform
-(`platform.item.MenuExtras`) puts them right of the menu, or left when the screen is too narrow,
-and also draws the search box. The search box is our own drawing (not a vanilla text field), takes
+(`platform.item.MenuExtras`) draws the search box and places panels to the right or left of the
+menu, narrowing them to the wider free side when needed so slots, buttons, search and hover cards
+stay clear. The search box is our own drawing (not a vanilla text field), takes
 the keyboard only while focused, so typing "e" never closes the menu; the query logic is
 `core.item.ItemSearch` and `MenuSearchState`.
 
