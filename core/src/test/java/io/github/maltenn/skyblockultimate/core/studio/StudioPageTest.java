@@ -1,0 +1,511 @@
+package io.github.maltenn.skyblockultimate.core.studio;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
+import io.github.maltenn.skyblockultimate.core.custom.Template;
+import io.github.maltenn.skyblockultimate.core.hud.CardLook;
+import io.github.maltenn.skyblockultimate.core.hud.CardSample;
+import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
+import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The page as a player uses it: only clicks, keys and typed letters. */
+class StudioPageTest {
+    static final List<String> LISTED = List.of("v\tskyblock.purse\tLong\t", "v\tskyblock.bank\tString\t", "v\tskyblock.island\tString\t",
+            "v\tcookie.seconds_left\tLong\teveryday.cookie", "v\tcombat.kuudra_build_piles_left\tInteger\tcombat.kuudra_build",
+            "v\tcookie.active\tBoolean\teveryday.cookie", "v\thud.card\tElement\teveryday.cookie",
+            "e\tauction.sold\titems.auctions\titem,coins", "e\tevent.started\t\tevent,name");
+
+    @TempDir
+    Path folder;
+
+    private final ClientThread thread = new ClientThread();
+    private final List<String> shown = new ArrayList<>();
+    private final TreeSet<String> onHud = new TreeSet<>();
+    private final StudioPage.Memory memory = new StudioPage.Memory();
+    private final Clipboard.Memory clipboard = new Clipboard.Memory();
+    private Instant now = Instant.parse("2026-12-14T12:00:00Z");
+    private ValueRegistry values;
+    private CustomContent content;
+    private SimpleEventBus events;
+    private TriggerRegistry triggers;
+    private ChatFilterRegistry filters;
+    private StudioPage page;
+    private UiRoot root;
+    private int demos;
+    private int closed;
+
+    private final Alerts alerts = new Alerts() {
+        @Override
+        public void title(String text, double seconds) {
+            shown.add("title " + text);
+        }
+
+        @Override
+        public void chat(String text) {
+            shown.add("chat " + text);
+        }
+
+        @Override
+        public void line(String text, double seconds) {
+            shown.add("line " + text);
+        }
+
+        @Override
+        public void toast(String title, String text, double seconds) {
+            shown.add("toast " + text);
+        }
+
+        @Override
+        public void sound(Sound sound) {
+            shown.add("sound " + sound);
+        }
+    };
+
+    private final StudioPage.Host host = new StudioPage.Host() {
+        @Override
+        public Size card(Element card, DrawList out) {
+            return CardSample.record((Element.Box) card, Id.of("custom.preview"), CardLook.of(""), Themes.blocky(Themes.MODERN),
+                    new FixedWidthMeasurer(5, 9), out);
+        }
+
+        @Override
+        public void pickSound(String rule, Supplier<String> spec, Consumer<String> save) {
+            save.accept("ping");
+        }
+
+        @Override
+        public void openHud() {
+            shown.add("hud");
+        }
+
+        @Override
+        public void demo(Runnable effect) {
+            demos++;
+            effect.run();
+        }
+
+        @Override
+        public void play(SoundChoice choice) {
+            shown.add("try " + choice.spec());
+        }
+
+        @Override
+        public void close() {
+            closed++;
+        }
+    };
+
+    @BeforeEach
+    void start() {
+        thread.bindToCurrentThread();
+        values = new ValueRegistry(thread);
+        values.publish(new ValueKey<>(Id.of("skyblock.purse"), Long.class)).set(1_500_000L);
+        content = fresh();
+        events = new SimpleEventBus(thread, (owner, during, error) -> fail(error));
+        triggers = new TriggerRegistry(thread, (owner, during, error) -> fail(error));
+        filters = new ChatFilterRegistry(thread, (owner, during, error) -> fail(error));
+        content.start(events, triggers, widget -> {
+            onHud.add(widget.id().value());
+            return () -> onHud.remove(widget.id().value());
+        }, filters);
+    }
+
+    private CustomContent fresh() {
+        return new CustomContent(thread, values, alerts, (InstantSource) () -> now, (owner, during, error) -> fail(error),
+                folder.resolve("custom.json"), Runnable::run, problem -> { });
+    }
+
+    private void open(Boolean rules) {
+        open(rules, new Names(LISTED, id -> id.equals("combat.kuudra_build") ? "Kuudra build" : ""));
+    }
+
+    private void open(Boolean rules, Names names) {
+        page = new StudioPage(content, values, names, host, memory, rules);
+        var clock = new AnimationClock();
+        clock.setReducedMotion(true);
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock, clipboard));
+        root.resize(new Rect(0, 0, 480, 270));
+        root.focus(page.first());
+        draw();
+    }
+
+    private String draw() {
+        var painter = new RecordingPainter();
+        page.repaint();
+        root.render(painter);
+        return String.join("\n", painter.calls);
+    }
+
+    private void click(Rect at) {
+        var event = new PointerEvent(at.x() + Math.min(5, at.width() / 2), at.y() + Math.min(5, at.height() / 2), PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        root.pointerUp(event);
+        draw();
+    }
+
+    private void click(Component c) {
+        assertNotNull(c);
+        root.focus(c);
+        draw();
+        click(c.bounds());
+    }
+
+    private void click(String button) {
+        click(root.focusOrder().stream().filter(c -> c.label().equals(button)).findFirst().orElseThrow(() -> new AssertionError(button)));
+    }
+
+    /** The {@code index}th part of a strip. */
+    private void choose(String id, int index) {
+        var strip = (Segmented) page.control(id);
+        click(strip);
+        click(strip.segment(index));
+    }
+
+    private void key(Key key) {
+        root.key(new KeyEvent(key, 0));
+        draw();
+    }
+
+    private void type(String text) {
+        text.codePoints().forEach(root::typed);
+        draw();
+    }
+
+    private String json() {
+        content.flush();
+        return content.toJson();
+    }
+
+    @Test
+    void nothingYetOffersTheExamplesAndOneMakesAWidgetThatStandsInTheHud() {
+        open(false);
+        assertTrue(page.choosing());
+        assertTrue(draw().contains("Start from an example"));
+        assertTrue(page.starts().row(1).width() > 200);
+        click(page.starts().row(1));
+        assertEquals("Purse and bank", content.widgets().getFirst().title());
+        assertEquals(List.of("custom.purse_and_bank"), List.copyOf(onHud));
+        assertEquals("", page.message());
+        assertEquals(List.of("Purse: 1.5M", "Bank: 20.5M"), page.preview().lines());
+        assertEquals(List.of("Bank"), page.preview().made(), "only what has no value now is an example");
+        assertTrue(draw().contains("Example values: Bank"));
+    }
+
+    @Test
+    void aWidgetIsBuiltWithoutABrace() {
+        open(false);
+        key(Key.ENTER);
+        assertEquals("line0", focusedId());
+        assertEquals("Write a line or insert a value", page.message());
+        click(page.control("valueline0"));
+        assertTrue(page.picking());
+        type("purse");
+        assertEquals("skyblock.purse", page.picker().chosen().id());
+        assertTrue(draw().contains("1.5M"), "what it is now stands beside it");
+        key(Key.ENTER);
+        assertFalse(page.picking());
+        assertEquals("Purse: {skyblock.purse:short}", content.widgets().getFirst().lines().getFirst().source());
+        assertFalse(draw().contains("{"), "no braces on the page");
+        type(" coins");
+        key(Key.ENTER);
+        type("second");
+        key(Key.TAB);
+        assertEquals(List.of("Purse: {skyblock.purse:short} coins", "second"),
+                content.widgets().getFirst().lines().stream().map(Template::source).toList());
+        assertEquals(List.of("custom.my_widget"), List.copyOf(onHud));
+    }
+
+    @Test
+    void aRenamedWidgetKeepsItsPlaceAndItsId() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "b"));
+        open(false);
+        click(page.control("name"));
+        key(Key.END);
+        type(" first");
+        key(Key.TAB);
+        assertEquals(List.of("one", "two"), content.widgets().stream().map(CustomContent.CustomWidget::id).toList());
+        assertEquals("one first", content.widgets().getFirst().title());
+        assertEquals("custom.one", content.widgets().getFirst().hudId().value());
+    }
+
+    @Test
+    void aRuleIsBuiltByClicksAndRunsAndTryingItChangesNothing() {
+        open(true);
+        click(page.starts().row(0));
+        assertEquals("chat", focusedId());
+        type("RARE DROP");
+        click(page.control("texttitle"));
+        assertEquals("Pick something for it to do", page.message());
+        click(page.control("valuetexttitle"));
+        key(Key.ENTER);
+        assertEquals("", page.message());
+        assertEquals("{message}", content.rules().getFirst().title().orElseThrow().source());
+        click(page.control("sound"));
+        String before = json();
+        click("Try it");
+        assertEquals(List.of("title RARE DROP", "try ping"), shown);
+        assertEquals(1, demos);
+        assertEquals(before, json());
+        shown.clear();
+        events.post(new ChatReceived("RARE DROP! Ink Wand"));
+        assertEquals(List.of("title RARE DROP! Ink Wand", "sound PING"), shown);
+    }
+
+    @Test
+    void hidingIsOnlyThereForChatAndTryingItOnlySaysSo() {
+        content.putRule(RuleSpec.parse("joins", "chat \" joined\" do hide"));
+        open(true);
+        assertNotNull(page.control("hide"));
+        click("Try it");
+        assertEquals("The line would be hidden", page.message());
+        assertEquals(0, demos);
+        assertEquals(List.of(), shown);
+        choose("when", 1);
+        assertFalse(draw().contains("Chat line"), "an event has no line to hide");
+        assertEquals("Pick the event", page.message());
+        assertEquals("chat contains \" joined\"", content.rules().getFirst().describe().split("when ")[1].split(",")[0], "what cannot be saved waits");
+        assertTrue(page.list().valueText().contains("Not saved"));
+        click(page.control("event"));
+        type("sold");
+        key(Key.ENTER);
+        assertEquals("Pick something for it to do", page.message());
+        click(page.control("texttoast"));
+        click(page.control("valuetexttoast"));
+        key(Key.DOWN);
+        key(Key.ENTER);
+        assertEquals("trigger auction.sold", content.rules().getFirst().when().trigger().map(t -> "trigger " + t).orElseThrow());
+        assertEquals("{coins:short}", content.rules().getFirst().toast().orElseThrow().source());
+        assertFalse(content.rules().getFirst().hide());
+        click(page.control("texttitle"));
+        clipboard.set("{message}");
+        root.key(new KeyEvent(Key.V, 2));
+        assertEquals("\"Message\" may be empty here", page.message(), "a chat rule has it, this event not");
+    }
+
+    @Test
+    void aSimpleConditionIsPickedAndAnyOtherStaysAsWritten() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        choose("only", 1);
+        assertEquals("Pick a value to compare", page.message());
+        click(page.control("compare"));
+        type("purse");
+        key(Key.ENTER);
+        assertEquals("to", focusedId());
+        type("2m");
+        key(Key.TAB);
+        assertEquals("skyblock.purse > 2000000", content.widgets().getFirst().showIf().orElseThrow().source());
+        assertTrue(draw().contains("Hidden right now"));
+        choose("only", 0);
+        assertTrue(content.widgets().getFirst().showIf().isEmpty());
+
+        String odd = "skyblock.purse  >  5 and  not cookie.active";
+        content.putWidget(content.widgets().getFirst().withShowIf(Optional.of(
+                io.github.maltenn.skyblockultimate.core.custom.Expression.parse(odd))));
+        open(false);
+        assertEquals(odd, ((TextField) page.control("raw")).state().text());
+        click(page.control("name"));
+        type("x");
+        key(Key.TAB);
+        assertEquals(odd, content.widgets().getFirst().showIf().orElseThrow().source());
+    }
+
+    @Test
+    void lookingAroundWritesNothingAndAnEditOnlyItsOwnField() throws Exception {
+        String file = """
+                {
+                 "note": "mine", "widgets": [
+                  {"id":"a","lines":["{skyblock.purse:short}  {{} x","{nobody.knows}"],"showIf":"skyblock.purse>1","color":7},
+                  {"id":"Bad Id","lines":["x"]}],
+                 "rules": [ {"name":"r","chatMatches":"^(?<who>\\\\w+) (.*)$","title":"{who} {2}","cooldown":3,"mood":"good"},
+                  {"name":"e","trigger":"auction.sold","sound_choice":"game:minecraft:block.bell.use 0.5 1","enabled":false},
+                  {"name":"from later","does":"what"} ]
+                }""";
+        Files.writeString(folder.resolve("custom.json"), file);
+        content = fresh();
+        content.load();
+        assertEquals(2, content.unreadable());
+        open(false);
+        assertTrue(draw().contains("2 not readable, kept in custom.json"));
+        for (int tab = 0; tab < 2; tab++) {
+            for (int row = 0; row < page.list().at() + 2 && row < (tab == 0 ? 1 : 2); row++) {
+                click(page.list().row(row));
+                for (var c : List.copyOf(root.focusOrder())) if (c instanceof TextField) click(c);
+                for (int i = 0; i < 40; i++) key(Key.TAB);
+            }
+            click("New");
+            key(Key.ESCAPE);
+            if (tab == 0) click(((Segmented) page.children().getFirst()).segment(1));
+        }
+        assertTrue(page.rules());
+        page.commit();
+        content.flush();
+        assertEquals(file, Files.readString(folder.resolve("custom.json")), "not one byte");
+
+        click(page.list().row(0));
+        click(page.control("wait"));
+        key(Key.END);
+        type("0");
+        key(Key.TAB);
+        content.flush();
+        String after = Files.readString(folder.resolve("custom.json"));
+        for (String kept : List.of("\"note\"", "\"color\"", "Bad Id", "\"mood\"", "from later", "nobody.knows", "skyblock.purse>1",
+                "game:minecraft:block.bell.use 0.5 1")) {
+            assertTrue(after.contains(kept), kept + " in " + after);
+        }
+        assertEquals(30, content.rules().getFirst().cooldownSeconds());
+    }
+
+    @Test
+    void whatCannotBeSavedWaitsAndIsThereWhenThePageOpensAgain() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "b"));
+        open(false);
+        click(page.control("line0"));
+        key(Key.END);
+        key(Key.BACKSPACE);
+        click(page.list().row(1));
+        assertEquals("a", content.widgets().getFirst().lines().getFirst().source());
+        open(null);
+        click(page.list().row(0));
+        assertEquals("Write a line or insert a value", page.message());
+        click(page.control("line0"));
+        type("c");
+        key(Key.TAB);
+        assertEquals("", page.message());
+        assertEquals("c", content.widgets().getFirst().lines().getFirst().source());
+    }
+
+    @Test
+    void deletingAsksOnceAndEndsAtTheExamples() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        click("Delete");
+        assertEquals(1, content.widgets().size());
+        click("Sure?");
+        assertEquals(0, content.widgets().size());
+        assertTrue(page.choosing());
+        key(Key.ESCAPE);
+        click("Done");
+        assertEquals(1, closed);
+    }
+
+    @Test
+    void theKeyboardReachesEverythingAndTheNarratorKnowsWhereItIs() {
+        content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title \"{message}\""));
+        open(true);
+        var seen = new TreeSet<String>();
+        for (int i = 0; i < 60; i++) {
+            key(Key.TAB);
+            seen.add(focusedId());
+            assertFalse(page.label().isBlank());
+            Rect at = root.focused().bounds();
+            assertTrue(at.y() >= 0 && at.bottom() <= 270, "in view: " + root.focused().label() + " " + at);
+        }
+        assertTrue(seen.containsAll(List.of("name", "on", "when", "chat", "only", "texttitle", "valuetexttitle", "sound", "hide", "wait")), seen.toString());
+        root.focus(page.control("wait"));
+        assertTrue(page.label().startsWith("Rules, drop, Wait, Seconds between two runs, 0"), page.label());
+        root.focus(page.control("texttitle"));
+        assertTrue(page.label().contains("Big text"), page.label());
+        assertTrue(page.label().contains("The whole line"), page.label());
+        assertFalse(page.label().contains("{"), page.label());
+        key(Key.DOWN);
+        assertEquals("textline", focusedId());
+    }
+
+    @Test
+    void theMostThereCanBeStaysQuickAndSaysWhenItIsFull() {
+        for (int i = 0; i < CustomContent.MAX_WIDGETS; i++) content.putWidget(widget("w" + i, "{skyblock.purse}"));
+        for (int i = 0; i < CustomContent.MAX_RULES; i++) content.putRule(RuleSpec.parse("r" + i, "chat x" + i + " do title x"));
+        var lines = new ArrayList<>(LISTED);
+        for (int i = 0; i < 3_600; i++) lines.add("v\tgroup" + i % 120 + ".value_" + i + "\tLong\t");
+        open(false, new Names(lines, id -> ""));
+        click("New");
+        assertEquals("100 is the most. Delete one first", page.message());
+        assertTrue(page.list().liveRows() < 30);
+        click(page.control("line0"));
+        long from = System.nanoTime();
+        click(page.control("valueline0"));
+        for (char c : "value 35".toCharArray()) type(String.valueOf(c));
+        for (int i = 0; i < 200; i++) key(Key.DOWN);
+        long took = (System.nanoTime() - from) / 1_000_000;
+        assertTrue(took < 3_000, "209 inputs with a drawing after each took " + took + " ms");
+        open(true);
+        for (int i = 0; i < 250; i++) key(Key.DOWN);
+        assertEquals(199, page.list().at());
+    }
+
+    @Test
+    void everyExampleOpensAndIsNotEmpty() {
+        for (var example : Examples.WIDGETS) {
+            open(false, new Names(List.of(), id -> ""));
+            if (!page.choosing()) click("New");
+            click(page.starts().row(Examples.WIDGETS.indexOf(example) + 1));
+            assertEquals("", page.message(), example.title());
+        }
+        assertEquals(8, content.widgets().size());
+        content.widgets().forEach(w -> content.removeWidget(w.id()));
+        for (var example : Examples.RULES) {
+            open(true);
+            if (!page.choosing()) click("New");
+            click(page.starts().row(Examples.RULES.indexOf(example) + 1));
+            assertEquals("", page.message(), example.rule().name());
+        }
+        assertEquals(8, content.rules().size());
+    }
+
+    private String focusedId() {
+        for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "raw", "texttitle", "valuetexttitle",
+                "textline", "texttoast", "textchat", "sound", "hide", "wait", "line0", "line1", "add")) {
+            if (page.control(id) != null && page.control(id) == root.focused()) return id;
+        }
+        return root.focused() == null ? "none" : root.focused().label();
+    }
+
+    private static CustomContent.CustomWidget widget(String id, String line) {
+        return new CustomContent.CustomWidget(id, List.of(Template.parse(line)), Optional.empty());
+    }
+
+}

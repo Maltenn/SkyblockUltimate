@@ -368,22 +368,27 @@ final class SbuCommands {
         return ClientCommands.literal("widget")
                 .executes(ctx -> listWidgets(ctx, mod))
                 .then(ClientCommands.literal("list").executes(ctx -> listWidgets(ctx, mod)))
+                .then(ClientCommands.literal("edit").executes(ctx -> {
+                    mod.requestStudio(false);
+                    return 1;
+                }))
                 .then(ClientCommands.literal("add")
                         .then(ClientCommands.argument("text", StringArgumentType.greedyString())
                                 .executes(ctx -> putWidget(ctx, mod, mod.services().custom().freeWidgetId()))))
                 .then(ClientCommands.literal("set")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.string())
                                 .then(ClientCommands.argument("text", StringArgumentType.greedyString())
                                         .executes(ctx -> putWidget(ctx, mod, StringArgumentType.getString(ctx, "name"))))))
                 .then(ClientCommands.literal("if")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.string())
                                 .then(ClientCommands.argument("condition", StringArgumentType.greedyString())
                                         .executes(ctx -> widgetCondition(ctx, mod)))))
                 .then(ClientCommands.literal("remove")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> {
                                     String name = StringArgumentType.getString(ctx, "name");
-                                    say(ctx, mod.services().custom().removeWidget(name)
+                                    var custom = mod.services().custom();
+                                    say(ctx, custom.widget(name).map(found -> custom.removeWidget(found.id())).orElse(false)
                                             ? "Removed widget " + name : "No widget called " + name);
                                     return 1;
                                 })));
@@ -1040,12 +1045,16 @@ final class SbuCommands {
         return ClientCommands.literal("rule")
                 .executes(ctx -> listRules(ctx, mod))
                 .then(ClientCommands.literal("list").executes(ctx -> listRules(ctx, mod)))
+                .then(ClientCommands.literal("edit").executes(ctx -> {
+                    mod.requestStudio(true);
+                    return 1;
+                }))
                 .then(ClientCommands.literal("add")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.string())
                                 .then(ClientCommands.argument("rule", StringArgumentType.greedyString())
                                         .executes(ctx -> addRule(ctx, mod)))))
                 .then(ClientCommands.literal("remove")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> {
                                     String name = StringArgumentType.getString(ctx, "name");
                                     say(ctx, mod.services().custom().removeRule(name)
@@ -1053,10 +1062,10 @@ final class SbuCommands {
                                     return 1;
                                 })))
                 .then(ClientCommands.literal("on")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> switchRule(ctx, mod, true))))
                 .then(ClientCommands.literal("off")
-                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> switchRule(ctx, mod, false))));
     }
 
@@ -1066,9 +1075,8 @@ final class SbuCommands {
         try {
             List<Template> lines = Arrays.stream(StringArgumentType.getString(ctx, "text").split(" \\| "))
                     .map(Template::parse).toList();
-            Optional<Expression> showIf = custom.widgets().stream().filter(w -> w.id().equals(name)).findFirst()
-                    .flatMap(CustomContent.CustomWidget::showIf);
-            custom.putWidget(new CustomContent.CustomWidget(name, lines, showIf));
+            custom.putWidget(custom.widget(name).map(w -> w.withLines(lines))
+                    .orElseGet(() -> new CustomContent.CustomWidget(name, lines, Optional.empty())));
             say(ctx, "Widget " + name + " saved. Move it with /sbu hud; see the value names with /sbu values");
             return 1;
         } catch (IllegalArgumentException e) {
@@ -1081,7 +1089,7 @@ final class SbuCommands {
         CustomContent custom = mod.services().custom();
         String name = StringArgumentType.getString(ctx, "name");
         String condition = StringArgumentType.getString(ctx, "condition");
-        var widget = custom.widgets().stream().filter(w -> w.id().equals(name)).findFirst();
+        var widget = custom.widget(name);
         if (widget.isEmpty()) {
             ctx.getSource().sendError(Component.literal("[SBU] No widget called " + name));
             return 0;
@@ -1089,7 +1097,7 @@ final class SbuCommands {
         try {
             Optional<Expression> showIf = condition.equalsIgnoreCase("always") ? Optional.empty()
                     : Optional.of(Expression.parse(condition));
-            custom.putWidget(new CustomContent.CustomWidget(name, widget.get().lines(), showIf));
+            custom.putWidget(widget.get().withShowIf(showIf));
             say(ctx, showIf.isEmpty() ? "Widget " + name + " is always shown"
                     : "Widget " + name + " shows only while: " + condition);
             return 1;
@@ -1102,11 +1110,11 @@ final class SbuCommands {
     private static int listWidgets(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var widgets = mod.services().custom().widgets();
         if (widgets.isEmpty()) {
-            say(ctx, "No custom widgets yet. Example: /sbu widget add Purse: {skyblock.purse:short}");
+            say(ctx, "No custom widgets yet. Make one with /sbu widget edit");
             return 1;
         }
         for (var widget : widgets) {
-            say(ctx, widget.id() + ": " + String.join(" | ", widget.lines().stream().map(Template::source).toList())
+            say(ctx, widget.id() + (widget.title().equals(widget.id()) ? "" : " (" + widget.title() + ")") + ": " + String.join(" | ", widget.lines().stream().map(Template::source).toList())
                     + widget.showIf().map(e -> " §7(if " + e.source() + ")").orElse(""));
         }
         return 1;
@@ -1128,7 +1136,7 @@ final class SbuCommands {
     private static int listRules(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var rules = mod.services().custom().rules();
         if (rules.isEmpty()) {
-            say(ctx, "No rules yet. Example: /sbu rule add drop chat \"RARE DROP\" do title \"{message}\" sound bell");
+            say(ctx, "No rules yet. Make one with /sbu rule edit");
             return 1;
         }
         rules.forEach(rule -> say(ctx, rule.describe()));

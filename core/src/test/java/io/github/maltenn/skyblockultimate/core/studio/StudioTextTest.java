@@ -1,0 +1,70 @@
+package io.github.maltenn.skyblockultimate.core.studio;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.core.studio.Names.Kind;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class StudioTextTest {
+    private static final Names NAMES = new Names(StudioPageTest.LISTED,
+            id -> id.equals("combat.kuudra_build") ? "Kuudra build" : id.equals("everyday.cookie") ? "Booster Cookie" : "");
+
+    @Test
+    void aTextComesBackAsItWas() {
+        for (String text : List.of("", "plain", "{a.b}", "{a.b:short} and {c:comma}{d}", "a {{} b", "}", "Purse: {skyblock.purse:short} §a", "{ a.b }")) {
+            var values = new TemplateText();
+            assertEquals(text, values.source(values.read(text)));
+        }
+    }
+
+    @Test
+    void onlyValuesInPastedTextBecomeValues() {
+        var values = new TemplateText();
+        String read = values.paste("x {skyblock.purse:short} {not a value} {");
+        assertEquals("x {skyblock.purse:short} {{}not a value} {{}", values.source(read));
+    }
+
+    @Test
+    void oneComparisonIsRead() {
+        var read = Condition.read("skyblock.purse >= 1_000", id -> Kind.NUMBER).orElseThrow();
+        assertEquals(new Condition("skyblock.purse", Kind.NUMBER, ">=", "1_000"), read);
+        assertEquals("skyblock.purse >= 1000", read.source());
+        assertEquals("a \"b\" \\", Condition.read("x == " + new Condition("x", Kind.TEXT, "==", "a \"b\" \\").source().substring(5), id -> Kind.TEXT)
+                .orElseThrow().to());
+        for (String more : List.of("a == 1 and b == 2", "not a", "a", "a == b", "(a == 1)", "a > \"x\"")) {
+            assertEquals(Optional.empty(), Condition.read(more, id -> Kind.NUMBER), more);
+        }
+    }
+
+    @Test
+    void amountsAreWrittenAsPlayersWriteThem() {
+        assertEquals("1500000", Condition.amount("1.5m").orElseThrow());
+        assertEquals("1500", Condition.amount("1,500").orElseThrow());
+        assertEquals("-2.5", Condition.amount(" -2.50 ").orElseThrow());
+        assertTrue(Condition.amount("many").isEmpty());
+    }
+
+    @Test
+    void idsBecomeWords() {
+        assertEquals("Purse", NAMES.name("skyblock.purse"));
+        assertEquals("Piles left", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().name());
+        assertEquals("Kuudra build", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().group());
+        assertEquals("Booster Cookie: Active", NAMES.name("cookie.active"));
+        assertEquals(Kind.TIME, NAMES.value("cookie.seconds_left").orElseThrow().kind());
+        assertTrue(NAMES.value("hud.card").isEmpty(), "a card cannot stand in a line");
+        assertEquals("Time to Dark Auction", Names.derived("event.dark_auction.seconds", "", Kind.TIME));
+        assertEquals(List.of("item", "coins"), NAMES.event("auction.sold").orElseThrow().fields());
+    }
+
+    @Test
+    void anyWordOfTheNameTheGroupOrTheIdFinds() {
+        var piles = NAMES.value("combat.kuudra_build_piles_left").orElseThrow();
+        assertEquals(0, Names.match(piles, "pil"));
+        assertEquals(1, Names.match(piles, "left piles"));
+        assertEquals(2, Names.match(piles, "kuudra piles"));
+        assertEquals(3, Names.match(piles, "combat.kuudra"));
+        assertEquals(-1, Names.match(piles, "garden"));
+    }
+}

@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -34,16 +35,19 @@ import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -70,8 +74,17 @@ public final class CustomContent {
     private static final Pattern WIDGET_ID = Pattern.compile("[a-z0-9_]{1,32}");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-    /** A custom HUD widget. Its HUD id is {@code custom.<id>}. */
-    public record CustomWidget(String id, List<Template> lines, Optional<Expression> showIf) {
+    /**
+     * A custom HUD widget. Its HUD id is {@code custom.<id>}, so it keeps its place when the player gives it
+     * another {@code name}.
+     */
+    public record CustomWidget(String id, List<Template> lines, Optional<Expression> showIf, Optional<String> name) {
+        public static final int MAX_NAME = 32;
+
+        public CustomWidget(String id, List<Template> lines, Optional<Expression> showIf) {
+            this(id, lines, showIf, Optional.empty());
+        }
+
         public CustomWidget {
             if (!WIDGET_ID.matcher(id).matches()) {
                 throw new IllegalArgumentException("widget names use a-z, 0-9 and _ only (up to 32): " + id);
@@ -81,6 +94,22 @@ public final class CustomContent {
                 throw new IllegalArgumentException("a widget has 1 to " + MAX_LINES + " lines");
             }
             Objects.requireNonNull(showIf);
+            if (name.isPresent() && (name.get().isBlank() || name.get().length() > MAX_NAME)) {
+                throw new IllegalArgumentException("a widget name has 1 to " + MAX_NAME + " characters");
+            }
+        }
+
+        /** What the player calls it. */
+        public String title() {
+            return name.orElse(id);
+        }
+
+        public CustomWidget withLines(List<Template> value) {
+            return new CustomWidget(id, value, showIf, name);
+        }
+
+        public CustomWidget withShowIf(Optional<Expression> value) {
+            return new CustomWidget(id, lines, value, name);
         }
 
         public Id hudId() {
@@ -216,6 +245,12 @@ public final class CustomContent {
     private final Map<String, CustomWidget> widgets = new LinkedHashMap<>();
     private final Map<String, Rule> rules = new LinkedHashMap<>();
     private final Map<String, Instant> lastFired = new HashMap<>();
+    /** The fields each trigger had last, as example data for a rule on it. */
+    private final Map<Id, Map<String, Object>> lastFields = new HashMap<>();
+    /** The file as it was read, so what we do not know or could not read is still there after a save. */
+    private JsonObject root = new JsonObject();
+    private final List<Stored> widgetEntries = new ArrayList<>();
+    private final List<Stored> ruleEntries = new ArrayList<>();
     private final Map<String, Subscription> shown = new HashMap<>();
     private final List<Subscription> listeners = new ArrayList<>();
     private Hud hud;
@@ -224,6 +259,36 @@ public final class CustomContent {
     private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
+
+    /** One entry of the file: {@code key} is null when it could not be read. */
+    private static final class Stored {
+        String key;
+        /** As it stands in the file, or null for a new entry. */
+        final JsonElement raw;
+        /** What we understood of it. */
+        final JsonObject known;
+
+        Stored(String key, JsonElement raw, JsonObject known) {
+            this.key = key;
+            this.raw = raw;
+            this.known = known;
+        }
+
+        /** The entry with only the fields changed that differ from what was read. */
+        JsonElement write(JsonObject now) {
+            if (raw == null) return now;
+            if (now.equals(known)) return raw;
+            JsonObject out = raw.getAsJsonObject().deepCopy();
+            Set<String> names = new LinkedHashSet<>(known.keySet());
+            names.addAll(now.keySet());
+            for (String name : names) {
+                if (Objects.equals(known.get(name), now.get(name))) continue;
+                if (now.has(name)) out.add(name, now.get(name));
+                else out.remove(name);
+            }
+            return out;
+        }
+    }
 
     public CustomContent(ClientThread thread, ValueReader values, Alerts alerts, InstantSource clock, ErrorSink errors,
                          Path file, Executor io, Consumer<String> problems) {
@@ -277,9 +342,16 @@ public final class CustomContent {
             throw new IllegalArgumentException("at most " + MAX_WIDGETS + " custom widgets");
         }
         hide(widget.id());
-        widgets.put(widget.id(), widget);
+        if (widgets.put(widget.id(), widget) == null) widgetEntries.add(new Stored(widget.id(), null, null));
         show(widget);
         changed();
+    }
+
+    /** The widget with this id, else with this name in any case. */
+    public Optional<CustomWidget> widget(String idOrName) {
+        CustomWidget exact = widgets.get(idOrName);
+        return exact != null ? Optional.of(exact)
+                : widgets.values().stream().filter(w -> w.title().equalsIgnoreCase(idOrName.strip())).findFirst();
     }
 
     /** A free widget name: {@code widget1}, {@code widget2} ... */
@@ -296,6 +368,7 @@ public final class CustomContent {
         if (widgets.remove(id) == null) {
             return false;
         }
+        widgetEntries.removeIf(e -> id.equals(e.key));
         hide(id);
         changed();
         return true;
@@ -308,7 +381,7 @@ public final class CustomContent {
         try {
             shown.put(widget.id(), hud.add(HudWidget.builder(widget.hudId().value())
                     .show(Show.ALWAYS) // the player made it, so it shows
-                    .name(widget.id())
+                    .name(widget.title())
                     .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
                     .content(reader -> content(widget, reader))
                     .build()));
@@ -334,7 +407,9 @@ public final class CustomContent {
         for (Template line : widget.lines()) {
             lines.add(Ui.line(line.render(lookup)));
         }
-        return Ui.card(lines.toArray(Element[]::new));
+        // The HUD folds a card to two lines. Here the player wrote each one, so they count as one block.
+        return lines.size() <= Ui.DEFAULT_ROWS ? Ui.card(lines.toArray(Element[]::new))
+                : Ui.card(new Element.Flow(false, lines, Ui.ROW_GAP, Align.START));
     }
 
     private static Object byName(ValueReader reader, String name) {
@@ -356,8 +431,60 @@ public final class CustomContent {
         if (!rules.containsKey(rule.name()) && rules.size() >= MAX_RULES) {
             throw new IllegalArgumentException("at most " + MAX_RULES + " rules");
         }
-        rules.put(rule.name(), rule);
+        if (rules.put(rule.name(), rule) == null) ruleEntries.add(new Stored(rule.name(), null, null));
         changed();
+    }
+
+    /** Replaces the rule called {@code before}, which may get another name. It keeps its place and its cooldown. */
+    public void putRule(String before, Rule rule) {
+        thread.check("CustomContent.putRule");
+        if (before.equals(rule.name()) || !rules.containsKey(before)) {
+            putRule(rule);
+            return;
+        }
+        if (rules.containsKey(rule.name())) {
+            throw new IllegalArgumentException("another rule has that name");
+        }
+        Map<String, Rule> next = new LinkedHashMap<>();
+        rules.forEach((name, old) -> next.put(name.equals(before) ? rule.name() : name, name.equals(before) ? rule : old));
+        rules.clear();
+        rules.putAll(next);
+        ruleEntries.stream().filter(e -> before.equals(e.key)).forEach(e -> e.key = rule.name());
+        Instant last = lastFired.remove(before);
+        if (last != null) lastFired.put(rule.name(), last);
+        changed();
+    }
+
+    /** Whether the rule's condition holds for these fields and the current values. */
+    public boolean holds(Rule rule, Map<String, Object> fields) {
+        return rule.condition().isEmpty() || rule.condition().get().test(lookup(fields));
+    }
+
+    /**
+     * Shows once what the rule does, whether it is on, waiting or its condition holds. Changes nothing: no
+     * cooldown starts, no other rule hears of it.
+     *
+     * @param sound plays the rule's sound
+     */
+    public void attempt(Rule rule, Map<String, Object> fields, Consumer<SoundChoice> sound) {
+        thread.check("CustomContent.attempt");
+        act(rule, lookup(fields), sound);
+        rule.replace().ifPresent(t -> alerts.chat(t.render(lookup(fields))));
+    }
+
+    /** The fields this trigger had when it last fired, or empty when it has not yet. */
+    public Map<String, Object> lastFields(Id trigger) {
+        return lastFields.getOrDefault(trigger, Map.of());
+    }
+
+    /** How many entries of the file could not be read. They stay in it as they are. */
+    public int unreadable() {
+        return (int) java.util.stream.Stream.concat(widgetEntries.stream(), ruleEntries.stream())
+                .filter(e -> e.key == null).count();
+    }
+
+    private Function<String, Object> lookup(Map<String, Object> fields) {
+        return name -> fields.containsKey(name) ? fields.get(name) : byName(values, name);
     }
 
     public boolean removeRule(String name) {
@@ -365,6 +492,7 @@ public final class CustomContent {
         boolean removed = rules.remove(name) != null;
         if (removed) {
             lastFired.remove(name);
+            ruleEntries.removeIf(e -> name.equals(e.key));
             changed();
         }
         return removed;
@@ -449,6 +577,7 @@ public final class CustomContent {
     }
 
     void onTrigger(Id trigger, Map<String, Object> fields) {
+        lastFields.put(trigger, fields);
         for (Rule rule : List.copyOf(rules.values())) {
             if (rule.enabled() && rule.when().trigger().filter(trigger::equals).isPresent()) {
                 run(rule, fields);
@@ -458,7 +587,7 @@ public final class CustomContent {
 
     private void run(Rule rule, Map<String, Object> fields) {
         try {
-            Function<String, Object> lookup = name -> fields.containsKey(name) ? fields.get(name) : byName(values, name);
+            Function<String, Object> lookup = lookup(fields);
             if (rule.condition().isPresent() && !rule.condition().get().test(lookup)) {
                 return;
             }
@@ -468,17 +597,21 @@ public final class CustomContent {
                 return;
             }
             lastFired.put(rule.name(), now);
-            rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
-            rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
-            rule.soundChoice().ifPresent(choice -> {
+            act(rule, lookup, choice -> {
                 if (alerts instanceof AlertCenter center) center.play("rule:" + rule.name(), choice);
                 else alerts.play(choice);
             });
-            rule.line().ifPresent(t -> alerts.line(t.render(lookup), 3));
-            rule.toast().ifPresent(t -> alerts.toast(rule.name(), t.render(lookup), 5));
         } catch (RuntimeException e) {
             errors.report(OWNER, "rule " + rule.name(), e);
         }
+    }
+
+    private void act(Rule rule, Function<String, Object> lookup, Consumer<SoundChoice> sound) {
+        rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
+        rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
+        rule.soundChoice().ifPresent(sound);
+        rule.line().ifPresent(t -> alerts.line(t.render(lookup), 3));
+        rule.toast().ifPresent(t -> alerts.toast(rule.name(), t.render(lookup), 5));
     }
 
     // Storage ----------------------------------------------------------------------------------
@@ -514,7 +647,10 @@ public final class CustomContent {
             Optional<byte[]> bytes = AtomicFiles.read(file, CustomContent::isReadable);
             if (bytes.isEmpty()) {
                 if (Files.exists(file)) {
-                    problems.accept("custom.json could not be read; custom widgets and rules are empty");
+                    // The next save writes a new file, so the damaged one stays beside it.
+                    Files.copy(file, file.resolveSibling("custom.damaged.json"), StandardCopyOption.REPLACE_EXISTING);
+                    problems.accept("custom.json could not be read; custom widgets and rules are empty. "
+                            + "It is kept as custom.damaged.json");
                 }
                 return;
             }
@@ -533,29 +669,45 @@ public final class CustomContent {
     }
 
     void loadJson(String json) {
-        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        root = JsonParser.parseString(json).getAsJsonObject();
+        List.of(widgetEntries, ruleEntries).forEach(List::clear);
+        widgets.clear();
+        rules.clear();
         for (JsonElement element : array(root, "widgets")) {
             try {
-                JsonObject o = element.getAsJsonObject();
-                List<Template> lines = new ArrayList<>();
-                for (JsonElement line : array(o, "lines")) {
-                    lines.add(Template.parse(line.getAsString()));
-                }
-                CustomWidget widget = new CustomWidget(o.get("id").getAsString(), lines,
-                        text(o, "showIf").map(Expression::parse));
+                CustomWidget widget = widgetFrom(element.getAsJsonObject());
+                twice(widgetEntries, widget.id());
                 widgets.put(widget.id(), widget);
+                widgetEntries.add(new Stored(widget.id(), element, json(widget)));
             } catch (RuntimeException e) {
+                widgetEntries.add(new Stored(null, element, null));
                 problems.accept("A custom widget in custom.json was skipped: " + e.getMessage());
             }
         }
         for (JsonElement element : array(root, "rules")) {
             try {
                 Rule rule = ruleFrom(element.getAsJsonObject());
+                twice(ruleEntries, rule.name());
                 rules.put(rule.name(), rule);
+                ruleEntries.add(new Stored(rule.name(), element, json(rule)));
             } catch (RuntimeException e) {
+                ruleEntries.add(new Stored(null, element, null));
                 problems.accept("A rule in custom.json was skipped: " + e.getMessage());
             }
         }
+    }
+
+    /** The last of two entries with one name counts. The other stays in the file, unused. */
+    private static void twice(List<Stored> entries, String key) {
+        entries.stream().filter(e -> key.equals(e.key)).forEach(e -> e.key = null);
+    }
+
+    static CustomWidget widgetFrom(JsonObject o) {
+        List<Template> lines = new ArrayList<>();
+        for (JsonElement line : array(o, "lines")) {
+            lines.add(Template.parse(line.getAsString()));
+        }
+        return new CustomWidget(o.get("id").getAsString(), lines, text(o, "showIf").map(Expression::parse), text(o, "name"));
     }
 
     static Rule ruleFrom(JsonObject o) {
@@ -580,49 +732,59 @@ public final class CustomContent {
 
     /** The whole content as JSON, as saved in {@code custom.json}. */
     public String toJson() {
-        JsonObject root = new JsonObject();
-        root.addProperty("version", 1);
-        JsonArray widgetArray = new JsonArray();
-        for (CustomWidget widget : widgets.values()) {
-            JsonObject o = new JsonObject();
-            o.addProperty("id", widget.id());
-            JsonArray lines = new JsonArray();
-            widget.lines().forEach(l -> lines.add(l.source()));
-            o.add("lines", lines);
-            widget.showIf().ifPresent(e -> o.addProperty("showIf", e.source()));
-            widgetArray.add(o);
+        JsonObject out = root.deepCopy();
+        if (!out.has("version")) out.addProperty("version", 1);
+        put(out, "widgets", widgetEntries, key -> json(widgets.get(key)));
+        put(out, "rules", ruleEntries, key -> json(rules.get(key)));
+        return GSON.toJson(out);
+    }
+
+    private static void put(JsonObject out, String name, List<Stored> entries, Function<String, JsonObject> now) {
+        if (entries.isEmpty() && out.has(name) && !out.get(name).isJsonArray()) return;
+        JsonArray all = new JsonArray();
+        for (Stored entry : entries) {
+            all.add(entry.key == null ? entry.raw : entry.write(now.apply(entry.key)));
         }
-        root.add("widgets", widgetArray);
-        JsonArray ruleArray = new JsonArray();
-        for (Rule rule : rules.values()) {
-            JsonObject o = new JsonObject();
-            o.addProperty("name", rule.name());
-            o.addProperty("enabled", rule.enabled());
-            rule.when().chatContains().ifPresent(t -> o.addProperty("chatContains", t));
-            rule.when().chatMatches().ifPresent(p -> o.addProperty("chatMatches", p.pattern()));
-            rule.when().trigger().ifPresent(t -> o.addProperty("trigger", t.value()));
-            rule.condition().ifPresent(e -> o.addProperty("if", e.source()));
-            rule.title().ifPresent(t -> o.addProperty("title", t.source()));
-            rule.chat().ifPresent(t -> o.addProperty("chat", t.source()));
-            rule.soundChoice().ifPresent(choice -> {
-                if (choice.cue().isPresent()) o.addProperty("sound", choice.name());
-                if (choice.cue().isEmpty() || choice.volume() != 1 || choice.pitch() != 1) {
-                    o.addProperty("sound_choice", choice.spec());
-                }
-            });
-            if (rule.hide()) {
-                o.addProperty("hide", true);
+        out.add(name, all);
+    }
+
+    private static JsonObject json(CustomWidget widget) {
+        JsonObject o = new JsonObject();
+        o.addProperty("id", widget.id());
+        widget.name().ifPresent(n -> o.addProperty("name", n));
+        JsonArray lines = new JsonArray();
+        widget.lines().forEach(l -> lines.add(l.source()));
+        o.add("lines", lines);
+        widget.showIf().ifPresent(e -> o.addProperty("showIf", e.source()));
+        return o;
+    }
+
+    private static JsonObject json(Rule rule) {
+        JsonObject o = new JsonObject();
+        o.addProperty("name", rule.name());
+        o.addProperty("enabled", rule.enabled());
+        rule.when().chatContains().ifPresent(t -> o.addProperty("chatContains", t));
+        rule.when().chatMatches().ifPresent(p -> o.addProperty("chatMatches", p.pattern()));
+        rule.when().trigger().ifPresent(t -> o.addProperty("trigger", t.value()));
+        rule.condition().ifPresent(e -> o.addProperty("if", e.source()));
+        rule.title().ifPresent(t -> o.addProperty("title", t.source()));
+        rule.chat().ifPresent(t -> o.addProperty("chat", t.source()));
+        rule.soundChoice().ifPresent(choice -> {
+            if (choice.cue().isPresent()) o.addProperty("sound", choice.name());
+            if (choice.cue().isEmpty() || choice.volume() != 1 || choice.pitch() != 1) {
+                o.addProperty("sound_choice", choice.spec());
             }
-            rule.replace().ifPresent(t -> o.addProperty("replace", t.source()));
-            rule.line().ifPresent(t -> o.addProperty("bar", t.source()));
-            rule.toast().ifPresent(t -> o.addProperty("toast", t.source()));
-            if (rule.cooldownSeconds() > 0) {
-                o.addProperty("cooldown", rule.cooldownSeconds());
-            }
-            ruleArray.add(o);
+        });
+        if (rule.hide()) {
+            o.addProperty("hide", true);
         }
-        root.add("rules", ruleArray);
-        return GSON.toJson(root);
+        rule.replace().ifPresent(t -> o.addProperty("replace", t.source()));
+        rule.line().ifPresent(t -> o.addProperty("bar", t.source()));
+        rule.toast().ifPresent(t -> o.addProperty("toast", t.source()));
+        if (rule.cooldownSeconds() > 0) {
+            o.addProperty("cooldown", rule.cooldownSeconds());
+        }
+        return o;
     }
 
     private static JsonArray array(JsonObject o, String name) {

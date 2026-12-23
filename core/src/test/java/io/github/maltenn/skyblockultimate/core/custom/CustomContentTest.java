@@ -214,4 +214,41 @@ class CustomContentTest {
                 CustomContent.When.chatContains("a"), Optional.empty(), Optional.empty(), Optional.empty(),
                 Optional.empty(), 0));
     }
+
+    @Test
+    void aSaveKeepsWhatItDoesNotKnowAndTheOrder() {
+        CustomContent content = content();
+        content.loadJson("{\"extra\":{\"a\":1},\"widgets\":[{\"id\":\"a\",\"lines\":[\"x\"],\"color\":7},{\"id\":\"a\",\"lines\":[\"twice\"]},5],"
+                + "\"rules\":[{\"name\":\"one\",\"chatContains\":\"x\",\"title\":\"t\",\"mood\":\"good\"},{\"name\":\"broken\"},"
+                + "{\"name\":\"two\",\"chatContains\":\"y\",\"title\":\"t\"}]}");
+        var one = content.rules().getFirst();
+        content.putRule("one", RuleSpec.parse("uno", "chat x do title new"));
+        assertThrows(IllegalArgumentException.class, () -> content.putRule("uno", RuleSpec.parse("two", "chat x do title new")));
+        assertEquals("one", one.name());
+        assertEquals(List.of("uno", "two"), content.rules().stream().map(CustomContent.Rule::name).toList());
+        String json = content.toJson().replaceAll("\\s+", "");
+        assertEquals("{\"extra\":{\"a\":1},\"widgets\":[{\"id\":\"a\",\"lines\":[\"x\"],\"color\":7},{\"id\":\"a\",\"lines\":[\"twice\"]},5],"
+                + "\"rules\":[{\"name\":\"uno\",\"chatContains\":\"x\",\"title\":\"new\",\"mood\":\"good\"},{\"name\":\"broken\"},"
+                + "{\"name\":\"two\",\"chatContains\":\"y\",\"title\":\"t\"}],\"version\":1}", json);
+    }
+
+    @Test
+    void aFileThatCannotBeReadIsKeptBeside() throws Exception {
+        java.nio.file.Files.writeString(folder.resolve("custom.json"), "{ \"widgets\": [ oops");
+        CustomContent content = content();
+        content.load();
+        content.putRule(RuleSpec.parse("r", "chat x do title y"));
+        content.flush();
+        assertEquals("{ \"widgets\": [ oops", java.nio.file.Files.readString(folder.resolve("custom.damaged.json")));
+    }
+
+    @Test
+    void tryingARuleStartsNoWaitAndSaysWhetherItsConditionHolds() {
+        CustomContent content = content();
+        var rule = RuleSpec.parse("r", "chat x if n > 3 do title \"{n}\" cooldown 60");
+        content.attempt(rule, Map.of("n", 5L), choice -> { });
+        assertEquals(List.of("title 5"), shown);
+        assertEquals(false, content.holds(rule, Map.of("n", 1L)));
+        assertEquals(true, content.holds(rule, Map.of("n", 4L)));
+    }
 }
