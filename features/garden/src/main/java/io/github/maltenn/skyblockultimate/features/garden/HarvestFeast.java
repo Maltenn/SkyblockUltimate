@@ -32,8 +32,8 @@ import java.util.OptionalLong;
 /** Displays only what Ted's menus have supplied on this profile. */
 @RegisterFeature(id = "garden.harvest_feast")
 public final class HarvestFeast implements Feature {
-    static final Setting<Boolean> ANYWHERE = Setting.toggle("garden.harvest_feast.anywhere", false);
-    static final Setting<Long> ROWS = Setting.wholeNumber("garden.harvest_feast.rows", 4, 1, 8);
+    public static final Setting<Boolean> ANYWHERE = Setting.toggle("garden.harvest_feast.anywhere", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("garden.harvest_feast.rows", 4, 1, 8);
     static final ValueKey<String> CROPS = ValueKey.of("garden.feast_crops", String.class);
     static final ValueKey<String> NEXT = ValueKey.of("garden.feast_next", String.class);
     static final ValueKey<Boolean> OUTDATED = ValueKey.of("garden.feast_outdated", Boolean.class);

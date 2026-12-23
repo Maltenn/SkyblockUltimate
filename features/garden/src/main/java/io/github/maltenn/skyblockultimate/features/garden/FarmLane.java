@@ -30,15 +30,15 @@ import java.util.Objects;
 @RegisterFeature(id = "garden.lane_alerts", islands = {"garden"})
 public final class FarmLane implements Feature {
     static final String ID = "garden.lane_alerts";
-    public static final Setting<Long> BEFORE = Setting.wholeNumber(ID + ".seconds_before", 3, 1, 10);
+    public static final Setting<Long> BEFORE = Setting.wholeNumber(ID + ".seconds_before", 3, 1, 10).main();
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
     public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "off", "off", "ping", "bell");
     public static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);
-    public static final Setting<Boolean> THROUGH = Setting.toggle(ID + ".through_walls", true);
+    public static final Setting<Boolean> THROUGH = Setting.toggle(ID + ".through_walls", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> MIN_PASS = Setting.wholeNumber(ID + ".min_pass", 10, 4, 60);
-    public static final Setting<Boolean> FORGET = Setting.toggle(ID + ".forget", false);
+    public static final Setting<Boolean> FORGET = Setting.toggle(ID + ".forget", false).more();
 
     public static final ValueKey<String> HEADING = ValueKey.of("garden.lane_heading", String.class);
     public static final ValueKey<Long> BLOCKS = ValueKey.of("garden.lane_blocks_left", Long.class);

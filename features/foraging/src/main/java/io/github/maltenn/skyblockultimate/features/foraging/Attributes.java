@@ -23,11 +23,11 @@ public final class Attributes implements Feature {
     private static final String PREFIX = "foraging.attributes.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
-    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more();
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> BAZAAR_PANEL = Setting.toggle(PREFIX + "bazaar_panel", true);
-    public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true);
-    public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true);
+    public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true).more();
+    public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true).more();
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "level", "name");

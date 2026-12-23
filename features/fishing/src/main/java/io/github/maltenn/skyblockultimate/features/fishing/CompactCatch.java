@@ -20,10 +20,10 @@ import java.time.InstantSource;
 @RegisterFeature(id = "fishing.compact_catch")
 public final class CompactCatch implements Feature {
     static final Setting<Boolean> ENABLED = Setting.toggle("fishing.compact_catch.enabled", true);
-    static final Setting<Boolean> DOUBLE_HOOK = Setting.toggle("fishing.compact_catch.double_hook", true);
-    static final Setting<Boolean> SHORTEN = Setting.toggle("fishing.compact_catch.shorten", true);
-    static final Setting<Boolean> KEEP_RARE = Setting.toggle("fishing.compact_catch.keep_rare", false);
-    static final Setting<Boolean> HOVER = Setting.toggle("fishing.compact_catch.hover", true);
+    public static final Setting<Boolean> DOUBLE_HOOK = Setting.toggle("fishing.compact_catch.double_hook", true);
+    public static final Setting<Boolean> SHORTEN = Setting.toggle("fishing.compact_catch.shorten", true);
+    public static final Setting<Boolean> KEEP_RARE = Setting.toggle("fishing.compact_catch.keep_rare", false);
+    public static final Setting<Boolean> HOVER = Setting.toggle("fishing.compact_catch.hover", true);
 
     @Override
     public void activate(FeatureContext context) {

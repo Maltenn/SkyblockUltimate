@@ -29,10 +29,10 @@ import java.util.Objects;
 
 @RegisterFeature(id = "garden.rare_crops", islands = {"garden"})
 public final class RareCrops implements Feature {
-    static final Setting<String> ALERT = Setting.choice("garden.rare_crops.alert", "very", "off", "very", "all");
-    static final Setting<Boolean> ALWAYS = Setting.toggle("garden.rare_crops.always", false);
-    static final Setting<Long> ROWS = Setting.wholeNumber("garden.rare_crops.rows", 4, 1, 8);
-    static final Setting<Boolean> TIERS = Setting.toggle("garden.rare_crops.tiers", true);
+    public static final Setting<String> ALERT = Setting.choice("garden.rare_crops.alert", "very", "off", "very", "all");
+    public static final Setting<Boolean> ALWAYS = Setting.toggle("garden.rare_crops.always", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("garden.rare_crops.rows", 4, 1, 8);
+    public static final Setting<Boolean> TIERS = Setting.toggle("garden.rare_crops.tiers", true);
     static final ValueKey<String> LAST = ValueKey.of("garden.rare_crop_last", String.class);
     static final ValueKey<Long> SESSION = ValueKey.of("garden.rare_crop_session", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("garden.rare_crop_total", Long.class);

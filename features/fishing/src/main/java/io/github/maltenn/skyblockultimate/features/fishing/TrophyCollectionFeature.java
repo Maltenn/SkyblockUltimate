@@ -52,16 +52,16 @@ import java.util.Set;
 public final class TrophyCollectionFeature implements Feature {
     static final Id TRACKER = Id.of("trophy_collection");
     private static final String PREFIX = "fishing.trophy_collection.";
-    static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    static final Setting<Boolean> RANK_ALERT = Setting.toggle(PREFIX + "rank_alert", true);
-    static final Setting<Boolean> KEEP_BAIT = Setting.toggle(PREFIX + "keep_bait", true);
-    static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
-    static final Setting<Boolean> FILLET_TOOLTIP = Setting.toggle(PREFIX + "fillet_tooltip", true);
-    static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
-    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
-    static final Setting<Long> SELL_MARGIN = Setting.wholeNumber(PREFIX + "sell_margin", 20, 0, 500);
-    static final Setting<Long> STALE_HINT_DAYS = Setting.wholeNumber(PREFIX + "stale_hint_days", 7, 1, 60);
-    static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> RANK_ALERT = Setting.toggle(PREFIX + "rank_alert", true);
+    public static final Setting<Boolean> KEEP_BAIT = Setting.toggle(PREFIX + "keep_bait", true);
+    public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
+    public static final Setting<Boolean> FILLET_TOOLTIP = Setting.toggle(PREFIX + "fillet_tooltip", true);
+    public static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
+    public static final Setting<Long> SELL_MARGIN = Setting.wholeNumber(PREFIX + "sell_margin", 20, 0, 500);
+    public static final Setting<Long> STALE_HINT_DAYS = Setting.wholeNumber(PREFIX + "stale_hint_days", 7, 1, 60);
+    public static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
 
     static final ValueKey<Long> CELLS = ValueKey.of("trophy.cells", Long.class);
     static final ValueKey<Long> FISH_FOUND = ValueKey.of("trophy.fish_found", Long.class);

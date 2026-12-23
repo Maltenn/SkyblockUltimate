@@ -43,7 +43,7 @@ public final class TotemOfCorruption implements Feature {
     public static final Setting<Boolean> RING = Setting.toggle("fishing.totem.ring", true);
     public static final Setting<Boolean> LABEL = Setting.toggle("fishing.totem.label", true);
     public static final Setting<String> RING_COLOR = Setting.text("fishing.totem.ring_color", "");
-    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60);
+    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle("fishing.totem.warn_sound", true);
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("fishing.totem.range_warning", true);
 

@@ -31,13 +31,13 @@ import java.util.Map;
 public final class CreatureRoutes implements Feature {
     private static final String PREFIX = "fishing.creature_routes.";
     static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
-    static final Setting<Boolean> NESSIE = Setting.toggle(PREFIX + "nessie", true);
-    static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "nessie_marker", true);
-    static final Setting<Boolean> READY = Setting.toggle(PREFIX + "nessie_ready", true);
-    static final Setting<Boolean> PUDDLE = Setting.toggle(PREFIX + "puddle", true);
-    static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "puddle_seconds", 40, 30, 50);
-    static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
+    public static final Setting<Boolean> NESSIE = Setting.toggle(PREFIX + "nessie", true);
+    public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "nessie_marker", true);
+    public static final Setting<Boolean> READY = Setting.toggle(PREFIX + "nessie_ready", true);
+    public static final Setting<Boolean> PUDDLE = Setting.toggle(PREFIX + "puddle", true);
+    public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "puddle_seconds", 40, 30, 50);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
 
     static final ValueKey<String> DESTINATION = ValueKey.of("fishing.nessie_destination", String.class);
     static final ValueKey<Long> SECONDS = ValueKey.of("fishing.puddle_seconds", Long.class);

@@ -32,11 +32,11 @@ public final class VisitorWorld implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle("garden.visitor_world.labels", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle("garden.visitor_world.outline", false);
     public static final Setting<Boolean> HIDE_CLICK = Setting.toggle("garden.visitor_world.hide_click", true);
-    public static final Setting<Boolean> USE_VALUE = Setting.toggle("garden.visitor_world.use_value", true);
+    public static final Setting<Boolean> USE_VALUE = Setting.toggle("garden.visitor_world.use_value", true).more();
     public static final Setting<Boolean> ALERT = Setting.toggle("garden.visitor_world.alert", true);
     public static final Setting<Boolean> REFUSE_TINT = Setting.toggle("garden.visitor_world.refuse_tint", true);
     public static final Setting<Boolean> PANEL = Setting.toggle("garden.visitor_world.panel", true);
-    public static final Setting<Boolean> FIRST_OFFER = Setting.toggle("garden.visitor_world.first_offer", true);
+    public static final Setting<Boolean> FIRST_OFFER = Setting.toggle("garden.visitor_world.first_offer", true).more();
     public static final Setting<String> REWARDS = Setting.text("garden.visitor_world.rewards",
             String.join(", ", VisitorRewards.defaults()));
     public static final ValueKey<Long> NEW = ValueKey.of("garden.visitors_new", Long.class);

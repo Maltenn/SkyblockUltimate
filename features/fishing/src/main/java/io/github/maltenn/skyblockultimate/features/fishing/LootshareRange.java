@@ -52,10 +52,10 @@ public final class LootshareRange implements Feature {
     public static final Setting<Boolean> HELPER = Setting.toggle(PREFIX + "helper", false);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     public static final Setting<Long> RINGS = Setting.wholeNumber(PREFIX + "rings", 1, 1, 3);
-    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true);
+    public static final Setting<Boolean> EDGE_LABEL = Setting.toggle(PREFIX + "edge_label", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> LEFT_ALERT = Setting.toggle(PREFIX + "left_alert", true);
-    public static final Setting<Boolean> MISSED_ALERT = Setting.toggle(PREFIX + "missed_alert", false);
+    public static final Setting<Boolean> MISSED_ALERT = Setting.toggle(PREFIX + "missed_alert", false).more();
     public static final Setting<Boolean> CALL_ALERT = Setting.toggle(PREFIX + "call_alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Long> CONFIRM_SECONDS = Setting.wholeNumber(PREFIX + "confirm_seconds", 5, 1, 15);

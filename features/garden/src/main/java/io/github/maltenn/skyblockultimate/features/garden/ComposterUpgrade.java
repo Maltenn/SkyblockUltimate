@@ -18,10 +18,10 @@ import java.util.*;
 public final class ComposterUpgrade implements Feature, Tooltips.ShiftProvider {
     private static final ComposterInputs INPUTS = ComposterInputs.load();
     private static final String PREFIX = "garden.composter_upgrade.";
-    public static final Setting<Long> REFILL_HOURS = Setting.wholeNumber(PREFIX + "refill_hours", 0, 0, 168);
-    public static final Setting<Boolean> COUNT_BRASS = Setting.toggle(PREFIX + "count_brass", true);
+    public static final Setting<Long> REFILL_HOURS = Setting.wholeNumber(PREFIX + "refill_hours", 0, 0, 168).more();
+    public static final Setting<Boolean> COUNT_BRASS = Setting.toggle(PREFIX + "count_brass", true).more();
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
     public static final Setting<Boolean> TINT = Setting.toggle(PREFIX + "tint", true);

@@ -34,16 +34,16 @@ import java.util.OptionalDouble;
 @RegisterFeature(id = "foraging.shards")
 public final class ShardTracker implements Feature {
     private static final String PREFIX = "foraging.shards.";
-    static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
-    static final Setting<Boolean> TRACK_SENT = Setting.toggle(PREFIX + "track_sent", true);
-    static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
+    public static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
+    public static final Setting<Boolean> TRACK_SENT = Setting.toggle(PREFIX + "track_sent", true);
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
             "insta_sell", "sell_order", "none");
-    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
-    static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
-    static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
-    static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
-    static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 1_000_000_000);
-    static final Setting<Boolean> ALERT_SOUND = Setting.toggle(PREFIX + "alert_sound", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
+    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
+    public static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
+    public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
+    public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 1_000_000_000);
+    public static final Setting<Boolean> ALERT_SOUND = Setting.toggle(PREFIX + "alert_sound", false);
 
     public static final ValueKey<Long> SESSION = ValueKey.of("foraging.shards_session", Long.class);
     public static final ValueKey<Long> TOTAL = ValueKey.of("foraging.shards_total", Long.class);

@@ -34,7 +34,7 @@ public final class Critters implements Feature {
     public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
             "clicked", "nearest", "off");
     /** Maximum distance to a live critter in blocks. */
-    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48).main();
     /** Show live names and distances. */
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     /** Announce new sightings locally. */
@@ -48,7 +48,7 @@ public final class Critters implements Feature {
     /** Search distance for learned places in blocks. */
     public static final Setting<Long> SPOT_RANGE = Setting.wholeNumber(PREFIX + "spot_range", 200, 32, 500);
     /** Draw beams over suggested places. */
-    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", false);
+    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", false).more();
     /** Seconds to skip a checked place. */
     public static final Setting<Long> RECHECK_SECONDS = Setting.wholeNumber(PREFIX + "recheck_seconds", 120, 10, 1800);
     /** Comma-separated kind=RRGGBB colours. */

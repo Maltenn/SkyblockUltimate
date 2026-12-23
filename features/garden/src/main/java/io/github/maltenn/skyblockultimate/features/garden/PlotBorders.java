@@ -53,8 +53,8 @@ public final class PlotBorders implements Feature {
     public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
     public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
-    public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true);
-    public static final Setting<Boolean> NEIGHBOUR = Setting.toggle(PREFIX + "neighbour_label", true);
+    public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true).more();
+    public static final Setting<Boolean> NEIGHBOUR = Setting.toggle(PREFIX + "neighbour_label", true).more();
     public static final Setting<Boolean> BUILD_LIMIT = Setting.toggle(PREFIX + "build_limit", true);
     public static final Setting<Boolean> THROUGH = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF5599FF");
