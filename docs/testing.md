@@ -41,3 +41,10 @@ the tab list of a run that is over. "It fails otherwise" is not a reason.
 
 The check has tests of its own (`AfterEveryTestTest`): a feature that repeats itself or trusts its save
 must fail.
+
+## What a feature may cost
+
+`BudgetTest` (in `bench`) plays the live recordings and made-up scenes through every feature and fails when one takes
+more than its share. A new menu, mob or sidebar feature that no scene reaches is not measured: add it to `Scenes` or
+`AreaScenes`, name a value of the feature that must change, and give the work a limit in `Budget`.
+[own-cost.md](own-cost.md) has the rules and the numbers.

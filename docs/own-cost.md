@@ -24,7 +24,7 @@ every second.
 
 ## The budget
 
-`BudgetTest` (in `:bench`, part of `./gradlew build`, about 30 seconds) fails when one feature costs
+`BudgetTest` (in `:bench`, part of `./gradlew build`, about a minute) fails when one feature costs
 more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
 the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
@@ -38,7 +38,7 @@ The recordings hold no inventory, draw no player slots and have no Diana event, 
 a full inventory of 36 stacks with 17 lore lines where one stack changes at a time, those slots drawn with and without
 a menu, Diana's event in the Hub (spade and blade, Griffin, burrows, a creature, price updates) and the West Village
 in the Rift. Every card is shown and every text is made up or a catalogue example. `:bench:run` lists them like the
-rest, about 4 seconds in all, and `BudgetTest` checks them against `Budget.SCENES`.
+rest, and `BudgetTest` checks them against `Budget.SCENES`.
 
 - The first 36 steps of a scene are not counted. They hold what happens once, such as learning an item.
 - The clock moves 50 ms a tick and nothing is random. Two runs give the same bytes within a few percent.
@@ -65,6 +65,46 @@ pickup log were made cheaper after it (Everyday results, second review):
 `Rarity.parse` and the catalogue's `compiled` were left as they are. In these scenes and the recordings `parse` never
 met unknown text, and `compiled` threw only while features start, 106 times per island change (`CompactCatch` and
 `ChatCompact` ask for patterns that are not in the catalogue).
+
+### Menus, Kuudra, crowds, dungeon, harvest (#1258)
+
+`AreaScenes` plays what the second reviews could only measure in local scenes, right after the scenes above and with the
+same rules: 36 uncounted steps, no randomness, no text from a recording. Its limits are in `Budget.AREAS`.
+
+- **Menus:** Hunting Box, Attribute Menu, Confirm Fusion, Fusion Box, Heart of the Forest, a Bestiary page, Heart of the
+  Mountain, Croesus and the Party Finder. Each repaint changes one icon, and the others come as new objects that say the
+  same. Work: the repaint, then the `slots` marks, then every `panel` beside the menu.
+- **Kuudra:** 30 mobs with tags (four losing health), three crates, six supply tags, a walking player, a changing
+  inventory and purse. Then the Isle, where the purse changes and an Infernal key is out of reach.
+- **Crowds:** 40 Sludges with labels in the Crystal Hollows, and 60 mobs of which two or three are starred in the Hub.
+- **Dungeon:** an F7 run from Mort to Maxor with split timers, a sidebar every second and ten starred mobs.
+- **Garden and mining:** a harvest is the block, the hoe's counter and the XP line. A mined block is a gemstone and its XP.
+- Each scene names a value (for the Fusion Box a slot mark) that has to change while it plays. If it does not, the bench
+  stops: a scene the feature ignores measures nothing. `BudgetTest` also asks for the feature by name.
+- In these scenes the observers of a value are charged to their feature, not to the value.
+- The registry of the menu panels does not name the feature either, so `core.menu_panels` is all of them together.
+- Not covered: opening another page, hover cards, terminals, the boss phases after Maxor's first line.
+
+Two runs on 2026-12-23 (Windows, JDK 25) gave the same bytes within 6 %. The costliest, bytes per event:
+
+| Work | Bytes |
+| --- | --- |
+| Heart of the Mountain, repaint / panel / slots | HotM costs 204,800, HotM 23,900 / 585,200 / 4,700 |
+| Hunting Box, repaint / panel | 83,100 / 20,600 |
+| Attribute Menu, repaint / panel | Attributes 69,900, Diana gear 6,300 / 13,600 |
+| Heart of the Forest, repaint / panel / slots | 36,700 / 52,300 / 1,900 |
+| Bestiary, repaint / panel / slots | 22,100 / 19,500 / slot text 21,000 |
+| Fusion Box / Confirm Fusion, repaint | 15,400 / 10,000 |
+| Party Finder / Croesus, repaint | 15,700 / 14,900 |
+| Kuudra, mobs | Health 2,100, supplies 1,800 |
+| Purse, in Kuudra / on the Isle | Profile viewer 11,800 / 11,800, Kuudra keys 6,000 / 8,300 |
+| 40 Sludges, player walking / 60 mobs | Sludge crowds 7,000 / Diana info 2,100 |
+| Dungeon, sidebar / mobs / frame | Teammates 4,700 / starred 7,700 / splits 4,600 |
+| Harvest / mined block | Farming weight 14,200, profile viewer 8,700 / mining weight 3,700 |
+
+Still large, for a later review: the mountain tree plans and draws all perks again when one changes, the Hunting Box and
+the Attribute Menu work every shard out again, and the profile viewer follows every purse change. Menu focus takes about
+0.1 ms for a repaint of the shard menus, with hardly any memory.
 
 The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
 mostly loading classes, a few milliseconds per feature, so it is done behind the loading bar (up to 15 ms per tick)

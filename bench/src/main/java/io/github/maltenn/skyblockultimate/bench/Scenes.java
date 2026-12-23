@@ -44,15 +44,15 @@ import java.util.TreeMap;
 /**
  * Play the recordings do not hold: a full inventory, its slots on screen, Diana's event and the Rift. Every text is made
  * up or an example from the pattern catalogue. Each kind of work has its own name, so {@link Budget} limits it apart
- * from the recordings.
+ * from the recordings. {@link AreaScenes} plays menus, fights and harvests after them.
  *
  * <p>The first {@value #SETTLE} steps of a scene are not counted: they hold what happens once, such as learning an item.
  */
 final class Scenes {
     /** Work done because a value changed. The value registry does not name the feature, so it has one owner. */
     static final Id HELD = Id.of("skyblock.held_item");
-    private static final int STEPS = 180;
-    private static final int SETTLE = 36;
+    static final int STEPS = 180;
+    static final int SETTLE = 36;
     private static final int SLOTS = 36;
     private static final int LORE = 17;
     private static final long MILLIS_PER_TICK = 50;
@@ -63,15 +63,15 @@ final class Scenes {
             "PERSONAL_COMPACTOR_7000", "PET", "ENCHANTED_BOOK", "MYTHOS_CLOAK", "TURBOMAX_VACUUM", "THEORETICAL_HOE_WHEAT_3",
             "ENCHANTED_DIAMOND", "GRIFFIN_FEATHER", "ENCHANTED_GOLD", "ROTTEN_FLESH", "COBBLESTONE", "SUPERBOOM_TNT"};
 
-    private final ReplayHarness game;
+    final ReplayHarness game;
     private final Painter painter;
     private final Map<String, Bench.Cost> table;
     private final HudSpace space;
-    private final long[] millis;
+    final long[] millis;
     private final SkyblockItem[] slots = new SkyblockItem[SLOTS];
     private final ValuePublisher<SkyblockItem> held;
-    private Vec3 feet = new Vec3(.5, 70, .5);
-    private boolean counted;
+    Vec3 feet = new Vec3(.5, 70, .5);
+    boolean counted;
 
     private Scenes(ReplayHarness game, long[] millis, Painter painter, Map<String, Bench.Cost> table) {
         this.game = game;
@@ -123,6 +123,7 @@ final class Scenes {
         scenes.inventory();
         scenes.diana();
         scenes.rift();
+        new AreaScenes(scenes).play();
     }
 
     private void inventory() {
@@ -222,7 +223,7 @@ final class Scenes {
     }
 
     /** One new world: the clock, the place and the profile. None of it is counted. */
-    private void join(String server, String mode, String area) {
+    void join(String server, String mode, String area) {
         work("", () -> game.warp(server, mode, "Apple", PROFILE));
         accept("", sidebar("⏣ " + area, "Purse: 1,234,567"));
         for (int i = 0; i < 40; i++) {
@@ -230,7 +231,7 @@ final class Scenes {
         }
     }
 
-    private void fill() {
+    void fill() {
         for (int slot = 0; slot < SLOTS; slot++) {
             slots[slot] = item(slot, 0);
         }
@@ -238,7 +239,7 @@ final class Scenes {
     }
 
     /** One stack becomes another one, as a counter or a pickup does. The other stacks stay the same objects. */
-    private void changeOne(int step, String name) {
+    void changeOne(int step, String name) {
         int slot = step % SLOTS;
         slots[slot] = item(slot, step + 1);
         var snapshot = snapshot();
@@ -312,18 +313,21 @@ final class Scenes {
         }
     }
 
-    private void hold(String name, SkyblockItem item) {
-        work(name, () -> {
-            Id before = CostMeter.enter(HELD);
-            try {
-                held.set(item);
-            } finally {
-                CostMeter.leave(before);
-            }
-        });
+    void hold(String name, SkyblockItem item) {
+        work(name, () -> take(item));
     }
 
-    private static Facts.Scoreboard sidebar(String area, String money) {
+    /** The item comes into the hand, or changes there. */
+    void take(SkyblockItem item) {
+        Id before = CostMeter.enter(HELD);
+        try {
+            held.set(item);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    static Facts.Scoreboard sidebar(String area, String money) {
         return new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" Late Winter 12th"),
                 GameText.of(" 6:30pm ☽"), GameText.of(" " + area), GameText.of(""), GameText.of(money),
                 GameText.of("Bits: 1,200"), GameText.of(""), GameText.of("www.hypixel.net")));
@@ -386,29 +390,29 @@ final class Scenes {
         }
     }
 
-    private void tick(String name) {
+    void tick(String name) {
         millis[0] += MILLIS_PER_TICK;
         work(name, () -> game.ticks(1));
     }
 
-    private void frame(String name) {
+    void frame(String name) {
         work(name, () -> game.hud().frame(painter, space, Map.of(), null));
     }
 
-    private void say(String name, String line) {
+    void say(String name, String line) {
         accept(name, new Facts.Chat(GameText.of(line), false));
     }
 
-    private void accept(String name, Fact fact) {
+    void accept(String name, Fact fact) {
         work(name, () -> game.accept(fact));
     }
 
-    private void post(String name, Event event) {
+    void post(String name, Event event) {
         work(name, () -> game.kernel().events().post(event));
     }
 
     /** Work without a name, and the first steps of a scene, go to a table nobody reads. */
-    private void work(String name, Runnable work) {
+    void work(String name, Runnable work) {
         Bench.measure(counted && !name.isEmpty() ? table : new TreeMap<>(),
                 counted && !name.isEmpty() ? name : "not counted", work);
     }
