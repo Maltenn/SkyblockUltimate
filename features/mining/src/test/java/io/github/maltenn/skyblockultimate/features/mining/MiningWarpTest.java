@@ -90,17 +90,21 @@ class MiningWarpTest {
     }
 
     @Test void abilityReadyComesOnceFromChatAndTab() {
+        List<String> lines = new ArrayList<>();
+        var line = ValueKey.of("sbu.alert.line", String.class);
+        values.observe(line, ignored -> values.get(line).ifPresent(lines::add));
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         tab("Pickaxe Ability:", " Mining Speed Boost: 3s");
         wait(3);
         chat("Mining Speed Boost is now available!");
         tab("Pickaxe Ability:", " Mining Speed Boost: 1s");
         tab("Pickaxe Ability:", " Mining Speed Boost: Available");
-        assertEquals(1, said("title Mining Speed Boost ready"), game.alerts().toString());
+        assertEquals(List.of("Mining Speed Boost ready"), lines);
+        for (int i = 0; i < 3; i++) wait(1);
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         tab("Pickaxe Ability:", " Mining Speed Boost: 1s");
         tab("Pickaxe Ability:", " Mining Speed Boost: Available");
-        assertEquals(2, said("title Mining Speed Boost ready"));
+        assertEquals(2, lines.size(), lines.toString());
     }
 
     @Test void raidsOfTheSessionSurviveAWarp() {

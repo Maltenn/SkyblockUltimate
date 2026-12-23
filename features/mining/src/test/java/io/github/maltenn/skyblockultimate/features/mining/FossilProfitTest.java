@@ -48,6 +48,7 @@ class FossilProfitTest {
         chat(FIRST);
         values = replay.kernel().services().get(Values.class);
         settings = replay.kernel().services().get(Settings.class);
+        settings.set(FossilProfit.FOSSIL_ALERT, true);
         tracker = replay.kernel().services().get(Trackers.class).tracker(Id.of("mining_fossil_profit"));
         replay.services().triggers().listen(Id.of("mining.fossil_profit_dig"), runs::add);
         replay.services().triggers().listen(Id.of("mining.fossil_profit_valuable"), valuable::add);

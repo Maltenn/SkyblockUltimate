@@ -94,7 +94,7 @@ public final class Commissions implements Feature {
                 triggers.fire(Id.of("mining.commission_done"), Map.of("name", name));
                 if (settings.get(DONE_ALERT)) {
                     alerts.notice("minecraft:writable_book", name + " done", 2);
-                    alerts.sound(Alerts.Sound.LEVEL_UP);
+                    alerts.sound(Alerts.Sound.BELL);
                 }
             }
             list.set(text());

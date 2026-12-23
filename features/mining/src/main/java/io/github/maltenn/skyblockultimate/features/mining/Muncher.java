@@ -38,11 +38,11 @@ import java.util.Map;
 public final class Muncher implements Feature {
     private static final String ID = "mining.fossil_muncher";
     private static final String PREFIX = "mining.muncher_";
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    static final Setting<Boolean> REMIND = Setting.toggle(ID + ".remind", true);
-    static final Setting<Boolean> PREDICT = Setting.toggle(ID + ".predict", true);
-    static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
+    public static final Setting<Boolean> REMIND = Setting.toggle(ID + ".remind", true);
+    public static final Setting<Boolean> PREDICT = Setting.toggle(ID + ".predict", true);
+    public static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);
 
     static final ValueKey<String> FOSSIL = ValueKey.of(PREFIX + "fossil", String.class);
     static final ValueKey<String> KEY = ValueKey.of(PREFIX + "key", String.class);

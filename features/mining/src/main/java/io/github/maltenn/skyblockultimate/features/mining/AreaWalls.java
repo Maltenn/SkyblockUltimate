@@ -37,7 +37,7 @@ public final class AreaWalls implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
     public static final Setting<Boolean> FLOOR = Setting.toggle(ID + ".floor", true);
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(ID + ".nucleus", true);
-    public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 16, 4, 48);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 8, 4, 48);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
@@ -114,7 +114,7 @@ public final class AreaWalls implements Feature {
             }
             refresh();
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Zone border")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Zone border")
                 .show(Show.WHEN_ACTIVE).activity(NEXT, ZONE).rows(1)
                 .placement(Placement.below(Id.of("mining.tunnel_gems"), 4))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

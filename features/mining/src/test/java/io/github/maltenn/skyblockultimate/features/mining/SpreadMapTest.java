@@ -13,9 +13,11 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -29,6 +31,7 @@ class SpreadMapTest {
     private ReplayHarness game;
     private Settings settings;
     private Values values;
+    private ValuePublisher<Hotm.Tree> tree;
     private TargetBlock aim;
     private Vec3 feet = pos(0);
     private Look look = new Look(0, 0);
@@ -75,8 +78,28 @@ class SpreadMapTest {
                         .mapToObj(i -> new VisibleBlock(umber ? U : T, pos(i), 2, i)).toList();
             }
         });
+        game.showEveryCard();
+        miner(1);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         enter("mini12B", "mining_3", "Glacite Tunnels");
+    }
+
+    private void miner(int level) {
+        if (tree == null) tree = values.publish(Hotm.TREE);
+        tree.set(new Hotm.Tree(Map.of("Efficient Miner",
+                new HotmPerk("Efficient Miner", level, 100, HotmPerk.State.ENABLED, false, null))));
+    }
+
+    @Test
+    void nothingWithoutThePerk() {
+        miner(0);
+        aim = new TargetBlock(T, pos(1));
+        game.ticks(20);
+        empty();
+        assertEquals(0, reads);
+        miner(1);
+        game.ticks(20);
+        assertFalse(shapes().isEmpty());
     }
 
     private void enter(String server, String island, String area) {

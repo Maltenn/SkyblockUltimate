@@ -165,7 +165,7 @@ final class RaidState {
         if (!zone.isEmpty() || time - start >= GRACE) result.add(Edge.STARTED);
         if (goal > 0 && kills >= 0) {
             if (kills >= goal) result.add(Edge.GOAL);
-            else if (warning > 0 && secondsLeft().orElse(Long.MAX_VALUE) <= warning) result.add(Edge.ENDING);
+            else if (kills > 0 && warning > 0 && secondsLeft().orElse(Long.MAX_VALUE) <= warning) result.add(Edge.ENDING);
         }
         result.removeAll(sent);
         sent.addAll(result);
