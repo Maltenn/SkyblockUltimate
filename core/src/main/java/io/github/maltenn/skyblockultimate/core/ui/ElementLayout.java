@@ -19,6 +19,8 @@ public final class ElementLayout {
     private final TextMeasurer measurer;
     private final int maxCardLines;
     private final boolean foldHint;
+    private final boolean narrow;
+    private static final LayoutNode OMIT = LayoutNode.leaf(Element.EMPTY, 0, 0);
 
     public ElementLayout(TextMeasurer measurer) {
         this(measurer, 0);
@@ -38,6 +40,15 @@ public final class ElementLayout {
      *     without a word, as the density-first HUD does (the details key shows them)
      */
     public ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint) {
+        this(measurer, maxCardLines, foldHint, false);
+    }
+
+    public ElementLayout forNarrowPanels() {
+        return new ElementLayout(measurer, maxCardLines, foldHint, true);
+    }
+
+    private ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint, boolean narrow) {
+        this.narrow = narrow;
         this.measurer = measurer;
         this.maxCardLines = maxCardLines;
         this.foldHint = foldHint;
@@ -122,6 +133,8 @@ public final class ElementLayout {
     }
 
     public LayoutNode layout(Element element, Constraints c) {
+        if (narrow && (element instanceof Element.Ring r && r.size() > c.maxWidth()
+                || element instanceof Element.ItemIcon i && i.size() > c.maxWidth())) return OMIT;
         return switch (element) {
             case Element.Empty e -> LayoutNode.leaf(e, c.minWidth(), c.minHeight());
             case Element.Text t -> {
@@ -156,7 +169,9 @@ public final class ElementLayout {
         float padX = s.padding().horizontal() + 2 * border;
         float padY = s.padding().vertical() + 2 * border;
         Constraints inner = c.deflate(padX, padY);
+        if (narrow && padX > c.maxWidth()) return OMIT;
         LayoutNode child = layout(box.child(), inner);
+        if (child == OMIT) return OMIT;
         float w = c.clampWidth(Math.max(s.minWidth(), child.width() + padX));
         if (w - padX > child.width()) {
             // A minimum width (or a tight parent) made the box wider than its content: lay the
@@ -179,16 +194,40 @@ public final class ElementLayout {
         LayoutNode[] nodes = new LayoutNode[n];
         float used = gaps;
         float weights = 0;
-        // Fixed children first, each with what is left of the main axis.
-        for (int i = 0; i < n; i++) {
+        // A plot or icon grid loses its meaning if the last cells disappear.
+        if (narrow && h && Float.isFinite(maxMain)) {
+            boolean grid = n > 1 && kids.stream().allMatch(k -> k instanceof Element.ItemIcon
+                    || k instanceof Element.Stack || k instanceof Element.Spacer);
+            if (gaps > maxMain || grid && flow(flow, Constraints.UNBOUNDED).width() > maxMain) return OMIT;
+        }
+
+        // Ui.row and itemRow: measure the value before spending the remainder on the label.
+        boolean valueFirst = narrow && h && n >= 3 && kids.get(n - 2) instanceof Element.Flex flexGap
+                && flexGap.child() instanceof Element.Spacer && kids.getLast() instanceof Element.Text;
+        int omitted = 0;
+        for (int step = 0; step < n; step++) {
+            int i = step;
+            if (valueFirst && step == n - 3) i = n - 1;
+            if (valueFirst && step == n - 1) i = n - 3;
             if (kids.get(i) instanceof Element.Flex flex) {
                 weights += flex.weight();
                 continue;
             }
             float left = Math.max(0, maxMain - used);
+            if (valueFirst && i == n - 3 && kids.get(n - 2) instanceof Element.Flex space
+                    && space.child() instanceof Element.Spacer gap) {
+                left = Math.max(0, left - gap.width());
+            }
             nodes[i] = layout(kids.get(i), h ? Constraints.loose(left, maxCross) : Constraints.loose(maxCross, left));
+            if (nodes[i] == OMIT) {
+                if (h) return OMIT;
+                omitted++;
+                used = Math.max(0, used - flow.gap());
+                continue;
+            }
             used += h ? nodes[i].width() : nodes[i].height();
         }
+        if (narrow && n > 0 && omitted == n && flow.cross() == Align.STRETCH) return OMIT;
         // Flexible children share the rest, or take their natural size when the axis is unbounded.
         float free = Float.isFinite(maxMain) ? Math.max(0, maxMain - used) : 0;
         for (int i = 0; i < n; i++) {
@@ -215,7 +254,7 @@ public final class ElementLayout {
         cross = h ? c.clampHeight(cross) : c.clampWidth(cross);
         if (flow.cross() == Align.STRETCH) {
             for (int i = 0; i < n; i++) {
-                if (!h && Ui.isChip(kids.get(i))) {
+                if (nodes[i] == OMIT || !h && Ui.isChip(kids.get(i))) {
                     continue; // a badge is as wide as its words
                 }
                 float main = h ? nodes[i].width() : nodes[i].height();
@@ -226,6 +265,7 @@ public final class ElementLayout {
         float[] ys = new float[n];
         float pos = 0;
         for (int i = 0; i < n; i++) {
+            if (nodes[i] == OMIT) continue;
             float childCross = h ? nodes[i].height() : nodes[i].width();
             float crossPos = switch (flow.cross()) {
                 case START, STRETCH -> 0;
@@ -318,7 +358,7 @@ public final class ElementLayout {
                 int base = theme.color(t.color());
                 TextShadow shadow = t.shadow() == TextShadow.SHADOW && onSurface
                         && theme.number(ThemeTokens.SURFACE_TEXT_SHADOW, 1) == 0 ? TextShadow.NONE : t.shadow();
-                for (Span span : t.spans()) {
+                for (Span span : narrow ? fitted(t, node.width()) : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
                     TextStyle style = TextStyle.of(t.scale(), span.bold());
                     out.text(span.text(), cx, y, style, color, shadow);
@@ -389,6 +429,43 @@ public final class ElementLayout {
         for (int i = 0; i < children.size(); i++) {
             paint(children.get(i), x + node.childX()[i], y + node.childY()[i], theme, out, surface);
         }
+    }
+
+    // Shorten only the painted spans. Part providers still see the original element by identity.
+    private List<Span> fitted(Element.Text text, float width) {
+        float total = 0;
+        for (Span span : text.spans()) {
+            total += measurer.width(span.text(), TextStyle.of(text.scale(), span.bold()));
+        }
+        if (total <= width) return text.spans();
+        List<Span> result = new ArrayList<>();
+        for (Span span : text.spans()) {
+            TextStyle style = TextStyle.of(text.scale(), span.bold());
+            String run = span.text();
+            float full = measurer.width(run, style);
+            if (full + measurer.width("…", style) <= width) {
+                result.add(span);
+                width -= full;
+                continue;
+            }
+            int low = 0;
+            int high = run.codePointCount(0, run.length());
+            while (low < high) {
+                int mid = (low + high + 1) / 2;
+                String prefix = run.substring(0, run.offsetByCodePoints(0, mid));
+                if (measurer.width(prefix + "…", style) <= width) low = mid;
+                else high = mid - 1;
+            }
+            String shortened = run.substring(0, run.offsetByCodePoints(0, low)) + "…";
+            if (measurer.width(shortened, style) <= width) {
+                result.add(new Span(shortened, span.color(), span.bold()));
+            } else if (!result.isEmpty()) {
+                Span last = result.removeLast();
+                result.add(new Span(last.text() + "…", last.color(), last.bold()));
+            }
+            break;
+        }
+        return result;
     }
 
     /** How thick a ring is, in GUI pixels. */
