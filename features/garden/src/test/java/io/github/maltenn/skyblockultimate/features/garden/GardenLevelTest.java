@@ -112,6 +112,18 @@ class GardenLevelTest {
         assertEquals(20L, values.get(GardenLevel.SESSION).orElseThrow());
     }
 
+    @Test void tabReadBeforeTheProfileIdStays() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
+                "Area: Garden", " Server: mini2", " Garden Level: XII").stream().map(GameText::of).toList()));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ONE), false));
+        assertEquals("Garden XII", values.get(GardenLevel.ROW).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + TWO), false));
+        assertTrue(values.get(GardenLevel.ROW).isEmpty());
+    }
+
     @Test void tabThenProfileSavedMenuAndDamagedLabel() {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("               Info",
                 "Area: Garden", " Server: mini1", " Garden Level: XV").stream().map(GameText::of).toList()));

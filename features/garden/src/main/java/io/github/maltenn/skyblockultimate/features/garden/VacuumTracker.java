@@ -41,6 +41,7 @@ public final class VacuumTracker implements Feature {
     private PestBonus bonus;
     private static final Kept<VacuumNotice> KEPT = new Kept<>(VacuumNotice::new);
     private VacuumNotice notice;
+    private boolean profileKnown;
     private Values values;
     private Settings settings;
     private Alerts alerts;
@@ -73,7 +74,13 @@ public final class VacuumTracker implements Feature {
 
         reset();
         context.own(this::reset);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, next -> {
+            // After a warp the bag is read before the profile id. Only the kept notice waits for the id.
+            if (profileKnown) reset();
+            else openNotice();
+            profileKnown = next.isPresent();
+        }));
         bag.held(values.get(SkyblockValues.HELD_ITEM));
         context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
             bag.held(item);
@@ -98,10 +105,14 @@ public final class VacuumTracker implements Feature {
     private void reset() {
         bag.clear();
         bonus = PestBonus.UNKNOWN;
-        notice = KEPT.of(values);
-        notice.arrived(clock.millis());
         fortune.clear();
         seconds.clear();
+        openNotice();
+    }
+
+    private void openNotice() {
+        notice = KEPT.of(values);
+        notice.arrived(clock.millis());
         refresh();
     }
 

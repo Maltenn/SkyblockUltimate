@@ -188,7 +188,7 @@ from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elect
 
 Jerry's timer runs without a Calendar visit. His borrowed perks change every six hours,
 with four hours in the last step. Opening Calendar and Events can identify the borrowed
-mayor for that step. The order is random, so the name clears at each rotation.
+mayor for that step, also after a warp. The order is random, so the name clears at each rotation.
 
 The core service checks the keyless v2 election endpoint every 20 minutes on SkyBlock
 and at booth transitions. It keeps a disk copy and backs off on failure. At handover,

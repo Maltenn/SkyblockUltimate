@@ -151,6 +151,21 @@ class GardenStereoTest {
         assertEquals(1, events.size());
     }
 
+    @Test void vacuumReadBeforeTheProfileIdStays() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        var events = changes();
+        inventory(WINGS, true);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ONE), false));
+        assertEquals("Wings of Harmony", values.get(GardenStereo.DISC).orElseThrow());
+        assertEquals(10L, values.get(VacuumTracker.PESTS).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + TWO), false));
+        assertTrue(values.get(GardenStereo.DISC).isEmpty());
+        assertTrue(values.get(VacuumTracker.PESTS).isEmpty());
+        assertTrue(events.isEmpty());
+    }
+
     @Test void freshBaselineOnWarpAndProfileChange() {
         var events = changes();
         inventory(FLY, true);

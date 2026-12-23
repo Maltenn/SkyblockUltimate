@@ -108,8 +108,10 @@ final class PayoutFold {
     }
 
     static String amount(BigDecimal value) {
-        int unit = Math.clamp((value.precision() - value.scale() - 1) / 3, 0, 3);
-        return value.movePointLeft(3 * unit).round(new MathContext(3)).stripTrailingZeros().toPlainString()
+        // Round first: 999,999 is 1M, not 1000k.
+        var rounded = value.round(new MathContext(3));
+        int unit = Math.clamp((rounded.precision() - rounded.scale() - 1) / 3, 0, 3);
+        return rounded.movePointLeft(3 * unit).stripTrailingZeros().toPlainString()
                 + List.of("", "k", "M", "B").get(unit);
     }
 
@@ -186,7 +188,8 @@ final class PayoutFold {
 
         boolean add(String line) {
             var drop = DROP.compiled().matcher(line);
-            if (!drop.matches()) return false;
+            // Rewards are indented, only a pet is not. "+70 Event EXP" right after a claim is other news.
+            if (!drop.matches() || !line.startsWith(" ") && !line.contains("[Lvl ")) return false;
             String item = drop.group("reward");
             var exp = ENCHANTING_XP.compiled().matcher(item);
             if (exp.matches()) {

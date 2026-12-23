@@ -122,6 +122,19 @@ class PayoutFoldTest {
         assertEquals(XP, rows.getLast());
     }
 
+    @Test void amountsRoundIntoTheNextUnit() {
+        for (var pair : Map.of("999", "999", "1000", "1k", "999499", "999k", "999999", "1M", "999999999", "1B",
+                "6759912", "6.76M", "0", "0").entrySet()) {
+            assertEquals(pair.getValue(), PayoutFold.amount(new java.math.BigDecimal(pair.getKey())));
+        }
+    }
+
+    @Test void otherPlusLinesAreNoExperimentRewards() {
+        String event = FilterPatterns.GUILD_EXP.examples().get(1);
+        display(CLAIM, XP, event);
+        assertEquals(List.of("Superpairs · 149k XP", event), rows);
+    }
+
     @Test void incompleteInterruptedExpiredDisabledAndRejected() {
         check(ChatCompact.CHESTS, EDGE, LOCK, POWDER, EDGE);
         check(ChatCompact.RABBITS, HIT, ARNIE, FRESH);

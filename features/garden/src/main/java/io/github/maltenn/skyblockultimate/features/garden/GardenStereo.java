@@ -33,6 +33,7 @@ public final class GardenStereo implements Feature {
     private String held, inventory, playing, menuName;
     private Menu open;
     private GardenDisc goal;
+    private boolean profileKnown;
 
     @Override public void activate(FeatureContext ctx) {
         owner = ctx.featureId();
@@ -48,7 +49,12 @@ public final class GardenStereo implements Feature {
         away = ctx.own(values.publish(AWAY));
         suggest = ctx.own(values.publish(SUGGEST));
         ctx.own(this::clearGuides);
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, next -> {
+            // After a warp the vacuum is read before the profile id. Those readings are already this profile's.
+            if (profileKnown) reset();
+            profileKnown = next.isPresent();
+        }));
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
         ctx.on(InventorySnapshot.class, this::inventory);
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
