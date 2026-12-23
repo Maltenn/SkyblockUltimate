@@ -27,9 +27,14 @@ every second.
 `BudgetTest` (in `:bench`, part of `./gradlew build`, about 25 seconds) fails when one feature costs
 more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
-the machine; the time limits are about ten times what is normal and only catch disasters. Over
-budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
+the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
+the fastest of three rounds, so one pause of a busy build machine does not fail the build, and a failure
+prints what was measured next to its limit. Over budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
 needed, and say why in the pull request.
+
+The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
+mostly loading classes, a few milliseconds per feature, so it is done behind the loading bar (up to 15 ms per tick)
+and the rest on the title screen (4 ms per tick). Never start features in a batch at another time.
 
 A frame at 144 FPS has 7 ms. Work that comes with a packet or a tick lands in one frame, so its
 worst case matters more than its average.

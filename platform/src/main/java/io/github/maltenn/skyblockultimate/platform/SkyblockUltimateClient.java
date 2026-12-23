@@ -739,6 +739,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     /** Time a tick on the title screen may spend on {@code FeatureManager.introduce}. */
     private static final long INTRODUCE_NANOS = 4_000_000;
+    /** The same behind the loading bar. */
+    private static final long LOADING_NANOS = 15_000_000;
 
     private void onEndTick(Minecraft client) {
         tick++;
@@ -786,9 +788,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("diagnostics", diagnostics::tick);
         safely("dungeon map", () -> dungeonMaps.tick(client));
         safely("features", kernel::tick);
-        if (client.level == null && client.gui.screen() instanceof TitleScreen && client.gui.overlay() == null) {
-            // Opening the settings needs this once (0.2 s and more in one go); here nobody notices it.
-            safely("feature cards", () -> kernel.features().introduce(INTRODUCE_NANOS));
+        if (client.level == null && client.getConnection() == null) {
+            // Opening the settings needs this once (0.2 s and more in one go). Nobody notices it behind the
+            // loading bar, where the game waits for other threads, and a little per tick on the title screen.
+            long budget = client.gui.overlay() != null ? LOADING_NANOS
+                    : client.gui.screen() instanceof TitleScreen ? INTRODUCE_NANOS : 0;
+            if (budget > 0) safely("feature cards", () -> kernel.features().introduce(budget));
         }
         safely("item animation", () -> ItemFlourishHook.tick(client, services.itemFlourish(),
                 hud.painter()::stack, itemHooks.bridge(), session.context().onSkyblock()));

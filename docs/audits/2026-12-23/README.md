@@ -29,7 +29,7 @@
 | [Chat summaries, Agaricus timer, whip trails, replanting cost](r14-1192.md) | PR 1192 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
-(`FeatureManager.introduce`, once per game session, a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
+(`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
 the Heart of the Mountain menu was opened; a broken HUD fix writes a line in the log.
 
 Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every

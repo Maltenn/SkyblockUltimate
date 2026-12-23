@@ -161,21 +161,29 @@ public final class Bench {
         }
     }
 
-    /** Replays everything {@code warmup} times, then once with the meter on, which slows the round down. */
+    /**
+     * Replays everything {@code warmup} times and once more, each time in a new game and with the meter on, which
+     * slows it down. The bytes are the last round's. The time is each owner's fastest round: work that is really slow
+     * is slow every time, while a pause of the machine (another process, the garbage collector) hits one round, and
+     * some kinds of work happen so rarely that a pause of a few milliseconds is more than their whole budget.
+     */
     static Shares shares(List<Recording> recordings, Path folder, int warmup) {
         return shares(recordings, folder, warmup, game -> {});
     }
 
     static Shares shares(List<Recording> recordings, Path folder, int warmup,
                          java.util.function.Consumer<ReplayHarness> setup) {
-        Counter painter = new Counter();
-        for (int i = 0; i < warmup; i++) {
+        List<Shares> rounds = new ArrayList<>();
+        for (int i = 0; i <= warmup; i++) {
             ReplayHarness harness = harness(folder, i);
             setup.accept(harness);
-            recordings.forEach(recording -> replay(harness, recording, painter, new TreeMap<>()));
+            rounds.add(round(recordings, harness));
         }
-        ReplayHarness harness = harness(folder, warmup);
-        setup.accept(harness);
+        return fastest(rounds);
+    }
+
+    private static Shares round(List<Recording> recordings, ReplayHarness harness) {
+        Counter painter = new Counter();
         Map<String, Cost> table = new TreeMap<>();
         meter = CostMeter.start();
         try {
@@ -191,6 +199,18 @@ public final class Bench {
             CostMeter.stop();
             meter = null;
         }
+    }
+
+    /** The last round, with every owner's shortest time of all rounds. */
+    static Shares fastest(List<Shares> rounds) {
+        Shares last = rounds.getLast();
+        Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
+        last.owners().forEach((work, costs) -> owners.put(work, costs.stream().map(cost -> {
+            long nanos = rounds.stream().flatMap(round -> round.owners().getOrDefault(work, List.of()).stream())
+                    .filter(other -> other.owner().equals(cost.owner())).mapToLong(CostMeter.Cost::nanos).min().orElseThrow();
+            return new CostMeter.Cost(cost.owner(), cost.calls(), nanos, cost.bytes());
+        }).toList()));
+        return new Shares(last.counts(), owners);
     }
 
     /** Plays the same hours over and over in one game, each time with new mobs and players: what is kept must level off. */
