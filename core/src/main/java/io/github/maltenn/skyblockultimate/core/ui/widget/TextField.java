@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -56,6 +57,21 @@ public class TextField extends Component {
         changed(before);
     }
 
+    /** What is drawn and read out for this part of the text; a field can show one character as a word. */
+    protected String shown(String text) {
+        return text;
+    }
+
+    /** Draws the text of the field. Positions follow the width of {@link #shown}. */
+    protected void paintText(DrawList out, UiContext ctx, String text, float x, float y, int argb) {
+        out.text(text, x, y, 1, argb, false, TextShadow.NONE);
+    }
+
+    /** Where cut, copy and paste go. */
+    protected Clipboard clipboard(UiContext ctx) {
+        return ctx.clipboard();
+    }
+
     private float textLeft() {
         return PAD + (glass ? 10 : 0);
     }
@@ -72,7 +88,7 @@ public class TextField extends Component {
 
     @Override
     public String valueText() {
-        return state.text();
+        return shown(state.text());
     }
 
     @Override
@@ -109,7 +125,7 @@ public class TextField extends Component {
         int best = 0;
         float bestDistance = Float.MAX_VALUE;
         for (int i = 0; i <= text.length(); i = i < text.length() ? text.offsetByCodePoints(i, 1) : i + 1) {
-            float d = Math.abs(lastContext.measurer().width(text.substring(0, i), false) - local);
+            float d = Math.abs(lastContext.measurer().width(shown(text.substring(0, i)), false) - local);
             if (d < bestDistance) {
                 bestDistance = d;
                 best = i;
@@ -127,7 +143,7 @@ public class TextField extends Component {
             return false;
         }
         String before = state.text();
-        boolean used = state.key(event, lastContext.clipboard());
+        boolean used = state.key(event, clipboard(lastContext));
         changed(before);
         return used;
     }
@@ -176,7 +192,7 @@ public class TextField extends Component {
         String text = state.text();
         float left = textLeft();
         float inner = Math.max(0, b.width() - left - PAD);
-        float caretX = m.width(text.substring(0, state.caret()), false);
+        float caretX = m.width(shown(text.substring(0, state.caret())), false);
         if (caretX - scroll > inner) {
             scroll = caretX - inner;
         } else if (caretX < scroll) {
@@ -197,12 +213,11 @@ public class TextField extends Component {
             out.text(placeholder, b.x() + left, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
         }
         if (state.hasSelection()) {
-            float s0 = m.width(text.substring(0, state.selectionStart()), false);
-            float s1 = m.width(text.substring(0, state.selectionEnd()), false);
+            float s0 = m.width(shown(text.substring(0, state.selectionStart())), false);
+            float s1 = m.width(shown(text.substring(0, state.selectionEnd())), false);
             out.fillRect(tx + s0, ty, s1 - s0, m.lineHeight(), 0, (theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF) | 0x80000000);
         }
-        out.text(text, tx, ty, 1, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), false,
-                TextShadow.NONE);
+        paintText(out, ctx, text, tx, ty, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED));
         if (isFocused()) {
             out.fillRect(tx + caretX, ty - 1, 1, m.lineHeight() + 1, 0, theme.color(ThemeTokens.ACCENT));
         }

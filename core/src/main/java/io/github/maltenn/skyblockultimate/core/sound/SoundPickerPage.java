@@ -52,8 +52,13 @@ public final class SoundPickerPage extends Component {
         }
     }
 
-    /** One alert whose sound can be changed. {@code spec} is blank while it plays its own sound. */
-    public record Target(String name, Supplier<String> spec, Consumer<String> save) {}
+    /** One alert whose sound can be changed. {@code spec} is blank while it plays its own sound,
+     * which the row calls {@code unset}. */
+    public record Target(String name, Supplier<String> spec, Consumer<String> save, String unset) {
+        public Target(String name, Supplier<String> spec, Consumer<String> save) {
+            this(name, spec, save, "Default");
+        }
+    }
 
     static final float MAX_W = 520, MAX_H = 300, PAD = 8, LIST_W = 136, ROW_H = 18, TARGET_H = 24, FOOT_H = 24;
 
@@ -67,13 +72,14 @@ public final class SoundPickerPage extends Component {
     private final Slider pitch = adopt(new Slider("Pitch", 50, 200, 5, 100, ignored -> { }).showValue());
     private final Button play = adopt(new Button("Play", this::play));
     private final Button use = adopt(new Button("Use", this::use));
-    private final Button reset = adopt(new Button("Default", this::reset));
+    private final Button reset = adopt(new Button("", this::reset));
     private final Button folder;
     private final List<TargetRow> targetRows = new ArrayList<>();
     private List<Entry> entries = List.of();
     private List<Entry> shown = List.of();
     private Entry picked;
     private int target;
+    private Runnable used = () -> { };
     private Rect sheet = Rect.EMPTY;
 
     /**
@@ -85,6 +91,7 @@ public final class SoundPickerPage extends Component {
         this.player = player;
         this.note = note;
         folder = adopt(new Button("My sounds", openFolder));
+        reset.setText(targets.getFirst().unset());
         for (int i = 0; i < targets.size(); i++) targetRows.add(adopt(new TargetRow(i)));
         load();
     }
@@ -95,6 +102,11 @@ public final class SoundPickerPage extends Component {
         SoundChoice before = picked == null ? current() : picked.choice();
         picked = find(before);
         filter();
+    }
+
+    /** What happens after Use has kept a sound, such as closing the page. Nothing by default. */
+    public void onUse(Runnable value) {
+        used = value;
     }
 
     public TextField search() {
@@ -177,6 +189,7 @@ public final class SoundPickerPage extends Component {
     private void use() {
         if (picked == null) return;
         target().save().accept(choice().spec());
+        used.run();
         repaint();
     }
 
@@ -319,7 +332,7 @@ public final class SoundPickerPage extends Component {
         @Override
         public String valueText() {
             String spec = targets.get(index).spec().get();
-            if (spec.isBlank()) return "Default";
+            if (spec.isBlank()) return targets.get(index).unset();
             return SoundChoice.parse(spec).map(choice -> choice.kind() == SoundChoice.Kind.NONE ? "Silent"
                     : choice.name().replaceFirst("^minecraft:", "")).orElse("Not a sound");
         }
@@ -362,7 +375,7 @@ public final class SoundPickerPage extends Component {
                     TextStyle.BODY, theme.color(selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             out.text(Marks.fit(ctx, value, two ? width : width / 2, TextStyle.CAPTION), two ? b.x() + 7 : b.right() - 5 - vw,
                     b.y() + (two ? 13 : 5), TextStyle.CAPTION,
-                    theme.color(value.equals("Default") ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+                    theme.color(targets.get(index).spec().get().isBlank() ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         }
     }
 
