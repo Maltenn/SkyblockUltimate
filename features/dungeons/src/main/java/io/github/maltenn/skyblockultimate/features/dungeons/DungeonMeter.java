@@ -220,6 +220,10 @@ public final class DungeonMeter implements Feature {
             var reading = MeterReading.read(item);
             if (!icon && (!reading.chosen() || key == null && !reading.progress())) continue;
             marks.put(item.slot(), reading.mark(icon ? key : null));
+            // The overview prints the empty line itself. An icon without it has a drop, even if we cannot read which.
+            if (icon && !reading.missing() && load(key).missing()) {
+                tracker.setLabel(key, new MeterReading(null, load(key).score(), -1).encode());
+            }
             if (key != null) save(key, reading, false);
         }
         viewing = target;

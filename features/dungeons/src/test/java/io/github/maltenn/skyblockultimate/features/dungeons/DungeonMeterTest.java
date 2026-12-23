@@ -112,6 +112,14 @@ class DungeonMeterTest {
         assertEquals(List.of(Map.of("floor", "F1", "reason", "missing")), alerts);
     }
 
+    @Test void anIconWithoutTheEmptyLineIsNoLongerMissing() {
+        menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", NONE, "Stored Score: 1,234"));
+        menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", "Selected Drop", "Necron's Handle"));
+        assertEquals(new MeterReading(null, 1234, -1), MeterReading.decode(tracker.label("F1").orElseThrow()));
+        run("F1");
+        assertTrue(lines.isEmpty(), lines.toString());
+    }
+
     @Test void existingQueueIsBaselineUntilEntry() {
         menu(MENU, item(10, "RNG Meter", "Catacombs (F1)", NONE));
         game.warp("mini3", "dungeon_hub", "Apple", ONE);

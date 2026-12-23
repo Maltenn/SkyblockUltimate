@@ -50,8 +50,7 @@ class DianaHunterTest {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }
         });
-        game.accept(new Facts.HypixelHello("PRODUCTION"));
-        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
         see(1);
         game.accept(new Facts.Chat(GameText.of("Party > Bob: x: 84, y: 64, z: 0 | Minos Inquisitor"), false));
         see(1);
@@ -65,6 +64,10 @@ class DianaHunterTest {
         assertFalse(game.services().worldShapes().shapes().isEmpty());
         see(5);
         assertTrue(hud().contains("Inquisitor"), hud());
+
+        game.warp("mini2B", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        see(9);
+        assertFalse(game.services().worldShapes().shapes().isEmpty(), "another profile, the spade still in hand");
         assertEquals(List.of(), game.errors());
     }
 }

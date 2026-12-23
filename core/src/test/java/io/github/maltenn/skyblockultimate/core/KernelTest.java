@@ -76,6 +76,19 @@ class KernelTest {
     }
 
     @Test
+    void introduceStartsFeaturesOfOtherIslandsOnceAndLeavesTheRunningOnesAlone() {
+        Id hub = Id.of("hub.sign");
+        Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> log.add("garden")),
+                new FeatureDescriptor(hub, Scope.islands("hub"), RulesRating.SAFE, true, () -> ctx -> log.add("hub")));
+        kernel.features().setContext(HUB);
+        kernel.features().introduce();
+        kernel.features().introduce();
+        assertEquals(List.of("hub", "garden"), log);
+        assertEquals(FeatureState.ENABLED, kernel.features().state(GARDEN_TIMER));
+        assertEquals(FeatureState.ACTIVE, kernel.features().state(hub));
+    }
+
+    @Test
     void deactivationReleasesEverythingInReverseOrder() {
         Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> {
             ctx.own(() -> log.add("close first"));

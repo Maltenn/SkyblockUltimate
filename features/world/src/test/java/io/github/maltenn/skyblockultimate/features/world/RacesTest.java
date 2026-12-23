@@ -214,7 +214,7 @@ class RacesTest {
         bar(40);
         chat(PB);
         quiet();
-        for (String reason : List.of("", " Time limit reached!", " You left the racing area!")) {
+        for (String reason : List.of("", " Time limit reached!", " You left the racing area!", " You used an item!")) {
             chat(START);
             chat("[VIP] Friend: " + PB);
             assertTrue(card().recording());
@@ -222,7 +222,7 @@ class RacesTest {
             quiet();
             assertTrue(game.services().renderLimits().current().local().players().isEmpty());
         }
-        assertEquals(3, ended.size());
+        assertEquals(4, ended.size());
         chat(START);
         area("Wyld Woods");
         quiet();
@@ -234,7 +234,7 @@ class RacesTest {
         chat(PB);
         quiet();
         chat(START);
-        assertEquals(6, card().runs());
+        assertEquals(7, card().runs());
         assertEquals(0, card().best());
         assertTrue(lines.isEmpty() && finishes.isEmpty() && learned.isEmpty());
     }

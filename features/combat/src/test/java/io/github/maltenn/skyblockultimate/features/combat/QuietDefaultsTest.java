@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -83,5 +84,39 @@ class QuietDefaultsTest {
         game.ticks(20);
         assertEquals(List.of(), game.alerts());
         assertTrue(lines.contains("Broodmother!"), lines.toString());
+        assertTrue(lines.contains("Dragon!"), lines.toString());
+    }
+
+    @Test
+    void aSuperiorIsSaidOnce() {
+        location("combat_3");
+        chat("☬ Alex placed a Summoning Eye! Brace yourselves! (8/8)");
+        lines.clear();
+        chat("☬ The Superior Dragon has spawned!");
+        game.ticks(20);
+        assertEquals(List.of("sound BELL", "title SUPERIOR DRAGON", "sound MOB"), game.alerts());
+        assertEquals(List.of(), lines);
+    }
+
+    @Test
+    void theGenericLineStaysWhenTheSuperiorTitleIsOff() {
+        game.kernel().services().get(Settings.class).set(SuperiorDragon.TITLE, false);
+        location("combat_3");
+        chat("☬ The Superior Dragon has spawned!");
+        game.ticks(20);
+        assertEquals(List.of("Dragon!"), lines);
+    }
+
+    @Test
+    void aMinibossLeftBehindDoesNotSilenceTheNextOne() {
+        location("crimson_isle");
+        sidebar("⏣ Stronghold");
+        chat("BEWARE - Bladesoul Is Spawning.");
+        sidebar("⏣ Crimson Isle");
+        now = now.plusSeconds(90);
+        chat("                 ASHFANG DOWN!");
+        now = now.plusSeconds(106);
+        game.ticks(21);
+        assertEquals(List.of("Bladesoul spawning", "Ashfang soon"), lines);
     }
 }

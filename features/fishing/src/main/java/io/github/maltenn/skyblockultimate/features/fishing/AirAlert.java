@@ -60,6 +60,8 @@ public final class AirAlert implements Feature {
             }
             if (wasLow != breath.low()) low.set(breath.low());
             if (warn) {
+                // Drowning starts within seconds, and this replaces the title of Extra Stats.
+                alerts.title("Air " + breath.seconds() + "s", 1.5);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(LOW_AIR.id(), Map.of("seconds", breath.seconds()));
             }

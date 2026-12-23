@@ -63,6 +63,14 @@ class EtherwarpRayTest {
     }
 
     @Test
+    void invisibleWallIsNeverRevealed() {
+        var hit = aim(Blocks.BARRIER, Blocks.AIR, 1);
+        assertEquals(UNKNOWN, hit.outcome());
+        assertNull(hit.outline());
+        assertEquals(NO_ROOM, aim(Blocks.STONE, Blocks.BARRIER, 1).outcome());
+    }
+
+    @Test
     void diagonalAndNarrowCornerAcrossZero() {
         double d = Math.sqrt(.5);
         for (double z : new double[]{.5, .499}) {

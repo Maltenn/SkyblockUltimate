@@ -642,9 +642,10 @@ six ticks apart and, with `chat` on, a local summary such as “Your eyes: 2/8 �
 Hover the line for the number of dragons since your previous Superior and your Superior
 count and percentage. Compare that share with the usual roughly 4% chance.
 
-The Bosses card keeps its single Dragon row and its own alerts, including the generic sound.
-Both features read the same altar totals, egg, spawn, defeat and tab text. The Superior title
-takes the shared title slot one tick after the generic alert. If the Dragon tab widget names
+The Bosses card keeps its single Dragon row and its own alerts.
+Both features read the same altar totals, egg, spawn, defeat and tab text. For a Superior the
+Superior title replaces the generic “Dragon!” line, or takes the shared title slot one tick after
+the generic banner if you turned that on. If the Dragon tab widget names
 a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
 message. A later chat spawn for that fight cannot count it or alert you again here.
 
@@ -1902,7 +1903,7 @@ The Helpers marker look controls the box and label. Even “always” keeps this
 preview behind walls. Turn off `label` or `show_fails` to simplify the mark, or turn on
 `distance` for rounded metres. A miss publishes **Too far** without a world mark
 or HUD hint. Aiming into empty sky is common and gives no honest anchor for a label.
-An unloaded chunk clears the prediction. No sounds, inputs or camera changes.
+An unloaded chunk or an invisible barrier clears the prediction. No sounds, inputs or camera changes.
 
 Like the wand preview, this queries `VisibleBlocks.etherwarp` once a tick while
 equipped. It uses player position and look, independent of smooth teleport,
@@ -2797,8 +2798,9 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 
 `fishing.air` samples local vitals every client tick on every SkyBlock island. After half a
 second of samples it estimates time from air lost over up to six seconds, including ticks
-when Respiration saved a breath. The estimate rounds up to whole seconds. A short bell and
-one line in the fishing tracker’s place warn at four seconds by default. The line clears on
+when Respiration saved a breath. The estimate rounds up to whole seconds. A title, a short bell and
+one line in the fishing tracker’s place warn at four seconds by default. The title is there because
+drowning starts within seconds and Extra Stats, which had one, steps back for this warning. The line clears on
 surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
 rearms the bell. Water Breathing, Conduit Power, creative and spectator silence the warning.
 
@@ -6922,7 +6924,7 @@ All keys start with `fishing.golden_fish.` and apply immediately.
 | `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
 | `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
 | `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
-| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices; the card still turns yellow for the last 20 seconds |
 | `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
 | `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
 | `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |

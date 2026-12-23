@@ -242,7 +242,7 @@ public final class ChatFilters implements Feature {
 
     private void showCard(Hud hud, boolean enabled) {
         if (card != null) card.close();
-        card = enabled ? hud.add(HudWidget.builder("everyday.chat_filter").hiddenByDefault().name("Chat filter")
+        card = enabled ? hud.add(HudWidget.builder("everyday.chat_filter").name("Chat filter")
                 .placement(Placement.screen(Anchor.BOTTOM_LEFT, 4, -88)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(HIDDEN).content(ChatFilters::content)
                 .preview(HIDDEN, 42L).preview(LAST_CATEGORY, "transactions").build()) : null;

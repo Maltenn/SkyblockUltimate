@@ -102,6 +102,17 @@ class SpreadMapTest {
         assertFalse(shapes().isEmpty());
     }
 
+    @Test
+    void worksBeforeTheHeartOfTheMountainWasOpened() {
+        tree.clear();
+        aim = new TargetBlock(T, pos(1));
+        game.ticks(20);
+        assertFalse(shapes().isEmpty());
+        tree.set(new Hotm.Tree(Map.of()));
+        game.ticks(20);
+        empty();
+    }
+
     private void enter(String server, String island, String area) {
         game.accept(new Facts.Location(server, "SKYBLOCK", null, island, null));
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),

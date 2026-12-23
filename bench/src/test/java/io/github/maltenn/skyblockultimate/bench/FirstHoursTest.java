@@ -3,10 +3,13 @@ package io.github.maltenn.skyblockultimate.bench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -51,5 +54,22 @@ class FirstHoursTest {
             problems.add(said + " alerts in " + seconds / 60 + " minutes");
         }
         assertTrue(problems.isEmpty(), () -> String.join("\n", problems));
+    }
+
+    /** Opening the settings starts the features of every other island for a moment (FeatureManager.introduce). */
+    @Test
+    void openingTheSettingsIsSilentAndQuick(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now, Bench.modules().toArray(ModuleDescriptor[]::new));
+        game.warp("mini1", "hub", "Papaya", "00000000-0000-0000-0000-000000000000");
+        game.ticks(40);
+        int said = game.said().size();
+        long start = System.nanoTime();
+        game.kernel().features().introduce();
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        game.ticks(40);
+        assertEquals(List.of(), game.said().subList(said, game.said().size()));
+        assertEquals(List.of(), game.errors());
+        System.out.println("Features of other islands started once: " + millis + " ms");
+        assertTrue(millis < 2000, millis + " ms");
     }
 }

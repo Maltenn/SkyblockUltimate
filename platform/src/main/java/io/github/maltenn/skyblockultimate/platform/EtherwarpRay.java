@@ -42,6 +42,8 @@ final class EtherwarpRay {
             var state = cells.read(cursor.set(x, y, z));
             if (state == null) return miss(Outcome.UNKNOWN, sneak);
             if (!state.isAir() && !passes(state, level, cursor)) {
+                // Never reveal a wall the player cannot see.
+                if (state.is(Blocks.BARRIER)) return miss(Outcome.UNKNOWN, sneak);
                 var shape = state.getShape(level, cursor);
                 Box outline = Box.block(x, y, z);
                 if (!shape.isEmpty() && !Block.isShapeFullBlock(shape)) {

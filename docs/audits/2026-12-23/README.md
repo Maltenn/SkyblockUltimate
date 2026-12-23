@@ -9,6 +9,19 @@
 | [Altar, social screen, Smart skip](sixth-batch.md) | PRs 1098, 1070 and the Smart skip part of 1103 |
 | [Chat Markdown, routes, held item, smooth swap, screenshots](sixth-1109.md) | PR 1109 |
 | [Smooth teleport, item looks, inventory cards, Hollows veins](seventh-1121.md) | PR 1121 |
+| [Combat and dungeons defaults](eighth-combat-dungeons.md) | PR 1131, combat and dungeons |
+| [Everyday, performance, chat motion, text replacements, HUD fixes](eighth-everyday.md) | PRs 1131 and 1138 |
+| [Items, garden, fishing, foraging, crafting helper, armor looks](eighth-items-garden.md) | PRs 1131 and 1138 |
+| [Settings engine, world, mining, Tia's relays](eighth-settings-world.md) | PRs 1131 and 1138 |
+| [Etherwarp, Rift race, RNG meter, perk goals](ninth-1144-combat-world.md) | PR 1144 |
+| [Starlyn contests, NPC limit, stash, air](ninth-1144-items-everyday.md) | PR 1144 |
+
+Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
+(`FeatureManager.introduce`, once per game session); the Island Beacon says "no power" once; the spread map works before
+the Heart of the Mountain menu was opened; a broken HUD fix writes a line in the log.
+
+Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every
+moment gets a sound" (round 12) is about the sound set, which is unchanged; many single alerts are silent by default now.
 
 What still needs the live server is in the quick run: `/sbu playtest start quick`
 ([guide](../../guides/playtest.md#short-on-time-the-quick-run)).

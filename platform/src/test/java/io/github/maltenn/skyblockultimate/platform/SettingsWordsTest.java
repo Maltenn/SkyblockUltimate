@@ -139,6 +139,16 @@ class SettingsWordsTest {
         none(problems);
     }
 
+    /** A limit that only fires a rule trigger shows nothing itself, so its words must not promise an alert. */
+    @Test
+    void aLimitForRulesSaysSo() {
+        for (String id : List.of("everyday.pickup_log.alert_value", "items.experiment_profit.alert_value",
+                "items.accessories.alert_per_mp")) {
+            String words = TEXT.get(PREFIX + "setting." + id) + " " + TEXT.get(PREFIX + "setting." + id + ".desc");
+            assertTrue(words.contains("rules"), id + ": " + words);
+        }
+    }
+
     @Test
     void noFeatureOpensOnAWallOfSettings() {
         List<String> problems = new ArrayList<>();

@@ -74,6 +74,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         this.host = host;
         List<ModuleDescriptor> modules = new ArrayList<>(kernel.modules());
         modules.addAll(extra);
+        kernel.features().introduce(); // so "Show card" is true for islands not visited yet
         CardSwitches settings = new CardSwitches(kernel.settings(), host.runtime(), host::save);
         SettingsCatalog catalog = new SettingsCatalog(modules, (key, fallback) -> {
             String full = "skyblockultimate." + key;

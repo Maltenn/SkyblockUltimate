@@ -19,7 +19,8 @@ import java.util.function.Consumer;
  * can be found by searching for it, and a switch never says "on" for a card that is not there.
  *
  * <p>Give the screen {@link #options} for its rows and this object as its {@link Settings}. A feature is only covered
- * once its card has been on this session (an island's features start there); until then its own switch acts alone.
+ * once its card has been on this session; {@code FeatureManager.introduce} sees to that for islands not visited yet. A
+ * feature that is switched off has no card: its own switch acts alone.
  */
 public final class CardSwitches implements Settings {
     /** The last part of the id of the row a feature without a switch of its own gets. */
