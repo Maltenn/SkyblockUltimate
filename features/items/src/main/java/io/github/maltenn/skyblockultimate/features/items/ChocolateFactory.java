@@ -26,7 +26,7 @@ public final class ChocolateFactory implements Feature {
     public static final Setting<Boolean> RANK_TOWER = Setting.toggle(ID + ".rank_tower", true);
     public static final Setting<Long> TOWER_HOURS = Setting.wholeNumber(ID + ".tower_hours", 8, 4, 8);
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
-    public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", true);
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
 
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);

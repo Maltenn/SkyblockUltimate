@@ -51,7 +51,7 @@ public final class BazaarWatch implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 4, 1, 8);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
-    public static final Setting<Boolean> ALERT_FILLED = Setting.toggle(ID + ".alert_filled", true);
+    public static final Setting<Boolean> ALERT_FILLED = Setting.toggle(ID + ".alert_filled", false);
     public static final Setting<Boolean> ALERT_OUTBID = Setting.toggle(ID + ".alert_outbid", true);
     public static final Setting<Long> OUTBID_COOLDOWN = Setting.wholeNumber(ID + ".outbid_cooldown", 10, 0, 240);
     public static final Setting<Boolean> ALERT_STALE = Setting.toggle(ID + ".alert_stale", false);
@@ -294,7 +294,7 @@ public final class BazaarWatch implements Feature {
         if (book.lastSync < 0) read.clear();
         else read.set(Math.max(0, now - book.lastSync) / HOUR);
         boolean visible = settings.get(HUD);
-        happening.set(visible && (totals.claimable() > 0 || totals.beaten() > 0 || now < recentUntil));
+        happening.set(visible && (totals.claimable() > 0 || now < recentUntil));
         if (visible) card.set(OrderCard.snapshot(book, totals, now, hours, settings.get(EXPIRE_WARN_HOURS),
                 settings.get(ROWS)));
         else card.clear();

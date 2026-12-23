@@ -94,6 +94,7 @@ class MinionHelperTest {
 
     @Test
     void advicePersistsAndLabelsStayInTheMenu() {
+        game.kernel().settings().set(PANEL, true);
         var own = open("Snow Minion I", icon(1, "Info", "Time Between Actions: 14s", "Max Storage: 64"),
                 icon(30, "Upgrade", "Time Between Actions: 12s", "Max Storage: 128", "You need 64 more Snow Block."));
         var panel = draw(own, -1);
@@ -150,6 +151,7 @@ class MinionHelperTest {
 
     @Test
     void unknownMaterialStaysUnpricedAndLateProfileIdKeepsReadings() {
+        game.kernel().settings().set(PANEL, true);
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
         var own = open("Snow Minion I", icon(3, "Upgrade", "You need 32 more Unlisted Material."));
         assertTrue(values.get(COST).isEmpty());
@@ -170,6 +172,7 @@ class MinionHelperTest {
 
     @Test
     void sacksLowerTheCostAndTheOpenMinionShowsThem() {
+        game.kernel().settings().set(PANEL, true);
         sacks(20);
         var menu = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
         assertTrue(draw(menu, -1).contains("120"), draw(menu, -1));
@@ -199,6 +202,7 @@ class MinionHelperTest {
 
     @Test
     void readyFiresOnceAndExchangeIsExcluded() {
+        game.kernel().settings().set(PANEL, true);
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("items.minion_ready"), events::add);
         var next = icon(42, "Next tier", "Max Storage: 128");

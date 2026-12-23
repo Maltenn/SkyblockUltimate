@@ -200,7 +200,7 @@ class EvolvingProgressTest {
         carry(done);
         carry(done);
         assertEquals(List.of(Map.of("item", "DARK_CACAO_TRUFFLE", "held", 1080000L)), ready);
-        assertEquals(List.of("title Truffle ready", "sound LEVEL_UP"), game.alerts());
+        assertEquals(List.of("title Truffle ready", "sound PING"), game.alerts());
         carry();
         assertTrue(values.get(EVOLVING_ITEMS).isEmpty());
     }

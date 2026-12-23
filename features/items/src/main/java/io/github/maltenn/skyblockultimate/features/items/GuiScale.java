@@ -12,14 +12,15 @@ import java.util.List;
 @RegisterFeature(id = "items.gui_scale", where = Where.ALWAYS, enabledByDefault = true)
 public final class GuiScale implements Feature {
     private static final String PREFIX = "items.gui_scale.";
-    public static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
-    public static final Setting<Double> MENU = Setting.number(PREFIX + "menu", 1, 0.5, 2);
+    /** The feature switch, for the command. Not public: the settings screen already has that row. */
+    static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
+    public static final Setting<Double> MENU = Setting.number(PREFIX + "menu", 1, 0.5, 2).main();
     public static final Setting<String> MENUS = Setting.text(PREFIX + "menus", "");
-    public static final Setting<Double> TOOLTIP = Setting.number(PREFIX + "tooltip", 1, 0.5, 2);
+    public static final Setting<Double> TOOLTIP = Setting.number(PREFIX + "tooltip", 1, 0.5, 2).main();
     public static final Setting<String> WHERE = Setting.choice(PREFIX + "tooltip_where", "menus", "menus", "everywhere");
     public static final Setting<Boolean> FIT = Setting.toggle(PREFIX + "fit", false);
     public static final Setting<Double> MIN = Setting.number(PREFIX + "fit_min", 0.6, 0.5, 1);
-    public static final Setting<Boolean> PIXELS = Setting.toggle(PREFIX + "whole_pixels", false);
+    public static final Setting<Boolean> PIXELS = Setting.toggle(PREFIX + "whole_pixels", false).more();
     private MenuScale.Config applied;
 
     private static MenuScale.Config config(Settings s) {

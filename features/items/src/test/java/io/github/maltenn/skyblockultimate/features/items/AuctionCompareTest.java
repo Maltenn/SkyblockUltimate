@@ -140,7 +140,8 @@ class AuctionCompareTest {
         assertTrue(mark(17).isPresent());
         assertEquals(mark(17), mark(31));
         assertEquals("view", warnings.getFirst().get("stage"));
-        assertEquals(1, Collections.frequency(game.alerts(), "title Overpriced +45%"));
+        // A listing you only look at is marked, the message waits for the confirm screen.
+        assertEquals(0, Collections.frequency(game.alerts(), "title Overpriced +45%"));
         game.accept(new Facts.MenuClosed(container));
         assertTrue(value("view", String.class).isEmpty());
         assertTrue(mark(31).isEmpty());
@@ -152,8 +153,8 @@ class AuctionCompareTest {
         assertEquals(2, warnings.size());
         assertEquals(Map.of("stage", "confirm", "item", "Blade", "item_id", "A", "price", 1450L,
                 "percent", 45L, "ceiling", 1000d), warnings.getLast());
-        assertEquals(2, Collections.frequency(game.alerts(), "title Overpriced +45%"));
-        assertEquals(2, Collections.frequency(game.alerts(), "sound PING"));
+        assertEquals(1, Collections.frequency(game.alerts(), "title Overpriced +45%"));
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
     }
 
     @Test

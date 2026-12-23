@@ -91,7 +91,6 @@ class BazaarLimitTest {
     void bothSidesAndKinds() {
         profile(1);
         absent();
-        settings.set(HUD, true);
         chat("[Bazaar] Bought 1x Small Storage for 3,999.5 coins!");
         chat("[Bazaar] Sold 1x Coal for 4.2 coins!");
         chat("[Bazaar] Buy Order Setup! 1x Coal for 4.4 coins.");
@@ -119,8 +118,6 @@ class BazaarLimitTest {
         now = now.plusSeconds(60);
         game.ticks(1200);
         assertEquals(18660, values.get(RESETS).orElseThrow());
-        settings.set(HUD, false);
-        assertTrue(values.get(CARD).isEmpty());
     }
 
     @Test
@@ -148,7 +145,6 @@ class BazaarLimitTest {
     @Test
     void switchedOnAgainRestoresTheDayAndCountdown() {
         profile(1);
-        settings.set(HUD, true);
         buy("25");
         var enabled = Setting.toggle("items.bazaar_limit.enabled", true);
         settings.set(enabled, false);
@@ -218,7 +214,6 @@ class BazaarLimitTest {
     void singleJumpAndMidnightWithoutMenus() {
         profile(1);
         settings.set(LIMIT, 1L);
-        settings.set(HUD, true);
         buy("3B");
         assertEquals(1, lines.size());
         assertEquals(1, crossings.size());

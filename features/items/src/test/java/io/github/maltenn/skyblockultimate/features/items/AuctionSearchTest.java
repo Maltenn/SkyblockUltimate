@@ -176,6 +176,10 @@ class AuctionSearchTest {
 
     @Test
     void panelCommandsAndDisable() {
+        open("Auctions Browser");
+        assertFalse(panel().contains("Hyperion"), "off by default: the auction deals have this side");
+        close();
+        settings.set(PANEL, true);
         settings.set(SAVED, "Hyperion;Aspect of the End");
         open("Auctions Browser");
         String card = panel();

@@ -33,14 +33,14 @@ import java.util.Optional;
 public final class BazaarGraph implements Feature {
     private static final String ID = "items.bazaar_graph";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Boolean> REFRESH = Setting.toggle(ID + ".refresh", true);
+    public static final Setting<Boolean> REFRESH = Setting.toggle(ID + ".refresh", true).more();
     public static final Setting<Boolean> HISTORY = Setting.toggle(ID + ".history", true);
     public static final Setting<String> WINDOW = Setting.choice(ID + ".window", "24h", "6h", "24h", "7d", "30d");
     public static final Setting<String> SERIES = Setting.choice(ID + ".series", "sell", "sell", "buy");
     public static final Setting<Long> DEPTH_ROWS = Setting.wholeNumber(ID + ".depth_rows", 5, 0, 10);
     public static final Setting<Long> FRESH_MINUTES = Setting.wholeNumber(ID + ".fresh_minutes", 15, 1, 60);
-    public static final Setting<Boolean> OWN_ORDERS = Setting.toggle(ID + ".own_orders", true);
-    public static final Setting<Boolean> VOLUME = Setting.toggle(ID + ".volume", true);
+    public static final Setting<Boolean> OWN_ORDERS = Setting.toggle(ID + ".own_orders", true).more();
+    public static final Setting<Boolean> VOLUME = Setting.toggle(ID + ".volume", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
 
     public static final ValueKey<String> PRODUCT = ValueKey.of(ID + "_product", String.class);
