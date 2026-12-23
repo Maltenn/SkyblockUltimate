@@ -13,6 +13,7 @@ class HotspotRingTest {
         assertFalse(HotspotRing.accepts("hub", dust, 0, .98));
         assertFalse(HotspotRing.accepts("hub", dust, 1, 1));
         assertFalse(HotspotRing.accepts("hub", smoke, 2, 0));
+        assertFalse(HotspotRing.accepts("crimson_isle", dust, 0, 1));
         assertFalse(HotspotRing.accepts("crimson_isle", smoke, 3, 0));
         assertTrue(HotspotRing.accepts("crimson_isle", smoke, 2, 0));
         assertTrue(HotspotRing.accepts("crimson_isle", smoke, 5, 0));

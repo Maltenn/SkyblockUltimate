@@ -3968,6 +3968,36 @@
           "optional": true
         },
         {
+          "id": "fish-clean-marks",
+          "title": "Hide particles around fishing marks",
+          "where": "Crimson Isle or Lotus Atoll",
+          "todo": [
+            "Turn on Hide particles for totems, hotspots and wormholes",
+            "Hold a rod, approach a ring and cast across its edge",
+            "Try Fill ring on a wormhole and place a totem nearby",
+            "Switch each ring off and back on, then warp"
+          ],
+          "judge": [
+            "Particles stay until marked and return with the ring off",
+            "Wormhole stays marked until fished out",
+            "Fill meets the rim and leaves the bobber easy to see",
+            "Only the marked totem loses witch particles",
+            "Check for unrelated effects lost on the rim",
+            "Bite trails and splashes stay visible"
+          ],
+          "features": [
+            "fish-totem",
+            "fish-hotspots",
+            "fish-wormholes"
+          ],
+          "enable": [
+            "fishing.totem",
+            "fishing.hotspots",
+            "fishing.wormholes"
+          ],
+          "optional": true
+        },
+        {
           "id": "wormholes",
           "title": "Fishing wormholes",
           "where": "Lotus Atoll",

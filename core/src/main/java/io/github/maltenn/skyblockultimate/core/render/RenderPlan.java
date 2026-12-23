@@ -213,7 +213,12 @@ public final class RenderPlan {
     public static boolean nearSpot(Spot[] spots, String type, double x, double y, double z) {
         for (Spot s : spots) {
             double dx = x - s.center().x(), dy = y - s.center().y(), dz = z - s.center().z();
-            if (dx * dx + dy * dy + dz * dz <= s.radius() * s.radius()
+            double horizontal = dx * dx + dz * dz;
+            if (s.ringRadius() > 0) {
+                if (Math.abs(dy) > s.radius() || !s.types().isEmpty() && !s.types().contains(type)) continue;
+                double edge = Math.sqrt(horizontal) - s.ringRadius();
+                if (edge * edge + dy * dy <= s.radius() * s.radius()) return true;
+            } else if (horizontal + dy * dy <= s.radius() * s.radius()
                     && (s.types().isEmpty() || s.types().contains(type))) return true;
         }
         return false;

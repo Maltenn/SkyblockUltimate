@@ -6774,6 +6774,7 @@ All keys start with `fishing.totem.`.
 | `own_only` | on | Only select your own totem. |
 | `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
 | `ring` | on | Draw a 48-segment ground circle. |
+| `hide_particles` | off | Hide witch effects within two blocks of the selected totem's name tag while its ring is drawn. Other placements and offscreen timers keep their particles. |
 | `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
@@ -6803,8 +6804,9 @@ full duration, radius (16 blocks?), whether other players’ totems corrupt your
 the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
 the local item cache), tag read distance and how the lines disappear at expiry.
 
-Particle hiding needs a future API for suppressing particles near a point. Current
-limits discard particles beyond a radius from the hook. Body detection via `Mobs.heads()`,
+SkyHanni checks witch speed zero within four blocks. The creation hook has type and
+position only, so we use half that radius. A different witch effect at the same point
+can still disappear. Body detection via `Mobs.heads()`,
 confirmed corrupted-only counts (need a recorded tag), replacement reminders and
 integration with `combat.deployables` are outside this feature.
 
@@ -7556,6 +7558,10 @@ number of locations learned here.
   by up to 3 blocks. With a Hotspot Sinker it estimates double the displayed amount
   on the card only.
 
+Optional `hide_particles` (off by default) hides water dust or Crimson Isle
+smoke within 0.35 blocks of the measured rim. Both markers and ring must be on.
+Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay visible.
+
 Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
 island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
@@ -7591,7 +7597,7 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 ### Not in this run
 
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
-shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
+shares, pathfinding, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 ## Fishing wormholes (`fishing.wormholes`)
@@ -7612,6 +7618,14 @@ wider span rounded to half a block (1 to 5). Median height gives the surface.
 One isolated sample beyond the confirmed rim and quarter-block tolerance
 cannot expand it until another sample supports expansion.
 Four seconds of silence clears the ring quietly, even for the last wormhole.
+
+`fill` draws a lightly filled disc with the same edge. `hide_particles` hides enchant
+and portal effects within 0.35 blocks of that edge. Both start off and require a
+confirmed ring on screen. A remembered label alone never hides the first clue.
+For all three fishing marks, local render limits leave packet detection running.
+They combine with fishing clutter and performance filters. The hook cannot tell
+who created an effect, so matching effects directly on the rim can disappear too.
+Bite trails and splashes are outside these local rules.
 
 Feesh WormholeGoneAlert.kt supplies the exact chat line `Your Wormhole closed up...`.
 It produces one small line and ping even if the particles stopped first. The last
@@ -7643,8 +7657,7 @@ packet observations to validate signatures and timing.
 
 ### Not in this run
 
-Froggles direction needs text display capture. Particle hiding needs `RenderLimits`.
-Sharing, filled surfaces and columns remain follow-ups.
+Froggles direction needs text display capture. Sharing and columns remain follow-ups.
 
 ## Dojo (combat.dojo)
 

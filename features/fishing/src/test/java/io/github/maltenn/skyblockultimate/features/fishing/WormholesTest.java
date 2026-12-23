@@ -7,11 +7,16 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -98,6 +103,88 @@ class WormholesTest {
     }
 
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+
+    @Test
+    void hiddenPacketsStillRefreshOnlyTheConfirmedRimUntilSilence() {
+        hand.set(ROD);
+        var settings = game.kernel().settings();
+        settings.set(HIDE_PARTICLES, true);
+        Vec3 edge = new Vec3(14, 64, 0);
+        game.kernel().events().post(new ParticleSent("minecraft:portal", edge, edge, 5, .25f, false, now));
+        scan();
+        assertFalse(hidden("portal", 14));
+        spot(12);
+        assertTrue(hidden("portal", 14));
+        assertTrue(hidden("enchant", 10));
+        for (String type : List.of("fishing", "splash", "witch")) assertFalse(hidden(type, 14));
+        assertFalse(hidden("portal", 12));
+        assertFalse(hidden("portal", 14.5));
+        now += 3500;
+        game.kernel().events().post(new ParticleSent("minecraft:enchant", edge, edge, 4, -1.2f, false, now));
+        now += 3999;
+        game.ticks(2);
+        assertEquals(1L, values.get(COUNT).orElseThrow());
+        assertTrue(hidden("portal", 14));
+        now++;
+        game.ticks(2);
+        assertFalse(hidden("portal", 14));
+        assertTrue(shapes().isEmpty());
+    }
+
+    private boolean hidden(String type, double x) {
+        var spots = game.services().renderLimits().current().local().particles();
+        return RenderPlan.nearSpot(spots.toArray(Spot[]::new), "minecraft:" + type, x, 64, 0);
+    }
+
+    @Test
+    void fillAndCleanupFollowLiveRingsThroughClosureAndWarp() {
+        hand.set(ROD);
+        spot(12);
+        assertFalse(hidden("portal", 14));
+        var settings = game.kernel().settings();
+        settings.set(HIDE_PARTICLES, true);
+        assertTrue(hidden("portal", 14));
+        settings.set(FILL, true);
+        assertEquals(new Shape.Round(new Vec3(12, 64, 0), 2, 0xFFC18AFF, false), shapes().getFirst());
+        settings.set(RING, false);
+        assertFalse(hidden("portal", 14));
+        assertEquals(1, shapes().size());
+        settings.set(RING, true);
+        spot(24);
+        scan(hook(12, "own"));
+        chat();
+        assertFalse(hidden("portal", 14));
+        assertTrue(hidden("portal", 26));
+        warp("lotus_atoll", 1);
+        assertFalse(hidden("portal", 26));
+    }
+
+    @Test
+    void localClutterAndGeneralFiltersHaveIndependentLifetimes() {
+        hand.set(ROD);
+        spot(12);
+        var limits = game.services().renderLimits();
+        var clutter = limits.apply(ClutterLimits.from(false, false, true, 6, "minecraft:splash", false, 0, ""));
+        var rules = new RenderLimits.ParticleRules(Map.of("minecraft:portal", 0), Set.of(), 0, 0,
+                RenderLimits.BlockBursts.KEEP, false);
+        var general = limits.apply(new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100,
+                false, false, false, RenderLimits.FishingFocus.NONE, RenderLimits.OtherHooks.NONE,
+                RenderLimits.Distances.NONE, rules));
+        var settings = game.kernel().settings();
+        settings.set(HIDE_PARTICLES, true);
+        assertTrue(hidden("portal", 14));
+        settings.set(HIDE_PARTICLES, false);
+        assertFalse(hidden("portal", 14));
+        assertFalse(RenderPlan.drawParticle("minecraft:portal", 2, limits.current(), .5));
+        assertTrue(limits.current().fishingFocus().particles().contains("minecraft:splash"));
+        settings.set(HIDE_PARTICLES, true);
+        general.close();
+        clutter.close();
+        assertTrue(hidden("portal", 14));
+        settings.set(Setting.toggle("fishing.wormholes.enabled", true), false);
+        game.kernel().features().refresh();
+        assertFalse(hidden("portal", 14));
+    }
 
     @Test
     void idleAndOffIslandReleaseDemand() {

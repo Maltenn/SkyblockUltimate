@@ -25,7 +25,8 @@ final class HotspotRing {
     // A negative count denotes a client-side observation without packet metadata.
     static boolean accepts(String island, String type, int count, double spread) {
         return switch (type) {
-            case "minecraft:dust" -> count < 0 || count == 0 && spread >= .99 && spread <= 1.01;
+            case "minecraft:dust" -> !island.equals("crimson_isle")
+                    && (count < 0 || count == 0 && spread >= .99 && spread <= 1.01);
             case "minecraft:smoke" -> island.equals("crimson_isle") && (count < 0 || count == 2 || count == 5);
             default -> false;
         };
