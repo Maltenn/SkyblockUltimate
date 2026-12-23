@@ -31,6 +31,41 @@ public final class TooltipRegistry implements Tooltips {
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
 
+    private record Filter(Id owner, EnchantRule rule) { }
+    private final List<Filter> filters = new ArrayList<>();
+    private long filterRevision;
+
+    @Override
+    public Subscription filterEnchantments(Id owner, EnchantRule rule) {
+        thread.check("Tooltips.filterEnchantments");
+        Filter filter = new Filter(Objects.requireNonNull(owner), Objects.requireNonNull(rule));
+        filters.add(filter);
+        filterRevision++;
+        return () -> {
+            if (filters.remove(filter)) filterRevision++;
+        };
+    }
+
+    public long enchantRevision() {
+        return filters.isEmpty() ? 0 : filterRevision;
+    }
+
+    public java.util.Set<VanillaEnchant> hiddenEnchantments(List<String> lore, List<VanillaEnchant> vanilla) {
+        thread.check("Tooltips.hiddenEnchantments");
+        var hidden = new java.util.HashSet<VanillaEnchant>();
+        for (Filter filter : List.copyOf(filters)) {
+            Id before = CostMeter.enter(filter.owner());
+            try {
+                hidden.addAll(filter.rule().hide(lore, vanilla));
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(filter.owner())) errors.report(filter.owner(), "vanilla enchantments", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return hidden;
+    }
+
     private record Writer(Id owner, boolean needsColor, ColorRewriter rewriter) { }
 
     private final List<Writer> writers = new ArrayList<>();
@@ -262,6 +297,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
+        return filters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
     }
 }

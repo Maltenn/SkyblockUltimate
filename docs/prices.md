@@ -146,6 +146,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | [Item details](#item-details-itemsdetails) | Age, compact drill parts, Midas bonus, pet candy and egg progress | `details.*` |
+| [Hide duplicate enchants](#hide-duplicate-enchants) | Keep the lore copy when both name and level match | `enchant_duplicates.enabled` |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | On Shift: a small star after rewritten lines, and the features that did it | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
@@ -249,6 +250,19 @@ Recordings omit stack components. Check live which pieces send a colour, whether
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
 advanced tooltips enabled.
+
+## Hide duplicate enchants
+
+On by default for real SkyBlock items, including enchanted books. A vanilla Efficiency V
+disappears when the visible lore lists Efficiency 5, even beside other enchantments.
+Silk Touch matches Silk Touch I because Minecraft supplies level 1 even when it omits the numeral.
+A different level, a translated name that differs from the lore, or a mention in a sentence
+leaves the vanilla line alone. Works with enchantment layout on or off.
+
+The experimental `Tooltips.filterEnchantments` rule receives displayed lore and localized
+vanilla names with numeric levels. The Fabric callback checks for the actual styled lore
+before removing any vanilla component above it. Lore edits and menu inserts still count from
+the first server line. Check Duplicate enchants in `/sbu status` if the callback is unavailable.
 
 ## Enchantment lore (#345)
 

@@ -75,6 +75,15 @@ public final class ItemHooks {
     private final BooleanSupplier onSkyblock;
     private final Function<TextPattern, Pattern> patterns;
     private boolean tooltipFailed;
+    private final VanillaEnchantLines enchantLines = new VanillaEnchantLines();
+    private boolean tooltipSeen;
+    private boolean enchantFailed;
+
+    public static String enchantStatus() {
+        if (installed == null || installed.enchantFailed) return "unavailable";
+        return installed.tooltipSeen ? "ok" : "unavailable until tooltip callback runs";
+    }
+
     private boolean markingFailed;
     private boolean markLines;
     private boolean showNote;
@@ -162,7 +171,12 @@ public final class ItemHooks {
 
     public void register() {
         installed = this;
-        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addTooltip(stack, lines));
+        try {
+            ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addTooltip(stack, lines));
+        } catch (RuntimeException | LinkageError e) {
+            enchantFailed = true;
+            LOG.warn("Item tooltip callback unavailable", e);
+        }
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             // A tooltip taller than the screen scrolls with the wheel; otherwise the screen gets it.
             ScreenMouseEvents.allowMouseScroll(screen).register(
@@ -350,6 +364,7 @@ public final class ItemHooks {
     }
 
     private void addTooltip(ItemStack stack, List<Component> lines) {
+        tooltipSeen = true;
         boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
         if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;
@@ -367,6 +382,14 @@ public final class ItemHooks {
                 var dye = stack.get(DataComponents.DYED_COLOR);
                 var edits = tooltips.ownedEdits(item.get(), shift,
                         dye == null ? OptionalInt.empty() : OptionalInt.of(dye.rgb() & 0xFFFFFF));
+                if (!enchantFailed) {
+                    try {
+                        enchantLines.filter(tooltips, stack, item.get(), edits, lines);
+                    } catch (RuntimeException | LinkageError | AssertionError e) {
+                        enchantFailed = true;
+                        LOG.warn("Duplicate enchantment filtering unavailable", e);
+                    }
+                }
                 if (!edits.isEmpty()) {
                     int start = lore.isEmpty() && dye != null ? lines.size()
                             : LoreSplice.locate(lines, lore, Component::getString);
