@@ -86,10 +86,18 @@ public class MarksPage extends Component {
         chosen = Math.clamp(index, 0, Math.max(0, shown.size() - 1));
         var entry = entry();
         delete.setEnabled(entry != null);
+        String inUse = controls.stream().filter(c -> c.main().isFocused() || c.dots().stream().anyMatch(Component::isFocused)).map(Control::id).findFirst().orElse(null);
         // New controls, since a value set on the old ones would count as the player's own choice.
         controls = entry == null ? List.of() : entry.fields().stream().map(this::control).toList();
+        // The old one is off the page but would still take the keys, and change this mark with that text.
+        if (inUse != null) focus(inUse);
         for (int i = 0; i < lines.size(); i++) if (lines.get(i).entry() == chosen) rows.reveal(i);
         relayout();
+    }
+
+    private void focus(String field) {
+        var root = uiRoot();
+        if (root != null) root.focus(control(field));
     }
 
     private Control control(Field field) {
@@ -146,6 +154,18 @@ public class MarksPage extends Component {
         if (before == null) return;
         list.set(before.id(), field, value);
         reread(before.id());
+        var after = entry();
+        if (after == null || !after.id().equals(before.id()) || controls.size() != after.fields().size()
+                || before.fields().size() != after.fields().size()) return;
+        // One field can move another, as a kind brings its own marker. The one in use stays as it is.
+        var next = new ArrayList<>(controls);
+        for (int i = 0; i < next.size(); i++) {
+            var now = after.fields().get(i);
+            if (next.get(i).id().equals(now.id()) && !now.id().equals(field) && !now.equals(before.fields().get(i))) next.set(i, control(now));
+        }
+        if (next.equals(controls)) return;
+        controls = List.copyOf(next);
+        relayout();
     }
 
     /** Reads the list again and stays on the same mark, wherever it went. */
