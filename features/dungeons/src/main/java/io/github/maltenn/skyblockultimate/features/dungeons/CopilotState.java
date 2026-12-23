@@ -46,6 +46,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             M7Dragons.PRIORITY,
             Relics.CURRENT,
             LividFinder.LIVID_COLOR,
+            LividFinder.HIT_IN,
+            LividFinder.STATE,
             ChestProfit.BEST,
             ChestProfit.BEST_PROFIT,
             DungeonMap.HIDDEN,
@@ -88,7 +90,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(GoldorTasks.GATE).orElse(""),
             v.get(M7Dragons.PRIORITY).orElse(""),
             v.get(Relics.CURRENT).orElse(""),
-            v.get(LividFinder.LIVID_COLOR).orElse(""),
+            // No target while he cannot be hurt yet (the Livid card counts that down) or once he is dead.
+            v.get(LividFinder.HIT_IN).isPresent() || v.get(LividFinder.STATE).orElse("").equals("done") ? "" : v.get(LividFinder.LIVID_COLOR).orElse(""),
             v.get(ChestProfit.BEST).orElse(""),
             v.get(ChestProfit.BEST_PROFIT).orElse(null),
             v.get(DungeonMap.HIDDEN).orElse(null),

@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.RareRoom.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -24,16 +25,24 @@ class RareRoomTest {
     private ReplayHarness game;
     private Values values;
     private Settings settings;
+    private ValuePublisher<RoomInfo> room;
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, InstantSource.system(), new GeneratedModule().modules().getFirst());
+        game = ReplayHarness.withServices(folder, InstantSource.system(), withoutRoomReader());
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         values.observe(ValueKey.of("sbu.alert.line", String.class), v -> v.ifPresent(lines::add));
         game.kernel().services().get(Triggers.class).listen(Id.of("dungeon.rare_room_possible"), events::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("dungeon");
+    }
+
+    /** These tests say which room it is. */
+    private static ModuleDescriptor withoutRoomReader() {
+        var module = new GeneratedModule().modules().getFirst();
+        return new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> !f.id().equals(Id.of("dungeons.rooms"))).toList());
     }
 
     @AfterEach
@@ -150,6 +159,65 @@ class RareRoomTest {
         cleared();
         assertTrue(events.isEmpty());
         assertTrue(lines.isEmpty());
+    }
+
+    private void enter(String name) {
+        if (room == null) room = values.publish(DungeonRooms.INFO);
+        room.set(new RoomInfo(name, "normal", "1x1", Set.of(3), null));
+    }
+
+    @Test
+    void enteringTheRoomConfirmsItOnce() {
+        var found = new ArrayList<Map<String, Object>>();
+        game.kernel().services().get(Triggers.class).listen(Id.of("dungeon.rare_room_found"), found::add);
+        elapsed(20);
+        tab(5);
+        enter("Altar");
+        assertTrue(values.get(FOUND).isEmpty());
+        enter("Trinity");
+        assertEquals("Trinity", values.get(FOUND).orElseThrow());
+        assertEquals(List.of("Possible Trinity · 5 puzzles", "Trinity room"), lines);
+        assertEquals(List.of(Map.of("room", "Trinity", "type", "normal", "floor", "F7", "seconds", 20L,
+                "expected", true)), found);
+        enter("Altar");
+        enter("Trinity");
+        assertEquals(2, lines.size());
+        enter("Tomioka");
+        enter("Duncan");
+        assertEquals(List.of("Tomioka room", "Duncan room"), lines.subList(2, 4));
+        assertEquals(false, found.getLast().get("expected"));
+        settings.set(ROOMS, "sand dragon");
+        enter("Sand Dragon");
+        assertEquals("Sand Dragon room", lines.getLast());
+        // The next run on this server starts over.
+        elapsed(1);
+        assertTrue(values.get(FOUND).isEmpty());
+        settings.set(ROOMS, "Trinity");
+        enter("Trinity");
+        assertEquals(6, lines.size());
+    }
+
+    @Test
+    void aRejoinInTheRoomStaysQuiet() {
+        elapsed(200);
+        enter("Trinity");
+        assertEquals(List.of("Trinity room"), lines);
+        location("dungeon_hub");
+        assertTrue(values.get(FOUND).isEmpty());
+        room.set(new RoomInfo("Altar", "normal", "1x1", Set.of(4), null));
+        location("dungeon");
+        enter("Trinity");
+        elapsed(210);
+        enter("Altar");
+        enter("Trinity");
+        assertEquals("Trinity", values.get(FOUND).orElseThrow());
+        assertEquals(1, lines.size());
+    }
+
+    @Test
+    void theRoomReaderKnowsAllThree() {
+        var names = RoomCatalog.CORES.values().stream().map(RoomCatalog.Room::name).toList();
+        for (String name : ROOMS.defaultValue().split(", ")) assertTrue(names.contains(name), name);
     }
 
     @Test

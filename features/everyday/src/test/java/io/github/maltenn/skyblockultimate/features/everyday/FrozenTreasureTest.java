@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -88,6 +89,51 @@ class FrozenTreasureTest {
 
     private Element card() {
         return TreasureCard.content(values);
+    }
+
+    private static Facts.SeenEntity encased(int x, String name, String block) {
+        return new Facts.SeenEntity(x, Facts.SeenEntity.ENCASED_ITEM, name, x, 70, 0, 0, 0, block, null);
+    }
+
+    private void see(Facts.SeenEntity... seen) {
+        game.accept(new Facts.Entities("Me", 0, 70, 0, List.of(seen)));
+    }
+
+    private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+
+    @Test
+    void marksTreasureInSightOnlyInTheCave() {
+        area("Jerry's Workshop");
+        assertFalse(game.session().mobs().wanted());
+        area("Glacial Cave");
+        assertTrue(game.session().mobs().wanted());
+        see(encased(3, "Packed Ice", "minecraft:ice"), encased(5, "Einary's Red Hoodie", "minecraft:packed_ice"),
+                encased(7, "Somebody's Head", "minecraft:ice"), encased(9, "White Gift", "minecraft:glass"));
+        assertEquals(2L, values.get(TreasureMarks.IN_SIGHT).orElseThrow());
+        assertEquals(3, shapes().size());
+        var plain = (Shape.Outline) shapes().getFirst();
+        assertTrue(plain.throughWalls(), "over the ice around it");
+        assertEquals(0xCC7AA2F7, plain.argb());
+        assertEquals(TreasureMarks.RARE, ((Shape.Outline) shapes().get(1)).argb());
+        assertEquals("Einary's Red Hoodie", ((Shape.Label) shapes().get(2)).text());
+        assertTrue(((Shape.Label) shapes().get(2)).throughWalls());
+        game.kernel().settings().set(TreasureMarks.COLOR, "00FF00");
+        assertEquals(0xFF00FF00, ((Shape.Outline) shapes().getFirst()).argb());
+        game.kernel().settings().set(TreasureMarks.COLOR, "nonsense");
+        assertEquals(0xCC7AA2F7, ((Shape.Outline) shapes().getFirst()).argb());
+        see();
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(TreasureMarks.IN_SIGHT).isEmpty());
+        see(encased(3, "Packed Ice", "minecraft:ice"));
+        game.kernel().settings().set(TreasureMarks.HIGHLIGHT, false);
+        assertTrue(shapes().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(game.session().mobs().watchedEncased().isEmpty());
+        game.kernel().settings().set(TreasureMarks.HIGHLIGHT, true);
+        see(encased(3, "Packed Ice", "minecraft:ice"));
+        assertEquals(1, shapes().size());
+        area("Jerry's Workshop");
+        assertTrue(shapes().isEmpty());
     }
 
     @Test

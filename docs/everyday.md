@@ -36,12 +36,14 @@ and sellable portion. Nothing is uploaded or requested.
 - Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
   that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
   active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
-- Sacks use known quantities and the oldest entry time. Ender Chest and backpacks use
-  one storage estimate. Donated museum value is separate by default. Both estimates
-  follow their source features' valuation and lack per-item detail. Moves involving
-  cached storage can temporarily double count until both sources refresh.
+- Sacks use known quantities and the oldest entry time. Ender Chest pages and
+  backpacks count item by item once you have opened them (from the
+  [storage preview](prices.md#backpack-and-ender-chest-previews-379), which keeps them), with your
+  price choice and their own age. An item with its own id counts once, even before you reopen the
+  page you took it from. Stacks without one can count twice until then. Donated museum value is
+  separate by default, follows the museum's valuation and lacks per-item detail.
 - Soulbound and Co-op Soulbound lore and donated items mark locked value. Equipment
-  names and storage lack binding data, so their estimates fall under sellable.
+  names lack binding data, so their estimate falls under sellable.
   Unpriced items contribute no estimate. Upgrades enter only through the equipped
   wardrobe estimate when fewer than four armor pieces have prices.
 - Personal vault, minions and their storage, essence, quiver, fishing, potion and candy
@@ -232,6 +234,15 @@ the tracker uses the average of its measured amounts for missed finds (marked ~)
 Until then their amount and value are unknown. A matching pickup from another source
 in those two seconds can affect the measurement.
 
+### Treasure in the ice
+
+In the Glacial Cave a box marks ice whose treasure you can see. Rare items get a gold box with their
+name. Like SkyHanni's highlighter it goes by the invisible stand that carries nothing but the item on
+its head. The difference: we check the line of sight from your eyes to the item on every read (five
+times a second), past clear ice and glass only. A treasure behind stone or packed ice
+is never marked, counted or named. Players' heads are skipped. `highlight` (on) and
+`highlight_color` (`CC7AA2F7`, RGB or ARGB hex) change it. `frozen_treasure.in_sight` counts the marks.
+
 ### Settings
 
 Under `everyday.frozen_treasure`, `hud` and `cave_only` default on. The card waits for
@@ -269,7 +280,7 @@ provisional until prices load.
 Record several finds for the exact wording, article, amount, colours and any second
 line, plus Compact on ice. Compare real quantities with inventory gains within two
 seconds and with sacks enabled. Check the sidebar for Glacial Cave inside and at the
-entrance, and confirm the live mode `winter` (still unconfirmed in the island dataset).
+entrance, and that a box appears on treasure in clear ice and none on ice without. Confirm the live mode `winter` (still unconfirmed in the island dataset).
 
 ## Great Spook Primal Fears (everyday.great_spook)
 
@@ -2795,6 +2806,7 @@ small card above the action bar shows the exact line, where it goes and the key.
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives, seen in the last minute |
 | [Diana fight timers](combat-fishing.md#diana-fight-timers-653) | Your measured kill time | 20 s |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | A rare catch | 60 s |
+| [Sharing coordinates](combat-fishing.md#sharing-coordinates-556) | Your block, only after you press the key with nothing else waiting | 10 s |
 
 - **One press, one message.** Holding the key, a rule, a timer or a feature can never send. Each mob
   or catch goes out once. The shared `keybinds.min_gap_ms` gap of the command keys applies, and every
@@ -2804,6 +2816,8 @@ small card above the action bar shows the exact line, where it goes and the key.
   press only shows the line above the action bar. Press again within 10 s to send it.
 - **Party, guild, co-op or all chat**, chosen per feature, party by default. Party lines stay hidden
   while Hypixel says you are not in a party. All chat gets a warning colour on the card.
+- **Nothing waiting?** The press shows the line with your own block and area, the next one sends it.
+  `world.coord_share.key_at_once` sends it with the first press.
 - Changing server drops coordinates. No key bound, no card. To change a line before it goes out,
   type the feature's token (such as `!vq`) in chat instead.
 
@@ -2819,7 +2833,7 @@ share.set(new Offer("mob" + id, "Vanquisher", Channel.PARTY, "x: 1, y: 2, z: 3 |
 
 Experimental. `set` again with the same key to update the line; `clear` when it is no longer true. There
 is no way to send. A line with a break, a control character, a `§` or more than 252 characters is
-refused. `Handle.key()` names the key when a press would send your line, for a hint such as "Press G".
+refused. `whenIdle` is asked when the player presses the key while nothing waits. `Handle.key()` names the key when a press would send your line, for a hint such as "Press G".
 
 ### Not verified yet
 

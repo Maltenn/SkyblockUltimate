@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -43,6 +44,15 @@ public final class CoordShare implements Feature {
     public static final Setting<Boolean> KEEP = Setting.toggle(PREFIX + "keep", true);
     public static final Setting<Boolean> REFUSED_LINE = Setting.toggle(PREFIX + "refused_line", true);
 
+    /** The Share key offers your spot while no other line waits on it. */
+    public static final Setting<Boolean> KEY = Setting.toggle(PREFIX + "key", true);
+    public static final Setting<String> KEY_CHANNEL = Setting.choice(PREFIX + "key_channel", "party",
+            "party", "guild", "co-op", "all");
+    /** One press sends without showing the line first. */
+    public static final Setting<Boolean> KEY_AT_ONCE = Setting.toggle(PREFIX + "key_at_once", false);
+    /** As long as the key takes its second press. */
+    private static final long OFFER_MILLIS = 10_000;
+
     static final ValueKey<Long> INCOMING = ValueKey.of("world.coord_share_incoming", Long.class);
     static final ValueKey<String> NEWEST = ValueKey.of("world.coord_share_newest", String.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("world.coord_share_newest_distance", Long.class);
@@ -62,7 +72,8 @@ public final class CoordShare implements Feature {
     private IncomingShares book;
     private String island;
     private ShareToken here, waypoint;
-    private ShareFill.Ok offer;
+    private ShareFill.Ok offer, spot;
+    private ShareOffers.Handle offers;
     private String lastLine;
     private long lastTime;
     private Pending pending;
@@ -105,6 +116,11 @@ public final class CoordShare implements Feature {
             book.reached((String) fields.get("sender"), axis(fields, "x"), axis(fields, "y"), axis(fields, "z"));
             refresh();
         }));
+        var share = context.service(ShareOffers.class);
+        offers = context.own(share.open(context.featureId(), ignored -> {
+            if (spot != null) sending(spot);
+        }));
+        context.own(share.whenIdle(context.featureId(), this::offerSpot));
         context.own(context.service(Hud.class).add(widget()));
         refresh();
     }
@@ -145,7 +161,28 @@ public final class CoordShare implements Feature {
         return Optional.of(offer.hint(offer.line().equals(lastLine) && clock.millis() - lastTime < 60_000));
     }
 
+    /** The player pressed the Share key with nothing waiting: the same line that !here fills in. */
+    private boolean offerSpot() {
+        if (!settings.get(KEY) || island.isBlank()) return false;
+        var channel = ShareOffers.Channel.of(settings.get(KEY_CHANNEL)).orElse(ShareOffers.Channel.PARTY);
+        var result = ShareFill.build(new ShareToken.Match("", channel.place(), 0, 0), "here", position.feet(),
+                List.of(), values.get(SkyblockValues.AREA).orElse(""), settings.get(AREA_NOTE));
+        if (!(result instanceof ShareFill.Ok ok)) return false;
+        spot = ok;
+        offers.set(new ShareOffers.Offer("here-" + clock.millis(), "Your spot", channel, ok.line(), OFFER_MILLIS, true));
+        // Not in a party: nothing may turn up later that the player did not just ask for.
+        if (offers.key().isEmpty()) offers.clear();
+        return settings.get(KEY_AT_ONCE);
+    }
+
     private void filled(ShareFill.Ok fill) {
+        sending(fill);
+        triggers.fire(Id.of("world.coord_share_filled"),
+                Map.of("kind", fill.kind(), "channel", fill.channel(), "name", fill.name()));
+    }
+
+    /** The line is about to go out or just did. Its echo confirms it. */
+    private void sending(ShareFill.Ok fill) {
         finish();
         lastTime = clock.millis();
         lastLine = fill.line();
@@ -155,8 +192,6 @@ public final class CoordShare implements Feature {
             confirmations.add(chat.on(context.featureId(), pattern, m -> echo(m.group("message"))));
         confirmations.add(chat.on(context.featureId(), CoordSharePatterns.REFUSED, ignored -> refused()));
         refresh();
-        triggers.fire(Id.of("world.coord_share_filled"),
-                Map.of("kind", fill.kind(), "channel", fill.channel(), "name", fill.name()));
     }
 
     private void echo(String body) {

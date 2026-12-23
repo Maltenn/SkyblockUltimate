@@ -8,7 +8,12 @@ import java.util.List;
 final class QuizData {
     enum Kind { FIXED, EXCLUDE, YEAR }
 
-    record Entry(String slug, Kind kind, TextPattern question, TextPattern answer) {}
+    record Entry(String slug, Kind kind, TextPattern question, TextPattern answer) {
+        /** Counts change when Hypixel adds something. Names have stayed the same. */
+        boolean counts() {
+            return slug.equals("minions") || slug.startsWith("souls_");
+        }
+    }
 
     private static final String PREFIX = "chat.dungeon.quiz.";
     private static final String NPC = "\\s*(?:\\[(?:NPC|STATUE)] )?(?:Oruo|Ouro) the Omniscient:\\s*";

@@ -75,6 +75,14 @@ final class ShareKeyGameTest {
             context.getInput().pressKey(InputConstants.KEY_J);
             context.waitTicks(3);
             check.accept("a used line is gone " + sent, sent.size() == 2 && !told.isEmpty() && told.getLast().equals("b"));
+
+            // That last press found nothing waiting, so it offered this spot and sent nothing.
+            check.accept("an idle press shows your spot on the card", shown() && sent.size() == 2);
+            context.takeScreenshot("sbu-share-spot");
+            context.waitTicks(20);
+            context.getInput().pressKey(InputConstants.KEY_J);
+            context.waitTicks(3);
+            check.accept("the next press sends it " + sent, sent.size() == 3 && sent.getLast().startsWith("pc x: "));
         } finally {
             context.getInput().releaseKey(InputConstants.KEY_J);
             context.runOnClient(c -> {

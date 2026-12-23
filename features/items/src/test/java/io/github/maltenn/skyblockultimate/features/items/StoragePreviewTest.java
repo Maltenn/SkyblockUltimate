@@ -2,6 +2,11 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -21,6 +26,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -185,6 +192,54 @@ class StoragePreviewTest {
         game.kernel().features().refresh();
         assertTrue(game.services().menuPanels().hasHoverProviders());
         assertEquals(24.0, values.get(StoragePreview.BASE).orElseThrow());
+    }
+
+    private static SkyblockItem full(String id, String uuid, Optional<PetInfo> pet) {
+        return new SkyblockItem(id, Optional.ofNullable(uuid), id, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), pet, Map.of());
+    }
+
+    private void details(SkyblockItem... items) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        game.services().menuPanels().update(new MenuContents(menu, List.of(items)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        healthy();
+    }
+
+    @Test
+    void sharesWhatEachPageHolds() {
+        start();
+        assertTrue(values.get(StorageStock.STOCK).isEmpty());
+        profile("Apple", 1);
+        game.prices().lowestBin("BEE;4", 500);
+        var pet = new SlotItem(10, "minecraft:bone", "PET", 1, GameText.of("[Lvl 1] Bee"),
+                List.of(GameText.of("* Soulbound *")));
+        open("Small Backpack (Slot #4)", 18, diamonds(2), pet);
+        assertEquals("PET", entries().getLast().priceKey(), "until the full item was read");
+        var bee = new PetInfo("BEE", Rarity.LEGENDARY, OptionalInt.of(1), 0, Optional.empty(), Optional.empty());
+        details(full("DIAMOND", null, Optional.empty()));
+        assertEquals("PET", entries().getLast().priceKey(), "a menu that is half changed");
+        details(full("DIAMOND", null, Optional.empty()), full("PET", "own-id", Optional.of(bee)));
+        var expected = List.of(new StorageStock.Entry("DIAMOND", Optional.empty(), "Diamond", 2, false),
+                new StorageStock.Entry("BEE;4", Optional.of(StorageStock.fingerprint("own-id")), "[Lvl 1] Bee", 1, true));
+        assertEquals(expected, entries());
+        assertEquals(516.0, values.get(StoragePreview.BASE).orElseThrow());
+        assertEquals(1, saved.size(), "details are no new page");
+        now += 5000;
+        contents(icon(0, "arrow"), diamonds(2), pet);
+        assertEquals(expected, entries(), "kept while nothing moved");
+        assertEquals(1, saved.size());
+        assertEquals(now, values.get(StorageStock.STOCK).orElseThrow().pages().getFirst().readMillis());
+        game.services().flush();
+        start();
+        profile("Apple", 1);
+        assertEquals(expected, entries(), "after a restart");
+        profile("Banana", 2);
+        assertTrue(values.get(StorageStock.STOCK).orElseThrow().pages().isEmpty());
+    }
+
+    private List<StorageStock.Entry> entries() {
+        return values.get(StorageStock.STOCK).orElseThrow().pages().getFirst().entries();
     }
 
     @Test

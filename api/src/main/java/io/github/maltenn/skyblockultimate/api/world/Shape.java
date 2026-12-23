@@ -117,6 +117,61 @@ public sealed interface Shape {
         }
     }
 
+    /**
+     * A line from just ahead of the player's body, at chest height, towards a point. The near end is worked out
+     * again every frame, so it does not lag behind at speed or on a mount.
+     * @param level the far end keeps the near end's height, for a target whose height is not known
+     */
+    @Experimental
+    record Guide(Vec3 to, boolean level, int argb, boolean throughWalls) implements Shape {
+        public Guide {
+            Objects.requireNonNull(to, "to");
+        }
+
+        /** The near end for a player at {@code feet}: clear of the crosshair, and never past a close target. */
+        public Vec3 start(Vec3 feet) {
+            double dx = to.x() - feet.x(), dz = to.z() - feet.z();
+            double horizontal = Math.hypot(dx, dz);
+            double fraction = horizontal <= 3 ? .5 : 1.5 / horizontal;
+            return feet.add(dx * fraction, 1, dz * fraction);
+        }
+
+        public Vec3 end(Vec3 feet) {
+            return level ? new Vec3(to.x(), feet.y() + 1, to.z()) : to;
+        }
+    }
+
+    /** A flat, evenly filled piece without an edge, seen from both sides. Corners in order around it.
+     * Blocks in front always hide it. */
+    @Experimental
+    record Quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int argb) implements Shape {
+        public Quad {
+            Objects.requireNonNull(a, "a");
+            Objects.requireNonNull(b, "b");
+            Objects.requireNonNull(c, "c");
+            Objects.requireNonNull(d, "d");
+        }
+    }
+
+    /**
+     * See-through copies of one block, in the game's own texture, with thin edges. Where the game cannot draw
+     * the block the boxes are filled instead. Blocks in front always hide it.
+     * @param state the block as in a command, {@code minecraft:oak_stairs[facing=east]}; "" for boxes only
+     * @param corners integer block corners
+     * @param opacity how solid the texture looks, 0 to 1
+     * @param boxes the block's parts inside its cell, 0 to 1 on each axis
+     * @param argb the edges, and the filling when there is no texture
+     */
+    @Experimental
+    record Ghost(String state, List<Vec3> corners, double opacity, List<Box> boxes, int argb) implements Shape {
+        public Ghost {
+            Objects.requireNonNull(state, "state");
+            corners = List.copyOf(corners);
+            boxes = List.copyOf(boxes);
+            if (!(opacity >= 0 && opacity <= 1)) throw new IllegalArgumentException("opacity is from 0 to 1: " + opacity);
+        }
+    }
+
     /** A line from the crosshair to a point, following the view every frame. Blocks in front hide it. */
     record Lead(Vec3 to, int argb) implements Shape {
         public Lead {

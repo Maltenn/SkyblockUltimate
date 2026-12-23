@@ -150,6 +150,44 @@ class ShareRegistryTest {
     }
 
     @Test
+    void anIdlePressAsksForSomethingToShow() {
+        var once = new boolean[1];
+        var ask = shares.whenIdle(MOB, () -> {
+            mob.set(offer("here" + now, "spot " + now));
+            return once[0];
+        });
+        assertEquals(Press.LOOK, press(), "shown first");
+        assertTrue(sent.isEmpty());
+        String line = shown();
+        assertEquals(Press.SENT, press());
+        assertEquals(List.of("pc " + line), sent);
+
+        once[0] = true;
+        assertEquals(Press.LOOK, press(), "a second after a line went away, the press may have been for that one");
+        mob.clear();
+        now += 5_000;
+        assertEquals(Press.SENT, press(), "the player chose to send at once");
+        assertEquals(2, sent.size());
+
+        fish.set(offer("fish", "a fish"));
+        now += 5_000;
+        assertEquals(Press.SENT, press());
+        assertEquals("pc a fish", sent.getLast(), "never asked while something waits");
+        ask.close();
+        now += 5_000;
+        assertEquals(Press.NOTHING, press());
+    }
+
+    @Test
+    void aBrokenOrEmptyAskOffersNothing() {
+        shares.whenIdle(MOB, () -> { throw new IllegalStateException("broken"); });
+        shares.whenIdle(FISH, () -> true);
+        assertEquals(Press.NOTHING, press());
+        assertEquals(List.of(MOB), errors);
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
     void refusedByTheGateStays() {
         mob.set(offer("a", "mob"));
         now += 1_000;
