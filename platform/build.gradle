@@ -231,7 +231,8 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     }
     // `-PsbuCrowd`: only crowds, with their cost per frame and tick (docs/performance.md).
     // `-PsbuCrowd=stands`, `=kinds` or `=pictures`: only the armor stands, only players, mobs and blocks,
-    // or only the pictures of those.
+    // or only the pictures of those. `=fps`: only whole frames, `=fps-<text>`: of the scenes with that text in their
+    // name, such as `=fps-80`. `=edges`: only single-pixel lines at the edges of models, in 80 views (not in a full run).
     if (project.hasProperty('sbuCrowd')) {
         vmArg '-Dsbu.gametest.crowd=true'
         vmArg "-Dsbu.gametest.crowd.part=${project.property('sbuCrowd')}"

@@ -408,6 +408,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
         PromptHook.install(services.promptKeys());
         services.setPlayerPosition(new ClientPosition());
+        services.setFooting(new ClientFooting());
         visibleBlocks = new ClientVisibleBlocks();
         services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);

@@ -105,6 +105,30 @@ public final class SolidBox {
         return axis == 0 ? corner.worldX() : axis == 1 ? corner.worldY() : corner.worldZ();
     }
 
+    /**
+     * Whether an edge of the box runs exactly along a row or column of pixels, through their centres. The near and
+     * the far side both cover those pixels, equally far away, and the game shows the one it draws last: a line in the
+     * colour of the far side. It takes an edge that is straight on the screen, as when looking exactly level.
+     */
+    boolean alongPixels(Matrix4fc pose, ScreenGrid screen) {
+        for (int axis = 0; axis < 3; axis++) {
+            int straight = screen.straight(pose.get(axis, 0), pose.get(axis, 1), pose.get(axis, 2));
+            if (straight < 0) continue;
+            int second = (axis + 1) % 3;
+            int third = (axis + 2) % 3;
+            float[] corner = new float[3];
+            for (int edge = 0; edge < 4; edge++) {
+                corner[second] = (edge & 1) == 0 ? low[second] : high[second];
+                corner[third] = (edge & 2) == 0 ? low[third] : high[third];
+                corner[axis] = low[axis];
+                float from = screen.pixel(pose, corner, straight);
+                corner[axis] = high[axis];
+                if (ScreenGrid.meetsCentre(from, screen.pixel(pose, corner, straight))) return true;
+            }
+        }
+        return false;
+    }
+
     /** The box with the sides that an eye near the origin may see; all of them when it may be inside or very close. */
     ModelPart.Cube seen(Matrix4fc pose, ModelPart.Cube all, Matrix4f inverse, Vector3f eye) {
         if (!(Math.abs(pose.determinant3x3()) > 1e-9f)) return all;

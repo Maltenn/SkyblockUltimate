@@ -105,4 +105,37 @@ class SolidBoxTest {
         }
         assertTrue(left > 20_000);
     }
+
+    /** An edge straight on the screen counts only when it goes through the pixels' centres. */
+    @Test
+    void findsEdgesAlongPixels() {
+        int size = 200;
+        Matrix4f projection = new Matrix4f().perspective((float) Math.PI / 2, 1, 0.05f, 100);
+        ScreenGrid level = new ScreenGrid();
+        level.set(new Matrix4f(), projection, size, size);
+        SolidBox.Maker maker = maker(4, false);
+        SolidBox box = box(maker, ALL);
+        // The near right edge is 4.25 pixels of the model from its middle; ten blocks away a pixel is a tenth of a block.
+        float onCentre = 1.05f - 4.25f / 16;
+        float near = -10 - 2.25f / 16;
+        Matrix4f pose = new Matrix4f().translation(onCentre, 0.02f, near);
+        assertTrue(box.alongPixels(pose, level));
+        assertFalse(box.alongPixels(new Matrix4f().translation(onCentre + 0.04f, 0.02f, near), level));
+        // Leaning a little, the edge crosses the centres instead of following them.
+        assertFalse(box.alongPixels(new Matrix4f(pose).rotateZ(0.1f), level));
+        Matrix4f down = new Matrix4f().rotateX(0.2f);
+        ScreenGrid tilted = new ScreenGrid();
+        tilted.set(down, new Matrix4f(projection).mul(down), size, size);
+        assertFalse(box.alongPixels(pose, tilted));
+    }
+
+    @Test
+    void centresAreMetWithinTheCardsPrecision() {
+        assertTrue(ScreenGrid.meetsCentre(100.5f, 100.5f));
+        assertTrue(ScreenGrid.meetsCentre(100.496f, 100.495f));
+        assertTrue(ScreenGrid.meetsCentre(100.51f, 100.49f));
+        assertFalse(ScreenGrid.meetsCentre(100.6f, 100.6f));
+        assertFalse(ScreenGrid.meetsCentre(100, 101));
+        assertFalse(ScreenGrid.meetsCentre(Float.NaN, 100.5f));
+    }
 }

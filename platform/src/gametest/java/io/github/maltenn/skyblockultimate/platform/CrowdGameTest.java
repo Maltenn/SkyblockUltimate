@@ -6,11 +6,16 @@ import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -34,7 +39,9 @@ final class CrowdGameTest {
     private static final int NAMED = 150;
     private static final int FAR = 100;
     private static final int HEADS = 60;
-    private static final int ROUNDS = 7;
+    private static final int ROUNDS = 15;
+    /** So many pairs with the same sign happen by chance less than once in a hundred times. */
+    private static final int CLEAR = 13;
     private static final Setting<Boolean> ENABLED = Setting.toggle("performance.smart_skip.enabled", true);
 
     private final ClientGameTestContext context;
@@ -62,6 +69,8 @@ final class CrowdGameTest {
         String part = System.getProperty("sbu.gametest.crowd.part", "");
         if (part.isEmpty() || part.equals("stands")) stands();
         if (part.isEmpty() || part.equals("kinds")) kinds();
+        if (part.isEmpty() || part.startsWith("fps")) fps(part.startsWith("fps-") ? part.substring(4) : "");
+        if (part.equals("edges")) edges();
         if (part.isEmpty() || part.equals("kinds") || part.equals("pictures")) kindPictures();
     }
 
@@ -72,7 +81,6 @@ final class CrowdGameTest {
         measure("smart skip off");
         smartSkip(true);
         measure("smart skip on");
-        frames("560 armor stands");
         check.accept("smart skip counts its entities", context.computeOnClient(c ->
                 mod.services().renderLimits().unseenEntities()) > 0);
         world.getServer().runOnServer(server -> edgeCases(server.overworld()));
@@ -82,24 +90,127 @@ final class CrowdGameTest {
 
     /** One kind at a time in an otherwise empty world: players, mobs, item frames, and head and sign blocks. */
     private void kinds() {
-        var server = world.getServer();
-        server.runCommand("kill @e[type=!player]");
-        server.runCommand("tp @a 0.5 -60 0.5 0 0");
+        kinds("", name -> {
+            context.waitTicks(40);
+            smartSkip(false);
+            measure(name + ", warm-up");
+            measure(name + ", off");
+            smartSkip(true);
+            measure(name + ", on");
+            context.takeScreenshot("sbu-crowd-" + name.replaceAll("[^a-z0-9]+", "-"));
+        });
+    }
+
+    /** Whole frames of the armor stands and every kind; {@code only} picks scenes by a part of their name. */
+    private void fps(String only) {
+        context.runOnClient(c -> {
+            if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
+        });
+        String stands = "560 armor stands";
+        if (stands.contains(only)) {
+            clear();
+            world.getServer().runOnServer(server -> spawn(server.overworld()));
+            frames(stands);
+        }
+        kinds(only, this::frames);
+        context.runOnClient(c -> c.gui.hud.toggle());
+    }
+
+    private void clear() {
+        world.getServer().runCommand("kill @e[type=!player]");
+        world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
         context.waitTicks(30);
-        kind("empty");
-        context.runOnClient(c -> CrowdKinds.players(c.level, 80));
-        kind("80 players");
+    }
+
+    private void kinds(String only, Consumer<String> look) {
+        var server = world.getServer();
+        clear();
+        kind("empty", only, look, () -> { });
+        kind("80 players", only, look, () -> context.runOnClient(c -> CrowdKinds.players(c.level, 80)));
         context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
-        server.runOnServer(s -> CrowdKinds.mobs(s.overworld(), 120));
-        kind("120 mobs");
+        kind("120 mobs", only, look, () -> server.runOnServer(s -> CrowdKinds.mobs(s.overworld(), 120)));
         server.runCommand("kill @e[type=!player]");
-        server.runOnServer(s -> CrowdKinds.frames(s.overworld(), 100));
-        kind("100 item frames");
+        kind("100 item frames", only, look, () -> server.runOnServer(s -> CrowdKinds.frames(s.overworld(), 100)));
         server.runCommand("kill @e[type=!player]");
-        server.runOnServer(s -> CrowdKinds.heads(s.overworld(), 300));
-        kind("300 head blocks");
-        server.runOnServer(s -> CrowdKinds.signs(s.overworld(), 100));
-        kind("300 head blocks, 100 signs");
+        kind("300 head blocks", only, look, () -> server.runOnServer(s -> CrowdKinds.heads(s.overworld(), 300)));
+        kind("300 head blocks, 100 signs", only, look, () -> server.runOnServer(s -> {
+            CrowdKinds.heads(s.overworld(), 300);
+            CrowdKinds.signs(s.overworld(), 100);
+        }));
+    }
+
+    private void kind(String name, String only, Consumer<String> look, Runnable place) {
+        if (!name.contains(only)) return;
+        place.run();
+        look.accept(name);
+    }
+
+    /** The edges of models built from fewer parts, over many views, level and tilted: single dots may differ, no line. */
+    private void edges() {
+        var server = world.getServer();
+        server.runOnServer(s -> {
+            CrowdKinds.mannequins(s.overworld(), 40);
+            CrowdKinds.mobs(s.overworld(), 60);
+        });
+        context.runOnClient(c -> {
+            c.options.cloudStatus().set(CloudStatus.OFF);
+            c.options.glintSpeed().set(0.0);
+            if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
+        });
+        smartSkip(true);
+        context.waitTicks(40);
+        server.runCommand("tick freeze");
+        for (int pitch : new int[] {0, 9}) {
+            int dots = 0;
+            int lines = 0;
+            StringBuilder longest = new StringBuilder();
+            for (int view = 0; view < 40; view++) {
+                server.runCommand(String.format(Locale.ROOT, "tp @a %.2f -59.4 %.2f %.2f %d", 0.5 + view * 0.13,
+                        0.5 + view * 0.21, view * 1.37 - 27, pitch));
+                context.waitTicks(45);
+                BufferedImage on = shot("sbu-crowd-edge");
+                UnseenWork.buildAllParts(true);
+                context.waitTicks(1);
+                BufferedImage whole = shot("sbu-crowd-edge");
+                UnseenWork.buildAllParts(false);
+                for (int size : clusters(on, whole)) {
+                    dots++;
+                    if (size > 1 && lines < 60) {
+                        lines++;
+                        longest.append(' ').append(view).append(':').append(size);
+                    }
+                }
+            }
+            check.accept("no line of pixels changes in 40 views, looking " + pitch + " degrees down (" + dots
+                    + " places, " + lines + " lines, view:pixels" + longest + ")", lines == 0);
+        }
+        server.runCommand("tick unfreeze");
+    }
+
+    /** Sizes of the connected areas that differ. */
+    private static List<Integer> clusters(BufferedImage a, BufferedImage b) {
+        int width = a.getWidth();
+        Set<Integer> open = new HashSet<>();
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < width; x++) if (otherColour(a, b, x, y)) open.add(y * width + x);
+        }
+        List<Integer> sizes = new ArrayList<>();
+        while (!open.isEmpty()) {
+            ArrayDeque<Integer> todo = new ArrayDeque<>();
+            int first = open.iterator().next();
+            open.remove(first);
+            todo.add(first);
+            int size = 0;
+            while (!todo.isEmpty()) {
+                int at = todo.poll();
+                size++;
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dx = -1; dx <= 1; dx++) if (open.remove(at + dy * width + dx)) todo.add(at + dy * width + dx);
+                }
+            }
+            sizes.add(size);
+        }
+        return sizes;
     }
 
     private void kindPictures() {
@@ -115,49 +226,57 @@ final class CrowdGameTest {
         samePictures(List.of("0.5 -60 0.5 0 0", "0.5 -57 0.5 100 20", "3.5 -60 6.5 -30 5", "-4.5 -58 8.5 200 10"));
     }
 
-    private void kind(String name) {
-        context.waitTicks(40);
-        smartSkip(false);
-        measure(name + ", warm-up");
-        measure(name + ", off");
-        smartSkip(true);
-        measure(name + ", on");
-        frames(name);
-        context.takeScreenshot("sbu-crowd-" + name.replaceAll("[^a-z0-9]+", "-"));
-    }
-
-    /** Whole frames; which of off and on goes first changes every round, so a slow drift hits both alike. */
+    /**
+     * Frames drawn without showing them, then the usual way. Off and on take turns, each pair in the other order, and
+     * every "on" is compared with the "off" next to it, so that a slow drift hits both alike.
+     */
     private void frames(String scene) {
-        double[][][] measured = new double[2][2][ROUNDS];
-        for (int turn = 0; turn < 2 * ROUNDS; turn++) {
-            int on = (turn + 1) / 2 % 2;
-            smartSkip(on == 1);
-            double[] result = context.computeOnClient(client -> {
-                try {
-                    return CrowdCost.frames(client);
-                } catch (ReflectiveOperationException e) {
-                    throw new IllegalStateException(e);
-                }
-            });
-            for (int what = 0; what < 2; what++) measured[what][on][turn / 2] = result[what];
+        context.waitTicks(40);
+        for (boolean shown : new boolean[] {false, true}) {
+            var results = new CrowdFrames.Result[2][ROUNDS];
+            for (int turn = 0; turn < 2 * ROUNDS; turn++) {
+                int on = (turn + 1) / 2 % 2;
+                context.runOnClient(c -> switchTo(on == 1));
+                context.waitTicks(4);
+                results[on][turn / 2] = context.computeOnClient(client -> {
+                    try {
+                        return CrowdFrames.of(client, shown);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+            }
+            String what = "CROWD FPS " + scene + (shown ? ", shown in the window" : ", only drawn");
+            report.accept(what + ": frames per second " + compared(results, CrowdFrames.Result::perSecond));
+            if (shown) continue;
+            report.accept(what + ": processor us per frame " + compared(results, CrowdFrames.Result::processor));
+            report.accept(what + ": graphics card us per frame " + compared(results, CrowdFrames.Result::card));
         }
-        report.accept("CROWD FPS " + scene + ": " + compared(measured[0]));
-        report.accept("CROWD WORK " + scene + ", us per frame: " + compared(measured[1]));
     }
 
-    private static String compared(double[][] offOn) {
-        for (double[] rounds : offOn) Arrays.sort(rounds);
-        double off = offOn[0][ROUNDS / 2];
-        double on = offOn[1][ROUNDS / 2];
-        return String.format(Locale.ROOT, "off %.0f (%.0f to %.0f), on %.0f (%.0f to %.0f), %+.1f %%", off,
-                offOn[0][0], offOn[0][ROUNDS - 1], on, offOn[1][0], offOn[1][ROUNDS - 1], (on / off - 1) * 100);
+    private static String compared(CrowdFrames.Result[][] offOn, ToDoubleFunction<CrowdFrames.Result> number) {
+        double[] off = Arrays.stream(offOn[0]).mapToDouble(number).toArray();
+        double[] on = Arrays.stream(offOn[1]).mapToDouble(number).toArray();
+        double[] change = new double[ROUNDS];
+        int up = 0;
+        for (int i = 0; i < ROUNDS; i++) {
+            change[i] = (on[i] / off[i] - 1) * 100;
+            if (change[i] > 0) up++;
+        }
+        for (double[] rounds : List.of(off, on, change)) Arrays.sort(rounds);
+        int same = Math.max(up, ROUNDS - up);
+        return String.format(Locale.ROOT, "off %.0f (%.0f to %.0f), on %.0f (%.0f to %.0f), %+.1f %%, %s: %d of %d pairs %s",
+                off[ROUNDS / 2], off[0], off[ROUNDS - 1], on[ROUNDS / 2], on[0], on[ROUNDS - 1], change[ROUNDS / 2],
+                same >= CLEAR ? "clear" : "unclear", same, ROUNDS, up * 2 > ROUNDS ? "higher" : "lower");
+    }
+
+    private void switchTo(boolean on) {
+        mod.kernel().settings().set(ENABLED, on);
+        mod.kernel().features().refresh();
     }
 
     private void smartSkip(boolean on) {
-        context.runOnClient(c -> {
-            mod.kernel().settings().set(ENABLED, on);
-            mod.kernel().features().refresh();
-        });
+        context.runOnClient(c -> switchTo(on));
         context.waitTicks(45);
     }
 

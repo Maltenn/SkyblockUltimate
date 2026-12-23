@@ -41,6 +41,9 @@ import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
+import io.github.maltenn.skyblockultimate.core.world.Footing;
+import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
@@ -203,6 +206,7 @@ public final class StandardServices {
     private final ItemFlourishQueue itemFlourish;
     private final HeadSizeRegistry headSizes;
     private final WaypointStore waypoints;
+    private final WalkedPathBook paths;
 
     /**
      * @param configDir the mod's config folder: {@code trackers/} and {@code custom.json} go there
@@ -514,6 +518,9 @@ public final class StandardServices {
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
+        paths = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, clock,
+                configDir.resolve("paths"), io, problems);
+        services.register(WalkedPaths.class, paths);
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
@@ -529,6 +536,10 @@ public final class StandardServices {
 
     public void setPlayerPosition(PlayerPosition source) {
         position = Objects.requireNonNull(source);
+    }
+
+    public void setFooting(Footing source) {
+        paths.setFooting(source);
     }
 
     public void setVisibleBlocks(VisibleBlocks source) {
@@ -582,6 +593,7 @@ public final class StandardServices {
         pets.flush();
         quivers.flush();
         waypoints.flush();
+        paths.flush();
         custom.flush();
     }
 

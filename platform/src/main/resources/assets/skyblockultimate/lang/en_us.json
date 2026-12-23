@@ -416,6 +416,8 @@
   "skyblockultimate.setting.world.block_outline.when": "Show when",
   "skyblockultimate.setting.world.block_outline.ids": "Held item IDs (comma separated)",
   "skyblockultimate.feature.world.waypoints": "Waypoints",
+  "skyblockultimate.feature.world.walked_paths": "Walked paths",
+  "skyblockultimate.feature.world.walked_paths.desc": "Guide lines follow ground you have walked instead of pointing through walls.",
   "skyblockultimate.setting.performance.preset": "Preset",
   "skyblockultimate.setting.dungeons.score.s_plus_alert": "S+ alert",
   "skyblockultimate.setting.dungeons.score.s_alert": "S alert",
