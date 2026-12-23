@@ -102,6 +102,10 @@ public final class FossilSolver implements Feature {
             int left = solver.narrow(next, kinds);
             int marked = plan == null ? -1 : plan.best();
             plan = solver.solve(next, left, marked);
+            if (plan.state() == FossilPlan.State.DONE) {
+                clear();
+                return;
+            }
             kinds = left == 0 ? solver.allKinds() : left;
             board = next;
             announce();
