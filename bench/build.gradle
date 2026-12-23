@@ -38,3 +38,11 @@ tasks.register('firstHours', JavaExec) {
     mainClass = 'io.github.maltenn.skyblockultimate.bench.FirstHours'
     args project(':testkit').file('src/test/resources/recordings/live')
 }
+
+// Hours of made-up play in one game, to see what grows (docs/testing.md): `-Phours=8` (default).
+tasks.register('longSession', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.maltenn.skyblockultimate.bench.LongSession'
+    maxHeapSize = '1g'
+    args project.findProperty('hours') ?: '8'
+}

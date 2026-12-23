@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /** Keeps docs/game-state.md's pattern table in step with the code. */
@@ -17,7 +18,7 @@ class GameStateDocTest {
         String doc = Files.readString(Path.of("..", "docs", "game-state.md"));
         List<String> missing = new ArrayList<>();
         for (PatternCatalog.Entry entry : new ReplayHarness().session().patterns().entries()) {
-            String row = "| `" + entry.declared().key() + "` | " + entry.confidence().name().toLowerCase() + " |";
+            String row = "| `" + entry.declared().key() + "` | " + entry.confidence().name().toLowerCase(Locale.ROOT) + " |";
             if (!doc.contains(row)) {
                 missing.add(row);
             }

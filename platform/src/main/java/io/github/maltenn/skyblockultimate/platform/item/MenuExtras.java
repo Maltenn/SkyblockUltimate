@@ -334,6 +334,20 @@ public final class MenuExtras {
         return false;
     }
 
+    /**
+     * What we drew around that menu: search box, buttons and panels. Recipe viewers keep their item list off it. A
+     * hovered slot's card is left out, since the list would jump with the pointer.
+     */
+    public List<Rect> around(Screen screen) {
+        if (screen != lastScreen || !onSkyblock.getAsBoolean()) return List.of();
+        List<Rect> areas = new ArrayList<>();
+        searchBox().ifPresent(areas::add);
+        Rect rail = buttons.lastLayout().occupied();
+        if (rail.width() > 0) areas.add(rail);
+        panelBounds().ifPresent(areas::add);
+        return areas;
+    }
+
     /** Where the standing panels were drawn, for the client game test. */
     public Optional<Rect> panelBounds() {
         return Optional.ofNullable(panel);
@@ -524,10 +538,15 @@ public final class MenuExtras {
         int over = rail.tabs().stream().mapToInt(tab -> frameY - (int) tab.y()).max().orElse(0);
         int above = frameY - Math.max(0, over) - BOX_GAP - BOX_HEIGHT;
         int besideWidth = rail.side().equals("left") ? 0 : Math.min(120, minX - 8 - BOX_GAP - 2);
-        if (above >= 2 || besideWidth < 80) {
+        if (above >= 2) {
             boxWidth = Math.max(80, maxX - minX);
             boxX = minX;
-            boxY = Math.max(2, above);
+            boxY = above;
+        } else if (besideWidth < 80) {
+            // No room anywhere (320 x 240, or a list on the left): the end of the title's row, so the title stays readable.
+            boxWidth = 80;
+            boxX = maxX - boxWidth;
+            boxY = 2;
         } else {
             boxWidth = besideWidth;
             boxX = minX - 8 - BOX_GAP - boxWidth;

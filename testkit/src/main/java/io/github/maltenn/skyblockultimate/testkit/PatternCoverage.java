@@ -144,7 +144,7 @@ public final class PatternCoverage {
     /** A plain-text report, one pattern per line. */
     public String report() {
         StringBuilder out = new StringBuilder();
-        entries.forEach((key, entry) -> out.append(String.format("%-34s %-10s %4d hits%n",
+        entries.forEach((key, entry) -> out.append(String.format(java.util.Locale.ROOT, "%-34s %-10s %4d hits%n",
                 key, entry.confidence(), hits(key))));
         return out.toString();
     }

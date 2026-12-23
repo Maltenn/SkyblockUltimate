@@ -167,6 +167,11 @@ Read the last one before picking up anything the other side started.
   the last minute (and which feature they came from) and a replayable minute of facts, on the player's PC only. When Marc has
   been playing, collect them there with `python tools/playtest/notes.py` and fix from that: [docs/guides/notes.md](docs/guides/notes.md).
 
+- **Stress test (#1249, 2026-12-23):** long sessions, old saves, 57 other mods and odd setups all played; report in
+  [stress-test.md](docs/audits/2026-12-23/stress-test.md), tools in [docs/testing.md](docs/testing.md) (`:bench:longSession`, `-PsbuEverything`,
+  `-PsbuWindow`, `-PsbuLanguage`). The build stops on `String.format` without `Locale.ROOT` and on `.formatted(...)`.
+  A new kind of card beside menus also goes into `MenuExtras.around`, so JEI and REI keep off it.
+
 - **Bug hunt (#985, 2026-12-22):** every module and the engine read for bugs, about 160 fixes; reports in
   [docs/audits/2026-12-22/](docs/audits/2026-12-22/README.md). Its lesson for every feature: **a warp is a restart.** Hypixel opens a new
   connection on each island change, so fields are gone and "warned once" flags forget. Keep such state in the `Tracker` or in

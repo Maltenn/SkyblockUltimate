@@ -32,6 +32,7 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.time.InstantSource;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -313,7 +314,7 @@ public final class SlayerWrong implements Feature {
                 active = "no_quest";
                 String line = now < kept.reminder + 20_000 ? null : "Killing " + shortName(w.mobLine()) + " mobs without a quest";
                 alert("No slayer quest", line, "Last quest " + (w.reason().equals("none") ? "ended" : w.reason())
-                        + " %d:%02d ago".formatted(w.seconds() / 60, w.seconds() % 60));
+                        + String.format(Locale.ROOT, " %d:%02d ago", w.seconds() / 60, w.seconds() % 60));
                 triggers.fire(Id.of("slayer.need_quest"), Map.of("line", w.mobLine().type, "mob", w.mob(),
                         "reason", w.reason(), "seconds_since", w.seconds()));
             }

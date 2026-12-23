@@ -230,6 +230,11 @@ public final class VanillaSkin {
         }
     }
 
+    /** How wide the label is that {@code widget} shows. */
+    static float labelWidth(AbstractWidget widget) {
+        return MEASURER.width(SHORT.getOrDefault(widget, widget.getMessage().getString()), TextStyle.BODY);
+    }
+
     /** Runs a drawing step; returns whether it drew. A throw switches the hook off for the session. */
     static boolean run(Hook hook, GuiGraphicsExtractor graphics, Drawing drawing) {
         Painter out = begin(graphics);
@@ -556,7 +561,7 @@ public final class VanillaSkin {
                 y -= 2;
                 Integer left = VanillaMenus.listLeft(screen);
                 if (left != null) {
-                    x = left;
+                    x = Math.max(4, left); // a list can be wider than a small screen
                 }
             }
             alphaOf(label, out).text(text, Math.round(x), Math.round(y), style, colour, TextShadow.NONE);
@@ -827,12 +832,10 @@ public final class VanillaSkin {
         if (!active(Hook.TAB)) {
             return false;
         }
-        String text = tab.getMessage().getString();
         TextStyle style = selected ? TextStyle.MEDIUM : TextStyle.BODY;
+        // Other languages have longer words than a tab has room for; the game's own tab stood out between ours.
+        String text = ContainerStyle.fit(MEASURER, tab.getMessage().getString(), style, tab.getWidth() - 6);
         float tw = MEASURER.width(text, style);
-        if (tw > tab.getWidth() - 4) {
-            return false;
-        }
         return run(Hook.TAB, graphics, (out, theme) -> {
             float x = tab.getX();
             float w = tab.getWidth();
@@ -849,8 +852,9 @@ public final class VanillaSkin {
             float lower = selected ? 0 : 2;
             float boxY = tab.getY() + 1 + lower;
             float boxH = h - 2 - lower;
-            // What shows over a lower tab is the header, not the world behind it.
-            out.fillRect(x, 0, w, boxY, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xB0));
+            // What shows over a lower tab is the header, not the world behind it. Tabs further down have a title above.
+            float header = tab.getY() < 4 ? 0 : tab.getY();
+            out.fillRect(x, header, w, boxY - header, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xB0));
             Surfaces.control(out, theme, selected ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED, x + 1, boxY, w - 2, boxH, 0,
                     0, theme.color(selected ? ThemeTokens.SURFACE_SELECTED : hovered ? ThemeTokens.SURFACE_HOVER
                             : ThemeTokens.SURFACE_RAISED));

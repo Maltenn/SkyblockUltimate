@@ -606,7 +606,7 @@ public final class ContainerStyle {
     }
 
     /** The text cut with an ellipsis to fit {@code room}, so a long title never runs under the page indicator. */
-    private static String fit(MinecraftTextMeasurer measure, String text, TextStyle style, float room) {
+    static String fit(MinecraftTextMeasurer measure, String text, TextStyle style, float room) {
         if (measure.width(text, style) <= room) {
             return text;
         }

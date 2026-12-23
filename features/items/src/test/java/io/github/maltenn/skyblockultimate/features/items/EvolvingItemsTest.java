@@ -15,7 +15,7 @@ class EvolvingItemsTest {
 
     static SkyblockItem timed(String id, String uuid, String field, long count) {
         return item("""
-                {"id":"%s","uuid":"%s","%s":%d}
+                {"id":"%s","uuid":"%s","%s":%s}
                 """.formatted(id, uuid, field, count));
     }
 
