@@ -2134,6 +2134,24 @@
           "enable": ["everyday.zoom"]
         },
         {
+          "id": "copy_screenshots",
+          "title": "Copy screenshots",
+          "where": "Hub",
+          "todo": [
+            "Press the screenshot key twice with different views",
+            "Paste in a local editor and open both links in chat",
+            "Try /sbu note and paste again"
+          ],
+          "judge": [
+            "One line per shot, with Copied or Not copied",
+            "The latest view pastes and both files open",
+            "The note leaves the clipboard alone"
+          ],
+          "optional": true,
+          "features": ["qol-screenshots"],
+          "enable": ["everyday.screenshots"]
+        },
+        {
           "id": "camera_views",
           "title": "Skip a camera view",
           "where": "Hub",

@@ -350,6 +350,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
+            ScreenshotGameTest.run(context, mod, this::check);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
