@@ -56,6 +56,6 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         if (kept > 0) rows.add(Ui.row("Kept", Format.coins(kept)));
         if (noCost > 0) rows.add(Ui.row("No cost", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
         if (unsure) rows.add(Ui.hint("Check orders"));
-        return Ui.card(percent == null ? Ui.header("Flips") : Ui.header("Flips", Ui.value(session, tone(profit))), rows);
+        return Ui.card(Ui.header("Flips"), rows);
     }
 }
