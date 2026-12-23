@@ -243,15 +243,20 @@ public final class ChatFilterHook {
         private static void appendSmoothBold(MutableComponent line, String text, Style style) {
             var medium = UiFonts.font(TextStyle.MEDIUM, UiFonts.guiScale());
             for (int start = 0; start < text.length();) {
-                boolean covered = UiFonts.covers(text.codePointAt(start));
+                var font = boldFont(text.codePointAt(start), medium);
                 int end = start;
                 do {
                     end += Character.charCount(text.codePointAt(end));
-                } while (end < text.length() && UiFonts.covers(text.codePointAt(end)) == covered);
-                line.append(Component.literal(text.substring(start, end))
-                        .setStyle(style.withFont(covered ? medium : UNICODE)));
+                } while (end < text.length() && boldFont(text.codePointAt(end), medium).equals(font));
+                line.append(Component.literal(text.substring(start, end)).setStyle(style.withFont(font)));
                 start = end;
             }
+        }
+
+        // Hypixel's private-use icons are only in the default font (its resource pack). Unicode would draw boxes.
+        private static FontDescription boldFont(int codePoint, FontDescription medium) {
+            if (UiFonts.covers(codePoint)) return medium;
+            return Character.getType(codePoint) == Character.PRIVATE_USE ? FontDescription.DEFAULT : UNICODE;
         }
 
         private HoverEvent reveal(ChatFilter.Inline run) {

@@ -129,8 +129,11 @@ public final class SolidBox {
         return false;
     }
 
-    /** The box with the sides that an eye near the origin may see; all of them when it may be inside or very close. */
-    ModelPart.Cube seen(Matrix4fc pose, ModelPart.Cube all, Matrix4f inverse, Vector3f eye) {
+    /**
+     * The box with the sides that an eye near the origin may see. All of them when the eye may be inside or closer than
+     * {@code reach}, where the game cuts off what is too near and shows the far sides through the gap.
+     */
+    ModelPart.Cube seen(Matrix4fc pose, ModelPart.Cube all, Matrix4f inverse, Vector3f eye, float reach) {
         if (!(Math.abs(pose.determinant3x3()) > 1e-9f)) return all;
         pose.invert(inverse);
         inverse.transformPosition(eye.zero());
@@ -139,11 +142,13 @@ public final class SolidBox {
         for (int axis = 0; axis < 3; axis++) {
             float place = eye.get(axis);
             // How far the eye's movement can carry it along this axis of the box.
-            float margin = BackFaces.EYE_MOVES * (float) Math.sqrt(inverse.get(0, axis) * inverse.get(0, axis)
+            float stretch = (float) Math.sqrt(inverse.get(0, axis) * inverse.get(0, axis)
                     + inverse.get(1, axis) * inverse.get(1, axis) + inverse.get(2, axis) * inverse.get(2, axis));
+            float margin = BackFaces.EYE_MOVES * stretch;
+            float close = reach * stretch;
             if (place > low[axis] + margin) away |= 1 << axis * 2;
             if (place < high[axis] - margin) away |= 1 << axis * 2 + 1;
-            outside |= place > high[axis] + margin || place < low[axis] - margin;
+            outside |= place > high[axis] + close || place < low[axis] - close;
         }
         if (!outside || away == 0) return all;
         ModelPart.Cube seen = kept[away];

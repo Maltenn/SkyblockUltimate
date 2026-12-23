@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "areas": [
     {
       "id": "hub",
@@ -8435,6 +8435,460 @@
           "features": ["bz-materials"],
           "enable": ["items.shopping_list", "items.sack_contents"],
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "quick",
+      "name": "Quick run",
+      "where": "All over; most useful first",
+      "minutes": 68,
+      "extra": true,
+      "steps": [
+        {
+          "id": "menus",
+          "title": "Menus, 8 minutes",
+          "where": "Anywhere",
+          "todo": [
+            "/accessorybag: every page, hover two items",
+            "/stats: hover Farming Stats, open it, open Wheat",
+            "Heart of the Mountain: hover three perks and the heart",
+            "Heart of the Forest: hover three perks and the heart",
+            "Open your Hunting Box, then every /attributemenu page",
+            "/pets: hover your pet",
+            "/wardrobe and Loadouts: hover a full and a locked one",
+            "SkyBlock Leveling: open Tasks, then Core"
+          ],
+          "judge": [
+            "Every panel agrees with its menu",
+            "No panel covers a tooltip"
+          ],
+          "features": [
+            "item-loadouts",
+            "item-pet-xp",
+            "price-george",
+            "hud-magical-power",
+            "item-accessories",
+            "hunt-attributes",
+            "forage-hotf",
+            "mine-hotm",
+            "mine-hotm-cost",
+            "farm-fortune"
+          ],
+          "enable": [
+            "items.loadouts",
+            "items.pet_xp",
+            "items.george",
+            "everyday.magical_power",
+            "everyday.pet",
+            "items.equipment",
+            "items.accessories",
+            "items.menu_value",
+            "foraging.attributes",
+            "foraging.hunting_box",
+            "foraging.hotf",
+            "mining.hotm",
+            "mining.hotm_cost",
+            "garden.fortune"
+          ]
+        },
+        {
+          "id": "dungeon",
+          "title": "One dungeon run, 12 minutes",
+          "where": "Dungeon Hub: F7, else F5, else any floor",
+          "todo": [
+            "/pf: hover three parties",
+            "Play one whole run, from the start to the end screen",
+            "F5: hit the marked Livid once",
+            "F7: keep Goldor's room in view through the terminals",
+            "If your party is fine with it, leave and rejoin once",
+            "Open a reward chest at the end",
+            "Croesus: hover every chest of one unopened run"
+          ],
+          "judge": [
+            "Live score against the end screen score",
+            "The marked Livid is the real one, nobody else vanishes",
+            "Goldor timer against his real hits",
+            "Score and splits go on after the rejoin",
+            "Chest profit against the lore"
+          ],
+          "features": [
+            "dungeon-croesus",
+            "dungeon-profit",
+            "dungeon-records",
+            "dungeon-rare-drop",
+            "dungeon-party",
+            "dungeon-score",
+            "dungeon-threshold",
+            "dungeon-secrets",
+            "dungeon-time",
+            "dungeon-splits",
+            "dungeon-callouts",
+            "dungeon-special",
+            "dungeon-secret-personal",
+            "dungeon-teammates",
+            "dungeon-starred",
+            "dungeon-keys",
+            "dungeon-leap",
+            "dungeon-blessings",
+            "dungeon-map",
+            "dungeon-room-clear",
+            "dungeon-livid",
+            "dungeon-terminal-hud"
+          ],
+          "enable": [
+            "dungeons.croesus",
+            "dungeons.chest_profit",
+            "dungeons.stats",
+            "dungeons.rare_rewards",
+            "dungeons.party_finder",
+            "dungeons.score",
+            "dungeons.secrets",
+            "dungeons.splits",
+            "dungeons.callouts",
+            "dungeons.special",
+            "dungeons.teammates",
+            "dungeons.starred",
+            "dungeons.door_keys",
+            "dungeons.leap",
+            "dungeons.blood",
+            "dungeons.blessings",
+            "dungeons.map",
+            "dungeons.livid",
+            "dungeons.terminal_hud"
+          ]
+        },
+        {
+          "id": "garden",
+          "title": "Garden round, 7 minutes",
+          "where": "The Garden (/warp garden)",
+          "todo": [
+            "Press Tab for two seconds, then farm for one minute",
+            "Desk: Configure Plots, hover a locked plot",
+            "Desk: every SkyMart page and Crop Upgrades",
+            "Open two visitor offers, accept one, refuse one",
+            "Composter: open it, then hover all its upgrades",
+            "Anita and Phillip: hover one thing you cannot afford"
+          ],
+          "judge": [
+            "Garden cards against Tab and the menus",
+            "Visitor cost and profit",
+            "Shop costs against the lore"
+          ],
+          "features": [
+            "farm-visitors",
+            "farm-contest",
+            "farm-pests",
+            "farm-plot",
+            "farm-rate",
+            "farm-profit",
+            "farm-bps",
+            "farm-skill",
+            "farm-milestones",
+            "farm-best-crop",
+            "farm-speed",
+            "farm-tool",
+            "farm-weight",
+            "farm-visitor-value",
+            "farm-visitor-alert",
+            "farm-visitor-stock",
+            "farm-visitor-craft",
+            "farm-visitor-log",
+            "farm-composter",
+            "farm-composter-upgrade",
+            "farm-composter-cost",
+            "farm-shops"
+          ],
+          "enable": [
+            "garden.hud",
+            "garden.visitors",
+            "garden.contest",
+            "garden.pests",
+            "garden.plots",
+            "garden.plot_map",
+            "garden.plot_cost",
+            "garden.weight",
+            "garden.farming",
+            "garden.bps",
+            "garden.best_crop",
+            "garden.farm_guide",
+            "garden.tool",
+            "garden.visitor_value",
+            "garden.visitor_stock",
+            "items.sack_contents",
+            "garden.visitor_log",
+            "garden.composter",
+            "garden.composter_upgrade",
+            "garden.composter_cost",
+            "garden.shops",
+            "garden.vacuum",
+            "items.npc_shop"
+          ]
+        },
+        {
+          "id": "hub",
+          "title": "Hub round, 8 minutes",
+          "where": "The Hub",
+          "todo": [
+            "Maxwell: hover three powers, then open Stats Tuning",
+            "Power Stones Guide: hover one you miss",
+            "Museum: hover each category, open two and Armor Sets",
+            "Donate something if you can, to the last click",
+            "Bazaar: put up a cheap sell offer and let it fill",
+            "Claim its coins with your purse in view",
+            "Hover it in Manage Orders before and after"
+          ],
+          "judge": [
+            "Claimed coins before or after tax",
+            "Museum list against the menu",
+            "Powers and tuning against the menus"
+          ],
+          "features": [
+            "item-museum",
+            "item-tuning",
+            "item-power-stones",
+            "price-bazaar",
+            "bz-quantity",
+            "bz-sell-method",
+            "bz-orders",
+            "bz-reorder",
+            "bz-order-history",
+            "bz-limit",
+            "bz-flip",
+            "bz-graph",
+            "bz-refresh"
+          ],
+          "enable": [
+            "items.museum",
+            "items.tuning",
+            "items.slot_text",
+            "everyday.magical_power",
+            "items.power_stones",
+            "items.bazaar_quantity",
+            "items.sell_method",
+            "items.bazaar_orders",
+            "items.bazaar_watch",
+            "items.bazaar_reorder",
+            "items.price_tooltips",
+            "items.bazaar_limit",
+            "items.bazaar_flip",
+            "items.bazaar_graph"
+          ]
+        },
+        {
+          "id": "kuudra",
+          "title": "Crimson Isle, 10 minutes",
+          "where": "Crimson Isle, your faction town",
+          "todo": [
+            "Hover each quest on the Town Board",
+            "Open Master Tao's Challenges menu",
+            "Play one Kuudra run, any tier",
+            "Look at a Giant that holds a crate, then at its spot",
+            "Pick up one supply and deliver it",
+            "Stay until the end, open the Paid Chest"
+          ],
+          "judge": [
+            "What the Giant holds and the text at the drop spot",
+            "Splits, build and health against the game",
+            "Quest rows against the board"
+          ],
+          "features": [
+            "kuudra-supplies",
+            "kuudra-safe",
+            "kuudra-health",
+            "kuudra-poison",
+            "kuudra-alignment",
+            "kuudra-splits",
+            "kuudra-records",
+            "kuudra-crate-priority",
+            "crimson-reputation"
+          ],
+          "enable": [
+            "combat.kuudra_supplies",
+            "combat.kuudra_spots",
+            "combat.kuudra_health",
+            "combat.kuudra_poison",
+            "combat.kuudra_build",
+            "combat.cells_alignment",
+            "combat.kuudra_danger",
+            "dungeons.kuudra_splits",
+            "dungeons.kuudra_records",
+            "combat.kuudra_priority",
+            "combat.crimson_quests"
+          ]
+        },
+        {
+          "id": "slayer",
+          "title": "One slayer boss, 6 minutes",
+          "where": "Hub tavern, Maddox",
+          "todo": [
+            "Maddox: hover every tier, RNG Meter and level rewards",
+            "Start a quest and kill its boss",
+            "Pick up the loot, then claim at Maddox"
+          ],
+          "judge": [
+            "XP, tier cost and rewards against the menu",
+            "Boss is highlighted, kill time and profit are logged"
+          ],
+          "features": [
+            "slayer-quest",
+            "slayer-level",
+            "slayer-rng",
+            "slayer-kills-left",
+            "slayer-spawn-soon",
+            "perf-dead",
+            "perf-world-clutter",
+            "qol-fire",
+            "slayer-spawn",
+            "slayer-boss",
+            "slayer-health",
+            "slayer-dps",
+            "slayer-miniboss",
+            "slayer-mini-highlight",
+            "slayer-kill-rate",
+            "slayer-profit",
+            "slayer-drop"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.slayer_level",
+            "combat.slayer_rewards",
+            "combat.boss_highlight",
+            "performance.dead",
+            "performance.clutter",
+            "performance.fire",
+            "combat.slayer_minibosses",
+            "combat.slayer_profit",
+            "combat.slayer_best"
+          ]
+        },
+        {
+          "id": "rift",
+          "title": "The Rift, 5 minutes",
+          "where": "The Rift (Wizard Tower, Hub)",
+          "todo": [
+            "Open the Rift Guide and hover every chapter",
+            "Open two chapters and page through them",
+            "Hover the Enigma Souls and Timecharms pages",
+            "Look at one mob's name for two seconds"
+          ],
+          "judge": [
+            "Chapter names, counts and done marks are read",
+            "Rift time against the action bar"
+          ],
+          "features": [
+            "rift-time",
+            "rift-guide",
+            "rift-enigma",
+            "rift-crux"
+          ],
+          "enable": [
+            "world.rift_time",
+            "world.rift_guide",
+            "world.enigma_souls",
+            "world.rift_crux",
+            "world.rift_volt"
+          ]
+        },
+        {
+          "id": "galatea",
+          "title": "Galatea, 5 minutes",
+          "where": "Galatea",
+          "todo": [
+            "Cut one big tree",
+            "Hover the sack line in chat",
+            "Agatha's shop: hover one you can buy and one you cannot",
+            "Miria's shop in Torrhus Canyon: the same"
+          ],
+          "judge": [
+            "Tree progress and logs per hour",
+            "Coupon costs against the lore"
+          ],
+          "features": [
+            "forage-tree",
+            "forage-rate",
+            "forage-sweep",
+            "forage-clean",
+            "hunt-coupon"
+          ],
+          "enable": [
+            "foraging.tree_progress",
+            "foraging.wood_rate",
+            "foraging.sweep",
+            "foraging.clean_trees",
+            "foraging.coupons",
+            "items.npc_shop"
+          ]
+        },
+        {
+          "id": "mines",
+          "title": "Dwarven Mines, 5 minutes",
+          "where": "Dwarven Mines (/warp forge)",
+          "todo": [
+            "Press Tab, then finish one commission",
+            "Use your pickaxe ability once",
+            "Open the Forge",
+            "Glacite Tunnels: mine one gem vein and one ore vein"
+          ],
+          "judge": [
+            "Commissions and powder against Tab",
+            "Forge times against the slots",
+            "Vein marks sit on the veins"
+          ],
+          "features": [
+            "qol-status-icons",
+            "mine-commissions",
+            "mine-commission-target",
+            "mine-commission-route",
+            "mine-powder",
+            "mine-ability",
+            "mine-events",
+            "item-fuel",
+            "mine-forge",
+            "mine-cold",
+            "mine-pity",
+            "mine-corpse-profit",
+            "mine-tunnel-gems",
+            "mine-efficient-miner"
+          ],
+          "enable": [
+            "performance.status_icons",
+            "mining.hud",
+            "mining.commissions",
+            "mining.commission_target",
+            "mining.commission_route",
+            "mining.powder",
+            "mining.ability",
+            "mining.events",
+            "items.fuel_bar",
+            "mining.sky_mall",
+            "mining.forge",
+            "mining.cold",
+            "mining.mineshaft",
+            "mining.corpse_profit",
+            "mining.tunnel_gems",
+            "mining.spread_map"
+          ]
+        },
+        {
+          "id": "limbo",
+          "title": "Limbo and one warp, 2 minutes",
+          "where": "Hub, then Limbo",
+          "todo": [
+            "Pick the Guild chat tab, then warp anywhere",
+            "Type /limbo and wait one minute",
+            "Go back to SkyBlock"
+          ],
+          "judge": [
+            "The chat tab after the warp",
+            "One small line with the right time away"
+          ],
+          "features": [
+            "qol-limbo"
+          ],
+          "enable": [
+            "everyday.away"
+          ]
         }
       ]
     }

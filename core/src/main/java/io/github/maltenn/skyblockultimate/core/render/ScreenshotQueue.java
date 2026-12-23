@@ -73,8 +73,9 @@ public final class ScreenshotQueue implements AutoCloseable {
             }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
-        } catch (Exception | LinkageError | AssertionError failure) {
-            // No paths or exception messages in chat.
+        } catch (Throwable failure) {
+            // Any error at all, also out of memory on a huge picture: an answer that never came would swallow
+            // the game's own "saved" line and every later one. No paths or exception messages in chat.
         }
         return false;
     }

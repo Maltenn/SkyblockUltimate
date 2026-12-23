@@ -12,6 +12,7 @@
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [
+    { "issue": 1016, "step": "With alpha.12 or newer: start your screen recording, join SkyBlock, run `/sbu playtest start quick` (about an hour, most useful steps first; the first 27 minutes settle the most) and stop whenever you like." },
     { "issue": 144, "step": "Follow docs/guides/marc-steps.md: run `npm run register` and `npm run deploy` in discord-bot (2 min), then create the launcher content key and the updater key (§3)." },
     { "issue": 688, "step": "Start the launcher (the launcher workflow's Windows artifact, or `cargo run -p skyblock-ultimate-launcher` in launcher/), click Sign in, then Play in Skyblock Ultimate mode and join Hypixel (docs/launcher.md §9)." },
     { "issue": 81, "step": "Buy skyblockultimate.com at Cloudflare Registrar (about $11 a year; docs/guides/marc-steps.md §4)." },

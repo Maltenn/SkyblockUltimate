@@ -45,6 +45,12 @@ class TurnedGridTest {
             for (var pin : model.pins()) assertTrue(IntStream.of(cells).anyMatch(c -> c == pin.start()));
             assertTrue(IntStream.of(cells).anyMatch(c -> c == model.compass()));
         }
+        for (int player = 0; player < HollowsGrid.TOTAL; player++) {
+            var m = HollowsMapModel.PREVIEW;
+            var model = new HollowsMapModel(m.zones(), m.walked(), m.pins(), -1, player, m.heading(), m.here(), m.below(),
+                    m.wanted(), m.size(), m.search(), m.missing(), m.tracking(), player % HollowsMapModel.STEPS);
+            assertTrue(TurnedGrid.cells(model)[TurnedGrid.place(player, model.turn())] >= 0, "player in cell " + player);
+        }
         var grid = assertInstanceOf(Element.Flow.class, HollowsMapCard.grid(turned(5)));
         assertEquals(WIDTH, grid.children().size());
         assertEquals(SIDE, assertInstanceOf(Element.Flow.class, HollowsMapCard.grid(HollowsMapModel.PREVIEW)).children().size());
