@@ -12,8 +12,7 @@ import java.util.Objects;
 /**
  * The rows of the settings screen: one section per module, one switch per feature, then the
  * feature's own settings (its {@code public static final Setting} fields, listed by the annotation
- * processor). Search keeps a whole feature when its name matches, otherwise only matching
- * settings; a module name match keeps the whole module.
+ * processor). Search ({@link SettingsSearch}) lists the best matches first.
  */
 public final class SettingsCatalog {
     /** Turns a translation key into text, or returns the fallback when there is none. */
@@ -46,7 +45,7 @@ public final class SettingsCatalog {
     static final List<String> AREA_ORDER = List.of("everyday", "combat", "garden", "mining", "dungeons", "fishing",
             "items", "world", "performance");
 
-    private record Item(Row row, String haystack) {
+    private record Item(Row row, SettingsSearch.Text text) {
     }
 
     private record Group(Item section, List<FeatureGroup> features) {
@@ -57,9 +56,11 @@ public final class SettingsCatalog {
 
     private final List<Group> groups = new ArrayList<>();
     private final Labels labels;
+    private final SettingsSearch search;
 
     public SettingsCatalog(List<ModuleDescriptor> modules, Labels labels) {
         this.labels = Objects.requireNonNull(labels);
+        this.search = new SettingsSearch(labels.label("settings.same_words", ""));
         List<ModuleDescriptor> sorted = new ArrayList<>(modules);
         sorted.sort(java.util.Comparator.comparingInt((ModuleDescriptor a) -> rank(a.id().value()))
                 .thenComparing(a -> a.id().value()));
@@ -74,55 +75,190 @@ public final class SettingsCatalog {
                 List<Item> options = new ArrayList<>();
                 if (f.equals("items.value")) {
                     // Global preference, available even when the tooltip feature is off.
-                    var choice = ValuationPolicy.SETTING;
-                    String label = labels.label("setting.prices.valuation", "Item values");
-                    options.add(new Item(new Row(Kind.OPTION, m, feature, choice, label,
-                            labels.label("setting.prices.valuation.desc", "")),
-                            fold(label + " prices.valuation ironman stranded bingo")));
+                    options.add(option(m, feature, ValuationPolicy.SETTING, "Item values", "ironman stranded bingo"));
                 }
                 for (Setting<?> setting : feature.settings().get()) {
                     String s = setting.id().value();
                     String rest = s.startsWith(f + ".") ? after(s, f) : after(s, m);
-                    String label = labels.label("setting." + s, humanize(rest));
-                    options.add(new Item(new Row(Kind.OPTION, m, feature, setting, label,
-                            labels.label("setting." + s + ".desc", "")), fold(label + " " + s)));
+                    // Settings many features share ("hud", "sound") are named once, by the last part of their id.
+                    String leaf = s.substring(s.lastIndexOf('.') + 1);
+                    options.add(option(m, feature, setting,
+                            labels.label("setting_word." + leaf, humanize(rest)), ""));
                 }
-                features.add(new FeatureGroup(
-                        new Item(new Row(Kind.FEATURE, m, feature, toggle, featureLabel,
-                                labels.label("feature." + f + ".desc", "")), fold(featureLabel + " " + f)),
-                        options));
+                String line = labels.label("feature." + f + ".desc", "");
+                features.add(new FeatureGroup(new Item(new Row(Kind.FEATURE, m, feature, toggle, featureLabel, line),
+                        SettingsSearch.Text.of(featureLabel, labels.label("feature." + f + ".words", ""),
+                                spaced(f) + " " + moduleLabel, "", line)), options));
             }
-            groups.add(new Group(new Item(new Row(Kind.SECTION, m, null, null, moduleLabel, ""), fold(moduleLabel + " " + m)),
+            groups.add(new Group(new Item(new Row(Kind.SECTION, m, null, null, moduleLabel, ""),
+                    SettingsSearch.Text.of(moduleLabel, "", m, "", "")),
                     features));
         }
     }
 
-    /** All rows, or those matching every word of {@code query} (case ignored). */
+    private Item option(String module, FeatureDescriptor feature, Setting<?> setting, String fallback, String words) {
+        String id = setting.id().value();
+        String label = labels.label("setting." + id, fallback);
+        String line = labels.label("setting." + id + ".desc", "");
+        StringBuilder choices = new StringBuilder();
+        setting.choices().forEach(value -> choices.append(choiceName(setting, value)).append(' '));
+        return new Item(new Row(Kind.OPTION, module, feature, setting, label, line), SettingsSearch.Text.of(label,
+                labels.label("setting." + id + ".words", words), spaced(id), choices.toString(), line));
+    }
+
+    /** With at most this many features found, their settings are listed too. */
+    private static final int FEW = 3;
+
+    private record Found(Item feature, List<Row> options, int score) {
+    }
+
+    private record FoundGroup(Row section, List<Found> features, int score) {
+    }
+
+    /** All rows, or those that fit {@code query}, the best area and feature first. */
     public List<Row> rows(String query) {
-        List<String> words = List.of(fold(query).split("\\s+")).stream().filter(w -> !w.isEmpty()).toList();
-        List<Row> out = new ArrayList<>();
-        for (Group group : groups) {
-            boolean moduleHit = matches(group.section().haystack(), words);
-            List<Row> body = new ArrayList<>();
-            for (FeatureGroup fg : group.features()) {
-                boolean featureHit = moduleHit || matches(fg.feature().haystack(), words);
-                List<Row> options = new ArrayList<>();
-                for (Item option : fg.options()) {
-                    if (featureHit || matches(fg.feature().haystack() + " " + option.haystack(), words)) {
-                        options.add(option.row());
-                    }
+        if (query.isBlank()) {
+            List<Row> out = new ArrayList<>();
+            for (Group group : groups) {
+                if (!group.features().isEmpty()) {
+                    out.add(group.section().row());
                 }
-                if (featureHit || !options.isEmpty()) {
-                    body.add(fg.feature().row());
-                    body.addAll(options);
+                for (FeatureGroup fg : group.features()) {
+                    out.add(fg.feature().row());
+                    fg.options().forEach(o -> out.add(o.row()));
                 }
             }
-            if (!body.isEmpty()) {
-                out.add(group.section().row());
-                out.addAll(body);
+            return out;
+        }
+        for (SettingsSearch.Mode mode : SettingsSearch.Mode.values()) {
+            List<Row> out = find(search.terms(query, mode), mode);
+            if (!out.isEmpty()) {
+                return out;
+            }
+        }
+        return List.of();
+    }
+
+    private List<Row> find(List<SettingsSearch.Term> terms, SettingsSearch.Mode mode) {
+        if (terms.isEmpty()) {
+            return List.of();
+        }
+        boolean typos = mode == SettingsSearch.Mode.TYPOS;
+        boolean any = mode == SettingsSearch.Mode.ANY;
+        List<FoundGroup> found = new ArrayList<>();
+        for (Group group : groups) {
+            List<Found> features = new ArrayList<>();
+            for (FeatureGroup fg : group.features()) {
+                int[] own = new int[terms.size()];
+                for (int i = 0; i < own.length; i++) {
+                    own[i] = SettingsSearch.score(fg.feature().text(), terms.get(i), typos);
+                }
+                int best = total(own, any);
+                boolean named = best > 0;
+                List<Row> options = new ArrayList<>();
+                for (Item option : fg.options()) {
+                    int[] both = own.clone();
+                    boolean itself = false;
+                    for (int i = 0; i < both.length; i++) {
+                        int score = SettingsSearch.score(option.text(), terms.get(i), typos);
+                        // The option's id repeats the feature's: only a better fit is its own.
+                        if (score > both[i]) {
+                            both[i] = score;
+                            itself = true;
+                        }
+                    }
+                    int score = itself ? total(both, any) : 0;
+                    if (score > 0) {
+                        options.add(option.row());
+                        best = Math.max(best, score * 9 / 10);
+                    }
+                }
+                if (best > 0) {
+                    features.add(new Found(fg.feature(), named && options.isEmpty() ? null : options, best));
+                }
+            }
+            if (!features.isEmpty()) {
+                features.sort(java.util.Comparator.comparingInt((Found f) -> -f.score()));
+                found.add(new FoundGroup(group.section().row(), features, features.getFirst().score()));
+            }
+        }
+        found.sort(java.util.Comparator.comparingInt((FoundGroup g) -> -g.score()));
+        boolean few = found.stream().mapToInt(g -> g.features().size()).sum() <= FEW;
+        List<Row> out = new ArrayList<>();
+        for (FoundGroup group : found) {
+            out.add(group.section());
+            for (Found f : group.features()) {
+                out.add(f.feature().row());
+                if (f.options() != null) {
+                    out.addAll(f.options());
+                } else if (few) {
+                    out.addAll(split(optionsOf(f.feature().row())).main());
+                }
             }
         }
         return out;
+    }
+
+    private static int total(int[] scores, boolean any) {
+        int sum = 0;
+        for (int score : scores) {
+            if (score == 0 && !any) {
+                return 0;
+            }
+            // One word alone must be a name or search word, not any word of a description.
+            sum += any && score < SettingsSearch.STRONG ? 0 : score;
+        }
+        return sum;
+    }
+
+    private List<Row> optionsOf(Row featureRow) {
+        for (Group group : groups) {
+            for (FeatureGroup fg : group.features()) {
+                if (fg.feature().row().equals(featureRow)) {
+                    return fg.options().stream().map(Item::row).toList();
+                }
+            }
+        }
+        return List.of();
+    }
+
+    /** A feature's settings in two parts: {@code main} in sight, {@code more} behind one row. */
+    public record Split(List<Row> main, List<Row> more) {
+    }
+
+    /** A feature with up to this many settings shows them all. */
+    static final int FEW_OPTIONS = 6;
+    /** Fewer than this are not worth a row that hides them. */
+    static final int LEAST_MORE = 3;
+
+    /**
+     * Splits a feature's settings so the ones players come for stand alone (Marc: "worried about many
+     * options"): {@link Setting.Place} decides, and without one, switches and choices come first and
+     * numbers, colours and free text are fine tuning. The Appearance page is a list of looks and stays whole.
+     */
+    public static Split split(List<Row> options) {
+        if (options.size() <= FEW_OPTIONS || "appearance".equals(options.getFirst().module())) {
+            return new Split(List.copyOf(options), List.of());
+        }
+        List<Row> main = new ArrayList<>();
+        List<Row> more = new ArrayList<>();
+        for (Row option : options) {
+            boolean tuning = switch (option.setting().place()) {
+                case MAIN -> false;
+                case MORE -> true;
+                case AUTO -> switch (option.setting().kind()) {
+                    case TOGGLE, CHOICE -> false;
+                    case NUMBER, WHOLE_NUMBER, TEXT -> true;
+                };
+            };
+            (tuning ? more : main).add(option);
+        }
+        return more.size() < LEAST_MORE || main.isEmpty() ? new Split(List.copyOf(options), List.of())
+                : new Split(List.copyOf(main), List.copyOf(more));
+    }
+
+    private static String spaced(String id) {
+        return id.replace('.', ' ').replace('_', ' ');
     }
 
     private static int rank(String module) {
@@ -175,15 +311,6 @@ public final class SettingsCatalog {
     /** Number of settings in the catalog, switches included. */
     public int size() {
         return groups.stream().mapToInt(g -> g.features().stream().mapToInt(f -> 1 + f.options().size()).sum()).sum();
-    }
-
-    private static boolean matches(String haystack, List<String> words) {
-        for (String w : words) {
-            if (!haystack.contains(w)) {
-                return false;
-            }
-        }
-        return true;
     }
 
     private static String fold(String text) {
