@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.PiggyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
@@ -187,6 +188,7 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni GFSPiggyBank.kt / SkyOcean PiggyBankRepairHelper.kt", PiggyPatterns.DAMAGE);
         catalog.observed("SkyHanni RiftGunthersRace.kt", RiftRacePatterns.START, RiftRacePatterns.FINISH,
                 RiftRacePatterns.CANCEL);
         catalog.observed("SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt",

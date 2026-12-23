@@ -2570,7 +2570,27 @@ Menu leveling icon and Bazaar books carry SkyBlock IDs. Check ✔, ✖ and ❒ i
 The reference mods give no full example for the "You currently own" and Bingo rank lines, so our amounts and ranks are made up.
 The replay fixtures use synthetic examples.
 
+## Piggy Bank repair (`items.piggy_bank`)
+
+After a crack or break, a six-second line gives the repair material and the manual
+`/gfs enchanted_pork 8` command. ShareOffers only accepts chat messages. Nothing is sent.
+Both repair recipes in `core/src/main/resources/skyblockultimate/recipes.json` produce
+`PIGGY_BANK` from a cracked or broken bank surrounded by eight single Enchanted Pork.
+The chest recipe makes a new bank and costs more.
+
+The line checks inventory stacks and exact sack readings up to 24 hours old when it appears.
+It names the source if there is enough, says what is needed when short and gives only the
+material name for unknown stock. It waits for four seconds without damage or attacks after
+respawn, drops pending news after a minute or a transfer and skips Dungeons and Kuudra.
+The sidebar cannot prove a repair. Each known server gets one line per profile while the
+game runs, or one per visit if the server ID is missing.
+
 ## Minion helper (#481, `items.minion_helper`)
+
+Turn on **Mark opened minions** to work through a row. The last minion has a brighter outline.
+The previous ones stay marked for their own timers. Walls hide the boxes. Opening the same
+place refreshes it. Only the latest 60 places on this private island visit count, including
+when visiting another player. None are saved.
 
 Open a minion to see what its next tier still needs and what those materials cost now. The
 helper prices only the remaining materials, less what your sacks hold. The game's own "You need X

@@ -1574,6 +1574,29 @@
           "optional": true
         },
         {
+          "id": "small_reminders",
+          "title": "Opened minions and Piggy Bank",
+          "where": "Private Island",
+          "todo": [
+            "Turn on Mark opened minions and open two minions in a row",
+            "Reopen the first, step behind a wall, then warp",
+            "If your Piggy Bank cracks or breaks, check your pork"
+          ],
+          "judge": [
+            "The last outline is brighter and walls hide both",
+            "Warping clears the marks",
+            "One repair line after combat, with no command sent"
+          ],
+          "features": [
+            "qol-small-reminders"
+          ],
+          "enable": [
+            "items.minion_helper",
+            "items.piggy_bank"
+          ],
+          "optional": true
+        },
+        {
           "id": "minion_text",
           "title": "Minion storage and tiers",
           "where": "Private Island",

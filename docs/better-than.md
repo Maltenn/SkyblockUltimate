@@ -543,6 +543,17 @@ than Odin's, and private-use icon glyphs are still missing from many patterns (g
 
 Every "behind" row has an issue on the board with the label `todo`.
 
+### Small item reminders
+
+- **Piggy Bank repair — ahead pending live check.** SkyHanni GFSPiggyBank and SkyOcean
+  PiggyBankRepairHelper offer pork at death. We wait for a quiet spell, check carried and
+  recent sack stock and suppress repeats on that server. Skyblocker Utils and Skysoft
+  SkyBlockCurrencyChanges read the Piggy balance. Neither offers repair help. No SBO match found.
+- **Opened minions — ahead on private islands pending live check.** SkyHanni MinionFeatures
+  marks one minion and also covers the Hub. Our private island outlines keep the last 60
+  distinct places with individual expiry and a brighter newest mark. Skyblocker has tier labels
+  and profile and tab widgets. No equivalent visit marks found in Skyblocker, SBO or Skysoft.
+
 ### Quiet combat helpers
 
 - **Gummy reminder — ahead pending live capture.** SkyHanni repeats every ten seconds. We wait for confirmed absence and a relevant quest, remember through warps and mention a bear in your bag. Skyblocker and SBO have no equivalent.
