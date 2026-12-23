@@ -18,7 +18,8 @@ final class RecipeBookModel implements ClientMenus.Model {
     /** Null without the service. */
     private final Waypoints waypoints;
     private final Consumer<Map<String, Object>> viewed;
-    private final Runnable close, release;
+    private final Runnable close, release, refresh;
+    private final java.time.InstantSource clock;
     private final Deque<Page> history = new ArrayDeque<>();
     private final List<MenuItem> items = new ArrayList<>();
     private final Map<Integer, Runnable> actions = new HashMap<>();
@@ -35,7 +36,9 @@ final class RecipeBookModel implements ClientMenus.Model {
     RecipeBookModel(RecipeBookSearch index, RecipeBookCommand request, RecipeBookSearch.Matches results,
                     RecipeBookDetails details, Settings settings, Waypoints waypoints,
                     Consumer<Map<String, Object>> viewed,
-                    Runnable close, Runnable release) {
+                    Runnable close, Runnable release, java.time.InstantSource clock, Runnable refresh) {
+        this.clock = clock;
+        this.refresh = refresh;
         this.index = index;
         this.details = details;
         this.settings = settings;
@@ -47,6 +50,31 @@ final class RecipeBookModel implements ClientMenus.Model {
         typed = request.query();
         if (results.exact() != null) select(results.exact(), request);
         render();
+    }
+
+    private void saved(int start) {
+        var choices = CraftChoices.SESSION.of(details.values());
+        var rows = new ArrayList<>(choices.saved(details).entrySet());
+        items.clear();
+        actions.clear();
+        version++;
+        for (int i = start; i < Math.min(start + PAGE, rows.size()); i++) {
+            var entry = rows.get(i);
+            var row = entry.getKey();
+            item(i - start, CraftChoices.key(row), row.outputs().getFirst().count(),
+                    List.of(entry.getValue(), "Guide at crafting table"), () -> guide(row));
+        }
+        if (start > 0) button(45, "arrow", "Previous", () -> saved(start - PAGE));
+        if (rows.size() > start + PAGE) button(53, "arrow", "Next", () -> saved(start + PAGE));
+        button(51, "oak_door", "Back", this::render);
+        button(52, "barrier", "Close", close);
+    }
+
+    private void guide(Recipe row) {
+        if (settings.get(CraftChoices.ENABLED))
+            CraftChoices.SESSION.of(details.values()).select(row, clock.millis());
+        refresh.run();
+        close.run();
     }
 
     void opened() {
@@ -159,6 +187,8 @@ final class RecipeBookModel implements ClientMenus.Model {
                 render();
             });
         }
+        if (clock != null && !CraftChoices.SESSION.of(details.values()).saved(details).isEmpty())
+            button(50, "chest", "Pinned, buy list & recent", () -> saved(0));
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
         button(49, "paper", (page.number + 1) + "/" + pages, null);
@@ -276,6 +306,15 @@ final class RecipeBookModel implements ClientMenus.Model {
         pending = details.describe(recipe, lore);
         recipe.where().flatMap(index.sources::npc).ifPresent(this::npc);
         items.add(new MenuItem(40, "minecraft:book", Optional.empty(), 1, kind(recipe.kind()), lore));
+        if (clock != null && recipe.kind() == RecipeKind.CRAFTING && !recipe.inputs().isEmpty()) {
+            var choices = CraftChoices.SESSION.of(details.values());
+            button(39, "crafting_table", "Guide at crafting table", () -> guide(recipe));
+            button(41, "tripwire_hook", choices.pinned(recipe) ? "Unpin recipe" : "Pin recipe", () -> {
+                choices.toggle(recipe);
+                render();
+                pending = null;
+            });
+        }
         if (settings.get(BUY_LIST)) buy(output);
     }
 

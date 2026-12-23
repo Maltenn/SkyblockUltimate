@@ -2220,6 +2220,33 @@ until an inventory movement API can distinguish them.
 
 Removal watches, per-island lists, click-to-pick items (needs a menu key API) and party sharing.
 
+## Manual crafting guide
+
+Use **Guide at crafting table** on a recipe in `/sbu recipe @craft`. At the table, press
+**Show hovered item recipes** over an empty slot to search. The book's chest button collects
+pinned recipes, resolved buy-list targets on the current profile and the last eight picks.
+Pins and history last for the profile session. The active guide lasts through a warp or up to
+five minutes away from the table.
+
+Place each item yourself. Empty cells show the ingredient and amount. A gold plus shows how
+many to add, a red x means remove or replace the stack, and a tick means enough. **Bag** and
+**Grid** fund the displayed whole crafts. Withdraw **Sack** stock first (a tilde marks an
+estimate). For a shortage, check the suggested acquisition route. The cost adds CraftCosts
+quotes for the chosen recipe's inputs and compares the batch with its output value. NPC
+valuation uses NPC values on both sides. Incomplete comparisons stay hidden.
+
+Without a pick, one match previews automatically. Choose among two or three by clicking the
+output. A blank grid, no match or more than three possibilities stays quiet. Positions come
+from the catalogue, including repeated ingredients. On a changed grid or catalogue revision,
+the matcher checks only the smallest ingredient index bucket. The panel shares MenuPanels
+placement and the ghost marks obey the tooltip exclusion used by other slot overlays.
+
+The existing observed `menu.craft_item` (SkyHanni QuickCraftFeatures.kt) and
+`sidebar.rift.mirrorverse` (Skyblocker Area.java, SkyHanni RiftApi.kt) select the layout.
+Skyblocker SkyblockCraftingTableScreenHandler uses 10-12, 19-21, 28-30 and result 23,
+shifted right one cell in Mirrorverse. Quick Craft remains separate. Verify both layouts
+and catalogue pictures live, especially items without a known appearance.
+
 ## Quick craft (#272)
 
 `items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks
@@ -3792,7 +3819,14 @@ title and tooltip can use coloured spans. The muted second line identifies the r
 Price cards, protection, notes, slot locks and recordings still read original stacks.
 No components on inventory stacks change. All server containers, including unrecognised
 shops, show real items from opening through close. This also covers auctions, Bazaar,
-trade and salvage without title matching. No dyes, trims or equipment textures are edited.
+trade and salvage without title matching. Real dyes, trims and equipment textures stay intact.
+
+For worn armor, the local avatar's render state supplies both the armor and head layers.
+The inventory doll uses the same path. Only the player's own stack supplies an override.
+Leather dye and registry trims share a drawing copy. A catalogue head replaces the helmet
+on that copy. The armor colour check still sees the actual dye. Animated pictures cache
+120 samples per cycle and use one wall clock, so a warp cannot restart the animation.
+Version 2 account files also load version 1 names, glints and models.
 
 ## Head icon size (`items.head_size`)
 

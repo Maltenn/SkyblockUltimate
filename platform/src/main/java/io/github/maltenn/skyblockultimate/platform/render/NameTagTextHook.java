@@ -45,6 +45,11 @@ public final class NameTagTextHook {
     }
 
     public static Component draw(Entity entity, Component original) {
+        return io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook.draw(
+                io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place.NAME_TAG, decorate(entity, original));
+    }
+
+    private static Component decorate(Entity entity, Component original) {
         try {
             if (!failed && registry != null && !registry.playersEmpty() && original != null
                     && entity instanceof AbstractClientPlayer player && active.getAsBoolean()) {

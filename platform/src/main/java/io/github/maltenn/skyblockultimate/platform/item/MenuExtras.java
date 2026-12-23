@@ -424,11 +424,19 @@ public final class MenuExtras {
             return true;
         }
         var player = Minecraft.getInstance().player;
+        var part = panels.partAt((float) event.x() - panel.x(), (float) event.y() - panel.y());
+        var local = part.flatMap(PanelPart::local);
         if (player == null || !player.containerMenu.getCarried().isEmpty()) {
-            return true; // a carried stack is dropped outside the menu, card or not
+            return local.isEmpty(); // never drop a carried stack by pressing a local control
         }
-        var click = panels.partAt((float) event.x() - panel.x(), (float) event.y() - panel.y())
-                .flatMap(PanelPart::click);
+        if (local.isPresent()) {
+            if (io.github.maltenn.skyblockultimate.platform.ui.MouseButtons.toolkit(event) == 0) {
+                local.get().run();
+                panels.refresh();
+            }
+            return false;
+        }
+        var click = part.flatMap(PanelPart::click);
         if (click.isEmpty()) {
             return true;
         }

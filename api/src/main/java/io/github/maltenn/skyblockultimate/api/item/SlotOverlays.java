@@ -49,6 +49,20 @@ public interface SlotOverlays {
         OptionalInt tint(int slot, SkyblockItem item, Menu menu);
     }
 
+    /** Menu slots including empty cells. Return a cached mark in constant time. */
+    @Experimental
+    default Subscription addGuides(Id owner, GuideProvider provider) { return () -> { }; }
+
+    @Experimental
+    @FunctionalInterface
+    interface GuideProvider {
+        Optional<Guide> guide(int slot, Menu menu);
+    }
+
+    /** A dim catalogue picture (small on occupied slots, blank to omit) and a slot mark. */
+    @Experimental
+    record Guide(String picture, SlotDecoration mark) {}
+
     Subscription add(Id owner, Provider provider);
 
     /**

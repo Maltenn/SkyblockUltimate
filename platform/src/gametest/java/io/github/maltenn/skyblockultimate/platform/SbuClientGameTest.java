@@ -349,6 +349,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new CameraViewGameTest(context, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();
             new SmoothTeleportGameTest(context, world, mod, this::check).run();
+            new HudFixGameTest(context, world, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             BlockOutlineGameTest.run(context, world, mod, this::check);
@@ -666,6 +667,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new InputGameTest(context, world, mod, this::check, report::add).chatMarks(true);
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();
+            new HudFixGameTest(context, world, mod, this::check).run();
             ScreenshotGameTest.run(context, mod, this::check);
             new PromptKeyGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
@@ -3511,6 +3513,39 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * path; folds, the merge chip, Oxanium lines and separators are checked on the laid-out lines;
      * the open chat's tabs are clicked with the real mouse; the action bar draws on its backing.
      */
+    private void replacements(ClientGameTestContext context) {
+        context.computeOnClient(client -> {
+            var services = mod().services();
+            var saved = services.textRewrites().rules();
+            var chat = client.gui.hud.getChat();
+            var view = (ChatStyle.View) chat;
+            chat.clearMessages(false);
+            try {
+                check("local replacement command", services.modCommands().run("replace add SbuSample => &aLocal").done());
+                var source = Component.literal("SbuSample");
+                chat.addServerSystemMessage(source);
+                check("replacement visible in chat with original for copy",
+                        displayLines(view).contains("Local") && view.sbu$lines().getFirst().parent().content() == source
+                                && view.sbu$messages().getFirst().content() == source);
+                var item = skyblockItem(Items.DIAMOND_SWORD, "ASPECT_OF_THE_DRAGONS", "SbuSample", "SbuSample lore");
+                check("replacement on item tooltip", Screen.getTooltipFromItem(client, item).stream()
+                        .anyMatch(row -> row.getString().contains("Local lore")));
+                var stand = new net.minecraft.world.entity.decoration.ArmorStand(client.level,
+                        client.player.getX(), client.player.getY(), client.player.getZ() + 1);
+                stand.setId(-1115); // the renderer refuses an entity without one
+                stand.setCustomName(source);
+                stand.setCustomNameVisible(true);
+                var state = client.getEntityRenderDispatcher().getRenderer(stand).createRenderState(stand, 1f);
+                check("replacement on name tag", state.nameTag != null && state.nameTag.getString().equals("Local")
+                        && stand.getCustomName().getString().equals("SbuSample"));
+            } finally {
+                services.textRewrites().save(saved);
+                chat.clearMessages(false);
+            }
+            return null;
+        });
+    }
+
     private void streamer(ClientGameTestContext context) {
         context.computeOnClient(client -> {
             var chat = client.gui.hud.getChat();
@@ -3792,6 +3827,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-chat-actionbar");
         statBars(context, world, "");
         streamer(context);
+        replacements(context);
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
     }

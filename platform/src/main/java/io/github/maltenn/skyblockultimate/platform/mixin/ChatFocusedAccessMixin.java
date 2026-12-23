@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.util.FormattedCharSequence;
@@ -34,10 +35,11 @@ abstract class ChatFocusedAccessMixin {
         }
     }
 
-    @Inject(method = "handleMessage", at = @At("HEAD"), require = 0)
+    @Inject(method = "handleMessage", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/ActiveTextCollector$Parameters;withOpacity(F)Lnet/minecraft/client/gui/ActiveTextCollector$Parameters;"), require = 0)
     private void sbu$line(int textTop, float opacity, FormattedCharSequence message,
             CallbackInfoReturnable<Boolean> cir) {
-        ChatBacking.line(textTop, opacity, message);
+        ChatMotionHook.decorations(graphics, textTop, opacity, message);
     }
 
     @ModifyVariable(method = "handleMessage", at = @At("HEAD"), argsOnly = true, require = 0)

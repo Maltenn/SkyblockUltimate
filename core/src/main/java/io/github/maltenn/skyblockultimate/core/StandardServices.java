@@ -22,11 +22,13 @@ import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
+import io.github.maltenn.skyblockultimate.api.render.HudFixes;
 import io.github.maltenn.skyblockultimate.api.render.Screenshots;
 import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
+import io.github.maltenn.skyblockultimate.api.text.ChatMotion;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
@@ -48,11 +50,13 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
+import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenshotRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
@@ -173,6 +177,7 @@ public final class StandardServices {
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
     private final ChatDisplayRegistry chatDisplay;
+    private final io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
@@ -195,11 +200,13 @@ public final class StandardServices {
     private final CameraLockRegistry cameraInput;
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
+    private final HudFixRegistry hudFixes;
     private final ScreenshotRegistry screenshots;
     private final CameraGlideRegistry cameraGlides;
     private final ZoomRegistry cameraZoom;
     private final SocialPlayerRegistry socialPlayers;
     private final ChatPeekRegistry chatPeek;
+    private final ChatMotionRegistry chatMotion;
     private final SteadyBlockRegistry steadyBlocks;
     private final InventoryPartRegistry inventoryParts;
     private final ScreenEffectRegistry screenEffects;
@@ -367,6 +374,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Subscription watchAll() {
+                return sounds == null ? () -> {} : sounds.watchAll();
+            }
+
+            @Override
             public Subscription quiet(Map<String, Integer> rules) {
                 return sounds == null ? () -> {} : sounds.quiet(rules);
             }
@@ -398,6 +410,9 @@ public final class StandardServices {
         });
         services.register(Party.class, new Party() {
             @Override public boolean available() { return party != null && party.available(); }
+            @Override public Optional<String> localId() {
+                return party == null ? Optional.empty() : party.localId();
+            }
             @Override public boolean refresh() { return party != null && party.refresh(); }
             @Override public Optional<String> localName() {
                 return party == null ? Optional.empty() : party.localName();
@@ -447,6 +462,9 @@ public final class StandardServices {
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
         services.register(ChatDisplay.class, chatDisplay);
+        textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(
+                configDir.resolve("text-replacements"), io, problems);
+        services.register(io.github.maltenn.skyblockultimate.api.text.TextRewrites.class, textRewrites);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
@@ -490,11 +508,13 @@ public final class StandardServices {
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
+        hudFixes = new HudFixRegistry(kernel.clientThread());
         screenshots = new ScreenshotRegistry(kernel.clientThread());
         cameraGlides = new CameraGlideRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         socialPlayers = new SocialPlayerRegistry(kernel.clientThread());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
+        chatMotion = new ChatMotionRegistry(kernel.clientThread(), System::nanoTime);
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
         inventoryParts = new InventoryPartRegistry(kernel.clientThread());
         screenEffects = new ScreenEffectRegistry(kernel.clientThread());
@@ -512,11 +532,13 @@ public final class StandardServices {
         services.register(CameraInput.class, cameraInput);
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
+        services.register(HudFixes.class, hudFixes);
         services.register(Screenshots.class, screenshots);
         services.register(CameraGlides.class, cameraGlides);
         services.register(CameraZoom.class, cameraZoom);
         services.register(SocialPlayers.class, socialPlayers);
         services.register(ChatPeek.class, chatPeek);
+        services.register(ChatMotion.class, chatMotion);
         services.register(SteadyBlocks.class, steadyBlocks);
         services.register(InventoryParts.class, inventoryParts);
         services.register(ScreenEffects.class, screenEffects);
@@ -604,6 +626,7 @@ public final class StandardServices {
         trackers.flush();
         pets.flush();
         itemLooks.flush();
+        textRewrites.flush();
         quivers.flush();
         waypoints.flush();
         paths.flush();
@@ -670,6 +693,7 @@ public final class StandardServices {
     }
 
     public ChatDisplayRegistry chatDisplay() { return chatDisplay; }
+    public io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites() { return textRewrites; }
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }
@@ -696,10 +720,12 @@ public final class StandardServices {
     }
 
     public ChatPeekRegistry chatPeek() { return chatPeek; }
+    public ChatMotionRegistry chatMotion() { return chatMotion; }
 
     public BlockLookRegistry blockLooks() { return blockLooks; }
 
     public CameraViewRegistry cameraViews() { return cameraViews; }
+    public HudFixRegistry hudFixes() { return hudFixes; }
     public ScreenshotRegistry screenshots() { return screenshots; }
     public CameraGlideRegistry cameraGlides() { return cameraGlides; }
 

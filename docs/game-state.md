@@ -3887,4 +3887,17 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `lore.diana.mythological_find` | OBSERVED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
 | `lore.diana.bestiary_tiers` | OBSERVED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
 | `lore.diana.chain_length` | OBSERVED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
+| `menu.network_relay` | observed | SkyHanni TiaRelayHelper.kt, title containing Network Relay |
+| `lore.tia.hear` | observed | SkyHanni TiaRelayHelper.kt, Hear! |
+| `lore.tia.done` | observed | SkyHanni TiaRelayHelper.kt, Done! |
+| `chat.tia.finished` | observed | SkyHanni TiaRelayWaypoints.kt, maintenance completed |
+| `chat.tia.relay_1` | observed | SkyHanni Relay.kt, fairy pond tree |
+| `chat.tia.relay_2` | observed | SkyHanni Relay.kt, castle ruins |
+| `chat.tia.relay_3` | observed | SkyHanni Relay.kt, Royal Palace |
+| `chat.tia.relay_4` | observed | SkyHanni Relay.kt, highest spike |
+| `chat.tia.relay_5` | observed | SkyHanni Relay.kt, Odger |
+| `chat.tia.relay_6` | observed | SkyHanni Relay.kt, Scarleton |
+| `chat.tia.relay_7` | observed | SkyHanni Relay.kt, shack roof |
+| `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
+| `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
 | `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |

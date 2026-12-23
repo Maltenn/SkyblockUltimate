@@ -10,6 +10,10 @@ public interface Party {
     /** Whether this Hypixel connection supports party requests. */
     boolean available();
 
+    /** Stable local account id, also while solo. No party request. */
+    @Experimental
+    default Optional<String> localId() { return Optional.empty(); }
+
     /** Returns true if sent or queued. Calls during cooldown share one deferred request.
      * Never sends chat or a command. */
     boolean refresh();

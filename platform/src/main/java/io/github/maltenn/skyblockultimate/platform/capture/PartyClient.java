@@ -63,6 +63,10 @@ public final class PartyClient implements Party {
         error("DISABLED");
     }
 
+    @Override public Optional<String> localId() {
+        return Optional.of(Minecraft.getInstance().getUser().getProfileId().toString());
+    }
+
     @Override public Optional<String> localName() {
         var player = Minecraft.getInstance().player;
         return player == null ? Optional.empty() : Optional.of(player.getGameProfile().name());

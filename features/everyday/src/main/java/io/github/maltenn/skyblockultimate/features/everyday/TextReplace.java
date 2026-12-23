@@ -1,0 +1,135 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Rule;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@RegisterFeature(id = "everyday.text_replace")
+public final class TextReplace implements Feature, ModCommands.Command {
+    private static final String HELP = "/sbu replace add [--anywhere] [--case] find => replacement"
+            + " | list [page] | remove/on/off <n> | where <n> <places> | test <text>";
+    private TextRewrites store;
+
+    @Override
+    public void activate(FeatureContext context) {
+        store = context.service(TextRewrites.class);
+        context.own(store.activate());
+        context.own(context.service(ModCommands.class).add(context.featureId(), "replace", this));
+    }
+
+    @Override
+    public List<String> suggest(String typed) {
+        return List.of("add ", "add --anywhere ", "add --case ", "list", "remove ", "on ", "off ", "where ", "test ");
+    }
+
+    @Override
+    public String run(String input) {
+        int split = input.indexOf(' ');
+        String action = split < 0 ? input : input.substring(0, split);
+        String rest = split < 0 ? "" : input.substring(split + 1).strip();
+        var rules = new ArrayList<>(store.rules());
+        switch (action) {
+            case "list" -> { return list(rules, rest); }
+            case "test" -> {
+                if (rest.isEmpty() || rest.length() > 256) throw new IllegalArgumentException("Test 1–256 characters");
+                var previews = new java.util.LinkedHashMap<String, Set<Place>>();
+                for (Place place : Place.values()) {
+                    previews.computeIfAbsent(store.preview(place, rest), ignored -> EnumSet.noneOf(Place.class)).add(place);
+                }
+                return previews.entrySet().stream().map(e -> names(e.getValue()) + " · " + e.getKey())
+                        .collect(Collectors.joining("\n"));
+            }
+            case "add" -> {
+                rules.add(parse(rest));
+                store.save(rules);
+                return "Added rule " + rules.size();
+            }
+            case "remove", "on", "off", "where" -> {
+                int space = rest.indexOf(' ');
+                if (action.equals("where") != (space >= 0)) throw new IllegalArgumentException(HELP);
+                int index = number(space < 0 ? rest : rest.substring(0, space), rules.size()) - 1;
+                Rule rule = rules.get(index);
+                if (action.equals("remove")) rules.remove(index);
+                else {
+                    boolean where = action.equals("where");
+                    rules.set(index, new Rule(rule.find(), rule.replace(), rule.whole(), rule.matchCase(),
+                            where ? places(rest.substring(space + 1)) : rule.places(),
+                            where ? rule.enabled() : action.equals("on")));
+                }
+                store.save(rules);
+                return (action.equals("remove") ? "Removed" : "Updated") + " rule " + (index + 1);
+            }
+            default -> throw new IllegalArgumentException(HELP);
+        }
+    }
+
+    private static Rule parse(String text) {
+        boolean whole = true;
+        boolean matchCase = false;
+        while (text.startsWith("--anywhere ") || text.startsWith("--case ")) {
+            if (text.startsWith("--case ")) matchCase = true;
+            else whole = false;
+            text = text.substring(text.indexOf(' ') + 1).stripLeading();
+        }
+        int arrow = text.indexOf("=>");
+        if (arrow < 1) throw new IllegalArgumentException(HELP);
+        return new Rule(text.substring(0, arrow).strip(), text.substring(arrow + 2).strip(),
+                whole, matchCase, EnumSet.allOf(Place.class), true);
+    }
+
+    private static int number(String value, int max) {
+        try {
+            int n = Integer.parseInt(value);
+            if (n > 0 && n <= max) return n;
+        } catch (NumberFormatException ignored) {
+            // Same hint for missing and out-of-range numbers.
+        }
+        throw new IllegalArgumentException("Check the number with /sbu replace list");
+    }
+
+    private static Set<Place> places(String input) {
+        var result = EnumSet.noneOf(Place.class);
+        for (String word : input.strip().toLowerCase(Locale.ROOT).split("[, ]+")) {
+            switch (word) {
+                case "all" -> result.addAll(EnumSet.allOf(Place.class));
+                case "chat" -> result.add(Place.CHAT);
+                case "sidebar" -> result.add(Place.SIDEBAR);
+                case "tab" -> result.add(Place.TAB);
+                case "tooltip" -> result.add(Place.TOOLTIP);
+                case "name_tag", "name-tag", "nametag" -> result.add(Place.NAME_TAG);
+                default -> throw new IllegalArgumentException("Use chat, sidebar, tab, tooltip, nametag or all");
+            }
+        }
+        return result;
+    }
+
+    private static String names(Set<Place> places) {
+        return places.size() == Place.values().length ? "all" : places.stream().sorted()
+                .map(p -> p.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
+    }
+
+    private static String list(List<Rule> rules, String value) {
+        if (rules.isEmpty()) return "No rules. " + HELP;
+        int pages = Math.ceilDiv(rules.size(), 5);
+        int page = value.isEmpty() ? 1 : number(value, pages);
+        var out = new StringBuilder("Rules " + page + "/" + pages);
+        for (int i = (page - 1) * 5; i < Math.min(page * 5, rules.size()); i++) {
+            Rule rule = rules.get(i);
+            out.append('\n').append(i + 1).append(rule.enabled() ? " · " : " · off · ")
+                    .append(rule.find()).append(" => ").append(rule.replace()).append(" · ")
+                    .append(names(rule.places())).append(rule.whole() ? " · whole" : " · anywhere")
+                    .append(rule.matchCase() ? " · case" : "");
+        }
+        return out.toString();
+    }
+}

@@ -28,6 +28,9 @@ abstract class MultiPlayerGameModeMixin implements ItemGuardHook.Applied {
     private void sbu$predicted(AbstractContainerMenu menu, int slot, int button, ContainerInput input, Player player,
                                Operation<Void> original) {
         var before = SmoothSwapHook.before(menu, input);
+        if (input == ContainerInput.PICKUP && player.containerMenu == menu) {
+            io.github.maltenn.skyblockultimate.platform.WorldSignals.menuClick(player, slot, button);
+        }
         original.call(menu, slot, button, input, player);
         SmoothSwapHook.predicted(player, input, before);
     }

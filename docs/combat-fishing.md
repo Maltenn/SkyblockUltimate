@@ -6554,6 +6554,28 @@ speeds of 400 and more still learn while jumping, and lines on stairs and slopes
 Nothing is known on day one, where SkyHanni ships a graph of every island. Ways are not shared between
 players. Warps and launch pads are not part of a way. Ordered routes keep their own straight lines.
 
+## Tia’s 9f relays
+
+`world.tia_relays` waits for Tia’s assignment. The card shows the step out of nine,
+destination island and a short clue even on another island. Warps and restarts restore
+the open step from the profile tracker without an alert. The maintenance completion
+line clears it. Opening Network Relay on the destination island saves your standing
+position for this account. Future visits show a distance label there when in view.
+There are no bundled relay coordinates.
+
+Right-click the highlighted **Hear** chip. Listen to all four in any order.
+Numbers appear after two chips share a sound and can change as you hear more.
+Once all four are ranked, left-click from #1 up, following the highlight.
+Equal pitches use slot order. Right-click again to replace a reading. Only positional
+sounds within two blocks and 500 ms of a right-click qualify. Done! clears the marks.
+You make every click. The optional mute suppresses wolf whines within eight blocks
+of the active learned spot, including unrelated whines while you stand there.
+
+SkyHanni evidence for the observed catalogue entries comes from `Relay.kt`
+(`chat.tia.relay_1` through `relay_9`), `TiaRelayWaypoints.kt` (`chat.tia.finished`)
+and `TiaRelayHelper.kt` (`menu.network_relay`, `lore.tia.hear`, `lore.tia.done`).
+Check sound timing, equal pitches and the live menu in the optional Hub playtest.
+
 ## Areas
 
 Use `/sbu area` to see the five nearest other places you have visited here, in straight-line

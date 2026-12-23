@@ -44,6 +44,9 @@ public interface Sounds {
 
     Subscription watch(Set<String> ids);
 
+    /** For short listening windows where the server chooses the sound id. Close promptly. */
+    default Subscription watchAll() { return () -> {}; }
+
     boolean available();
 
     /**

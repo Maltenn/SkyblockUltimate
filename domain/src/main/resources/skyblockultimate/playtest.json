@@ -28,6 +28,45 @@
           "optional": true
         },
         {
+          "id": "tia_relays",
+          "title": "Tia’s 9f relays",
+          "where": "Hub, while doing Tia’s Abiphone jobs",
+          "todo": [
+            "Record Tia’s clue, warp and return to the target island.",
+            "Right-click four chips out of order. Repeat one.",
+            "Click by pitch, finish and revisit on another run."
+          ],
+          "judge": [
+            "The step and destination survive the warp.",
+            "The label appears only on the right island after learning.",
+            "Ranks start at two tones. The next chip lights up.",
+            "Done clears marks. Completion hides the card."
+          ],
+          "features": ["nav-tia"],
+          "enable": ["world.tia_relays"],
+          "optional": true
+        },
+        {
+          "id": "text_replace",
+          "title": "Private text replacements",
+          "where": "Hub",
+          "todo": [
+            "Run /sbu replace add Sword => &aBlade",
+            "Hover a sword in inventory and the Auction House",
+            "Warp and check again. Find its n with /sbu replace list",
+            "Use /sbu replace where n chat, then /sbu replace remove n"
+          ],
+          "judge": [
+            "Green Blade in inventory, even after the warp",
+            "Auction titles and mod prices stay unchanged",
+            "Chat only restores the inventory name",
+            "Copying a changed message gives the original"
+          ],
+          "features": ["qol-text-replace"],
+          "enable": ["everyday.text_replace"],
+          "optional": true
+        },
+        {
           "id": "bits_gain",
           "title": "Bits gained and local time",
           "where": "Hub, with a Booster Cookie active",
@@ -836,6 +875,24 @@
           ]
         },
         {
+          "id": "crafting",
+          "title": "Manual crafting guide",
+          "where": "Craft Item",
+          "todo": [
+            "Pick Guide at crafting table in /sbu recipe @craft",
+            "Open Craft Item and place a short stack",
+            "Hover a Quick Craft result, warp and reopen the table"
+          ],
+          "judge": [
+            "The short slot shows how many to add",
+            "Sacks stay separate and the tooltip stays clear",
+            "The guide survives the trip"
+          ],
+          "features": ["item-crafting"],
+          "enable": ["items.crafting_helper", "items.recipe_book"],
+          "optional": true
+        },
+        {
           "id": "search",
           "title": "Search, wiki, Quick Craft",
           "where": "Anywhere",
@@ -1015,6 +1072,23 @@
             "chat-history"
           ],
           "enable": [],
+          "optional": true
+        },
+        {
+          "id": "chat_motion",
+          "title": "Chat motion",
+          "where": "Busy Hub",
+          "todo": [
+            "Open chat, right-click a moving line, then scroll up",
+            "Peek, change tabs and try Reduce motion"
+          ],
+          "judge": [
+            "Lines stay inside chat. Copy follows the moving line",
+            "Bursts and scrollback stay still",
+            "Reduce motion stops both slides"
+          ],
+          "features": ["chat-smooth"],
+          "enable": ["everyday.chat_motion"],
           "optional": true
         },
         {
@@ -2400,11 +2474,20 @@
           "todo": [
             "Hold the sword and use /sbu look name &bBlue",
             "Use /sbu look glint on and /sbu look model stick",
+            "Wear UUID leather armor and a helmet",
+            "/sbu look chestplate dye #FF5500 #3366FF 3 bounce",
+            "Repeat for boots. /sbu look chestplate trim gold spire",
+            "/sbu look helmet head BONZO_MASK",
+            "Check the doll, third person, a warp and Reduce motion",
+            "Try helmet head off, helmet undo, then reset each slot",
             "Warp, check inventory and auctions, then /sbu look reset"
           ],
           "judge": [
             "Hand, hotbar and inventory show a shiny stick",
             "Hover shows Blue, the real name and the real price",
+            "Only your armor changes. Trim and head show",
+            "Dyes stay in sync. Reduce motion holds orange",
+            "Menus and armor checks show truth. Undo restores head",
             "Auction House and reset show the original sword"
           ],
           "optional": true,
@@ -2432,6 +2515,24 @@
           "optional": true,
           "features": ["item-gui-scale"],
           "enable": ["items.gui_scale"]
+        },
+        {
+          "id": "hud_fixes",
+          "title": "Vanilla HUD fixes",
+          "where": "Hub and a lobby with vanilla hearts",
+          "todo": [
+            "Swing at odd window widths with the crosshair cooldown",
+            "Enable back view. Try both views, F3 and F1",
+            "Check low hearts, regeneration and absorption"
+          ],
+          "judge": [
+            "Sharp, aligned cooldown. Only back view gains a crosshair",
+            "Still hearts blink on hits. Gold count, no extra rows",
+            "F3, F1 and SkyBlock health stay unchanged"
+          ],
+          "optional": true,
+          "features": ["qol-hud-fixes"],
+          "enable": ["performance.hud_fixes"]
         },
         {
           "id": "held_item",

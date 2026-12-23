@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -55,6 +58,7 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             check.accept("recipe key reads custom id", hyperion());
             click(52);
             check.accept("recipe returns to same chest", context.computeOnClient(c -> c.gui.screen() == parent));
+            crafting();
         } finally {
             context.runOnClient(c -> {
                 if (c.gui.screen() instanceof ClientMenuScreen book) book.onClose();
@@ -64,6 +68,59 @@ record RecipeBookGameTest(ClientGameTestContext context, TestSingleplayerContext
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(5);
         }
+    }
+
+    private void crafting() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(16, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "Hyperion"));
+        SbuClientGameTest.open(context, world, chest, 6, "Craft Item");
+        var table = context.computeOnClient(c -> c.gui.screen());
+        point(16);
+        context.getInput().pressKey(InputConstants.KEY_F6);
+        context.waitTicks(4);
+        click(41);
+        click(39);
+        long before = context.computeOnClient(c -> ItemHooks.ghostsDrawn());
+        context.waitTicks(8);
+        check.accept("manual guide draws ghosts over empty slots on original table", context.computeOnClient(c ->
+                c.gui.screen() == table && ItemHooks.ghostsDrawn() > before
+                        && c.player.containerMenu.getSlot(10).getItem().isEmpty()));
+        point(16);
+        context.waitTicks(8);
+        check.accept("crafting panel leaves quick craft tooltip clear", context.computeOnClient(c -> {
+            int[] tip = TooltipStyle.lastShown(200);
+            Rect card = mod.menuExtras().panelBounds().orElse(null);
+            return tip != null && card != null && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3]));
+        }));
+        context.takeScreenshot("sbu-crafting-guide");
+        point(10);
+        context.getInput().pressKey(InputConstants.KEY_F6);
+        context.waitTicks(4);
+        check.accept("empty table slot opens crafting search", context.computeOnClient(c ->
+                c.gui.screen() instanceof ClientMenuScreen));
+        click(50);
+        click(0);
+        check.accept("pinned guide returns to same table", context.computeOnClient(c -> c.gui.screen() == table));
+        context.waitTicks(12);
+        double[] at = context.computeOnClient(c -> {
+            var card = mod.menuExtras().panelBounds().orElseThrow();
+            double scale = c.getWindow().getGuiScale();
+            for (int y = 0; y < card.height(); y++) {
+                var part = mod.services().menuPanels().partAt(card.width() / 2, y);
+                if (part.flatMap(p -> p.local()).isPresent())
+                    return new double[] {(card.x() + card.width() / 2) * scale, (card.y() + y + 3) * scale};
+            }
+            throw new AssertionError("Missing clear guide control");
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
+        long cleared = context.computeOnClient(c -> ItemHooks.ghostsDrawn());
+        context.waitTicks(4);
+        check.accept("clear guide stops ghosts without touching slots", context.computeOnClient(c ->
+                c.gui.screen() == table && ItemHooks.ghostsDrawn() == cleared
+                        && !c.player.containerMenu.getSlot(16).getItem().isEmpty()));
     }
 
     private boolean hyperion() {

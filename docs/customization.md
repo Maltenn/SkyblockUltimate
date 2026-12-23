@@ -17,13 +17,43 @@ Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
 | `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f and &r to reset. |
 | `/sbu look glint on`, `off` or `normal` | Force the shine, hide it or follow the real item. |
 | `/sbu look model minecraft:diamond` | Show a vanilla item or a drawable SkyBlock catalogue ID. |
+| `/sbu look dye #55AAFF` | Dye leather armor. |
+| `/sbu look chestplate dye #FF5500 #3366FF #FFFFFF 3 bounce` | Animate the worn chestplate through three colours and back in three seconds. |
+| `/sbu look leggings trim gold spire` | Set material and pattern on trimmable leggings. Tab lists the current registry choices. |
+| `/sbu look helmet head BONZO_MASK` | Display a helmet as a head. Tab lists SkyBlock IDs with textures. |
 | `/sbu look list` | Read the held item's choices. |
 | `/sbu look reset` | Restore the held item's original appearance. |
 | `/sbu look undo` | Reverse the last change this session while holding the same item. |
 
+For a worn item, put `helmet`, `chestplate`, `leggings` or `boots` after `look`, including
+for list, reset and undo. Each item needs a UUID. Use `dye off`, `trim off` or `head off`
+to clear just that choice. A head covers helmet dye and trim until you turn it off.
+A separate model takes priority in hand and in slots.
+
+Use 2 to 6 #RRGGBB colours and 0.1 to 3600 seconds per cycle. The default `loop`
+blends the last colour back to the first. With `bounce` the colours retrace their steps.
+Matching durations stay together through warps. Reduce motion holds the first colour.
+
 Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
 hides custom names. Only you see the changes. The real name stays under a rename and
 server menus always show the original item. See [item looks](prices.md#custom-item-looks-itemscustom_look).
+### Text replacements
+
+Use `/sbu replace` on SkyBlock. These rules are private to your Minecraft account.
+
+| After `/sbu replace` | What happens |
+| --- | --- |
+| `add red apple => &aPear` | Match a whole phrase in any case in all five places. |
+| `add --case --anywhere XP => &bExperience&r points` | Match uppercase XP even inside a word. Either flag works alone. |
+| `list` or `list 2` | Show five numbered rules per page and their options. |
+| `where 1 chat,sidebar,tab,tooltip,nametag` | Choose any subset for rule 1. Use `all` to restore all five. |
+| `off 1` or `on 1` | Pause or resume a rule without moving it. |
+| `test red apple` | Preview literal changes by place, showing colour codes for editing. |
+| `remove 1` | Delete a rule. Later rules move up a number. |
+
+Up to 100 rules. Find text is literal, up to 64 UTF-16 units. Replacement text allows
+128, including `&0`–`&f` colours and `&r` to return to the starting style.
+Obfuscation is blocked. See [display protections](everyday.md#text-replacements-everydaytext_replace).
 
 ### Profile viewer
 
@@ -130,6 +160,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
+| [Vanilla HUD fixes](performance.md#vanilla-hud-fixes-performancehud_fixes) | Crosshair and vanilla hearts in any world | `performance.hud_fixes` (off by default) with `center`, `back`, `steady` and `compact` |
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
 | [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
@@ -209,6 +240,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |
 | [Copy screenshots](everyday.md#copy-screenshots-everydayscreenshots) | Copy the saved image locally with the normal screenshot key. Boolean `everyday.screenshots_available` reports hook and clipboard support while active. | `everyday.screenshots` · `enabled` (off) |
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
+| [Chat motion](everyday.md#chat-motion-everydaychat_motion) | New lines and input opening default on. Both use 120 ms (60–250 ms) and respect Reduce motion | `everyday.chat_motion` · `enabled`, `messages`, `opening`, `duration` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Fire Sale](everyday.md#fire-sale-everydayfire_sale) | Last tab countdown and stock across islands, optional watched items | `everyday.fire_sale.enabled` |
@@ -505,6 +537,11 @@ Camera views publishes `everyday.camera_views_available` (Boolean) while active.
 the perspective key hook is available. Pressing the key does not fire a rule trigger.
 
 Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
+
+[Tia’s 9f relays](combat-fishing.md#tias-9f-relays) defaults on. Set
+`world.tia_relays.mute` to quiet nearby whines during an assignment (off by default).
+`world.relay_number` (1–9) and `world.relay_island` (island id) exist only during the job.
+`world.relay_finished` fires once with `number` and `island` when maintenance succeeds.
 
 [Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
 `world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
@@ -1233,6 +1270,7 @@ since startup.
 
 `items.head_size_available` is true once both slot icon hooks have fired successfully.
 
+`performance.hud_fixes_available` (Boolean) reports both vanilla HUD mixins while enabled. No trigger.
 `performance.held_item_available` (Boolean) reports both first-person drawing hooks while enabled. Hold a tool first. No trigger.
 
 `performance.smooth_teleport_available` (Boolean) reports whether the packet and camera
@@ -2104,6 +2142,14 @@ Unknown values are absent. Compare `world.diana_loot_per_hour` with
 | `diana.history_best_profit`, `diana.history_best_year` | Highest eligible profit and its year |
 | `diana.history_average_profit`, `diana.history_average_per_hour` | Mean eligible profit and mean of available hourly rates |
 | `diana.history_last_profit`, `diana.history_last_per_hour` | Most recent finished event's profit and hourly rate when recorded |
+
+### Crafting helper
+
+Toggle `items.crafting_helper.enabled` to enable manual grid hints. Bind **Show hovered item
+recipes** in Controls for empty-slot search in Craft Item. The recipe book offers **Pin recipe**
+and **Guide at crafting table**. The chest button also picks up buy-list targets and followed
+Supercraft plans. **Clear guide** returns to recognition. Turning the helper off forgets the
+session picks. The guide uses the profile valuation and Craft cost purchase settings.
 
 ### Diana gear
 
