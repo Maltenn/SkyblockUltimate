@@ -802,6 +802,13 @@ Supercraft rules can use `items.supercraft_read` and the values `items.supercraf
 Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
 Anvil rules can use `items.anvil_ready` and `items.anvil_wasted` with the values `items.anvil_left`, `_right`, `_result`, `_useful`, `_warning`, `_cost_levels`, `_value_change` and `_preview`.
 Progress rules can use `items.stacking_level_reached` and `items.evolving_ready` with `items.held_stacking_enchant`, `items.held_stacking_count`, `items.held_stacking_left`, `items.held_stacking_per_hour`, `items.held_stacking_eta_seconds`, `items.evolving_items`, `items.evolving_best`, `items.evolving_best_percent` and `items.evolving_best_seconds_left`.
+[Pet Exp Sharing](prices.md#pet-exp-sharing) has `items.exp_share.panel`, `.marks` and `.chat`
+on by default. The card starts hidden. Rules can use `items.exp_share_earning` and
+`items.exp_share_off` (counts), `items.exp_share_pets` (filled names in order),
+`items.exp_share_rate` (slot one in percent when complete) and `items.exp_share_diana`
+(absent when unknown). The trigger `items.exp_share_changed` supplies `active` and `pets`
+even with chat disabled.
+
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
 Fann publishes `items.fann_xp` (useful XP), `items.fann_level` (level after), `items.fann_net` (resale gain less coins), all Long, and `items.fann_coins_per_xp` and `items.fann_xp_per_bit` (Double). Values clear on close. `items.fann_offer` fires once per distinct offer per opening with `type`, `pet` (type ID), `xp`, `coins`, `bits` and `level`. Unknown fields are empty or zero.
 NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.

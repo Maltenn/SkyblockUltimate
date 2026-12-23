@@ -122,6 +122,10 @@ museum missing items > items.museum
 what can i donate > items.museum
 npc shop profit > items.npc_shop
 npc flipping > items.npc_shop
+exp share > items.exp_share
+show sharing rates > items.exp_share
+mark disabled slots > items.exp_share
+sharing changes in chat > items.exp_share
 pet leveling profit > items.pet_leveling
 best pet to level for money > items.pet_leveling
 fann > items.pet_leveling

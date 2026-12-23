@@ -507,6 +507,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.slayer_rng` | verified | testkit recordings/live · `Slayer RNG Meter` |
 | `menu.slayer` | verified | testkit recordings/live · `Slayer` |
 | `menu.quiver` | observed | SkyHanni QuiverApi.kt · `Quiver`, `(1/2) Quiver`, `Quiver (2/2)` |
+| `menu.exp_sharing` | observed | SkyHanni PetStorageExpShare.kt · `Exp Sharing` → `exp_sharing` |
+| `menu.exp_share.empty`, `.perk` | observed | SkyHanni PetStorageExpShare.kt and MayorData.kt · No pet in slot, Sharing is Caring |
+| `menu.exp_share.pet`, `.skill`, `.held`, `.item`, `.equipped`, `.bonus` | observed | Marc’s Pets recordings · level, skill, skin, mount and held item |
+| `menu.exp_share.auto`, `.only`, `.isle`, `.button`, `.gain`, `.deployed` | observed | Marc’s Pets recordings · Kuudra and Exp Sharing button |
 | `menu.pets` | verified | testkit recordings/live · `Pets` |
 | `chat.pet.autopet` | observed | Skyblocker AutopetFilterTest.java · `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |

@@ -223,6 +223,7 @@ public final class CardIcons {
             Map.entry("items.chocolate_factory", new Icon("minecraft:brown_glazed_terracotta", 0xC98D4E)),
             Map.entry("items.compactor", new Icon("minecraft:piston", 0xC98D4E)),
             Map.entry("items.cookie_bits", new Icon("minecraft:cookie", 0xFFB547)),
+            Map.entry("items.exp_share", new Icon("minecraft:experience_bottle", 0xB7F06A)),
             Map.entry("items.experiment_profit", new Icon("minecraft:experience_bottle", 0xB58CFF)),
             Map.entry("items.hoppity_rabbits", new Icon("minecraft:rabbit_foot", 0xF0C541)),
             Map.entry("items.loadouts", new Icon("minecraft:armor_stand", 0xC98D4E)),

@@ -1809,6 +1809,26 @@
           ]
         },
         {
+          "id": "exp_share",
+          "title": "Pet Exp Sharing",
+          "where": "Anywhere, /pets",
+          "todo": [
+            "Open Pets, then Exp Sharing",
+            "Compare the panel with the slots with and without Diana"
+          ],
+          "judge": [
+            "Names and levels match. Off pets have corner marks",
+            "Check locked slots and any rate in the lore"
+          ],
+          "features": [
+            "hud-exp-sharing"
+          ],
+          "enable": [
+            "items.exp_share"
+          ],
+          "optional": true
+        },
+        {
           "id": "pet_leveling",
           "title": "Pet leveling profit",
           "where": "Anywhere, /pets",
