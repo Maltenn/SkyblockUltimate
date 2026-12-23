@@ -72,7 +72,8 @@ Read the last one before picking up anything the other side started.
    files) needs one approving review, from Marc or from Marc's assistant on Marc's behalf, before
    it merges. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
-   commit, a doc or an issue.
+   commit, a doc or an issue. That goes for data tables too: adapt them (rule 4) from the project's published
+   source, never from its jar, and name the commit in the file.
 11. **Better, not equal (Marc, 2026-12-14).** The goal is to own this market. A feature ships only
    when it beats the best version in SkyHanni, Skyblocker and SBO, not when it matches it: check
    their version first (docs/mods/), name in the PR what ours does better, and list what is still
