@@ -5,7 +5,9 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -26,10 +28,13 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
+import io.github.maltenn.skyblockultimate.features.items.StoragePage.Details;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
 import java.time.InstantSource;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @RegisterFeature(id = "items.storage_preview")
 public final class StoragePreview implements Feature {
@@ -53,6 +58,7 @@ public final class StoragePreview implements Feature {
     private ValuePublisher<Long> known;
     private ValuePublisher<Long> free;
     private ValuePublisher<Double> base;
+    private ValuePublisher<StorageStock> stock;
     private StorageCache cache = new StorageCache();
     private String profile;
 
@@ -71,6 +77,8 @@ public final class StoragePreview implements Feature {
         known = context.own(values.publish(KNOWN));
         free = context.own(values.publish(FREE));
         base = context.own(values.publish(BASE));
+        stock = context.own(values.publish(StorageStock.STOCK));
+        context.own(panels.add(owner, this::details));
         context.on(ProfileChanged.class, event -> {
             if (event.previous().isPresent()) reset();
         });
@@ -95,6 +103,7 @@ public final class StoragePreview implements Feature {
         known.clear();
         free.clear();
         base.clear();
+        stock.clear();
     }
 
     private void identify(String id) {
@@ -111,6 +120,8 @@ public final class StoragePreview implements Feature {
         known.set(totals.known());
         free.set(totals.free());
         base.set(cache.pages().stream().mapToDouble(page -> page.value(prices::worthOf).coins()).sum());
+        stock.set(new StorageStock(cache.pages().stream().sorted(Comparator.comparing(page -> page.id().key()))
+                .map(StoragePage::stock).toList()));
     }
 
     private void read(Menu menu) {
@@ -125,31 +136,63 @@ public final class StoragePreview implements Feature {
             publish();
             return;
         }
+        pageOf(title).ifPresent(id -> capture(menu, id, Map.of()));
+    }
+
+    private static Optional<PageId> pageOf(String title) {
         var ender = StoragePatterns.ENDER.compiled().matcher(title);
         if (ender.matches()) {
             String number = ender.group("page");
-            capture(menu, new PageId(Kind.ENDER, number == null ? 1 : Integer.parseInt(number)));
-            return;
+            return Optional.of(new PageId(Kind.ENDER, number == null ? 1 : Integer.parseInt(number)));
         }
         var backpack = StoragePatterns.BACKPACK.compiled().matcher(title);
-        if (backpack.matches()) {
-            capture(menu, new PageId(Kind.BACKPACK, Integer.parseInt(backpack.group("slot"))));
-        }
+        return backpack.matches() ? Optional.of(new PageId(Kind.BACKPACK, Integer.parseInt(backpack.group("slot"))))
+                : Optional.empty();
     }
 
-    private void capture(Menu menu, PageId id) {
+    /** The full items say what a pet or a rune sells as, and which of two equal items this one is. */
+    private Element details(MenuContents contents) {
+        if (profile == null || contents.menu().isEmpty()) return Element.EMPTY;
+        Menu menu = contents.menu().get();
+        pageOf(menu.title()).ifPresent(id -> {
+            var known = new HashMap<Integer, Details>();
+            // Full items omit empty slots and buttons. Pair in slot order and skip a menu that is half changed.
+            var full = contents.items().iterator();
+            for (var slot : menu.items()) {
+                if (slot.skyblockId().isEmpty()) continue;
+                if (!full.hasNext()) return;
+                var item = full.next();
+                if (!slot.skyblockId().get().equals(item.id())) return;
+                String key = prices.priceKey(item);
+                if (!key.isBlank()) known.put(slot.slot(), new Details(key,
+                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint)));
+            }
+            if (full.hasNext() || known.isEmpty()) return;
+            // Asked again every second; the menu reading above already keeps the time.
+            var before = cache.get(id).map(StoragePage::details).orElse(Map.of());
+            known.keySet().removeIf(slot -> slot < StorageLayout.CONTENT_FIRST_SLOT);
+            if (!before.equals(known)) capture(menu, id, known);
+        });
+        return Element.EMPTY;
+    }
+
+    private void capture(Menu menu, PageId id, Map<Integer, Details> details) {
         int first = StorageLayout.CONTENT_FIRST_SLOT;
         int size = menu.slots() - first;
         if (id.number() > id.kind().limit || !StorageLayout.validSize(size)) return;
         var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < menu.slots())
                 .sorted(Comparator.comparingInt(MenuItem::slot))
-                .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name()))
+                .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name(),
+                        item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate()),
+                        Optional.ofNullable(details.get(item.slot()))))
                 .toList();
         StoragePage page = new StoragePage(id, menu.title(), size, slots, clock.millis());
-        boolean changed = cache.put(page);
-        if (changed) tracker.setLabel(id.key(), StorageCodec.encode(page));
+        var old = cache.get(id);
+        if (old.isPresent()) page = page.keepDetails(old.get());
+        boolean moved = old.isEmpty() || !old.get().sameItems(page);
+        if (cache.put(page)) tracker.setLabel(id.key(), StorageCodec.encode(page));
         publish();
-        if (changed) {
+        if (moved) {
             triggers.fire(SAVED, Map.of("kind", id.kind().id, "page", (long) id.number(),
                     "used", (long) page.used(), "free", (long) page.free(), "full", page.full()));
         }

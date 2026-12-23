@@ -19,7 +19,10 @@ final class FrozenTreasurePatterns {
             "^ *COMPACT! You found an? (?<item>\\S.*?)! *$",
             "COMPACT! You found an Enchanted Ice!", "COMPACT! You found an Enchanted Hard Stone!");
 
-    static final List<TextPattern> ALL = List.of(FOUND, COMPACT);
+    /** A stand wearing somebody's head is decoration. Source: SkyHanni FrozenTreasureHighlighter.kt; OBSERVED */
+    static final TextPattern PORTRAIT = TextPattern.of("item.frozen_treasure.portrait", "^.*Head$", "Steve's Head");
+
+    static final List<TextPattern> ALL = List.of(FOUND, COMPACT, PORTRAIT);
 
     private FrozenTreasurePatterns() {}
 }

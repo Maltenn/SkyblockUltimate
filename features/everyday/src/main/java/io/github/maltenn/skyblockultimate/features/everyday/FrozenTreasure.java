@@ -103,6 +103,7 @@ public final class FrozenTreasure implements Feature {
     private String server;
     private final Map<String, Long> deferred = new HashMap<>();
     private Double worth;
+    private TreasureMarks marks;
 
     @Override
     public void activate(FeatureContext context) {
@@ -126,6 +127,7 @@ public final class FrozenTreasure implements Feature {
         cave = new Output<>(context, CAVE);
         show = new Output<>(context, SHOW);
         breakdown = new Output<>(context, BREAKDOWN);
+        marks = new TreasureMarks(context, this::rare);
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
         else refresh();
         context.on(ProfileChanged.class, change -> {
@@ -151,6 +153,8 @@ public final class FrozenTreasure implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> visibility()));
         context.own(settings.onChange(HUD, ignored -> visibility()));
         context.own(settings.onChange(CAVE_ONLY, ignored -> visibility()));
+        context.own(settings.onChange(TreasureMarks.HIGHLIGHT, ignored -> visibility()));
+        context.own(settings.onChange(RARE_ITEMS, ignored -> marks.draw()));
         context.own(settings.onChange(ROWS, ignored -> refresh()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FrozenTreasurePatterns.FOUND, this::found));
@@ -259,16 +263,20 @@ public final class FrozenTreasure implements Feature {
         triggers.fire(Id.of("frozen_treasure.found"), Map.of("item", item, "id", id,
                 "session", session, "finds", book.finds));
         if (amount != null) measured(item, amount);
+        if (!rare(item)) return;
+        triggers.fire(Id.of("frozen_treasure.rare"), Map.of("item", item, "session", session));
+        if (settings.get(RARE_TITLE)) {
+            alerts.title(item + "!", 3);
+            alerts.sound(Alerts.Sound.RARE);
+        }
+    }
+
+    private boolean rare(String item) {
         var names = new StringTokenizer(settings.get(RARE_ITEMS), ",");
         while (names.hasMoreTokens()) {
-            if (!item.equalsIgnoreCase(names.nextToken().strip())) continue;
-            triggers.fire(Id.of("frozen_treasure.rare"), Map.of("item", item, "session", session));
-            if (settings.get(RARE_TITLE)) {
-                alerts.title(item + "!", 3);
-                alerts.sound(Alerts.Sound.RARE);
-            }
-            break;
+            if (item.equalsIgnoreCase(names.nextToken().strip())) return true;
         }
+        return false;
     }
 
     private void proc(TextMatch match) {
@@ -326,6 +334,7 @@ public final class FrozenTreasure implements Feature {
         String area = values.get(SkyblockValues.AREA).orElse(null);
         boolean inside = "Glacial Cave".equals(area);
         cave.update(area == null ? null : inside);
+        marks.watch(inside);
         long now = clock.millis();
         sinceLast.update(book.since(now));
         long active = identified ? tracker.activeTime().toMillis() : 0;

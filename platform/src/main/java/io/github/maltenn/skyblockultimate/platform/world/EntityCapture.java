@@ -232,6 +232,17 @@ public final class EntityCapture {
         }
     }
 
+    private void captureEncased(ArmorStand stand, Set<String> blocks, ClientLevel level, LocalPlayer player,
+            List<Facts.SeenEntity> seen) {
+        try {
+            EncasedItems.read(stand, blocks, level, player, seen);
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.encasedItemsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Items in ice unavailable this session", failure);
+        }
+    }
+
     /** What an item display draws, as a watched id. The stack stays the same object until the server changes it. */
     private record Shown(ItemStack stack, String id) {}
     private final Map<Integer, Shown> displays = new HashMap<>();
@@ -410,6 +421,7 @@ public final class EntityCapture {
         var types = mobs.watchedBodies();
         var frameItems = mobs.watchedFrames();
         var worn = mobs.watchedWorn();
+        var cases = mobs.watchedEncased();
         var shown = mobs.shownItemsAvailable() ? mobs.watchedShown() : Set.<String>of();
         if (!shown.equals(shownIds)) {
             shownIds = shown;
@@ -463,6 +475,7 @@ public final class EntityCapture {
                 } else {
                     if (!ids.isEmpty()) blocks.worn(stand, ids, seen);
                     if (readHeads) captureHead(stand, seen);
+                    if (!cases.isEmpty() && mobs.encasedItemsAvailable()) captureEncased(stand, cases, level, player, seen);
                     if (name == null && !worn.isEmpty() && mobs.wornItemsAvailable()) {
                         captureWorn(stand, worn, player, seen);
                     }

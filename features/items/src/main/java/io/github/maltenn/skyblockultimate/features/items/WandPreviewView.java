@@ -17,15 +17,20 @@ final class WandPreviewView {
 
     private WandPreviewView() {}
 
-    /** @param collect the cells are blocks to be taken, so the marks go around them instead of inside */
-    static List<Shape> draw(FacePlane plane, boolean collect, boolean boxes, boolean count, long opacity) {
+    /**
+     * @param collect the cells are blocks to be taken, so the marks go around them instead of inside
+     * @param texture how solid the block's own texture looks in percent, 0 for boxes
+     */
+    static List<Shape> draw(FacePlane plane, boolean collect, boolean boxes, long texture, boolean count, long opacity) {
         if (plane.cells().isEmpty()) return List.of();
         var marks = new ArrayList<Shape>();
         if (boxes && !plane.partial()) {
             int argb = (int) Math.round(opacity * 255.0 / 100) << 24 | (collect ? REMOVE : ACCENT);
             var parts = plane.shape().isEmpty() ? List.of(CUBE) : plane.shape();
             if (parts.size() * plane.cells().size() > MAX_BOXES) parts = List.of(around(parts));
-            for (var cell : plane.cells()) {
+            if (texture > 0 && !collect && !plane.state().isEmpty()) {
+                marks.add(new Shape.Ghost(plane.state(), plane.cells(), texture / 100.0, parts, argb));
+            } else for (var cell : plane.cells()) {
                 for (var part : parts) {
                     var min = part.min();
                     var max = part.max();
@@ -38,7 +43,8 @@ final class WandPreviewView {
             int size = plane.cells().size();
             String text = plane.partial() ? WandPreview.MAX_BLOCKS + "+ blocks"
                     : size == 1 && !plane.covered() ? "1 block" : size + (plane.covered() ? "+ blocks" : " blocks");
-            marks.add(new Shape.Label(label(plane, collect), text, WHITE, false, false));
+            boolean solid = marks.stream().anyMatch(Shape.Ghost.class::isInstance);
+            marks.add(new Shape.Label(label(plane, collect || solid), text, WHITE, false, false));
         }
         return List.copyOf(marks);
     }
@@ -63,10 +69,10 @@ final class WandPreviewView {
         return new Box(new Vec3(x, y, z), new Vec3(toX, toY, toZ));
     }
 
-    /** In the first free cell. A block to be taken hides its middle, so there it goes before the aimed face. */
-    private static Vec3 label(FacePlane plane, boolean collect) {
+    /** In the first free cell. One that is drawn solid hides its middle, so there it goes before the aimed face. */
+    private static Vec3 label(FacePlane plane, boolean before) {
         Vec3 at = plane.cells().getFirst().add(.5, .5, .5);
-        if (!collect) return at;
+        if (!before) return at;
         return switch (plane.side()) {
             case "west" -> at.add(-.8, 0, 0);
             case "east" -> at.add(.8, 0, 0);

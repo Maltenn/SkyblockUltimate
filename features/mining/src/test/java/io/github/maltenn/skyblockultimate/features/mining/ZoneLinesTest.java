@@ -56,4 +56,26 @@ class ZoneLinesTest {
         assertEquals(18, floor.size());
         for (var shape : floor) assertEquals(63.95, ((Shape.Line) shape).from().y(), .001);
     }
+
+    @Test void softPlanesAreOptionalAndStayInsideTheCut() {
+        map.load("west|510|508;east|517|519;north|510|508;south|517|519");
+        var key = key(new Vec3(508, 66, 508));
+        assertTrue(ZoneLines.draw(key, true).stream().noneMatch(Shape.Quad.class::isInstance));
+        var quads = ZoneLines.draw(key, true, true).stream().filter(Shape.Quad.class::isInstance)
+                .map(Shape.Quad.class::cast).toList();
+        assertFalse(quads.isEmpty());
+        int strongest = 0, weakest = 255;
+        for (var quad : quads) {
+            int alpha = quad.argb() >>> 24;
+            strongest = Math.max(strongest, alpha);
+            weakest = Math.min(weakest, alpha);
+            for (var p : List.of(quad.a(), quad.b(), quad.c(), quad.d())) {
+                assertTrue(p.y() >= 64 && p.x() <= 513 && p.z() <= 513);
+            }
+            if (quad.a().y() == quad.c().y()) {
+                assertTrue((quad.a().x() + quad.c().x()) / 2 <= 509 || (quad.a().z() + quad.c().z()) / 2 <= 509);
+            }
+        }
+        assertTrue(strongest <= 72 && strongest > weakest * 3, strongest + " to " + weakest);
+    }
 }

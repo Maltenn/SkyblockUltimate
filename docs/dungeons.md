@@ -537,7 +537,20 @@ match either line of a wrapped question. Dispatch joins matches for the same lin
 once after three distinct letters, or at the next non-option if fewer arrived. The filter
 runs earlier with built-in data. If it removed the click on the answer dispatch selects,
 a local correction and log warning explain the mismatch. Filtering stops for that question
-key for the rest of the dungeon session, including run restarts. A lost click cannot be restored.
+key for the rest of the dungeon session, including run restarts. A line removed with `hide` cannot be restored.
+
+### Colours and the marked post
+
+Wrong options turn red with a ✖ and the answer turns green with a ✔. Only the look changes:
+the click on every option stays. A name that is no answer turns red at once. A count (souls
+or minions) waits until the answer is known. If every option would turn red, the data is out
+of date, so the last one stays plain and that question is left alone afterwards.
+
+The post with the answer gets a green outline and its letter. [Dungeon rooms](#dungeon-rooms-dungeonsrooms)
+says that this is the Quiz room and how it is turned, so that feature must be on. The three
+posts stand at room coordinates (20, 70, 6), (15, 70, 9) and (10, 70, 6). Skyblocker's
+Trivia.java and Odin's QuizSolver.kt agree on them. Walls hide the mark, and it goes when
+the question ends. An unsure answer marks nothing.
 
 ### Values and rules
 
@@ -565,25 +578,24 @@ updates the current card.
 | --- | --- | --- |
 | `hud` | on | Show the Quiz card |
 | `unknown_line` | on | Print unsure and unknown results locally |
-| `wrong_options` | `keep` | `dim` replaces a wrong line with plain text and ✖, removing its click. `hide` removes the line. |
+| `wrong_options` | `dim` | `dim` colours the options in place and keeps their clicks. `hide` removes wrong lines once the answer is known. `keep` changes nothing. |
+| `button` | on | Mark the post with the answer |
 | `vote_check` | on | Warn for three seconds once per player per question when a vote differs, including your own |
 | `hide_chatter` | off | Hide statue flavour lines while keeping votes and results |
 | `sound` | off | Ping with a known answer |
 
-The filter preserves its right and unknown options. With `dim` or `hide`, earlier options
-stay clickable until a right option appears, except for the computed year. This limits damage
-from stale data. Keep `keep` as the default until recordings confirm the data, then revisit
-`dim` as the default.
+`dim` is the default because it can no longer cost a click. With `hide`, options before the
+right one stay, which limits damage from stale data.
 
 ### Not verified yet
 
 Use `/sbu record` through several Quiz rooms. Check exact wording and wrapping, indentation,
 circled glyphs, units after counts, actual Fairy Soul and minion figures, Oruo/Ouro vote,
 correct, done and failed messages, tab transitions and whether the answer appears immediately
-after the options. Include a wrong vote and a failure if available.
+after the options, that a coloured option still votes, and that the mark sits on the right
+post in every room rotation. Include a wrong vote and a failure if available.
 
-Out of scope are in-place recolouring with preserved clicks (needs a chat API change), a
-button marker (needs room orientation or the dungeon map), party call-outs, moving feature
+Out of scope are party call-outs, moving feature
 patterns to the domain catalogue for filter overrides, and mayor or date questions without
 recorded evidence.
 
@@ -1086,13 +1098,21 @@ is provisionally offline. This heuristic never applies to you. Ultimate cooldown
 revive-stone readings require lines immediately following the member in tab order.
 The ready badge uses the cooldown. The ↺ count tracks observed revivals.
 
+### Outline and distance
+
+A living teammate you can see gets an outline in their class colour. Walls hide it: it never
+shows where someone is behind one. The card adds whole metres, for example `· 12 m`, only
+while there is a clear line from your eyes to theirs, and then shows health as a percentage alone. Real players are matched by name with
+the team, so strangers and NPCs get nothing. Bodies are read only while a living teammate
+exists, distances on every second read, and a distance change never wakes a resting card.
+
 ### Values and rules
 
 Under `dungeon.`, use `team_size`, `team_alive`, `team_dead`, `team_low` and
 `team_deaths` (all deaths this run). `team_lowest` and `team_lowest_percent` pick
 the lowest known living percentage excluding you. `team_my_class` is your class id.
 `team_missing_classes` lists missing ids separated by commas and clears when none
-are missing or the list is uncertain. `team_card` supplies the HUD view.
+are missing or the list is uncertain. `team_card` and `team_in_sight` supply the HUD view.
 
 All three triggers include `player` and `class` (id or `unknown`).
 `dungeon.teammate_low` adds `health` and `percent` even with alerts off.
@@ -1104,7 +1124,7 @@ All three triggers include `player` and `class` (id or `unknown`).
 
 Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the
 card keeps rules and alerts active. `chips` shows class letters, `levels` adds levels,
-`show_self` includes your row, `death_timer` shows ghost age, `deaths` shows ☠ counts
+`show_self` includes your row, `outline` and `distance` control the section above, `death_timer` shows ghost age, `deaths` shows ☠ counts
 and `class_hint` shows the pre-start advice. All start on. `meters` adds health bars
 and starts off. `sort` defaults to `class` in Spirit Leap's default order. Choose
 `health` for lowest first with ghosts last, or `tab` for roster order.
@@ -1127,8 +1147,9 @@ wording and variants, and whether `Ult Cooldown` and `Revives` belong to each me
 in the order the reader delivers. Compare estimated percentages with the green,
 yellow and red bands to tune the default. Correct wording in the data repository.
 
-World glow, outlines, name tags, beams, distance, direction and room need a player
-entity API and platform support. Spirit Leap positions remain open. Map markers
+Check too that outlines and distances fit in a real room and that nothing shows through a
+door or wall. Glow through walls, beams and directions to unseen teammates are left out on
+purpose. Spirit Leap positions remain open. Map markers
 (`dungeon-map`), finder comparisons (`dungeon-party`) and teammate secrets
 (`dungeon-secret-sync`) are separate work. No Hypixel API lookups for class XP or
 Catacombs levels. This feature never opens menus, clicks, sends party chat or makes
@@ -1821,7 +1842,19 @@ the previous target only if it still matches the same signal. With no matches th
 target can stay at half opacity briefly while its id is still present. A dye change
 cancels that hold. Unresolved matches show **Unsure** with a count and no body mark.
 Only a reported body gets an outline, a Real Livid label and a distance. Both marks
-respect walls. The tick and optional hiding change only the displayed name tags.
+respect walls.
+
+**Wrong clones disappear** once the ceiling and one body agree. Clones are the bodies
+whose own name ends in Livid ("Hockey Livid") and that Hypixel made (their account id is
+no real player's). A teammate is never a candidate, whatever their name. While the match is
+unsure, waiting or done, everybody is drawn. A short hold keeps the clones hidden only for
+the body that was already certain. It is on by default: it only takes
+away what you must not hit, and only when certain. Hits still land on hidden clones.
+
+**Can be hit in 12s** counts down his protection: 340 server ticks after his welcome line
+(Odin) or 260 after his line about the orb (13 seconds in SkyHanni), whichever we saw.
+It uses server heartbeats, so lag does not shorten it. The copilot says `Hit … Livid`
+only afterwards, and no more once he is dead.
 
 Experimental `Mobs.tagColor(id)` reads the first visible character of the top tag line
 as RGB while mob reads are requested. Old recordings, uncoloured text and unavailable
@@ -1835,12 +1868,14 @@ a restart, a profile change or leaving the dungeon clears the watch and values.
 
 - `dungeon.livid_color` gives the dye in lower snake case. `dungeon.livid_distance` gives rounded blocks. Each clears when unknown.
 - `dungeon.livid_state` is `waiting`, `found`, `held`, `unsure` (including Tags only), `no_signal` or `done`.
+- `dungeon.livid_hit_in` counts the seconds until he can be hit and then clears. `dungeon.livid_hidden` is the number of hidden clones.
 - `dungeon.livid_wrong_kills` counts wrong-kill lines. `dungeon.livid_signal_changes` counts confirmed dyes including the first. The card shows changes after the first in M5.
 - `dungeon.livid_found` gives `color`, `changed` (a different target id), `matches` and optional `distance`. `dungeon.livid_wrong` gives `name` and `count`. `dungeon.livid_done` gives `name`, `seconds` since the first signal (zero if unknown) and `wrong`.
 
 ### Settings
 
-Under `dungeons.livid.`, `hud`, `outline`, `label`, `mark_tag` and `alert` default on.
+Under `dungeons.livid.`, `hud`, `outline`, `label`, `mark_tag`, `hide_wrong`, `hit_timer`
+and `alert` default on.
 The first confirmed pick and each newly matched dye give a local notice. `sound`
 adds a ping and defaults off, as does `hide_wrong_tags`. `hold_seconds` defaults to 3
 (1–10). Leave `color` empty for the tag colour or enter RRGGBB or AARRGGBB.
@@ -1855,11 +1890,11 @@ Use `/sbu record` for F5 and M5. Check the exact tag, the first visible characte
 colour, boss entry and both kill replies. Check the ceiling material, dye mapping,
 distance, blindness timing and repeated Master changes in game. Confirm the ceiling
 arrives as a block update instead of a chunk load. Block updates themselves are outside
-the recording format. Look for doubled outlines from `StarredMobs` or
+the recording format. Check that the bodies carry names like "Hockey Livid", whether those
+names change with the ceiling in M5, that all teammates stay visible, and both countdowns. Look for doubled outlines from `StarredMobs` or
 `combat.boss_highlight`.
 
-Outside #473 are hiding or dimming wrong bodies (no entity-hide API), invulnerability
-or regeneration timers, crosshair lines, skin matching, learning variant names and
+Outside #473 are regeneration timers, crosshair lines, skin matching, learning variant names and
 changes to those other highlights. Nothing goes to the server. Party announcements
 are excluded, with at most an opt-in copy button for later.
 
@@ -2824,7 +2859,13 @@ Watch for Trinity while clearing if you see **Possible Trinity · 5 puzzles**.
 The number comes from the Tab puzzle header, even when the rooms still show
 as unknown. Five or more puzzles is a clue from SkyHanni's
 `DungeonTrinityHelper.kt`, which cites [this forum discussion](https://hypixel.net/threads/best-way-to-get-trinitys-number-instead-of-acquiring-actual-friends.5489159/).
-We cannot confirm the room. Only Trinity has a known puzzle-count clue.
+Only Trinity has a known puzzle-count clue.
+
+**Trinity room** (or Tomioka, Duncan) follows when you enter it and [Dungeon rooms](#dungeon-rooms-dungeonsrooms)
+recognises it from its blocks, so that feature must be on. Nothing is said about rooms you have
+not entered. It shows once per run, also after a rejoin, and a found Trinity stops the hint.
+Press the Share key within a minute to tell the party `Trinity room found!`. Without the key
+nothing is sent.
 
 The feature checks changes to Puzzles and checks Tab every ten ticks. It can
 warn once before the timer starts or through 60 seconds, including when the
@@ -2838,6 +2879,12 @@ Turn off `alert` to mute the four-second line and keep widgets and rules.
 Leaving the dungeon or disabling the feature clears the values immediately.
 An existing line can finish its four seconds.
 
+`dungeons.rare_room.rooms` lists the rooms to announce, separated by commas. It starts as
+`Trinity, Tomioka, Duncan` and takes any room name the mod knows. `share` (on) offers the
+party line to the Share key.
+
+- `dungeon.rare_room` holds the found room. The trigger `dungeon.rare_room_found` has `room`,
+  `type`, `floor`, `seconds` and `expected` (whether the hint came first).
 - `dungeon.puzzles_declared` holds the count (Long) once seen. Tab checks
   stop at the hint, so the count then stays fixed for the run.
 - `dungeon.rare_room_possible` holds `Trinity` (String) after the hint.
@@ -2848,15 +2895,13 @@ An existing line can finish its four seconds.
 
 Record which floors show five puzzles, how often Trinity appears on those
 runs and when the header appears relative to the timer on entry and rejoin.
-Capture NPCs, name tags, fairy souls and chat in Trinity, Tomioka and Duncan
-rooms to check whether visible cues alone can identify them.
+Check that Trinity, Tomioka and Duncan rooms are recognised: their cores come from Odin
+(BSD-3) with the other rooms and have not been seen live by us.
 
 ### Not in this run
 
-No room recognition, party matches, Tomioka or Duncan alerts, or outgoing
-chat. Map reading or block scans need new API and platform support and our
-own room data. Skyblocker's room data derives from GPL-3.0 DungeonRoomsMod
-and cannot be included in this LGPL project. We use no Odin room data.
+No automatic party message and no reading of other players' calls. Skyblocker's room data derives from GPL-3.0 DungeonRoomsMod
+and cannot be included in this LGPL project.
 
 ## Party Finder (dungeons.party_finder)
 

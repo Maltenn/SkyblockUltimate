@@ -550,6 +550,14 @@ public interface RenderLimits {
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale, Sky sky, Local local) {
+        /** Rules for named props and bodies only. */
+        public static Limits of(Props props) {
+            return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                    FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE,
+                    Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, props, EndScene.NONE, Armor.NONE,
+                    NightVision.NONE, Stale.NONE, Sky.NONE, Local.NONE);
+        }
+
         /** Rules for small places only. */
         public static Limits of(Local local) {
             return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
