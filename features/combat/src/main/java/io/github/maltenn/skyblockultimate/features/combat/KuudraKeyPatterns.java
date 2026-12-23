@@ -7,7 +7,7 @@ final class KuudraKeyPatterns {
     private KuudraKeyPatterns() {}
 
     /** Source: Skyblocker Kuudra.java FACTION_SHOP_PATTERN; OBSERVED */
-    static final TextPattern SHOP = TextPattern.of("menu.combat.emissary_shop",
+    static final TextPattern SHOP = TextPattern.anchored("menu.combat.emissary_shop", " Shop",
             "(?<faction>Barbarian|Mage) Shop", "Mage Shop", "Barbarian Shop");
     /** Source: Skyblocker Kuudra.java and ChestValue.java, SkyHanni InstanceChestProfit.kt; OBSERVED */
     static final TextPattern COINS = TextPattern.of("menu.combat.key_cost_coins",
@@ -18,7 +18,7 @@ final class KuudraKeyPatterns {
             "(?:(?=(?:.* x)?(?<amount>\\d[\\d,]*)(?:x |$)))?(?:[\\d,]+x )?(?<name>.+?)(?: x[\\d,]+)?",
             "Gold medal x2", "8x Enchanted Pork", "Enchanted Pork");
     /** Source: SkyHanni TabWidget.kt REPUTATION; OBSERVED */
-    static final TextPattern HEADER = TextPattern.of("tab.combat.reputation_header",
+    static final TextPattern HEADER = TextPattern.anchored("tab.combat.reputation_header", " Reputation:",
             "(?<faction>Mage|Barbarian) Reputation:.*", "Barbarian Reputation:", "Mage Reputation:");
     /** Source: SkyHanni CrimsonIsleReputationApi.kt tablistreputation; OBSERVED */
     static final TextPattern COUNT = TextPattern.of("tab.combat.reputation_count",

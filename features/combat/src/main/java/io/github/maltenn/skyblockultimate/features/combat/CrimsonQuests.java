@@ -172,8 +172,8 @@ public final class CrimsonQuests implements Feature {
         KeyFaction side = null;
         Long count = null;
         for (var widget : lastTab.widgets()) {
-            var header = KuudraKeyPatterns.HEADER.compiled().matcher(widget.header());
-            if (header.matches()) {
+            var header = LineMatcher.once(KuudraKeyPatterns.HEADER, widget.header());
+            if (header != null) {
                 side = KeyFaction.fromName(header.group("faction"));
                 count = KuudraKeyPatterns.reputation(widget.lines());
             }

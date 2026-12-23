@@ -89,6 +89,8 @@ public final class SlayerWrong implements Feature {
     private Id owner;
     private SlotOverlays overlays;
     private Subscription marks;
+    private final LineMatcher notSpawnable = new LineMatcher(WrongPatterns.NOT_SPAWNABLE);
+    private final LineMatcher locked = new LineMatcher(SlayerLevelMenus.LOCK);
     private String lastTitle;
     private Pattern titlePattern;
     private boolean bossMenu;
@@ -336,8 +338,7 @@ public final class SlayerWrong implements Feature {
 
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (!enabled()) return Optional.empty();
-        if (menu.type().equals("slayer") && item.lore().stream().map(String::strip)
-                .anyMatch(WrongPatterns.NOT_SPAWNABLE.compiled().asMatchPredicate())) {
+        if (menu.type().equals("slayer") && notSpawnable.any(item.lore())) {
             return Optional.of(SlotDecoration.highlight(0x60F7768E));
         }
         var pattern = SlayerLevelMenus.TITLE.compiled();
@@ -347,8 +348,7 @@ public final class SlayerWrong implements Feature {
             bossMenu = pattern.matcher(lastTitle).matches();
         }
         if (bossMenu
-                && SlayerLevels.Tier.parse(item.name()) != null && item.lore().stream().map(String::strip)
-                .anyMatch(SlayerLevelMenus.LOCK.compiled().asMatchPredicate())) {
+                && SlayerLevels.Tier.parse(item.name()) != null && locked.any(item.lore())) {
             return Optional.of(SlotDecoration.highlight(0x60565F89));
         }
         return Optional.empty();

@@ -77,7 +77,10 @@ public final class Shurikens implements Feature {
         context.on(MobsUpdated.class, event -> update(event.mobs()));
         context.on(InventorySnapshot.class, snapshot -> {
             long total = 0;
-            for (var item : snapshot.slots().values()) if (ITEM.equals(item.id())) total += item.count();
+            for (int slot = 0; slot < 36; slot++) {
+                var item = snapshot.slots().get(slot);
+                if (item != null && ITEM.equals(item.id())) total += item.count();
+            }
             if (total != carried) {
                 carried = total;
                 inventory();

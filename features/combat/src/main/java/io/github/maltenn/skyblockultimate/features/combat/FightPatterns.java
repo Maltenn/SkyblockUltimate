@@ -12,7 +12,7 @@ final class FightPatterns {
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     static final TextPattern SLAY = TextPattern.of("sidebar.combat.slayer_fight", SlayerTracker.SLAY, SlayerTracker.SLAY);
     /** Source: SkyHanni SlayerApi.kt; OBSERVED */
-    static final TextPattern QUEST = TextPattern.of("sidebar.combat.slayer_quest",
+    static final TextPattern QUEST = TextPattern.anchored("sidebar.combat.slayer_quest", "Slayer Quest",
             "Slayer Quest", "Slayer Quest");
     /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",

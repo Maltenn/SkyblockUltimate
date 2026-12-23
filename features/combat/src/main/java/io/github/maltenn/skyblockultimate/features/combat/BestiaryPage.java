@@ -32,21 +32,21 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         boolean evidence = named && "Bestiary".equals(match.group("parent"));
         String category = named && match.group("category") != null ? match.group("category") : "";
         if (menu.items().isEmpty() && !evidence) return Optional.empty();
-        var variant = VARIANT.compiled().matcher("");
+        var patterns = new LoreMatchers();
         var variantNames = new LinkedHashSet<String>();
         for (MenuItem item : menu.items()) {
-            if (variant.reset(item.name()).matches()) variantNames.add(variant.group("name").strip());
+            var variant = patterns.variant.match(item.name());
+            if (variant != null) variantNames.add(variant.group("name").strip());
         }
         boolean variants = !variantNames.isEmpty();
-        var ms = MILESTONE.compiled().matcher("");
-        var patterns = new LoreMatchers();
         var families = new ArrayList<Family>();
         var slots = new HashMap<Integer, String>();
         var areas = new ArrayList<Area>();
         var milestone = OptionalInt.empty();
         boolean hidden = false;
         for (MenuItem item : menu.items()) {
-            if (ms.reset(item.name()).matches()) {
+            var ms = patterns.milestone.match(item.name());
+            if (ms != null) {
                 milestone = BestiaryNumber.tier(ms.group("milestone"));
                 continue;
             }
@@ -60,7 +60,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 } else {
                     if (variants && item.slot() != 4) continue;
                     if (!variants && item.slot() == 4 && !category.isEmpty() && !lore.evidence) continue;
-                    lore.family(item.name(), variants ? "" : category, now).ifPresent(family -> {
+                    lore.family(item.name(), variants ? "" : category, now, patterns).ifPresent(family -> {
                         families.add(family);
                         slots.put(item.slot(), family.key());
                     });
@@ -78,14 +78,18 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
 
     // One set per menu read. A new page picks up pattern overrides and retains no previous lore.
     private static final class LoreMatchers {
-        final Matcher counts = FAMILIES.compiled().matcher("");
-        final Matcher progress = NEXT.compiled().matcher("");
-        final Matcher all = OVERALL.compiled().matcher("");
-        final Matcher count = KILLS.compiled().matcher("");
-        final Matcher limit = CAP.compiled().matcher("");
-        final Matcher bonus = MAGIC_FIND.compiled().matcher("");
-        final Matcher locked = LOCKED.compiled().matcher("");
-        final Matcher hidden = HIDDEN.compiled().matcher("");
+        final LineMatcher variant = new LineMatcher(VARIANT);
+        final LineMatcher milestone = new LineMatcher(MILESTONE);
+        final LineMatcher name = new LineMatcher(FAMILY);
+        final LineMatcher fraction = new LineMatcher(FRACTION);
+        final LineMatcher counts = new LineMatcher(FAMILIES);
+        final LineMatcher progress = new LineMatcher(NEXT);
+        final LineMatcher all = new LineMatcher(OVERALL);
+        final LineMatcher count = new LineMatcher(KILLS);
+        final LineMatcher limit = new LineMatcher(CAP);
+        final LineMatcher bonus = new LineMatcher(MAGIC_FIND);
+        final LineMatcher locked = new LineMatcher(LOCKED);
+        final LineMatcher hidden = new LineMatcher(HIDDEN);
     }
 
     private static final class Lore {
@@ -103,38 +107,39 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         void read(List<String> lines, LoreMatchers p) {
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i).strip();
-                if (p.counts.reset(line).matches()) {
+                Matcher m;
+                if ((m = p.counts.match(line)) != null) {
                     evidence = area = true;
-                    var f = fraction(p.counts.group("count") == null ? following(lines, i) : p.counts.group("count"));
+                    var f = fraction(m.group("count") == null ? following(lines, i) : m.group("count"), p);
                     if (f != null) {
                         total = f.needed.value();
-                        if (p.counts.group("kind").equals("Found")) found = OptionalLong.of(f.current.value());
+                        if (m.group("kind").equals("Found")) found = OptionalLong.of(f.current.value());
                         else completed = OptionalLong.of(f.current.value());
                     }
-                } else if (p.progress.reset(line).matches()) {
-                    goal = OptionalInt.of(BestiaryNumber.tier(p.progress.group("tier"))
+                } else if ((m = p.progress.match(line)) != null) {
+                    goal = OptionalInt.of(BestiaryNumber.tier(m.group("tier"))
                             .orElseThrow(IllegalArgumentException::new));
                     evidence = true;
                     String after = following(lines, i);
-                    next = fraction(after);
+                    next = fraction(after, p);
                     if (next != null) rounding = BestiaryNumber.rounding(after.substring(0, after.indexOf('/')));
-                } else if (p.all.reset(line).matches()) {
+                } else if ((m = p.all.match(line)) != null) {
                     overall = true;
-                    full = fraction(following(lines, i));
-                    max = p.all.group("max") != null && Double.parseDouble(p.all.group("percent").replace("%", "")) == 100;
-                } else if (p.count.reset(line).matches()) {
+                    full = fraction(following(lines, i), p);
+                    max = m.group("max") != null && Double.parseDouble(m.group("percent").replace("%", "")) == 100;
+                } else if ((m = p.count.match(line)) != null) {
                     evidence = true;
-                    var n = BestiaryNumber.amount(p.count.group("kills"));
+                    var n = BestiaryNumber.amount(m.group("kills"));
                     kills = n.value();
                     exact &= n.exact();
-                } else if (p.locked.reset(line).matches()) {
+                } else if ((m = p.locked.match(line)) != null) {
                     evidence = locked = true;
-                } else if (p.hidden.reset(line).matches()) {
+                } else if ((m = p.hidden.match(line)) != null) {
                     hidden = true;
-                } else if (p.limit.reset(line).matches()) {
-                    cap = BestiaryNumber.tier(p.limit.group("tier"));
-                } else if (p.bonus.reset(line).matches()) {
-                    var n = BestiaryNumber.amount(p.bonus.group("amount"));
+                } else if ((m = p.limit.match(line)) != null) {
+                    cap = BestiaryNumber.tier(m.group("tier"));
+                } else if ((m = p.bonus.match(line)) != null) {
+                    var n = BestiaryNumber.amount(m.group("amount"));
                     magic = OptionalLong.of(n.value());
                     exact &= n.exact();
                 }
@@ -148,18 +153,20 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
             return line.substring(line.lastIndexOf(' ') + 1);
         }
 
-        private static Fraction fraction(String line) {
-            var m = FRACTION.compiled().matcher(line);
-            if (!m.matches()) return null;
+        private static Fraction fraction(String line, LoreMatchers p) {
+            var m = p.fraction.match(line);
+            if (m == null) return null;
             return new Fraction(BestiaryNumber.amount(m.group("current")), BestiaryNumber.amount(m.group("needed")));
         }
 
-        Optional<Family> family(String label, String category, long now) {
-            var m = FAMILY.compiled().matcher(label);
-            if (!(evidence || overall) || !m.matches() || VARIANT.compiled().matcher(label).matches()
+        Optional<Family> family(String label, String category, long now, LoreMatchers p) {
+            if (!(evidence || overall)) return Optional.empty();
+            var m = p.name.match(label);
+            if (m == null || p.variant.matches(label)
                     || label.equals(category) && !evidence) return Optional.empty();
             String name = m.group("name").strip();
-            if (Family.key(name).isEmpty()) return Optional.empty();
+            String key = Family.key(name);
+            if (key.isEmpty()) return Optional.empty();
             OptionalInt tier = BestiaryNumber.tier(m.group("tier"));
             if (tier.isEmpty() && m.group("tier") != null) return Optional.empty();
             if (tier.isEmpty() && !locked) tier = OptionalInt.of(Math.max(0, goal.orElse(1) - 1));
@@ -188,7 +195,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                     exact &= next.needed.exact() && (cumulative || next.current.exact());
                 }
             }
-            return Optional.of(new Family(Family.key(name), name, category, tier, kills, exact,
+            return Optional.of(new Family(key, name, category, tier, kills, exact,
                     nextAt, maxAt, cap, magic, max, locked, now));
         }
     }

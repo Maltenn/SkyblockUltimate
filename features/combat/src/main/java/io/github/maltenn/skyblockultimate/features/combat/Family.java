@@ -10,7 +10,18 @@ record Family(String key, String name, String area, OptionalInt tier, long kills
               boolean complete, boolean locked, long readAt) {
     // -1 means no count was supplied (for instance the first tab line is MAX).
     static String key(String name) {
-        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        String lower = name.toLowerCase(Locale.ROOT);
+        var key = new StringBuilder(lower.length());
+        boolean gap = false;
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+                if (gap && !key.isEmpty()) key.append('_');
+                gap = false;
+                key.append(c);
+            } else gap = true;
+        }
+        return key.toString();
     }
 
     OptionalLong leftToNext() {

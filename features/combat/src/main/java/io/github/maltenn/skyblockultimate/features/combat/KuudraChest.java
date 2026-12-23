@@ -20,7 +20,7 @@ final class KuudraChest {
     }
 
     static boolean matches(TextPattern pattern, String line) {
-        return pattern.compiled().matcher(line).matches();
+        return LineMatcher.once(pattern, line) != null;
     }
 
     static KeyTier tier(String name) {
@@ -68,10 +68,10 @@ final class KuudraChest {
         }
         if (matches(REROLL, name) || matches(CHEST_ICON, name) || matches(CLICK, name)
                 || matches(BUTTON, name)) return null;
-        var essence = ESSENCE.compiled().matcher(name);
-        var shard = SHARD.compiled().matcher(name);
-        return new Drop(name, amount, stack, essence.matches() ? essence.group("type") : null,
-                shard.matches() ? shard.group("name") : null, stars);
+        var essence = LineMatcher.once(ESSENCE, name);
+        var shard = LineMatcher.once(SHARD, name);
+        return new Drop(name, amount, stack, essence != null ? essence.group("type") : null,
+                shard != null ? shard.group("name") : null, stars);
     }
 
     static Chest lore(String kind, KeyTier run, List<String> lines) {
@@ -89,9 +89,9 @@ final class KuudraChest {
                 contents = reading = true;
                 continue;
             }
-            var cost = KEY.compiled().matcher(line);
+            var cost = LineMatcher.once(KEY, line);
             if (matches(COST, line)) header = true;
-            else if (cost.matches()) key = tier(cost.group("tier"));
+            else if (cost != null) key = tier(cost.group("tier"));
             else if (matches(FREE, line)) free = true;
             else if (matches(OPENED, line)) opened = true;
             else if (matches(BLOCKED, line)) blocked = true;

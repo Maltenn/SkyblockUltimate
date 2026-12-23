@@ -298,7 +298,7 @@ public final class SlayerTracker implements Feature {
     static Optional<Quest> quest(Sidebar sidebar) {
         List<String> lines = sidebar.lines();
         for (int i = 0; i + 1 < lines.size(); i++) {
-            if (!FightPatterns.QUEST.compiled().matcher(lines.get(i).strip()).matches()) {
+            if (LineMatcher.once(FightPatterns.QUEST, lines.get(i).strip()) == null) {
                 continue;
             }
             Matcher boss = FightPatterns.BOSS_LINE.compiled().matcher(lines.get(i + 1).strip());
@@ -429,7 +429,7 @@ public final class SlayerTracker implements Feature {
                     tone.text(), true)));
         });
         average.ifPresent(a -> rows.add(Ui.row("Avg per boss", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
+                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of((a % 60 < 10 ? "0" : "") + a % 60, ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
@@ -453,19 +453,34 @@ public final class SlayerTracker implements Feature {
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */
     static String shortNumber(long n) {
         if (n >= 1_000_000_000) {
-            return trim(n / 1e9) + "B";
+            return tenths(n, 1_000_000_000) + "B";
         }
         if (n >= 1_000_000) {
-            return trim(n / 1e6) + "M";
+            return tenths(n, 1_000_000) + "M";
         }
         if (n >= 10_000) {
-            return trim(n / 1e3) + "k";
+            return tenths(n, 1_000) + "k";
         }
-        return String.format(java.util.Locale.ROOT, "%,d", n);
+        return grouped(n);
     }
 
-    private static String trim(double v) {
-        String s = String.format(java.util.Locale.ROOT, "%.1f", v);
-        return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
+    /** 1234567 as 1,234,567. {@code String.format} costs over a kilobyte, and the cards write many numbers. */
+    static String grouped(long n) {
+        if (n > -1_000 && n < 1_000) return Long.toString(n);
+        String digits = Long.toString(n);
+        int start = n < 0 ? 1 : 0;
+        var text = new StringBuilder(digits.length() + digits.length() / 3);
+        for (int i = 0; i < digits.length(); i++) {
+            if (i > start && (digits.length() - i) % 3 == 0) text.append(',');
+            text.append(digits.charAt(i));
+        }
+        return text.toString();
+    }
+
+    /** {@code n / unit} with one decimal, rounded half up, and none for a whole number. */
+    private static String tenths(long n, long unit) {
+        long tenth = unit / 10;
+        long rounded = n / tenth + (n % tenth >= tenth / 2 ? 1 : 0);
+        return rounded % 10 == 0 ? Long.toString(rounded / 10) : rounded / 10 + "." + rounded % 10;
     }
 }

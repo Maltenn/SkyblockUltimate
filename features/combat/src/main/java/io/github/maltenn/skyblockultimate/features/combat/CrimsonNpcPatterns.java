@@ -38,7 +38,7 @@ final class CrimsonNpcPatterns {
             "[NPC] Avorius: Why are you looking at me that way? I am not a Vampire, you are!");
 
     /** Source: SkyHanni data/model/TabWidget.kt REPUTATION; OBSERVED */
-    static final TextPattern FACTION = TextPattern.of("tab.combat.npc_faction",
+    static final TextPattern FACTION = TextPattern.anchored("tab.combat.npc_faction", " Reputation:",
             "\\s*(?<faction>Mage|Barbarian) Reputation:.*", "Mage Reputation:", "Barbarian Reputation:");
 
     static final List<TextPattern> ALL = List.of(PABLO, SIRIH, AVORIUS, FACTION);

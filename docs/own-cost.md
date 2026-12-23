@@ -446,6 +446,31 @@ unchanged zombie tags (100–159 HP out of 200), 3,000 warmups and 10,000 scans 
 It measured the client thread with `ThreadMXBean`, with no blocks present and the crate
 watch inside its spawn window. These are repeated negative matches, not a live boss fight.
 
+### Combat results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event. The recordings barely touch combat, so all rows but the first come from a local made-up scene
+that is not in the repository: every feature and card on, a visit of 240 ticks to the Hub, the Crimson Isle, Kuudra,
+the Spider's Den, the End, the Mist and the Rift, each with a slayer quest, 36 mobs with tags, a full inventory where
+one stack changes at a time and menus of 36 buttons. Observers of a value were charged to their class. Other builds ran
+on the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Bestiary, menu contents in the recordings | 6,161 B | 2,293 B | The rows below. A menu that opens keeps its title's answer, so an opened menu went from 379 to 455 B |
+| Bestiary, a page of 36 mobs / the areas / any other menu | 316,576 / 81,560 / 312 B | 93,976 / 44,616 / 0 B | One matcher per expression and page (`LineMatcher`), title once (`TitleMatch`), plain counts without `BigDecimal`, a mob's key without two expressions compiled in place |
+| Bestiary, tab list | 9,582 B | 3,534 B | Same |
+| Kuudra profit, chest menu in which no button is recognised | 181,208 B | 6,392 B | Up to eight expressions per lore line: the literal first |
+| Kuudra keys, any menu but the shop | 7,672 B | 0 B | No plan depends on it. It worked all five out for every menu event |
+| Kuudra keys, inventory change | 6,265 B | 1,585 B | Count only the items a key costs |
+| Slayer level / Slayer rewards, slayer menus | 34,576 / 5,064 B | 0 / 168 B | One matcher, literal first |
+| Wrong slayer, 36 marks of the Slayer menu after a repaint | 38,592 B | 0 B | One matcher instead of a stream per slot |
+| Blaze daggers / Blaze fire, mob update on the Isle | 11,407 / 7,384 B | 1,583 / 1,336 B | A tag line is read once (`TextMemo`); ` hit` before the pillar expression |
+| Crimson errands, inventory change / prices with errands open | 4,072 / 4,136 B | 0 / 1,608 B | Work the rows out only when the amount held changed |
+| Arrow poison / Shurikens, inventory change | 1,440 / 904 B | 244 / 0 B | Ask for each slot, stop at equal counts |
+| Slayer profit, frame after a change / sidebar with new coins / tick | 11,864 / 13,840 / 668 B | 5,620 / 8,496 / 249 B | Texts by tier only when a tier changed, short numbers without `String.format`, expressions compiled once |
+| Ghosts, frame after a change | 9,216 B | 5,049 B | Grouped numbers without `String.format` |
+| Slayer tracker / Fight time / Slayer level, sidebar | 4,942 / 3,208 / 3,072 B | 3,854 / 2,120 / 1,984 B | `Slayer Quest` before the expression |
+
 ### Garden results
 
 Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.

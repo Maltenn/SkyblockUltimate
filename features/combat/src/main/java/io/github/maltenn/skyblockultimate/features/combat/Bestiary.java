@@ -70,6 +70,8 @@ public final class Bestiary implements Feature {
     private final Map<String, Family> session = new HashMap<>();
     private final Set<String> tiers = new HashSet<>();
     private final Set<String> near = new HashSet<>();
+    private final TitleMatch title = new TitleMatch(BestiaryPatterns.TITLE);
+    private final TitleMatch search = new TitleMatch(BestiaryPatterns.SEARCH);
     private BestiaryMemory memory;
     private PaceBook pace;
     private Settings settings;
@@ -166,7 +168,7 @@ public final class Bestiary implements Feature {
         if (menu == current) return;
         menu = current;
         long now = clock.millis();
-        page = current == null ? null : BestiaryPage.read(current, now).orElse(null);
+        page = current == null || !bestiary(current.title().strip()) ? null : BestiaryPage.read(current, now).orElse(null);
         panel = Element.EMPTY;
         if (page == null) return;
         page.milestone().ifPresent(memory::milestone);
@@ -181,6 +183,10 @@ public final class Bestiary implements Feature {
         picks.learn(page);
         if (page.kind() == BestiaryPage.Kind.VARIANTS) buttons.invalidate();
         refresh();
+    }
+
+    private boolean bestiary(String shown) {
+        return title.test(shown) || search.test(shown);
     }
 
     /** The names to highlight changed, here or through {@code /sbu highlight}. */

@@ -23,7 +23,22 @@ final class BestiaryNumber {
         return (long) (Math.pow(10, scale(input) - decimals) / 2);
     }
 
+    /** The value of digits and commas alone, as most counts are, or -1 for anything else. */
+    private static long whole(String input) {
+        if (input.isEmpty() || input.length() > 18) return -1;
+        long value = -1;
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c == ',') continue;
+            if (c < '0' || c > '9') return -1;
+            value = Math.max(0, value) * 10 + c - '0';
+        }
+        return value;
+    }
+
     static Amount amount(String input) {
+        long whole = whole(input);
+        if (whole >= 0) return new Amount(whole, true);
         int scale = scale(input);
         String digits = scale == 0 ? input : input.substring(0, input.length() - 1);
         var value = new BigDecimal(digits.replace(",", "")).movePointRight(scale);

@@ -15,8 +15,8 @@ final class KeyShop {
     private static final Offer UNREADABLE = new Offer(0, 0, 0, false);
 
     static Optional<Reading> read(Menu menu) {
-        var title = KuudraKeyPatterns.SHOP.compiled().matcher(menu.title());
-        if (!title.matches()) return Optional.empty();
+        var title = LineMatcher.once(KuudraKeyPatterns.SHOP, menu.title());
+        if (title == null) return Optional.empty();
         var faction = KeyFaction.fromName(title.group("faction"));
         var offers = new EnumMap<KeyTier, Offer>(KeyTier.class);
         for (var item : menu.items()) {
