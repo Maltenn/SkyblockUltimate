@@ -48,6 +48,8 @@ final class StorageMenu implements ClientMenus.Model {
     private static final int LINES = 6, ALL_LINES = 100;
     /** The slots of places and their lines, after those of the pages. */
     private static final int PLACE = 100, LINE = 200;
+    /** The pages of the Accessory Bag nobody has looked at. */
+    private static final int UNREAD = PLACE + PLACE / 2 - 1;
     /** Ticks between looks at what the player holds. */
     private static final int LOOK = 20;
     /** The button for the other view. */
@@ -66,6 +68,8 @@ final class StorageMenu implements ClientMenus.Model {
     private record Press(Optional<MenuButton> command, Optional<Runnable> action, String says) {
         static final Press NONE = new Press(Optional.empty(), Optional.empty(), "");
     }
+
+    private static final Press ACCESSORY_BAG = open("Accessory Bag", "minecraft:gold_nugget", "accessories");
 
     /** A page's items as pictures, kept until the page holds something else. */
     private record Pictures(List<Slot> slots, List<ItemPages.Item> items) {}
@@ -219,12 +223,17 @@ final class StorageMenu implements ClientMenus.Model {
             if (summary.isEmpty()) summary = "Not found";
             if (store.namesOnly() > 0) summary += " · " + StoragePanel.pages(store.namesOnly()) + " by name only";
         }
-        int unread = store.unseen().size() + (words.isBlank() ? 0 : places.unread());
+        int bag = words.isBlank() ? 0 : places.unread(), unread = store.unseen().size() + bag;
         if (unread > 0) summary += " · " + unread + " never opened";
         for (var id : store.unseen()) {
             targets.put(place(id), id);
             pages.add(new ItemPages.Page(place(id), id.label(), "Never opened", Tone.NEUTRAL, 0, List.of(),
                     Optional.empty(), closed(id)));
+        }
+        if (bag > 0) {
+            if (!drawnRift) press(UNREAD, ACCESSORY_BAG);
+            pages.add(new ItemPages.Page(UNREAD, Kind.ACCESSORIES.label, (bag > 1 ? bag + " pages n" : "Page n") + "ever opened",
+                    Tone.NEUTRAL, 0, List.of(), Optional.empty(), drawnRift ? "Not from the Rift" : ""));
         }
         actions.put(VIEW, () -> view(false));
         return new ItemPages(summary, words.isBlank() ? "Open your storage once" : "Not in anything you have opened so far", pages,
@@ -305,7 +314,7 @@ final class StorageMenu implements ClientMenus.Model {
         if (thing.kind() == Kind.CARRIED ? thing.seenMillis() == StoragePlaces.NOW : drawnRift) return Press.NONE;
         return switch (thing.kind()) {
             case SACKS -> open("Sacks", "minecraft:bundle", "sacks");
-            case ACCESSORIES -> open("Accessory Bag", "minecraft:gold_nugget", "accessories");
+            case ACCESSORIES -> ACCESSORY_BAG;
             case WARDROBE -> thing.armor() ? open("Wardrobe page " + thing.page(), "minecraft:leather_chestplate",
                     "wd " + thing.page()) : open("Equipment", "minecraft:iron_chestplate", "equipment");
             default -> open("Equipment", "minecraft:iron_chestplate", "equipment");
@@ -562,6 +571,9 @@ final class StorageMenu implements ClientMenus.Model {
         store.pages().stream().min(Comparator.comparingLong(StoragePage::seenMillis)).ifPresent(page -> lore.add(
                 "§7Oldest: " + page.id().label() + ", " + StoragePanel.ago(drawnAt - page.seenMillis())));
         if (!store.unseen().isEmpty()) lore.add("§6" + StoragePanel.pages(store.unseen().size()) + " never opened");
+        if (!words.isBlank() && places.unread() > 0) {
+            lore.add("§6" + StoragePanel.pages(places.unread()) + " of the Accessory Bag never opened");
+        }
         if (store.namesOnly() > 0) lore.add("§6" + StoragePanel.pages(store.namesOnly()) + " known by names only");
         button(49, "clock", "§fAs last seen", lore, null);
         everyPage();

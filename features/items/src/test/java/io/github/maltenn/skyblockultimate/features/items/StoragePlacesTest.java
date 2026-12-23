@@ -176,7 +176,11 @@ class StoragePlacesTest {
         search("");
         assertEquals(List.of("Ender Chest 2"), titles(), "without words the view is the storage pages");
         screen.search("diamond");
-        assertEquals(List.of("With you", "Sacks", "Wardrobe", "Accessory Bag", "Island chests", "Ender Chest 2"), titles());
+        assertEquals(List.of("With you", "Sacks", "Wardrobe", "Accessory Bag", "Island chests", "Ender Chest 2", "Accessory Bag"),
+                titles(), "the bag's page nobody looked at stands at the end");
+        var unread = all().pages().getLast();
+        assertEquals("Page never opened", unread.note());
+        assertEquals("accessories", screen.command(unread.slot()).orElseThrow().command());
         assertEquals("~795 in 7 places · 6.3k · 1 never opened", all().summary());
         assertEquals(List.of("Diamond|×13|Inventory|now|", "Diamond Cloak||Equipment|1h|Open Equipment"), lines("With you"));
         assertEquals(List.of("Diamond|×~640|Mining Sack|3h|Open Sacks"), lines("Sacks"));
@@ -194,7 +198,7 @@ class StoragePlacesTest {
         assertEquals("§6Diamond Cloak", screen.tip(page("With you").slot(), 1).orElseThrow().name());
         assertTrue(screen.tip(page("Sacks").slot(), 5).isEmpty());
         screen.search("diamond >5k");
-        assertEquals(List.of("Sacks"), titles(), "worth of the stack");
+        assertEquals(List.of("Sacks", "Accessory Bag"), titles(), "worth of the stack; it could also be in the unread page");
     }
 
     @Test

@@ -67,7 +67,8 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 anywhere(gui, sent);
             }
             fillPlaces();
-            for (int gui : new int[] {2, 4}) {
+            context.waitTicks(120); // the game's own "new recipe" notes leave
+            for (int gui : new int[] {1, 2, 3, 4}) {
                 context.runOnClient(c -> {
                     c.options.guiScale().set(gui);
                     c.resizeGui();
@@ -331,8 +332,8 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 wardrobe.setItem(column + 9 * row, SbuClientGameTest.skyblockItem(pieces.get(row), set + "_" + parts.get(row).toUpperCase(java.util.Locale.ROOT),
                         (column == 3 ? "§fDiamond " : "§6Young Dragon ") + parts.get(row), "§7Defense: §a+80"));
             }
-            wardrobe.setItem(36 + column, SbuClientGameTest.skyblockItem(Items.GRAY_DYE, "", "§aSlot " + (column + 1) + ": Ready",
-                    "§7This slot is ready to be equipped.", "", "§eClick to equip!"));
+            wardrobe.setItem(36 + column, SbuClientGameTest.skyblockItem(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.withDefaultNamespace("pink_dye")), "", "§aSlot " + (column + 1) + ": Ready", "§7This slot is ready to be equipped.", "", "§eClick to equip!"));
         }
         SbuClientGameTest.open(context, world, wardrobe, 6, "Armor Sets (1/3)");
         var bag = new SimpleContainer(54);
@@ -350,7 +351,8 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
             mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
             var feet = c.player.blockPosition();
             for (int i = 0; i < 256; i++) {
-                var at = new Vec3(feet.getX() + 3 + i % 16 * 2, feet.getY(), feet.getZ() + i / 16 * 2);
+                // Too far to be looked at again: no real chest stands there, which would forget the sighting.
+                var at = new Vec3(feet.getX() + 80 + i % 16 * 2, feet.getY(), feet.getZ() + i / 16 * 2);
                 mod.kernel().events().post(new BlockUsed("minecraft:chest", at, System.currentTimeMillis(), java.util.Optional.empty()));
                 mod.session().accept(new Facts.MenuOpened(99, GameText.of("Chest"), 27));
                 var items = new java.util.ArrayList<SlotItem>();
@@ -384,6 +386,10 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         check.accept("a search finds every place " + titles + at, titles.equals(List.of("With you", "Sacks", "Wardrobe",
                 "Accessory Bag", "Island chests", "Ender Chest 1")));
         if (titles.size() < 6) return;
+        check.accept("a long place shows its first lines and how many more" + at, context.computeOnClient(c -> {
+            var rows = all(c).pages().pages().get(4).rows();
+            return rows.size() == 7 && rows.getLast().name().equals("+23 more");
+        }));
         long key = context.computeOnClient(c -> {
             long best = Long.MAX_VALUE;
             String words = "diamond";
@@ -432,12 +438,18 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                         .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance).count() == 1));
         search("");
         context.runOnClient(c -> mod.services().modCommands().run("find clear"));
+        context.runOnClient(c -> view(true));
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu storage diamond"));
+        context.waitTicks(6);
+        context.takeScreenshot("sbu-storage-places-list-" + gui);
+        search("");
+        close();
     }
 
     private Rect line(int page, int row) {
         return context.computeOnClient(c -> {
             Rect at = all(c).pageRect(page);
-            return new Rect(at.x() + 24, at.y() + 14 + row * 20, 40, 14);
+            return new Rect(at.x() + 24, at.y() + 14 + row * 22, 40, 14);
         });
     }
 

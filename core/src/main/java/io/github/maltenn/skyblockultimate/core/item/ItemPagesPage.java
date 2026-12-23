@@ -52,7 +52,7 @@ public final class ItemPagesPage extends Component {
     /** Slots as large as the game's, or without a gap where that fits one more page beside the others. */
     static final float CELL = 18, SMALL_CELL = 16;
     /** A line of a list: the name over where it is. */
-    static final float ROW = 20;
+    static final float ROW = 22;
     private static final float FIELD = 130;
     /** Pages drawn on one layer of the game's. */
     private static final int BATCH = 3;
@@ -630,7 +630,7 @@ public final class ItemPagesPage extends Component {
             Row row = p.rows().get(i);
             float y = at.y() + TITLE + i * ROW;
             if (part == Part.ICON) {
-                if (!row.icon().isEmpty()) out.item(row.icon(), at.x() + 2, y + 2, 16);
+                if (!row.icon().isEmpty()) out.item(row.icon(), at.x() + 3, y + 3, 16);
                 continue;
             }
             float x = at.x() + (row.icon().isEmpty() ? 4 : 21), right = at.right() - 3;

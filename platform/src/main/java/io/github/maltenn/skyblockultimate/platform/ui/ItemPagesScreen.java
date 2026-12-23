@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemPages;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.item.ItemPagesPage;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.platform.item.TipStack;
@@ -74,7 +75,14 @@ public final class ItemPagesScreen extends PageScreen<ItemPagesPage> {
         var at = page().keyRect();
         graphics.setTooltipForNextFrame(font, lines, stack.getTooltipImage(),
                 at.map(cell -> (int) cell.right() - 6).orElse(graphics.mouseX()),
-                at.map(cell -> (int) cell.y() + 14).orElse(graphics.mouseY()));
+                at.map(cell -> (int) (flips(cell) ? cell.bottom() + 16 : cell.y() + 14)).orElse(graphics.mouseY()));
+    }
+
+    /** Whether the game would put the tooltip on the other side, over the very item it is about. */
+    private boolean flips(Rect cell) {
+        int widest = 0;
+        for (var line : lines) widest = Math.max(widest, font.width(line));
+        return cell.right() + widest + 14 > width;
     }
 
     @Override
