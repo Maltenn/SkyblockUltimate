@@ -1,12 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.StringJoiner;
 
 final class TreasureCard {
@@ -40,8 +40,6 @@ final class TreasureCard {
     }
 
     private static String shorten(double value) {
-        if (value >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", value / 1_000_000);
-        if (value >= 1000) return String.format(Locale.ROOT, "%.1fk", value / 1000);
-        return Long.toString(Math.round(value));
+        return ShortNumber.of(Math.round(value));
     }
 }

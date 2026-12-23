@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -385,9 +386,6 @@ public final class DianaInfo implements Feature {
     }
 
     private static String compact(long n) {
-        if (n < 1000) return Long.toString(n);
-        int scale = n >= 1_000_000_000 ? 9 : n >= 1_000_000 ? 6 : 3;
-        return java.math.BigDecimal.valueOf(n, scale).setScale(1, java.math.RoundingMode.HALF_UP)
-                .stripTrailingZeros().toPlainString() + (scale == 9 ? "B" : scale == 6 ? "M" : "k");
+        return ShortNumber.of(n);
     }
 }

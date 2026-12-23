@@ -259,7 +259,7 @@ class KuudraRecordsTest {
         var card = (KuudraRecordCard) values.get(Id.of("kuudra.records_card")).orElseThrow();
         String expanded = card.render(true).toString();
         assertTrue(expanded.contains("Paid chest"));
-        assertTrue(expanded.contains("– · 1.0k"));
+        assertTrue(expanded.contains("– · 1k"));
         assertTrue(card.render(false).toString().contains("Typical"));
         assertFalse(card.render(false).toString().contains("Paid chest"));
     }

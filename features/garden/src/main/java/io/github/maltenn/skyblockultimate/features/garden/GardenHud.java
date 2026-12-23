@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -281,15 +282,6 @@ public final class GardenHud implements Feature {
     }
 
     static String compact(long n) {
-        if (n < 1_000) return Long.toString(n);
-        // Keep the original floating-point rounding where conversion can lose a unit.
-        if (n >= 1_000_000_000_000_000L) {
-            return String.format(Locale.ROOT, "%.1fM", n / 1e6).replace(".0M", "M");
-        }
-        boolean millions = n >= 1_000_000;
-        long step = millions ? 100_000 : 100;
-        long tenths = (n + step / 2) / step;
-        String suffix = millions ? "M" : "k";
-        return tenths % 10 == 0 ? tenths / 10 + suffix : tenths / 10 + "." + tenths % 10 + suffix;
+        return ShortNumber.of(n);
     }
 }

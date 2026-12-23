@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static io.github.maltenn.skyblockultimate.features.dungeons.Teammates.*;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
@@ -17,7 +18,6 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.Mate;
 import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.State;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -101,8 +101,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
         } else if (m.health().isPresent()) {
             long hp = m.health().getAsLong();
-            String amount = hp >= 1_000_000 ? String.format(Locale.ROOT, "%.1fM", hp / 1e6)
-                    : hp >= 1000 ? String.format(Locale.ROOT, "%.1fk", hp / 1000.0) : Long.toString(hp);
+            String amount = ShortNumber.of(hp);
             amount += " HP";
             // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
             if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%";

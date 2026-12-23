@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -298,10 +299,6 @@ public final class QueenAnt implements Feature {
     }
 
     private static String compact(long hp) {
-        if (hp < 1000) return Long.toString(hp);
-        long unit = hp >= 1_000_000_000 ? 1_000_000_000 : hp >= 1_000_000 ? 1_000_000 : 1000;
-        long tenths = Math.round(hp * 10.0 / unit);
-        String suffix = unit == 1000 ? "k" : unit == 1_000_000 ? "M" : "B";
-        return tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + suffix;
+        return ShortNumber.of(hp);
     }
 }

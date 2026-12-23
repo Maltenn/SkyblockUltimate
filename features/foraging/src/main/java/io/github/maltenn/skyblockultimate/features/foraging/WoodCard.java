@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -13,7 +14,6 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Locale;
 
 record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String target, long goal, long current) {
     static final ValueKey<WoodCard> KEY = ValueKey.of("foraging.wood_card", WoodCard.class);
@@ -40,9 +40,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
     }
 
     static String number(long n) {
-        if (n < 1000) return Long.toString(n);
-        return String.format(Locale.ROOT, "%.1f", n >= 1_000_000 ? n / 1_000_000.0 : n / 1000.0)
-                .replace(".0", "") + (n >= 1_000_000 ? "M" : "k");
+        return ShortNumber.of(n);
     }
 
     static Element render(ValueReader reader) {

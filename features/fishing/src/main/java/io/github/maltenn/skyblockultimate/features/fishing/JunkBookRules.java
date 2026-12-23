@@ -24,7 +24,7 @@ final class JunkBookRules {
     }
 
     static String coins(double value) {
-        return FishingProfit.compact(Math.round(value)).replace(".0k", "k").replace(".0M", "M");
+        return FishingProfit.compact(Math.round(value));
     }
 
     private static String normalize(String name) {

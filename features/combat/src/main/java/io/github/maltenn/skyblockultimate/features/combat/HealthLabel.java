@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 
 final class HealthLabel {
@@ -50,12 +51,6 @@ final class HealthLabel {
     }
 
     static String number(long value) {
-        if (value < 1000) {
-            return Long.toString(value);
-        }
-        long unit = value >= 999_950_000 ? 1_000_000_000 : value >= 999_950 ? 1_000_000 : 1000;
-        String suffix = unit == 1000 ? "k" : unit == 1_000_000 ? "M" : "B";
-        long tenths = Math.round(value * 10.0 / unit);
-        return tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + suffix;
+        return ShortNumber.of(value);
     }
 }
