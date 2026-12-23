@@ -46,12 +46,19 @@ public final class ItemLookRegistry implements ItemLooks {
         drawable = models;
         suggestions = complete;
         try {
-            AtomicFiles.read(file, bytes -> true).ifPresent(bytes -> {
-                Data data = gson.fromJson(new String(bytes, UTF_8), Data.class);
-                if (data.version == 1 && valid(data.looks)) entries.putAll(data.looks);
-            });
+            AtomicFiles.read(file, bytes -> decode(bytes) != null).ifPresent(bytes -> entries.putAll(decode(bytes)));
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read item looks: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Null when damaged, so the previous save is read instead. */
+    private Map<String, Look> decode(byte[] bytes) {
+        try {
+            Data data = gson.fromJson(new String(bytes, UTF_8), Data.class);
+            return data.version == 1 && valid(data.looks) ? data.looks : null;
+        } catch (RuntimeException damaged) {
+            return null;
         }
     }
 
