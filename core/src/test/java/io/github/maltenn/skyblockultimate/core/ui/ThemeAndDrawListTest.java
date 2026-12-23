@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -99,5 +100,18 @@ class ThemeAndDrawListTest {
         list.replay(rec);
         assertEquals(List.of("item HELM 12,2", "item LEGS 12,42", "item BOOTS 12,62", "item AFTER 0,0"), rec.calls);
         assertThrows(IllegalArgumentException.class, () -> new Element.WornSet(List.of(), 1, 1));
+    }
+
+    @Test
+    void cardsBesideAMenuAreSolid() {
+        for (Theme theme : List.of(Themes.MODERN, Themes.LITE, Themes.VANILLA)) {
+            Theme solid = Themes.solidCards(theme);
+            int before = theme.color(ThemeTokens.HUD_BACKGROUND);
+            assertEquals(before | 0xFF000000, solid.color(ThemeTokens.HUD_BACKGROUND));
+            assertEquals(theme.color(ThemeTokens.TEXT), solid.color(ThemeTokens.TEXT));
+            assertSame(solid, Themes.solidCards(solid));
+        }
+        Theme bare = Themes.MODERN.derive(Id.of("bare"), Map.of(Id.of("hud_background"), 0), Map.of());
+        assertSame(bare, Themes.solidCards(bare));
     }
 }

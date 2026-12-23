@@ -367,7 +367,7 @@ final class BarsGameTest {
     }
 
     /** Forty days of hourly samples, as a player who was always online would have. */
-    private static void history(Object service) {
+    static void history(Object service) {
         try {
             var field = service.getClass().getDeclaredField("history");
             field.setAccessible(true);

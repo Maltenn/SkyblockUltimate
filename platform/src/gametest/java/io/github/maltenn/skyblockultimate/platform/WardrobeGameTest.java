@@ -108,7 +108,7 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
         context.waitTicks(3);
     }
 
-    private static SimpleContainer chest(RegistryAccess registries, int page) {
+    static SimpleContainer chest(RegistryAccess registries, int page) {
         var chest = new SimpleContainer(54);
         if (page == 1) {
             set(chest, 0, "Ancient Strong Dragon", new Item[] {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE,

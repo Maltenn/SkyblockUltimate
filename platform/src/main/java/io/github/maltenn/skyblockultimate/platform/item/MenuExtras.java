@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
@@ -86,6 +87,8 @@ public final class MenuExtras {
     private int boxX;
     private int boxY;
     private int boxWidth;
+    private Theme solidFrom;
+    private Theme solid;
     private boolean boxShown;
     private boolean failed;
     /** Where the cards were drawn this frame, so slot marks do not show through them. */
@@ -237,6 +240,15 @@ public final class MenuExtras {
         }
     }
 
+    /** Made once for each theme, so the panels' own caches hold. */
+    private Theme solid(Theme theme) {
+        if (theme != solidFrom) {
+            solidFrom = theme;
+            solid = Themes.solidCards(theme);
+        }
+        return solid;
+    }
+
     private void drawMeasured(Screen screen, GuiGraphicsExtractor graphics) {
         boxShown = false;
         covered = List.of();
@@ -263,7 +275,7 @@ public final class MenuExtras {
                 maxX = Math.max(maxX, slot.getX() + 1 + SLOT);
                 maxY = Math.max(maxY, slot.getY() + 1 + SLOT);
             }
-            Theme theme = hud.runtime().theme();
+            Theme theme = solid(hud.runtime().theme());
             MinecraftPainter painter = hud.painter().begin(graphics);
             try {
                 Rect frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
