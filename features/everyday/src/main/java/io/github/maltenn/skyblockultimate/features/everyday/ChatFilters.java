@@ -81,9 +81,14 @@ public final class ChatFilters implements Feature {
     public static final Category BLANK_LINES = category("blank_lines", false, FilterPatterns.BLANK_LINES);
     public static final Category ADS = category("ads", false, FilterPatterns.ADS);
 
+    public static final Category CHEST_NOTICES = category("chest_notices", false,
+            FilterPatterns.UNCOVERED, FilterPatterns.PICKED, FilterPatterns.LOOTED);
+    public static final Category TOOL_WARNINGS = category("tool_warnings", false, FilterPatterns.POWER);
+
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
-            SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS);
+            SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
+            CHEST_NOTICES, TOOL_WARNINGS);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -131,6 +136,10 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_DUNGEON_NOISE = DUNGEON_NOISE.route();
     public static final Setting<String> ROUTE_ACHIEVEMENTS = ACHIEVEMENTS.route();
     public static final Setting<String> ROUTE_BLANK_LINES = BLANK_LINES.route();
+    public static final Setting<Boolean> CHEST_NOTICES_ON = CHEST_NOTICES.setting();
+    public static final Setting<Boolean> TOOL_WARNINGS_ON = TOOL_WARNINGS.setting();
+    public static final Setting<String> ROUTE_CHEST_NOTICES = CHEST_NOTICES.route();
+    public static final Setting<String> ROUTE_TOOL_WARNINGS = TOOL_WARNINGS.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =

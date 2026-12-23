@@ -11,10 +11,12 @@ final class ChatCompactFilter implements ChatFilter.Filter {
     private final Settings settings;
     private final BestiaryBlock block;
     private final Consumer<String> count;
+    private final PayoutFold payouts;
     private String closedBorder;
     private boolean recordedTitle;
 
-    ChatCompactFilter(CompactLines lines, Settings settings, BestiaryBlock block, Consumer<String> count) {
+    ChatCompactFilter(CompactLines lines, Settings settings, BestiaryBlock block, Consumer<String> count, PayoutFold payouts) {
+        this.payouts = payouts;
         this.lines = lines;
         this.settings = settings;
         this.block = block;
@@ -35,6 +37,8 @@ final class ChatCompactFilter implements ChatFilter.Filter {
             closedBorder = line;
             return block.close("border");
         }
+        var payout = payouts.accept(line);
+        if (!payout.keeps()) return payout;
         boolean details = settings.get(ChatCompact.HOVER);
         if (settings.get(ChatCompact.BESTIARY)) {
             var title = lines.bestiaryTitle(line);
@@ -76,6 +80,7 @@ final class ChatCompactFilter implements ChatFilter.Filter {
     }
 
     void clear() {
+        payouts.clear();
         recordedTitle = false;
         closedBorder = null;
         block.close("limit");

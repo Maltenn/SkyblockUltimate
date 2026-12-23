@@ -1198,6 +1198,8 @@ Existing settings carry over. Changes apply to the next line.
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Public player messages containing advertising keywords | Any | No |
+| `chest_notices` | Uncovered a chest, picked the lock or already looted | Any | No |
+| `tool_warnings` | Insufficient Breaking Power | Any | No |
 
 The first active whole-line match wins. An unknown island permits the deaths filter and
 disables both dungeon filters. Teammate deaths stay visible during a run. Ads checks only
@@ -1225,13 +1227,13 @@ Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat
 It shows the total and last category when the count changes and fades after idle time.
 
 Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
-`/sbu chat hidden` command (needs platform work), powder and Crystal Nucleus compaction,
+`/sbu chat hidden` command (needs platform work), Crystal Nucleus compaction,
 Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
 drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 22 switches has a matching
+Under `/sbu settings chat`, each of the 24 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1352,7 +1354,7 @@ Dungeon Hub titles and lore still need a recording.
 
 ## Compact chat (#594, `everyday.chat_compact`)
 
-On every SkyBlock island, Compact chat shortens three kinds of messages. Hover for
+On every SkyBlock island, Compact chat shortens these messages. Hover for
 the original text. Features and rules still receive the original lines in order.
 
 | Kind | Before | After |
@@ -1365,7 +1367,7 @@ Drinks and self splashes work too. A duration in the message appears as `· 3m`.
 The potion hover points to `/effects` for exact times. Coins cover auction purchases,
 NPC sales, allowances, Bazaar Sell Offer setup and Sirius's winning bid announcement.
 
-The opening border stays because the display API cannot remove a line already shown.
+For Bestiary, the opening border stays.
 The closing border becomes the summary. Hover for the title and body, including
 blank lines and rewards after the milestone. After 15 body lines the next ordinary
 line passes through. The summary goes to local chat once if the block reaches that
@@ -1378,18 +1380,39 @@ before Chat filter and Chat repeats. Unmatched lines continue down the chain.
 If Chat filter runs first and hides separators with `blank_lines`, the original
 closing border still releases the summary through raw chat dispatch.
 
+### Reward summaries
+
+All three switches start on. The game shows each original immediately. A summary replaces
+only matching consecutive rows. A signed line, click, player interruption or missing row
+prevents replacement. Every successful summary keeps the originals and their text details
+on hover, even with `hover` off. Warping or changing profile clears pending groups.
+
+- The **Chests** switch (`chests`) needs both borders, a chest heading and indented loot within three
+  seconds. Powder, valuable items and unfamiliar drops stay named. Common drops can read
+  as “4 more”. Blank lines and a REWARDS heading can appear inside the block.
+- The **Rabbit finds** switch (`rabbits`) pairs the rabbit with its result and includes a preceding
+  egg. A matching receipt can come before the rabbit, before the result or immediately after it.
+  Hitman groups count actual finds within two seconds, up to eight per row. New Legendary,
+  Mythic and Divine rabbits keep their names. Special bonuses keep their full wording.
+- The **Experiments** switch (`experiments`) starts with the claim and first drop. For three seconds
+  after the claim it totals Enchanting XP and lists four items, books and pets first.
+  The value report from `items.experiment_profit` stays separate.
+
+Try one chest, one experiment and one egg with recording on. Hover each summary and
+check that every original appears once. Check spacing, icons and the order of the lines.
+
 ### Settings
 
 Search `/sbu settings chat` for `everyday.chat_compact`. The switches `enabled`,
 `potions`, `potion_by` (show the splasher), `bestiary` and `hover` start on.
-Turning off hover removes access to the original details on compact lines.
+Turning off hover removes details from potion, Bestiary and coin summaries.
 `coins` starts off because replacing an amount restyles the whole line and loses
 the game's colours. `coins_min` defaults to 10,000 and accepts 1,000 to 1,000,000,000.
 
 ### Values and triggers
 
-`chat_compact.compacted` counts replacements this session, once per block.
-`chat_compact.last_kind` holds `potion`, `bestiary` or `coins`. Changes publish every
+`chat_compact.compacted` counts replacements this session, including each displayed update to a reward summary.
+`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `rabbit` or `experiment`. Changes publish every
 20 ticks. The `chat_compact.bestiary` trigger gives the first nonblank body `line`,
 `from` and `to` (both -1 without a milestone), and `closed_by` (`border`, `timeout`,
 `other_filter` or `limit`, including interruptions and context resets).
@@ -3247,8 +3270,10 @@ Record two collection pages, the summary, requirements and last lore line. Only 
 Hitman, shop and Abiphone purchases and Garden visitors. Capture special perks, barn crushes
 and any chocolate icons. Use the optional Rabbit collection playtest.
 
+Compact chat can group egg finds and Hitman claims. The collection reads each original separately.
+
 ### Not done yet
 
 No complete rarity table, Resident, Hotspot or location helper, menu overlay, missing-rabbit dyes,
-compact chat, duplicate chat numbering, leaderboard change or factory duration. The chat filter
+duplicate chat numbering, leaderboard change or factory duration. The chat filter
 can run before queued rabbit facts arrive, so a duplicate number there could name the wrong count.

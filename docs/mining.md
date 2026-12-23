@@ -823,6 +823,13 @@ Reward chat ends at a separator, the next header or a three-second deadline. Onl
 treasure rewards contribute to powder per chest. Structure loot has its own count.
 The Powders tab tracker continues to measure overall gains independently.
 
+Compact chat can show **Chest · 537 Gemstone Powder · Fine Amber · 4 more**.
+Hover for the full block. Rough and Flawed gems, essence, plain Goblin Eggs, ropes,
+compasses, oil, Sludge Juice and Yoggie can count toward the extra items. Turn off
+`everyday.chat_compact.chests` to keep the original rows. Chest notices and Breaking
+Power warnings have separate optional filters. These display settings leave discovery
+timers, sounds, loot counts and powder totals alone.
+
 ### Settings
 
 Under `mining.treasure_chests` in `/sbu settings`:

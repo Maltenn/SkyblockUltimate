@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
@@ -165,6 +166,11 @@ public final class GameSession {
                 StarlynPatterns.RECORD, StarlynPatterns.KEEP);
         patterns.observed("SkyHanni ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
+        patterns.observed("SkyHanni PowderMiningChatFilter.kt", PayoutPatterns.FOUND, PayoutPatterns.OPENED,
+                PayoutPatterns.LOOT, PayoutPatterns.REWARD, PayoutPatterns.PICKED, PayoutPatterns.LOOTED, PayoutPatterns.POWER);
+        patterns.observed("SkyHanni CompactJacobClaim.kt / PowderMiningChatFilter.kt", PayoutPatterns.CLAIM_REWARDS);
+        patterns.observed("SkyHanni ExperimentationTableApi.kt / CompactExperimentRewards.kt",
+                PayoutPatterns.CLAIMED, PayoutPatterns.DROP, PayoutPatterns.ENCHANTING_XP);
         patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
                 TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
                 TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);

@@ -1456,6 +1456,9 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.dungeon_class` | observed | SkyHanni ChatFilter.kt · Doubled solo class stats or milestone |
 | `chat.filter.dungeon_noise` | observed | SkyHanni DungeonChatFilter.kt · Locked or searched chest, ineffective lever or stone, Fairy revive stone |
 | `chat.filter.achievements` | observed | SkyHanni ChatFilter.kt · Framed or plain achievement unlock or achievement reward |
+| `chat.filter.chest_picked` | observed | SkyHanni PowderMiningChatFilter.kt · You have successfully picked the lock on this chest! |
+| `chat.filter.chest_looted` | observed | SkyHanni PowderMiningChatFilter.kt · This chest has already been looted. |
+| `chat.filter.tool_power` | observed | SkyHanni PowderMiningChatFilter.kt · Breaking Power 6 for Ruby Gemstone Block or 4 for Mithril |
 | `chat.filter.blank_lines` | observed | SkyHanni ChatFilter.kt · Empty, whitespace or ten or more separator characters |
 | `chat.filter.ads` | observed | Skyblocker AdFilter.java · Public player prefix and message containing an ad keyword |
 
@@ -3533,7 +3536,7 @@ Key | Confidence | Source · example
 | `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
 | `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
 | `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
-| `chat.garden.contest_claim_rewards` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
+| `chat.garden.contest_claim_rewards` | observed | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
 | `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
 | `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
 | `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
@@ -4020,3 +4023,15 @@ Breaking either half invalidates the whole entry. Once per second at home, reque
 unchecked remembered positions within 40 blocks. Missing reads leave the record alone.
 Checks stop after a complete read and resume on approach or after a warp. Replacement
 by another chest while away cannot be distinguished without opening it.
+
+## Chat reward sequences
+
+`PayoutPatterns` shares the existing chest discovery, opening, loot and item keys,
+the contest REWARDS heading and the experiment claim, drop and XP keys. Chest display
+uses the 64-character Tree Gift border. Rabbit display uses the existing collection
+patterns. Only successful display callbacks continue rolling summaries. The underlying
+chat readers receive every original independently.
+
+**UNVERIFIED** until recorded in game are chest line order and spacing, loot chest
+layout, private-use gem icons, purchase and barn-full ordering, the interval between
+Hitman finds and whether drops can precede the experiment claim. Unmatched rows stay visible.
