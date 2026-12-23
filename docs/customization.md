@@ -814,6 +814,12 @@ active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
 gross sales once, even if you collect the coins later.
 
+[Low air](combat-fishing.md#low-air) publishes `fishing.air_seconds` (whole seconds while
+measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carries `seconds`
+once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats uses the
+estimate when available unless `everyday.extra_stats.measured_air` is off. Its fixed
+warning and `extra_stats.low_air` trigger only run when Low air is disabled.
+
 Fishing values include `fishing.bobber_tenths` (elapsed), `fishing.bobber_liquid`,
 `fishing.bite_countdown_tenths` (remaining), `fishing.bite` (boolean),
 `fishing.bite_wait_tenths`, `fishing.bite_wait_avg_tenths`, `fishing.reaction_ms`,

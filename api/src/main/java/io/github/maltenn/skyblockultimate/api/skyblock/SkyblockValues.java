@@ -25,6 +25,10 @@ public final class SkyblockValues {
     /** The island id from the Hypixel Mod API, such as {@code hub} or {@code garden}. */
     public static final ValueKey<String> ISLAND = ValueKey.of("skyblock.island", String.class);
 
+    /** Measured by fishing.air. LOW_AIR is absent when the feature is off, false between warnings. */
+    public static final ValueKey<Long> AIR_SECONDS = ValueKey.of("fishing.air_seconds", Long.class);
+    public static final ValueKey<Boolean> LOW_AIR = ValueKey.of("fishing.low_air", Boolean.class);
+
     // From the sidebar.
 
     /** Coins in the purse, whole coins. */

@@ -2453,6 +2453,9 @@ default on. `speed_always` (default off) keeps the card up for speed alone, so t
 empty. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
 or 1–1000 to override.
 
+- With [Low air](combat-fishing.md#low-air) enabled, it handles warnings instead of the
+  fixed alert below. `measured_air` defaults on and uses its estimate in the oxygen row
+  when available. The percentage and tenths values still report vanilla supply.
 - `air_alert` and `air_sound` default on. At `air_alert_seconds` (1–15, default 3) or less underwater,
   a 1.5-second title and optional ping fire once. Refill completely to re-arm.
 - `vitality_alert_percent` defaults to 0 (off). Set 1–99 for a title at or below that percentage.

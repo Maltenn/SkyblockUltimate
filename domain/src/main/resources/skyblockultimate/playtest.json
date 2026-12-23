@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "fish_air",
+          "title": "Low air",
+          "where": "Hub pond with room to surface",
+          "todo": [
+            "Dive without Water Breathing and surface at the bell",
+            "Dip back in briefly, refill and repeat with Respiration"
+          ],
+          "judge": [
+            "One bell near four seconds left, even with slower air loss",
+            "Line clears on surfacing, no repeat until well refilled",
+            "Extra Stats gives no second warning"
+          ],
+          "features": ["hud-extra-stats"],
+          "enable": ["fishing.air", "everyday.extra_stats"],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",

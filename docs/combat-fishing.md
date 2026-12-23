@@ -2786,6 +2786,19 @@ order and other players' stand ages. A nearby unrelated skull or mob can mislead
 Belt and reforge checks and a per-species editor remain open. Diana hatch links belong to
 `diana-share`.
 
+### Low air
+
+`fishing.air` samples local vitals every client tick on every SkyBlock island. After half a
+second of samples it estimates time from air lost over up to six seconds, including ticks
+when Respiration saved a breath. The estimate rounds up to whole seconds. A short bell and
+one line in the fishing tracker’s place warn at four seconds by default. The line clears on
+surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
+rearms the bell. Water Breathing, Conduit Power, creative and spectator silence the warning.
+
+Joining, warping or respawning low gives a fresh baseline without a bell. The dive latch
+survives warps. Extra Stats yields its fixed warning to Low air and can show the measured
+time. No game text, equipment guesses or server requests are involved.
+
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
 - A title and a bell for each rare catch line, including Double Hook. The 23 rare rows in

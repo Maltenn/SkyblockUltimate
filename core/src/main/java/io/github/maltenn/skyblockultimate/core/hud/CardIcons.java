@@ -160,6 +160,7 @@ public final class CardIcons {
             Map.entry("everyday.timer_c", new Icon("minecraft:clock", 0xFF8EE0)),
             Map.entry("everyday.todos", new Icon("minecraft:writable_book", 0x7AA7FF)),
             Map.entry("everyday.weather", new Icon("minecraft:water_bucket", 0x7AA7FF)),
+            Map.entry("fishing.air", new Icon("minecraft:turtle_helmet", 0x6FD8FF)),
             Map.entry("fishing.areas", new Icon("minecraft:filled_map", 0x6FD8FF)),
             Map.entry("fishing.barn_timer", new Icon("minecraft:oak_fence_gate", 0xC98D4E)),
             Map.entry("fishing.hotspots", new Icon("minecraft:magenta_dye", 0xFF69B4)),

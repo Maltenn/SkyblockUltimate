@@ -129,6 +129,34 @@ class ExtraStatsTest {
     }
 
     @Test
+    void fallbackDoesNotAnnounceTheFirstLowReadingAfterRespawnOrWarp() {
+        player = new PlayerVitals(20, 20, 0, 50, 300, true, false, 2);
+        game.ticks(5);
+        game.warp("mini2A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(5);
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void measuredWarningOwnsTheDiveEvenWhileGatheringSamples() {
+        try (var low = values.publish(SkyblockValues.LOW_AIR);
+             var seconds = values.publish(SkyblockValues.AIR_SECONDS)) {
+            low.set(false);
+            air(60, true);
+            seconds.set(6L);
+            air(55, true);
+            assertTrue(values.get(ExtraStatsCard.CARD).orElseThrow().measured());
+            assertTrue(ExtraStatsCard.content(values).toString().contains("6s left"));
+            settings.set(MEASURED, false);
+            assertFalse(ExtraStatsCard.content(values).toString().contains("6s left"));
+            assertTrue(game.alerts().isEmpty());
+            air(300, false);
+        }
+        air(60, true);
+        assertEquals(2, game.alerts().size());
+    }
+
+    @Test
     void diveRequiresFullRefill() {
         var low = listen("low_air");
         air(300, false);
