@@ -1,0 +1,98 @@
+# words a player types > feature id
+garden overlay > garden.hud
+why is there a sunflower card on my screen > garden.hud
+garden info on screen > garden.hud
+crops per hour > garden.farming
+how much money am i making farming > garden.farming
+farming profit per hour > garden.farming
+bps > garden.bps
+farming speed tracker > garden.farm_guide
+blocks per second counter > garden.bps
+what crop should i farm for milestones > garden.best_crop
+next crop milestone > garden.best_crop
+composter ran out > garden.composter
+composter timer > garden.composter
+what should i put in the composter > garden.composter_cost
+cheapest organic matter > garden.composter_cost
+composter profit > garden.composter_cost
+which composter upgrade first > garden.composter_upgrade
+jacob contest reminder > garden.contest
+stop telling me about contests > garden.contest
+when is the next jacobs event > garden.contest
+how many crops for gold medal > garden.contest_medals
+contest medal pace > garden.contest_medals
+unclaimed jacob rewards > garden.contest_rewards
+claim contest medals > garden.contest_rewards
+crop fever timer > garden.crop_fever
+stop crops falling on screen > garden.fever_fx
+crop fever glow > garden.fever_fx
+pests in configure plots > garden.desk_pests
+which plot has pests in desk menu > garden.desk_pests
+dna puzzle solver > garden.dna_analyzer
+jake crop analyzer > garden.dna_analyzer
+best yaw and pitch for wheat > garden.farm_guide
+rancher boots speed > garden.farm_guide
+speed for sugar cane > garden.farm_guide
+where did i stop farming > garden.farm_start
+last farmed location > garden.farm_start
+farming fortune > garden.fortune
+why is my ff low > garden.fortune
+greenhouse timer > garden.greenhouse
+is my greenhouse ready > garden.greenhouse
+harvest feast crops > garden.harvest_feast
+ted event crops > garden.harvest_feast
+lane switch reminder > garden.lane_alerts
+tell me when to turn around farming > garden.lane_alerts
+show yaw and pitch > garden.look
+yaw display > garden.look
+lock my camera while farming > garden.mouse_lock
+mouse lock > garden.mouse_lock
+stop my screen moving when farming > garden.mouse_lock
+pest trap bait > garden.pest_bait
+which bait for mosquito > garden.pest_bait
+where are the pests > garden.pest_finder
+pest waypoint > garden.pest_finder
+red beam on plot > garden.pest_finder
+pest drops profit > garden.pest_profit
+hide pest loot messages > garden.pest_profit
+teleport to pests > garden.pest_warp
+pest hotkey > garden.pest_warp
+pest alert > garden.pests
+stop pest warning > garden.pests
+pest traps full > garden.pests
+phantomleaf solver > garden.phantomleaf
+poof leaf hiding > garden.phantomleaf
+price to unlock plots > garden.plot_cost
+how much compost for next plot > garden.plot_cost
+map of my plots in inventory > garden.plot_map
+turn off plot map > garden.plot_map
+plot border > garden.plots
+see the edge of my plot > garden.plots
+rare crop tracker > garden.rare_crops
+overbloom drops > garden.rare_crops
+skymart best copper > garden.shops
+what to buy with copper > garden.shops
+anita medals shop profit > garden.shops
+spray expired > garden.sprays
+sprayonator timer > garden.sprays
+pest repellent > garden.sprays
+crops look crooked > garden.steady_crops
+sunflowers not centered > garden.steady_crops
+wrong hoe > garden.tool
+stop saying use wheat hoe > garden.tool
+vacuum full of pests > garden.vacuum
+pesthunter phillip bonus > garden.vacuum
+visitors i never accepted > garden.visitor_log
+vistor logbook > garden.visitor_log
+what do i need to buy for visitors > garden.visitor_stock
+visitor shopping list > garden.visitor_stock
+is this visitor worth it > garden.visitor_value
+visitor profit > garden.visitor_value
+text above visitors > garden.visitor_world
+warn before refusing rare visitor > garden.visitor_world
+highlight visitors > garden.visitor_world
+visitor timer > garden.visitors
+visitor queue full > garden.visitors
+farming weight > garden.weight
+elite weight > garden.weight
+elitebot > garden.weight
