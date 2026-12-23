@@ -39,7 +39,9 @@ size squared.
 
 `./gradlew :platform:runClientGameTest -PsbuCrowd` (needs a display) builds made-up
 crowds, measures them with and without, and compares screenshots from seven places.
-`-PsbuCrowd=stands`, `=kinds` or `=pictures` runs one part (all of it takes about twelve minutes), `-PsbuMods=<folder>` loads other mods too.
+`-PsbuCrowd=stands`, `=kinds`, `=pictures` or `=fps` runs one part, `-PsbuMods=<folder>` loads other mods too. Next to that,
+`=fps-80` or `=fps-mobs` draws whole frames of the matching scenes only, and `=edges` (not in the full run) looks for
+lines on the edges of models in 80 views.
 Cloud machine, 2026-12-22, median of 200 rounds. **The times are noisy (the same work has taken twice as
 long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the
 other mods, except for the stray dots below.
@@ -65,7 +67,7 @@ Vertices built per frame for the other kinds:
 | | Off | On | Off, with other mods | On, with other mods |
 | --- | --- | --- | --- | --- |
 | 80 players in armor, holding swords | 63,696 | 41,540 (-35 %) | 63,696 | 41,532 (-35 %) |
-| 120 mobs | 36,720 | 16,376 (-55 %) | 36,720 | 16,380 (-55 %) |
+| 120 mobs | 36,720 | 16,376 (-55 %) | 36,720 | 16,632 (-55 %) |
 | 100 item frames | 31,500 | 21,300 (-32 %) | 14,176 | 10,304 (-27 %) |
 | 300 head blocks around you | 9,504 | 1,208 (-87 %) | 2,736 | 696 (-75 %) |
 | The same and 100 signs | 13,704 | 2,944 (-79 %) | 3,848 | 1,772 (-54 %) |
@@ -114,7 +116,30 @@ Next to Sodium 0.9.4, Lithium 0.27.0, Entity Culling 1.12.3, ImmediatelyFast 1.1
 
 So with those mods the gain is small, and there is **no FPS gain** in this test: every scene already sits near the
 500 frames of the empty world. The players even drew fewer frames with Smart skip on, although the work fell; that is
-most likely the same jump in the wait, but it has not been proven.
+most likely the same jump in the wait: 1.64 ms per frame became 1.88 ms although the work in it fell from 0.98 to 0.87 ms.
+
+### Frames without the window
+
+To settle such cases the benchmark now draws every scene twice (`-PsbuCrowd=fps`, 2026-12-23):
+
+- **"only drawn"**: the game draws whole frames but does not hand them to the window. No wait for Windows is left; only the
+  processor and the graphics card set the pace, and the game never lets the card fall more than two frames behind.
+  It also reports the client thread's processor time and the graphics card's own time per frame. **Judge Smart skip by this.**
+- **"shown in the window"**: as before, what a player gets, with the wait in it.
+
+Fifteen pairs of one second each, off and on in changing order; each "on" is compared with the "off" next to it. A line
+says "clear" when at least 13 of the 15 pairs agree, which chance does less than once in a hundred times.
+
+80 players next to the same five mods, on the cloud machine, which has no graphics card and draws in software:
+
+| | Off | On | Change |
+| --- | --- | --- | --- |
+| Frames per second, only drawn | 27 | 29 | +11 % (14 of 15 pairs) |
+| Processor per frame | 13.1 ms | 11.3 ms | -14 % (14 of 15) |
+| Drawing per frame (in software here) | 36.6 ms | 33.3 ms | -11 % (14 of 15) |
+| Frames per second, shown | 19 | 20 | +13 % (13 of 15) |
+
+Nothing here points to a real loss next to those mods. A real graphics card still has to confirm it: **rerun on a PC pending** (#123).
 
 ### Stray dots
 
@@ -125,10 +150,12 @@ A model built from fewer sides differs from the whole one by single dots on its 
   skin and draws one wrong dot, for example a skin-coloured dot floating above the hat; now it is gone;
 - on the outline of a box its near and far side are equally far away, and the far one sometimes wins a pixel.
 
-**Not only dots (2026-12-22, open):** on the PC above, next to the five mods, one picture of the stands failed this test: a
+**Not only dots (#1100, fixed 2026-12-23):** on the PC above, next to the five mods, one picture of the stands failed this test: a
 column one pixel wide and 86 high on the outline of a worn head close to the camera had the brown of the near side
-instead of the far side (31, 23, 11 instead of 26, 19, 10). It is the second cause along a whole edge, and hard to see by eye.
-Without the other mods every picture passed.
+instead of the far side (31, 23, 11 instead of 26, 19, 10). It is the second cause along a whole edge: it takes an edge
+that is exactly straight on the screen, as when looking exactly level, and that runs through the pixels' centres. It has
+nothing to do with the other mods. Such a box is now built whole (`ScreenGrid`); in 80 views (`=edges`) five lines became none, and
+the vertices saved stay the same within two percent.
 
 The picture test fails on more than twenty dots or on two that touch; with models built whole, the pictures must
 be the same to the pixel.
