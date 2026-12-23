@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
+import java.util.List;
 
 /**
  * Draws through another painter with every colour faded by one opacity, for fading whole cached
@@ -49,6 +51,13 @@ public final class AlphaPainter implements Painter {
     public void item(String itemId, float x, float y, float size) {
         if (alpha >= ITEM_THRESHOLD) {
             target.item(itemId, x, y, size);
+        }
+    }
+
+    @Override
+    public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
+        if (alpha >= ITEM_THRESHOLD) {
+            target.worn(pieces, x, y, width, height);
         }
     }
 

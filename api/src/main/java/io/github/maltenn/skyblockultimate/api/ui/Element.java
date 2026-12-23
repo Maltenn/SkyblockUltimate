@@ -109,6 +109,19 @@ public sealed interface Element {
         }
     }
 
+    /**
+     * A set of armor on the player's own model: helmet, chestplate, leggings and boots. Only one shows
+     * per frame, so give it to one card at a time. Where the model cannot be drawn, the icons show.
+     */
+    record WornSet(List<WornPiece> pieces, float width, float height) implements Element {
+        public WornSet {
+            pieces = List.copyOf(pieces);
+            if (pieces.size() != 4) {
+                throw new IllegalArgumentException("a set has four pieces");
+            }
+        }
+    }
+
     /** Fixed empty space. */
     record Spacer(float width, float height) implements Element {
     }
