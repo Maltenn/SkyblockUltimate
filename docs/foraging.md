@@ -1543,7 +1543,7 @@ the highest positive trade you can afford when it differs from the top reward.
 
 Hover a reward row for the stack resale value, coupon count, coins, each material cost,
 and profit per purchase and per coupon. A quiet tint marks the best priced reward even
-with the panel off. Verify the mark and tooltip clearance in both shops.
+with the panel off, unless that reward loses coins. Verify the mark and tooltip clearance in both shops.
 
 The header counts the matching coupons in your last inventory snapshot plus exact sack stock.
 Until an inventory reading arrives the balance and affordability stay unknown. **x2** means

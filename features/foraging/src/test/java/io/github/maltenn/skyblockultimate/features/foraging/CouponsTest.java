@@ -80,6 +80,20 @@ class CouponsTest {
         }
     }
 
+    @Test void aLossIsNeverMarked() {
+        var prize = item("TREAT", "Treat", 1, "Cost", "Agatha's Coupon x10", "900,000 Coins", "Click to buy!");
+        var contents = menu("Agatha's Shop", prize);
+        var slot = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(10, "minecraft:paper",
+                Optional.of(prize.id()), 1, prize.name(), prize.lore());
+        draw(contents);
+        assertTrue(values.get(RATE).orElseThrow() < 0);
+        var marks = game.services().slotOverlays();
+        assertTrue(marks.menuSlotDecoration(slot, contents.menu().orElseThrow()).isEmpty());
+        game.prices().bazaar("TREAT", 2000000, 1500000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(marks.menuSlotDecoration(slot, contents.menu().orElseThrow()).isPresent());
+    }
+
     @Test void refreshAndSettings() {
         assertTrue(draw(shop).contains("Sell coupons"));
         assertTrue(values.get(OWNED).isEmpty());

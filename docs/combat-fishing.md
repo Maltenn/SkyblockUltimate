@@ -2798,8 +2798,9 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 
 `fishing.air` samples local vitals every client tick on every SkyBlock island. After half a
 second of samples it estimates time from air lost over up to six seconds, including ticks
-when Respiration saved a breath. The estimate rounds up to whole seconds. A short bell and
-one line in the fishing tracker’s place warn at four seconds by default. The line clears on
+when Respiration saved a breath. The estimate rounds up to whole seconds. A title, a short bell and
+one line in the fishing tracker’s place warn at four seconds by default. The title is there because
+drowning starts within seconds and Extra Stats, which had one, steps back for this warning. The line clears on
 surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
 rearms the bell. Water Breathing, Conduit Power, creative and spectator silence the warning.
 
