@@ -4,6 +4,7 @@ gyro wand radius > combat.ability_areas
 wisp pet pool heal > combat.ability_areas
 arachne crystal boss > combat.arachne
 when does arachne spawn > combat.arachne
+hide arachne chat messages > combat.arachne
 broodmother spawn timer > combat.area_bosses
 eyes placed dragon > combat.area_bosses
 ashfang blazing souls > combat.ashfang

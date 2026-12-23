@@ -3326,6 +3326,29 @@
           "optional": true
         },
         {
+          "id": "arachne_chat",
+          "title": "Quiet Arachne chat",
+          "where": "Spider's Den, outside Arachne's Sanctuary",
+          "todo": [
+            "Turn on Hide her chat elsewhere",
+            "Stay outside while others fight Arachne",
+            "Walk into the Sanctuary for the next fight"
+          ],
+          "judge": [
+            "Outside: no Callings, Crystals, speech or result",
+            "Only the bar that opens the result shows",
+            "Inside: every line shows",
+            "Note the 1/4 to 3/4 lines and the final blow line"
+          ],
+          "features": [
+            "chat-arachne"
+          ],
+          "enable": [
+            "combat.arachne"
+          ],
+          "optional": true
+        },
+        {
           "id": "voidgloom",
           "title": "Voidgloom boss",
           "where": "The End",

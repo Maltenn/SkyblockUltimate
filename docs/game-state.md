@@ -3234,6 +3234,8 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.combat.arachne_awakening` | observed | SkyHanni ArachneChatMessageHider.kt · `[BOSS] Arachne: The Era of Spiders begins now.`, `[BOSS] Arachne: Ahhhh...A Calling...` |
 | `chat.combat.arachne_venom` | observed | SkyHanni ArachneChatMessageHider.kt · `Arachne's Keeper used Venom Shot on you hitting you for 87.7 damage and infecting you with venom.`, `Arachne used Venom Shot on you hitting you for 58 damage and infecting you with venom.`, `Arachne's Brood used Venom Shot on you hitting you for 19.8 damage and infecting you with venom.` |
 | `chat.combat.arachne_bored` | unverified | no reference, wiki snapshot in docs/game/combat-slayers.md · `Arachne is bored with your feeble attempt!` |
+| `chat.combat.arachne_bar` | observed | SkyHanni ArachneChatMessageHider.kt · the line of 64 `▬` that closes her result |
+| `chat.combat.arachne_final_blow` | unverified | no reference · `[MVP+] Alex dealt the final blow.` |
 
 Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.combat.arachne_spawned`, `chat.combat.arachne_down`, `mob.name` and `chat.combat.end_your_damage` (added SkyHanni ArachneKillTimer.kt example `                 Your Damage: 1,155,000 (Position #1)`).
 

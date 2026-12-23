@@ -35,6 +35,8 @@ public final class Arachne implements Feature {
     public static final Setting<Boolean> PHASE_ALERT = Setting.toggle("combat.arachne.phase_alert", true);
     public static final Setting<Boolean> VENOM_ALERT = Setting.toggle("combat.arachne.venom_alert", false).more();
     public static final Setting<Boolean> COMPACT_VENOM = Setting.toggle("combat.arachne.compact_venom", false).more();
+    /** Hide other players' Arachne lines while outside her Sanctuary. */
+    public static final Setting<Boolean> QUIET_OUTSIDE = Setting.toggle("combat.arachne.quiet_outside", false);
     public static final Setting<Boolean> KEEPERS = Setting.toggle("combat.arachne.keepers", true);
     public static final Setting<Boolean> OUTLINE_ARACHNE = Setting.toggle("combat.arachne.outline_arachne", true);
     public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true).more();
@@ -78,6 +80,9 @@ public final class Arachne implements Feature {
     private Particles particles;
     private Subscription watch;
     private Subscription filter;
+    private Subscription quiet;
+    private ArachneChatter chatter;
+    private String self = "";
     private WorldShapes.Handle targets;
     private WorldShapes.Handle altar;
     private ArachneBook book;
@@ -118,7 +123,11 @@ public final class Arachne implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(settings.onChange(COMPACT_VENOM, enabled -> compact(context, enabled)));
         compact(context, settings.get(COMPACT_VENOM));
+        chatter = new ArachneChatter(() -> values.get(SkyblockValues.AREA).orElse(""), () -> self, time);
+        context.own(settings.onChange(QUIET_OUTSIDE, enabled -> quiet(context, enabled)));
+        quiet(context, settings.get(QUIET_OUTSIDE));
         context.own(() -> {
+            if (quiet != null) quiet.close();
             if (filter != null) filter.close();
             stopWatching();
         });
@@ -128,14 +137,19 @@ public final class Arachne implements Feature {
                 update();
             }));
         }
-        context.on(MobsUpdated.class, event -> scan(event.mobs()));
+        context.on(MobsUpdated.class, event -> {
+            if (!event.self().isBlank()) self = event.self();
+            scan(event.mobs());
+        });
         context.on(MobDied.class, this::death);
         context.on(ParticleSeen.class, event -> {
             if (watch == null || !DUST.equals(event.type())) return;
             timer.particle(event.position(), event.atMillis());
             if (!timer.refining()) update();
         });
-        listen(context, AreaBosses.CALLING, m -> summon(Kind.CALLING));
+        listen(context, AreaBosses.CALLING, m -> {
+            if (AreaBosses.awakens(m)) summon(Kind.CALLING);
+        });
         listen(context, AreaBosses.CRYSTAL, m -> summon(Kind.CRYSTAL));
         listen(context, ArachnePatterns.AWAKENING, m -> {
             if (!fight.running() && range == null) summon(Kind.UNKNOWN);
@@ -182,6 +196,12 @@ public final class Arachne implements Feature {
         }) : null;
     }
 
+    private void quiet(FeatureContext context, boolean enabled) {
+        if (quiet != null) quiet.close();
+        chatter.forget();
+        quiet = enabled ? context.service(ChatFilter.class).add(context.featureId(), chatter) : null;
+    }
+
     private void fire(String event, Map<String, Object> fields) {
         triggers.fire(Id.of("arachne." + event), fields);
     }
@@ -194,6 +214,7 @@ public final class Arachne implements Feature {
     }
 
     private void reset() {
+        if (chatter != null) chatter.forget();
         timer = new ArachneCountdown();
         fight = new ArachneFight();
         recapDue = false;
