@@ -54,6 +54,8 @@ public final class ItemPagesPage extends Component {
     /** Pages drawn on one layer of the game's. */
     private static final int BATCH = 3;
     private static final double GLIDE_MS = 45;
+    /** The second press of a double click that opened this screen comes this soon, and is meant for the last one. */
+    static final double SETTLE_MS = 250;
     private static final int VEIL = 0xC0000000;
 
     private final Source source;
@@ -75,6 +77,7 @@ public final class ItemPagesPage extends Component {
     private float scroll;
     private float drawn;
     private double drawnAt = Double.NaN;
+    private double openedAt = Double.NaN;
     private boolean dragging;
     private float dragFrom;
     private float dragScroll;
@@ -151,9 +154,12 @@ public final class ItemPagesPage extends Component {
         float margin = b.width() < 640 ? 4 : 10;
         float widest = b.width() - 2 * margin - 2 * PAD - GUTTER;
         most = Math.max(most, shown.pages().size());
-        cell = across(widest, CELL) < 3 && across(widest, SMALL_CELL) > across(widest, CELL) ? SMALL_CELL : CELL;
+        float size = across(widest, CELL) < 3 && across(widest, SMALL_CELL) > across(widest, CELL) ? SMALL_CELL : CELL;
         // Never so narrow that the title line has no room.
-        across = Math.clamp(across(widest, cell), 1, Math.max(3, most));
+        int columns = Math.clamp(across(widest, size), 1, Math.max(3, most));
+        if (size != cell || columns != across) tallest = 0; // another window: what stood in the last one says nothing
+        cell = size;
+        across = columns;
         place();
         tallest = Math.max(tallest, content);
         float w = across * (COLUMNS * cell + GAP) - GAP + 2 * PAD + GUTTER;
@@ -169,7 +175,7 @@ public final class ItemPagesPage extends Component {
         field.setBounds(new Rect(right - FIELD, sheet.y() + 5, FIELD, 14), ctx);
         scrollTo(scroll);
         drawn = Math.clamp(drawn, 0, most());
-        if (page >= 0) reveal();
+        if (page >= 0 && keys) reveal(); // after the wheel or the pointer the sheet stays where it is
     }
 
     private void place() {
@@ -224,7 +230,8 @@ public final class ItemPagesPage extends Component {
     /** What is pointed at, by the pointer or the keys. */
     private Spot spot() {
         if (keys) return page < 0 || !isFocused() ? null : new Spot(page, shown.pages().get(page).size() == 0 ? -1 : place);
-        return spotAt(mouseX, mouseY);
+        // Over the search box or the button the last place on the sheet counts no longer.
+        return isHovered() ? spotAt(mouseX, mouseY) : null;
     }
 
     /** Looks again at what is pointed at, and says whether that changed. */
@@ -337,7 +344,7 @@ public final class ItemPagesPage extends Component {
             return true;
         }
         Spot spot = spotAt(event.x(), event.y());
-        if (spot != null) press(spot.page);
+        if (spot != null && settled()) press(spot.page);
         return true;
     }
 
@@ -354,6 +361,10 @@ public final class ItemPagesPage extends Component {
         repaint();
     }
 
+    private boolean settled() {
+        return context != null && context.clock().now() - openedAt >= SETTLE_MS;
+    }
+
     private void press(int index) {
         Page at = shown.pages().get(index);
         if (!at.opens()) return;
@@ -364,6 +375,7 @@ public final class ItemPagesPage extends Component {
     /** Tab goes from the button to the search box to one page after another; arrows go over the slots. */
     @Override
     public boolean onKey(KeyEvent event) {
+        if (uiRoot() != null) uiRoot().layout(); // another key may have changed the pages in this same frame
         boolean box = field.isFocused();
         if (event.key() == Key.F && event.ctrl()) {
             field.requestFocus();
@@ -483,6 +495,7 @@ public final class ItemPagesPage extends Component {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         context = ctx;
+        if (Double.isNaN(openedAt)) openedAt = ctx.clock().now();
         Theme theme = ctx.theme();
         glide(ctx);
         point();

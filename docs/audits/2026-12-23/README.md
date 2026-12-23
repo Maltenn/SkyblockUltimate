@@ -25,6 +25,8 @@
 | [Croesus, puzzles, pet and calendar slots, tooltips](r12-1178-items.md) | PR 1178 |
 | [Drop outlines, terminal sounds, Magma Boss](r13-1185-render.md) | PR 1185 |
 | [Critters, Hoppity extras, Piggy Bank, minions](r13-1185-items.md) | PR 1185 |
+| [Storage pages, wardrobe on your character](r14-1187.md) | PR 1187 |
+| [Chat summaries, Agaricus timer, whip trails, replanting cost](r14-1192.md) | PR 1192 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before

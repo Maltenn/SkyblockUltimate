@@ -362,8 +362,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-stash-summary | Stash messages in one line, crowded hubs in the Hub Selector | SH | done | high | M | done | PR #1144, #1134. Stash folding in `everyday.chat_compact` (off by default), `everyday.hub_selector`. Live check pending. |
 | chat-payouts | Experiment, rabbit and powder chest messages in one line | SH | done | med | M | done | PR #1169, #1151. Folds in `everyday.chat_compact`. Patterns shared in `PayoutPatterns`. Chest line order, purchase order and Hitman timing need a recording. Live check pending. |
 | chat-noise | Contest payout, Nucleus and spade messages in fewer lines | SH/SBO | done | med | M | done | PR #1192, #1179. In `everyday.chat_compact` (contest rewards, Nucleus) and `everyday.chat_filter` (Metal Detector finds and spade messages, off by default). Live check pending. |
-| chat-arachne | Quiet Arachne chatter outside her Sanctuary | SH | missing | low | S | next | Brief ready 2026-12-23 (G:\sbu-manager\briefs\chat-arachne.md). |
-| chat-radio | Filter Blazetekk radio strength, loss and interference lines | SO | missing | med | S | next | Brief ready 2026-12-23 (G:\sbu-manager\briefs\chat-radio.md). Not beside qol-fruit-bowl. |
+| chat-arachne | Quiet Arachne chatter outside her Sanctuary | SH | missing | low | S | claude | #1201. Brief ready 2026-12-23 (G:\sbu-manager\briefs\chat-arachne.md). |
+| chat-radio | Filter Blazetekk radio strength, loss and interference lines | SO | missing | med | S | claude | #1202. Brief ready 2026-12-23 (G:\sbu-manager\briefs\chat-radio.md). Not beside qol-fruit-bowl. |
 
 ### Items & inventory
 
