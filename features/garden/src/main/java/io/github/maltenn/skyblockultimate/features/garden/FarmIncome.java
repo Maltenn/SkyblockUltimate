@@ -111,11 +111,6 @@ final class FarmIncome {
         this.harvests = harvests;
     }
 
-    void putAway(long now) {
-        replenish = false;
-        reforge(false, now);
-    }
-
     void tool(String crop, long now) {
         tool(crop, now, false);
     }

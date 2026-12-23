@@ -244,7 +244,7 @@ public final class FarmingRate implements Feature {
         Optional<Number> counter = held.flatMap(i -> i.number(key));
         if (next.isEmpty() || counter.isEmpty()) {
             tool = null;
-            income.putAway(now.toEpochMilli());
+            income.reforge(false, now.toEpochMilli());
             return 0; // switching away keeps the rate until it goes idle
         }
         SkyblockItem item = held.orElseThrow();

@@ -99,7 +99,8 @@ class IncomeReadingsTest {
         var saved = values.get(SPLIT);
         assertEquals(28_800, saved.orElseThrow().replanting());
         held.clear();
-        assertEquals(0, values.get(REPLANTING).orElseThrow());
+        // The rate stays until idle, so its cost stays too: a vacuum in hand must not raise the profit.
+        assertEquals(28_800, values.get(REPLANTING).orElseThrow());
         carrot(7, 1);
         carrot(8, 1);
         assertEquals(saved, values.get(SPLIT));
