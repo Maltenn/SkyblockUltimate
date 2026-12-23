@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-27 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
+28 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
 
 ## Answer now
 
@@ -52,6 +52,16 @@ published source, credited in `fossil_shapes.csv`. If you say no, the solver goe
 **Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. A dungeon room browser (`dungeon-room-preview`) waits on a similar question: which room layouts may we use? Skyblocker's come from a GPL project.
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
+
+### 8. Publish two price additions
+
+*Marc · 1 min*
+
+Two pull requests in the data repository are ready. Merging starts publishing the new prices to every player, so they wait for you. Level prices: pet leveling profit and Fann's resale show no money without them (#585). Clean copies: the item value's base price then ignores copies that already have upgrades.
+
+**Recommended:** Merge both. They change the same loop, so whichever goes second needs a small conflict fix; tell an assistant.
+
+Links: [level 100 and 200 pets](https://github.com/Maltenn/SkyblockUltimate-Data/pull/4), [copies without upgrades](https://github.com/Maltenn/SkyblockUltimate-Data/pull/3)
 
 ### 7. Four Hypixel rule calls
 
