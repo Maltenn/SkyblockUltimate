@@ -68,6 +68,58 @@ class SlotFactsTest {
                 window.end().minusSeconds(1390)).getFirst().line().text());
     }
 
+    @Test void cutOffCountdownsStillShowTheRealMinute() {
+        var bonus = Instant.parse("2026-12-14T18:55:00Z");
+        for (int millis : new int[] {0, 400, 999}) {
+            assertEquals("Mon 18:55", timer(UTC, bonus.minusSeconds(16579).minusMillis(millis), "Starts in: 4h 36m 19s"));
+        }
+        assertEquals("Mon 18:55", timer(UTC, bonus.minusSeconds(4 * 3600 + 36 * 60 + 19), "Starts in: 4h 36m"));
+        assertEquals("about Mon 19", timer(UTC, bonus.minusSeconds(4 * 3600), "Starts in: 4h"));
+        // A numbered icon is still the event on the clock.
+        var event = SkyblockEvent.NEW_YEAR;
+        var start = event.current(NOW).start();
+        var expected = DateTimeFormatter.ofPattern("EEE HH:mm", Locale.UK).withZone(ZoneOffset.UTC);
+        assertEquals(expected.format(start), UTC.events(icon("531st New Year Celebration", 1, "Starts in: 13h"),
+                start.minusSeconds(13 * 3600 + 3000)).getFirst().line().text());
+    }
+
+    @Test void clockStylesTheGameCanDraw() {
+        var quebec = new LocalTimes(ZoneOffset.UTC, Locale.CANADA_FRENCH);
+        assertTrue(timer(quebec, NOW, "Starts in: 20h").endsWith(" 21"), timer(quebec, NOW, "Starts in: 20h"));
+        var us = new LocalTimes(ZoneOffset.UTC, Locale.US);
+        assertEquals("Wed 1:23 AM", us.events(icon("Festival", 1, "Starts in: 23m"), NOW).getFirst().line().text());
+    }
+
+    @Test void aProfileIdAfterTheMenuKeepsWhatItShows(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, () -> NOW, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var id = new Facts.Chat(GameText.of("Profile ID: " + new UUID(0, 1)), false);
+        game.warp("mini1", "hub", "Apple", new UUID(0, 1).toString()).ticks(2);
+        arrive(game, "mini2");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Pets"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(squid(10, 1, true), squid(11, 2, false))));
+        game.accept(id);
+        assertEquals(List.of(10), marked(game, page(game)));
+        arrive(game, "mini3");
+        game.accept(new Facts.MenuOpened(2, GameText.of("Calendar and Events"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(10, "minecraft:paper", null, 1,
+                GameText.of("Festival"), List.of(GameText.of("Starts in: 44h"))))));
+        game.accept(id);
+        assertEquals(1, game.services().tooltips().menuLines(page(game), page(game).items().getFirst()).size());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private static void arrive(ReplayHarness game, String server) {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location(server, "SKYBLOCK", null, "hub", null));
+    }
+
+    @Test void theDespawnButtonDecidesBetweenTwinsWithoutUuid() {
+        var used = icon(SQUID, 1, "RARE PET", "Click to despawn!");
+        var twin = new MenuItem(11, "minecraft:player_head", Optional.empty(), 1, SQUID, List.of("RARE PET"));
+        assertEquals(10, new PetActive().select(pets(twin, used), null));
+    }
+
     @Test void daysAndInvalidMonths() {
         for (int day : List.of(1, 31)) {
             var date = new SkyblockDate(SkyblockDate.Season.EARLY_SPRING, day);
