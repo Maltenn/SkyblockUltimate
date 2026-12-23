@@ -18,12 +18,23 @@ final class PetSeen {
 
     boolean remember(PetInfo pet) {
         if (!Double.isFinite(pet.exp()) || pet.exp() < 0) return false;
-        int level = new PetLeveling(pet.type(), pet.tier()).levelAt(pet.exp()).level();
-        Copy old = copies.get(pet.type());
-        boolean another = old != null && old.tier() != pet.tier() && mixed.add(pet.type());
-        if (old == null ? copies.size() >= 200 : old.level() >= level) return another;
-        copies.put(pet.type(), new Copy(pet.tier(), level));
-        return old == null || old.tier() != pet.tier();
+        return remember(pet.type(), new Copy(pet.tier(), new PetLeveling(pet.type(), pet.tier()).levelAt(pet.exp()).level()));
+    }
+
+    private boolean remember(String type, Copy copy) {
+        Copy old = copies.get(type);
+        boolean another = old != null && old.tier() != copy.tier() && mixed.add(type);
+        if (old == null ? copies.size() >= 200 : old.level() >= copy.level()) return another;
+        copies.put(type, copy);
+        return old == null || old.tier() != copy.tier();
+    }
+
+    /** Adds what was seen before it was known whose profile this is, and says whether that was news. */
+    boolean merge(PetSeen early) {
+        boolean changed = false;
+        for (var entry : early.copies.entrySet()) changed |= remember(entry.getKey(), entry.getValue());
+        for (String type : early.mixed) if (copies.containsKey(type)) changed |= mixed.add(type);
+        return changed;
     }
 
     /** The rarity, only when every copy seen has the same one. */

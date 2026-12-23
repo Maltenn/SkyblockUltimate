@@ -130,6 +130,9 @@ public final class AliasList implements EditList {
         if (own.size() >= AliasBook.LIMIT) throw new IllegalArgumentException("at most " + AliasBook.LIMIT);
         own.put(name, target(values.get("target").strip()));
         settings.set(WarpAlias.CUSTOM, AliasCommand.save(own));
+        // A ready-made one of this name that was switched off does not switch off the new one.
+        var off = off();
+        if (off.remove(name)) settings.set(WarpAlias.OFF, String.join(" ", off));
         return id(own.size() - 1);
     }
 }

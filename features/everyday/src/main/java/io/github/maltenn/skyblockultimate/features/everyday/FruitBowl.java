@@ -102,6 +102,8 @@ public final class FruitBowl implements Feature {
             book.addAll(early);
             save();
         }
+        // After a warp the bowl is read before the profile is known.
+        if (!missing.isEmpty()) news.over(profile);
         mark();
     }
 

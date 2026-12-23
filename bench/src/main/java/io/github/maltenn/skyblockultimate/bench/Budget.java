@@ -12,7 +12,7 @@ import java.util.Map;
  * <p>The bytes are the real check: they come out nearly the same on every machine, and wasteful
  * code shows in them. They are about twice what the costliest feature took when the budget was
  * made. The times only catch disasters (a runaway expression, a loop in a loop), because a busy
- * build machine is easily ten times slower.
+ * build machine is easily ten times slower; they are the fastest of several rounds ({@link Bench#shares}).
  */
 final class Budget {
     record Limit(int micros, int bytes) {

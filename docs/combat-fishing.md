@@ -642,7 +642,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
   about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
-  she's alive. Only her first boss message confirms the spawn for alerts.
+  she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
+  lines come with the summoning and do not count.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
   The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
   eight, then the kind of dragon when it spawns.

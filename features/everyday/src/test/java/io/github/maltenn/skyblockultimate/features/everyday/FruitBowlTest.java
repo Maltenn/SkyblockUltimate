@@ -179,6 +179,24 @@ class FruitBowlTest {
     }
 
     @Test
+    void aNewBowlReadBeforeTheProfileIsKnownIsNewsAgain() {
+        bowl("Grapes");
+        chat(DONE);
+        assertEquals(1, game.said().size());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        bowl("Kiwi");
+        ask("Steve", "Lime");
+        assertTrue(marked("Steve"));
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + APPLE);
+        assertTrue(marked("Steve"));
+        chat(DONE);
+        assertEquals(2, game.said().size());
+    }
+
+    @Test
     void askedPlayersSurviveWarpsRestartsAndStayWithTheirProfile() {
         bowl("Lime, Mango");
         ask("Alex", "Kiwi");
