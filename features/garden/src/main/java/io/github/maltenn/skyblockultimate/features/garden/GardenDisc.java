@@ -41,9 +41,10 @@ record GardenDisc(String name, String id, String pest) {
     }
 
     static String playing(List<String> lore) {
+        var playing = new LineMatcher(PLAYING);
         for (String line : lore) {
-            var match = PLAYING.compiled().matcher(line.strip());
-            if (match.matches()) return match.group("disc").strip();
+            var match = playing.of(line.strip());
+            if (match != null) return match.group("disc").strip();
         }
         return null;
     }

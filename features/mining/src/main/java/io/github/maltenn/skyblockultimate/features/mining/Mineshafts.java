@@ -201,8 +201,9 @@ public final class Mineshafts implements Feature {
             tab.ifPresent(w -> read(w.lines()));
             update();
         });
+        var pityMenu = new LineMatcher(MiningPatterns.PITY_MENU);
         context.on(MenuChanged.class, e -> e.menu()
-                .filter(menu -> MiningPatterns.PITY_MENU.compiled().matcher(menu.title()).matches())
+                .filter(menu -> pityMenu.matches(menu.title()))
                 .ifPresent(menu -> read(menu.items().stream().flatMap(item -> item.lore().stream()).toList())));
         context.scheduler().every(20, this::update);
     }

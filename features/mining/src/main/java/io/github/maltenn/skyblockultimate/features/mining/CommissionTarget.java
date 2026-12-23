@@ -152,6 +152,8 @@ public final class CommissionTarget implements Feature {
         int previous = count;
         count = 0;
         String nearest = "";
+        Target written = null;
+        String label = "";
         matches.begin(open);
         for (Mob mob : lastRead) { // MobsUpdated guarantees nearest first.
             if (mob.box().isEmpty() || mob.ownedByPlayer()) {
@@ -171,7 +173,11 @@ public final class CommissionTarget implements Feature {
             next.add(new Shape.Outline(box, color, false, false));
             if (labels && count < MAX_LABELS) {
                 var above = mob.position().add(0, box.max().y() - mob.position().y() + 0.3, 0);
-                next.add(new Shape.Label(above, hit.commission() + " " + hit.progress(), color, false, false));
+                if (hit != written) {
+                    written = hit;
+                    label = hit.commission() + " " + hit.progress();
+                }
+                next.add(new Shape.Label(above, label, color, false, false));
             }
             if (++count == MAX) {
                 break;

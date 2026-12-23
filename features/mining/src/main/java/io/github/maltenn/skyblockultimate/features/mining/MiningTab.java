@@ -32,7 +32,12 @@ final class MiningTab {
 
     /** {@code 1,234,567}, {@code 2.5k}, {@code 1.2M} as a number; empty when the text has none. */
     static OptionalLong number(String text) {
-        Matcher m = MiningPatterns.NUMBER.compiled().matcher(text);
+        var pattern = MiningPatterns.NUMBER.compiled();
+        if (pattern.pattern().equals(MiningPatterns.NUMBER.regex())) {
+            long plain = plain(text);
+            if (plain >= 0) return OptionalLong.of(plain);
+        }
+        Matcher m = pattern.matcher(text);
         if (!m.find()) {
             return OptionalLong.empty();
         }
@@ -48,6 +53,43 @@ final class MiningTab {
         } catch (NumberFormatException e) {
             return OptionalLong.empty();
         }
+    }
+
+    /**
+     * What the game sends nearly always, read without the expression: digits and commas, or up to six digits
+     * with a point and a unit such as {@code 12.5k}. -1 for everything else.
+     */
+    private static long plain(String text) {
+        long value = 0, unit = 1;
+        int digits = 0, decimals = -1;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '0' && c <= '9') {
+                if (++digits > 15) return -1;
+                value = value * 10 + c - '0';
+                if (decimals >= 0) decimals++;
+            } else if (c == '.' && decimals < 0) {
+                decimals = 0;
+            } else if (c != ',') {
+                unit = switch (c) {
+                    case 'k', 'K' -> 1_000;
+                    case 'm', 'M' -> 1_000_000;
+                    case 'b', 'B' -> 1_000_000_000;
+                    default -> 0;
+                };
+                if (unit == 0 || i != text.length() - 1) return -1;
+            }
+        }
+        if (digits == 0) return -1;
+        if (decimals <= 0 && unit == 1) return value;
+        // Whole results only: rounding stays with the expression's reading.
+        if (digits > 6) return -1;
+        value *= unit;
+        for (int i = 0; i < decimals; i++) {
+            if (value % 10 != 0) return -1;
+            value /= 10;
+        }
+        return value;
     }
 
     /** {@code 1d 2h}, {@code 2h 5m}, {@code 45s}, {@code 30m 2s} as seconds; empty when not a duration. */
@@ -82,15 +124,32 @@ final class MiningTab {
     static String compact(long n) {
         long a = Math.abs(n);
         if (a >= 1_000_000) {
-            return String.format(Locale.ROOT, "%.1fM", n / 1e6).replace(".0M", "M");
+            return tenths(n, (a + 50_000) / 100_000, "M");
         }
         if (a >= 10_000) {
             return Math.round(n / 1e3) + "k";
         }
         if (a >= 1_000) {
-            return String.format(Locale.ROOT, "%.1fk", n / 1e3).replace(".0k", "k");
+            return tenths(n, (a + 50) / 100, "k");
         }
         return Long.toString(n);
+    }
+
+    private static String tenths(long n, long tenths, String unit) {
+        return (n < 0 ? "-" : "") + tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + unit;
+    }
+
+    /** {@code 1,234,567}. */
+    static String grouped(long n) {
+        String digits = Long.toString(n);
+        int sign = n < 0 ? 1 : 0;
+        if (digits.length() - sign <= 3) return digits;
+        var out = new StringBuilder(digits.length() + 6);
+        for (int i = 0; i < digits.length(); i++) {
+            if (i > sign && (digits.length() - i) % 3 == 0) out.append(',');
+            out.append(digits.charAt(i));
+        }
+        return out.toString();
     }
 
     /** {@code MITHRIL GOURMAND} as {@code Mithril Gourmand}, {@code 2X POWDER} as {@code 2x Powder}. */

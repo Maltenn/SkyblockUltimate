@@ -21,8 +21,10 @@ final class GreenhouseRead {
         }
     }
 
+    private static final TitleMatch DIAGNOSTICS = new TitleMatch(GreenhousePatterns.MENU);
+
     static boolean isDiagnostics(Menu menu) {
-        return GreenhousePatterns.MENU.compiled().matcher(menu.title()).matches();
+        return DIAGNOSTICS.test(menu.title());
     }
 
     static Optional<MenuItem> beacon(Menu menu) {

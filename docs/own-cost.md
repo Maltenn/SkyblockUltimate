@@ -239,6 +239,35 @@ measure steady reuse. Unique text and changing targets still cost a fresh read.
 In the all-feature replay, bytes per tick went from 1,722 to 1,680 and bytes per scoreboard
 from 14,989 to 15,128. Those totals include other modules.
 
+### Mining results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event. The first row is `:bench:run`. The others come from a local made-up scene that is not in
+the repository: 200 counted steps in the Crystal Hollows, the Dwarven Mines, the Glacite Tunnels and a Mineshaft with
+a full inventory, 30 mobs and all mining tab widgets, then Your Skills, Mining Collections, the Heart of the Mountain
+and the Fossil Excavator. Other builds ran on the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Mining weight, menu contents in the recordings | 7,496 B | 812 B | One matcher per expression for a page, and none for a line without its literal (`LineMatcher`) |
+| Mining weight, XP from a mined block | 9,848 B | 2,768 B | The forty lines of details are written when the details key asks for them. Only the XP reading is saved, not all of them |
+| Mining weight, Mining Collections / Your Skills | 175,628 / 13,020 B | 19,740 / 8,428 B | `LineMatcher`; plain numbers such as `3,820,341` and `3.8M` are read without an expression |
+| Heart of the Mountain, contents / repaint / opened | 201,648 / 198,256 / 29,192 B | 2,824 / 2,584 / 224 B | A perk is read again when its lore changed (`HotmPerk.Reader`), and the tree is written out when a perk changed |
+| Excavator profit, excavator contents | 72,832 B | 1,972 B | All 54 tiles repeat the same two lines: read them once |
+| Fossil solver, new board / repaint | 22,022 / 7,409 B | 6,406 / 2,761 B | One list per search depth instead of one per small board; one matcher per expression |
+| Hollows map, frame while exploring | 16,956 B | 3,030 B | Thousands of squares share about a hundred colours: each is made once |
+| Gemstone profit, inventory change | 8,072 B | 1,151 B | Name expression only on names with ` Gemstone`; ask for each slot, since iterating the map makes an entry per stack |
+| Gemstone profit, mined block / Pristine line | 3,948 / 6,338 B | 2,676 / 4,298 B | Quotes stay until a price event, a setting or the next second; item names and advice are put together once |
+| Gemstone card, frame | 2,543 B | 907 B | Value keys are made once |
+| Commissions in the tab list: gem veins / zone border / natural veins | 9,016 / 8,335 / 2,962 B | 1,632 / 4,282 / 176 B | Five features share one reading of the same lines. Progress alone does not work out veins and borders again |
+| Commission route / target, tab list | 11,488 / 7,702 B | 5,757 / 4,686 B | Same reading |
+| Powder and what follows from it, tab list | 32,387 B | 23,395 B | Gemstone profit and mining weight above |
+| Goblin Raid / Cold / Quieter sounds, sidebar | 4,972 / 1,149 / 1,024 B | 1,483 / 854 / 720 B | Literal before the expression on new lines |
+| Dailies, inventory change in the Dwarven Mines | 952 B | 48 B | Ask for each slot |
+| Mineshaft, Excavator profit and Fossil solver, any other menu | 424 B | 46 B | One matcher for the title |
+
+Powder in the tab list stays the costliest: every changed balance publishes up to three values, and Gemstone profit,
+the weight and the perk goals each follow. It happens every few seconds.
+
 ### Dungeon results
 
 Dungeon cleanup adds no frame work when off. With `boss_splashes`, one cached byte per id covers a single name read and match per cache entry. Three death cues share keyed chat dispatch anchored on `[BOSS] `, alongside the boss entry cue.
@@ -450,6 +479,36 @@ Concurrent builds affected timings, so these figures describe allocation savings
 Full replay rows use all events of that kind, including time outside the Garden. The second
 measurement used the same recordings with all owners listed via `Bench.shares` after two warmups.
 
+### Garden results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event. The first five rows come from `:bench:run` with every owner listed. The others come from a
+local probe with every feature on: a player farming wheat (hoe with 17 lore lines, its counter moving every second
+tick, a full inventory, five visitors waiting, one offer read, all collections known), a menu of 45 buttons that are
+not ours, and the Garden menus of the recordings. Observers of a value were charged to their class. Other builds ran on
+the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Visitor stock, inventory change without an offer | 7,320 B | 0 B | Count the stacks when somebody asks |
+| Farming Fortune, menu contents | 7,151 B | 872 B | One matcher for every item name (`LineMatcher`) |
+| Harvest Feast / Contest rewards, menu contents | 280 / 168 B | 0 B | Match the title once (`TitleMatch`) |
+| Plot costs / Plot borders, menu contents | 292 / 232 B | 63 / 62 B | Same, and the rows below |
+| Desk pests, menu contents | 93 B | 29 B | Title before the tab list's plots |
+| Farming weight, each harvest | 28,625 B | 8,332 B | Only the farmed crop is weighed again, the card's details are written when it is opened |
+| Farming Fortune, each harvest | 4,816 B | 339 B | Read the tool again only when a Fortune line changed, refresh once a second for the age |
+| Farming rate, each harvest | 3,160 B | 2,553 B | Keep the milestone progress of the other 12 crops |
+| Visitor stock, inventory change with an offer, counter moved | 21,176 B | 0 B | Same items and counts: nothing to work out |
+| Stereo disc / Vacuum, inventory change | 6,072 / 1,000 B | 3 / 32 B | Ask for each slot, literal before the expression |
+| Visitor stock, any other menu | 13,656 B | 200 B | Work the list out again only when a sack reading got an hour older or recipes loaded |
+| Visitor markers / Desk pests, any other menu | 1,214 / 1,344 B | 408 / 0 B | Return early |
+| Plot costs, Configure Plots | 190,465 B | 43,197 B | One matcher per expression and page, make a plot's hover card when it is hovered |
+| Plot borders, Configure Plots | 128,395 B | 23,171 B | Same, and `String.matches` compiled an expression per plot |
+| Desk pests / Pest finder / Fortune, Configure Plots | 43,484 / 35,840 / 22,789 B | 18,720 / 6,216 / 3,533 B | One matcher per expression and page |
+| Farming, Crop Milestones | 97,864 B | 32,752 B | Same |
+| Farming, milestone marks, slots after tick | 5,652 B | 0 B | A button keeps its mark while its name is the same |
+
+A pickup that changes a count still works the whole shopping list out, about 14 KB with an offer open.
+
 ### Foraging results (Windows, JDK 25, 2026-12-22)
 
 Cells give **mean µs / worst µs / bytes** per owner per operation. A local foraging-only
@@ -574,8 +633,10 @@ only on change. No per-frame feature scan. FPS not measured.
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
-- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` use
-  `TitleMatch`, which also follows remote pattern corrections.
+- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` and
+  `features/garden` use `TitleMatch`, which also follows remote pattern corrections.
+- **A value observer runs on every change of the value.** The held farming tool changes with every harvest, because its
+  counter does. Compare what you read from it before working anything out.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first
   (island, distance, setting), then the text.
 - **Bundled data is parsed once** and kept in a static holder: a feature is activated again on every

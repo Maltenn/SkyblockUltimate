@@ -175,8 +175,9 @@ public final class FossilProfit implements Feature {
             refresh();
         }));
         InstantSource clock = context.service(InstantSource.class);
+        var title = new LineMatcher(FossilPatterns.MENU);
         context.on(MenuChanged.class, event -> {
-            var menu = event.menu().filter(m -> FossilPatterns.MENU.compiled().matcher(m.title().strip()).matches());
+            var menu = event.menu().filter(m -> title.matches(m.title().strip()));
             if (menu.isPresent()) trace.read(menu.get(), clock.millis());
             else trace.clear();
             live();

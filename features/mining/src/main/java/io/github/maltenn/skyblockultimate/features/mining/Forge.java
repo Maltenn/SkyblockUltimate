@@ -169,15 +169,17 @@ public final class Forge implements Feature {
     /** Reads the widget into the slots; true when anything changed. */
     boolean read(TabWidget widget, Instant now) {
         boolean changed = false;
+        var empty = new LineMatcher(MiningPatterns.FREE);
+        var busy = new LineMatcher(MiningPatterns.FORGE);
         for (String raw : widget.lines()) {
             String line = raw.strip();
-            Matcher free = MiningPatterns.FREE.compiled().matcher(line);
-            if (free.matches()) {
+            Matcher free = empty.match(line);
+            if (free != null) {
                 changed |= slots.remove(Integer.parseInt(free.group("slot"))) != null;
                 continue;
             }
-            Matcher m = MiningPatterns.FORGE.compiled().matcher(line);
-            if (!m.matches()) {
+            Matcher m = busy.match(line);
+            if (m == null) {
                 continue;
             }
             int index = Integer.parseInt(m.group("slot"));

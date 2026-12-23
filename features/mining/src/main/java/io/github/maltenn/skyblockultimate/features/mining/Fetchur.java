@@ -233,9 +233,9 @@ public final class Fetchur implements Feature {
     private void count() {
         carried = 0;
         if (inventory == null || request == null) return;
-        for (var slot : inventory.slots().entrySet()) {
-            if (slot.getKey() < 0 || slot.getKey() >= 36) continue;
-            var stack = slot.getValue();
+        for (int slot = 0; slot < 36; slot++) {
+            var stack = inventory.slots().get(slot);
+            if (stack == null) continue;
             String name = stack.name();
             if (name.indexOf('§') >= 0) name = MiningPatterns.COLOR.compiled().matcher(name).replaceAll("");
             if (request.ids().contains(stack.id()) || request.names().contains(name)) carried += stack.count();

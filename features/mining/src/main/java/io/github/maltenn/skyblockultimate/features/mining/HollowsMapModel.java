@@ -91,7 +91,7 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
         int i = s / HollowsTerrain.SIDE / HollowsTerrain.PART * SIDE + s % HollowsTerrain.SIDE / HollowsTerrain.PART;
         if (i == player || i == compass) return color(i);
         for (int k = 0; k < pins.size(); k++) if (pins.get(k).covers(i)) return color(i);
-        if (below && terrain.magma(s)) return ColorRef.argb(0xb0 << 24 | HollowsZone.MAGMA.argb & 0xffffff);
+        if (below && terrain.magma(s)) return shade(0xb0 << 24 | HollowsZone.MAGMA.argb & 0xffffff);
         HollowsZone zone = zones.get(i);
         int level = below ? 0 : terrain.level(s);
         int alpha = level == 0 && !walked.get(i) ? 0x30 : SEEN[level];
@@ -99,7 +99,17 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
     }
 
     private ColorRef tint(int rgb, int alpha) {
-        return ColorRef.argb((below ? alpha / 2 : alpha) << 24 | rgb & 0xffffff);
+        return shade((below ? alpha / 2 : alpha) << 24 | rgb & 0xffffff);
+    }
+
+    /** The map asks for thousands of squares in about a hundred colours, so each colour is made once. */
+    private static final ColorRef.Fixed[] SHADES = new ColorRef.Fixed[256];
+
+    static ColorRef shade(int argb) {
+        int at = argb * 0x9e3779b9 >>> 24;
+        var known = SHADES[at];
+        if (known == null || known.argb() != argb) SHADES[at] = known = new ColorRef.Fixed(argb);
+        return known;
     }
 
     private static HollowsMapModel preview() {

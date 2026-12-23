@@ -23,7 +23,12 @@ final class CropMilestones {
     private final Map<String, Long> rates = new HashMap<>();
     private final Map<String, String> lastTab = new HashMap<>();
     private final Set<String> menuTotals = new HashSet<>();
+    private final Map<String, Known> progress = new HashMap<>();
+    private Hint hint;
     private boolean identified;
+
+    private record Known(long count, MilestoneTable.Progress progress) {}
+    private record Hint(String crop, long seconds, boolean measured, String text) {}
 
     CropMilestones(Tracker tracker, Triggers triggers) {
         this.tracker = tracker;
@@ -181,16 +186,27 @@ final class CropMilestones {
         return total;
     }
 
+    /** The lines of one milestones page. */
+    static final class Page {
+        private final LineMatcher harvest = new LineMatcher(GardenPatterns.HARVEST);
+        private final LineMatcher total = new LineMatcher(GardenPatterns.TOTAL);
+    }
+
     void menu(String name, List<String> lore) {
+        menu(name, lore, new Page());
+    }
+
+    void menu(String name, List<String> lore, Page page) {
         Matcher item = GardenPatterns.ICON.compiled().matcher(GardenTab.name(name));
         String crop = item.matches() ? canonical(item.group(1)) : canonical(name.strip());
         Long count = null;
         for (String line : lore) {
-            Matcher harvest = GardenPatterns.HARVEST.compiled().matcher(line.strip());
-            Matcher total = GardenPatterns.TOTAL.compiled().matcher(line.strip());
-            if (harvest.matches()) {
+            String text = line.strip();
+            Matcher harvest = page.harvest.of(text);
+            Matcher total = harvest != null ? null : page.total.of(text);
+            if (harvest != null) {
                 crop = canonical(harvest.group(1));
-            } else if (total.matches()) {
+            } else if (total != null) {
                 count = GardenTab.number(total.group(1)).orElseThrow();
             }
         }
@@ -201,7 +217,18 @@ final class CropMilestones {
     }
 
     Optional<MilestoneTable.Progress> progress(String crop) {
-        return Optional.ofNullable(counts.get(crop)).map(n -> MilestoneTable.CROPS.get(crop).progress(n));
+        Long count = counts.get(crop);
+        return count == null ? Optional.empty() : Optional.of(known(crop, count));
+    }
+
+    /** One crop is farmed at a time: the others keep what was worked out for their count. */
+    private MilestoneTable.Progress known(String crop, long count) {
+        Known last = progress.get(crop);
+        if (last == null || last.count != count) {
+            last = new Known(count, MilestoneTable.CROPS.get(crop).progress(count));
+            progress.put(crop, last);
+        }
+        return last.progress;
     }
 
     /** Compare fractional hours before rounding the display. Ties follow the sorted crop names. */
@@ -214,7 +241,7 @@ final class CropMilestones {
             if (!counts.containsKey(crop)) {
                 continue;
             }
-            var progress = entry.getValue().progress(counts.get(crop));
+            var progress = known(crop, counts.get(crop));
             long rate = rates.getOrDefault(crop, CropRanking.defaultRate(entry.getValue()));
             double hours = (double) progress.remaining() / rate;
             if (hours > 0 && hours < fastest) {
@@ -223,7 +250,12 @@ final class CropMilestones {
                 seconds = progress.seconds(rate);
             }
         }
-        return winner.isEmpty() ? "" : winner + " " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds))
-                + (rates.containsKey(winner) ? "" : " (default)");
+        if (winner.isEmpty()) return "";
+        boolean measured = rates.containsKey(winner);
+        if (hint == null || !hint.crop.equals(winner) || hint.seconds != seconds || hint.measured != measured) {
+            hint = new Hint(winner, seconds, measured, winner + " " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds))
+                    + (measured ? "" : " (default)"));
+        }
+        return hint.text;
     }
 }

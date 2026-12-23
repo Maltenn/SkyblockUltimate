@@ -130,6 +130,8 @@ public final class MiningQuiet implements Feature {
     }
 
     private Long parse(String line) {
+        // A corrected expression may be worded differently, so it always runs.
+        if (!line.contains("Heat") && HollowsPatterns.HEAT.regex().equals(skyblock.compiled(HollowsPatterns.HEAT).pattern())) return null;
         var match = skyblock.compiled(HollowsPatterns.HEAT).matcher(line);
         if (!match.matches()) return null;
         String value = match.group("heat");

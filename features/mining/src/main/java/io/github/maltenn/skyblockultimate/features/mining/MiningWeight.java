@@ -23,7 +23,6 @@ import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.Reading;
 import io.github.maltenn.skyblockultimate.features.mining.WeightInputs.State;
 import java.time.InstantSource;
 import java.time.ZoneId;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -61,6 +60,7 @@ public final class MiningWeight implements Feature {
     private WeightHistory history;
     private WeightCosts costs;
     private String error;
+    private final Set<String> islands = new HashSet<>();
     private String profile;
     private WeightMath last;
 
@@ -105,7 +105,13 @@ public final class MiningWeight implements Feature {
                 var old = inputs.get("xp");
                 if (xp.amount() == old.amount() && old.state() == xp.state()) return;
                 inputs.put("xp", xp);
-                changed(old.present() ? Change.LIVE : Change.CORRECTION);
+                if (!old.present()) {
+                    changed(Change.CORRECTION);
+                    return;
+                }
+                // This comes with every block, so only the one reading is written. The later one counts in load.
+                if (attached()) tracker.setLabel("xp", inputs.encode("xp"));
+                refresh(Change.LIVE);
             });
         });
         for (var setting : List.of(CARD, MISC, COLLECTIONS, STEP, DAYS, ISLANDS, COSTS)) {
@@ -120,6 +126,8 @@ public final class MiningWeight implements Feature {
     }
 
     private void configure() {
+        islands.clear();
+        for (String name : settings.get(ISLANDS).split(",")) islands.add(name.strip());
         try {
             costs = WeightCosts.DEFAULT.override(settings.get(COSTS));
             error = "";
@@ -143,7 +151,8 @@ public final class MiningWeight implements Feature {
         values.get(CrystalNucleus.RUNS).ifPresent(n -> counters.put("nucleus", n));
         last = null;
         history = new WeightHistory(tracker);
-        inputs = attached() ? WeightInputs.decode(tracker.label("inputs").orElse("")) : new WeightInputs();
+        inputs = attached() ? WeightInputs.decode(tracker.label("inputs").orElse("") + ";"
+                + tracker.label("xp").orElse("")) : new WeightInputs();
         if (attached()) {
             if (pending != null) inputs.merge(pending);
             for (var type : Powder.Type.values()) {
@@ -257,10 +266,9 @@ public final class MiningWeight implements Feature {
         positive("today", gains.today() / 100.0);
         positive("per_hour", gains.hourly());
         String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
-        if (settings.get(CARD) && score.ready() && Arrays.stream(settings.get(ISLANDS).split(","))
-                .anyMatch(name -> name.strip().equals(island))) {
-            card.set(WeightCard.build(score, gains, inputs, costs, coop, misc, clock.millis(),
-                    values.get(Hotm.TIER).map(Object::toString).orElse(""), history.recent(), error));
+        if (settings.get(CARD) && score.ready() && islands.contains(island)) {
+            card.set(WeightCard.build(gains, new WeightCard.Details(score, inputs, inputs.version(), costs, coop, misc,
+                    clock.millis(), values.get(Hotm.TIER).map(Object::toString).orElse(""), history, error)));
         } else card.clear();
     }
 

@@ -108,10 +108,14 @@ public final class AreaWalls implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
         MiningTab.watch(context, "Commissions", widget -> {
-            wanted.clear();
+            var next = new LinkedHashSet<String>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
-                CommissionPlaces.placeFor(job, MiningTab.CRYSTAL_HOLLOWS).ifPresent(wanted::add);
+                CommissionPlaces.placeFor(job, MiningTab.CRYSTAL_HOLLOWS).ifPresent(next::add);
             }
+            // Progress alone changes nothing here, and the player's position is read four ticks later anyway.
+            if (List.copyOf(next).equals(List.copyOf(wanted))) return;
+            wanted.clear();
+            wanted.addAll(next);
             refresh();
         });
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Zone border")

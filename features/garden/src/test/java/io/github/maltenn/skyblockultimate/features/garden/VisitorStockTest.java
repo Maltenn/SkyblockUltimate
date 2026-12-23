@@ -187,4 +187,45 @@ class VisitorStockTest {
         for (var key : List.of(MISSING, ITEMS, TOTAL, COVERED, UNREAD, TEXT, NEXT, CARD))
             assertTrue(values.get(key).isEmpty());
     }
+
+    @Test void agingSacksAndOtherProfilesReachAnUnchangedInventory(@TempDir Path folder) {
+        long[] now = {3_600_000};
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder.resolve("aging"), () -> Instant.ofEpochMilli(now[0]), module);
+        game.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        values = game.session().values();
+        sacks = values.publish(SackStock.STOCK);
+        tab("Sam");
+        open();
+        inventory(2);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Hay", Optional.of("HAY"), 8, true, now[0]))));
+        assertEquals(16L, values.get(ITEMS).orElseThrow());
+        game.kernel().settings().set(HOURS, 1L);
+        assertFalse(old());
+        now[0] += 3_600_000;
+        inventory(2);
+        assertFalse(old());
+        now[0]++;
+        inventory(2);
+        assertTrue(old());
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Hay", Optional.of("HAY"), 8, true, now[0]))));
+        assertFalse(old());
+        // Any menu moves it along too.
+        now[0] += 3_600_001;
+        game.accept(new Facts.MenuOpened(2, GameText.of("Bazaar"), 54));
+        assertTrue(old());
+        // The inventory was counted before the other profile had an offer.
+        game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
+        assertTrue(values.get(ITEMS).isEmpty());
+        inventory(3);
+        inventory(3);
+        open();
+        assertEquals(22L, values.get(ITEMS).orElseThrow());
+    }
+
+    private boolean old() {
+        return values.get(CARD).orElseThrow().toString().contains("~");
+    }
 }

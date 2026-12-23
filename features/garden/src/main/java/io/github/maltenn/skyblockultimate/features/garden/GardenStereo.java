@@ -19,7 +19,9 @@ public final class GardenStereo implements Feature {
     static final ValueKey<Boolean> FITS = ValueKey.of("garden.disc_fits", Boolean.class);
     static final ValueKey<String> SUGGEST = ValueKey.of("garden.disc_suggestion", String.class);
     private static final ValueKey<Boolean> AWAY = ValueKey.of("garden.disc_away", Boolean.class);
+    private static final TitleMatch STEREO = new TitleMatch(GardenIconPatterns.STEREO);
     private static final int PLAYING = 0x80FFAC42;
+    private static final int SLOTS = 36;
     private static final int AIM = 0x8053D495;
     private Values values;
     private Settings settings;
@@ -85,15 +87,12 @@ public final class GardenStereo implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         inventory = null;
         boolean capable = false;
-        int best = Integer.MAX_VALUE;
-        for (var entry : snapshot.slots().entrySet()) {
-            if (entry.getKey() >= best || !VacuumRead.vacuum(entry.getValue())) continue;
-            String name = GardenDisc.playing(entry.getValue().lore());
-            capable |= name != null || entry.getValue().id().equals("HOOVERIUS");
-            if (name != null) {
-                best = entry.getKey();
-                inventory = name;
-            }
+        // The first disc in slot order counts. Asking for each slot makes no object.
+        for (int slot = 0; slot < SLOTS && inventory == null; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item == null || !VacuumRead.vacuum(item)) continue;
+            inventory = GardenDisc.playing(item.lore());
+            capable |= inventory != null || item.id().equals("HOOVERIUS");
         }
         // A basic vacuum has no disc information. Keep the last reading, but hide it
         // when a complete inventory snapshot shows no player for that disc.
@@ -103,7 +102,7 @@ public final class GardenStereo implements Feature {
     }
 
     private void menu(Optional<Menu> current) {
-        open = current.filter(m -> GardenIconPatterns.STEREO.compiled().matcher(m.title()).matches()).orElse(null);
+        open = current.filter(m -> STEREO.test(m.title())).orElse(null);
         if (open == null) {
             menuName = null;
             clearGuides();

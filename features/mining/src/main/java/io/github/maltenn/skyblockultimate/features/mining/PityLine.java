@@ -15,7 +15,7 @@ final class PityLine {
     record Reading(long current, long max) {}
 
     static Optional<Reading> parse(String line) {
-        var match = LINE.compiled().matcher(MiningPatterns.COLOR.compiled().matcher(line).replaceAll(""));
+        var match = LINE.compiled().matcher(line.indexOf('§') < 0 ? line : MiningPatterns.COLOR.compiled().matcher(line).replaceAll(""));
         if (!match.matches()) return Optional.empty();
         try {
             long current = Long.parseLong(match.group("current").replace(",", ""));

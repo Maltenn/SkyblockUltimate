@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /** Commission names are data. The widget syntax belongs to Commissions. */
 final class CommissionTargets {
@@ -83,11 +84,26 @@ final class CommissionTargets {
         }
     }
 
+    private record Read(List<String> lines, Pattern pattern, List<Target> targets) {}
+
+    /** The widget last read. Five features ask for the same lines, one after the other. */
+    private static volatile Read last;
+
     static List<Target> open(List<String> lines) {
+        var pattern = MiningPatterns.COMMISSION.compiled();
+        var before = last;
+        if (before != null && before.pattern == pattern && before.lines.equals(lines)) return before.targets;
+        var targets = read(lines);
+        last = new Read(List.copyOf(lines), pattern, targets);
+        return targets;
+    }
+
+    private static List<Target> read(List<String> lines) {
+        var commission = new LineMatcher(MiningPatterns.COMMISSION);
         List<Target> targets = new ArrayList<>();
         for (String line : lines) {
-            var match = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
-            if (!match.matches()) {
+            var match = commission.match(line.strip());
+            if (match == null) {
                 continue;
             }
             String state = match.group("state");

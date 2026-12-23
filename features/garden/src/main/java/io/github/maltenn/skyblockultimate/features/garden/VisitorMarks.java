@@ -72,6 +72,7 @@ final class VisitorMarks {
         List<Mark> marks = new ArrayList<>();
         for (String name : waiting) {
             var group = byName.get(name);
+            if (group.tags.isEmpty() && group.bodies.isEmpty()) continue;
             List<Mark> candidates = new ArrayList<>();
             Set<Integer> paired = new HashSet<>();
             for (var tag : group.tags) {

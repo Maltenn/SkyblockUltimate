@@ -20,6 +20,7 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     static final ValueKey<Long> PAST = ValueKey.of("garden.xp_past_max", Long.class);
     static final ValueKey<Long> SESSION = ValueKey.of("garden.xp_session", Long.class);
     static final ValueKey<String> ROW = ValueKey.of("garden.level_row", String.class);
+    private static final TitleMatch LEVELS = new TitleMatch(MENU);
     private static final String LABEL = "total";
     private static final class Visit { long gain; }
     private static final Kept<Visit> VISIT = new Kept<>(Visit::new);
@@ -83,9 +84,10 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     }
 
     private void menu(Menu menu) {
-        if (!MENU.compiled().matcher(menu.title()).matches()) return;
+        if (!LEVELS.test(menu.title())) return;
+        var name = new LineMatcher(NAME);
         for (var item : menu.items()) {
-            if (!NAME.compiled().matcher(item.name()).matches()) continue;
+            if (!name.matches(item.name())) continue;
             var xp = GardenXp.read(item.lore(), text -> state.reportUnparsed("garden.level", text));
             if (xp != null) {
                 replace(xp);

@@ -11,6 +11,7 @@ import java.util.OptionalLong;
 final class VacuumBag {
     // UNVERIFIED: docs/game/farming-garden.md (wiki).
     static final long LIMIT = 40;
+    private static final int SLOTS = 36;
     private static final long PER_PEST = 5;
 
     static long fortune(long pests) {
@@ -66,11 +67,11 @@ final class VacuumBag {
 
     void inventory(Map<Integer, SkyblockItem> items) {
         snapshotAfterHeld = true;
-        slots.keySet().removeIf(slot -> !items.containsKey(slot));
-        items.forEach((slot, item) -> {
-            if (VacuumRead.vacuum(item)) slots.put(slot, read(item, slots.get(slot)));
+        for (int slot = 0; slot < SLOTS; slot++) {
+            var item = items.get(slot);
+            if (item != null && VacuumRead.vacuum(item)) slots.put(slot, read(item, slots.get(slot)));
             else slots.remove(slot);
-        });
+        }
         if (slots.isEmpty()) {
             away = true;
         } else if (held == null || held.pests().isEmpty()) {

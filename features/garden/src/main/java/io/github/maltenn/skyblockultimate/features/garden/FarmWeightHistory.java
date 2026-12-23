@@ -14,6 +14,8 @@ final class FarmWeightHistory {
     private BigDecimal start;
     private BigDecimal sessionStart;
     private long saved = -60000;
+    /** The lines of {@link #recent}, null after a change. */
+    private List<String> recent;
 
     FarmWeightHistory(Tracker tracker) {
         this.tracker = tracker;
@@ -59,7 +61,9 @@ final class FarmWeightHistory {
             }
             tracker.setLabel("day", prefix + start);
         }
-        closes.put(day, FarmWeightMath.round(total).movePointRight(2).longValue());
+        long close = FarmWeightMath.round(total).movePointRight(2).longValue();
+        Long before = closes.put(day, close);
+        if (before == null || before != close || closes.size() > days) recent = null;
         while (closes.size() > days) closes.pollFirstEntry();
         if (now - saved >= 60000) {
             save();
@@ -75,7 +79,8 @@ final class FarmWeightHistory {
     }
 
     List<String> recent() {
-        return closes.descendingMap().entrySet().stream().limit(7)
+        if (recent == null) recent = closes.descendingMap().entrySet().stream().limit(7)
                 .map(e -> e.getKey() + "  " + BigDecimal.valueOf(e.getValue(), 2)).toList();
+        return recent;
     }
 }

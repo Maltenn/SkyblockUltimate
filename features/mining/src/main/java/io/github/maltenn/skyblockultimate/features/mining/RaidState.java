@@ -15,21 +15,28 @@ final class RaidState {
     // The sidebar clock alone changes about every 8.3 s, so a shorter wait could end a quiet raid.
     private static final long QUIET = 30_000;
     private final EnumSet<Edge> sent = EnumSet.noneOf(Edge.class);
-    private final TextMemo<Reading> sidebar = new TextMemo<>(RaidState::parse);
+    private final TextMemo<Reading> sidebar = new TextMemo<>(this::parse);
+    private final LineMatcher name = new LineMatcher(GoblinPatterns.EVENT_NAME);
+    private final LineMatcher hint = new LineMatcher(GoblinPatterns.RAID_HINT);
+    private final LineMatcher where = new LineMatcher(GoblinPatterns.EVENT_ZONE);
+    private final LineMatcher left = new LineMatcher(GoblinPatterns.RAID_REMAINING);
+    private final LineMatcher own = new LineMatcher(GoblinPatterns.RAID_KILLS);
 
     private record Reading(boolean raid, String zone, Long remaining, Long kills) {}
 
-    private static Reading parse(String raw) {
+    private static final Reading NOTHING = new Reading(false, null, null, null);
+
+    private Reading parse(String raw) {
         String line = raw.strip();
-        var event = GoblinPatterns.EVENT_NAME.compiled().matcher(line);
-        boolean raid = event.matches() && "GOBLIN RAID".equals(event.group("event"))
-                || GoblinPatterns.RAID_HINT.compiled().matcher(line).matches();
-        var area = GoblinPatterns.EVENT_ZONE.compiled().matcher(line);
-        var count = GoblinPatterns.RAID_REMAINING.compiled().matcher(line);
-        var mine = GoblinPatterns.RAID_KILLS.compiled().matcher(line);
-        return new Reading(raid, area.matches() ? area.group("zone") : null,
-                count.matches() ? MiningTab.number(count.group("left")).orElse(-1) : null,
-                mine.matches() ? MiningTab.number(mine.group("kills")).orElse(-1) : null);
+        var event = name.match(line);
+        boolean raid = event != null && "GOBLIN RAID".equals(event.group("event")) || hint.matches(line);
+        var area = where.match(line);
+        var count = left.match(line);
+        var mine = own.match(line);
+        if (!raid && area == null && count == null && mine == null) return NOTHING;
+        return new Reading(raid, area == null ? null : area.group("zone"),
+                count == null ? null : MiningTab.number(count.group("left")).orElse(-1),
+                mine == null ? null : MiningTab.number(mine.group("kills")).orElse(-1));
     }
     private boolean active;
     private boolean fromChat;

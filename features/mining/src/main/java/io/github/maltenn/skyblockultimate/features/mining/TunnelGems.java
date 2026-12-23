@@ -118,11 +118,15 @@ public final class TunnelGems implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(waypoints.onChange(this::refresh));
         MiningTab.watch(context, "Commissions", widget -> {
-            wanted.clear();
+            var asked = new LinkedHashSet<Gem.Type>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
                 String name = CommissionPlaces.gem(job.commission()).orElse("");
-                for (Gem.Type gem : Gem.Type.values()) if (gem.label().equals(name)) wanted.add(gem);
+                for (Gem.Type gem : Gem.Type.values()) if (gem.label().equals(name)) asked.add(gem);
             }
+            // Progress alone changes nothing here, and the veins are looked at twice a second anyway.
+            if (List.copyOf(asked).equals(List.copyOf(wanted))) return;
+            wanted.clear();
+            wanted.addAll(asked);
             refresh();
         });
         context.on(BlockBroken.class, event -> {

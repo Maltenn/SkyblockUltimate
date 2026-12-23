@@ -50,7 +50,7 @@ final class Gem {
             .collect(Collectors.joining("|")) + ") Gemstone";
     /** Source: SkyHanni SackApi.kt; OBSERVED. Glyph per gem from Marc's recording 2026-12-17 (Amber U+E015,
      * Topaz U+E01C; SkyHanni's REGEX-TEST lines have those two the other way round). */
-    static final TextPattern GEM_NAME = TextPattern.of("item.mining.gem_name",
+    static final TextPattern GEM_NAME = TextPattern.anchored("item.mining.gem_name", " Gemstone",
             GLYPH + "(?<tier>Rough|Flawed|Fine|Flawless|Perfect) " + NAME,
             "Rough Ruby Gemstone", "❤ Flawed Ruby Gemstone", "☘ Fine Jade Gemstone",
             "\uE053 Rough Jade Gemstone", "\uE015 Rough Amber Gemstone", "\uE01C Rough Topaz Gemstone",
@@ -59,8 +59,13 @@ final class Gem {
             "\uE00C Rough Aquamarine Gemstone", "\uE054 Flawed Citrine Gemstone", "\uE051 Fine Peridot Gemstone");
 
     static Optional<Hit> parse(String name) {
-        var match = GEM_NAME.compiled().matcher(name);
-        if (!match.matches()) return Optional.empty();
+        return parse(name, new LineMatcher(GEM_NAME));
+    }
+
+    /** @param names a matcher of {@link #GEM_NAME}, for many names in a row */
+    static Optional<Hit> parse(String name, LineMatcher names) {
+        var match = names.match(name);
+        if (match == null) return Optional.empty();
         return byId((match.group("tier") + "_" + match.group("gem")).toUpperCase(Locale.ROOT) + "_GEM");
     }
 

@@ -130,4 +130,43 @@ class FarmWeightMathTest {
         medals(1200, 0, 0);
         check(750, "750.00");
     }
+
+    @Test void aHarvestGivesTheSameScoreAsAFullOne() {
+        for (boolean profile : List.of(false, true)) {
+            for (boolean pests : List.of(false, true)) {
+                hundred();
+                for (String id : DEFAULT.crops().keySet()) set("profile." + id, 3_000_000);
+                set("pest.Cricket", 90_000);
+                set("pest.Fly", 400_000);
+                set("anita_tier", 3);
+                var live = score(inputs, DEFAULT, profile, pests);
+                for (String id : DEFAULT.crops().keySet()) {
+                    inputs.gain(id, 123_457);
+                    live = live.gained(id, inputs, DEFAULT, profile, pests);
+                    assertEquals(score(inputs, DEFAULT, profile, pests), live, id);
+                }
+            }
+        }
+    }
+
+    @Test void aFirstHarvestOfAnUnknownCropCounts() {
+        set("WHEAT", 10_000_000);
+        var before = score(inputs, DEFAULT, false, true);
+        inputs.gain("CACTUS", 500_000);
+        assertEquals(score(inputs, DEFAULT, false, true), before.gained("CACTUS", inputs, DEFAULT, false, true));
+    }
+
+    @Test void aCardIsNewOnlyWhenItReadsDifferently() {
+        set("WHEAT", 10_000_000);
+        var score = score(inputs, DEFAULT, false, true);
+        var gains = new FarmWeightHistory.Gains(1, 1, 1);
+        var card = FarmWeightCard.build(score, gains, List.of("day"), 30_001, "");
+        assertEquals(card, FarmWeightCard.build(score, gains, List.of("day"), 60_000, ""));
+        var older = FarmWeightCard.build(score, gains, List.of("day"), 60_001, "");
+        assertNotEquals(card, older);
+        assertNotEquals(card.details(), older.details());
+        assertNotEquals(card, FarmWeightCard.build(score, gains, List.of("other"), 30_001, ""));
+        inputs.gain("WHEAT", 1);
+        assertNotEquals(card, FarmWeightCard.build(score(inputs, DEFAULT, false, true), gains, List.of("day"), 30_001, ""));
+    }
 }

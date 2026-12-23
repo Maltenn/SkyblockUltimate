@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Supplier;
 
 @RegisterFeature(id = "garden.plot_cost", islands = {"garden"})
 public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
@@ -76,7 +77,9 @@ public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
     private MenuPanels panels;
     private SlotOverlays overlays;
     private final List<Subscription> views = new ArrayList<>();
-    private Map<List<String>, PlotCostCards.Tips> tips = Map.of();
+    private Map<List<String>, Supplier<PlotCostCards.Tips>> tips = Map.of();
+    /** Lines already made from {@link #tips}: a tooltip asks for them every frame. */
+    private final Map<List<String>, PlotCostCards.Tips> madeTips = new HashMap<>();
     private PlotSheet sheet;
     private Menu open;
 
@@ -199,6 +202,7 @@ public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
         views.forEach(Subscription::close);
         views.clear();
         tips = Map.of();
+        madeTips.clear();
     }
 
     private void show(PlotCostCards cards, PlotPricing.Plan plan, List<Entry> pending) {
@@ -206,22 +210,24 @@ public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
             Element panel = cards.panel(plan);
             views.add(panels.add(owner, contents -> open.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY));
         }
-        var hover = new HashMap<Integer, Element>();
+        var hover = new HashMap<Integer, Entry>();
         var marks = new HashMap<Integer, Optional<SlotDecoration>>();
-        var lines = new HashMap<List<String>, PlotCostCards.Tips>();
+        var lines = new HashMap<List<String>, Supplier<PlotCostCards.Tips>>();
         for (Entry entry : pending) {
             int slot = entry.slot();
-            if (settings.get(HOVER)) hover.put(slot, cards.hover(entry));
+            if (settings.get(HOVER)) hover.put(slot, entry);
             var mark = cards.mark(entry);
             if (mark.isPresent()) marks.put(slot, mark);
             if (settings.get(TOOLTIP)) entry.cost().ifPresent(cost ->
-                    lines.put(open.item(slot).orElseThrow().lore(), cards.tips(cost)));
+                    lines.put(open.item(slot).orElseThrow().lore(), () -> cards.tips(cost)));
         }
         tips = Map.copyOf(lines);
+        madeTips.clear();
         if (!hover.isEmpty()) {
-            var bySlot = Map.copyOf(hover);
-            views.add(panels.addHover(owner, (menu, item, shift) -> menu.equals(open)
-                    ? bySlot.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));
+            // A card is made when its plot is hovered. New prices, settings or contents replace the whole view.
+            var made = new HashMap<Integer, Element>();
+            views.add(panels.addHover(owner, (menu, item, shift) -> menu.equals(open) && hover.containsKey(item.slot())
+                    ? made.computeIfAbsent(item.slot(), slot -> cards.hover(hover.get(slot))) : Element.EMPTY));
         }
         if (!marks.isEmpty()) {
             var bySlot = Map.copyOf(marks);
@@ -235,6 +241,7 @@ public final class PlotCosts implements Feature, Tooltips.ShiftProvider {
     @Override public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
         var tip = open == null ? null : tips.get(lore);
         if (tip == null) return List.of();
-        return shift ? tip.shift() : tip.normal();
+        var made = madeTips.computeIfAbsent(lore, ignored -> tip.get());
+        return shift ? made.shift() : made.normal();
     }
 }

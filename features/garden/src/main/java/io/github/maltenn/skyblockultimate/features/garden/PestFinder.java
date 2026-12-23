@@ -83,12 +83,14 @@ public final class PestFinder implements Feature {
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt, Skyblocker GardenPlots.java; VERIFIED */
     static final TextPattern CONFIGURE = TextPattern.of("menu.garden.configure_plots",
             "Configure Plots", "Configure Plots");
+    /** Five features ask for this title. */
+    static final TitleMatch CONFIGURE_MENU = new TitleMatch(CONFIGURE);
     /**
      * Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni PestApi.kt (inventory), SkyOcean DeskPestHighlight.kt; VERIFIED.
      * The pest icon is private-use (removed by CleanText, leaving two spaces); the optional ൠ is the
      * form SkyOcean matches, kept so a visible glyph does not break the read.
      */
-    static final TextPattern LORE = TextPattern.of("menu.garden.plot_pests",
+    static final TextPattern LORE = TextPattern.anchored("menu.garden.plot_pests", "This plot has ",
             "(?:ൠ )?This plot has (?<count>\\d+) +(?:ൠ +)?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!",
             "This plot has 5  Pests!", "ൠ This plot has 2 ൠ Pests!");
     static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // SkyHanni PestParticleWaypoint.kt; not in a capture.
@@ -327,19 +329,21 @@ public final class PestFinder implements Feature {
     }
 
     private void readMenu(Menu screen) {
-        if (!CONFIGURE.compiled().matcher(screen.title()).matches()) return;
+        if (!CONFIGURE_MENU.test(screen.title())) return;
         String before = grid.layout();
+        var plot = new LineMatcher(SprayPatterns.MENU_PLOT);
+        var pests = new LineMatcher(LORE);
         for (var item : screen.items()) {
-            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
-            if (!match.matches()) continue;
+            var match = plot.of(item.name());
+            if (match == null) continue;
             String name = match.group("plot").strip();
             var cell = new PlotGrid.Cell(item.slot() % 9 - 2, item.slot() / 9);
             if (cell.col() < 0 || cell.col() > 4 || cell.row() > 4 || cell.equals(new PlotGrid.Cell(2, 2))) continue;
             grid.learn(name, cell);
             menu.remove(name);
             for (String line : item.lore()) {
-                var lore = LORE.compiled().matcher(line.strip());
-                if (lore.matches()) {
+                var lore = pests.of(line.strip());
+                if (lore != null) {
                     menu.put(name, new PlotCounts.Reading(count(lore.group("count")), clock.millis()));
                     break;
                 }

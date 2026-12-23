@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -52,7 +53,26 @@ public final class VisitorStock implements Feature {
     // The list is for shopping in the Hub, so it must survive the way there.
     private static final class Trip {
         final VisitorStockBook book = new VisitorStockBook();
-        Map<String, Long> inventory = Map.of();
+        private final TextMemo<String> names = new TextMemo<>(VisitorStockBook::byName);
+        private InventorySnapshot seen;
+        /** Null until somebody asks: without an offer nobody does. */
+        private Map<String, Long> counts = Map.of();
+
+        /** False when every slot holds as many of the same item as before, as after a harvest counted on a tool. */
+        boolean take(InventorySnapshot next) {
+            boolean changed = seen == null || !VisitorStockBook.sameCounts(seen, next);
+            seen = next;
+            if (changed) counts = null;
+            return changed;
+        }
+
+        Map<String, Long> inventory() {
+            if (counts == null) {
+                names.begin();
+                counts = VisitorStockBook.count(seen, names);
+            }
+            return counts;
+        }
     }
 
     private static final Kept<Trip> KEPT = new Kept<>(Trip::new);
@@ -72,6 +92,8 @@ public final class VisitorStock implements Feature {
     private Recipes recipes;
     private boolean seenInventory, seenSacks;
     private boolean arriving;
+    /** The recipes the list was last worked out with. */
+    private long planned;
     private Map<String, VisitorStockBook.Visitor> previous = Map.of();
     private ValuePublisher<Long> craftable;
     private ValuePublisher<Double> craftCost;
@@ -125,9 +147,9 @@ public final class VisitorStock implements Feature {
         }));
         context.on(MenuChanged.class, event -> read(event.menu()));
         context.on(InventorySnapshot.class, event -> {
-            trip.inventory = VisitorStockBook.count(event);
+            boolean changed = trip.take(event);
             if (!seenInventory) settle();
-            if (!trip.book.empty()) refresh(seenInventory);
+            if (!trip.book.empty() && (changed || !seenInventory || outdated())) refresh(seenInventory);
             seenInventory = true;
         });
         context.on(PricesUpdated.class, ignored -> {
@@ -178,10 +200,17 @@ public final class VisitorStock implements Feature {
     }
 
     private void read(Optional<Menu> open) {
+        boolean before = current != null;
         menu = open;
         current = island().equals("garden") ? open.flatMap(m ->
                 VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(trip.book::read).orElse(null) : null;
-        refresh();
+        // Any other menu changes nothing on the list.
+        if (before || current != null || outdated()) refresh();
+    }
+
+    /** Whether the same offers and stock would read differently now: older sacks or newly loaded recipes. */
+    private boolean outdated() {
+        return !trip.book.empty() && (clock.millis() >= trip.book.freshUntil() || recipes.version() != planned);
     }
 
     private void closePanel() {
@@ -211,7 +240,8 @@ public final class VisitorStock implements Feature {
             triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
             return;
         }
-        var result = trip.book.calculate(settings.get(INVENTORY) ? trip.inventory : Map.of(), sacks, prices,
+        planned = recipes.version();
+        var result = trip.book.calculate(settings.get(INVENTORY) ? trip.inventory() : Map.of(), sacks, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
                 settings.get(HOURS), settings.get(SKIP), recipes,
                 settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0);

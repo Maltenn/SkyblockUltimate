@@ -48,7 +48,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RegisterFeature(id = "mining.gem_profit", islands = {
         MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT})
@@ -107,6 +106,15 @@ public final class GemProfit implements Feature {
         return ValueKey.of("mining.gem_" + type.id() + suffix, Long.class);
     }
 
+    private static final Comparator<Row> MOST = Comparator.comparingLong(Row::coins).reversed();
+    private static final Type[] TYPES = Type.values();
+    /** Made once, as the card asks for each of them whenever it is drawn anew. */
+    private static final Map<Type, ValueKey<Long>> COINS = new EnumMap<>(Type.class);
+
+    static {
+        for (Type type : TYPES) COINS.put(type, key(type, "_coins"));
+    }
+
     private final Map<Type, Output> outputs = new EnumMap<>(Type.class);
     private ValuePublisher<Card> card;
     private ValuePublisher<Long> profit;
@@ -131,6 +139,7 @@ public final class GemProfit implements Feature {
     private Tracker tracker;
     private Tracker powder;
     private GemPrices prices;
+    private final LineMatcher names = new LineMatcher(Gem.GEM_NAME);
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
@@ -180,9 +189,9 @@ public final class GemProfit implements Feature {
         unpriced = context.own(values.publish(UNPRICED));
         pristineShare = context.own(values.publish(PRISTINE_SHARE));
         perBlock = context.own(values.publish(PER_BLOCK));
-        for (Type type : Type.values()) {
+        for (Type type : TYPES) {
             outputs.put(type, new Output(context.own(values.publish(key(type, ""))),
-                    context.own(values.publish(key(type, "_coins")))));
+                    context.own(values.publish(COINS.get(type)))));
         }
         travel();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> travel()));
@@ -211,7 +220,10 @@ public final class GemProfit implements Feature {
             tracker.add("powder_start", powderSession());
             travel();
         }));
-        context.on(PricesUpdated.class, ignored -> publish(false));
+        context.on(PricesUpdated.class, ignored -> {
+            prices.forget();
+            publish(false);
+        });
         context.on(InventorySnapshot.class, this::inventory);
         context.on(ChatReceived.class, this::sacks);
         context.on(BlockBroken.class, event -> {
@@ -223,6 +235,7 @@ public final class GemProfit implements Feature {
         });
         context.own(context.service(ChatPatterns.class).on(context.featureId(), PROC, this::proc));
         context.scheduler().every(20, () -> {
+            prices.forget(); // the item list sends no event when it changes
             if (running || tracker.session("pristine") > 0 || lastProfit > 0) publish(false);
         });
         context.own(context.service(Hud.class).add(widget()));
@@ -258,7 +271,7 @@ public final class GemProfit implements Feature {
         var fields = new HashMap<String, Object>();
         fields.put("gem", type.label());
         fields.put("count", count);
-        prices.choose(type, settings.get(PRICE_SOURCE), settings.get(SELL_TIER))
+        prices.current(type, settings.get(PRICE_SOURCE), settings.get(SELL_TIER))
                 .ifPresent(choice -> fields.put("value", Math.round(units * choice.perRough())));
         triggers.fire(Id.of("mining.gem_pristine"), fields);
         if (settings.get(PRISTINE_ALERT)) ping(count);
@@ -296,9 +309,12 @@ public final class GemProfit implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         if (!settings.get(COUNT_INVENTORY)) return;
         var reading = new Reading();
-        for (var item : snapshot.slots().values()) {
-            Gem.byId(item.id()).or(() -> Gem.parse(item.name()))
-                    .ifPresent(hit -> reading.add(hit, item.count()));
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item == null) continue;
+            var hit = Gem.byId(item.id());
+            if (hit.isEmpty()) hit = Gem.parse(item.name(), names);
+            if (hit.isPresent()) reading.add(hit.get(), item.count());
         }
         apply(ledger.inventory(reading.units, reading.flawed, clock.millis()), reading.perfect, false);
     }
@@ -365,7 +381,7 @@ public final class GemProfit implements Feature {
         var hints = new ArrayList<String>();
         var ranked = new ArrayList<Row>();
         String tier = settings.get(SELL_TIER);
-        for (Type type : Type.values()) {
+        for (Type type : TYPES) {
             var out = outputs.get(type);
             long count = (long) tracker.session(type.counter());
             long all = (long) tracker.total(type.counter());
@@ -375,7 +391,7 @@ public final class GemProfit implements Feature {
                 out.coins().clear();
                 continue;
             }
-            var choice = prices.choose(type, source, tier);
+            var choice = prices.current(type, source, tier);
             if (choice.isEmpty()) {
                 out.coins().clear();
                 unknown.add(type.label());
@@ -393,9 +409,13 @@ public final class GemProfit implements Feature {
                 hints.add(prices.advice(type, choice.get()));
             }
         }
-        ranked.sort(Comparator.comparingLong(Row::coins).reversed());
-        top.set(ranked.stream().limit(3).map(row -> row.type().label() + " " + compact(row.coins()))
-                .collect(Collectors.joining(" · ")));
+        ranked.sort(MOST);
+        var best = new StringBuilder();
+        for (Row row : ranked.subList(0, Math.min(3, ranked.size()))) {
+            if (!best.isEmpty()) best.append(" · ");
+            best.append(row.type().label()).append(' ').append(compact(row.coins()));
+        }
+        top.set(best.toString());
         sellAdvice.set(String.join("\n", hints));
         if (tracker.session("perfect") > 0) unknown.add("Perfect skipped");
         unpriced.set(unknown.isEmpty() ? "?" : String.join(", ", unknown));
@@ -454,11 +474,14 @@ public final class GemProfit implements Feature {
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();
-        for (Type type : Type.values()) {
-            values.get(key(type, "_coins")).filter(n -> n > 0).ifPresent(n -> gems.add(new Row(type, n)));
+        for (Type type : TYPES) {
+            long coins = values.get(COINS.get(type)).orElse(0L);
+            if (coins > 0) gems.add(new Row(type, coins));
         }
-        gems.stream().sorted(Comparator.comparingLong(Row::coins).reversed()).limit(config.rows())
-                .forEach(row -> rows.add(Ui.row(row.type().label(), compact(row.coins()))));
+        gems.sort(MOST);
+        for (Row row : gems.subList(0, (int) Math.min(gems.size(), config.rows()))) {
+            rows.add(Ui.row(row.type().label(), compact(row.coins())));
+        }
         rows.add(Ui.row("Pristine procs", compact(values.get(PRISTINE).orElse(0L))
                 + values.get(PRISTINE_SHARE).map(n -> " · " + Math.round(n) + "% of gems").orElse("")));
         if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Partial", Tone.WARNING));

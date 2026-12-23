@@ -31,7 +31,7 @@ public final class GardenIconPatterns {
             " *Garden Level: (?<level>" + LEVEL + ")", " Garden Level: XV", "Garden Level: 15");
 
     public static final TextPattern STEREO = TextPattern.of("garden.stereo.menu", "Stereo Harmony", "Stereo Harmony");
-    public static final TextPattern PLAYING = TextPattern.of("garden.stereo.playing",
+    public static final TextPattern PLAYING = TextPattern.anchored("garden.stereo.playing", "Now Playing: ",
             "Now Playing: (?<disc>.+?)(?: \\([^()]+\\))?", "Now Playing: Wings of Harmony (Moth)", "Now Playing: None");
     public static final TextPattern ACTIVE = TextPattern.of("garden.stereo.active", "PLAYING", "PLAYING");
     public static final TextPattern STOP = TextPattern.of("garden.stereo.stop", "Click to stop playing!", "Click to stop playing!");

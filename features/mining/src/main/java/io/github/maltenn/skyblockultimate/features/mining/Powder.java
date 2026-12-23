@@ -133,9 +133,10 @@ public final class Powder implements Feature {
     /** Reads the widget; returns the gain of each powder since the last reading (0 for the first). */
     Map<Type, Long> read(TabWidget widget) {
         Map<Type, Long> gains = new EnumMap<>(Type.class);
+        var powder = new LineMatcher(MiningPatterns.POWDER);
         for (String line : widget.lines()) {
-            var match = MiningPatterns.POWDER.compiled().matcher(line);
-            if (!match.matches()) continue;
+            var match = powder.match(line);
+            if (match == null) continue;
             Type type = Type.valueOf(match.group("type").toUpperCase(Locale.ROOT));
             MiningTab.number(match.group("amount")).ifPresent(n -> {
                 Long old = last.put(type, n);

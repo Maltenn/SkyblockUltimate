@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 final class WeightInputs {
     enum State { KNOWN, APPROX, MISSING }
@@ -14,7 +13,13 @@ final class WeightInputs {
     }
 
     private final Map<String, Reading> readings = new TreeMap<>();
+    private int version;
     private static final Reading UNKNOWN = new Reading(0, State.MISSING, 0);
+
+    /** Counts the readings taken, so that two looks at the same inputs can be told apart. */
+    int version() {
+        return version;
+    }
 
     void merge(WeightInputs pending) {
         pending.readings.forEach(this::put);
@@ -30,6 +35,7 @@ final class WeightInputs {
         if (next.amount < old.amount && !id.startsWith("held_") && !id.startsWith("spent_")
                 && !id.equals("level") && !id.equals("xp") && !id.equals("worm") && !id.equals("scatha")) return;
         readings.put(id, next);
+        version++;
     }
 
     void powder(String id, boolean held, long amount, long now) {
@@ -48,10 +54,23 @@ final class WeightInputs {
     }
 
     String encode() {
-        return readings.entrySet().stream().map(e -> {
-            Reading r = e.getValue();
-            return e.getKey() + "," + r.amount + "," + r.state + "," + r.seenAt;
-        }).collect(Collectors.joining(";"));
+        var out = new StringBuilder(readings.size() * 48);
+        readings.forEach((id, r) -> {
+            if (!out.isEmpty()) out.append(';');
+            write(out, id, r);
+        });
+        return out.toString();
+    }
+
+    /** One reading, in the same form. */
+    String encode(String id) {
+        var out = new StringBuilder(48);
+        write(out, id, get(id));
+        return out.toString();
+    }
+
+    private static void write(StringBuilder out, String id, Reading r) {
+        out.append(id).append(',').append(r.amount).append(',').append(r.state).append(',').append(r.seenAt);
     }
 
     static WeightInputs decode(String data) {

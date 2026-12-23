@@ -34,4 +34,16 @@ class GemPricesTest {
         assertFalse(prices.best(Gem.Type.JADE, "best").isPresent());
         assertTrue(prices.perRough(RUBY, "best", Tier.PERFECT).isEmpty());
     }
+
+    @Test
+    void aRememberedQuoteFollowsTheSettingAndTheMarket() {
+        var market = new FixedPrices().bazaar("ROUGH_JADE_GEM", 4, 1).npc("ROUGH_JADE_GEM", 3);
+        var prices = new GemPrices(market);
+        assertEquals(1, prices.current(Gem.Type.JADE, "insta_sell", "rough").orElseThrow().perRough());
+        assertEquals(3, prices.current(Gem.Type.JADE, "npc", "rough").orElseThrow().perRough());
+        assertTrue(prices.current(Gem.Type.JADE, "npc", "flawed").isPresent());
+        market.npc("ROUGH_JADE_GEM", 5);
+        prices.forget();
+        assertEquals(5, prices.current(Gem.Type.JADE, "npc", "rough").orElseThrow().perRough());
+    }
 }

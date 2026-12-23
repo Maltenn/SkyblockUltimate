@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.features.garden.FarmWeightInputs.Readi
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
+import java.util.stream.Collectors;
 import static io.github.maltenn.skyblockultimate.features.garden.FarmWeightInputs.State.KNOWN;
 import static io.github.maltenn.skyblockultimate.features.garden.FarmWeightMath.round;
 
@@ -48,6 +49,13 @@ public final class FarmWeight implements Feature {
     private FarmWeightTable table;
     private FarmWeightMath last;
     private String error;
+    private Set<String> islands;
+    /** What {@link #last} was worked out from. */
+    private FarmWeightInputs scored;
+    private long corrections;
+    private String farmed;
+    private List<String> hints;
+    private String hint;
 
     @Override public void activate(FeatureContext context) {
         values = context.service(Values.class);
@@ -99,6 +107,7 @@ public final class FarmWeight implements Feature {
     }
 
     private void configure() {
+        islands = Arrays.stream(settings.get(ISLANDS).split(",")).map(String::strip).collect(Collectors.toSet());
         try {
             table = FarmWeightTable.DEFAULT.override(settings.get(COSTS));
             error = "";
@@ -193,6 +202,7 @@ public final class FarmWeight implements Feature {
         counter = next;
         if (delta <= 0) return;
         inputs.gain(id, delta);
+        farmed = id;
         changed(Change.LIVE);
     }
 
@@ -205,9 +215,15 @@ public final class FarmWeight implements Feature {
     }
 
     private void refresh(Change change) {
-        var score = FarmWeightMath.score(inputs, table, settings.get(COLLECTIONS).equals("profile"), settings.get(PESTS));
+        boolean whole = settings.get(COLLECTIONS).equals("profile");
         var before = last;
+        // Nothing but the farmed crop's count moved since the last score: keep the rest of it.
+        var score = change == Change.LIVE && before != null && scored == inputs && corrections == inputs.corrections()
+                ? before.gained(farmed, inputs, table, whole, settings.get(PESTS))
+                : FarmWeightMath.score(inputs, table, whole, settings.get(PESTS));
         last = score;
+        scored = inputs;
+        corrections = inputs.corrections();
         boolean ready = !score.weights().isEmpty();
         boolean any = ready || score.bonusSeen();
         publish("", any, score.total());
@@ -217,7 +233,13 @@ public final class FarmWeight implements Feature {
             String id = Collections.max(score.weights().entrySet(), Map.Entry.comparingByValue()).getKey();
             top.set(table.crops().get(id));
         } else top.clear();
-        if (any && !score.missing().isEmpty()) missing.set(String.join(", ", score.missing()));
+        if (any && !score.missing().isEmpty()) {
+            if (hints != score.missing()) {
+                hints = score.missing();
+                hint = String.join(", ", hints);
+            }
+            missing.set(hint);
+        }
         else missing.clear();
         if (score.complete()) complete.set(true);
         else complete.clear();
@@ -236,8 +258,7 @@ public final class FarmWeight implements Feature {
             for (String key : List.of("_session", "_today", "_per_hour")) numbers.get(key).clear();
         }
         String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
-        if (ready && settings.get(CARD) && Arrays.stream(settings.get(ISLANDS).split(","))
-                .anyMatch(name -> name.strip().equals(island))) {
+        if (ready && settings.get(CARD) && islands.contains(island)) {
             card.set(FarmWeightCard.build(score, gains, history.recent(), clock.millis(), error));
         } else card.clear();
     }
@@ -259,7 +280,8 @@ public final class FarmWeight implements Feature {
         double weight = round(score.total()).doubleValue();
         if (step > 0) {
             long reached = score.total().longValue() / step * step;
-            if (reached > GardenTab.number(tracker.label("milestone").orElse("0")).orElse(0)) {
+            String known = tracker.label("milestone").orElse("0");
+            if (!known.equals(Long.toString(reached)) && reached > GardenTab.number(known).orElse(0)) {
                 tracker.setLabel("milestone", Long.toString(reached));
                 if (change == Change.GAIN || change == Change.LIVE)
                     triggers.fire(Id.of(ID + "_milestone"), Map.of("weight", weight, "step", reached));

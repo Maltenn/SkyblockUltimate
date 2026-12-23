@@ -91,7 +91,7 @@ final class MonolithHunt {
     }
 
     List<Spot> unchecked(Vec3 feet) {
-        return book.spots.stream().filter(s -> !checked.containsKey(s) && !eggs.containsValue(s))
+        return book.spots.stream().filter(s -> !checked.containsKey(s) && (eggs.isEmpty() || !eggs.containsValue(s)))
                 .sorted(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).toList();
     }
 

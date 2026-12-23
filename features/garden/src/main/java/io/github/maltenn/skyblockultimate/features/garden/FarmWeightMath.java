@@ -58,15 +58,7 @@ record FarmWeightMath(BigDecimal total, BigDecimal crops, BigDecimal bonus,
                 weights.put(id, net.divide(rates.get(id), DECIMAL64));
             }
         }
-        var sum = sum(weights);
-        if (weights.containsKey(MUSHROOM) && sum.signum() > 0) {
-            var doubles = weights.getOrDefault("CACTUS", BigDecimal.ZERO)
-                    .add(weights.getOrDefault("SUGAR_CANE", BigDecimal.ZERO));
-            // Slugs affect the denominator only. The replacement uses the raw collection.
-            var raw = BigDecimal.valueOf(readings.get(MUSHROOM).value()).divide(rates.get(MUSHROOM), DECIMAL64);
-            weights.put(MUSHROOM, raw.multiply(BigDecimal.ONE.subtract(
-                    doubles.divide(sum.multiply(BigDecimal.TWO), DECIMAL64))));
-        }
+        mushrooms(weights, readings, rates);
 
         var bonuses = new LinkedHashMap<String, BigDecimal>();
         var level = inputs.get("farming_level");
@@ -102,9 +94,45 @@ record FarmWeightMath(BigDecimal total, BigDecimal crops, BigDecimal bonus,
                 readings.values().stream().allMatch(r -> r.state() == KNOWN), readings);
     }
 
+    /** Mushrooms last: their weight depends on all the others. */
+    private static void mushrooms(Map<String, BigDecimal> weights, Map<String, FarmWeightInputs.Reading> readings,
+                                  Map<String, BigDecimal> rates) {
+        var sum = sum(weights);
+        if (!weights.containsKey(MUSHROOM) || sum.signum() <= 0) return;
+        var doubles = weights.getOrDefault("CACTUS", BigDecimal.ZERO)
+                .add(weights.getOrDefault("SUGAR_CANE", BigDecimal.ZERO));
+        // Slugs affect the denominator only. The replacement uses the raw collection.
+        var raw = BigDecimal.valueOf(readings.get(MUSHROOM).value()).divide(rates.get(MUSHROOM), DECIMAL64);
+        weights.put(MUSHROOM, raw.multiply(BigDecimal.ONE.subtract(
+                doubles.divide(sum.multiply(BigDecimal.TWO), DECIMAL64))));
+    }
+
+    /**
+     * The score after a {@link FarmWeightInputs#gain} of {@code id} and nothing else, which is what a harvest is.
+     * Bonuses, pests and hints stay as they are. The same result as {@link #score} with the same table and choices.
+     */
+    FarmWeightMath gained(String id, FarmWeightInputs inputs, FarmWeightTable table, boolean profile, boolean pests) {
+        if (!weights.containsKey(id)) return score(inputs, table, profile, pests);
+        var read = new LinkedHashMap<>(readings);
+        read.put(id, inputs.get(profile ? "profile." + id : id));
+        var next = new LinkedHashMap<>(weights);
+        next.put(id, net(id, read, table));
+        if (next.containsKey(MUSHROOM)) next.put(MUSHROOM, net(MUSHROOM, read, table));
+        mushrooms(next, read, table.costs());
+        var sum = sum(next);
+        return new FarmWeightMath(sum.add(bonus), sum, bonus, next, bonuses, uncounted, missing, complete, read);
+    }
+
+    private BigDecimal net(String id, Map<String, FarmWeightInputs.Reading> read, FarmWeightTable table) {
+        return BigDecimal.valueOf(read.get(id).value()).subtract(uncounted.getOrDefault(id, BigDecimal.ZERO))
+                .max(BigDecimal.ZERO).divide(table.costs().get(id), DECIMAL64);
+    }
+
     boolean bonusSeen() { return !bonuses.isEmpty(); }
 
     private static BigDecimal sum(Map<String, BigDecimal> values) {
-        return values.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        var sum = BigDecimal.ZERO;
+        for (var value : values.values()) sum = sum.add(value);
+        return sum;
     }
 }

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot.*;
 
@@ -69,7 +71,14 @@ public final class Fortune implements Feature {
     private ValuePublisher<Double> universal, other, per;
     private ValuePublisher<FortuneCards.Card> card;
     private Gear tool, armor;
+    /** The last held item's Fortune lines and what they gave. */
+    private List<String> gearLines = List.of();
+    private Gear gear = Gear.EMPTY;
+    private Pattern gearPattern;
     private String previousCrop, lastFarmed;
+    /** The held tool's crop and the second at the last refresh. */
+    private String heldCrop;
+    private long refreshed;
     private Double previous;
     private int lastPenalty;
     private long fired;
@@ -110,8 +119,12 @@ public final class Fortune implements Feature {
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         ctx.on(ServerChanged.class, ignored -> reset());
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
-            tool = item.map(i -> FortuneRead.gear(i.lore())).orElse(Gear.EMPTY);
-            refresh();
+            Gear next = gear(item);
+            String crop = held();
+            // A crop counter moves many times a second. Only the age of the reading follows from that.
+            boolean same = next.equals(tool) && crop.equals(heldCrop) && now() == refreshed;
+            tool = next;
+            if (!same) refresh();
         }));
         for (var key : ARMOR) ctx.own(values.observe(key, ignored -> {
             armor = worn();
@@ -179,11 +192,31 @@ public final class Fortune implements Feature {
         previous = null;
         lastPenalty = -1;
         fired = -1;
-        tool = values.get(SkyblockValues.HELD_ITEM).map(i -> FortuneRead.gear(i.lore())).orElse(Gear.EMPTY);
+        tool = gear(values.get(SkyblockValues.HELD_ITEM));
         armor = worn();
         refresh();
         previous = null;
         lastPenalty = -1;
+    }
+
+    /** What the held item gives. Its counter changes with every harvest, its Fortune lines do not. */
+    private Gear gear(Optional<SkyblockItem> held) {
+        if (held.isEmpty()) return Gear.EMPTY;
+        var expression = StatPatterns.STAT.compiled();
+        var lore = held.get().lore();
+        int known = 0;
+        boolean same = expression == gearPattern;
+        for (String line : lore) {
+            if (!line.contains(" Fortune:")) continue;
+            same &= known < gearLines.size() && gearLines.get(known).equals(line);
+            known++;
+        }
+        if (!same || known != gearLines.size()) {
+            gearPattern = expression;
+            gearLines = lore.stream().filter(line -> line.contains(" Fortune:")).toList();
+            gear = FortuneRead.gear(gearLines);
+        }
+        return gear;
     }
 
     private Gear worn() {
@@ -230,7 +263,9 @@ public final class Fortune implements Feature {
         boolean garden = garden();
         String farming = values.get(FarmingRate.CROP).map(FortuneRead::canonical).orElse("");
         if (garden && !farming.isEmpty()) lastFarmed = farming;
-        String current = farming.isEmpty() ? held() : farming;
+        heldCrop = held();
+        refreshed = time;
+        String current = farming.isEmpty() ? heldCrop : farming;
         String prefer = settings.get(PREFER);
         Total reading = null;
         for (var entry : crops.entrySet()) {

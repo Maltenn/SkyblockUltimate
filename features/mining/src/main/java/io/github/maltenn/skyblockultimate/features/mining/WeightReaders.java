@@ -17,6 +17,16 @@ final class WeightReaders {
     private static final Set<String> COLLECTIONS = WeightCosts.DEFAULT.rows().stream()
             .filter(r -> r.group().equals("collection")).map(WeightCosts.Row::id).collect(Collectors.toSet());
 
+    // One matcher per expression for a whole page.
+    private final LineMatcher skill = new LineMatcher(SKILL);
+    private final LineMatcher max = new LineMatcher(MAX);
+    private final LineMatcher counter = new LineMatcher(COUNTER);
+    private final LineMatcher coopHeader = new LineMatcher(COOP);
+    private final LineMatcher exact = new LineMatcher(TOTAL);
+    private final LineMatcher contributor = new LineMatcher(MEMBER);
+
+    private WeightReaders() {}
+
     static Optional<Reading> xp(SkillXpGained event, int level, long now) {
         if (!event.skill().equals("Mining")) return Optional.empty();
         if (event.progress().isPresent() && event.needed().isPresent()) {
@@ -38,29 +48,30 @@ final class WeightReaders {
 
     static Map<String, Reading> menu(Menu menu, String player, long now) {
         Map<String, Reading> updates = new HashMap<>();
+        var lines = new WeightReaders();
         switch (menu.type()) {
-            case "your_skills" -> menu.items().forEach(item -> skill(item, now, updates));
-            case "collection_category" -> menu.items().forEach(item -> collection(item, player, now, updates));
-            case "collection" -> menu.item(4).ifPresent(item -> collection(item, player, now, updates));
+            case "your_skills" -> menu.items().forEach(item -> lines.skill(item, now, updates));
+            case "collection_category" -> menu.items().forEach(item -> lines.collection(item, player, now, updates));
+            case "collection" -> menu.item(4).ifPresent(item -> lines.collection(item, player, now, updates));
             default -> { }
         }
         return updates;
     }
 
-    private static void skill(MenuItem item, long now, Map<String, Reading> out) {
-        var name = SKILL.compiled().matcher(item.name());
-        if (!name.matches()) return;
+    private void skill(MenuItem item, long now, Map<String, Reading> out) {
+        var name = skill.match(item.name());
+        if (name == null) return;
         int level = level(name.group("level"));
         if (level > 60) return;
         out.put("level", new Reading(level, KNOWN, now));
         for (String line : item.lore()) {
-            if (MAX.compiled().matcher(line).matches()) {
+            if (max.matches(line)) {
                 out.remove("xp");
                 return;
             }
-            var counter = COUNTER.compiled().matcher(line);
-            if (counter.matches()) {
-                String have = counter.group("have");
+            var progress = counter.match(line);
+            if (progress != null) {
+                String have = progress.group("have");
                 int dot = have.indexOf('.');
                 MiningTab.number(dot < 0 ? have : have.substring(0, dot)).ifPresent(amount ->
                         out.put("xp", new Reading(SkillCurve.cumulative(level) + amount, KNOWN, now)));
@@ -85,7 +96,7 @@ final class WeightReaders {
         return total;
     }
 
-    private static void collection(MenuItem item, String player, long now, Map<String, Reading> out) {
+    private void collection(MenuItem item, String player, long now, Map<String, Reading> out) {
         String id = item.skyblockId().orElse("");
         if (!COLLECTIONS.contains(id)) return;
         Reading total = null;
@@ -96,19 +107,19 @@ final class WeightReaders {
         boolean rounded = false;
         boolean members = false;
         for (String line : item.lore()) {
-            if (COOP.compiled().matcher(line).matches()) {
+            if (coopHeader.matches(line)) {
                 coop = true;
                 continue;
             }
-            var exact = TOTAL.compiled().matcher(line);
-            var counter = COUNTER.compiled().matcher(line);
-            if (exact.matches()) {
-                total = new Reading(MiningTab.number(exact.group("amount")).orElseThrow(), KNOWN, now);
-            } else if (counter.matches() && total == null) {
-                total = new Reading(MiningTab.number(counter.group("have")).orElseThrow(), KNOWN, now);
+            var collected = exact.match(line);
+            var progress = collected == null && total == null ? counter.match(line) : null;
+            if (collected != null) {
+                total = new Reading(MiningTab.number(collected.group("amount")).orElseThrow(), KNOWN, now);
+            } else if (progress != null) {
+                total = new Reading(MiningTab.number(progress.group("have")).orElseThrow(), KNOWN, now);
             } else if (coop) {
-                var member = MEMBER.compiled().matcher(line);
-                if (!member.matches()) continue;
+                var member = contributor.match(line);
+                if (member == null) continue;
                 String raw = member.group("amount");
                 boolean shortForm = Character.isLetter(raw.charAt(raw.length() - 1));
                 long amount = MiningTab.number(raw).orElseThrow();

@@ -22,9 +22,9 @@ final class CommissionPlaces {
 
     // All name associations are unverified until recorded, including the area prefixes.
     private static final Map<String, String> ZONES = Map.of(
-            "automaton", "Precursor Remnants", "sludge", "Jungle", "thyst", "Jungle",
-            "team treasurite", "Mithril Deposits", "corleone", "Mithril Deposits",
-            "goblin", "Goblin Holdout", "yog", "Magma Fields");
+            " automaton ", "Precursor Remnants", " sludge ", "Jungle", " thyst ", "Jungle",
+            " team treasurite ", "Mithril Deposits", " corleone ", "Mithril Deposits",
+            " goblin ", "Goblin Holdout", " yog ", "Magma Fields");
     private static final List<String> GEMS = List.of("Aquamarine", "Citrine", "Onyx", "Peridot",
             "Glacite", "Tungsten", "Umber");
 
@@ -40,8 +40,10 @@ final class CommissionPlaces {
         if (island.equals(MiningTab.CRYSTAL_HOLLOWS)) {
             // Match whole words so Amethyst Collector never becomes a Thyst commission.
             String words = " " + name + " ";
-            return ZONES.entrySet().stream().filter(e -> words.contains(" " + e.getKey() + " "))
-                    .map(Map.Entry::getValue).findFirst();
+            for (var zone : ZONES.entrySet()) {
+                if (words.contains(zone.getKey())) return Optional.of(zone.getValue());
+            }
+            return Optional.empty();
         }
         if (!island.equals(MiningTab.DWARVEN_MINES)) return Optional.empty();
         if (!target.area().isEmpty() && TABLE.containsKey(island + "|" + target.area())) {
