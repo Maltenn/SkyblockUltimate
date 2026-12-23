@@ -20,6 +20,8 @@ final class DianaHunter {
         values = context.service(Values.class);
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> look(joined)));
         context.own(values.observe(DianaCreatures.PET, ignored -> look(joined)));
+        // Another profile starts from nothing, also with the spade already in hand.
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> look(joined)));
         look(() -> { });
         told = present();
     }
