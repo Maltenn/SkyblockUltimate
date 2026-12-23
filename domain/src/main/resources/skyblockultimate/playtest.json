@@ -7126,6 +7126,7 @@
             "The right items or click counts are marked",
             "Arrow Align numbers reach zero when solved",
             "Terminal time matches the video, menu open to chat line",
+            "Hear accepted clicks, one finish and gate and Core notes",
             "Melody title matches menu.dungeon.terminal_melody",
             "Section time restarts when the counter is full"
           ],
@@ -7141,6 +7142,7 @@
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
             "dungeons.arrow_align",
+            "dungeons.term_sounds",
             "dungeons.term_times"
           ],
           "optional": true

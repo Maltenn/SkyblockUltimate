@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
@@ -66,9 +69,34 @@ record PracticeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.takeScreenshot("sbu-practice-start");
             click(10);
             int second = red(2);
-            click(second);
-            check.accept("practice wrong click unchanged", second == red(2));
-            solveOrder();
+            var enabled = Setting.toggle("dungeons.term_sounds.enabled", false);
+            var notes = new java.util.ArrayList<String>();
+            var restore = context.computeOnClient(c -> {
+                var settings = mod.kernel().settings();
+                boolean overridden = settings.isOverridden(enabled);
+                boolean previous = settings.get(enabled);
+                settings.override(enabled, true);
+                var listener = mod.services().alerts().listen(new SoundLibrary.Listener() {
+                    public void played(SoundChoice choice) { notes.add(choice.name()); }
+                    public void missing(String name, String route) {}
+                    public void rescanned(long files) {}
+                });
+                return (Runnable) () -> {
+                    listener.close();
+                    if (overridden) settings.override(enabled, previous);
+                    else settings.clearOverride(enabled);
+                };
+            });
+            try {
+                click(second);
+                check.accept("practice wrong click unchanged and silent", second == red(2) && notes.isEmpty());
+                solveOrder();
+                check.accept("practice 13 clicks then one finish", notes.size() == 14
+                        && notes.subList(0, 13).stream().allMatch("ping"::equals)
+                        && notes.getLast().equals("level_up"));
+            } finally {
+                context.runOnClient(c -> restore.run());
+            }
             check.accept("practice one miss", context.computeOnClient(c ->
                     mod.session().values().get(TermPractice.MISSES).orElseThrow() == 1L));
             escape();

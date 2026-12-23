@@ -71,7 +71,8 @@ public final class TermPractice implements Feature {
         int ping = fields.get("ping") instanceof Number n ? n.intValue() : settings.get(PING).intValue();
         if (ping < 0 || ping > 500) return;
         var session = new PracticeSession(context.service(InstantSource.class)::millis, RandomGenerator.getDefault(),
-                settings.get(SPEED).intValue(), ping, settings.get(JITTER).intValue(), this::finish);
+                settings.get(SPEED).intValue(), ping, settings.get(JITTER).intValue(), this::finish,
+                reaction -> TermSounds.play(context, reaction));
         session.start(request);
         var model = new PracticeMenu(session, book, this::reset, () -> {
             screen = null;

@@ -24,6 +24,10 @@ final class ColorCycle {
         return index < 0 ? OptionalInt.empty() : OptionalInt.of(index);
     }
 
+    static boolean adjacent(int from, int direction, String id) {
+        return CYCLE.get(Math.floorMod(from + direction, CYCLE.size())).equals(id);
+    }
+
     static Plan plan(Map<Integer, Integer> steps, boolean bothWays) {
         int[] counts = new int[CYCLE.size()];
         for (int step : steps.values()) counts[step]++;

@@ -2472,6 +2472,28 @@ Stat amounts and percentages need more evidence. The snapshot covers only Life a
 Power, and Paul's Benediction changes the amounts. No chat or item hiding, drop markers,
 party messages, run or floor history, score card changes or per-type colours.
 
+## Terminal sounds (`dungeons.term_sounds`)
+
+Off by default. Turn it on and try `/sbu practice order 100`. A correct click gives a ping
+after the simulated delay. The last click gives just the level-up sound. Each board in a
+practice section has its own finish. See [sound choices](customization.md#sounds).
+
+In a dungeon the first board is silent. Order checks the next number, Panes checks a newly
+lit pane, Starts With and Color check a newly selected target, and Same Color checks one
+step toward the solver's target. Misses, repeated snapshots, changes to several slots and
+Melody movement give no click cue. A solved board or your own terminal line finishes the
+attempt once. Like Terminal times, the line can arrive up to 1.5 seconds after closing.
+Melody waits for the line. This works with Terminal times switched off.
+
+Only the positional note-block pling at volume 8 and pitch 4.047619 is replaced during
+the terminal and for 500 ms after accepted progress. Team progress, gate and Core lines
+let one matching note through. If the note was already muted within 100 ms, a local
+pling stands in. Identical simultaneous notes have no player ID. Use Keep server pling
+to leave all server audio alone.
+
+**UNVERIFIED** until an F7/M7 recording checks the signature (Odin `TerminalSounds.kt`
+only), menu reply delay, batched updates and ordering of team chat and audio.
+
 ## Terminal times (`dungeons.term_times`)
 
 On F7 and M7, Goldor's greeting or a late team counter starts tracking. Opening Order,
@@ -2622,7 +2644,7 @@ Check the letters and match counts, single-pane toggles, backward right clicks a
 click order under lag. Check the container look in the game test screenshots and then in game.
 
 **Not in this run.** Hints (the existing slot painter is private), an opening key bind,
-custom click sounds, Lights On and Target Practice devices, online leaderboards and movement
+Lights On and Target Practice devices, online leaderboards and movement
 through Goldor's full phase.
 
 ## Devices (`dungeons.devices`, #870)
