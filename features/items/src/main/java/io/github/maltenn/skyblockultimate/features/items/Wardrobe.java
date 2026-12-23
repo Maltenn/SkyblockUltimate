@@ -227,7 +227,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
 
     Element panel(MenuContents contents) {
         if (current == null || !current.equals(contents.menu().orElse(null))) return Element.EMPTY;
-        if (!contents.items().equals(priced)) {
+        if (!contents.items().equals(priced) && shows(current, contents)) {
             // MenuExtras may ask for hover before the first panel. Drop its unpriced cached card.
             closeHover();
             hoverRegistration = panels.addHover(Id.of(ID), this::hover);
@@ -241,6 +241,15 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings, rows);
         }
         return panel;
+    }
+
+    /**
+     * Whether the full items are those of this menu. For a frame or two after a page turn they are already the
+     * next page's, or none yet, and would wipe the prices and looks of this one.
+     */
+    private static boolean shows(Menu menu, MenuContents contents) {
+        return menu.items().stream().flatMap(item -> item.skyblockId().stream()).filter(id -> !id.isBlank()).toList()
+                .equals(contents.items().stream().map(SkyblockItem::id).toList());
     }
 
     /** Notes how the armor on this page looks. */
