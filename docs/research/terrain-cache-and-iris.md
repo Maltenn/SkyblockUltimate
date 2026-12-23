@@ -54,6 +54,12 @@ harms shadows, the simple fix is to pause those rules while a pack is active. It
 The Iris test goes ahead (`perf-shaders`). The terrain cache is dropped; one small test of Diana guesses with Bobby
 follows (`diana-bobby`). Results are added here and in docs/performance.md.
 
+## Result of the Iris test (2026-12-23)
+
+The suspicion about Smart skip was wrong: shadows are the same with it on and off. Two other faults turned up and are
+fixed: marks through walls were hidden while a pack was on, and our slot lock key K also switched Iris's shaders. Details and
+what was not tested: [performance.md](../performance.md#shader-packs-iris-1272). Run with Iris 1.12.4, not 1.12.5.
+
 ## Recommendation
 
 1. **Iris: yes, as a test first.** It protects something we already offer, and is cheap.

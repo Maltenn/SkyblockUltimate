@@ -108,7 +108,7 @@ final class InputGameTest {
                 server.getPlayerList().getPlayers().getFirst().getInventory().getItem(slot).copy());
     }
 
-    /** K on the hotbar locks the held slot; Q and a click then keep the item; K over the slot unlocks it. */
+    /** H on the hotbar locks the held slot; Q and a click then keep the item; H over the slot unlocks it. */
     private void slotLock() {
         var enabled = Setting.toggle("items.slot_lock.enabled", true);
         var settings = mod.kernel().settings();
@@ -126,7 +126,7 @@ final class InputGameTest {
         try {
             context.getInput().pressKey(InputConstants.KEY_1);
             context.waitTicks(2);
-            context.getInput().pressKey(InputConstants.KEY_K);
+            context.getInput().pressKey(InputConstants.KEY_H);
             context.waitTicks(3);
             check.accept("the slot lock key locks the held hotbar slot (" + locked() + ")", locked() == 1);
 
@@ -148,7 +148,7 @@ final class InputGameTest {
             check.accept("a click on a locked slot does not pick the item up", context.computeOnClient(c ->
                     c.player.containerMenu.getCarried().isEmpty() && !c.player.getInventory().getItem(0).isEmpty()));
             context.takeScreenshot("sbu-input-slot-locked");
-            context.getInput().pressKey(InputConstants.KEY_K);
+            context.getInput().pressKey(InputConstants.KEY_H);
             context.waitTicks(3);
             check.accept("the slot lock key over a menu slot unlocks it (" + locked() + ")", locked() == 0);
             check.accept("the lock key in a menu leaves the menu open", context.computeOnClient(c ->

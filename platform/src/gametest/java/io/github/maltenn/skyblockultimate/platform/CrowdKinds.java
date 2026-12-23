@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -159,6 +160,18 @@ final class CrowdKinds {
             stand.setItemSlot(EquipmentSlot.OFFHAND, item.copy());
             if (i % 4 == 0) stand.setItemSlot(EquipmentSlot.HEAD, item.copy());
             level.addFreshEntity(stand);
+        }
+    }
+
+    /** Items on the ground: flat ones, blocks and glass, turned as the game likes, which stays the same for each. */
+    static void dropped(ServerLevel level) {
+        List<Item> kinds = List.of(Items.DIAMOND_SWORD, Items.GOLD_BLOCK, Items.GLASS, Items.BOW, Items.OAK_FENCE);
+        for (int i = 0; i < 20; i++) {
+            Vec3 at = ahead(i + 900, 3, 15);
+            ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(kinds.get(i % kinds.size())), 0, 0, 0);
+            item.setNeverPickUp();
+            item.setUnlimitedLifetime();
+            level.addFreshEntity(item);
         }
     }
 }

@@ -180,20 +180,20 @@ final class BarsGameTest {
     /** A warp's loading screen comes and goes while the finger is still on the key. */
     private void heldThroughAScreen() {
         sent.clear();
-        bind(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_H));
+        bind(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
         try {
-            context.getInput().holdKey(InputConstants.KEY_H);
+            context.getInput().holdKey(InputConstants.KEY_J);
             context.waitTicks(3);
             check.accept("a held command key sends once " + sent, sent.equals(List.of("sbutest one")));
             context.setScreen(() -> new ChatScreen("", false));
-            repeat(InputConstants.KEY_H);
+            repeat(InputConstants.KEY_J);
             context.setScreen(() -> null);
             context.waitTicks(30);
-            repeat(InputConstants.KEY_H);
+            repeat(InputConstants.KEY_J);
             check.accept("and not again after a screen came and went " + sent, sent.size() == 1);
-            context.getInput().releaseKey(InputConstants.KEY_H);
+            context.getInput().releaseKey(InputConstants.KEY_J);
             context.waitTicks(30);
-            press(InputConstants.KEY_H);
+            press(InputConstants.KEY_J);
             check.accept("a new press sends again " + sent, sent.size() == 2);
         } finally {
             bind(InputConstants.UNKNOWN);

@@ -65,3 +65,26 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
   them. Cards beside a menu are handed to JEI and REI (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.
+- **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
+
+## With a shader pack
+
+    ./gradlew :platform:runClientGameTest -PsbuShaders "-PsbuMods=<folder>" "-PsbuShaderPack=<zip>"
+
+`-PsbuShaders=shadows` runs only Smart skip's shadows, `=marks` only our marks and render settings. The run's folder is
+emptied before each run, so the build copies the pack in afterwards and chooses it in Iris's settings there. The pack stays
+in `build/`: never commit it or pictures made with it. `-PsbuShaderPack` and `-PsbuMods` also work with every other option, such as
+`-PsbuCritique=2 -PsbuEverything`; each such run fails when the pack drew no shadows and lists Iris's warnings.
+
+- **Setup first.** The run stops unless Iris says the pack is in use and calls us from its shadow pass.
+- **Everything twice**, with the pack and then without, switched through Iris's API in one run.
+- **Noise.** Each comparison takes its two settings in the order a, b, b, a. A pixel counts when both pictures of one
+  setting differ from both of the other by more than 8 of 255. The same count between mixed pairs shows what chance and drift do. Is that
+  too much, the line says NOT POSSIBLE and the check fails; it never passes. Single dots of up to 12 pixels, 20 at most, are allowed.
+- **Controls that must show a difference:** a mannequin taken away; one outside the picture, of which only the shadow
+  is in it; the block in that one's hand; and Smart skip made to skip heads and signs in the shadow pass on purpose.
+- **Pictures** are in `build/run/clientGameTest/screenshots/shaders/pack-on` and `pack-off`: `<name>-a1`, `-b1`, `-b2`, `-a2` (a: Smart skip
+  or the mark on) and `-difference`, with what changed in red. The numbers are the `SHADERS` lines in `sbu-gametest.txt`.
+
+For Complementary the build also sets options that let heads and signs cast shadows (off in the pack by default) and stop
+waving, clouds and smoothing over several frames. `-PsbuShaderOptions=default` keeps the pack as it comes: closer to what players see, but noisier.

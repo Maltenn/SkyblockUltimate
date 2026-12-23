@@ -2497,8 +2497,8 @@ items for you.
 
 ### Keys
 
-Press **K** over a player slot in any inventory or menu, or press it with no screen open to
-toggle the selected hotbar slot. Rebind it under **Lock or unlock slot**. Menu search keeps
+Press **H** over a player slot in any inventory or menu, or press it with no screen open to
+toggle the selected hotbar slot. It was K until 2026-12-23, which also switches Iris shaders. Rebind it under **Lock or unlock slot**. Menu search keeps
 the key while focused. You can mark an empty slot in a screen. Protection starts once a
 recognised stack occupies it. The HUD draws marks only over occupied hotbar slots.
 

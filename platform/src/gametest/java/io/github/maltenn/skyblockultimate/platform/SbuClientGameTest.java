@@ -126,6 +126,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (language != null) {
             speak(context, language);
         }
+        if (IrisProbe.wanted()) {
+            context.runOnClient(client -> IrisProbe.install());
+        }
+        if (Boolean.getBoolean("sbu.gametest.shaders")) {
+            shadersOnly(context, mod);
+            return;
+        }
         Integer critique = Integer.getInteger("sbu.gametest.critique");
         if (critique != null) {
             critique(context, mod, critique);
@@ -794,6 +801,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new CrowdGameTest(context, world, mod, this::check, report::add).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuShaders}: only Smart skip's shadows and our marks with a shader pack (docs/testing.md). */
+    private void shadersOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(100);
+            new ShaderGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -5553,6 +5572,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     private void write() {
+        if (IrisProbe.wanted()) {
+            var iris = IrisProbe.install();
+            check("the shader pack drew shadows in this run", iris.isPresent() && iris.get().passes() > 0);
+            iris.ifPresent(probe -> report.add("SHADERS " + probe.summary()));
+            IrisProbe.warnings().forEach(line -> report.add("SHADERS log: " + line));
+        }
         Path file = FabricLoader.getInstance().getGameDir().resolve("sbu-gametest.txt");
         List<String> lines = new ArrayList<>();
         lines.add(failures.isEmpty() ? "PASS" : "FAIL " + failures.size());

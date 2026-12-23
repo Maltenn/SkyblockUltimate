@@ -301,6 +301,26 @@ the switch on and off, same spot and view. Check that nothing visible changes in
 and a dungeon. A mod that draws name tags beyond 64 blocks, or draws something of its own on bare
 invisible stands, would lose that; switch this off then.
 
+## Shader packs (Iris, #1272)
+
+Tested on Marc's PC (RTX 5080, Vulkan) on 2026-12-23 with Sodium 0.9.4, Iris 1.12.4 and Complementary Reimagined r5.9,
+the pack on and then off in the same run. How to repeat it: [testing.md](testing.md#with-a-shader-pack). For the shadow
+and mark pictures the pack's waving, clouds, light shafts and TAA were off and its entity shadows on.
+
+| Checked | Result |
+| --- | --- |
+| Smart skip's shadows, four views, low sun | **Nothing changes.** At most 6 single dots differ with the pack, 0 without; two pictures of the same setting differ by up to 7 such dots. Iris draws shadows after our skipping has ended. |
+| Would the test see a hole? | Yes. A figure taken away, the shadow of one outside the picture, the block in its hand, and skipping made to run in the shadow pass on purpose were all noticed. |
+| Marks in the open, ghost block, name tag | All show. Fill colours look paler, because the pack lights them. |
+| **Marks through walls** | **Were missing with a pack on; fixed.** Iris keeps the game from emptying the world's depth first, so walls hid them. `ThroughWalls` now asks for a depth of their own while a pack is in use. Marks that walls must hide stay hidden. |
+| **Slot lock key** | **K also switches Iris's shaders; fixed.** The default is now H. A key that is already saved stays, so players who have K keep it until they change it. |
+| Drop outline, block outline, lava view, Night Vision strength | Work. |
+| Hidden clouds (`performance.sky`) | Not judged: this pack draws its own clouds, and they were off in the test. |
+| HUD, menus, tooltips, blurred backgrounds, every feature on | Look right, nothing fails. Video settings are Sodium's own screen. |
+
+Not tested: other packs, Iris 1.12.5, the OpenGL renderer, TAA and the pack's own defaults for thin lines, the frame rate, and
+the live server. If Iris cannot be asked, `/sbu status` says so on the line "Marks through walls".
+
 ## Sludge crowds (performance.sludge)
 
 Off by default. Crystal Hollows only. **Needs recording. FPS not measured.**

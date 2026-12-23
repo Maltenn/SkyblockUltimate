@@ -3836,6 +3836,9 @@ Requests are reference-counted. Close yours when finished. While `bodiesAvailabl
   (`Gizmos.cuboid`, `line`, `billboardText`) from Fabric's `LevelRenderEvents.BEFORE_GIZMOS`, so no
   custom render pipeline has to follow Minecraft's renderer changes. Shapes that follow a mob must
   not use `throughWalls` (Hypixel rules). At most 2,000 shapes a frame.
+  With an Iris shader pack in use, marks that show through walls need the game's second way of drawing them, against a
+  depth of their own: `platform/world/ThroughWalls` asks for it. If Iris cannot be asked, walls hide those marks while the
+  pack is on, and `/sbu status` says so.
 - **Waypoints** (`api.world.Waypoints`): stored per island by `core/world/WaypointStore`.
 - The client game test draws a test waypoint and takes `sbu-gametest-world-shapes.png`.
 

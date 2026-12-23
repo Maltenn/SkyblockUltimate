@@ -60,7 +60,7 @@ final class HudLayerGameTest {
         var key = context.computeOnClient(c -> Arrays.stream(c.options.keyMappings)
                 .filter(k -> k.getName().equals("key.skyblockultimate.hud_layer")).findFirst().orElseThrow());
         var binding = context.computeOnClient(c -> KeyMappingHelper.getBoundKeyOf(key));
-        // K normally locks a slot. Don't change inventory settings during the HUD test.
+        // Don't change inventory settings during the HUD test.
         var lock = context.computeOnClient(c -> KeyMapping.get("key.skyblockultimate.slot_lock"));
         var lockBinding = context.computeOnClient(c -> KeyMappingHelper.getBoundKeyOf(lock));
         var settings = mod.kernel().settings();
