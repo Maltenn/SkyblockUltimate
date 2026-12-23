@@ -373,7 +373,7 @@ async function world() {
 }
 
 const [builder, codes] = await Promise.all([json("style-builder"), json("looks")]);
-table = new StyleCode(builder.code);
+table = new StyleCode(builder);
 steps = parts(builder);
 starts = Object.fromEntries(Object.entries(codes).map(([look, c]) => [look, table.read(c)]));
 document.getElementById("look-open").addEventListener("click", open);

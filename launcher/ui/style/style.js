@@ -18,11 +18,13 @@ function crc(bytes) {
   return c;
 }
 
-/** Writes and reads codes by the table in style-builder.json. A style is { look, values }. */
+/** Writes and reads codes by the tables in style-builder.json. A style is { look, values }. */
 export class StyleCode {
-  constructor({ looks, settings }) {
-    this.looks = looks;
-    this.rows = settings;
+  constructor({ code, parts }) {
+    this.looks = code.looks;
+    this.rows = code.settings;
+    // How far a number may go is said by its slider, which the mod checks against the setting.
+    this.ranges = new Map(parts.flatMap((part) => part.controls).filter((c) => c.max !== undefined).map((c) => [c.setting, c]));
   }
 
   write({ look, values }) {
@@ -66,6 +68,8 @@ export class StyleCode {
     for (const row of this.rows.slice(0, count)) {
       const number = take(row.bits);
       if (row.values && number >= row.values.length) throw new BadCode(NEWER);
+      const range = this.ranges.get(row.setting);
+      if (range && (number < range.min || number > range.max)) throw new BadCode(BROKEN);
       values[row.setting] = row.values ? row.values[number] : row.bits === 1 ? number === 1 : number;
     }
     if (bits.length - at >= 8 || bits.slice(at).includes("1")) throw new BadCode(BROKEN);
