@@ -60,6 +60,7 @@ Use `/sbu replace` on SkyBlock. These rules are private to your Minecraft accoun
 
 | After `/sbu replace` | What happens |
 | --- | --- |
+| `edit` | Open your rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists). |
 | `add red apple => &aPear` | Match a whole phrase in any case in all five places. |
 | `add --case --anywhere XP => &bExperience&r points` | Match uppercase XP even inside a word. Either flag works alone. |
 | `list` or `list 2` | Show five numbered rules per page and their options. |

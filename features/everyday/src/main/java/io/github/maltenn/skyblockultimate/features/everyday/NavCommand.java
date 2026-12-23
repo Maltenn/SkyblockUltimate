@@ -40,13 +40,7 @@ public final class NavCommand {
                     command += " " + warp[0];
                     label = warp.length == 2 ? warp[1] : id;
                 }
-                String normalized = command.startsWith("/") ? command.substring(1) : command;
-                var preset = NavDefaults.ALL.stream().filter(b -> b.command().equals(normalized)).findFirst();
-                String island = preset.map(NavButton::island).orElse(normalized.startsWith("warp ")
-                        ? normalized.substring(5) : "");
-                book.add(new NavButton(id, label, parts[0], command, !island.isEmpty(),
-                        preset.map(NavButton::currentTypes).orElse(Set.of()),
-                        preset.map(NavButton::currentKeys).orElse(Set.of()), island, Set.of(), Set.of()));
+                book.add(button(id, label, parts[0], command));
             }
             case "label", "icon", "confirm", "only", "hide" -> {
                 var b = book.find(id);
@@ -59,8 +53,19 @@ public final class NavCommand {
                         op.equals("confirm") ? value.equals("on") : b.confirm(), b.currentTypes(), b.currentKeys(),
                         b.island(), op.equals("only") ? places : b.islands(), op.equals("hide") ? places : b.hideIslands()));
             }
-            default -> throw new IllegalArgumentException("Use list, add, remove, move, label, icon, confirm, only, hide, reset, share or import");
+            default -> throw new IllegalArgumentException("Use edit, list, add, remove, move, label, icon, confirm, only, hide, reset, share or import");
         }
         return new Result("Navigation updated", book.json(), null);
+    }
+
+    /** A button of the player's own: it knows its menu or island when the command is one of ours or a warp. */
+    static NavButton button(String id, String label, String icon, String command) {
+        String normalized = command.startsWith("/") ? command.substring(1) : command;
+        var preset = NavDefaults.ALL.stream().filter(b -> b.command().equals(normalized)).findFirst();
+        String island = preset.map(NavButton::island).orElse(normalized.startsWith("warp ")
+                ? normalized.substring(5) : "");
+        return new NavButton(id, label, icon, command, !island.isEmpty(),
+                preset.map(NavButton::currentTypes).orElse(Set.of()),
+                preset.map(NavButton::currentKeys).orElse(Set.of()), island, Set.of(), Set.of());
     }
 }

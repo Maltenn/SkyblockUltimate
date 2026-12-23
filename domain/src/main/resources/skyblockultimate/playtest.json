@@ -855,7 +855,7 @@
             "Open two backpacks, press another page's number",
             "Ctrl+F, type an enchant and level: sharpness 6",
             "Press a line of the list beside the menu",
-            "Type /sbu storage and an item, click it",
+            "Type /sbu storage and an item you also have in a sack",
             "In the Rift: open Rift Storage, both pages"
           ],
           "judge": [

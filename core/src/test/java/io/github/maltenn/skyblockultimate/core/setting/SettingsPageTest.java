@@ -205,6 +205,21 @@ class SettingsPageTest {
     }
 
     @Test
+    void aListOfThePlayersOwnShowsEditInPlaceOfItsText() {
+        store.set(CROPS, "wheat\ncarrot");
+        var opened = new java.util.ArrayList<String>();
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden.contest");
+        page.setLists(CROPS.id().value()::equals, opened::add);
+        UiRoot root = open(page, 480, 270);
+        Component edit = root.focusOrder().stream().filter(c -> c.label().equals("Edit")).findFirst().orElseThrow();
+        // Where other changed settings have their reset mark, a click only selects the row.
+        click(root, edit.bounds().x() - 10, edit.bounds().centerY());
+        assertEquals("wheat\ncarrot", store.get(CROPS));
+        click(root, edit);
+        assertEquals(List.of("garden.contest.crops"), opened);
+    }
+
+    @Test
     void featureRowsOpenTheirSettingsUnderThem() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
         UiRoot root = open(page, 480, 270);

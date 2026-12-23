@@ -290,7 +290,7 @@ public final class SackContents implements Feature {
         var index = book.index();
         var snapshot = new SackStock(sorted.stream().map(e -> new SackStock.Entry(
                 e.name(), e.id(), e.amount(), !e.approx() && !book.inDoubt(e)
-                && e.certainty() != SackBook.Certainty.LOWER_BOUND, index.get(e.slug()).readMillis()))
+                && e.certainty() != SackBook.Certainty.LOWER_BOUND, index.get(e.slug()).readMillis(), index.get(e.slug()).name()))
                 .sorted(java.util.Comparator.comparing(SackStock.Entry::name)).toList());
         if (!snapshot.equals(previousStock)) {
             previousStock = snapshot;

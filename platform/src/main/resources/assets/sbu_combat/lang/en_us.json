@@ -556,7 +556,7 @@
   "skyblockultimate.feature.combat.player_tags.desc": "Your own note beside a player's name, such as carry or friend. Only you see it.",
   "skyblockultimate.feature.combat.player_tags.words": "nickname note remember scammer friend label mark people list /sbu",
   "skyblockultimate.setting.combat.player_tags.entries": "Your tags",
-  "skyblockultimate.setting.combat.player_tags.entries.desc": "Easier with /sbu tag <player> <note>.",
+  "skyblockultimate.setting.combat.player_tags.entries.desc": "Edit opens the list, as /sbu tag edit does.",
   "skyblockultimate.setting.combat.player_tags.highlight": "Outline tagged players",
   "skyblockultimate.setting.combat.player_tags.lobby_alert": "Say when one joins your lobby",
   "skyblockultimate.feature.combat.ragnarock": "Ragnarock Axe",

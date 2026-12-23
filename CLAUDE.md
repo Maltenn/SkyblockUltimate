@@ -110,6 +110,8 @@ Read the last one before picking up anything the other side started.
 
 - **Rival gaps, from round 9 (2026-12-23):** every storage page at once in `/sbu storage` (adds the experimental
   `ItemPages`) and wardrobe sets worn by your own character (adds the experimental `Ui.worn` and `WornLooks`, #1161).
+  One search there over storage, sacks, wardrobe, Accessory Bag, island chests and what you carry, and one editor screen for
+  player lists (`/sbu todo|alias|nav|radial|tag|replace edit`; `EditList` and `ListEditor` in `api.ui`, #1188): use it for any new list.
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows

@@ -69,6 +69,7 @@ public final class Equipment implements Feature {
     private Values values;
     private boolean menuSeen;
     private ValuePublisher<EquipmentSnapshot> snapshot;
+    private ValuePublisher<KeptItems> kept;
     private final Map<WornKind, ValuePublisher<String>> ids = new EnumMap<>(WornKind.class);
     private final Map<WornKind, ValuePublisher<Long>> times = new EnumMap<>(WornKind.class);
     private final Map<Element, WornSlot> parts = new IdentityHashMap<>();
@@ -94,6 +95,7 @@ public final class Equipment implements Feature {
         values = context.service(Values.class);
         menus = MENUS.open(context);
         snapshot = context.own(values.publish(EquipmentSnapshot.KEY));
+        kept = context.own(values.publish(KeptItems.EQUIPMENT));
         known = context.own(values.publish(KNOWN));
         for (var kind : WornKind.values()) {
             var key = ValueKey.of("items.equipment_" + kind.name().toLowerCase(Locale.ROOT), String.class);
@@ -234,6 +236,8 @@ public final class Equipment implements Feature {
             }
         }
         known.set(count);
+        if (count == 0) kept.clear();
+        else kept.set(KeptItems.of(book, active));
         var pieces = new HashMap<String, String>();
         for (var kind : WornKind.values()) {
             var piece = menus.slot(active, kind);

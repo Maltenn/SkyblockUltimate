@@ -10,7 +10,7 @@ import io.github.maltenn.skyblockultimate.features.dungeons.DungeonRooms;
 import io.github.maltenn.skyblockultimate.features.dungeons.RoomFrame;
 import io.github.maltenn.skyblockultimate.features.dungeons.RoomInfo;
 import io.github.maltenn.skyblockultimate.features.dungeons.RoomMarks;
-import io.github.maltenn.skyblockultimate.platform.ui.MarksScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.Set;
@@ -88,8 +88,8 @@ final class RoomMarksGameTest {
             hand(false);
             context.runOnClient(c -> c.getConnection().sendCommand("sbu room edit"));
             context.waitTicks(15);
-            check.accept("/sbu room edit opens the editor", context.computeOnClient(c -> c.gui.screen() instanceof MarksScreen));
-            context.runOnClient(c -> ((MarksScreen) c.gui.screen()).page().select(3));
+            check.accept("/sbu room edit opens the editor", context.computeOnClient(c -> c.gui.screen() instanceof ListScreen));
+            context.runOnClient(c -> ((ListScreen) c.gui.screen()).page().select(3));
             context.waitTicks(5);
             context.takeScreenshot("sbu-room-editor");
         } finally {

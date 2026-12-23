@@ -14,11 +14,14 @@ final class AccessoryBook {
     String sort = "";
     Optional<Slots> slots = Optional.empty();
     long readAt;
+    /** When each page was read, in epoch seconds. Pages saved by an earlier version are missing here. */
+    final Map<Integer, Long> times = new TreeMap<>();
 
     void put(Page page, long now) {
         if (page.page() < 1 || page.page() > page.pages()) return;
         if (page.pages() != count || !sort.equals(page.sort())) {
             pages.clear();
+            times.clear();
             slots = Optional.empty();
         }
         count = page.pages();
@@ -26,6 +29,7 @@ final class AccessoryBook {
         pages.put(page.page(), page);
         if (page.slots().isPresent()) slots = page.slots();
         readAt = now;
+        times.put(page.page(), now);
     }
 
     boolean complete() { return count > 0 && pages.size() == count; }
@@ -64,6 +68,9 @@ final class AccessoryBook {
         tracker.setLabel("pages", Integer.toString(count));
         tracker.setLabel("sort", sort);
         tracker.setLabel("read_at", Long.toString(readAt));
+        var read = new StringBuilder();
+        times.forEach((page, seconds) -> read.append(page).append('=').append(seconds).append(';'));
+        tracker.setLabel("page_times", read.toString());
         if (slots.isPresent()) tracker.setLabel("slots", slots.get().used() + "/" + slots.get().total());
         else tracker.removeLabel("slots");
     }
@@ -84,6 +91,12 @@ final class AccessoryBook {
                 book.slots = Optional.of(new Slots(Integer.parseInt(s[0]), Integer.parseInt(s[1])));
             }
         } catch (RuntimeException ignored) { /* Pages are independently recoverable. */ }
+        for (String row : tracker.label("page_times").orElse("").split(";")) {
+            String[] fields = row.split("=");
+            try {
+                if (fields.length == 2) book.times.put(Integer.parseInt(fields[0]), Long.parseLong(fields[1]));
+            } catch (NumberFormatException damaged) { /* Its age stays unknown. */ }
+        }
         for (int n = 1; n <= book.count; n++) {
             var label = tracker.label("page." + n);
             if (label.isEmpty()) continue;

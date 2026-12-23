@@ -191,6 +191,8 @@ search all backpacks > items.storage
 which backpack is my item in > items.storage
 storage page buttons > items.storage
 see all storage pages at once > items.storage
+search everything i own > items.storage
+search sacks and wardrobe > items.storage
 how many can i supercraft > items.supercraft_max
 max craft amount > items.supercraft_max
 craft goal materials > items.supercraft_presets

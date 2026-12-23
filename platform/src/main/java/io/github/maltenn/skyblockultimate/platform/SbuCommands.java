@@ -594,6 +594,7 @@ final class SbuCommands {
     private static int todo(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.Todos.TASKS;
+        if (PlayerLists.edit(mod, key, edit)) return 1;
         try {
             if (edit.strip().equals("import clipboard")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -614,6 +615,7 @@ final class SbuCommands {
 
     private static int alias(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
+        if (PlayerLists.edit(mod, WarpAlias.CUSTOM, edit)) return 1;
         try {
             var result = AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF),
                     edit, AliasHost::declared);
@@ -637,6 +639,7 @@ final class SbuCommands {
     private static int nav(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.QuickNav.BUTTONS;
+        if (PlayerLists.edit(mod, key, edit)) return 1;
         try {
             if (edit.strip().equals("import clipboard")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -656,6 +659,7 @@ final class SbuCommands {
     private static int radial(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.Radial.SLICES;
+        if (PlayerLists.edit(mod, key, edit)) return 1;
         try {
             if (edit.strip().equals("import clipboard")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -1318,6 +1322,7 @@ final class SbuCommands {
     private static int tag(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.combat.PlayerTags.ENTRIES;
+        if (PlayerLists.edit(mod, key, edit)) return 1;
         try {
             var result = io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run(settings.get(key), edit);
             if (result.saved() != null) settings.set(key, result.saved());

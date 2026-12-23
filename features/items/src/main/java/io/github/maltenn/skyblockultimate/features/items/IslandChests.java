@@ -43,6 +43,7 @@ public final class IslandChests implements Feature {
     public static final Setting<Long> STALE = Setting.wholeNumber("items.island_chests.stale_days", 7, 1, 365);
     public static final ValueKey<Long> KNOWN = ValueKey.of("items.island_chests_known", Long.class);
     public static final ValueKey<Long> FREE = ValueKey.of("items.island_chests_free", Long.class);
+    private static final Setting<Boolean> VIEW = Setting.toggle("items.storage.enabled", true);
     private static final Id SAVED = Id.of("items.island_chest_saved");
     private static final String LABEL = "chests";
 
@@ -78,6 +79,7 @@ public final class IslandChests implements Feature {
         player = context.service(PlayerPosition.class);
         changes = context.service(BlockChanges.class);
         checks = new ChestChecks(context.service(Mobs.class));
+        context.own(ChestMarks.of(values).serve(this::mark));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         known = context.own(values.publish(KNOWN));
         free = context.own(values.publish(FREE));
@@ -120,7 +122,12 @@ public final class IslandChests implements Feature {
     }
 
     private boolean home() {
-        return profile != null && !values.get(SkyblockValues.GUEST).orElse(true)
+        return profile != null && home(values);
+    }
+
+    /** On the player's own island, the only place where chests are read and marked. */
+    static boolean home(Values values) {
+        return !values.get(SkyblockValues.GUEST).orElse(true)
                 && values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
     }
 
@@ -225,12 +232,19 @@ public final class IslandChests implements Feature {
         var pages = values.get(StorageStock.STOCK).map(StorageStock::pages).orElse(List.of());
         var result = new ChestSearch(query, clock.millis(), settings.get(STALE))
                 .find(chests, pages, home() ? player.feet().orElse(null) : null);
-        marks.addAll(result.marks());
+        mark(result.marks());
+        String text = result.text() + (settings.get(VIEW) ? "\nEvery place: /sbu storage " + query : "");
+        if (!book.acknowledgeTrim()) return text;
+        tracker.setLabel(LABEL, book.label());
+        return text + "\nChest history reached its limit. Older entries were removed.";
+    }
+
+    private void mark(List<ChestSearch.Hit> hits) {
+        clearMarks();
+        if (!home()) return;
+        hits.stream().filter(hit -> chests.contains(hit.chest())).limit(ChestSearch.MOST).forEach(marks::add);
         expires = clock.millis() + 60_000;
         if (!marks.isEmpty()) draw();
-        if (!book.acknowledgeTrim()) return result.text();
-        tracker.setLabel(LABEL, book.label());
-        return result.text() + "\nChest history reached its limit. Older entries were removed.";
     }
 
     private void clearMarks() {

@@ -45,6 +45,20 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> keys;
 
+    /** The player's own lists, each saved in one setting. */
+    public interface Lists {
+        boolean has(String setting);
+
+        void open(String setting, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back);
+    }
+
+    private static Lists lists;
+
+    /** What Edit opens for a setting that holds a list. */
+    public static void installLists(Lists value) {
+        lists = value;
+    }
+
     /** What opens the command key editor; it gets the screen to go back to. */
     public static void installKeys(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
         keys = opener;
@@ -93,6 +107,10 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         if (keys != null) page.setKeys(() -> {
             memory = page.memory();
             keys.accept(() -> new SettingsScreen(kernel, host, "", extra));
+        });
+        if (lists != null) page.setLists(lists::has, setting -> {
+            memory = page.memory();
+            lists.open(setting, () -> new SettingsScreen(kernel, host, "", extra));
         });
         Clipboard clipboard = new Clipboard() {
             @Override

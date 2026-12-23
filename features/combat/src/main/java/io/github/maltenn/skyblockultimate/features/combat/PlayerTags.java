@@ -16,7 +16,7 @@ import java.util.*;
 /** Local annotations on the player's existing vanilla nameplate. */
 @RegisterFeature(id = "combat.player_tags", enabledByDefault = false)
 public final class PlayerTags implements Feature {
-    public static final Setting<String> ENTRIES = Setting.text("combat.player_tags.entries", "");
+    public static final Setting<String> ENTRIES = Setting.text("combat.player_tags.entries", "").main();
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("combat.player_tags.highlight", true);
     public static final Setting<Boolean> LOBBY_ALERT = Setting.toggle("combat.player_tags.lobby_alert", false);
     public static final Setting<Boolean> PARTY = Setting.toggle("combat.player_tags.party", false);

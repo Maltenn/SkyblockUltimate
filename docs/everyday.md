@@ -31,6 +31,7 @@ On by default on SkyBlock. Nothing changes until you add a rule. Try
 `/sbu replace add red apple => &aPear`. Both “Red Apple!” and “✦red apple” now
 show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
 to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
+`/sbu replace edit` opens the same rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists): add, change, order, switch off and delete.
 
 The first matching position wins, then the longest phrase there, then list order.
 Replacement text is never matched again. The start of a match supplies its colour,
@@ -2471,6 +2472,10 @@ The current menu updates on menu changes and its tab ignores clicks. Tabs wrap i
 the slots. If they do not fit, they move to the right, then the left. Side panels move around the
 rail and vanilla draws item tooltips last.
 
+`/sbu nav edit`, or **Edit** at **My own buttons** in the settings, opens the buttons in the [editor](ui-toolkit.md#editor-for-the-players-own-lists):
+name, command, icon with its picture, second click, islands and order. Buttons past `max_buttons` stand dimmed there.
+Commands with arguments work in the editor.
+
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
 `hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` auto
 (also below, right or left), and `buttons` empty for defaults. Turning off marking leaves the current
@@ -2482,7 +2487,7 @@ Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <co
 `confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
-or `warp <destination>` here. For other arguments use the JSON setting.
+or `warp <destination>` here. For other arguments use the editor.
 `/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
 `/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
@@ -2499,7 +2504,7 @@ backpack, an `/ahs` search (`Auctions: "..."`), Bazaar, `/wardrobe` (Wardrobe (1
 `/accessories` (Accessory Bag or Your Bags?) and `/sacks` (Sack of Sacks?). Check the largest GUI
 scale and whether warping from an open menu closes it.
 
-**Not done yet.** Drag-and-drop editor, icon search, Command keys' `when` conditions, per-profile sets,
+**Not done yet.** Drag and drop, icon search, Command keys' `when` conditions, per-profile sets,
 custom heads and radial menus. Search and panels retain their existing functions.
 
 ## To-do list (#627, `everyday.todos`)
@@ -2508,6 +2513,10 @@ Keep up to 50 tasks on one card anywhere on Hypixel. The header counts completed
 this island. Open tasks come first. Hover for the command to tick one off. Definitions are
 shared across profiles. Progress follows the SkyBlock profile ID through renames. SAFE and
 entirely local, with no server sends.
+
+`/sbu todo edit`, or **Edit** at **Saved tasks** in the settings, opens the tasks in the
+[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, reset, times, chat text or event that ticks it, islands and order.
+Progress stays while you rename or move a task. Deleting it, or changing how it resets, starts over.
 
 Try `/sbu todo template dungeons` to track five runs per day. For a manual reminder, run
 `/sbu todo add minions Collect minions`, then `/sbu todo reset minions hours 12`.
@@ -2784,6 +2793,10 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Backwater Bayou | `bayou`, `backwater` |
 
 ### Commands and settings
+
+`/sbu alias edit`, or **Edit** at **My own commands** in the settings, opens your own commands and the
+ready-made ones in the [editor](ui-toolkit.md#editor-for-the-players-own-lists). Add, rename or delete your own, and switch any of them off.
+The heading switches all ready-made ones.
 
 Use `/sbu alias` or `/sbu alias list` to see personal entries first, disabled names and
 server conflicts. Try `/sbu alias add zz warp garden`, then `/zz`. Up to 64 personal
@@ -3111,6 +3124,9 @@ Current destinations and commands missing a value such as `{skyblock.island}` ar
 - Blank text restores Island (`/is`, hidden at home), Hub (`/hub`), Garden (`/warp garden`),
   Storage (`/storage`), Pets (`/pets`), Wardrobe (`/wardrobe`), Sacks (`/sacks`) and Bazaar (`/bz`).
 
+`/sbu radial edit`, or **Edit** at **My own shortcuts** in the settings, opens the wheel in the
+[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, command, icon with its picture, islands and order.
+
 Use `/sbu radial list` to see ids and skipped entries. With eight slots full, free one first.
 
 ```
@@ -3142,7 +3158,7 @@ chip positions once per opening or resize.
 
 ### Not done yet
 
-- Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag-and-drop editing.
+- Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag and drop.
 
 ## Held HUD layer (`everyday.hud_layer`)
 
