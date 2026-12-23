@@ -24,8 +24,8 @@ final class RoomMarkBook {
         current = RoomMark.MINE;
         var packs = new HashSet<String>();
         var seen = new HashSet<RoomMark.Spot>();
+        var placed = new HashSet<RoomMark.Spot>();
         for (String row : text.split(";")) {
-            if (marks.size() == MAX) break;
             String[] f = row.split("\\|", -1);
             // No room is called "pack".
             if (f.length == 3 && f[0].equals("pack")) state(f[1], f[2]);
@@ -36,7 +36,8 @@ final class RoomMarkBook {
                         : new RoomMark(f[0], f[1], x, y, z, f[7], hits, f[6],
                                 new RoomMarkLook(RoomMarkLook.color(f[9]), f[10], f[11]), f[8]);
                 if (!m.learned() && !packs.contains(m.pack()) && packs.size() >= PACKS) continue;
-                if (full(m.room()) || !seen.add(m.spot())) continue;
+                // A placed chest may stand on a learned one.
+                if (full(m.room()) || !(m.learned() ? seen : placed).add(m.spot())) continue;
                 marks.add(m);
                 if (!m.learned()) packs.add(m.pack());
             } catch (IllegalArgumentException damaged) {
@@ -218,7 +219,7 @@ final class RoomMarkBook {
      * that removing it leaves those alone. A second copy of an imported pack joins the first.
      */
     private String importName(String name) {
-        if (name.equals(RoomMark.MINE)) name = RoomMark.IMPORTED;
+        if (name.equalsIgnoreCase(RoomMark.MINE)) name = RoomMark.IMPORTED;
         String next = name;
         for (int n = 2; ; n++) {
             String known = pack(next).orElse(next);
@@ -250,7 +251,11 @@ final class RoomMarkBook {
             packs.add(pack);
             if (packs.size() > PACKS) throw new IllegalArgumentException("Would exceed " + PACKS + " packs");
         }
-        if (apply) marks.addAll(staged);
+        if (apply) {
+            // A pack that was off and lost all its marks starts over.
+            off.retainAll(packs().keySet());
+            marks.addAll(staged);
+        }
         return staged.size();
     }
 }
