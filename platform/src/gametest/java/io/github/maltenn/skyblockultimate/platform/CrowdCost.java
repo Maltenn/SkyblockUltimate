@@ -1,15 +1,19 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.device.GpuSurface;
 import com.sun.management.ThreadMXBean;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import java.lang.management.ManagementFactory;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.LongSupplier;
+import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.StagedVertexBuffer;
@@ -87,6 +91,57 @@ final class CrowdCost {
         return "CROWD " + scene + ": " + client.level.getEntityCount() + " loaded, " + sizes[0]
                 + " extracted | extract " + extracted + " | submit " + submitted + " | " + sizes[2] + " block entities, extract " + blocksExtracted + " | submit " + blocksSubmitted
                 + " | build " + sizes[3] + " vertices, " + whole + " | tick " + ticked;
+    }
+
+    /**
+     * Three seconds of nothing but whole frames, without vertical sync or a frame limit: frames per second, and
+     * the microseconds the game worked on each. At hundreds of frames the wait for Windows and the graphics card
+     * to take the picture swings by more than the crowd costs, so the second number leaves that wait out.
+     */
+    static double[] frames(Minecraft client) throws ReflectiveOperationException {
+        Field surfaceField = Minecraft.class.getDeclaredField("windowSurface");
+        surfaceField.setAccessible(true);
+        Object surface = surfaceField.get(client);
+        long[] waited = new long[1];
+        surfaceField.set(client, Proxy.newProxyInstance(GpuSurface.class.getClassLoader(),
+                new Class<?>[] {GpuSurface.class}, (proxy, method, args) -> {
+                    long began = System.nanoTime();
+                    try {
+                        return method.invoke(surface, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    } finally {
+                        if (method.getName().equals("present") || method.getName().equals("acquireNextTexture")) {
+                            waited[0] += System.nanoTime() - began;
+                        }
+                    }
+                }));
+        var options = client.options;
+        boolean vsync = options.enableVsync().get();
+        int limit = options.framerateLimit().get();
+        var inactive = options.inactivityFpsLimit().get();
+        options.enableVsync().set(false);
+        options.framerateLimit().set(260);
+        // With no real input the game drops to 30, later 10 frames.
+        options.inactivityFpsLimit().set(InactivityFpsLimit.MINIMIZED);
+        try {
+            for (int i = 0; i < 100; i++) client.renderFrame(true);
+            waited[0] = 0;
+            long start = System.nanoTime();
+            long now = start;
+            int frames = 0;
+            while (now - start < 3_000_000_000L) {
+                client.renderFrame(true);
+                frames++;
+                now = System.nanoTime();
+            }
+            return new double[] {frames * 1e9 / (now - start), (now - start - waited[0]) / 1000.0 / frames};
+        } finally {
+            surfaceField.set(client, surface);
+            options.enableVsync().set(vsync);
+            options.framerateLimit().set(limit);
+            options.inactivityFpsLimit().set(inactive);
+        }
     }
 
     private static int corners(StagedVertexBuffer vertices) {

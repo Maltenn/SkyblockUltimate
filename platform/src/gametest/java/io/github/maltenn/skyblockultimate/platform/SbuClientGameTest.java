@@ -2580,27 +2580,26 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Presses the real key: a held key is asked from the keyboard, not from the game's mapping (PressOnce). */
+    /** On the real keyboard, as the key asks it whether it is still held. */
     private void pestWarpKey(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var keys = mod.commandKeys();
         var settings = mod.kernel().settings();
         var gap = io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP;
-        var testKey = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F20);
-        var mapping = net.minecraft.client.KeyMapping.get("key.skyblockultimate.command_1");
+        var sent = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        int key = InputConstants.KEY_F20;
+        var mapping = context.computeOnClient(c -> java.util.Arrays.stream(c.options.keyMappings)
+                .filter(k -> k.getName().equals("key.skyblockultimate.command_1")).findFirst().orElseThrow());
         var binding = context.computeOnClient(c -> InputConstants.getKey(mapping.saveString()));
         var saved = context.computeOnClient(c -> keys.book.plan(1));
         var original = context.computeOnClient(c -> keys.sender.sink);
         long oldGap = context.computeOnClient(c -> settings.get(gap));
         var screen = context.computeOnClient(c -> c.gui.screen());
-        var sent = new java.util.concurrent.CopyOnWriteArrayList<String>();
-        var spawn = new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
-                io.github.maltenn.skyblockultimate.domain.fact.GameText.of("GROSS! A  Pest has appeared in Plot - 14!"), false);
+        java.util.function.Consumer<String> island = mode -> mod.session().accept(
+                new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location("gametest", "SKYBLOCK", null, mode, mode));
+        Runnable spawn = () -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                io.github.maltenn.skyblockultimate.domain.fact.GameText.of("GROSS! A  Pest has appeared in Plot - 14!"), false));
         Runnable press = () -> {
-            context.getInput().holdKey(InputConstants.KEY_F20);
-            context.waitTicks(3);
-        };
-        Runnable release = () -> {
-            context.getInput().releaseKey(InputConstants.KEY_F20);
+            context.getInput().pressKey(key);
             context.waitTicks(3);
         };
         try {
@@ -2608,52 +2607,44 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 keys.sender.sink = sent::add;
                 settings.set(gap, 0L);
                 client.gui.setScreen(null);
-                mapping.setKey(testKey);
+                mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(key));
                 net.minecraft.client.KeyMapping.resetMapping();
-                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
-                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                island.accept("garden");
                 keys.book.put(1, new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(
                         List.of(), "plottp {garden.pest_warp}"));
-                mod.session().accept(spawn);
+                spawn.run();
             });
-            context.waitTicks(2);
-            press.run();
-            check("pest key fills once " + sent, sent.equals(List.of("plottp 14")));
-            // The keyboard repeats a held key, and the game counts each repeat as a press.
-            context.runOnClient(client -> net.minecraft.client.KeyMapping.click(testKey));
+            context.getInput().holdKey(key);
             context.waitTicks(3);
-            check("holding the pest key does not repeat " + sent, sent.size() == 1);
-            release.run();
-            context.runOnClient(client -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
-                    "gametest", "SKYBLOCK", null, "hub", "Hub")));
-            context.waitTicks(2);
+            check("pest key fills once", sent.equals(List.of("plottp 14")));
+            context.runOnClient(client -> client.keyboardHandler.keyPress(client.getWindow().handle(),
+                    InputConstants.REPEAT, new net.minecraft.client.input.KeyEvent(key, 0, 0, true)));
+            context.waitTicks(3);
+            context.getInput().releaseKey(key);
+            context.waitTicks(3);
+            check("holding the pest key does not repeat", sent.size() == 1);
+            context.runOnClient(client -> island.accept("hub"));
             press.run();
-            release.run();
-            check("missing pest destination sends nothing " + sent, sent.size() == 1);
+            check("missing pest destination sends nothing", sent.size() == 1);
             context.runOnClient(client -> {
                 client.getConnection().sendCommand("sbu key set 1 warp garden");
                 client.getConnection().sendCommand("sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}");
             });
             press.run();
-            release.run();
-            check("absent pest count chooses spawn " + sent, sent.equals(List.of("plottp 14", "warp garden")));
+            check("absent pest count chooses spawn", sent.equals(List.of("plottp 14", "warp garden")));
             context.runOnClient(client -> {
-                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
-                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
-                mod.session().accept(spawn);
+                island.accept("garden");
+                spawn.run();
                 client.gui.setScreen(new InventoryScreen(client.player));
             });
-            context.waitTicks(2);
             press.run();
-            release.run();
-            check("open inventory blocks pest key " + sent, sent.size() == 2);
+            check("open inventory blocks pest key", sent.size() == 2);
             context.runOnClient(client -> client.gui.setScreen(null));
-            context.waitTicks(2);
+            context.waitTicks(3);
             press.run();
-            release.run();
-            check("conditional pest key " + sent, sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
+            check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
         } finally {
-            release.run();
+            context.getInput().releaseKey(key);
             context.runOnClient(client -> {
                 keys.sender.sink = original;
                 mapping.setKey(binding);
@@ -2662,6 +2653,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 settings.set(gap, oldGap);
                 client.gui.setScreen(screen);
             });
+            context.waitTicks(3);
         }
     }
 
