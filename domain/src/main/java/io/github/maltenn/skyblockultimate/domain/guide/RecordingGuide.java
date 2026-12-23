@@ -14,12 +14,14 @@ import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * The guided recording checklist: every pattern in the catalogue that no live recording has
@@ -40,7 +42,7 @@ public final class RecordingGuide {
     private int factory = -1;
     private final Map<Id, Item> items = new LinkedHashMap<>();
     private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
-    private final Set<Id> before;
+    private Set<Id> before;
     private int read;
 
     public RecordingGuide(PatternCatalog catalog, Collection<Id> alreadySeen) {
@@ -88,7 +90,9 @@ public final class RecordingGuide {
     /** Keys ticked off so far, to save between sessions. */
     public List<Id> seen() {
         read();
-        return items.values().stream().filter(Item::done).map(Item::key).toList();
+        // A tick whose pattern has not joined the catalogue yet stays saved, or the next save would forget it.
+        return Stream.concat(items.values().stream().filter(Item::done).map(Item::key),
+                before.stream().filter(key -> !items.containsKey(key)).sorted(Comparator.comparing(Id::value))).toList();
     }
 
     public int total() {
@@ -96,8 +100,9 @@ public final class RecordingGuide {
         return items.size();
     }
 
-    /** Marks every item as not seen again. */
+    /** Marks every item as not seen again, also those whose pattern joins the catalogue later. */
     public void reset() {
+        before = Set.of();
         items.replaceAll((key, item) -> new Item(key, item.area(), item.hint(), item.optional(), false));
     }
 
