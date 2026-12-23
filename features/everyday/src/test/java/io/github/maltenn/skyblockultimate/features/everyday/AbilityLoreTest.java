@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.maltenn.skyblockultimate.api.item.AbilityLore;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.util.List;

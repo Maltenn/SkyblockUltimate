@@ -248,6 +248,9 @@ public final class StandardServices {
         });
         services.register(VisibleBlocks.class, new VisibleBlocks() {
             @Override public boolean available() { return visible.available(); }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.EtherwarpHit> etherwarp(int range) {
+                return available() ? visible.etherwarp(range) : Optional.empty();
+            }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
             }

@@ -343,6 +343,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
+            new EtherwarpGameTest(context, world, mod, this::check).run();
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
@@ -679,6 +680,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             pestWarpKey(context, mod);
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
+            new EtherwarpGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {

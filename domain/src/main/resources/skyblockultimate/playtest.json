@@ -2554,6 +2554,22 @@
           "enable": ["performance.held_item"]
         },
         {
+          "id": "etherwarp",
+          "title": "Etherwarp landing",
+          "where": "Private Island",
+          "todo": [
+            "Sneak with a merged Aspect. Aim at slab, carpet and fence",
+            "Try a low ceiling, far block and a Conduit standing up"
+          ],
+          "judge": [
+            "Outline matches each landing and disappears beyond range",
+            "No room under ceiling, Mana when short, Conduit works"
+          ],
+          "features": ["nav-etherwarp"],
+          "enable": ["combat.etherwarp"],
+          "optional": true
+        },
+        {
           "id": "smooth_teleport",
           "title": "Smooth teleport",
           "where": "Private island with an AOTE or AOTV",

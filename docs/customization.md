@@ -196,6 +196,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
 | [Cocoons](combat-fishing.md#cocoons-combatcocoon) | Local warnings, mob names and measured hatch timers | `combat.cocoon` with `hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `warn_names`, `others`, `guess`, `cocoon_textures`, `default_hatch` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
+| [Etherwarp](combat-fishing.md#etherwarp-combatetherwarp) | Landing state and distance | `combat.etherwarp` with `enabled`, `label`, `show_fails`, `distance` and the Helpers marker look |
 | [Ability areas](combat-fishing.md#ability-areas-combatability_areas) | Fire Veil time, confirmation and separate mob counts for both rings | `combat.ability_areas` with `veil`, `veil_radius`, `veil_seconds`, `confirm_ms`, `gyro`, `gyro_radius`, `gyro_reach`, `height`, `count`, `card`, `hide_flames`, `veil_style`, `gyro_style`, `veil_color`, `veil_ending_color`, `gyro_color` |
 | [Ability areas · Wisp pools](combat-fishing.md#ability-areas-combatability_areas) | Nearby count, nearest distance, inside status and one trigger each for discovery and entry | `combat.ability_areas` with `pool`, `pool_range`, `pool_low`, `pool_any_pet`, `pool_color`, `pool_low_color` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
@@ -899,6 +900,12 @@ and `combat.kuudra_run_profit` (tier, profit, session, runs). Unknown amounts ar
 `combat.fire_freeze_casts` and `combat.fire_freeze_professor_tenths`. Rules can use
 `combat.fire_freeze_cast`, `combat.fire_freeze_landed`, `combat.fire_freeze_ending`
 and `combat.fire_freeze_professor_now` even with alerts muted.
+
+Etherwarp publishes `combat.etherwarp_state` as Ready, No room, Mana or Too far.
+`combat.etherwarp_distance` is the positive distance in blocks from the eyes to
+the first target cell. A miss clears distance. Swapping away, releasing sneak
+on an Aspect or reaching unloaded terrain clears both values. Hiding failed
+marks leaves these values available to widgets and rules.
 
 Ability areas publishes `combat.fire_veil_tenths`, `combat.fire_veil_confirmed`,
 `combat.fire_veil_mobs`, `combat.gyro_mobs` and `combat.gyro_distance` (blocks).

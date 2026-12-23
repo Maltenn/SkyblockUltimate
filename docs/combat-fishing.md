@@ -1885,6 +1885,37 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Etherwarp (`combat.etherwarp`)
+
+On by default across SkyBlock (SAFE). Hold an Etherwarp Conduit or sneak with an
+Aspect of the End or Void carrying `ethermerge=1`. The accent outline marks the
+first landing block. A warning outline says **No room** or **Mana**. The latter
+requires both a known mana reading and the Ether Transmission cost in the held
+item's lore. The shared ability reader keeps Instant Transmission's cost separate.
+No cost means no mana prediction. Soulflow and server-side restrictions are not checked.
+
+The Helpers marker look controls the box and label. Even “always” keeps this
+preview behind walls. Turn off `label` or `show_fails` to simplify the mark, or turn on
+`distance` for rounded metres. A miss publishes **Too far** without a world mark
+or HUD hint. Aiming into empty sky is common and gives no honest anchor for a label.
+An unloaded chunk clears the prediction. No sounds, inputs or camera changes.
+
+Like the wand preview, this queries `VisibleBlocks.etherwarp` once a tick while
+equipped. It uses player position and look, independent of smooth teleport,
+with eye heights 1.62 standing, 1.27 sneaking and 0.4 swimming. The limit is 57
+plus 0–4 from `tuned_transmission`. The walk crosses voxel boundaries, advancing
+all tied axes together. Distance measures entry into the target cell. The outline
+uses the bounds of the vanilla selection shape. Feet start at the next whole cell
+above the collision top (minimum one up). Both that cell and the next must be free.
+
+**Verify live.** Slabs and carpets catch the ray. Fences need two cells above
+their 1.5-block collision. Flowers and buttons let the ray and player through.
+Signs, banners, tripwire hooks and pressure plates catch the ray but allow standing.
+Heads, pots, ladders, comparators and repeaters allow the ray but block standing.
+Piston heads are treated as passable for both. Check these exceptions, exact corner
+ties and the range boundary against server landings, especially connected fences
+and ceiling edges. Compare a merged Aspect and a Conduit on the private island.
+
 ### Ability areas (`combat.ability_areas`)
 
 Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
