@@ -15,6 +15,8 @@ import java.util.function.Supplier;
  */
 final class SteadyText<L, T> {
     private static final int CAP = 2048;
+    /** A line that is fading or changing colour looks new each frame; its old looks never come back. */
+    static final int LOOKS = 8;
 
     /** How a line is drawn; the same line is often drawn twice, once to be seen through walls. */
     record Look(float x, float y, int color, boolean shadow, int background) {
@@ -48,17 +50,28 @@ final class SteadyText<L, T> {
             this.glyphs = glyphs;
         }
         Kept<T> first = kept.get(line);
+        int looks = 0;
         for (Kept<T> one = first; one != null; one = one.next) {
             if (one.font == font && one.look.equals(look)) return one.letters;
+            looks++;
         }
         T letters = place.get();
         if (first == null && !before.contains(line)) {
             if (now.size() < CAP) now.add(line);
         } else if (first != null || steady.test(line)) {
             if (kept.size() >= CAP) kept.clear();
-            kept.put(line, new Kept<>(font, look, letters, first));
+            kept.put(line, new Kept<>(font, look, letters, looks < LOOKS ? first : null));
         }
         return letters;
+    }
+
+    /** How many placed lines are held, over all looks. */
+    int size() {
+        int size = 0;
+        for (Kept<T> one : kept.values()) {
+            for (; one != null; one = one.next) size++;
+        }
+        return size;
     }
 
     void clear() {
