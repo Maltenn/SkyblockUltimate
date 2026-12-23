@@ -93,6 +93,9 @@ public final class MenuButtonsHost {
         }
     }
 
+    /** The side list's width for the longest of its names. */
+    private int wanted;
+
     /** Reads the buttons and places them, before the search box and the panels take their places. */
     MenuButtonsLayout arrange(Screen target, Optional<Menu> current, Rect frame, int width, int height) {
         if (!enabled()) {
@@ -109,9 +112,13 @@ public final class MenuButtonsHost {
             var next = registry.buttons(menu);
             if (changed || !buttons.equals(next)) armed = null;
             buttons = next;
+            float widest = 0;
+            for (var button : buttons) widest = Math.max(widest, MEASURE.width(button.label(), TextStyle.CAPTION));
+            wanted = (int) Math.ceil(widest) + 26 + 2 * MenuButtonsLayout.LIST_PAD;
         }
         if (now >= deadline) armed = null;
-        layout = MenuButtonsLayout.fit(frame, width, height, buttons.size(), List.of(), registry.layout());
+        layout = MenuButtonsLayout.fit(frame, width, height, buttons.size(), List.of(), registry.layout(),
+                wanted);
         return layout;
     }
 

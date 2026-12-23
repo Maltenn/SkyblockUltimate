@@ -234,6 +234,20 @@ class AreaBossesTest {
     }
 
     @Test
+    void awakeningLinesKeepTheCountdown() {
+        chat("Alex placed an Arachne's Calling! Something is awakening! (4/4)");
+        chat("[BOSS] Arachne: Ahhhh...A Calling...");
+        chat("[BOSS] Arachne: The Era of Spiders begins now.");
+        assertEquals("summoning", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
+        assertEquals(20, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
+        assertEquals(List.of(), spawned);
+        advance(19);
+        chat("[BOSS] Arachne: A befitting welcome!");
+        assertEquals("alive", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
+        assertEquals(1, spawned.size());
+    }
+
+    @Test
     void liveFightJoinedMidwayShowsAliveThenDown() {
         // Wording from a live recording (2026-12-17): the player arrived after the crystal was placed.
         chat("[BOSS] Arachne: Can you compete with this!");

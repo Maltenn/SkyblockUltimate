@@ -265,7 +265,8 @@ The page keeps nothing: after each call it reads the entries again. Parsing, lim
 - **Moving.** `ordered()` brings the Up and Down buttons.
 - **Deleting** takes two presses: the button asks "Sure?" and forgets it when the focus moves on.
 - **Keyboard.** Up and Down choose an entry, Tab walks the controls, Ctrl+Up and Ctrl+Down move the entry, Enter
-  adds or finishes, Escape leaves a new entry and then the screen.
+  adds or finishes, Escape leaves a new entry and then the screen. Text that would be lost because it cannot be
+  saved is named first; the next Escape closes.
 - Nothing in it can send a command.
 
 Tests: `ListPageTest`, `PlayerListsTest`, `PlayerTagListTest`, and `ListsGameTest` in the `-PsbuSlots` run

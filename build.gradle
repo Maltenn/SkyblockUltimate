@@ -21,6 +21,7 @@ subprojects {
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
+        testLogging.exceptionFormat = 'full' // a failure's message belongs in the build log, CI keeps nothing else
         // testkit's AfterEveryTest: every replay test also gets a warp and a damaged save (docs/testing.md).
         systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
     }

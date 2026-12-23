@@ -24,6 +24,13 @@ class AliasBookTest {
         assertFalse(book.names("hub").containsKey("garden"));
         assertTrue(book.lookup("garden", "", "hub").isEmpty());
         assertEquals(1, new AliasBook(false, "zz warp crypt", "").names("hub").size());
-        assertTrue(new AliasBook(false, "zz warp crypt\nbroken", "").names("hub").isEmpty());
+    }
+
+    /** The next change saves the list as it was read, so one bad line must not take the others along. */
+    @Test void aDamagedOrNowReservedLineCostsOnlyItself() {
+        assertEquals(java.util.Map.of("zz", "warp crypt", "yy", "warp home"),
+                AliasBook.custom("zz warp crypt\nbroken\nhub warp garden\nxx a;b\nzz warp end\n\nyy warp home"));
+        assertEquals("zz warp crypt\nyy warp home",
+                AliasCommand.run("zz warp crypt\nbroken", "", "add yy warp home").custom());
     }
 }

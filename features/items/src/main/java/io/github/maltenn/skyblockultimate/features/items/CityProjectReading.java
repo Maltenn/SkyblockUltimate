@@ -6,14 +6,17 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.math.BigDecimal;
 import java.util.*;
 
-record CityProjectReading(Map<String, Long> costs, Set<Integer> marks, long seconds, boolean incomplete) {
-    private static final CityProjectReading CLOSED = new CityProjectReading(Map.of(), Set.of(), 0, false);
+/** {@code open}: the material names of each component slot that can still be given. */
+record CityProjectReading(Map<String, Long> costs, Map<Integer, Set<String>> open, Set<Integer> marks, long seconds,
+                          boolean incomplete) {
+    private static final CityProjectReading CLOSED = new CityProjectReading(Map.of(), Map.of(), Set.of(), 0, false);
 
     static CityProjectReading read(Menu menu) {
         var marker = menu.item(4).orElse(null);
         if (marker == null || marker.lore().isEmpty()
                 || !PROJECT.compiled().matcher(marker.lore().getFirst()).matches()) return null;
         var costs = new LinkedHashMap<String, Long>();
+        var open = new HashMap<Integer, Set<String>>();
         var marks = new HashSet<Integer>();
         long next = Long.MAX_VALUE;
         boolean incomplete = false;
@@ -26,7 +29,12 @@ record CityProjectReading(Map<String, Long> costs, Set<Integer> marks, long seco
                 continue;
             }
             if (READY.compiled().matcher(last).matches()) marks.add(item.slot());
-            if (OPEN.compiled().matcher(item.name()).matches()) incomplete |= !materials(lore, costs);
+            if (OPEN.compiled().matcher(item.name()).matches()) {
+                var own = new LinkedHashMap<String, Long>();
+                incomplete |= !materials(lore, own);
+                own.forEach((name, count) -> costs.merge(name, count, Math::addExact));
+                open.put(item.slot(), own.keySet());
+            }
             for (String line : lore) {
                 var again = AGAIN.compiled().matcher(line);
                 if (again.matches()) {
@@ -35,7 +43,7 @@ record CityProjectReading(Map<String, Long> costs, Set<Integer> marks, long seco
                 }
             }
         }
-        return new CityProjectReading(costs, marks, next == Long.MAX_VALUE ? 0 : next, incomplete);
+        return new CityProjectReading(costs, open, marks, next == Long.MAX_VALUE ? 0 : next, incomplete);
     }
 
     static long delay(String time) {

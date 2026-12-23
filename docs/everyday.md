@@ -290,6 +290,23 @@ check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, com
 **Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
 by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
+## Archfiend Dice (`everyday.dice_ledger`)
+
+Counts every roll of both Archfiend Dice, the sixes and sevens, and the coins in and out, per profile,
+for the session and all time. The card is hidden until you show it in `/sbu hud`; then it appears for a
+while after a roll. Reset with `/sbu tracker reset everyday.dice_ledger`.
+
+- **Out:** the roll, and the price of the dice when a 6 or 7 takes it. **In:** the payout of a 6, and the
+  Archfiend Dye of a 7 at lowest BIN after the listing fee and claim tax.
+- Roll cost and payout come from the lore of the dice in your inventory. Before it was seen, the amounts
+  in `DiceTier` count: 666,666 and 6,666,666 a roll, 15M and 100M for a 6. The lore shows 666.7k and 6.7M.
+- A missing dye price makes the result "at least", a missing dice price "at most", both "about".
+- "A 6 covers" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
+
+Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_text`, `total_rolls`,
+`total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
+(`normal` or `high`), number, paid, earned, net, unpriced.
+
 ## Frozen Treasure (#820, `everyday.frozen_treasure`)
 
 On by default in Jerry's Workshop. Each announcement counts one treasure. The tracker
@@ -953,6 +970,7 @@ local matches, with duplicates removed. Other commands, including `/sbu`, keep t
 | `/warp`, `/travel` | Destinations and aliases with island and scroll hints. Open Fast Travel to teach the list about locks. Unlocked destinations move up and your current island moves down. Epic scrolls show the MVP+ requirement until seen unlocked. |
 | `/bz`, `/bazaar` | Bazaar search names with short buy and sell prices. |
 | `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
+| `/viewstash` | `item` and `material`. The one with something in it comes first, with the amount from the last chat reminder. |
 | `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
 | `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
 | `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
@@ -973,10 +991,16 @@ per profile, including recipient names, never DM bodies. Weight halves weekly. T
 local results and accepts 10–200. If the optional hook fails, vanilla chat remains available.
 Check the command suggestions hook in `/sbu status`.
 
+For `/viewstash`, stash reminders are read even when they are not folded, and the reading survives a
+warp. An overflow notice has no total, so it shows `something waiting`. Opening the stash menu or
+sending `/pickupstash` clears the amounts until the next reminder. The `items` switch covers this row.
+
 **Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
 to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
 `/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
 Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+For `/viewstash`, check both words and that opening the stash
+clears the amount (menu title `View Stash`).
 Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
 
 ## Calculator (#383)
@@ -1365,6 +1389,29 @@ A new bowl that needs that name again drops the tick, so you can ask them again.
 
 Finishing the bowl shows one line. Found names and duplicates say nothing, the game does that in chat.
 Nothing is clicked, sent or searched for you, and player names stay in the tracker file on your PC.
+
+## Witches Stew (`everyday.witch_stew`)
+
+In the Year of the Witch, the Hub menu "Witches Stew" gets a panel with how many stews you have eaten
+and every ingredient the others still need, added up over all of them.
+
+- Amounts read have / need. "Have" is your inventory plus your sacks. The largest gap comes first,
+  what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
+  fold into "+3 more".
+- `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "Stock unknown" says so once.
+- An ingredient no item is known for shows its name and the need alone. A line without a readable amount
+  shows as it stands in the lore.
+- In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).
+- When every stew is eaten, one short row says so.
+
+The panel follows the menu as it changes. There is no card and no alert outside it, and no click is
+blocked or sent. `stew.eaten`, `stew.ready` and `stew.missing` are there for widgets and rules while the
+menu is open.
+
+Not verified live: all text comes from SkyHanni's StewHelper.kt. Open questions are the last line of a stew
+with missing ingredients, several ingredients on one stew, and whether the menu has pages (each page would
+count alone). The optional Witches Stew playtest step names what to record.
 
 ## Stash reminders and Hub Selector
 

@@ -110,9 +110,15 @@ public class ListPage extends Component {
     }
 
     public void select(int index) {
+        int wanted = Math.clamp(index, 0, Math.max(0, shown.size() - 1));
+        String id = shown.isEmpty() ? "" : shown.get(wanted).id();
         boolean saved = finish();
+        // The same entry again, as Down on the last one does: refused text stays to be corrected.
+        if (!saved && wanted == chosen) return;
         String why = message;
-        show(index);
+        // What was finished just now can add or hide a line above the one that was asked for.
+        int at = indexOf(id);
+        show(at < 0 ? wanted : at);
         if (!saved) say(why, true);
     }
 
@@ -172,10 +178,15 @@ public class ListPage extends Component {
     // ---- a new entry ----------------------------------------------------------------------------
 
     private void begin() {
-        finish();
+        if (draft != null) {
+            // Pressed again: what is typed stays.
+            focus(first());
+            return;
+        }
         var blank = list.blank();
         if (blank.isEmpty()) return;
-        say("", false);
+        boolean saved = finish();
+        if (saved) say("", false);
         draft = new LinkedHashMap<>();
         for (var field : blank) draft.put(field.id(), field.value());
         controls = blank.stream().map(this::control).toList();
@@ -280,13 +291,17 @@ public class ListPage extends Component {
     public boolean finish() {
         var entry = entry();
         if (draft != null || entry == null) return true;
+        String why = null;
         for (var control : controls) {
             if (control.type() != Type.LINE) continue;
             String text = ((TextField) control.main()).state().text().strip();
             boolean same = entry.fields().stream().anyMatch(f -> f.id().equals(control.id()) && f.value().equals(text));
-            if (!same && !change(control.id(), text)) return false;
+            // One refused field does not keep the others from being saved.
+            if (!same && !change(control.id(), text) && why == null) why = message;
         }
-        return true;
+        if (why == null) return true;
+        say(why, true);
+        return false;
     }
 
     private static TextEditState typed(String text) {
@@ -495,7 +510,9 @@ public class ListPage extends Component {
                 else finish();
             }
             case ESCAPE -> {
-                if (draft == null || shown.isEmpty()) return false;
+                // Text that cannot be saved is said once before the screen closes over it.
+                if (draft == null) return !refused && !finish();
+                if (shown.isEmpty()) return false;
                 cancel();
             }
             default -> {
@@ -667,6 +684,8 @@ public class ListPage extends Component {
         public boolean onKey(KeyEvent event) {
             if (event.key() != Key.ENTER && event.key() != Key.SPACE) return false;
             press();
+            // The rows were made again: the keyboard stays on this heading.
+            if (focusable()) focus(rows.row(index));
             return true;
         }
 

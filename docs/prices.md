@@ -4348,6 +4348,7 @@ estimate, as in Minion Helper. Lowest BIN uses the cheapest listing. Each price 
 the missing quantity. A missing quote leaves the total unknown. Approximate, unread or
 stale sacks give an upper bound and no exact total. Open the sack again to refresh it.
 The age limit comes from Sack contents (24 hours by default).
+Materials you just handed in are unknown until the menu closes.
 
 Click **+ Shopping list** to add identified shortages with exact counts as local goals.
 Goals include held units because the list subtracts them itself. Existing goals stay
@@ -4361,6 +4362,27 @@ for rounding. “Soon!” means about five seconds.
 
 The first lore line in slot 4 identifies the menu. Its variable title and exact component
 cost wording still need a recording. Use the optional City Project step in the Hub playtest.
+
+## Coral's fish (items.coral_fish)
+
+Coral on Galatea wants to see every "... the Fish". Her menu, **(15/31) Fish Family**, shows a gray dye for
+each one still missing. The list beside it names those fish, shortest way first:
+
+1. Fish you already have say **Owned**. Hover one to see where: inventory, Ender Chest or Backpack page, or
+   island chest. Storage and chests are known from the last time you opened them.
+2. Fish to buy, by lowest BIN from cheap to dear. Two editions of Chill the Fish share one name; the cheaper
+   one counts.
+3. Fish with no quote, under **No price**.
+
+**Total** adds the quotes of the fish you still have to buy. It says **At least** when a fish has no
+quote or the menu counts more missing fish than it lists. Click a fish to buy and `/ahs <name>` opens an
+auction search; nothing is sent without that click. The list follows the menu, so a fish you show leaves it.
+Once all are shown, one line says so. Outside the menu there is nothing: no card and no alert.
+
+On Ironman, Stranded and Bingo there are no prices and no search, only the names and what you own.
+
+**Fish in the list** (8) limits the named fish; the rest are counted. Title, count and names come from SkyHanni's
+examples and need a recording. Frog the Fish is written backwards (`hsiF ehT gorF`), as in Skysoft's item list.
 
 ## Island NPCs (items.island_npcs)
 

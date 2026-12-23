@@ -29,6 +29,7 @@ which tile to dig in the excavator > mining.fossil_solver
 hide fossil excavator dirt tooltip > mining.fossil_solver
 gemstone coins per hour > mining.gem_profit
 ruby money per hour > mining.gem_profit
+low pristine proc sound > mining.gem_profit
 goblin raid > mining.goblins
 golden goblin outline > mining.goblins
 jungle temple coords > mining.hollows_locations

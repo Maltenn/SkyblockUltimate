@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
@@ -30,6 +31,7 @@ import io.github.maltenn.skyblockultimate.domain.command.CompletionMemory;
 import io.github.maltenn.skyblockultimate.domain.command.CompletionResult;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions;
 import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions.Options;
+import io.github.maltenn.skyblockultimate.domain.command.StashWaiting;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import java.nio.file.Path;
 import java.time.Clock;
@@ -61,6 +63,7 @@ public final class CommandCompletion {
     private static final Setting<Boolean> CONTACTS = Setting.toggle(ID + ".contacts", true);
     private static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
     private static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit", 50, 10, 200).more();
+    private static final Kept<StashWaiting> STASH = new Kept<>(StashWaiting::new);
     private static CommandCompletion instance;
     private static boolean failed;
     private boolean active;
@@ -98,8 +101,10 @@ public final class CommandCompletion {
         kernel.services().register(CommandCompletions.class, engine);
         instance = this;
         ClientSendMessageEvents.COMMAND.register(command -> {
-            if (!active || !settings.get(LEARN)) return;
+            if (!active) return;
             try {
+                stash().sent(command);
+                if (!settings.get(LEARN)) return;
                 context();
                 engine.sent(command, options());
             } catch (RuntimeException | LinkageError e) {
@@ -125,6 +130,7 @@ public final class CommandCompletion {
             host.active = true;
             host.revision = -1;
             context.own(() -> host.active = false);
+            STASH.open(context);
             host.memory.enabled(host.settings.get(LEARN));
             context.own(host.settings.onChange(LEARN, value -> {
                 host.memory.enabled(value);
@@ -133,8 +139,14 @@ public final class CommandCompletion {
             context.on(PricesUpdated.class, event -> {
                 if (event.source() == PricesUpdated.Source.BAZAAR) host.revision = -1;
             });
-            context.on(MenuChanged.class, event -> event.menu().ifPresent(host.learner()::menu));
-            context.on(ChatReceived.class, event -> host.learner().chat(event));
+            context.on(MenuChanged.class, event -> event.menu().ifPresent(menu -> {
+                host.learner().menu(menu);
+                host.stash().menu(menu);
+            }));
+            context.on(ChatReceived.class, event -> {
+                host.learner().chat(event);
+                host.stash().chat(event, host.session.patterns());
+            });
         };
         return new FeatureDescriptor(Id.of(ID), Scope.skyblock(), RulesRating.SAFE, true,
                 () -> feature, () -> List.of(FUZZY, TIPS, LEARN, WARPS, ITEMS, CONTACTS, PLAYERS, LIMIT));
@@ -153,10 +165,15 @@ public final class CommandCompletion {
         return learned.computeIfAbsent(profile(), _ -> new CompletionLearner(session.patterns()));
     }
 
+    private StashWaiting stash() {
+        return STASH.of(session.values());
+    }
+
     private void context() {
         var player = Minecraft.getInstance().player;
         sources.context(profile(), session.values().get(SkyblockValues.ISLAND).orElse(""),
                 player == null ? "" : player.getName().getString(), learner());
+        sources.stash(stash());
     }
 
     public static Optional<CompletionResult> query(String input, int cursor) {

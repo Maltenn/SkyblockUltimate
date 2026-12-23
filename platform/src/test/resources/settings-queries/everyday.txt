@@ -73,6 +73,8 @@ absorption > everyday.extra_stats
 fire sale > everyday.fire_sale
 glacial cave ice treasure > everyday.frozen_treasure
 frozen tresure > everyday.frozen_treasure
+archfiend dice profit > everyday.dice_ledger
+how much did i lose on dice > everyday.dice_ledger
 inventory full > everyday.full_inventory
 free slots > everyday.full_inventory
 invetory full warning > everyday.full_inventory
@@ -184,3 +186,5 @@ blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
+witches stew ingredients > everyday.witch_stew
+year of the witch stews > everyday.witch_stew

@@ -263,4 +263,73 @@ class CityProjectTest {
         assertTrue(seconds().isEmpty());
         assertEquals(0, lines());
     }
+
+    private Optional<Runnable> button() {
+        draw();
+        return java.util.stream.IntStream.range(0, 200).mapToObj(y -> game.services().menuPanels().partAt(20, y))
+                .flatMap(Optional::stream).flatMap(p -> p.local().stream()).findFirst();
+    }
+
+    private static SlotItem cooling(int slot, String time) {
+        return slot(slot, "Done", "Contribute again: " + time);
+    }
+
+    @Test void aMaterialWithAColonInItsIdIsAddedOnce() {
+        game.prices().name("INK_SACK:4", "Lapis Lazuli").bazaar("INK_SACK:4", 6, 4);
+        stock();
+        open("Mining Sack", slot(11, "Lapis Lazuli", "Stored: 0/20.1k"));
+        open("Town", MARKER, slot(11, "Contribute this component!", "Cost:", "Lapis Lazuli x10"));
+        button().orElseThrow().run();
+        assertEquals("INK_SACK%3A4:10", game.kernel().settings().get(ShoppingList.ITEMS));
+        assertTrue(button().isEmpty(), "the goal is on the list, so there is nothing to add");
+    }
+
+    @Test void contributingRightAfterTheReminderStartsTheNextDay() {
+        open("Town", MARKER, cooling(11, "23h 59m"));
+        game.accept(new Facts.MenuClosed(1));
+        pass(86340);
+        assertEquals(1, lines());
+        pass(20);
+        open("Town", MARKER, cooling(11, "23h 59m"));
+        assertEquals(Optional.of(86340L), seconds());
+        game.accept(new Facts.MenuClosed(1));
+        pass(86340);
+        assertEquals(2, lines());
+    }
+
+    @Test void contributingBeforeAHeldBackReminderDoesNotSayReady() {
+        open("Town", MARKER, cooling(11, "23h 59m"));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slay the boss!"))));
+        pass(86345);
+        open("Town", MARKER, cooling(11, "23h 59m"));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        pass(1);
+        assertEquals(0, lines());
+        assertEquals(Optional.of(86339L), seconds());
+    }
+
+    @Test void theLastMinuteOnScreenIsOneReminder() {
+        open("Town", MARKER, cooling(11, "0m"));
+        pass(61);
+        open("Town", MARKER, cooling(11, "0m"), slot(12, "Repainted"));
+        pass(61);
+        assertEquals(1, lines());
+    }
+
+    /** The inventory is not read again before the menu closes, so what was just handed in is still counted. */
+    @Test void handedInMaterialsAreNotCountedForTheNextComponent() {
+        stock();
+        var second = slot(12, "Contribute this component!", "Cost: 7 Coal");
+        open("Town", MARKER, slot(11, "Contribute this component!", "Cost: 7 Coal"), second);
+        assertEquals(Optional.of(7L), missing());
+        open("Town", MARKER, cooling(11, "23h 59m"), second);
+        assertTrue(missing().isEmpty(), "" + missing());
+        assertTrue(draw().contains("Up to 7"), draw());
+        game.accept(new Facts.MenuClosed(1));
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        open("Town", MARKER, cooling(11, "23h 58m"), second);
+        assertEquals(Optional.of(4L), missing());
+        open("Village", MARKER, OPEN);
+        assertEquals(Optional.of(7L), missing(), "another project is not a contribution");
+    }
 }

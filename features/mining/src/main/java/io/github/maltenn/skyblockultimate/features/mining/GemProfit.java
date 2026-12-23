@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -65,6 +66,9 @@ public final class GemProfit implements Feature {
     public static final Setting<Boolean> MILESTONE_CHAT = Setting.toggle(PREFIX + "milestone_chat", false).more();
     public static final Setting<Boolean> PRISTINE_ALERT = Setting.toggle(PREFIX + "pristine_alert", false);
     public static final Setting<Long> PRISTINE_MIN = Setting.wholeNumber(PREFIX + "pristine_min", 1, 1, 1000);
+    public static final Setting<String> PRISTINE_SIZES = Setting.text(PREFIX + "pristine_sizes", "");
+    /** Hits this close together make one sound. */
+    static final long BURST_MILLIS = 2_000;
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 8);
 
     /** Source: SkyHanni GemstoneMoneyPerHour.kt; OBSERVED */
@@ -127,6 +131,9 @@ public final class GemProfit implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
+    private Election election;
+    private PristineSizes sizes;
+    private long pingedAt;
     private GemLedger ledger;
     private boolean running;
     private long lastProfit;
@@ -139,6 +146,10 @@ public final class GemProfit implements Feature {
         settings.get(COUNT_SACKS);
         settings.get(PRISTINE_MIN);
         settings.get(PRISTINE_ALERT);
+        sizes = PristineSizes.parse(settings.get(PRISTINE_SIZES));
+        context.own(settings.onChange(PRISTINE_SIZES, text -> sizes = PristineSizes.parse(text)));
+        election = context.service(Election.class);
+        pingedAt = Long.MIN_VALUE;
         settings.get(MILESTONE_CHAT);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_gem"));
@@ -239,7 +250,21 @@ public final class GemProfit implements Feature {
         prices.choose(type, settings.get(PRICE_SOURCE), settings.get(SELL_TIER))
                 .ifPresent(choice -> fields.put("value", Math.round(units * choice.perRough())));
         triggers.fire(Id.of("mining.gem_pristine"), fields);
-        if (settings.get(PRISTINE_ALERT) && count >= settings.get(PRISTINE_MIN)) alerts.sound(Alerts.Sound.PING);
+        if (settings.get(PRISTINE_ALERT)) ping(count);
+    }
+
+    private void ping(long count) {
+        long now = clock.millis();
+        boolean burst = now >= pingedAt && now < pingedAt + BURST_MILLIS;
+        if (burst || !sizes.wants(count, settings.get(PRISTINE_MIN), fiesta())) return;
+        pingedAt = now;
+        alerts.sound(Alerts.Sound.PING);
+    }
+
+    /** Announced here, or due by the mayor and the calendar. Unknown counts as not running. */
+    private boolean fiesta() {
+        return values.get(MiningEvents.EVENT).filter(PristineSizes.FIESTA::equals).isPresent()
+                || PristineSizes.scheduled(election.snapshot(), clock.instant());
     }
 
     private static final class Reading {

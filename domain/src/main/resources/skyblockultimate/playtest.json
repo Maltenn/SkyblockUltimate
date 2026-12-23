@@ -109,6 +109,24 @@
           "optional": true
         },
         {
+          "id": "witch_stew",
+          "title": "Witches Stew",
+          "where": "Hub in the Year of the Witch",
+          "todo": [
+            "Open Witches Stew, hover each kind of stew",
+            "Record the lore, its last line and any pages",
+            "Give one stew its ingredients"
+          ],
+          "judge": [
+            "Panel adds up uneaten stews, missing first",
+            "Tick on eaten, gold on ready, tooltip clear",
+            "Counts follow the stew you gave"
+          ],
+          "features": ["event-witch-stew"],
+          "enable": ["everyday.witch_stew", "items.sack_contents"],
+          "optional": true
+        },
+        {
           "id": "enchanted_clock",
           "title": "Enchanted Clock",
           "where": "With an Enchanted Clock and one charge used",
@@ -2028,14 +2046,16 @@
           "where": "Hub with an item or material stash",
           "todo": [
             "Enable everyday.chat_compact.stash and stash_added",
-            "Record overflow and two reminders, then warp"
+            "Record overflow and two reminders, then warp",
+            "Type /viewstash and a space, open one, then type it again"
           ],
           "judge": [
             "Check totals, changes and pickup hover",
             "An unchanged reminder returns after a warp",
-            "Incomplete blocks stay intact"
+            "Incomplete blocks stay intact",
+            "Filled stash is offered first; amount goes after opening"
           ],
-          "features": ["chat-compact"],
+          "features": ["chat-compact", "chat-autocomplete"],
           "enable": ["everyday.chat_compact"],
           "optional": true
         },
@@ -5899,6 +5919,25 @@
           "optional": true
         },
         {
+          "id": "coral_fish",
+          "title": "Coral's Fish Family",
+          "where": "Galatea, at Coral",
+          "todo": [
+            "Open Coral's Fish Family menu and hover a missing fish",
+            "Click a priced fish in the list, then come back",
+            "Show her a fish you own, if you have one"
+          ],
+          "judge": [
+            "Missing fish are gray dyes, and the count is right",
+            "Cheapest first; fish without a price last",
+            "The click opens an auction search for that fish",
+            "A fish you own says Owned, and leaves once shown"
+          ],
+          "features": ["price-coral-fish"],
+          "enable": ["items.coral_fish"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
@@ -9210,6 +9249,27 @@
           ],
           "features": ["event-jerry-marker"],
           "enable": ["everyday.jerry_marker"]
+        },
+        {
+          "id": "dice_ledger",
+          "title": "Archfiend Dice results",
+          "where": "Anywhere, only if you roll dice anyway",
+          "todo": [
+            "Show the Archfiend Dice card in /sbu hud",
+            "Roll a dice you were going to roll"
+          ],
+          "judge": [
+            "Each roll counted once, cost matches your purse",
+            "Needs recording: the full lines for a 6 and a 7",
+            "Check chat.archfiend_dice.roll"
+          ],
+          "features": [
+            "qol-dice-ledger"
+          ],
+          "enable": [
+            "everyday.dice_ledger"
+          ],
+          "optional": true
         },
         {
           "id": "frozen_treasure",

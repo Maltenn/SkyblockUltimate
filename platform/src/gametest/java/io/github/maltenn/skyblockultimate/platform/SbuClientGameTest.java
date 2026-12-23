@@ -2852,6 +2852,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                             && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
                             && field.getValue().equals("/crypt")));
             context.setScreen(() -> null);
+            context.runOnClient(c -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                    io.github.maltenn.skyblockultimate.domain.fact.GameText.of(
+                            "                 You have 226 materials stashed away!"), false)));
+            sent.clear();
+            context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+            context.getInput().typeChars("/viewstash ");
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_TAB);
+            context.waitTicks(2);
+            check("Tab puts the filled stash first and sends nothing", sent.isEmpty() && context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                            && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                            && field.getValue().equals("/viewstash material")));
+            context.setScreen(() -> null);
             enterAlias(context, "/sbu status");
             check("status still runs", context.computeOnClient(c ->
                     c.gui.hud.getChat() instanceof ChatStyle.View view && view.sbu$messages().stream()

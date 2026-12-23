@@ -14,6 +14,11 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
         return key.replace(";", "~").replace(":", "%3A");
     }
 
+    /** The item id a list entry stands for when its text is no item name. */
+    static String keyOf(String query) {
+        return query.toUpperCase(Locale.ROOT).replace(' ', '_').replace("~", ";").replace("%3A", ":");
+    }
+
     static String encode(String text) {
         return PinList.parse(text).pins().stream().map(p -> p.query() + ":" + p.goal().orElse(1))
                 .collect(Collectors.joining("; "));
@@ -38,7 +43,7 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
         for (String text : List.of(items, plans)) {
             for (var pin : PinList.parse(text).pins()) {
                 String query = pin.query();
-                String id = query.toUpperCase(Locale.ROOT).replace(' ', '_').replace("~", ";").replace("%3A", ":");
+                String id = keyOf(query);
                 String key = prices.idForName(query).orElseGet(() -> {
                     if (!recipes.producing(id).isEmpty() || prices.nameForId(id).isPresent()
                             || prices.bazaarBuy(id).isPresent() || prices.lowestBin(id).isPresent()
