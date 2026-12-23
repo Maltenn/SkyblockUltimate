@@ -77,6 +77,8 @@ public final class WorldSignals implements Particles {
     private boolean menuClickFailed;
     private boolean entityFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
+    private SoundHeard playing;
+    private boolean suppressed;
     private VarHandle pitch;
     private VarHandle volume;
     private boolean particleFailed;
@@ -295,6 +297,11 @@ public final class WorldSignals implements Particles {
     Sounds sounds() {
         return new Sounds() {
             @Override
+            public void quietCurrent(SoundHeard play) {
+                if (play != null && play == playing && !play.relative()) suppressed = true;
+            }
+
+            @Override
             public Subscription quiet(Map<String, Integer> rules) {
                 return quietRules.add(rules);
             }
@@ -426,28 +433,43 @@ public final class WorldSignals implements Particles {
     }
 
     // At play HEAD the sound is unresolved. The getters would dereference it and sample its RNG.
-    public static void observeSound(SoundInstance instance) throws ReflectiveOperationException {
+    public static boolean observeSound(SoundInstance instance) throws ReflectiveOperationException {
         WorldSignals hook = current;
         if (hook == null || hook.soundFailed || !Minecraft.getInstance().isSameThread()
-                || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return;
+                || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return false;
         String id = sound.getIdentifier().toString();
         if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return;
+        if (!hook.notes.containsKey(id)) return false;
         if (hook.pitch == null) {
             var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
             hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
             hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
         }
-        sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
+        return sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
                 sound.getX(), sound.getY(), sound.getZ(), sound.isRelative());
     }
 
-    public static void sound(String id, float pitch, float volume, double x, double y, double z, boolean relative) {
+    public static boolean sound(String id, float pitch, float volume, double x, double y, double z, boolean relative) {
         WorldSignals hook = current;
         if (hook != null && !hook.soundFailed && Minecraft.getInstance().isSameThread()
                 && (hook.notes.containsKey(id) || hook.notes.containsKey("*")) && hook.active.getAsBoolean()) {
             hook.kernel.events().post(new SoundHeard(id, pitch, volume, new Vec3(x, y, z),
                     relative, System.currentTimeMillis()));
+                && hook.notes.containsKey(id) && hook.active.getAsBoolean()) {
+            // A listener may itself play a cue. Restore the outer decision even on failure.
+            SoundHeard outer = hook.playing;
+            boolean previous = hook.suppressed;
+            try {
+                hook.playing = new SoundHeard(id, pitch, volume, new Vec3(x, y, z), relative, System.currentTimeMillis());
+                hook.suppressed = false;
+                hook.kernel.events().post(hook.playing);
+                return hook.suppressed;
+            } finally {
+                hook.playing = outer;
+                hook.suppressed = previous;
+            }
         }
+        return false;
     }
 
     public static void disableSound(Throwable error) {

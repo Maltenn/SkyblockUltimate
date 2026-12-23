@@ -1043,6 +1043,15 @@ powder and others. Under `mining.monolith.`, enabled, markers, alert and hud def
 on, sound off. Set show to hunting or always, hunt_minutes to 1–60, recheck to
 1–30 minutes and max to 1–14 markers. Learned spots start empty.
 
+[Powder goals](mining.md#pin-the-next-level) use `mining.hotm` and
+`mining.hotm_cost`. After visiting the tree, type `/sbu perk Mining Speed` or
+`/sbu perk clear mithril`. Each profile can pin one upgrade per powder.
+Keep `mining.powder` on for balance alerts and `mining.hud` for progress.
+
+Under `mining.treasure_chests`, `quiet_discovery` and `quiet_opening` independently
+mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
+`sound` switch.
+
 [Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
 Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),
 `range` (8–128 blocks, default 48) and `max` (1–15 labels, default 5).

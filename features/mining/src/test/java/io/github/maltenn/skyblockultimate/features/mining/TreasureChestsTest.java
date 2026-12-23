@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.TreasureChests.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -11,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -21,6 +24,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -121,6 +125,92 @@ class TreasureChestsTest {
         game.services().triggers().fire(Id.of("mining.chests_reset"), Map.of());
         assertTrue(values.get(POWDER_PER_CHEST).isEmpty());
         assertEquals(0L, values.get(SESSION).orElseThrow());
+    }
+
+    @Test
+    void discoveryOnlyConsumesOneLocalMatchingNoteEvenWithQueuedChat() {
+        capture();
+        discover(2);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        settings.set(QUIET_DISCOVERY, true);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        game.services().chatFilter().decide(FOUND);
+        assertFalse(muted(ChestSounds.FOUND, 0.5f, 1));
+        assertFalse(muted(ChestSounds.FOUND, 1, 0.5f));
+        assertFalse(muted(ChestSounds.FOUND, 1, 1, 20, false));
+        assertFalse(muted(ChestSounds.FOUND, 1, 1, 0, true));
+        assertTrue(muted(ChestSounds.FOUND, 1, 1));
+        chat(FOUND);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        discover(3);
+        now += 301;
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.OPEN, 1, 1));
+    }
+
+    @Test
+    void openingRequiresNearbyTrackedChestAndExactNotesOnce() {
+        capture();
+        settings.set(QUIET_OPENING, true);
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.ORB, 1, 1));
+        discover(2);
+        assertFalse(muted(ChestSounds.OPEN, 1, 1));
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.OPEN, 1, 0.9f));
+        assertFalse(muted(ChestSounds.OPEN, 0.99f, 1));
+        assertFalse(muted(ChestSounds.ORB, 0.5f, 1));
+        assertFalse(muted(ChestSounds.ORB, 1, 1, 20, false));
+        assertTrue(muted(ChestSounds.OPEN, 1, 1));
+        for (float pitch : new float[]{1.4920635f, 0, 0.4920635f, 1}) {
+            assertTrue(muted(ChestSounds.ORB, pitch, 1));
+            assertFalse(muted(ChestSounds.ORB, pitch, 1));
+        }
+        discover(3);
+        chat("TREASURE CHEST LOCKPICKED!");
+        now += 751;
+        assertFalse(muted(ChestSounds.ORB, 1, 1));
+    }
+
+    @Test
+    void distantOldAndDwarvenChestsStayAudible() {
+        capture();
+        settings.set(QUIET_DISCOVERY, true);
+        settings.set(QUIET_OPENING, true);
+        discover(9);
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.OPEN, 1, 1));
+        discover(2);
+        now += 60_001;
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.OPEN, 1, 1));
+        game.accept(new Facts.Location("mini13B", "SKYBLOCK", null, "mining_3", null));
+        discover(2);
+        assertFalse(muted(ChestSounds.FOUND, 1, 1));
+        chat("TREASURE CHEST LOCKPICKED!");
+        assertFalse(muted(ChestSounds.ORB, 1, 1));
+    }
+
+    private SoundHeard stopped;
+
+    private void capture() {
+        game.services().setSounds(new Sounds() {
+            @Override public boolean available() { return true; }
+            @Override public Subscription watch(Set<String> ids) { return () -> {}; }
+            @Override public void quietCurrent(SoundHeard play) { stopped = play; }
+        });
+    }
+
+    private boolean muted(String id, float pitch, float volume) {
+        return muted(id, pitch, volume, 0, false);
+    }
+
+    private boolean muted(String id, float pitch, float volume, int x, boolean relative) {
+        var play = new SoundHeard(id, pitch, volume, new Vec3(x, 70, 9), relative, now);
+        game.kernel().events().post(play);
+        return stopped == play;
     }
 
     @Test

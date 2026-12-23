@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * rate and the pickaxe ability. A part is left out while its feature is off or has nothing to say.
  */
 @RegisterFeature(id = "mining.hud", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
-        MiningTab.MINESHAFT})
+        MiningTab.MINESHAFT, "dwarven_mines", "glacite_mineshafts"})
 public final class MiningHud implements Feature {
     /** A published commission line: {@code Goblin Slayer: 40% ~3m 10s} or {@code Mithril Miner: DONE}. */
     // Internal rows written by Commissions, including our ETA. Tab parsing lives in MiningPatterns.
@@ -40,7 +40,8 @@ public final class MiningHud implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
-                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
+                .activity(Powder.Type.MITHRIL.goal(), Powder.Type.GEMSTONE.goal(), Powder.Type.GLACITE.goal(),
+                        Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
                         Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
                         ScrapTracker.IN_SHAFT, ScrapTracker.THIS_SHAFT, ScrapTracker.FIRST_SECONDS,
                         ScrapTracker.MAYHEM, ScrapTracker.SCRAPS_SESSION, ScrapTracker.SCRAPS_TOTAL,
@@ -204,6 +205,7 @@ public final class MiningHud implements Feature {
         // (a warning) leads, then the commissions; the ability, powder and the event already on
         // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        PerkGoals.rows(values, rows, false);
         values.get(MetalDetector.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             var hint = values.get(MetalDetector.HINT);
             if ("solved".equals(state)) {

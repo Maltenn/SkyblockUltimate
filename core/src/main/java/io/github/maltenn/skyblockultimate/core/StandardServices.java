@@ -119,6 +119,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -379,6 +380,8 @@ public final class StandardServices {
             @Override
             public Subscription watchAll() {
                 return sounds == null ? () -> {} : sounds.watchAll();
+            public void quietCurrent(SoundHeard play) {
+                if (sounds != null) sounds.quietCurrent(play);
             }
 
             @Override

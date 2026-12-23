@@ -4174,6 +4174,42 @@
           ]
         },
         {
+          "id": "hotm-perk-goal",
+          "title": "Next perk level",
+          "where": "Dwarven Mines or Crystal Hollows",
+          "todo": [
+            "In HotM find a perk just short of its next level",
+            "Close it and use /sbu perk followed by the perk name",
+            "Earn enough powder, then warp and reopen the tree",
+            "Upgrade if wanted, then use /sbu perk clear <powder>"
+          ],
+          "judge": [
+            "Gains show progress, then time once the rate is known",
+            "One alert, then Ready with no repeat after warping",
+            "The goal advances or ends at maximum"
+          ],
+          "features": ["mine-hotm-cost"],
+          "enable": ["mining.hotm", "mining.hotm_cost", "mining.powder", "mining.hud"],
+          "optional": true
+        },
+        {
+          "id": "hollows-chest-sounds",
+          "title": "Quiet treasure chests",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Turn on Quiet chest discovery alone and find a chest",
+            "Switch to Quiet chest opening alone and unlock one",
+            "Collect XP nearby and turn both switches off"
+          ],
+          "judge": [
+            "Only the selected discovery or opening sounds go quiet",
+            "Ordinary XP and level ups stay audible"
+          ],
+          "features": ["mine-treasure"],
+          "enable": ["mining.treasure_chests"],
+          "optional": true
+        },
+        {
           "id": "hollows",
           "title": "Crystal Hollows",
           "where": "Crystal Hollows",

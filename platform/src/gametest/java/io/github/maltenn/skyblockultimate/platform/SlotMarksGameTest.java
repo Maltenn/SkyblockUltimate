@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -11,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -106,6 +109,30 @@ final class SlotMarksGameTest {
     }
 
     private void commands() {
+        context.runOnClient(c -> mod.session().accept(new Facts.Chat(
+                GameText.of("Profile ID: 00000000-0000-0000-0000-000000000047"), false)));
+        var tree = new SimpleContainer(54);
+        tree.setItem(12, plain(Items.DIAMOND, "Mole", "Level 46/200"));
+        openMenu(tree, "Heart of the Mountain");
+        close();
+        context.runOnClient(c -> {
+            var sounds = mod.kernel().services().get(Sounds.class);
+            String note = "minecraft:entity.experience_orb.pickup";
+            try (var _ = sounds.watch(java.util.Set.of(note));
+                    var _ = mod.kernel().events().subscribe(Id.of("test.chest"), SoundHeard.class,
+                            EventPriority.NORMAL, play -> {
+                                if (play.id().equals(note) && play.pitch() == 1f) sounds.quietCurrent(play);
+                            })) {
+                check.accept("One exact positional note stops", WorldSignals.sound(note, 1, 1, 0, 0, 0, false));
+                check.accept("A different pitch plays", !WorldSignals.sound(note, 0.5f, 1, 0, 0, 0, false));
+                check.accept("Relative cues play", !WorldSignals.sound(note, 1, 1, 0, 0, 0, true));
+            }
+            var goals = mod.services().trackers().tracker(Id.of("mining.hotm_cost"));
+            c.getConnection().sendCommand("sbu perk Mole");
+            check.accept("Local perk command pins the menu perk", goals.label("gemstone").orElse("").equals("Mole"));
+            c.getConnection().sendCommand("sbu perk clear gemstone");
+            check.accept("Local perk command clears the pin", goals.label("gemstone").isEmpty());
+        });
         context.runOnClient(c -> c.getConnection().sendCommand("sbu timer 4m"));
         context.waitTicks(3);
         check.accept("/sbu timer 4m starts the countdown", state().equals("running"));

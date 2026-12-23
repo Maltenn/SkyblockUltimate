@@ -16,7 +16,10 @@ abstract class SoundManagerMixin implements RenderLimitHook.Applied {
     @Inject(method = "play", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$play(SoundInstance sound, CallbackInfoReturnable<SoundEngine.PlayResult> result) {
         try {
-            WorldSignals.observeSound(sound);
+            if (WorldSignals.observeSound(sound)) {
+                result.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
+                return;
+            }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             WorldSignals.disableSound(e);
         }

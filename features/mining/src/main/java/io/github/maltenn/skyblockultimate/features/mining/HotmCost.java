@@ -35,6 +35,7 @@ public final class HotmCost implements Feature {
     private final Map<Powder.Type, ValuePublisher<Long>> spent = new EnumMap<>(Powder.Type.class);
     private final Map<Powder.Type, ValuePublisher<Long>> remaining = new EnumMap<>(Powder.Type.class);
     private final Map<String, Plan> plans = new LinkedHashMap<>();
+    private PerkGoals goals;
     private ValuePublisher<String> refund;
     private ValuePublisher<String> cheapest;
     private ValuePublisher<String> mismatch;
@@ -51,6 +52,7 @@ public final class HotmCost implements Feature {
         refund = context.own(values.publish(REFUND));
         cheapest = context.own(values.publish(CHEAPEST));
         mismatch = context.own(values.publish(MISMATCH));
+        goals = new PerkGoals(context, plans);
         update(values);
         context.own(values.observe(Hotm.TREE, ignored -> update(values)));
         context.own(values.observe(Hotm.SPENT, ignored -> publishRefund(values)));
@@ -69,6 +71,7 @@ public final class HotmCost implements Feature {
             total(plans, type, false, true).ifPresentOrElse(spent.get(type)::set, spent.get(type)::clear);
             total(plans, type, true, true).ifPresentOrElse(remaining.get(type)::set, remaining.get(type)::clear);
         }
+        goals.refresh();
         String differences = plans.values().stream().map(Plan::mismatch).filter(s -> !s.isEmpty()).sorted()
                 .collect(Collectors.joining("\n"));
         mismatch.set(differences.isEmpty() ? "?" : differences);
@@ -142,6 +145,8 @@ public final class HotmCost implements Feature {
             }
         }
         List<Element> rows = new ArrayList<>();
+        PerkGoals.rows(values, rows, true);
+        if (rows.isEmpty() && !groups.isEmpty()) rows.add(Ui.row("Pin", "/sbu perk <name>"));
         if (details && menu.item("Reset Heart of the Mountain").isPresent()) {
             rows.add(Ui.row("Reset refund", "Core excluded"));
             refundParts(values, plans).forEach((label, amount) -> rows.add(Ui.row(label, amount)));

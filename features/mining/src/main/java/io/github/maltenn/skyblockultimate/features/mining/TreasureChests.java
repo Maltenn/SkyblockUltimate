@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Discovery chat owns the timer. The placed scan only supplies evidence about its block. */
-@RegisterFeature(id = "mining.treasure_chests", islands = {MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES})
+@RegisterFeature(id = "mining.treasure_chests", islands = {MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES, "dwarven_mines"})
 public final class TreasureChests implements Feature {
     private static final String ID = "mining.treasure_chests";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -50,6 +50,8 @@ public final class TreasureChests implements Feature {
     public static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending", 10, 0, 30);
     public static final Setting<Long> ALERT_RANGE = Setting.wholeNumber(ID + ".alert_range", 24, 4, 64);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
+    public static final Setting<Boolean> QUIET_DISCOVERY = Setting.toggle(ID + ".quiet_discovery", false);
+    public static final Setting<Boolean> QUIET_OPENING = Setting.toggle(ID + ".quiet_opening", false);
     public static final Setting<Boolean> FOUND_ALERT = Setting.toggle(ID + ".found_alert", false);
     public static final Setting<Boolean> COUNT_LOOT = Setting.toggle(ID + ".count_loot", true);
 
@@ -84,6 +86,7 @@ public final class TreasureChests implements Feature {
     private ValuePublisher<Long> lootSession;
 
     private final ChestBook book = new ChestBook();
+    private ChestSounds sounds;
     private final Set<Integer> warned = new HashSet<>();
     private ChestReward rewards = new ChestReward();
     private InstantSource clock;
@@ -119,6 +122,7 @@ public final class TreasureChests implements Feature {
         lifetimeLearned = context.own(values.publish(LIFETIME_LEARNED));
         lootSession = context.own(values.publish(LOOT_SESSION));
         clock = context.service(InstantSource.class);
+        sounds = new ChestSounds(context, book);
         mobs = context.service(Mobs.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(this::disarm);
@@ -158,6 +162,7 @@ public final class TreasureChests implements Feature {
 
     private void clear() {
         book.clear();
+        sounds.clear();
         warned.clear();
         rewards = new ChestReward();
         reading = false;
@@ -176,6 +181,7 @@ public final class TreasureChests implements Feature {
 
     private void found() {
         long now = clock.millis();
+        sounds.found(false);
         book.found(now);
         tracker.add("found", 1);
         if (need == null) {
@@ -220,6 +226,7 @@ public final class TreasureChests implements Feature {
         if (!header) return;
         reading = true;
         if (treasure) {
+            sounds.opened(false);
             var chest = book.opened(player, now);
             openedLeft = chest.map(c -> ChestBook.left(c, c.endedAt(), seconds)).orElse(0L);
             if (chest.isEmpty()) tracker.add("opened", 1);
