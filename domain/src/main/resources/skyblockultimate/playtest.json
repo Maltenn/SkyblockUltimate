@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "city_project",
+          "title": "City Project",
+          "where": "Elizabeth during an active project",
+          "todo": [
+            "Read a sack, record the title and costs",
+            "Hover, add to list, give once and warp"
+          ],
+          "judge": [
+            "Ready slots marked and tooltip clear",
+            "Stock counted once, Bits excluded",
+            "One ready line, quiet when complete"
+          ],
+          "features": ["hud-city-project"],
+          "enable": ["items.city_project", "items.sack_contents", "items.shopping_list"],
+          "optional": true
+        },
+        {
           "id": "fish_flay_effects",
           "title": "Whip trails",
           "where": "Hub graveyard with both weapons",

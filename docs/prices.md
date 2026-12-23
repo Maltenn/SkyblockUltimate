@@ -4234,3 +4234,29 @@ Hover a calendar event to see a grey local time under its countdown. An hour est
 "about Fri 9 PM" in a US locale. A more precise timer can show minutes. A matching scheduled
 event uses its exact boundary when consistent with the countdown. Month days show their local
 start under the day name. Opening the calendar provides a fresh time reference.
+
+## City Project (items.city_project)
+
+Open an active project at Elizabeth in the Hub Community Center. A check marks each
+component with a contribution action. The side panel combines matching materials across
+open components, leaves out Bits and subtracts your inventory and exact sack counts once.
+One quiet row counts fully supplied materials. Completed projects and empty menus stay quiet.
+
+**Material prices** uses instant buy by default. Buy order uses the current Bazaar bid
+estimate, as in Minion Helper. Lowest BIN uses the cheapest listing. Each price covers
+the missing quantity. A missing quote leaves the total unknown. Approximate, unread or
+stale sacks give an upper bound and no exact total. Open the sack again to refresh it.
+The age limit comes from Sack contents (24 hours by default).
+
+Click **+ Shopping list** to add identified shortages with exact counts as local goals.
+Goals include held units because the list subtracts them itself. Existing goals stay
+unchanged and the button hides if the new goals would exceed 12 slots. No server action.
+
+**Contribution reminder** starts on. A known timer reaching zero qualifies for one quiet
+line under the ready rule. The earliest observed cooldown follows the profile across warps
+and restarts. An already expired save stays silent. A live expiry waits out dungeons,
+Kuudra and detected boss fights. Under an hour the estimate includes one extra minute
+for rounding. “Soon!” means about five seconds.
+
+The first lore line in slot 4 identifies the menu. Its variable title and exact component
+cost wording still need a recording. Use the optional City Project step in the Hub playtest.

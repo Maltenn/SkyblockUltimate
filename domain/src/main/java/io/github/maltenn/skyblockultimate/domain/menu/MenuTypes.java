@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
+import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -223,6 +224,12 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
+        catalog.observed("SkyHanni CityProjectFeatures.kt", CityProjectPatterns.PROJECT, CityProjectPatterns.OPEN,
+                CityProjectPatterns.READY, CityProjectPatterns.COMPLETE, CityProjectPatterns.AGAIN,
+                CityProjectPatterns.SOON, CityProjectPatterns.TIME, CityProjectPatterns.BITS);
+        catalog.observed("SkyHanni LoreCostUtils.kt", CityProjectPatterns.HEADER);
+        catalog.observed("SkyHanni SlayerApi.kt", CityProjectPatterns.FIGHT);
+        catalog.unverified(CityProjectPatterns.COST);
         catalog.observed("SkyHanni CalendarApi.kt", MenuItemPatterns.CALENDAR_DAY);
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);

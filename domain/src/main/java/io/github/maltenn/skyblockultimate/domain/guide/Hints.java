@@ -55,6 +55,9 @@ final class Hints {
     }
 
     static Hint of(String key, List<String> examples) {
+        if (key.startsWith("fame.projects.")) {
+            return new Hint("Hub", "Open an active City Project at Elizabeth in the Community Center", true);
+        }
         Hint hint = HINTS.get(key);
         if (hint != null) {
             return hint;

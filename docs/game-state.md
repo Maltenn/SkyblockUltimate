@@ -506,6 +506,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
 | `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `fame.projects.project` | observed | SkyHanni CityProjectFeatures.kt · first lore of slot 4, `City Project` |
+| `fame.projects.open` | observed | SkyHanni CityProjectFeatures.kt · `Contribute this component!` |
+| `fame.projects.ready` | observed | SkyHanni CityProjectFeatures.kt · `Click to contribute!` |
+| `fame.projects.completed` | observed | SkyHanni CityProjectFeatures.kt · being built or released |
+| `fame.projects.contribute` | observed | SkyHanni CityProjectFeatures.kt · `Contribute again: 1d 3h` |
+| `fame.projects.time` | observed | SkyHanni CityProjectFeatures.kt · duration after the prefix |
+| `fame.projects.soon` | observed | SkyHanni CityProjectFeatures.kt · `Soon!` |
+| `fame.projects.bits` | observed | SkyHanni CityProjectFeatures.kt · skip Bits |
+| `fame.projects.cost_header` | observed | SkyHanni LoreCostUtils.kt · `Donation Cost:` |
+| `fame.projects.material` | unverified | No project recording for the cost lines or title. Check at Elizabeth. |
+| `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
