@@ -18,6 +18,18 @@ import org.junit.jupiter.api.Test;
 class MenuTypesTest {
     private final PatternCatalog catalog = new PatternCatalog();
 
+    @Test
+    void storageOnlyAllowsKnownContainers() {
+        for (String title : List.of("Chest", "Large Chest", "Ender Chest", "Ender Chest (1/9)",
+                "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)")) {
+            assertTrue(MenuTypes.isStorage(catalog, title), title);
+        }
+        for (String title : List.of("Croesus", "Superpairs", "Chronomatron", "Ultrasequencer", "Storage",
+                "Obsidian Chest", "Unknown Chest", "Click in order!")) {
+            assertFalse(MenuTypes.isStorage(catalog, title), title);
+        }
+    }
+
     MenuTypesTest() {
         MenuTypes.register(catalog);
     }

@@ -3774,6 +3774,20 @@ The plain-lines renderer in Overhaul and Lite still needs positioning support. W
 other mods with custom positioners are outside this hook. There is no free movement of fitting
 tooltips, inverted direction, reset key or Home/End shortcut.
 
+## Smooth swap (`items.smooth_swap`)
+
+Off by default. Shift-click a stack or swap it with a hotbar key in your survival inventory,
+a Chest, Large Chest, Ender Chest or backpack page. The picture travels for 120 ms by default.
+The destination is clickable immediately. Hover, dragging and the cursor stack stay vanilla.
+A second transfer starts at the moving picture. A merge leaves the original count in place
+while only the incoming amount travels. Reduce motion stops movement.
+
+Only local predictions with one source and matching counts animate. Unknown menus, puzzles,
+the Storage overview, off-screen slots and ambiguous transfers stay still. The client uses
+vanilla's existing pre-click copies and keeps up to 128 moves until they land or the screen closes.
+Check Smooth swap in `/sbu diagnostics` after opening an inventory with items and clicking.
+The optional playtest checks storage under menu scaling and rapid swaps.
+
 ## Menu and tooltip size (`items.gui_scale`)
 
 SAFE, on by default everywhere. At the defaults everything keeps its normal size. The feature

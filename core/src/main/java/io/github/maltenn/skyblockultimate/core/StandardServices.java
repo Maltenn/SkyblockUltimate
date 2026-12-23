@@ -30,6 +30,8 @@ import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
+import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
+import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
@@ -183,6 +185,7 @@ public final class StandardServices {
     private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
     private final DropSizeRegistry dropSizes;
+    private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
     private final WaypointStore waypoints;
 
@@ -465,6 +468,7 @@ public final class StandardServices {
         screenEffects = new ScreenEffectRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
+        smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
@@ -480,6 +484,7 @@ public final class StandardServices {
         services.register(ScreenEffects.class, screenEffects);
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(DropSizes.class, dropSizes);
+        services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
@@ -665,6 +670,8 @@ public final class StandardServices {
     public ShulkerLookRegistry shulkerLooks() {
         return shulkerLooks;
     }
+
+    public SmoothSwapRegistry smoothSwaps() { return smoothSwaps; }
 
     public DropSizeRegistry dropSizes() {
         return dropSizes;
