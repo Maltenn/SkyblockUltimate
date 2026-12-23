@@ -57,10 +57,10 @@ public final class SlayerRewards implements Feature {
     public static final Setting<Boolean> QUEST_REMINDER = Setting.toggle(PREFIX + "quest_reminder", true);
     public static final Setting<Boolean> ON_KILL = Setting.toggle(PREFIX + "on_kill", true);
     public static final Setting<Boolean> ON_FAIL = Setting.toggle(PREFIX + "on_fail", true);
-    public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "delay_seconds", 4, 0, 30);
+    public static final Setting<Long> DELAY = Setting.wholeNumber(PREFIX + "delay_seconds", 4, 0, 30).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "").more();
 
     static final ValueKey<Long> PENDING = ValueKey.of("slayer.rewards_pending", Long.class);
     static final ValueKey<String> LINES = ValueKey.of("slayer.rewards_lines", String.class);

@@ -19,8 +19,8 @@ import java.util.*;
 public final class Dojo implements Feature {
     private static final String ID = "combat.dojo";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".card", true);
-    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true);
-    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".rank_line", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true).more();
+    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".rank_line", true).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> FORCE = DojoTest.Force.enabled;
     public static final Setting<Boolean> STAMINA = DojoTest.Stamina.enabled;

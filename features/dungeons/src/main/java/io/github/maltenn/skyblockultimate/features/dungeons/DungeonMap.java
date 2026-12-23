@@ -23,19 +23,19 @@ import java.time.InstantSource;
 @RegisterFeature(id = "dungeons.map", islands = {"dungeon"})
 public final class DungeonMap implements Feature {
     private static final String ID = "dungeons.map";
-    public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 10, 6, 16);
+    public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 10, 6, 16).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> LEGEND = Setting.toggle(ID + ".legend", true);
     public static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
-    public static final Setting<Boolean> OWN_ARROW = Setting.toggle(ID + ".own_arrow", true);
+    public static final Setting<Boolean> OWN_ARROW = Setting.toggle(ID + ".own_arrow", true).more();
     public static final Setting<Boolean> CHECKMARKS = Setting.toggle(ID + ".checkmarks", true);
-    public static final Setting<Boolean> UNOPENED = Setting.toggle(ID + ".unopened", true);
+    public static final Setting<Boolean> UNOPENED = Setting.toggle(ID + ".unopened", true).more();
     public static final Setting<Boolean> PUZZLE_NAMES = Setting.toggle(ID + ".puzzle_names", true);
     public static final Setting<Boolean> HIDE_IN_BOSS = Setting.toggle(ID + ".hide_in_boss", true);
     public static final Setting<String> ROOM_DONE = Setting.choice(ID + ".room_done", "secrets",
             "off", "cleared", "secrets", "both");
-    public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true);
-    public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none");
+    public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true).more();
+    public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none").more();
     static final ValueKey<Element> CARD = ValueKey.of("dungeons.map_card", Element.class);
     public static final ValueKey<Long> ROOMS = ValueKey.of("dungeon.map_rooms", Long.class);
     public static final ValueKey<Long> CLEARED = ValueKey.of("dungeon.map_cleared", Long.class);

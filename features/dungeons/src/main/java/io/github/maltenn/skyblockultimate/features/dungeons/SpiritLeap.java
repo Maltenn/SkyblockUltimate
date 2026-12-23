@@ -42,15 +42,15 @@ import java.util.OptionalInt;
 public final class SpiritLeap implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("dungeons.leap.panel", true);
     public static final Setting<Boolean> SLOTS = Setting.toggle("dungeons.leap.slots", true);
-    public static final Setting<Boolean> SLOT_LEVEL = Setting.toggle("dungeons.leap.slot_level", false);
-    public static final Setting<Boolean> NUMBERS = Setting.toggle("dungeons.leap.numbers", false);
+    public static final Setting<Boolean> SLOT_LEVEL = Setting.toggle("dungeons.leap.slot_level", false).more();
+    public static final Setting<Boolean> NUMBERS = Setting.toggle("dungeons.leap.numbers", false).more();
     public static final Setting<Boolean> DIM_UNAVAILABLE = Setting.toggle("dungeons.leap.dim_unavailable", true);
     public static final Setting<Boolean> CHIPS = Setting.toggle("dungeons.leap.chips", true);
     public static final Setting<String> SORT = Setting.choice("dungeons.leap.sort", "class", "class", "ready_first", "menu");
-    public static final Setting<String> CLASS_ORDER = Setting.text("dungeons.leap.class_order", LeapRoster.DEFAULT_ORDER);
+    public static final Setting<String> CLASS_ORDER = Setting.text("dungeons.leap.class_order", LeapRoster.DEFAULT_ORDER).more();
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.leap.keys", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.leap.deaths", true);
-    public static final Setting<Boolean> LAST = Setting.toggle("dungeons.leap.last", true);
+    public static final Setting<Boolean> LAST = Setting.toggle("dungeons.leap.last", true).more();
     public static final ValueKey<Long> TARGETS = ValueKey.of("dungeon.leap_targets", Long.class);
     public static final ValueKey<String> LAST_LEAP = ValueKey.of("dungeon.last_leap", String.class);
 

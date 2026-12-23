@@ -27,10 +27,10 @@ public final class KuudraProfit implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(ID + ".slot_marks", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(ID + ".essence", true);
-    public static final Setting<Boolean> PET_BONUS = Setting.toggle(ID + ".pet_bonus", true);
-    public static final Setting<Long> EXTRA = Setting.wholeNumber(ID + ".extra_essence_percent", 0, 0, 50);
+    public static final Setting<Boolean> PET_BONUS = Setting.toggle(ID + ".pet_bonus", true).more();
+    public static final Setting<Long> EXTRA = Setting.wholeNumber(ID + ".extra_essence_percent", 0, 0, 50).more();
     public static final Setting<String> KEY_COST = Setting.choice(ID + ".key_cost", "full", "full", "coins", "off");
-    public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".result_seconds", 30, 0, 300);
+    public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".result_seconds", 30, 0, 300).more();
 
     public static final ValueKey<Long> CHEST = ValueKey.of(ID + "_chest", Long.class);
     public static final ValueKey<Long> CHEST_VALUE = ValueKey.of(ID + "_chest_value", Long.class);

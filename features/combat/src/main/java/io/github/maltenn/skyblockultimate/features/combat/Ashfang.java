@@ -41,12 +41,12 @@ public final class Ashfang implements Feature {
     public static final Setting<Boolean> SOULS = Setting.toggle(ID + ".souls", true);
     public static final Setting<Boolean> ORBS = Setting.toggle(ID + ".orbs", true);
     public static final Setting<Boolean> BLAZES = Setting.toggle(ID + ".blazes", true);
-    public static final Setting<Boolean> RECALL = Setting.toggle(ID + ".recall", true);
-    public static final Setting<Boolean> FREEZE = Setting.toggle(ID + ".freeze", true);
+    public static final Setting<Boolean> RECALL = Setting.toggle(ID + ".recall", true).more();
+    public static final Setting<Boolean> FREEZE = Setting.toggle(ID + ".freeze", true).more();
     public static final Setting<Boolean> ORB_LINE = Setting.toggle(ID + ".orb_line", true);
     public static final Setting<Boolean> ORB_SOUND = Setting.toggle(ID + ".orb_sound", false);
     public static final Setting<Long> ORB_WARN = Setting.wholeNumber(ID + ".orb_warn", 4, 2, 8);
-    public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", true);
+    public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", true).more();
     public static final Setting<String> SOUL_COLOR = Setting.text(ID + ".soul_color", "FF55FF55");
     public static final Setting<String> ORB_COLOR = Setting.text(ID + ".orb_color", "FFFF5555");
     public static final Setting<String> FOLLOWER_COLOR = Setting.text(ID + ".follower_color", "FF8A8A8A");

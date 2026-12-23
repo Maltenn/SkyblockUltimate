@@ -54,14 +54,14 @@ public final class CrimsonMinibosses implements Feature {
     private static final List<CrimsonBoss> BOSSES = List.of(CrimsonBoss.values());
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false).more();
     public static final Setting<Long> REMIND = Setting.wholeNumber(ID + ".remind_seconds", 15, 0, 120);
     public static final Setting<String> SCOPE = Setting.choice(ID + ".alert_scope", "zone", "all", "zone", "off");
     // Unverified fallback. Wiki pages disagree even for the same boss.
     public static final Setting<Long> RESPAWN = Setting.wholeNumber(ID + ".respawn_seconds", 120, 30, 900);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Long> FORGET = Setting.wholeNumber(ID + ".forget_minutes", 15, 1, 60);
-    public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(ID + ".show_unknown", true);
+    public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(ID + ".show_unknown", true).more();
     public static final Setting<Boolean> BLADESOUL = CrimsonBoss.BLADESOUL.toggle;
     public static final Setting<Boolean> ASHFANG = CrimsonBoss.ASHFANG.toggle;
     public static final Setting<Boolean> MAGE_OUTLAW = CrimsonBoss.MAGE_OUTLAW.toggle;

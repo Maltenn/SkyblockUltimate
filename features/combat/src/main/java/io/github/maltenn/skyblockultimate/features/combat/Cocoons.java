@@ -27,7 +27,7 @@ public final class Cocoons implements Feature {
     public static final Setting<Boolean> SLAYER_TITLE = Setting.toggle(PREFIX + "slayer_title", false);
     public static final Setting<Boolean> SLAYER_SOUND = Setting.toggle(PREFIX + "slayer_sound", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
-    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<String> WARN_NAMES = Setting.text(PREFIX + "warn_names", "");
     public static final Setting<String> COCOON_TEXTURES = Setting.text(PREFIX + "cocoon_textures", "");
     public static final Setting<Long> DEFAULT_HATCH = Setting.wholeNumber(PREFIX + "default_hatch", 64, 20, 150);

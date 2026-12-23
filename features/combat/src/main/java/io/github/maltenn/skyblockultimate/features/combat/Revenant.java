@@ -24,7 +24,7 @@ public final class Revenant implements Feature {
     public static final Setting<Boolean> BACK_OFF = Setting.toggle(PREFIX + "back_off", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 7, 3, 15);
     public static final Setting<Long> BOOM_TENTHS = Setting.wholeNumber(PREFIX + "boom_tenths", 50, 10, 100);
     public static final Setting<String> COLOR_DANGER = Setting.text(PREFIX + "color_danger", "FFFF5555");

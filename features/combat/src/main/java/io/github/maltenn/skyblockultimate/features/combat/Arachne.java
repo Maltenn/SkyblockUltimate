@@ -27,18 +27,18 @@ import java.util.function.Supplier;
 @RegisterFeature(id = "combat.arachne", islands = {"combat_1"})
 public final class Arachne implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("combat.arachne.hud", true);
-    public static final Setting<Boolean> ALTAR_LABEL = Setting.toggle("combat.arachne.altar_label", true);
-    public static final Setting<Boolean> PARTICLE_REFINE = Setting.toggle("combat.arachne.particle_refine", true);
+    public static final Setting<Boolean> ALTAR_LABEL = Setting.toggle("combat.arachne.altar_label", true).more();
+    public static final Setting<Boolean> PARTICLE_REFINE = Setting.toggle("combat.arachne.particle_refine", true).more();
     public static final Setting<Long> DUST_THRESHOLD = Setting.wholeNumber("combat.arachne.dust_threshold", 20, 1, 200);
-    public static final Setting<Boolean> LEARN = Setting.toggle("combat.arachne.learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle("combat.arachne.learn", true).more();
     public static final Setting<Boolean> RECAP = Setting.toggle("combat.arachne.recap", false);
     public static final Setting<Boolean> PHASE_ALERT = Setting.toggle("combat.arachne.phase_alert", true);
-    public static final Setting<Boolean> VENOM_ALERT = Setting.toggle("combat.arachne.venom_alert", false);
-    public static final Setting<Boolean> COMPACT_VENOM = Setting.toggle("combat.arachne.compact_venom", false);
+    public static final Setting<Boolean> VENOM_ALERT = Setting.toggle("combat.arachne.venom_alert", false).more();
+    public static final Setting<Boolean> COMPACT_VENOM = Setting.toggle("combat.arachne.compact_venom", false).more();
     public static final Setting<Boolean> KEEPERS = Setting.toggle("combat.arachne.keepers", true);
     public static final Setting<Boolean> OUTLINE_ARACHNE = Setting.toggle("combat.arachne.outline_arachne", true);
-    public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true);
-    public static final Setting<Boolean> OUTLINE_KEEPERS = Setting.toggle("combat.arachne.outline_keepers", true);
+    public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true).more();
+    public static final Setting<Boolean> OUTLINE_KEEPERS = Setting.toggle("combat.arachne.outline_keepers", true).more();
     public static final Setting<String> ARACHNE_COLOR = Setting.text("combat.arachne.arachne_color", "FFFF5555");
     public static final Setting<String> BROOD_COLOR = Setting.text("combat.arachne.brood_color", "FFFFAA00");
     public static final Setting<String> KEEPER_COLOR = Setting.text("combat.arachne.keeper_color", "FF5555FF");

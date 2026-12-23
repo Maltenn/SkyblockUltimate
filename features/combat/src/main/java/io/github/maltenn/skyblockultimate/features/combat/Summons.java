@@ -33,9 +33,9 @@ public final class Summons implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 64);
     public static final Setting<Boolean> SOUL_LABELS = Setting.toggle(PREFIX + "soul_labels", true);
     public static final Setting<String> SOUL_TEXTURES = Setting.text(PREFIX + "soul_textures", "");
-    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true);
+    public static final Setting<Boolean> SOUL_GUESS = Setting.toggle(PREFIX + "soul_guess", true).more();
     public static final Setting<Boolean> COMPACT_CHAT = Setting.toggle(PREFIX + "compact_chat", false);
-    public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false);
+    public static final Setting<Boolean> SHORT_TAGS = Setting.toggle(PREFIX + "short_tags", false).more();
 
     public static final ValueKey<Long> COUNT = ValueKey.of("summons.count", Long.class);
     public static final ValueKey<Long> LOWEST_PERCENT = ValueKey.of("summons.lowest_percent", Long.class);

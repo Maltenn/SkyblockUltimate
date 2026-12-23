@@ -47,9 +47,9 @@ public final class VoidLaser implements Feature {
     /** Initial length in tenths of a second. */
     public static final Setting<Long> LASER_TENTHS = Setting.wholeNumber(PREFIX + "laser_tenths", 80, 40, 150);
     /** Use the median of measured lasers. */
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     /** Estimate from stationary health if seats cannot be read. */
-    public static final Setting<Boolean> ESTIMATE = Setting.toggle(PREFIX + "estimate", true);
+    public static final Setting<Boolean> ESTIMATE = Setting.toggle(PREFIX + "estimate", true).more();
     /** Tier IV laser points as fractions of maximum health. */
     public static final Setting<String> LASER_AT = Setting.text(PREFIX + "laser_at", LaserThresholds.DEFAULT);
 

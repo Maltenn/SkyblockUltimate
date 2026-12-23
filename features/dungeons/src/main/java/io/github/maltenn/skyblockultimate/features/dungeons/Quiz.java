@@ -38,12 +38,12 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "dungeons.quiz", islands = {"dungeon"})
 public final class Quiz implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.quiz.hud", true);
-    public static final Setting<Boolean> UNKNOWN_LINE = Setting.toggle("dungeons.quiz.unknown_line", true);
+    public static final Setting<Boolean> UNKNOWN_LINE = Setting.toggle("dungeons.quiz.unknown_line", true).more();
     public static final Setting<String> WRONG_OPTIONS = Setting.choice("dungeons.quiz.wrong_options", "dim",
             "keep", "dim", "hide");
     public static final Setting<Boolean> BUTTON = Setting.toggle("dungeons.quiz.button", true);
-    public static final Setting<Boolean> VOTE_CHECK = Setting.toggle("dungeons.quiz.vote_check", true);
-    public static final Setting<Boolean> HIDE_CHATTER = Setting.toggle("dungeons.quiz.hide_chatter", false);
+    public static final Setting<Boolean> VOTE_CHECK = Setting.toggle("dungeons.quiz.vote_check", true).more();
+    public static final Setting<Boolean> HIDE_CHATTER = Setting.toggle("dungeons.quiz.hide_chatter", false).more();
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.quiz.sound", false);
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.quiz_state", String.class);
     public static final ValueKey<String> ANSWER = ValueKey.of("dungeon.quiz_answer", String.class);

@@ -49,11 +49,11 @@ public final class Deployables implements Feature {
     public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("combat.deployables.warn_seconds", 10, 0, 60);
     public static final Setting<Boolean> WARN_TITLE = Setting.toggle("combat.deployables.warn_title", false);
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle("combat.deployables.warn_sound", false);
-    public static final Setting<Boolean> WARN_OTHERS = Setting.toggle("combat.deployables.warn_others", false);
+    public static final Setting<Boolean> WARN_OTHERS = Setting.toggle("combat.deployables.warn_others", false).more();
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("combat.deployables.range_warning", true);
     public static final Setting<Boolean> REMIND = Setting.toggle("combat.deployables.remind", true);
-    public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30);
-    public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true);
+    public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30).more();
+    public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true).more();
 
     public static final ValueKey<String> ACTIVE = ValueKey.of("deployable.active", String.class);
     public static final ValueKey<String> ORB = ValueKey.of("deployable.orb", String.class);

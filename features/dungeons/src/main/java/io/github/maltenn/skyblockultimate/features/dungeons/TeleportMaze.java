@@ -22,11 +22,11 @@ public final class TeleportMaze implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.teleport_maze.hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("dungeons.teleport_maze.marks", true);
     public static final Setting<Boolean> SHOW_USED = Setting.toggle("dungeons.teleport_maze.show_used", true);
-    public static final Setting<Boolean> LOOK_HINT = Setting.toggle("dungeons.teleport_maze.look_hint", true);
-    public static final Setting<String> COLOR_GOOD = Setting.text("dungeons.teleport_maze.color_good", "");
-    public static final Setting<String> COLOR_USED = Setting.text("dungeons.teleport_maze.color_used", "");
+    public static final Setting<Boolean> LOOK_HINT = Setting.toggle("dungeons.teleport_maze.look_hint", true).more();
+    public static final Setting<String> COLOR_GOOD = Setting.text("dungeons.teleport_maze.color_good", "").more();
+    public static final Setting<String> COLOR_USED = Setting.text("dungeons.teleport_maze.color_used", "").more();
 
-    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false);
+    public static final Setting<Boolean> SHOW_CENTRE = Setting.toggle("dungeons.teleport_maze.show_centre", false).more();
 
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.teleport_state", String.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.teleport_pads_left", Long.class);

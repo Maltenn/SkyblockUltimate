@@ -45,10 +45,10 @@ public final class Bestiary implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "share", "time");
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(PREFIX + "hide_locked", true);
-    public static final Setting<Long> NEAR = Setting.wholeNumber(PREFIX + "near", 0, 0, 1000);
-    public static final Setting<Boolean> TIER_LINE = Setting.toggle(PREFIX + "tier_line", false);
+    public static final Setting<Long> NEAR = Setting.wholeNumber(PREFIX + "near", 0, 0, 1000).more();
+    public static final Setting<Boolean> TIER_LINE = Setting.toggle(PREFIX + "tier_line", false).more();
     public static final Setting<Boolean> BUTTON = Setting.toggle(PREFIX + "highlight_button", true);
-    public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "highlight_marks", true);
+    public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "highlight_marks", true).more();
     private static final Setting<Boolean> GHOSTS = Setting.toggle("combat.ghosts.enabled", true);
 
     public static final ValueKey<String> FAMILY = ValueKey.of("bestiary.family", String.class);

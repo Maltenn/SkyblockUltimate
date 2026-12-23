@@ -36,21 +36,21 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "dungeons.teammates", islands = {"dungeon"})
 public final class Teammates implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.teammates.hud", true);
-    public static final Setting<Boolean> CHIPS = Setting.toggle("dungeons.teammates.chips", true);
-    public static final Setting<Boolean> LEVELS = Setting.toggle("dungeons.teammates.levels", true);
+    public static final Setting<Boolean> CHIPS = Setting.toggle("dungeons.teammates.chips", true).more();
+    public static final Setting<Boolean> LEVELS = Setting.toggle("dungeons.teammates.levels", true).more();
     public static final Setting<Boolean> METERS = Setting.toggle("dungeons.teammates.meters", false);
-    public static final Setting<Boolean> SHOW_SELF = Setting.toggle("dungeons.teammates.show_self", true);
+    public static final Setting<Boolean> SHOW_SELF = Setting.toggle("dungeons.teammates.show_self", true).more();
     public static final Setting<Boolean> DEATH_TIMER = Setting.toggle("dungeons.teammates.death_timer", true);
-    public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.teammates.deaths", true);
-    public static final Setting<Boolean> CLASS_HINT = Setting.toggle("dungeons.teammates.class_hint", true);
+    public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.teammates.deaths", true).more();
+    public static final Setting<Boolean> CLASS_HINT = Setting.toggle("dungeons.teammates.class_hint", true).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle("dungeons.teammates.outline", true);
     public static final Setting<Boolean> DISTANCE = Setting.toggle("dungeons.teammates.distance", true);
-    public static final Setting<String> SORT = Setting.choice("dungeons.teammates.sort", "class", "class", "health", "tab");
+    public static final Setting<String> SORT = Setting.choice("dungeons.teammates.sort", "class", "class", "health", "tab").more();
     public static final Setting<String> LOW_ALERT = Setting.choice("dungeons.teammates.low_alert", "healer", "healer", "always", "off");
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber("dungeons.teammates.low_percent", 35, 5, 90);
-    public static final Setting<Long> LOW_COOLDOWN = Setting.wholeNumber("dungeons.teammates.low_cooldown", 8, 2, 60);
-    public static final Setting<Boolean> LOW_SOUND = Setting.toggle("dungeons.teammates.low_sound", false);
-    public static final Setting<Boolean> DEATH_ALERT = Setting.toggle("dungeons.teammates.death_alert", false);
+    public static final Setting<Long> LOW_COOLDOWN = Setting.wholeNumber("dungeons.teammates.low_cooldown", 8, 2, 60).more();
+    public static final Setting<Boolean> LOW_SOUND = Setting.toggle("dungeons.teammates.low_sound", false).more();
+    public static final Setting<Boolean> DEATH_ALERT = Setting.toggle("dungeons.teammates.death_alert", false).more();
 
     static final ValueKey<Long> SIZE = ValueKey.of("dungeon.team_size", Long.class);
     static final ValueKey<Long> ALIVE = ValueKey.of("dungeon.team_alive", Long.class);
