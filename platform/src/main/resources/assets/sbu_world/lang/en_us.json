@@ -12,6 +12,8 @@
   "skyblockultimate.setting.world.barn_clues.arrive_line": "Line when you reach the treasure",
   "skyblockultimate.setting.world.barn_clues.hiker": "Hungry Hiker",
   "skyblockultimate.feature.world.block_outline.words": "selection box highlight hitbox overlay hovered target colour crosshair smooth",
+  "skyblockultimate.choice.world.block_outline.when.always": "Always",
+  "skyblockultimate.choice.world.block_outline.when.tools": "With a tool in hand",
   "skyblockultimate.feature.world.chat_coords.words": "patcher someone coords x y z beacon sent beams skyhanni",
   "skyblockultimate.setting.world.chat_coords.party": "Party chat",
   "skyblockultimate.setting.world.chat_coords.coop": "Co-op chat",
