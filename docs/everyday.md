@@ -1390,6 +1390,29 @@ A new bowl that needs that name again drops the tick, so you can ask them again.
 Finishing the bowl shows one line. Found names and duplicates say nothing, the game does that in chat.
 Nothing is clicked, sent or searched for you, and player names stay in the tracker file on your PC.
 
+## Witches Stew (`everyday.witch_stew`)
+
+In the Year of the Witch, the Hub menu "Witches Stew" gets a panel with how many stews you have eaten
+and every ingredient the others still need, added up over all of them.
+
+- Amounts read have / need. "Have" is your inventory plus your sacks. The largest gap comes first,
+  what you already have comes last. `everyday.witch_stew.rows` (8) sets how many are listed, the rest
+  fold into "+3 more".
+- `?/64` means the sack was never read, `12+/64` that you carry 12 and the sacks may hold more, and
+  `~1,100/2,000` that the sack amount is rounded or older than Sack Contents trusts. "Stock unknown" says so once.
+- An ingredient no item is known for shows its name and the need alone. A line without a readable amount
+  shows as it stands in the lore.
+- In the menu, eaten stews get a tick and stews you can hand in are gold (`everyday.witch_stew.marks`).
+- When every stew is eaten, one short row says so.
+
+The panel follows the menu as it changes. There is no card and no alert outside it, and no click is
+blocked or sent. `stew.eaten`, `stew.ready` and `stew.missing` are there for widgets and rules while the
+menu is open.
+
+Not verified live: all text comes from SkyHanni's StewHelper.kt. Open questions are the last line of a stew
+with missing ingredients, several ingredients on one stew, and whether the menu has pages (each page would
+count alone). The optional Witches Stew playtest step names what to record.
+
 ## Stash reminders and Hub Selector
 
 Under Compact chat, turn on **Fold complete stash reminders** to see a line like

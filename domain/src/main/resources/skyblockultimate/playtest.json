@@ -109,6 +109,24 @@
           "optional": true
         },
         {
+          "id": "witch_stew",
+          "title": "Witches Stew",
+          "where": "Hub in the Year of the Witch",
+          "todo": [
+            "Open Witches Stew, hover each kind of stew",
+            "Record the lore, its last line and any pages",
+            "Give one stew its ingredients"
+          ],
+          "judge": [
+            "Panel adds up uneaten stews, missing first",
+            "Tick on eaten, gold on ready, tooltip clear",
+            "Counts follow the stew you gave"
+          ],
+          "features": ["event-witch-stew"],
+          "enable": ["everyday.witch_stew", "items.sack_contents"],
+          "optional": true
+        },
+        {
           "id": "enchanted_clock",
           "title": "Enchanted Clock",
           "where": "With an Enchanted Clock and one charge used",

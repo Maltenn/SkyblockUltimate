@@ -4222,6 +4222,22 @@ Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without c
 
 A comma at the end of a line means the next line has more names; any other line ends the list.
 
+### Witches Stew
+
+Read in SkyHanni StewHelper.kt (`event.year-of-the-witch`), whole lines without colours. No other
+reference mod reads this menu.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.witches_stew` | observed | `Witches Stew` |
+| `lore.witches_stew.requires` | observed | `Requires:` |
+| `lore.witches_stew.item` | observed | `Warmed Flakes x64` |
+| `lore.witches_stew.eaten` | observed | `You've already eaten this stew!` (last line) |
+| `lore.witches_stew.ready` | observed | `Click to give ingredients!` (last line) |
+
+Ingredients run from `Requires:` to a blank line or the last line. SkyHanni reads one line only, so a longer
+block and amounts such as `x1,024` are our reading. Any other last line means ingredients are missing.
+
 ### Island NPCs
 
 Read in SkyHanni HighlightPlaceableNpcs.kt (`stranded.highlightplacement.*`). That file has patterns

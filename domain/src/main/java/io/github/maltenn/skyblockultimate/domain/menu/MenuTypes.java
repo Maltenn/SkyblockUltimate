@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.IslandNpcPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.StewPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
@@ -44,6 +45,7 @@ public final class MenuTypes {
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
             observed("enchanted_clock", "SkyHanni EnchantedClockHelper.kt", "Enchanted Time Clock", "Enchanted Time Clock"),
+            observed("witches_stew", "SkyHanni StewHelper.kt event.year-of-the-witch.stew-inventory", "Witches Stew", "Witches Stew"),
             observed("island_npcs", "SkyHanni HighlightPlaceableNpcs.kt", "Island NPCs", "Island NPCs"),
             observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
@@ -251,6 +253,8 @@ public final class MenuTypes {
                 "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.clicktospawn (pattern only, no example strings)",
                 IslandNpcPatterns.SPAWN);
         catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
+        catalog.observed("SkyHanni StewHelper.kt event.year-of-the-witch.stew-item", StewPatterns.ITEM);
+        catalog.observed("SkyHanni StewHelper.kt", StewPatterns.REQUIRES, StewPatterns.EATEN, StewPatterns.READY);
         for (Type type : STORAGE) {
             catalog.add(type.pattern(), type.confidence(), type.source());
         }

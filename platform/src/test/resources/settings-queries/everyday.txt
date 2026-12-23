@@ -186,3 +186,5 @@ blazetekk radio spam > everyday.chat_filter
 where radio messages go > everyday.chat_filter
 fruit bowl missing names > everyday.fruit_bowl
 which profile names am i missing > everyday.fruit_bowl
+witches stew ingredients > everyday.witch_stew
+year of the witch stews > everyday.witch_stew
