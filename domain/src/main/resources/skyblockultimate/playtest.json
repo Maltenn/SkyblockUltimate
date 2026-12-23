@@ -3600,12 +3600,31 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "fish_notices",
+          "title": "Bucket and bait reminders",
+          "where": "Any fishing spot",
+          "optional": true,
+          "todo": [
+            "Set Day and night to Every change and fish at dawn or dusk",
+            "Walk away from a Chum Bucket and then a Chumcap Bucket",
+            "Warp away from a placed bucket and check chat"
+          ],
+          "judge": [
+            "One line announces dawn at 6am or dusk at 7pm",
+            "Record both pickup messages and check the bucket name",
+            "Chat stays visible and no reminder follows a warp"
+          ],
+          "enable": ["fishing.notices"]
+        },
+        {
           "id": "fish_mute",
           "title": "Quiet fishing sounds",
           "where": "Galatea Dragon's Lair, Jerry's Workshop",
           "optional": true,
           "todo": [
             "Turn on fishing.mute",
+            "Record a Banshee in Backwater Bayou before and after casting",
+            "Compare its pitches and volumes with the Atomsplit cue",
             "Stand in Dragon's Lair near the Jade Dragon",
             "Pick up Reindrake gifts in Jerry's Workshop",
             "Fish with a Dolphin pet until it stuns",
@@ -3614,6 +3633,7 @@
           "judge": [
             "No dragon sounds in the lair; normal outside",
             "Gift pickups are silent; other sounds stay",
+            "Only fishing quiets the scream and Atomsplit stays audible",
             "Dolphin stun is thinned, not every time",
             "fishing.muted rises; all sounds return when off",
             "Note the zone name the sidebar shows in the lair"

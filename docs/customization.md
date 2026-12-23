@@ -296,6 +296,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shulker colours](foraging.md#shulker-colours-foragingshulker_colors) | Boolean `foraging.shulker_colors_active` (rule applies here) and `foraging.shulker_colors_available` (renderer support) | `foraging.shulker_colors.enabled` defaults off. Under the same prefix, `hideonleaf` and `hideonsun` each take `off` or any vanilla dye and default to `magenta`. |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
+| [Fishing notices](combat-fishing.md#fishing-notices-fishingnotices) | Returned bucket and bait reminders | `fishing.notices.bucket` (on), `.light` (bait, always, off), `.sound` (off) |
+| Banshee scream | Keep or mute while fishing in Backwater Bayou | `fishing.mute.banshee` (mute when Quieter fishing is enabled) |
 | [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) | Keep, thin or mute each sound group | `fishing.mute.enabled` (off), `.jade`, `.gifts`, `.dolphin`, `.gap_seconds`, `.zones` |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
@@ -1255,6 +1257,11 @@ and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `anthill_destroyed`, `queen_ant_found` (distance, seconds_after, health when shown),
 `queen_ant_missed`, `queen_ant_killed` (seconds) and `queen_ant_lost`.
+
+Fishing notices publish `fishing.night` only with a readable sidebar clock.
+`fishing.bucket_returned` supplies `bucket` on every matching pickup, even after a warp.
+`fishing.light_changed` supplies `phase` (Day or Night) only while fishing. Turning off
+the individual reminders leaves both triggers available.
 
 [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) supplies these widget and rule values while enabled on SkyBlock.
 

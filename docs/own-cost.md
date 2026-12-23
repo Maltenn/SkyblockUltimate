@@ -475,6 +475,8 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `items.ah_browser` | Read controls on menu changes, reuse unchanged slot readings and cache verdicts. Rank up to 30 pages of 24 listings. Hover and slot providers read cached results. | Open menu refresh checks deadlines and stale prices. One expiry after close. No polling or network calls outside the browser. |
+| `fishing.notices` | Two literal chat anchors, phase comparison on clock changes and a local bobber deadline. | No scheduled work or saved state. |
+| Banshee in `fishing.mute` | Watch only ghast ambient while fishing in the Bayou. Check one rounded pitch step per candidate and count individual stops separately. | Reuse the 20-tick check to release an expired watch. Each play checks expiry immediately. |
 | `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
 
 ### Profile viewer

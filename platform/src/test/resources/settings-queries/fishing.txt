@@ -78,3 +78,8 @@ wormhole fishing > fishing.wormholes
 purple ring in water > fishing.wormholes
 drowning warning > fishing.air
 out of breath > fishing.air
+fishing notices > fishing.notices
+chumcap bucket pickup > fishing.notices
+day and night bait > fishing.notices
+fishing notice sound > fishing.notices
+banshee scream > fishing.mute

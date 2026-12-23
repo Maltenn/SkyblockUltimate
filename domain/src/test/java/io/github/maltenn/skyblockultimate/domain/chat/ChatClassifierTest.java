@@ -58,6 +58,7 @@ class ChatClassifierTest {
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
                 "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence", "chat.fishing.loot",
+                "chat.fishing.chum_returned", "chat.fishing.chumcap_returned",
                 "chat.tia.relay_1", "chat.tia.relay_2", "chat.tia.relay_3", "chat.tia.relay_4",
                 "chat.tia.relay_5", "chat.tia.relay_6", "chat.tia.relay_7", "chat.tia.relay_8",
                 "chat.tia.relay_9", "chat.tia.finished",

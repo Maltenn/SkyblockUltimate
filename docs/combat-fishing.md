@@ -7770,6 +7770,25 @@ Check estimated knock resets, wall geometry, wool timing, standing eye height, f
 belt boundaries. Mastery and Swiftness use observed changes, so targets already present on a warp
 need a fresh change before they can be timed or ordered.
 
+## Fishing notices (`fishing.notices`)
+
+While your bobber is in liquid and for five minutes afterwards on the same server,
+automatic pickup gives one small reminder, for example **Chum Bucket is back · place it again**.
+The original chat line stays. Turn off `bucket` to skip the reminder. Warping or
+switching profiles clears recent fishing, even when returning to the same island.
+
+Day runs from 6am until 7pm. With `light` set to `bait` (default), dusk with Light Bait
+gives **Night · switch to Dark Bait** and dawn with Dark Bait suggests Light Bait.
+Choose `always` for a simple phase announcement when no swap is needed or bait is
+unknown, or `off` for neither. Only changes between readings at most a minute apart
+count. Joining at dawn stays silent and skipping from 5:50am to 6:10am still works.
+Both reminders share an optional `sound` ping (off). No card or title.
+
+**Use `always` for today's baits.** [The fishing guide](game/guides/fishing.md)
+records the 0.28 change. The bait reader now publishes Epic and Legendary Bait for
+the former Dark and Light IDs. Their effects changed too, so only the literal old
+names can prompt a swap. The default stays silent for the current names.
+
 ## Quiet fishing sounds (`fishing.mute`)
 
 Turn on `fishing.mute.enabled` to filter local playback. It starts off. Each group
@@ -7780,6 +7799,7 @@ offers `keep` for normal sound, `thin` for one play per sound ID every `gap_seco
 | --- | --- | --- |
 | `jade` | mute | Galatea (`foraging_2`) in Dragon's Lair or Murkwater Depths. Edit the comma-separated `zones` if a sidebar name changes. Covers dragon ambient, growl, flap, hurt, death and shoot. |
 | `gifts` | mute | All totem uses across Jerry's Workshop (`winter`), including gifts from other players' Reindrakes. |
+| `banshee` | mute | Backwater Bayou (`fishing_1`, `backwater_bayou`) during the same fishing window as notices. Keep or mute only. Positional ghast ambient plays at pitches 12/63 through 31/63 (within 0.0005), except volume 0.15 for Atomsplit. |
 | `dolphin` | thin | Parrot ambient while PetPanel's `pet.name` contains Dolphin. Without pet data, playback continues normally. |
 
 Dolphin excludes the Rift, Garden, Kuudra, dungeons, Dungeon Hub, the End, Glacite
@@ -7793,3 +7813,5 @@ are affected too. Feesh checks volume 0.5 and pitch 1.5–2.0 respectively.
 
 Use the optional **Quiet fishing sounds** playtest to record both sidebar zones,
 other players' gift volume and Dolphin stuns, and confirm the Golemforge mode.
+Record a nearby Banshee too. We need its full pitch range and volumes. A scream at
+volume 0.15 will pass through with the Katana cue.
