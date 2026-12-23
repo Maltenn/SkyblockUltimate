@@ -120,6 +120,8 @@ class SweepStatsTest {
     void resultsSessionsAndHud() {
         var swings = listen("swing");
         var wrong = listen("wrong_style");
+        var shown = new java.util.ArrayList<Object>();
+        values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(shown::add));
         lines(HEADER, TREE, STYLE);
         advance(1);
         assertEquals(100, values.get(SweepStats.SWEEP).orElseThrow());
@@ -130,16 +132,18 @@ class SweepStatsTest {
         assertEquals("style", values.get(SweepStats.PENALTY).orElseThrow());
         assertEquals("Trunk first!", values.get(SweepStats.TIP).orElseThrow());
         assertEquals(6.4, wrong.getFirst().get("lost"));
-        assertEquals("Wrong style: Trunk first!", values.get(Id.of("sbu.alert.title")).orElseThrow());
+        assertEquals("Wrong style: Trunk first!", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.DANGER)));
         assertTrue(rows().contains(Ui.row("Logs per swing", "Fig 12.8 · Mangrove ~6.9", Tone.WARNING)));
         lines(HEADER, TREE, THROW, "done");
         assertTrue(rows().contains(Ui.row("Fig", "6.4 of 12.8 logs", Tone.WARNING)));
         lines(HEADER, TREE, STYLE, "done");
-        assertEquals(List.of(Alerts.Sound.PING), sounds);
+        assertEquals(List.of("Wrong style: Trunk first!"), shown);
         advance(3);
+        game.ticks(40); // the first line has gone
         lines(HEADER, TREE, STYLE, "done", HEADER, TREE, "done");
-        assertEquals(2, sounds.size());
+        assertEquals(2, shown.size());
+        assertEquals(List.of(), sounds);
         assertTrue(rows().contains(Ui.row("Fig", "12.8 of 12.8 logs", Tone.SUCCESS)));
         assertEquals(5, swings.size());
         assertEquals(20L, values.get(SweepStats.CLEAN_PERCENT).orElseThrow());

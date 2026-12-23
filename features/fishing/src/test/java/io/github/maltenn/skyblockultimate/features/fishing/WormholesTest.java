@@ -56,6 +56,7 @@ class WormholesTest {
         values = game.session().values();
         hand = values.publish(SkyblockValues.HELD_ITEM);
         values.observe(ValueKey.of("sbu.alert.line", String.class), v -> v.ifPresent(lines::add));
+        game.kernel().settings().set(CLOSED_LINE, true);
         warp("lotus_atoll", 1);
     }
 

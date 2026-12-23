@@ -104,7 +104,7 @@ public final class RareCrops implements Feature {
         }));
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.rare_crops")
-                .name("hud.garden.rare_crops").placement(Placement.below(Id.of("garden.hud"), 7))
+                .name("hud.garden.rare_crops").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 7))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(RareCropCard::render).orElse(Element.EMPTY))
                 .preview(PANEL, RareCropCard.PREVIEW).build()));

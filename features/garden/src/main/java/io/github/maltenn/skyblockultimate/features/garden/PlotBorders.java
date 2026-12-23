@@ -49,7 +49,7 @@ public final class PlotBorders implements Feature {
 
     private static final int FLOOR_Y = 66; // Unverified until a position recording.
     private static final String PREFIX = "garden.plots.";
-    public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "edge", "edge", "current", "all", "off");
+    public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "off", "edge", "current", "all", "off");
     public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
     public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");

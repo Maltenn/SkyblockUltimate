@@ -46,8 +46,8 @@ public final class SeaCreatureFights implements Feature {
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "common");
     public static final Setting<Long> FORGET_MINUTES = Setting.wholeNumber(PREFIX + "forget_minutes", 6, 1, 15);
-    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
-    public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
+    public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", false);
 
     public static final ValueKey<Long> OWN = ValueKey.of("fishing.fights_own", Long.class);
     public static final ValueKey<Long> NEARBY = ValueKey.of("fishing.fights_nearby", Long.class);
@@ -347,7 +347,7 @@ public final class SeaCreatureFights implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("fishing.fights").name("hud.fishing.fights")
+        return HudWidget.builder("fishing.fights").name("hud.fishing.fights").hiddenByDefault()
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.rare_highlight")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureFights::content).activity(OWN, KILL_LAST_TENTHS)

@@ -34,7 +34,7 @@ public final class Wormholes implements Feature {
     static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "card", true);
-    static final Setting<Boolean> CLOSED_LINE = Setting.toggle(PREFIX + "closed_line", true);
+    static final Setting<Boolean> CLOSED_LINE = Setting.toggle(PREFIX + "closed_line", false);
     static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
     static final Setting<Boolean> SEEN_SPOTS = Setting.toggle(PREFIX + "seen_spots", false);
     static final ValueKey<Long> COUNT = ValueKey.of("fishing.wormhole_count", Long.class);

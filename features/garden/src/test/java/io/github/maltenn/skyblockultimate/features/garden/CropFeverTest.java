@@ -33,6 +33,7 @@ class CropFeverTest {
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> f.id().equals(Id.of("garden.crop_fever"))).toList()));
         values = game.session().values();
+        game.kernel().settings().set(ALERT, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789ab1"), false));

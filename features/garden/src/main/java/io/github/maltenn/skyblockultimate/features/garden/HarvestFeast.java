@@ -70,7 +70,7 @@ public final class HarvestFeast implements Feature {
         context.own(settings.onChange(ROWS, ignored -> refresh()));
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.harvest_feast")
-                .name("hud.garden.harvest_feast").placement(Placement.below(Id.of("garden.hud"), 6))
+                .name("hud.garden.harvest_feast").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 6))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(HarvestFeast::card).orElse(Element.EMPTY))
                 .preview(PANEL, new Panel(List.of("Melon", "Carrot", "Potato", "Cactus"),

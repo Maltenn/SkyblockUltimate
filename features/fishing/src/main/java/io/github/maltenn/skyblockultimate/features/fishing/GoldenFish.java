@@ -43,7 +43,7 @@ public final class GoldenFish implements Feature {
     public static final Setting<Long> GOLD_BAIT_LEVEL = Setting.wholeNumber(PREFIX + "gold_bait_level", 0, 0, 10);
     public static final Setting<Long> BAIT_STEP_SECONDS = Setting.wholeNumber(PREFIX + "bait_step_seconds", 30, 0, 120);
     public static final Setting<Long> RECAST_LIMIT_SECONDS = Setting.wholeNumber(PREFIX + "recast_limit_seconds", 180, 30, 600);
-    public static final Setting<Long> RECAST_WARN_SECONDS = Setting.wholeNumber(PREFIX + "recast_warn_seconds", 20, 0, 120);
+    public static final Setting<Long> RECAST_WARN_SECONDS = Setting.wholeNumber(PREFIX + "recast_warn_seconds", 0, 0, 120);
     public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(PREFIX + "despawn_seconds", 60, 10, 300);
     public static final Setting<Long> DESPAWN_WARN_SECONDS = Setting.wholeNumber(PREFIX + "despawn_warn_seconds", 10, 0, 60);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle(PREFIX + "spawn_alert", true);

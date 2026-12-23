@@ -42,7 +42,7 @@ public final class SeaCreatureSpecies implements Feature {
     public static final Id TRACKER = Id.of("sea_creature_species");
     public static final Setting<Long> ROWS = Setting.wholeNumber("fishing.species.rows", 3, 1, 8);
     public static final Setting<Boolean> COUNT_DOUBLE = Setting.toggle("fishing.species.count_double", true);
-    public static final Setting<Boolean> FIRST_ALERT = Setting.toggle("fishing.species.first_alert", true);
+    public static final Setting<Boolean> FIRST_ALERT = Setting.toggle("fishing.species.first_alert", false);
     public static final ValueKey<Long> TOTAL = ValueKey.of("fishing.species_total", Long.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("fishing.species_per_hour", Long.class);
     public static final ValueKey<String> LAST = ValueKey.of("fishing.species_last", String.class);

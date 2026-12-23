@@ -70,6 +70,7 @@ class PlotBordersTest {
 
     @Test
     void barnAndIslandScope() {
+        settings.set(BORDERS, "edge");
         move(-96, 0);
         assertEquals(48L, values.get(EDGE).orElseThrow());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
@@ -185,7 +186,7 @@ class PlotBordersTest {
         move(-96, 0);
         assertEquals(2, press()); // outline and build limit
         assertEquals("Plot borders: current", values.get(Id.of("sbu.alert.line")).orElseThrow());
-        assertEquals("edge", settings.get(BORDERS));
+        assertEquals("off", settings.get(BORDERS));
         location("hub");
         location("garden");
         move(-96, 0);

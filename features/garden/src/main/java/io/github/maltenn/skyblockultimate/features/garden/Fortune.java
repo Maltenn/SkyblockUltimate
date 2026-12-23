@@ -143,7 +143,7 @@ public final class Fortune implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.fortune").name("Fortune").settings(ID)
+        return HudWidget.builder("garden.fortune").name("Fortune").hiddenByDefault().settings(ID)
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(TOTAL).happening(v -> v.get(CARD).isPresent())
                 .content(v -> FortuneCards.hud(v.get(CARD).orElse(null),

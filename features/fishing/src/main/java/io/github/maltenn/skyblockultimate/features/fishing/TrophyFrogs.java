@@ -51,7 +51,7 @@ public final class TrophyFrogs implements Feature {
     private static final String PREFIX = "fishing.trophy_frogs.";
     static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
-    static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", true);
+    static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", false);
     static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
     static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
     static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);

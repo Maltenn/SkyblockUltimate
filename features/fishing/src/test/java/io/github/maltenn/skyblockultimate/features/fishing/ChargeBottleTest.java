@@ -136,6 +136,7 @@ class ChargeBottleTest {
 
     @Test
     void reminderUsesClockAndFishingState() {
+        game.kernel().settings().set(REMINDER, true);
         var active = values.publish(FishingTracker.ACTIVE);
         active.set(false);
         carry(charged);

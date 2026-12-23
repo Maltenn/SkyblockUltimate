@@ -31,7 +31,7 @@ import java.util.Objects;
 public final class FarmLane implements Feature {
     static final String ID = "garden.lane_alerts";
     public static final Setting<Long> BEFORE = Setting.wholeNumber(ID + ".seconds_before", 3, 1, 10);
-    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
     public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "off", "off", "ping", "bell");
     public static final Setting<Boolean> MARKER = Setting.toggle(ID + ".marker", true);

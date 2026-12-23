@@ -215,7 +215,7 @@ public final class TotemOfCorruption implements Feature {
                     && (nextWarning == null || !now.isBefore(nextWarning))) {
                 left = true;
                 nextWarning = now.plusSeconds(30);
-                alerts.title("Outside your totem", 2);
+                alerts.line("Outside your totem", 2);
                 triggers.fire(Id.of("fishing.totem_left_range"), Map.of("distance", Math.round(blocks)));
             }
         }

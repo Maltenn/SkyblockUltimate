@@ -98,7 +98,7 @@ class TotemOfCorruptionTest {
         assertEquals(9L, values.get(SECONDS).orElseThrow());
         assertEquals(List.of(Map.of("distance", 40L)), outside);
         assertEquals(List.of(Map.of("seconds", 10L, "own", true)), expiring);
-        for (String alert : List.of("title Outside your totem", "title Totem ends in 10s", "sound WARNING")) {
+        for (String alert : List.of("title Totem ends in 10s", "sound WARNING")) {
             assertEquals(1, Collections.frequency(game.alerts(), alert));
         }
         advance(9);

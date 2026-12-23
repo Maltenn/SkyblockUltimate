@@ -75,6 +75,7 @@ class TreasureTrackerTest {
 
     @Test
     void gradesPricesAndRules() {
+        replay.kernel().settings().set(STREAK_ALERT, 3L);
         var catches = listen("catch");
         var dyes = listen("dye");
         var streaks = listen("streak");

@@ -32,9 +32,9 @@ public final class Volcano implements Feature {
     private static final String PREFIX = "fishing.volcano.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "auto", "auto", "always");
-    public static final Setting<Boolean> CHANGE_ALERT = Setting.toggle(PREFIX + "change_alert", true);
+    public static final Setting<Boolean> CHANGE_ALERT = Setting.toggle(PREFIX + "change_alert", false);
     public static final Setting<Boolean> GUSHER = Setting.toggle(PREFIX + "gusher", true);
-    public static final Setting<Boolean> GUSHER_ALERT = Setting.toggle(PREFIX + "gusher_alert", true);
+    public static final Setting<Boolean> GUSHER_ALERT = Setting.toggle(PREFIX + "gusher_alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
 
     public static final ValueKey<String> STATUS = ValueKey.of("fishing.volcano_status", String.class);

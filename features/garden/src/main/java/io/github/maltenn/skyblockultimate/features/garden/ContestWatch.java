@@ -83,8 +83,8 @@ public final class ContestWatch implements Feature {
                     && wanted(settings.get(WANTED), next)) {
                 warned.set(start);
                 String list = String.join(", ", next);
-                alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, s / 60) + "m", 3);
-                alerts.chat("Jacob's contest soon: " + list);
+                alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, s / 60) + "m"
+                        + (list.isEmpty() ? "" : " · " + list), 3);
                 alerts.sound(Alerts.Sound.BELL);
                 triggers.fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", s / 60));
             }

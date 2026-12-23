@@ -23,7 +23,7 @@ public final class JunkBooks implements Feature {
     private static final String PREFIX = "fishing.junk_books.";
     public static final Setting<String> NAMES = Setting.text(PREFIX + "names", "Corruption I");
     public static final Setting<String> KEEP = Setting.text(PREFIX + "keep", "");
-    public static final Setting<Long> MAX_VALUE = Setting.wholeNumber(PREFIX + "max_value", 20000, 0, 100_000_000);
+    public static final Setting<Long> MAX_VALUE = Setting.wholeNumber(PREFIX + "max_value", 1000, 0, 100_000_000);
     public static final Setting<Boolean> MENUS = Setting.toggle(PREFIX + "menus", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(PREFIX + "inventory", true);
     public static final Setting<Boolean> HOTBAR = Setting.toggle(PREFIX + "hotbar", false);

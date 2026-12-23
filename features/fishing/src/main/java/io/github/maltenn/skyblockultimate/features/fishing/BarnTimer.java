@@ -35,15 +35,15 @@ import java.util.Map;
 public final class BarnTimer implements Feature {
     private static final String PREFIX = "fishing.barn_timer.";
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "auto", "auto", "always", "off");
-    public static final Setting<Long> SHOW_FROM = Setting.wholeNumber(PREFIX + "show_from", 2, 1, 20);
+    public static final Setting<Long> SHOW_FROM = Setting.wholeNumber(PREFIX + "show_from", 5, 1, 20);
     public static final Setting<Long> ALERT_SECONDS = Setting.wholeNumber(PREFIX + "alert_seconds", 240, 30, 900);
     public static final Setting<Boolean> TIME_ALERT = Setting.toggle(PREFIX + "time_alert", true);
     public static final Setting<Long> OWN_CAP = Setting.wholeNumber(PREFIX + "own_cap", 10, 1, 50);
     public static final Setting<Long> TOTAL_CAP = Setting.wholeNumber(PREFIX + "total_cap", 60, 0, 200);
     public static final Setting<Boolean> CAP_ALERT = Setting.toggle(PREFIX + "cap_alert", true);
-    public static final Setting<Boolean> NEAR_CAP_ALERT = Setting.toggle(PREFIX + "near_cap_alert", true);
+    public static final Setting<Boolean> NEAR_CAP_ALERT = Setting.toggle(PREFIX + "near_cap_alert", false);
     public static final Setting<Boolean> TOTAL_ALERT = Setting.toggle(PREFIX + "total_alert", false);
-    public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", true);
+    public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", false);
     public static final Setting<Long> DESPAWN_WARN_SECONDS = Setting.wholeNumber(PREFIX + "despawn_warn_seconds", 30, 5, 120);
     public static final Setting<Long> FORGET_MINUTES = Setting.wholeNumber(PREFIX + "forget_minutes", 6, 1, 15);
     public static final Setting<Boolean> LEARN_CAP = Setting.toggle(PREFIX + "learn_cap", true);
@@ -249,8 +249,10 @@ public final class BarnTimer implements Feature {
     private void publish(Instant now, boolean notice) {
         boolean learnedCap = learned > 0 && settings.get(LEARN_CAP);
         long limit = learnedCap ? learned : settings.get(OWN_CAP);
+        // A creature or two left alive is ordinary fishing: the clock speaks up for a pile only.
+        boolean pile = cycle.peakTotal() >= settings.get(SHOW_FROM);
         var limits = new BarnAlarm.Limits(limit, settings.get(TOTAL_CAP), settings.get(ALERT_SECONDS),
-                settings.get(DESPAWN_WARN_SECONDS), settings.get(TIME_ALERT), settings.get(NEAR_CAP_ALERT),
+                settings.get(DESPAWN_WARN_SECONDS), pile && settings.get(TIME_ALERT), settings.get(NEAR_CAP_ALERT),
                 settings.get(CAP_ALERT), settings.get(TOTAL_ALERT), settings.get(DESPAWN_ALERT));
         own.set(cycle.own());
         nearby.set(cycle.total());

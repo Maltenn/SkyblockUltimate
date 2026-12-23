@@ -118,6 +118,7 @@ class TrophyFrogsTest {
 
     @Test
     void alertsAndSignals() {
+        game.kernel().settings().set(NEW_TIER_ALERT, true);
         var events = listen("new_tier");
         chat(LINE);
         assertEquals(List.of("title New frog: Common Frog", "sound RARE"), game.alerts());
