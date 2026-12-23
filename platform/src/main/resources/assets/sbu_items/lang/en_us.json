@@ -292,7 +292,7 @@
   "skyblockultimate.setting.items.fuel_bar.pickonimbus": "Pickonimbus",
   "skyblockultimate.setting.items.fuel_bar.warn_percent": "Warn below, % (0 = off)",
   "skyblockultimate.feature.items.george": "George or auction",
-  "skyblockultimate.feature.items.george.desc": "Compares what George pays for a pet with what an auction leaves you.",
+  "skyblockultimate.feature.items.george.desc": "Compares George's pet price with an auction. Hold Shift over a pet to see it anywhere.",
   "skyblockultimate.feature.items.george.words": "sell pet price offer npc collector ah worth",
   "skyblockultimate.setting.items.george.rows": "Pets listed",
   "skyblockultimate.setting.items.george.min_gain_percent": "Call it even below, % difference",
