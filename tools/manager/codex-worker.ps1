@@ -88,6 +88,14 @@ You are in a git worktree on branch $branch. Rules for this run:
   and say so, but do not run it yourself: it opens a Minecraft window, only one may run on this
   PC at a time, and the manager runs it in the batch gate. Compile it (:platform:compileGametestJava
   or :platform:build). A panel drawn beside a menu must never cover the item tooltip.
+- Read docs/settings-search.md before adding a feature or setting. Each needs, in
+  platform/src/main/resources/assets/sbu_<area>/lang/en_us.json: a plain name (at most 26 characters),
+  a one-line description (at most 95; for a setting only where the name is not enough) and search
+  words (the .words key: what a player would type). Settings are public static final fields. Add a line
+  to platform/src/test/resources/settings-queries/<area>.txt. Loud parts and statistic cards start off,
+  and there is no hud switch. The build with -PskipPlatform does not check the words, so also run
+  :platform:test --tests '*SettingsWordsTest' and :bench:test --tests '*FirstHoursTest'. When one fails,
+  fix the words or the default; never loosen the test or its limits.
 - Do not change UI styling/themes (another team owns the visual overhaul) or progression
   (quests, achievements, mod levels).
 - Your final message: what you built, what is better than SkyHanni/Skyblocker/SBO, test results,
