@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -30,7 +32,9 @@ class RoomMarksTest {
     private long now = 1000000;
     private String clipboard = "";
     private int watches;
-    private Vec3 target;
+    private Vec3 target, aimed;
+    private boolean sneaking;
+    private MarkList opened;
 
     private static BlockArea column(int cell) {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
@@ -56,6 +60,10 @@ class RoomMarksTest {
             public Optional<TargetBlock> target() {
                 return Optional.ofNullable(target).map(p -> new TargetBlock("minecraft:stone", p));
             }
+            public boolean sneaking() { return sneaking; }
+            public boolean aimAvailable() { return true; }
+            public Optional<Vec3> aim(double reach) { return Optional.ofNullable(aimed); }
+            public Optional<Look> look() { return Optional.of(new Look(-90, 0)); }
         });
         game.services().setSounds(new Sounds() {
             public boolean available() { return true; }
@@ -65,6 +73,10 @@ class RoomMarksTest {
             }
         });
         game.services().modCommands().installClipboard(() -> clipboard, s -> clipboard = s);
+        game.services().installMarkEditor(list -> {
+            opened = list;
+            return true;
+        });
         game.services().triggers().listen(Id.of("dungeons.room_secret_learned"), learned::add);
         game.services().triggers().listen(Id.of("dungeons.room_secret_taken"), taken::add);
         join("1A", 100);
@@ -280,5 +292,113 @@ class RoomMarksTest {
         assertTrue(learned.isEmpty());
         assertEquals(0, watches);
         assertTrue(values.get(RoomMarks.MARKS).isEmpty());
+    }
+
+    private static SkyblockItem item(String id, Map<String, Object> more) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false, Optional.empty(), 0, 0,
+                false, Map.of(), Map.of(), List.of(), Optional.empty(), more);
+    }
+
+    @Test void lookAtTheCrosshairAndPacksSurviveAWarp() {
+        visit(0);
+        rotate(0, 0);
+        target = P.add(4, 0, 0);
+        assertEquals("No mark of yours nearby", command("set red"));
+        assertEquals("New marks go to Route", command("pack use Route"));
+        assertEquals("Mark added to Route", command("add Corner"));
+        assertEquals("Changed Corner", command("set red box large"));
+        var box = (Shape.Outline) shapes().getFirst();
+        assertEquals(0xffff5555, box.argb());
+        assertTrue(box.filled());
+        assertEquals("Changed Corner", command("set #00ff00"));
+        assertTrue(command("set shiny").startsWith("Unknown word: shiny"));
+        assertEquals(0xff00ff00, ((Shape.Outline) shapes().getFirst()).argb());
+        assertEquals("Route is off", command("pack off route"));
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(RoomMarks.MARKS).orElseThrow());
+        join("2B", 5);
+        visit(0);
+        rotate(0, 0);
+        assertTrue(shapes().isEmpty(), "still off");
+        assertEquals("Route 1 (off). New marks go to Route", command("pack"));
+        command("pack on Route");
+        assertEquals(2, shapes().size());
+        command("pack copy Route");
+        assertTrue(command("import").startsWith("Route: 1 marks in 1 rooms, 1 you have"));
+        assertEquals("Corner is in Boss now", command("pack move Boss"));
+        assertEquals("No pack called Route", command("pack remove Route"));
+        assertTrue(command("pack remove Boss").startsWith("Repeat"));
+        assertEquals("Removed Boss with 1 marks", command("pack remove boss"));
+        assertTrue(shapes().isEmpty());
+    }
+
+    @Test void warpSpotIsPlacedFromAfarAndGrowsWhileSneaking() {
+        visit(0);
+        rotate(0, 0);
+        // The hit on the west face of the block at -175.
+        aimed = P.add(8, .5, .5);
+        assertEquals("Warp spot added", command("warp Ledge"));
+        var idle = (Shape.Outline) shapes().getFirst();
+        assertEquals(1, shapes().size());
+        assertEquals(P.add(8.25, 1.01, .25), idle.box().min());
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(item("ASPECT_OF_THE_VOID", Map.of()));
+        sneaking = true;
+        game.ticks(4);
+        assertEquals(1, shapes().size(), "this one cannot Etherwarp");
+        held.set(item("ASPECT_OF_THE_VOID", Map.of("ethermerge", 1)));
+        game.ticks(4);
+        assertEquals(2, shapes().size());
+        assertEquals(P.add(8, 0, 0), ((Shape.Outline) shapes().getFirst()).box().min());
+        sneaking = false;
+        game.ticks(4);
+        assertEquals(idle, shapes().getFirst());
+        held.set(item("ETHERWARP_CONDUIT", Map.of()));
+        game.ticks(4);
+        assertEquals(2, shapes().size(), "a conduit needs no sneaking");
+        held.close();
+    }
+
+    @Test void placedSecretHidesWhenTakenEvenWithoutLearning() {
+        visit(0);
+        rotate(0, 0);
+        settings.set(RoomMarks.LEARN, false);
+        settings.set(RoomMarks.SECRETS, false);
+        target = P;
+        command("add Hidden chest");
+        command("set chest");
+        assertEquals(2, shapes().size());
+        chest(P);
+        assertTrue(shapes().isEmpty());
+        assertTrue(learned.isEmpty());
+    }
+
+    @Test void editorChangesTheBookUntilTheFeatureStops() {
+        visit(0);
+        rotate(0, 0);
+        settings.set(RoomMarks.SAVED, "Andesite|chest|15|-20|15|2|learned|");
+        command("add First");
+        assertEquals("", command("edit"));
+        assertEquals("Andesite", opened.title());
+        var entries = opened.entries();
+        assertEquals(List.of("Mine", "Found"), entries.stream().map(MarkList.Entry::group).toList());
+        assertEquals("Found 2 times", entries.getLast().detail());
+        String id = entries.getFirst().id();
+        for (var change : List.of(List.of("label", "Second"), List.of("kind", "lever"), List.of("shape", "flat"),
+                List.of("size", "large"), List.of("color", "ff0000"), List.of("pack", "Route"), List.of("shape", "cone"),
+                List.of("color", "red?"))) opened.set(id, change.getFirst(), change.getLast());
+        assertTrue(settings.get(RoomMarks.SAVED).contains("|own|Second|Route|FF0000|flat|large"));
+        opened.set(entries.getLast().id(), "label", "no");
+        opened.show("Found", false);
+        assertFalse(settings.get(RoomMarks.SECRETS));
+        opened.show("Route", false);
+        assertTrue(shapes().isEmpty());
+        assertEquals("No room called Nowhere", command("edit Nowhere"));
+        String saved = settings.get(RoomMarks.SAVED);
+        join("2B", 5);
+        opened.remove(id);
+        opened.set(id, "label", "late");
+        opened.show("Route", true);
+        assertEquals(saved, settings.get(RoomMarks.SAVED), "an editor left open over a warp writes nothing");
     }
 }

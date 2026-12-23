@@ -46,4 +46,38 @@ class RoomMarkCodeTest {
         assertThrows(IllegalArgumentException.class, () -> RoomMarkCode.read(pack("a\n".repeat(600) + "a")));
         assertThrows(IllegalArgumentException.class, () -> RoomMarkCode.read("SBU-DR1:" + "a".repeat(65536)));
     }
+
+    @Test void styledPacksRoundTripAndKeepApartFromOwnMarks() {
+        var book = new RoomMarkBook();
+        var p = new Vec3(1, -50, 3);
+        book.use("Route");
+        book.place("Altar", p, "Jump", RoomMark.WARP);
+        var mark = book.all().getFirst();
+        book.replace(mark, mark.looking(new RoomMarkLook(0xFF5555, "box", "small")));
+        book.place("Altar", p.add(1, 0, 0), "");
+        String code = RoomMarkCode.write(book.inPack("Route"));
+        assertTrue(code.startsWith("SBU-DR2:"));
+        var read = RoomMarkCode.read(code);
+        assertEquals(0, read.skipped());
+        assertEquals("imported", read.marks().getFirst().source());
+        assertEquals(book.all().getFirst().look(), read.marks().getFirst().look());
+        book.remove(book.all().getLast());
+        assertEquals(1, book.merge(read.marks(), true));
+        assertEquals(Map.of("Route", 1, "Route 2", 1), book.packs(), "removing theirs leaves mine alone");
+        book.removePack("Route 2");
+        assertEquals(1, book.all().size());
+
+        var friend = new RoomMarkBook();
+        friend.merge(read.marks().subList(0, 1), true);
+        friend.merge(read.marks(), true);
+        assertEquals(Map.of("Route", 2), friend.packs(), "a newer copy joins the first");
+    }
+
+    @Test void badStyledRowsAreCounted() throws IOException {
+        String rows = "Altar|1|0|0||mark|A|||\nAltar|2|0|0||mark|A|red||\nAltar|3|0|0||door|A|||\nAltar|4|0|0||mark||||\n"
+                + "Altar|5|0|0||mark|A||cone|\nAltar|6|0|0|\nAltar|7|0|0||mark|A|||large|x";
+        var read = RoomMarkCode.read(pack(rows).replace("SBU-DR1:", "SBU-DR2:"));
+        assertEquals(1, read.marks().size());
+        assertEquals(6, read.skipped());
+    }
 }

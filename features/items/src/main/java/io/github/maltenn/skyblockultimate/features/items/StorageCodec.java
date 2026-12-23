@@ -1,32 +1,71 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Details;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
+import java.util.zip.DeflaterOutputStream;
+import java.util.zip.InflaterInputStream;
 
 final class StorageCodec {
     private StorageCodec() {}
 
-    /** Version 2 added three fields a slot: soulbound, price key and fingerprint. Version 1 is still read. */
-    static String encode(StoragePage page) { return encode(page, true); }
+    /** A page is far below this; a damaged file must not fill the memory. */
+    private static final int MOST_BYTES = 1 << 20;
 
-    private static String encode(StoragePage page, boolean details) {
-        StringBuilder out = new StringBuilder(details ? "v2\n" : "v1\n").append(escape(page.title())).append('|')
+    /**
+     * Version 2 added three fields a slot: soulbound, price key and fingerprint. Version 3 adds the tooltip
+     * and is deflated, since 45 tooltips repeat themselves. Both older versions are still read.
+     */
+    static String encode(StoragePage page) {
+        return "v3\n" + pack(body(page, 3));
+    }
+
+    private static String body(StoragePage page, int version) {
+        StringBuilder out = new StringBuilder(escape(page.title())).append('|')
                 .append(page.size()).append('|').append(page.seenMillis());
         for (Slot slot : page.slots()) {
             out.append('\n').append(slot.index()).append('|').append(escape(slot.itemId())).append('|')
                     .append(escape(slot.skyblockId().orElse(""))).append('|').append(slot.count()).append('|')
                     .append(escape(slot.name()));
-            if (details) {
+            if (version >= 2) {
                 out.append('|').append(slot.soulbound() ? 1 : 0).append('|')
                         .append(escape(slot.details().map(Details::priceKey).orElse(""))).append('|')
                         .append(escape(slot.details().flatMap(Details::fingerprint).orElse("")));
             }
+            if (version >= 3) {
+                for (String line : slot.tip()) out.append('|').append(escape(line));
+            }
         }
         return out.toString();
+    }
+
+    private static String pack(String text) {
+        var out = new ByteArrayOutputStream();
+        try (var deflate = new DeflaterOutputStream(out)) {
+            deflate.write(text.getBytes(UTF_8));
+        } catch (IOException impossible) {
+            throw new UncheckedIOException(impossible);
+        }
+        return Base64.getEncoder().encodeToString(out.toByteArray());
+    }
+
+    private static String unpack(String packed) throws IOException {
+        try (var inflate = new InflaterInputStream(new ByteArrayInputStream(Base64.getDecoder().decode(packed)))) {
+            byte[] bytes = inflate.readNBytes(MOST_BYTES + 1);
+            if (bytes.length > MOST_BYTES) throw new IOException("Storage page too long");
+            return new String(bytes, UTF_8);
+        }
     }
 
     private static String escape(String text) {
@@ -53,20 +92,23 @@ final class StorageCodec {
 
     static Optional<StoragePage> decode(PageId id, String encoded) {
         if (encoded == null) return Optional.empty();
-        boolean details = encoded.startsWith("v2\n");
-        if (!details && !encoded.startsWith("v1\n")) return Optional.empty();
+        int version = encoded.startsWith("v3\n") ? 3 : encoded.startsWith("v2\n") ? 2 : encoded.startsWith("v1\n") ? 1 : 0;
+        if (version == 0) return Optional.empty();
+        boolean details = version >= 2;
         try {
-            String[] lines = encoded.split("\n", -1);
-            String[] meta = lines[1].split("\\|", -1);
+            String body = version == 3 ? unpack(encoded.substring(3)) : encoded.substring(3);
+            String[] lines = body.split("\n", -1);
+            String[] meta = lines[0].split("\\|", -1);
             if (meta.length != 3 || meta[0].isBlank()) return Optional.empty();
             int size = Integer.parseInt(meta[1]);
             long seen = Long.parseLong(meta[2]);
-            if (!StorageLayout.validSize(size) || seen < 0 || lines.length > size + 2) return Optional.empty();
+            if (!StorageLayout.validSize(size) || seen < 0 || lines.length > size + 1) return Optional.empty();
             List<Slot> slots = new ArrayList<>();
             boolean[] used = new boolean[size];
-            for (int i = 2; i < lines.length; i++) {
+            for (int i = 1; i < lines.length; i++) {
                 String[] fields = lines[i].split("\\|", -1);
-                if (fields.length != (details ? 8 : 5) || fields[1].isBlank()) return Optional.empty();
+                if (version == 3 ? fields.length < 8 : fields.length != (details ? 8 : 5)) return Optional.empty();
+                if (fields[1].isBlank()) return Optional.empty();
                 int index = Integer.parseInt(fields[0]);
                 int count = Integer.parseInt(fields[3]);
                 if (index < 0 || index >= size || used[index] || count < 1) return Optional.empty();
@@ -75,12 +117,13 @@ final class StorageCodec {
                 Optional<Details> more = details && !fields[6].isEmpty() ? Optional.of(new Details(read(fields[6]),
                         Optional.of(read(fields[7])).filter(s -> !s.isEmpty()))) : Optional.empty();
                 slots.add(new Slot(index, read(fields[1]), skyblock, count, read(fields[4]),
-                        details && fields[5].equals("1"), more));
+                        details && fields[5].equals("1"), more,
+                        Arrays.stream(fields).skip(8).map(StorageCodec::read).toList()));
             }
             StoragePage page = new StoragePage(id, read(meta[0]), size, slots, seen);
             // Reject non-canonical numbers, raw line breaks and overlong fields.
-            return encode(page, details).equals(encoded) ? Optional.of(page) : Optional.empty();
-        } catch (IllegalArgumentException | IndexOutOfBoundsException malformed) {
+            return body(page, version).equals(body) ? Optional.of(page) : Optional.empty();
+        } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException malformed) {
             return Optional.empty();
         }
     }

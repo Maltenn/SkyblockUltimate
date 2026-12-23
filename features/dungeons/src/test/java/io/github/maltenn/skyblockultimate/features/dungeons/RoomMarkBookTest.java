@@ -65,4 +65,69 @@ class RoomMarkBookTest {
         assertTrue(book.learn("Altar", "item", P.add(0, 0, 3), taken, true).isEmpty());
         assertTrue(book.learn("Altar", "item", P.add(0, 0, 4), taken, true).isPresent());
     }
+
+    @Test void savedBeforePacksStaysTheSame() {
+        String old = "Altar|mark|1|0|0|0|own|Door;Altar|mark|2|0|0|0|imported|;Altar|chest|3|0|0|4|learned|";
+        book.load(old);
+        assertEquals(old, book.save());
+        assertEquals(Map.of("Mine", 1, "Imported", 1), book.packs());
+        assertTrue(book.all().stream().allMatch(m -> m.look().equals(RoomMarkLook.PLAIN)));
+    }
+
+    @Test void looksPacksAndStatesSurviveSaving() {
+        book.use("Route");
+        book.place("Altar", P, "Jump", RoomMark.WARP);
+        var mark = book.all().getFirst();
+        assertTrue(book.replace(mark, mark.looking(new RoomMarkLook(0x00FF0A, "box", "large"))));
+        book.place("Altar", P.add(1, 0, 0), "");
+        book.use("Other");
+        book.show("Route", false);
+        String saved = book.save();
+        var copy = new RoomMarkBook();
+        copy.load(saved);
+        assertEquals(book.all(), copy.all());
+        assertEquals("00FF0A", copy.all().getFirst().look().hex());
+        assertFalse(copy.on("Route"));
+        assertEquals("Other", copy.current());
+        assertEquals(saved, copy.save());
+        assertThrows(IllegalArgumentException.class, () -> copy.place("Altar", P, "x"), "that pack is off");
+        assertEquals(2, copy.removePack("Route"));
+        assertEquals("pack|Other|use", copy.save());
+    }
+
+    @Test void garbageRowsAreDropped() {
+        book.load("pack|;pack||off;pack|A|what;pack|B|off;Altar|mark|1|0|0|0|own|a|Route|GG0000||;Altar|mark|1|0|0|0|own|a|Route||cone|;"
+                + "Altar|mark|1|0|0|0|own|a|  ||;Altar|chest|1|0|0|1|learned||Route|||;Altar|mark|1|0|0|0|own|a|Route|||huge;"
+                + "Altar|lever|1|0|0|0|own|ok|Route|FF0000|flat|small");
+        assertEquals(1, book.all().size());
+        assertEquals("ok", book.all().getFirst().label());
+        assertEquals("Altar|lever|1|0|0|0|own|ok|Route|FF0000|flat|small", book.save());
+    }
+
+    @Test void atMostTwentyPacks() {
+        for (int i = 0; i < 20; i++) {
+            book.use("P" + i);
+            book.place("Altar", new Vec3(i, 0, 0), "");
+        }
+        assertThrows(IllegalArgumentException.class, () -> book.use("One more"));
+        assertEquals("P3", book.use("p3"));
+        var mark = book.all().getFirst();
+        assertThrows(IllegalArgumentException.class, () -> book.replace(mark, mark.in("One more")));
+        assertThrows(IllegalArgumentException.class, () -> book.merge(List.of(new RoomMark("Altar", "mark", 99, 0, 0, "", 0,
+                "imported", RoomMarkLook.PLAIN, "One more")), true));
+        assertEquals(20, book.all().size());
+    }
+
+    @Test void placedSecretsDoNotFeedLearning() {
+        book.place("Altar", P, "Mine");
+        var own = book.all().getFirst();
+        book.replace(own, own.as("chest"));
+        assertTrue(book.learn("Altar", "chest", P, taken, true).orElseThrow().fresh());
+        assertEquals("own", book.all().getFirst().source());
+        assertFalse(book.take("Altar", "chest", P, taken), "same spot as the learned one");
+        assertTrue(taken.contains(book.all().getFirst().spot()));
+        taken.clear();
+        assertTrue(book.take("Altar", "trapped_chest", P.add(1, 0, 0), taken));
+        assertFalse(book.take("Altar", "chest", P.add(0, 1, 0), new HashSet<>()));
+    }
 }

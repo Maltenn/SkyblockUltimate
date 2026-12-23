@@ -730,6 +730,32 @@
           ]
         },
         {
+          "id": "storage-search",
+          "title": "Storage search",
+          "where": "Anywhere, then the Rift Storage in the Rift",
+          "todo": [
+            "Open two backpacks, press another page's number",
+            "Ctrl+F, type an enchant and level: sharpness 6",
+            "Press a line of the list beside the menu",
+            "Type /sbu storage and an item, click it",
+            "In the Rift: open Rift Storage, both pages"
+          ],
+          "judge": [
+            "One press opens the page it names",
+            "Count and page of each item are right",
+            "Ages match when you last opened a page",
+            "Rift Storage 1 and 2 are remembered apart"
+          ],
+          "features": [
+            "item-storage"
+          ],
+          "enable": [
+            "items.storage",
+            "items.search"
+          ],
+          "optional": true
+        },
+        {
           "id": "compactor",
           "title": "Compactor and deletor contents",
           "where": "Anywhere, with a Personal Compactor or Deletor",
@@ -4383,6 +4409,7 @@
           ],
           "judge": [
             "Your dot and arrow match where you face",
+            "Caves you walked and looked into show their shape",
             "Zone colours change where the sidebar does",
             "Card fades while mining, returns on the move",
             "Walked cells and places return in the same lobby",
@@ -4448,6 +4475,32 @@
           "enable": [
             "mining.fossil_profit",
             "mining.scrap"
+          ],
+          "optional": true
+        },
+        {
+          "id": "fossil-solver",
+          "title": "Fossil solver",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Record with /sbu record, start an excavation",
+            "Dig the blue tile each time until the end",
+            "Close and reopen the menu halfway, if it lets you",
+            "On a second dig, waste charges on corners"
+          ],
+          "judge": [
+            "One blue tile, never one already dug",
+            "Green tiles are always fossil",
+            "After the first fossil tile the card names one",
+            "The named fossil is the one you get",
+            "Not possible shows once charges are too few",
+            "Nothing shows before the start or after the end"
+          ],
+          "features": [
+            "mine-fossil"
+          ],
+          "enable": [
+            "mining.fossil_solver"
           ],
           "optional": true
         },
@@ -6682,6 +6735,7 @@
           "where": "Two or more dungeon runs, any floor",
           "todo": [
             "Look at a block and type /sbu room add test",
+            "/sbu room warp at a far ledge, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
@@ -6689,6 +6743,7 @@
           ],
           "judge": [
             "Mark sits on the same block after rotation",
+            "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "Nothing shows through walls",
             "Import shows a preview and changes nothing yet"
