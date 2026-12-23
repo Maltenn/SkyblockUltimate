@@ -49,6 +49,11 @@ final class AttributeRead {
         return n > Integer.MAX_VALUE ? -1 : (int) n;
     }
 
+    /** Whether this is a page of the Attribute Menu, by its title. */
+    boolean reads(Menu menu) {
+        return title.get(menu.title()) != null;
+    }
+
     Optional<Page> page(Menu menu) {
         var at = title.get(menu.title());
         if (at == null) return Optional.empty();

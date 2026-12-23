@@ -23,13 +23,21 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -95,13 +103,28 @@ class BudgetTest {
                 + "distance), read text once with TextMemo, publish only what changed: docs/own-cost.md");
     }
 
-    /** A full inventory, its slots on screen, Diana's event and the Rift, which the recordings do not hold. */
+    /** An inventory, Diana's event, the Rift, menus, Kuudra, crowds, a dungeon, a harvest: not in the recordings. */
     @Test
     void noFeatureCostsMoreThanItsBudgetInTheScenes() {
         // A round is short, so after two the code still runs slow and one busy moment counts. The limits stay as they are.
         Bench.Shares shares = Bench.scenes(folder, 8);
         for (String work : Budget.SCENES.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
+        }
+        for (String work : Budget.AREAS.keySet()) {
+            assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
+        }
+        for (var seen : List.of(Map.entry("hunting box", "foraging.hunting_box"), Map.entry("attributes", "foraging.attributes"),
+                Map.entry("confirm fusion", "foraging.fusion"), Map.entry("fusion box", "foraging.fusion"),
+                Map.entry("forest tree", "foraging.hotf"), Map.entry("bestiary", "combat.bestiary"),
+                Map.entry("mountain tree", "mining.hotm_cost"), Map.entry("croesus", "dungeons.croesus"),
+                Map.entry("party finder", "dungeons.party_finder"), Map.entry("kuudra mobs", "combat.kuudra_supplies"),
+                Map.entry("isle purse", "combat.kuudra_keys"), Map.entry("sludge mobs", "performance.sludge"),
+                Map.entry("crowd mobs", "performance.distance"), Map.entry("dungeon mobs", "dungeons.starred"),
+                Map.entry("dungeon sidebar", "dungeons.teammates"), Map.entry("dungeon frame", "dungeons.splits"),
+                Map.entry("garden harvest", "garden.weight"), Map.entry("mined block", "mining.weight"))) {
+            assertTrue(shares.owners().get(seen.getKey()).stream()
+                    .anyMatch(cost -> cost.owner().toString().equals(seen.getValue()) && cost.bytes() > 0), seen.toString());
         }
         for (var seen : Map.of("diana burrow", "world.diana_burrows", "diana chat", "world.diana_mobs",
                 "diana mobs", "world.diana_rare", "diana inventory", "world.diana_gear",
@@ -129,13 +152,43 @@ class BudgetTest {
             read(List.of(item));
             return OptionalInt.empty();
         }));
+        context.own(slots.addMenuSlots(context.featureId(), (slot, menu) -> {
+            read(sample().subList(0, 1));
+            return Optional.empty();
+        }));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), contents -> {
+            everyExpression();
+            return Element.EMPTY;
+        }));
+        context.on(MenuChanged.class, event -> everyExpression());
+        context.on(SidebarChanged.class, event -> read(sample()));
+        context.on(BlockBroken.class, event -> read(sample()));
+        // A card made again each tick, since a value it reads never stays the same.
+        var ticks = context.own(context.service(Values.class).publish(TICKS));
+        context.scheduler().every(1, () -> {
+            read(sample());
+            ticks.set((long) length);
+        });
+        context.own(context.service(Hud.class).add(HudWidget.builder("test.waste").name("Waste")
+                .content(reader -> {
+                    read(sample());
+                    return Element.text(reader.get(TICKS).map(String::valueOf).orElse(""));
+                }).preview(TICKS, 1L).build()));
     }
 
     private static final List<SkyblockItem> SAMPLE = IntStream.range(0, 36).mapToObj(i -> Scenes.item(i, 0)).toList();
+    private static final ValueKey<Long> TICKS = ValueKey.of("test.waste_ticks", Long.class);
     private static int length;
 
     private static List<SkyblockItem> sample() {
         return SAMPLE;
+    }
+
+    /** A menu read line by line, with each of twenty expressions, for every icon. */
+    private static void everyExpression() {
+        for (int i = 0; i < 20; i++) {
+            read(sample());
+        }
     }
 
     private static void read(Collection<SkyblockItem> items) {
@@ -159,6 +212,10 @@ class BudgetTest {
                 "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
                 "diana prices", "diana burrow")) {
             assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work + over);
+        }
+        for (String work : Budget.AREAS.keySet()) {
+            String owner = work.endsWith(", panel") ? AreaScenes.PANELS.toString() : "test.waste";
+            assertTrue(over.stream().anyMatch(line -> line.startsWith(owner + ", each \"" + work + "\"")), work + over);
         }
         assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
                 over.toString());

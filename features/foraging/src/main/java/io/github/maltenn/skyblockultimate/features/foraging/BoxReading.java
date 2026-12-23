@@ -50,6 +50,11 @@ final class BoxReading {
         return page > pages ? null : new Title(pages == 1 ? 0 : page, pages);
     }
 
+    /** Whether this is a page of the box, by its title. */
+    boolean reads(Menu menu) {
+        return title.get(menu.title()) != null;
+    }
+
     Optional<Reading> read(Menu menu) {
         var at = title.get(menu.title());
         if (at == null) return Optional.empty();

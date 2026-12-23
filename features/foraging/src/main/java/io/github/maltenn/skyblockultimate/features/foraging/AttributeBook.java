@@ -16,12 +16,17 @@ final class AttributeBook {
     record Coverage(int read, int pages, long minutes, boolean stale, boolean filtered, Advanced advanced) {
         boolean complete() { return pages > 0 && read == pages && !filtered && !stale; }
     }
+    /** How much older than the last look the saved time may be. */
+    static final long SAVED_WITHIN = 3_600_000;
+
     /** Immutable, so its saved text is made once. */
     static final class Saved {
         private final AttributeEntry entry;
         private final long time;
         private final boolean chat;
         private final long spent;
+        /** The time in the saved text: that of the look before, while nothing else changed since. */
+        private long savedAt;
         private String text;
 
         Saved(AttributeEntry entry, long time, boolean chat, long spent) {
@@ -29,6 +34,19 @@ final class AttributeBook {
             this.time = time;
             this.chat = chat;
             this.spent = spent;
+            savedAt = time;
+        }
+
+        /** The same shard seen again in the menu. What it says is saved anew when more than the time changed. */
+        Saved seen(AttributeEntry now, long at, long totalsAt) {
+            var next = new Saved(now, at, false, spent);
+            // Both times on the same side of the last totals, so a restart does not change what the overview trusts.
+            if (!chat && at >= savedAt && at - savedAt < SAVED_WITHIN && savedAt > totalsAt == at > totalsAt
+                    && entry.equals(now)) {
+                next.text = text();
+                next.savedAt = savedAt;
+            }
+            return next;
         }
 
         AttributeEntry entry() { return entry; }
@@ -40,14 +58,15 @@ final class AttributeBook {
             if (text == null) text = seal(String.join("\n", e.name(), e.shard(), e.rarity().map(Enum::name).orElse(""),
                     "" + e.number(), e.category().orElse(""), "" + e.level(), "" + e.need(), "" + e.toMax(),
                     e.enabled().map(String::valueOf).orElse(""), "" + e.syphonable(), "" + e.slot(),
-                    "" + time, "" + chat, "" + spent));
+                    "" + savedAt, "" + chat, "" + spent));
             return text;
         }
     }
     private final Map<String, Saved> entries = new TreeMap<>();
-    /** The levels by shard and the oldest reading, until an entry changes. */
+    /** The levels by shard, until an entry changes. */
     private Map<String, AttributeLevels.Level> levels;
-    private long oldest;
+    /** The oldest reading, or -1 until it is worked out again. */
+    private long oldest = -1;
     private final Map<Integer, Long> reads = new TreeMap<>();
     private int pages, unmapped;
     private Advanced advanced = Advanced.UNKNOWN;
@@ -61,14 +80,16 @@ final class AttributeBook {
     AttributeLevels levels(boolean complete) {
         if (levels == null) {
             var next = new HashMap<String, AttributeLevels.Level>();
-            oldest = Long.MAX_VALUE;
             for (var saved : entries.values()) {
                 var e = saved.entry;
-                oldest = Math.min(oldest, saved.time);
                 next.put(e.id(), new AttributeLevels.Level(e.name(), e.level(), e.need(), e.toMax(),
                         e.enabled().orElse(true)));
             }
             levels = Map.copyOf(next);
+        }
+        if (oldest < 0) {
+            oldest = Long.MAX_VALUE;
+            for (var saved : entries.values()) oldest = Math.min(oldest, saved.time);
         }
         return new AttributeLevels(levels, complete, oldest);
     }
@@ -84,30 +105,32 @@ final class AttributeBook {
     }
 
     void merge(Page page, long now) {
-        levels = null;
+        oldest = -1;
         if (pages != page.pages() || advanced != page.advanced()) reads.clear();
         pages = page.pages();
         advanced = page.advanced();
         filtered = page.filtered();
         boolean partial = page.skipped() > 0;
+        boolean totals = page.found().isPresent() || page.maxed().isPresent() || page.xp().isPresent();
+        if (totals) totalsAt = now;
         for (var entry : page.entries()) {
             var old = entries.get(entry.id());
             if (old == null && entries.size() >= LIMIT) {
                 partial = true;
                 continue;
             }
-            entries.put(entry.id(), new Saved(entry, now, false, old == null ? 0 : old.spent));
+            if (old == null || !old.entry.equals(entry)) levels = null;
+            entries.put(entry.id(), old == null ? new Saved(entry, now, false, 0) : old.seen(entry, now, totalsAt));
         }
         if (!filtered) {
             if (partial) reads.remove(page.page());
             else reads.put(page.page(), now);
             if (reads.size() == pages) stale = false;
         }
-        if (page.found().isPresent() || page.maxed().isPresent() || page.xp().isPresent()) {
+        if (totals) {
             found = page.found().or(() -> found);
             maxed = page.maxed().or(() -> maxed);
             xp = page.xp().or(() -> xp);
-            totalsAt = now;
         }
     }
 
@@ -151,6 +174,7 @@ final class AttributeBook {
                 .map(r -> ShardLevels.toMax(r, level, remaining).orElse(-1)).orElse(-1);
         var next = e.update(level, remaining, total, e.enabled());
         levels = null;
+        oldest = -1;
         entries.put(e.id(), new Saved(next, now, true, entries.get(e.id()).spent + count));
         // Keep the lead useful even when only one page has been seen.
         found = found.map(t -> adjust(t, Integer.signum(level) - Integer.signum(e.level())));
@@ -164,6 +188,7 @@ final class AttributeBook {
         if (known.isEmpty()) return false;
         var e = known.get();
         levels = null;
+        oldest = -1;
         entries.put(e.id(), new Saved(e.update(e.level(), e.need(), e.toMax(), Optional.of(enabled)),
                 now, true, entries.get(e.id()).spent));
         return true;

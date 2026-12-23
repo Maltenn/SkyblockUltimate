@@ -81,4 +81,60 @@ class AttributeBookTest {
         assertEquals(400, AttributeBook.decode(k -> Optional.ofNullable(labels.get(k))).entries().size());
         assertFalse(book.coverage(0).complete());
     }
+
+    private static final long HOUR = AttributeBook.SAVED_WITHIN;
+
+    private static AttributeRead.Page totals(AttributeEntry... entries) {
+        return new AttributeRead.Page(1, 1, false, AttributeRead.Advanced.ON, Optional.of(new AttributeRead.Total(2, 9)),
+                Optional.empty(), Optional.empty(), List.of(entries), 0);
+    }
+
+    private static long savedAt(AttributeBook book, AttributeEntry entry) {
+        var labels = book.encode();
+        return AttributeBook.decode(k -> Optional.ofNullable(labels.get(k))).entries().stream()
+                .filter(s -> s.entry().id().equals(entry.id())).findFirst().orElseThrow().time();
+    }
+
+    @Test void aShardSeenAgainIsSavedOnceAnHour() {
+        book.merge(page(1, 1, false, a, b), 0);
+        String saved = book.encode().get(a.id());
+        for (long now = 60_000; now < HOUR; now += 60_000) {
+            book.merge(page(1, 1, false, a, b), now);
+            assertEquals(saved, book.encode().get(a.id()));
+            assertEquals(now, book.levels(true).readAtMillis(), "this session knows the exact time");
+            assertEquals(0, book.coverage(now).minutes());
+        }
+        book.merge(page(1, 1, false, a, b), HOUR);
+        assertEquals(HOUR, savedAt(book, a), "never more than an hour behind, however often it was seen");
+    }
+
+    @Test void newsIsSavedAtOnce() {
+        book.merge(page(1, 1, false, a, b), 0);
+        var up = entry("A", 3, 1, 26);
+        book.merge(page(1, 1, false, up, b), 1000);
+        assertEquals(1000, savedAt(book, a));
+        assertEquals(0, savedAt(book, b));
+        assertEquals(3, book.levels(true).byShard().get(a.id()).level());
+        book.syphon("B", 1, 2, 1, 2000);
+        assertEquals(2, book.levels(true).byShard().get(b.id()).level());
+        assertEquals(2000, savedAt(book, b));
+        book.merge(page(1, 1, false, up, entry("B", 2, 1, 46)), 3000);
+        assertEquals(3000, savedAt(book, b), "the menu confirms what chat said");
+        book.merge(page(1, 1, false, up), 500);
+        assertEquals(500, savedAt(book, a), "a clock set back");
+    }
+
+    @Test void aRestartTrustsTheSameTotals() {
+        book.merge(totals(a, b), 0);
+        assertTrue(book.preferLead(9));
+        book.merge(page(1, 1, false, a, b), 1000);
+        assertFalse(book.preferLead(9));
+        var labels = book.encode();
+        assertFalse(AttributeBook.decode(k -> Optional.ofNullable(labels.get(k))).preferLead(9));
+        book.merge(totals(a, b), 2000);
+        assertTrue(book.preferLead(9));
+        var again = book.encode();
+        assertTrue(AttributeBook.decode(k -> Optional.ofNullable(again.get(k))).preferLead(9));
+        assertEquals(1000, savedAt(book, a));
+    }
 }

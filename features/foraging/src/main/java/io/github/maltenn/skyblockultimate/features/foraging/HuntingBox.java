@@ -137,7 +137,10 @@ public final class HuntingBox implements Feature {
         context.own(context.service(ChatPatterns.class).on(owner, ShardLines.SENT,
                 match -> ShardLines.read(ShardLines.Source.SENT, match).ifPresent(this::sent)));
         context.on(MenuChanged.class, event -> {
-            if (!event.menu().equals(event.previous())) menu(event.menu().orElse(null));
+            // Equal menus compare every lore line: only worth it for the box itself.
+            var next = event.menu().orElse(null);
+            if (profile == null || next == null || next.items().isEmpty() || !reader.reads(next)
+                    || !event.menu().equals(event.previous())) menu(next);
         });
         state.menu().ifPresent(this::menu);
         context.scheduler().every(1200, () -> {

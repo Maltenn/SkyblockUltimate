@@ -18,6 +18,8 @@ final class TagMemo<T> {
     private final Map<String, T> known = new HashMap<>();
     private Pattern first;
     private Pattern second;
+    private Pattern third;
+    private Pattern fourth;
 
     /** @param reader reads one text; never answers null */
     TagMemo(Function<String, T> reader) {
@@ -26,9 +28,16 @@ final class TagMemo<T> {
 
     /** Call before each read with the expressions in force. */
     void begin(Pattern first, Pattern second) {
-        if (this.first == first && this.second == second && known.size() < LIMIT) return;
+        begin(first, second, null, null);
+    }
+
+    void begin(Pattern first, Pattern second, Pattern third, Pattern fourth) {
+        if (this.first == first && this.second == second && this.third == third && this.fourth == fourth
+                && known.size() < LIMIT) return;
         this.first = first;
         this.second = second;
+        this.third = third;
+        this.fourth = fourth;
         known.clear();
     }
 

@@ -392,4 +392,39 @@ class RenderLimitRegistryTest {
         }
         assertTrue(Limits.NONE.none());
     }
+
+    @Test
+    void readsAreRightAfterEveryChangeAndMergeOnce() throws Exception {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        var clouds = sky(new Sky(true, 100));
+        var fog = sky(new Sky(false, 40));
+        var first = registry.apply(clouds);
+        assertEquals(1, registry.version(), "the version alone is a read too");
+        var second = registry.apply(fog);
+        assertEquals(new Sky(true, 40), registry.current().sky());
+        assertEquals(2, registry.version());
+        var merged = registry.current();
+        assertTrue(merged == registry.current(), "nothing changed, nothing merged");
+
+        second.set(Limits.NONE);
+        assertEquals(clouds, registry.current());
+        second.set(fog);
+        second.set(Limits.NONE);
+        assertEquals(3, registry.version(), "back to what was read last");
+        first.close();
+        first.set(fog);
+        assertTrue(registry.current().none(), "a closed rule stays out");
+        assertEquals(4, registry.version());
+
+        second.set(fog);
+        var elsewhere = new java.util.concurrent.atomic.AtomicReference<Limits>();
+        var reader = new Thread(() -> elsewhere.set(registry.current()));
+        reader.start();
+        reader.join();
+        assertTrue(elsewhere.get().none(), "another thread never merges");
+        assertEquals(fog, registry.current(), "and does not take the change from the client thread");
+        assertEquals(5, registry.version());
+    }
 }

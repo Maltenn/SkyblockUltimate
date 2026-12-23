@@ -20,6 +20,17 @@ final class TargetPicker {
     private Mob nearestDrop;
     private boolean seen;
     private boolean excluded;
+    private Instant read;
+    private Instant forgotten;
+
+    /** Readings up to this time are too old. Worked out once per update. */
+    private Instant forgotten(Instant now) {
+        if (now != read) {
+            read = now;
+            forgotten = now.minusSeconds(10);
+        }
+        return forgotten;
+    }
 
     static boolean eligible(Mob mob, boolean ownBoss, boolean others) {
         return mob.health().isPresent() && mob.box().isPresent()
@@ -49,7 +60,7 @@ final class TargetPicker {
         Integer id = mob.id();
         Reading reading = readings.get(id);
         long hp = mob.health().orElseThrow();
-        if (reading == null || !now.isBefore(reading.seen.plusSeconds(10))) {
+        if (reading == null || !reading.seen.isAfter(forgotten(now))) {
             reading = new Reading();
             reading.health = hp;
         }
@@ -90,7 +101,7 @@ final class TargetPicker {
                 || nearestDrop != null && !now.isBefore(old.dropped.plusMillis(1500))) {
             target = nearestDrop;
         }
-        Instant cutoff = now.minusSeconds(10);
+        Instant cutoff = forgotten(now);
         while (!readings.isEmpty() && (readings.size() > 4096
                 || !readings.firstEntry().getValue().seen.isAfter(cutoff))) {
             readings.pollFirstEntry();

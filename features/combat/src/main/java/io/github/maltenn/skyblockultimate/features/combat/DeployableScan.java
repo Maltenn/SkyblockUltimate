@@ -1,12 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Reads one snapshot at a time. A null deadline means an orb head with no visible timer. */
@@ -18,11 +18,15 @@ final class DeployableScan {
 
     private final Pattern timer;
     private final Pattern owner;
-    private final TextMemo<Line> lines = new TextMemo<>(this::line);
+    private final Matcher timed;
+    private final Matcher owned;
+    private final TagMemo<Line> lines = new TagMemo<>(this::line);
 
     DeployableScan(Pattern timer, Pattern owner) {
         this.timer = timer;
         this.owner = owner;
+        timed = timer.matcher("");
+        owned = owner.matcher("");
     }
 
     /** Whether this scan matches with these patterns; the data repository can replace them. */
@@ -31,11 +35,11 @@ final class DeployableScan {
     }
 
     private Line line(String text) {
-        var who = owner.matcher(text);
+        var who = owned.reset(text);
         if (who.matches()) {
             return new Line(who.group("owner"), null, 0);
         }
-        var match = timer.matcher(text);
+        var match = timed.reset(text);
         if (!match.matches()) {
             return Line.NONE;
         }
@@ -60,7 +64,7 @@ final class DeployableScan {
     }
 
     List<Seen> read(List<NameTag> tags, List<HeadStand> heads, Vec3 player, Instant now) {
-        lines.begin();
+        lines.begin(timer, owner);
         List<Seen> result = new ArrayList<>();
         List<NameTag> owners = new ArrayList<>();
         for (var tag : tags) {

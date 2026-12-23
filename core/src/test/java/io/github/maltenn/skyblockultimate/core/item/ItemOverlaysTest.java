@@ -295,4 +295,25 @@ class ItemOverlaysTest {
             assertEquals(mark.get().corner(), both.corner());
         }
     }
+
+    @Test
+    void providersMayComeAndGoWhileASlotIsAsked() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner + ": " + e));
+        var menu = Optional.of(new Menu("test", "Test", Optional.empty(), 45, List.of()));
+        var later = new ArrayList<Subscription>();
+        var first = new ArrayList<Subscription>();
+        first.add(overlays.addIcons(Id.of("first"), (name, lore, m) -> {
+            if (later.isEmpty()) later.add(overlays.addIcons(Id.of("later"), (n, l, open) ->
+                    Optional.of(SlotDecoration.text("2", 0xFFFFFF))));
+            first.getFirst().close();
+            return Optional.empty();
+        }));
+        overlays.addIcons(Id.of("second"), (name, lore, m) -> name.equals("A")
+                ? Optional.of(SlotDecoration.text("1", 0xFFFFFF)) : Optional.empty());
+        assertEquals("1", overlays.iconDecoration("A", List.of(), menu).orElseThrow().text().orElseThrow());
+        assertEquals("2", overlays.iconDecoration("B", List.of(), menu).orElseThrow().text().orElseThrow());
+        later.getFirst().close();
+        assertTrue(overlays.iconDecoration("B", List.of(), menu).isEmpty());
+        assertEquals(List.of(), errors);
+    }
 }

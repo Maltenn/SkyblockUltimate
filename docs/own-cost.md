@@ -24,7 +24,7 @@ every second.
 
 ## The budget
 
-`BudgetTest` (in `:bench`, part of `./gradlew build`, about 30 seconds) fails when one feature costs
+`BudgetTest` (in `:bench`, part of `./gradlew build`, about a minute) fails when one feature costs
 more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
 the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
@@ -38,7 +38,7 @@ The recordings hold no inventory, draw no player slots and have no Diana event, 
 a full inventory of 36 stacks with 17 lore lines where one stack changes at a time, those slots drawn with and without
 a menu, Diana's event in the Hub (spade and blade, Griffin, burrows, a creature, price updates) and the West Village
 in the Rift. Every card is shown and every text is made up or a catalogue example. `:bench:run` lists them like the
-rest, about 4 seconds in all, and `BudgetTest` checks them against `Budget.SCENES`.
+rest, and `BudgetTest` checks them against `Budget.SCENES`.
 
 - The first 36 steps of a scene are not counted. They hold what happens once, such as learning an item.
 - The clock moves 50 ms a tick and nothing is random. Two runs give the same bytes within a few percent.
@@ -65,6 +65,46 @@ pickup log were made cheaper after it (Everyday results, second review):
 `Rarity.parse` and the catalogue's `compiled` were left as they are. In these scenes and the recordings `parse` never
 met unknown text, and `compiled` threw only while features start, 106 times per island change (`CompactCatch` and
 `ChatCompact` ask for patterns that are not in the catalogue).
+
+### Menus, Kuudra, crowds, dungeon, harvest (#1258)
+
+`AreaScenes` plays what the second reviews could only measure in local scenes, right after the scenes above and with the
+same rules: 36 uncounted steps, no randomness, no text from a recording. Its limits are in `Budget.AREAS`.
+
+- **Menus:** Hunting Box, Attribute Menu, Confirm Fusion, Fusion Box, Heart of the Forest, a Bestiary page, Heart of the
+  Mountain, Croesus and the Party Finder. Each repaint changes one icon, and the others come as new objects that say the
+  same. Work: the repaint, then the `slots` marks, then every `panel` beside the menu.
+- **Kuudra:** 30 mobs with tags (four losing health), three crates, six supply tags, a walking player, a changing
+  inventory and purse. Then the Isle, where the purse changes and an Infernal key is out of reach.
+- **Crowds:** 40 Sludges with labels in the Crystal Hollows, and 60 mobs of which two or three are starred in the Hub.
+- **Dungeon:** an F7 run from Mort to Maxor with split timers, a sidebar every second and ten starred mobs.
+- **Garden and mining:** a harvest is the block, the hoe's counter and the XP line. A mined block is a gemstone and its XP.
+- Each scene names a value (for the Fusion Box a slot mark) that has to change while it plays. If it does not, the bench
+  stops: a scene the feature ignores measures nothing. `BudgetTest` also asks for the feature by name.
+- In these scenes the observers of a value are charged to their feature, not to the value.
+- The registry of the menu panels does not name the feature either, so `core.menu_panels` is all of them together.
+- Not covered: opening another page, hover cards, terminals, the boss phases after Maxor's first line.
+
+Two runs on 2026-12-23 (Windows, JDK 25) gave the same bytes within 6 %. The costliest, bytes per event:
+
+| Work | Bytes |
+| --- | --- |
+| Heart of the Mountain, repaint / panel / slots | HotM costs 204,800, HotM 23,900 / 585,200 / 4,700 |
+| Hunting Box, repaint / panel | 83,100 / 20,600 |
+| Attribute Menu, repaint / panel | Attributes 69,900, Diana gear 6,300 / 13,600 |
+| Heart of the Forest, repaint / panel / slots | 36,700 / 52,300 / 1,900 |
+| Bestiary, repaint / panel / slots | 22,100 / 19,500 / slot text 21,000 |
+| Fusion Box / Confirm Fusion, repaint | 15,400 / 10,000 |
+| Party Finder / Croesus, repaint | 15,700 / 14,900 |
+| Kuudra, mobs | Health 2,100, supplies 1,800 |
+| Purse, in Kuudra / on the Isle | Profile viewer 11,800 / 11,800, Kuudra keys 6,000 / 8,300 |
+| 40 Sludges, player walking / 60 mobs | Sludge crowds 7,000 / Diana info 2,100 |
+| Dungeon, sidebar / mobs / frame | Teammates 4,700 / starred 7,700 / splits 4,600 |
+| Harvest / mined block | Farming weight 14,200, profile viewer 8,700 / mining weight 3,700 |
+
+Still large, for a later review: the mountain tree plans and draws all perks again when one changes, the Hunting Box and
+the Attribute Menu work every shard out again, and the profile viewer follows every purse change. Menu focus takes about
+0.1 ms for a repaint of the shard menus, with hardly any memory.
 
 The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
 mostly loading classes, a few milliseconds per feature, so it is done behind the loading bar (up to 15 ms per tick)
@@ -516,6 +556,27 @@ observers. With `-XX:TieredStopAtLevel=1` the gains are as large or larger.
 | Bestiary, page of 36 mobs opened again / repainted with one new count | 120,546 / 114,685 B | 27,647 / 27,774 B | An item that says the same is not read again, the ranking keeps only the rows it shows, and a mob is saved when more than the time of the look changed (the time alone once an hour) |
 | Bestiary, the same page with 36 new counts | 103,021 B | 86,463 B | Every item has to be read. About 2 KB per mob, most of it the texts of its numbers |
 
+### Shared costs in core, combat and foraging (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, #1259, from local scenes that are not in the repository, run with `-XX:TieredStopAtLevel=1` so
+that nothing short-lived is optimised away: 36 mobs with tags (four losing health, six hurt) around a walking player, the
+same with a Kuudra build of six piles, an inventory of 36 stacks, menus of 36 icons with 17 lore lines, two Attribute
+pages of 28 shards opened in turn. The `:bench:run` rows are the usual run, without that flag. No time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Island change, the performance pack alone | 225,800 B | 108,568 B | `RenderLimitRegistry` merges when somebody reads, not for every feature that starts. The one merge of the next read (6,920 B) is counted |
+| Joining or leaving, all features (`:bench:run`) | 755 KB | 717 KB | The same, without that one merge: the replay draws nothing |
+| Icon marks, first frame of a menu of 54 icons, 8 features | 11,760 B | 3,552 B | `SlotOverlayRegistry` copied its list of features for every slot. The lists are now replaced when a feature comes or goes |
+| Menu slot marks, the same menu after a repaint | 8,240 B | 32 B | The same |
+| Slot marks after a tick, all features (`:bench:run`) | 2,604 B | 1,405 B | The same |
+| Hunting Box / Fusion / Attributes, repaint of any other menu | 594 / 594 / 762 B | 0 / 0 / 0 B | The title first: comparing two menus compares every lore line |
+| Attributes, page opened | 105,951 B | 73,469 B | A shard that says the same is saved again once an hour (`SAVED_WITHIN`), and the table of levels stays. Half of the rest is reading the 28 new icons |
+| Mob health, 36 mobs / in Kuudra | 8,976 / 8,150 B | 3,933 / 3,639 B | A mob keeps its family and its estimate, the lists of an update are used again, percent texts are made once |
+| Deployables, 36 mobs / in Kuudra | 2,312 / 2,540 B | 490 / 492 B | `TagMemo`, one matcher per expression, no lists without a deployable |
+| Kuudra build, building with six piles | 5,779 B | 1,602 B | `TagMemo`, one matcher per expression, a pile that looks the same keeps its marks |
+| Faction quests, inventory change without / with an open Fetch quest | 2,888 / 3,616 B | 32 / 1,784 B | Stacks are counted when a quest asks, and only its items |
+
 ### Garden results
 
 Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.
@@ -629,8 +690,7 @@ short-lived is optimised away and two runs give the same numbers. No time gain i
 | Invisibugs, mob update without particles | 1,327 B | 0 B | Mobs are looked at when a particle needs them |
 | Park quests / Starlyn contest, inventory change | 1,528 / 1,088 B | 0 / 0 B | Ask for the 36 slots, stop when the logs are the same |
 
-A hover card costs its 5 KB when the pointer first rests on the icon. The Attribute Menu still saves the time of every
-read shard, which is most of what an opened page costs.
+A hover card costs its 5 KB when the pointer first rests on the icon.
 
 ### Performance pack results (Windows, JDK 25, 2026-12-22)
 

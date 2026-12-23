@@ -59,6 +59,57 @@ final class Budget {
             Map.entry("rift sidebar", new Limit(100, 2_000)),
             Map.entry("rift chat", new Limit(150, 2_500)));
 
+    /** For {@link AreaScenes}, made the same way (#1258). {@code panel} is every panel beside the menu together. */
+    static final Map<String, Limit> AREAS = Map.ofEntries(
+            Map.entry("hunting box", new Limit(4_100, 94_000)),
+            Map.entry("hunting box, slots", new Limit(145, 500)),
+            Map.entry("hunting box, panel", new Limit(1_700, 24_500)),
+            Map.entry("attributes", new Limit(4_500, 78_000)),
+            Map.entry("attributes, slots", new Limit(145, 630)),
+            Map.entry("attributes, panel", new Limit(1_500, 15_500)),
+            Map.entry("confirm fusion", new Limit(600, 11_000)),
+            Map.entry("confirm fusion, slots", new Limit(100, 500)),
+            Map.entry("confirm fusion, panel", new Limit(300, 9_700)),
+            Map.entry("fusion box", new Limit(3_100, 17_000)),
+            Map.entry("fusion box, slots", new Limit(225, 500)),
+            Map.entry("fusion box, panel", new Limit(1_050, 13_000)),
+            Map.entry("forest tree", new Limit(1_350, 40_000)),
+            Map.entry("forest tree, slots", new Limit(155, 2_050)),
+            Map.entry("forest tree, panel", new Limit(1_850, 65_000)),
+            Map.entry("bestiary", new Limit(1_450, 24_000)),
+            Map.entry("bestiary, slots", new Limit(850, 23_000)),
+            Map.entry("bestiary, panel", new Limit(1_650, 23_500)),
+            Map.entry("mountain tree", new Limit(3_200, 260_000)),
+            Map.entry("mountain tree, slots", new Limit(185, 5_100)),
+            Map.entry("mountain tree, panel", new Limit(8_700, 740_000)),
+            Map.entry("croesus", new Limit(590, 18_500)),
+            Map.entry("croesus, slots", new Limit(205, 5_100)),
+            Map.entry("croesus, panel", new Limit(890, 11_000)),
+            Map.entry("party finder", new Limit(890, 20_500)),
+            Map.entry("party finder, slots", new Limit(100, 630)),
+            Map.entry("party finder, panel", new Limit(1_250, 11_000)),
+            Map.entry("kuudra inventory", new Limit(340, 8_500)),
+            Map.entry("kuudra tick", new Limit(200, 1_150)),
+            Map.entry("kuudra mobs", new Limit(220, 3_300)),
+            Map.entry("kuudra purse", new Limit(790, 13_500)),
+            Map.entry("kuudra frame", new Limit(125, 3_900)),
+            Map.entry("isle purse", new Limit(260, 13_500)),
+            Map.entry("isle frame", new Limit(100, 1_400)),
+            Map.entry("sludge tick", new Limit(100, 500)),
+            Map.entry("sludge mobs", new Limit(440, 7_700)),
+            Map.entry("crowd tick", new Limit(100, 500)),
+            Map.entry("crowd mobs", new Limit(100, 2_350)),
+            Map.entry("dungeon tick", new Limit(100, 600)),
+            Map.entry("dungeon sidebar", new Limit(520, 5_200)),
+            Map.entry("dungeon mobs", new Limit(240, 10_500)),
+            Map.entry("dungeon frame", new Limit(190, 5_100)),
+            Map.entry("garden tick", new Limit(100, 500)),
+            Map.entry("garden harvest", new Limit(660, 16_000)),
+            Map.entry("garden frame", new Limit(100, 1_450)),
+            Map.entry("mining tick", new Limit(100, 500)),
+            Map.entry("mined block", new Limit(185, 4_200)),
+            Map.entry("mining frame", new Limit(100, 1_900)));
+
     /** Work of one feature that already cost far more than the rest. Make it cheaper and drop its line; add none. */
     record Own(String work, String owner) {
     }
@@ -73,6 +124,7 @@ final class Budget {
         List<String> out = new ArrayList<>();
         over(LIMITS, shares, out);
         over(SCENES, shares, out);
+        over(AREAS, shares, out);
         return out;
     }
 

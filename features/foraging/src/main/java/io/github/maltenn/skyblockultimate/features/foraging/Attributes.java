@@ -58,6 +58,7 @@ public final class Attributes implements Feature {
     private AttributeLevels lastTable;
     private final List<Subscription> views = new ArrayList<>();
     private final AttributeRead reader = new AttributeRead(TextPattern::compiled);
+    private final TitleMatch<Boolean> bazaar = TitleMatch.of(AttributePatterns.BAZAAR);
     private Id owner;
     private Settings settings;
     private Tracker tracker, boxTracker;
@@ -128,7 +129,11 @@ public final class Attributes implements Feature {
         context.own(chat.on(owner, AttributePatterns.CHAT_ENABLED, m -> toggle(m, true)));
         context.own(chat.on(owner, AttributePatterns.CHAT_DISABLED, m -> toggle(m, false)));
         context.on(MenuChanged.class, event -> {
-            if (!event.menu().equals(event.previous())) read(event.menu().orElse(null));
+            if (profile == null) return;
+            // Equal menus compare every lore line: only worth it for a menu this feature shows something in.
+            var next = event.menu().orElse(null);
+            if (next == null || !reader.reads(next) && !bazaar.get(next.title())
+                    || !event.menu().equals(event.previous())) read(next);
         });
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }
@@ -212,7 +217,7 @@ public final class Attributes implements Feature {
         }
         page = reader.page(next).orElse(null);
         if (page == null) open.clear();
-        if (page == null && !AttributePatterns.BAZAAR.compiled().matcher(next.title()).matches()) return;
+        if (page == null && !bazaar.get(next.title())) return;
         menu = next;
         if (page == null) {
             refresh();

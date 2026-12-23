@@ -133,7 +133,10 @@ public final class Fusion implements Feature {
                 ShardLines.read(ShardLines.Source.FUSION, match).ifPresent(this::fused)));
         context.own(chat.on(owner, FusionPatterns.PURE, ignored -> reptile()));
         context.on(MenuChanged.class, event -> {
-            if (!event.menu().equals(event.previous())) read(event.menu().orElse(null));
+            if (profile == null) return;
+            // Equal menus compare every lore line: only worth it for a menu of the machine.
+            var next = event.menu().orElse(null);
+            if (next == null || reader.kind(next.title()).isEmpty() || !event.menu().equals(event.previous())) read(next);
         });
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }

@@ -19,6 +19,8 @@ public final class RenderLimitRegistry implements RenderLimits {
     private final ClientThread thread;
     private final Set<Entry> entries = new LinkedHashSet<>();
     private Limits merged = Limits.NONE;
+    /** A rule changed since the last merge. A warp changes one per feature, and nobody reads in between. */
+    private boolean changed;
     private long version;
     private Stats stats = Stats.NONE;
 
@@ -297,21 +299,25 @@ public final class RenderLimitRegistry implements RenderLimits {
         thread.check("RenderLimits.apply");
         Entry entry = new Entry(Objects.requireNonNull(limits));
         entries.add(entry);
-        remerge();
+        changed = true;
         return entry;
     }
 
+    /** Merges here when a rule changed. Any other thread gets what the client thread read last. */
     @Override
     public Limits current() {
+        if (changed && thread.isCurrent()) remerge();
         return merged;
     }
 
-    /** Goes up by one every time {@link #current()} changes. */
+    /** Goes up by one every time a read finds {@link #current()} changed. */
     public long version() {
+        if (changed && thread.isCurrent()) remerge();
         return version;
     }
 
     private void remerge() {
+        changed = false;
         Limits next = Limits.NONE;
         for (Entry e : entries) {
             if (!e.limits.none()) next = strictest(next, e.limits);
@@ -529,7 +535,7 @@ public final class RenderLimitRegistry implements RenderLimits {
             thread.check("RenderLimits.set");
             if (!closed) {
                 limits = Objects.requireNonNull(next);
-                remerge();
+                changed = true;
             }
         }
 
@@ -538,7 +544,7 @@ public final class RenderLimitRegistry implements RenderLimits {
             if (!closed) {
                 closed = true;
                 entries.remove(this);
-                remerge();
+                changed = true;
             }
         }
     }

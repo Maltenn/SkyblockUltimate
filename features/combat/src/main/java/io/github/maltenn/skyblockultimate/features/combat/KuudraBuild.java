@@ -64,6 +64,7 @@ public final class KuudraBuild implements Feature {
     private ValuePublisher<Boolean> visible;
     private ValuePublisher<Long> stunTarget;
     private List<Shape> previous = List.of();
+    private final List<Drawn> drawn = new ArrayList<>();
     private final BuildSite buildSite = new BuildSite();
     private List<BuildSite.Pile> piles = List.of();
     private String phase = "";
@@ -155,6 +156,7 @@ public final class KuudraBuild implements Feature {
         building = false;
         expires = 0;
         piles = List.of();
+        drawn.clear();
         replace(List.of());
         handle.refresh();
         for (var publisher : List.of(percent, estimate, helpers, pilesLeft, pilesTotal,
@@ -188,7 +190,9 @@ public final class KuudraBuild implements Feature {
             pilesLeft.clear();
             pilesTotal.clear();
         } else {
-            pilesLeft.set(piles.stream().filter(p -> !p.done()).count());
+            long left = 0;
+            for (var pile : piles) if (!pile.done()) left++;
+            pilesLeft.set(left);
             pilesTotal.set((long) piles.size());
         }
         site.helpers().ifPresentOrElse(n -> helpers.set((long) n), helpers::clear);
@@ -270,6 +274,25 @@ public final class KuudraBuild implements Feature {
         return result;
     }
 
+    /** The two shapes of one pile, kept while the pile looks the same. */
+    private record Drawn(BuildSite.Pile pile, int color, Shape label, Shape outline) {
+        static Drawn of(BuildSite.Pile pile, int color) {
+            Vec3 pos = pile.position();
+            String label = pile.percent().isPresent() ? pile.percent().getAsInt() + "%" : "Build";
+            return new Drawn(pile, color, new Shape.Label(pos.add(0, .6, 0), label, color, false, true),
+                    new Shape.Outline(Box.around(pos, 1, 1), color, false, false));
+        }
+    }
+
+    private Drawn drawn(BuildSite.Pile pile, int color) {
+        for (var known : drawn) if (known.color == color && known.pile.equals(pile)) return known;
+        // At most 16 piles stand at once; an old look is not worth keeping.
+        if (drawn.size() >= 32) drawn.clear();
+        var made = Drawn.of(pile, color);
+        drawn.add(made);
+        return made;
+    }
+
     private void draw() {
         var next = new ArrayList<Shape>();
         Vec3 feet = mobs.player().orElse(null);
@@ -282,9 +305,9 @@ public final class KuudraBuild implements Feature {
             nearest = Math.min(nearest, distance);
             if (!settings.get(MARKERS) || distance > settings.get(MARKER_RANGE)) continue;
             int color = ramp(pile.percent().orElse(0));
-            String label = pile.percent().isPresent() ? pile.percent().getAsInt() + "%" : "Build";
-            next.add(new Shape.Label(pos.add(0, .6, 0), label, color, false, true));
-            next.add(new Shape.Outline(Box.around(pos, 1, 1), color, false, false));
+            var shown = drawn(pile, color);
+            next.add(shown.label);
+            next.add(shown.outline);
             if (distance == nearest && settings.get(BEAM)) beam = new Shape.Beam(pos, color);
         }
         if (beam != null) next.add(beam);
