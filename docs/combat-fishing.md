@@ -3870,6 +3870,16 @@ See [rule values and triggers](customization.md#hoppity-egg-rules).
 
 ## Hoppity eggs (`world.hoppity_eggs`)
 
+**Egg jingle** keeps the game sound by default. Mute stops nearby meal notes. Soft
+plays the same notes locally at one fifth volume and keeps their pitch. Both apply
+through two seconds after the menu closes.
+
+**Mythic Rabbit reminder** starts off because the current chocolate bonus still needs
+confirmation. First show the Mythic Rabbit in Pets or summon it with its rarity visible.
+During the Hunt, use an Egglocator with another pet summoned to see “Mythic Rabbit is
+not out”. The line needs a live pet reading and a known server. It appears once per
+server per game, with at least ten minutes between reminders across warps.
+
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
 the game spawns Breakfast, Lunch and Dinner on odd days, Brunch, Déjeuner and Supper on even
 days. Each meal returns after 40 real minutes. Its final egg lasts until the Hunt ends.

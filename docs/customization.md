@@ -1780,9 +1780,14 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 ### Hoppity egg rules
 
+`world.hoppity_eggs.jingle` accepts `keep` (default), `soft` or `mute`.
+`world.hoppity_eggs.pet_line` opts into a quiet Egglocator reminder.
+`items.hoppity_rabbits.stray_wait` starts on and works independently of the statistics panel.
+
 | Value | Meaning |
 | --- | --- |
 | `world.hoppity_call_seconds` | Remaining seconds in the configured window, only while ringing |
+| `items.stray_wait_seconds` | Whole seconds left (30 to 1) while waiting in the open factory, otherwise absent |
 | `world.hoppity_eggs_ready` | Known ready meals |
 | `world.hoppity_next_egg_seconds` | Seconds until the next spawn |
 | `world.hoppity_next_meal` | Next meal name |

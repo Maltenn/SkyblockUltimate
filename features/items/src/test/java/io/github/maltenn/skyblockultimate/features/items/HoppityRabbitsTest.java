@@ -93,6 +93,56 @@ class HoppityRabbitsTest {
         return canvas.toString();
     }
 
+    @Test void waitOnlyCountsInTheFactory() {
+        for (var pattern : List.of(HoppityEggPatterns.FOUND, RabbitPatterns.HITMAN_EGG, HoppityEggPatterns.VISITOR)) {
+            show(null);
+            String example = pattern.examples().getFirst();
+            chat("Party > Guest: " + example);
+            chat("DUPLICATE RABBIT! +512 Chocolate");
+            chat("HOPPITY'S HUNT You found a Side Dish Egg in the Chocolate Factory!");
+            chat(HoppityEggPatterns.ALREADY.examples().getFirst());
+            factory(pane);
+            assertTrue(values.get(WAIT).isEmpty());
+            show(null);
+            chat(example);
+            advance(60);
+            assertTrue(values.get(WAIT).isEmpty());
+            factory(pane);
+            assertEquals(30L, values.get(WAIT).orElseThrow());
+            advance(7);
+            factory(total);
+            assertTrue(panel().contains("0:23"));
+            show(null);
+            assertTrue(values.get(WAIT).isEmpty());
+            factory(pane);
+            assertEquals(30L, values.get(WAIT).orElseThrow());
+            advance(30);
+            assertTrue(values.get(WAIT).isEmpty());
+            assertTrue(panel().isBlank());
+        }
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test void strayOrWarpEndsTheWait() {
+        settings.set(PANEL, true);
+        factory(pane);
+        String meal = HoppityEggPatterns.FOUND.examples().getFirst();
+        chat(meal);
+        assertTrue(panel().contains("Stray wait"));
+        factory(normal);
+        assertTrue(values.get(WAIT).isEmpty());
+        show(null);
+        factory(pane);
+        assertTrue(values.get(WAIT).isEmpty());
+        chat(meal);
+        game.warp("mini2A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        factory(pane);
+        assertTrue(values.get(WAIT).isEmpty());
+        settings.set(STRAY_WAIT, false);
+        chat(meal);
+        assertTrue(values.get(WAIT).isEmpty());
+    }
+
     private SlotDecoration mark(int slot) {
         return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu).orElseThrow();
     }

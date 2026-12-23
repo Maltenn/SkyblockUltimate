@@ -1466,6 +1466,12 @@ Hover breakdown with slot highlight, item scale and yearly reminder. See [factor
 <a id="stray-rabbits-and-hitman-itemshoppity_rabbits"></a>
 ## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
 
+A meal egg, Hitman egg or accepted Hoppity visitor starts a 30-second wait when
+the factory is open. **Stray wait** shows the remaining time beside the menu even
+with statistics hidden. Closing early restarts the wait on reopening. A stray,
+expiry, island change or profile switch clears it. The countdown never sounds or
+blocks clicks or closing. The existing appearance sound has its own setting.
+
 Open `/cf` on any island. A stray in the top three rows gets one sound and a highlight.
 The panel shows catches, escapes, chocolate and its equivalent production time, then golden
 kinds, eggs to claim, open slots, the next slot timer and the next factory milestone.

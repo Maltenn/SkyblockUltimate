@@ -8845,6 +8845,26 @@
           "optional": true
         },
         {
+          "id": "hoppity_extras",
+          "title": "Egg jingle, Rabbit and stray wait",
+          "where": "Spring only, during Hoppity's Hunt",
+          "todo": [
+            "Record Mythic Rabbit perks in Pets, then swap pets",
+            "Enable Mythic Rabbit reminder and set Egg jingle to Soft",
+            "Use the Egglocator twice and open a meal egg",
+            "Open /cf, hover a slot, close early and reopen"
+          ],
+          "judge": [
+            "Verify the egg perk and a single reminder",
+            "Same tune, quieter through the last two seconds",
+            "Wait resets to 0:30 and clears on a stray or expiry",
+            "Tooltips stay clear and closing always works"
+          ],
+          "features": ["hoppity-eggs", "hoppity-rabbits"],
+          "enable": ["world.hoppity_eggs", "items.hoppity_rabbits"],
+          "optional": true
+        },
+        {
           "id": "hoppity_eggs",
           "title": "Hoppity eggs",
           "where": "Hub or any egg island during Hoppity's Hunt (Spring)",

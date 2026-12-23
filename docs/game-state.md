@@ -1880,6 +1880,7 @@ The import string and CSV are local formats defined by SBU.
 | `chat.abiphone.hoppity` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless · `✆ Hoppity ✆ ` |
 | `chat.abiphone.other` | unverified | no reference · `✆ Maddox ✆ ` |
 | `chat.abiphone.hoppity_pickup` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless · `[NPC] Hoppity: ✆ What's up, oBlazin?` |
+| `chat.everyday.hoppity_visitor` | observed | SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted · shared with the factory wait |
 | `menu.hoppity.meal_egg` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name · `Chocolate Lunch Egg` |
 | `item.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish · `Rabbit the Fish` |
 | `lore.hoppity.factory` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue · `Click to open Chocolate Factory!` |
@@ -1891,6 +1892,16 @@ including slot 22 and whether a fish can be taken later. The optional Spring pla
 MenuChanged.reset distinguishes discarded menus on disconnect from normal closes.
 
 ## Hoppity eggs
+
+The jingle uses `menu.hoppity.meal_egg` and positional `block.note_block.bit` at volume 1
+under two blocks away (SkyHanni HoppityMuteEggSounds.kt). The Egglocator reads local
+`ItemUsed`, the Hunt clock, server id and live `PetReading`. Pets menu evidence uses
+the existing `pet.label` and `pet.rarity` patterns. The rarity lore still needs a recording.
+Ownership evidence lasts only for the current profile in memory.
+
+The factory wait shares `chat.hoppity.egg_found`, `chat.hoppity.hitman_egg` and
+`chat.everyday.hoppity_visitor`. The existing stray and caught slot readings clear it.
+No saved countdown is restored after a warp.
 
 | Pattern | Confidence | Source and plain example |
 | --- | --- | --- |
