@@ -7,7 +7,10 @@ const $ = (id) => document.getElementById(id);
 let state = null;
 let running = false;
 let skinFor = null;
-let repairing = false;
+let busy = ""; // "play" or "repair" while files are checked, written or started: one at a time
+let signingIn = false;
+let stopping = false; // the player pressed Stop: the exit that follows is no crash
+let exits = 0;
 
 /* ---- our own title bar (the window has no Windows frame) ---- */
 const appWindow = window.__TAURI__.window ? window.__TAURI__.window.getCurrentWindow() : null;
@@ -152,7 +155,7 @@ function drawFace(skin) {
   }
 }
 async function updateHead() {
-  const key = state.account ? state.account.name : null;
+  const key = state.account ? `${state.account.kind} ${state.account.name}` : null;
   if (key === skinFor) return;
   skinFor = key;
   drawFace(null);
@@ -165,16 +168,22 @@ async function updateHead() {
 }
 
 /* ---- play time, kept on this PC by local day ---- */
-const today = () => new Date().toLocaleDateString("en-CA");
+const dayOf = (time) => new Date(time).toLocaleDateString("en-CA");
 function playTime() {
-  try { return JSON.parse(localStorage.getItem("playTime")) || {}; } catch { return {}; }
+  let t = null;
+  try { t = JSON.parse(localStorage.getItem("playTime")); } catch { /* damaged: start again */ }
+  return { days: { ...t?.days }, total: Number(t?.total) || 0 };
 }
-function addPlayTime(ms) {
+/** Adds a session, each part to the day it was played on. */
+function addPlayTime(from, to) {
   const t = playTime();
-  t.days = t.days || {};
-  t.days[today()] = (t.days[today()] || 0) + ms;
+  while (from < to) {
+    const end = Math.min(new Date(from).setHours(24, 0, 0, 0), to);
+    t.days[dayOf(from)] = (t.days[dayOf(from)] || 0) + end - from;
+    t.total += end - from;
+    from = end;
+  }
   for (const d of Object.keys(t.days).sort().slice(0, -30)) delete t.days[d];
-  t.total = (t.total || 0) + ms;
   localStorage.setItem("playTime", JSON.stringify(t));
 }
 const duration = (ms) => {
@@ -184,11 +193,26 @@ const duration = (ms) => {
 let startedAt = 0;
 
 /* ---- state ---- */
+/** A failed download comes as "https://host/a/long/path: reason"; this says it in words. */
+function plain(error) {
+  const said = String(error);
+  const [, host, why] = /^(?:download of \S+ failed: )?https?:\/\/([^/:\s]+)\S*: (.*)$/s.exec(said) || [];
+  if (!host || /checksum|JSON|at line \d/.test(why)) return said;
+  return /^HTTP \d+$/.test(why) ? `${host} has a problem (${why}). Try again later.` : `Can't reach ${host}. Check your connection.`;
+}
 function show(text, tone = "") {
   const el = $("result");
-  el.textContent = text;
+  el.textContent = tone === "bad" ? plain(text) : text;
+  el.title = el.textContent === text ? "" : text;
   el.hidden = !text;
   el.className = tone;
+}
+/** An error where the player looks: in Settings while it is open, else in the panel. */
+function fail(error) {
+  if (!$("settings-dialog").open) return show(String(error), "bad");
+  $("repair-result").textContent = plain(error);
+  $("repair-result").title = String(error);
+  $("repair-result").classList.add("bad");
 }
 function progress(done, total) {
   const bar = $("progress");
@@ -197,13 +221,23 @@ function progress(done, total) {
   [...bar.children].forEach((b, i) => { b.className = i < Math.floor(f) ? "on" : i < f || (i === Math.floor(f) && !total) ? "part" : ""; });
 }
 
+/** What the player may press now; a refresh in the middle of an install must not unlock it. */
+function lock() {
+  $("play").disabled = !!busy || !state?.ownAvailable
+    || (!running && !state.account && state.microsoft.status !== "ready" && !state.devBuild);
+  $("repair").disabled = !!busy || running;
+}
+let asked = 0;
 async function refresh() {
-  state = await invoke("overview");
+  const mine = ++asked;
+  let now = await invoke("overview");
   // The client is the only way to play now that Microsoft sign-in is approved.
-  if (state.ownAvailable && state.settings.target !== "own") {
-    await invoke("set_target", { target: "own" });
-    state = await invoke("overview");
+  if (now.ownAvailable && now.settings.target !== "own") {
+    await invoke("set_target", { target: "own" }).catch(fail);
+    now = await invoke("overview");
   }
+  if (mine !== asked) return; // a newer answer is here or on its way
+  state = now;
   $("version").textContent = `v${state.version}`;
   showMemory(state.settings.memoryMb || 4096);
   showOptions();
@@ -213,7 +247,7 @@ async function refresh() {
   $("play-key").hidden = !(state.account && !state.installed && !running);
   $("play-key").textContent = "First run";
   $("play").classList.toggle("stop", running);
-  $("play").disabled = !state.ownAvailable;
+  lock();
   const approved = state.microsoft.status === "ready";
   document.querySelector(".hub").classList.toggle("on", !!state.account);
   $("account-name").textContent = state.account ? state.account.name : "Not signed in";
@@ -222,13 +256,14 @@ async function refresh() {
     : approved ? "Sign in with Microsoft" : "Sign-in soon";
   $("time").hidden = !state.account;
   $("sign-out").hidden = !state.account;
-  if (!state.account) $("play").disabled = !approved && !state.devBuild;
   const t = playTime();
-  $("today").textContent = duration((t.days || {})[today()] || 0);
-  $("time").title = `${duration(t.total || 0)} in all`;
+  $("today").textContent = duration(t.days[dayOf(Date.now())] || 0);
+  $("time").title = `${duration(t.total)} in all`;
   await updateHead();
 }
 
+let content = null; // the published files, once they could be read
+const countMods = () => { $("mods-count").textContent = content ? `${content.filter((f) => !f.optional || f.enabled).length} on` : ""; };
 function fileRow(f) {
   const li = document.createElement("li");
   const name = document.createElement("span");
@@ -247,7 +282,11 @@ function fileRow(f) {
     right.checked = f.enabled;
     right.setAttribute("aria-label", prettyName(f.id));
     right.dataset.id = f.id;
-    right.addEventListener("change", () => invoke("set_choice", { id: f.id, enabled: right.checked }));
+    right.addEventListener("change", () => {
+      f.enabled = right.checked;
+      countMods();
+      invoke("set_choice", { id: f.id, enabled: f.enabled }).catch((e) => { $("content-hint").textContent = String(e); });
+    });
   } else {
     right = document.createElement("span");
     right.className = "kind";
@@ -257,12 +296,16 @@ function fileRow(f) {
   return li;
 }
 
+let loading = false;
 async function loadContent() {
+  if (content || loading) return;
+  loading = true;
   const list = $("files");
   try {
     const m = await invoke("load_manifest");
+    content = m.files;
     $("content-hint").textContent = `Minecraft ${m.minecraft}`;
-    $("mods-count").textContent = `${m.files.filter((f) => !f.optional || f.enabled).length} on`;
+    countMods();
     list.replaceChildren();
     for (const kind of ["mod", "module", "dependency", "performance"]) {
       const files = m.files.filter((f) => f.kind === kind);
@@ -272,38 +315,47 @@ async function loadContent() {
       head.textContent = groupLabel[kind];
       list.append(head, ...files.map(fileRow));
     }
-    for (const sw of list.querySelectorAll(".switch")) {
-      sw.addEventListener("change", () => { $("mods-count").textContent = `${m.files.filter((f) => !f.optional || (f.id === sw.dataset.id ? sw.checked : f.enabled)).length} on`; m.files.find((f) => f.id === sw.dataset.id).enabled = sw.checked; });
-    }
   } catch (e) {
     $("content-hint").textContent = "";
-    $("mods-count").textContent = "";
     const empty = document.createElement("li");
     empty.className = "empty";
     const t = document.createElement("b");
-    t.textContent = "Nothing published yet";
     const why = document.createElement("span");
-    why.textContent = "The first release is on its way.";
-    empty.title = String(e);
+    const said = String(e);
+    if (/^Nothing (published|to install) yet|HTTP 404$/.test(said)) {
+      t.textContent = "Nothing published yet";
+      why.textContent = "The first release is on its way.";
+    } else {
+      t.textContent = "Couldn't load the mods";
+      why.textContent = plain(said);
+    }
+    empty.title = said;
     empty.append(t, why);
     list.replaceChildren(empty);
+  } finally {
+    loading = false;
   }
 }
 
 /* ---- actions ---- */
 async function signIn() {
-  try {
-    if (state.microsoft.status === "ready") {
-      show("Continue in your browser…");
-      await invoke("sign_in_microsoft");
-      show("");
-    } else if (state.devBuild) {
-      $("offline-dialog").showModal();
-      return;
-    }
-  } catch (e) {
-    show(String(e), "bad");
+  if (signingIn) return;
+  if (state.microsoft.status !== "ready") {
+    $("offline-dialog").returnValue = ""; // Escape keeps the answer of the last time
+    $("offline-dialog").showModal();
+    return;
   }
+  signingIn = true;
+  let said = "";
+  show("Continue in your browser…");
+  try {
+    await invoke("sign_in_microsoft");
+  } catch (e) {
+    said = String(e);
+  }
+  signingIn = false;
+  // The kept account may have come back and started something meanwhile.
+  if (!busy && !running) show(said, "bad");
   await refresh();
 }
 
@@ -315,10 +367,16 @@ function showMemory(mb) {
 }
 $("memory").addEventListener("input", () => showMemory($("memory").value * 1024));
 $("memory").addEventListener("change", async () => {
-  const mb = await invoke("set_memory", { mb: $("memory").value * 1024 }).catch((e) => { show(String(e), "bad"); return null; });
+  const mb = await invoke("set_memory", { mb: $("memory").value * 1024 }).catch(fail);
   if (mb) showMemory(mb);
 });
-$("settings").addEventListener("click", () => { $("repair-result").textContent = ""; $("settings-dialog").showModal(); });
+$("settings").addEventListener("click", () => {
+  if (!busy) { $("repair-result").textContent = $("repair-result").title = ""; $("repair-result").classList.remove("bad"); }
+  $("jvm").classList.remove("bad");
+  $("jvm-state").textContent = "";
+  if (state) showOptions();
+  $("settings-dialog").showModal();
+});
 
 /* ---- the rest of Settings ---- */
 const onPlayHint = {
@@ -344,7 +402,8 @@ function segmented(id, command, key) {
       state.settings[key] = b.dataset.value;
       showOptions();
     } catch (err) {
-      show(String(err), "bad");
+      fail(err);
+      await refresh(); // used until the launcher closes, though not saved
     }
   });
 }
@@ -370,38 +429,49 @@ async function saveJvm() {
 }
 $("jvm").addEventListener("change", saveJvm);
 $("jvm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveJvm(); } });
+const skipped = (report) => `Skipped (file in the way): ${report.conflicts.join(", ")}`;
 $("repair").addEventListener("click", async () => {
-  const button = $("repair"), out = $("repair-result");
-  button.disabled = true;
+  if (busy || running) return;
+  const out = $("repair-result");
+  busy = "repair";
+  lock();
+  out.classList.remove("bad");
+  out.title = "";
   out.textContent = "Checking every file…";
-  repairing = true;
   try {
     const r = await invoke("install");
-    out.textContent = r.downloaded.length ? `Fixed ${r.downloaded.length} file${r.downloaded.length > 1 ? "s" : ""}. All good now.` : "Every file checked. All good.";
+    const fixed = r.downloaded.length && `Fixed ${r.downloaded.length} file${r.downloaded.length > 1 ? "s" : ""}.`;
+    out.textContent = r.conflicts.length ? `${fixed || "Every file checked."} ${skipped(r)}`
+      : fixed ? `${fixed} All good now.` : "Every file checked. All good.";
   } catch (err) {
-    out.textContent = String(err);
+    out.textContent = plain(err);
+    out.title = String(err);
+    out.classList.add("bad");
   } finally {
-    repairing = false;
-    button.disabled = false;
+    busy = "";
     await refresh();
+    loadContent();
   }
 });
-$("folder").addEventListener("click", () => invoke("open_folder").catch((e) => show(String(e), "bad")));
-$("mods").addEventListener("click", () => $("mods-dialog").showModal());
+$("folder").addEventListener("click", () => invoke("open_folder").catch(fail));
+$("mods").addEventListener("click", () => { $("mods-dialog").showModal(); loadContent(); });
 $("sign-out").addEventListener("click", async () => {
   await invoke("sign_out").catch((e) => show(String(e), "bad"));
   await refresh();
 });
 
 $("play").addEventListener("click", async () => {
+  if (!state || busy) return;
   if (running) {
-    await invoke("stop_game").catch((e) => show(String(e), "bad"));
+    stopping = true;
+    await invoke("stop_game").catch((e) => { stopping = false; show(String(e), "bad"); });
     return;
   }
   if (!state.account) return signIn();
-  const button = $("play");
   const first = !state.installed;
-  button.disabled = true;
+  const before = exits;
+  busy = "play";
+  lock();
   progress(0, 0);
   $("progress").hidden = false;
   show(first ? "Installing…" : "Getting ready…");
@@ -409,23 +479,27 @@ $("play").addEventListener("click", async () => {
     if (first) {
       const r = await invoke("install");
       const lines = ["Installed. Press Play."];
-      if (r.conflicts.length) lines.push(`Skipped (file in the way): ${r.conflicts.join(", ")}`);
+      if (r.conflicts.length) lines.push(skipped(r));
       show(lines.join("\n"), "good");
     } else {
       await invoke("play");
-      running = true;
-      startedAt = Date.now();
-      show("Playing", "good");
+      if (exits === before) { // else it is gone already, and game-exit said why
+        running = true;
+        startedAt = Date.now();
+        show("Playing", "good");
+      }
     }
   } catch (e) {
     show(String(e), "bad");
   } finally {
-    button.disabled = false;
+    busy = "";
     $("progress").hidden = true;
     await refresh();
+    loadContent();
   }
 });
 
+$("offline-cancel").addEventListener("click", () => $("offline-dialog").close());
 $("offline-dialog").addEventListener("close", async () => {
   if ($("offline-dialog").returnValue !== "ok") return;
   try {
@@ -437,7 +511,8 @@ $("offline-dialog").addEventListener("close", async () => {
 });
 
 listen("install-progress", ({ payload }) => {
-  if (repairing) {
+  if (!busy) return; // events and answers travel apart: this one came after the end
+  if (busy === "repair") {
     if (payload.step && payload.step !== "Done") $("repair-result").textContent = payload.total ? `${payload.step} ${payload.done}/${payload.total}` : `${payload.step}…`;
     return;
   }
@@ -446,10 +521,12 @@ listen("install-progress", ({ payload }) => {
 });
 
 listen("game-exit", async ({ payload }) => {
+  exits++;
   running = false;
-  if (startedAt) addPlayTime(Date.now() - startedAt);
+  if (startedAt) addPlayTime(startedAt, Date.now());
   startedAt = 0;
-  const d = payload.diagnosis;
+  const d = stopping ? null : payload.diagnosis;
+  stopping = false;
   if (d) {
     const more = d.suspects.length > 1 ? `\nAlso: ${d.suspects.slice(1, 4).join(", ")}` : "";
     show(d.summary + more, "bad");
@@ -461,6 +538,15 @@ listen("game-exit", async ({ payload }) => {
 
 listen("account-changed", () => refresh());
 
+/* A reload would forget the running game and its play time, and half an install. */
+addEventListener("keydown", (e) => {
+  if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) e.preventDefault();
+});
+addEventListener("contextmenu", (e) => {
+  if (!state?.devBuild && !e.target.closest(".well")) e.preventDefault();
+});
+
+lock();
 fit();
 let resizeTimer;
 addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { fit(); showMaximized(); }, 60); });
@@ -469,4 +555,4 @@ texture("--tex2", 0.45);
 world();
 icons();
 drawFace(null);
-refresh().then(loadContent);
+refresh().catch(fail).then(loadContent);
