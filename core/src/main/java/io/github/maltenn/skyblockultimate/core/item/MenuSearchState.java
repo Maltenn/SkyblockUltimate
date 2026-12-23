@@ -12,10 +12,14 @@ import java.util.function.BooleanSupplier;
  */
 public final class MenuSearchState implements MenuSearch {
     public static final int MAX_LENGTH = 48;
+    /** How long shown words wait for their menu, also when the player keeps none between menus. */
+    private static final long AWAIT_SECONDS = 5;
 
     private final StringBuilder text = new StringBuilder();
     private boolean focused;
     private long closedAtNanos = -1;
+    /** Words that wait for the menu a command just asked for. */
+    private boolean awaited;
     private ItemSearch search = ItemSearch.parse("");
     private BooleanSupplier shown = () -> true;
     private Runnable listener = () -> { };
@@ -38,6 +42,7 @@ public final class MenuSearchState implements MenuSearch {
     @Override
     public void show(String words) {
         closedAtNanos = -1;
+        awaited = true;
         set(words);
     }
 
@@ -108,6 +113,7 @@ public final class MenuSearchState implements MenuSearch {
     /** A menu is open now; the query is kept. */
     public void menuOpen() {
         closedAtNanos = -1;
+        awaited = false;
     }
 
     /** No menu is open (call each tick); after {@code keepSeconds} the query is cleared. */
@@ -116,7 +122,8 @@ public final class MenuSearchState implements MenuSearch {
         if (closedAtNanos < 0) {
             closedAtNanos = nowNanos;
         }
-        if (!text.isEmpty() && nowNanos - closedAtNanos >= keepSeconds * 1_000_000_000L) {
+        long keep = awaited ? Math.max(keepSeconds, AWAIT_SECONDS) : keepSeconds;
+        if (!text.isEmpty() && nowNanos - closedAtNanos >= keep * 1_000_000_000L) {
             clear();
         }
     }
