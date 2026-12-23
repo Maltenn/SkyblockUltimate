@@ -67,10 +67,10 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 42 | kuudra-crate-priority | Supply crate priority by pre spot | #836 | done: PR #842 |
 | 43 | item-wand-preview | Builder's Wand placement preview | #834 | done: PR #842 |
 | 44 | diana-crown | Crown of Avarice event statistics | #835 | done: PR #842 |
-| 45 | backend-client | Backend client in the mod, off by default (brief backend-client.md; platform: needs the client game test, one per run, nothing is deployed) | #99 | next |
+| 45 | backend-client | Backend client in the mod, off by default and without an address | #99 | done: PR #1236 |
 | 46 | cost2-everyday | Second own-cost review of features/everyday, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-everyday.md, one per run at most two) | open one | next |
-| 47 | cost2-items | Second own-cost review of features/items, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-items.md, one per run at most two) | open one | next |
-| 48 | cost2-world | Second own-cost review of features/world, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-world.md, one per run at most two) | open one | next |
+| 47 | cost2-items | Second own-cost review of features/items | #1231 | done: PR #1236 |
+| 48 | cost2-world | Second own-cost review of features/world | #1232 | done: PR #1236 |
 | 49 | cost2-combat | Second own-cost review of features/combat, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-combat.md, one per run at most two) | open one | next |
 | 50 | cost2-dungeons | Second own-cost review of features/dungeons, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-dungeons.md, one per run at most two) | open one | next |
 | 51 | cost2-garden | Second own-cost review of features/garden, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-garden.md, one per run at most two) | open one | next |
@@ -78,6 +78,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 53 | cost2-fishing | Second own-cost review of features/fishing, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-fishing.md, one per run at most two) | open one | next |
 | 54 | cost2-foraging | Second own-cost review of features/foraging, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-foraging.md, one per run at most two) | open one | next |
 | 55 | cost2-performance | Second own-cost review of features/performance, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-performance.md, one per run at most two) | open one | next |
+| 56 | bench-scenes | Bench scenes for inventory, Diana and Rift costs, with limits (bench only) | #1237 | review: finished and read on codex/bench-scenes (dc2b61e97), next batch |
 
 ## Milestones
 
@@ -135,6 +136,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-23 06:22: Codex still at its weekly limit (probed 06:22), so Claude workers (Opus 5.6). Landed rift-horsezooka (#1228) and hud-in-water (#1229) in PR #1233 (clean gate 10,569 tests, node 24 pass and 31 skipped, quests; full client game test 1,468 pass, 0 fail; CI green), then cost2-items (#1231), cost2-world (#1232) and the backend client (#99, off, no address) in PR #1236 (clean gate 10,631 tests, node, quests; full client game test 1,517 pass, 0 fail; CI green; includes PR #1223). bench-scenes (#1237) finished and read, waits for the next batch: it adds limits for costs the recordings hide, and names the next targets (everyday.profile 112 KB per inventory change, fishing.junk_books 6.5 KB per frame with the inventory open). Reviewing #99 found a sign-in weakness to fix before the backend goes live (#1235). The docs disagree on whether the backend is deployed (decisions.md says yes since 2026-12-14, CLAUDE.md no): Marc to say. 559 merged, next milestone 560.
 - 2026-12-23 05:42: Codex still at its weekly limit (probed 05:42), so Claude workers (Opus 5.6) built chat-viewstash (#1226), price-coral-fish (#1225) and event-witch-stew (#1224). Landed with mine-pristine-sizes (#1217) and qol-dice-ledger (#1218) in PR #1230 (clean gate 10,553 tests, node 24 pass and 31 skipped, quests; full client game test 1,458 pass, 0 fail; CI green). PR #1227 reached main after the game test. The first gate failed: a new card needs an icon in core `CardIcons`; the briefs of the HUD rows now say so. Then rift-horsezooka (#1228) and hud-in-water (#1229) were built and read; both wait for the next batch and its game test. 557 merged, next milestone 560.
 - 2026-12-23 04:43: Codex still at its weekly limit, so three Claude workers (Opus 5.6) built hud-chicken (#1210), mine-fossil-tooltip (#1211) and item-stranded-npcs (#1212) before the quiet window (05:15 to 05:40). Landed with hud-pet-level-ping (#1207) in PR #1214 (clean gate 10,454 tests, node 24 pass and 31 skipped without Playwright, quests; CI green). The client game test was not run: no input handling, HUD card or default place changed. Main code of all four read, patterns compared with SkyHanni ChickenHeadTimer.kt and HighlightPlaceableNpcs.kt. item-fish-upgrade skipped: the rarity background dot already shows it. Briefs written for qol-dice-ledger, chat-viewstash and mine-pristine-sizes; five low-value gaps queued, nothing better is left without Marc, Lucas, a backend or outside data. Then mine-pristine-sizes (#1217) and qol-dice-ledger (#1218) were built and read; both wait for the next batch.
 - 2026-12-23 03:42: Codex still at its weekly limit, so six Claude workers (Opus 5.6) built hud-city-project (#1189), chat-arachne (#1201), chat-radio (#1202), item-brewing-labels (#1204), qol-fruit-bowl (#1203) and item-shortbow-overlay (#1206), and finished item-harp-lanes (#1191). Landed all seven with item-enchant-duplicates (#1181) and combat-brood-tags (#1190) from PR #1197 in PR #1205 (clean gate 10,425 tests, node 24 pass and 31 skipped, quests; full client game test of the same commit on GitHub's runner 1,415 pass, 0 fail; CI green). PR #1209 reached main after the test; merged main builds green but was not game-tested together. The first GitHub game test (03:02 run) had tested nothing: no OpenGL window without EGL; recipe now in guides/manager.md. hud-pet-level-ping (#1207) finished, waits for the next batch. Six gaps from docs/research/parity-gaps.md queued; almost every other `todo` row needs a backend, Lucas, Marc or outside data.
@@ -604,7 +606,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-air | Warning before you run out of breath | Feesh | done | high | M | done | PR #1144, #1137. `fishing.air`, measured air loss, also used by `everyday.extra_stats`. Live check pending. |
 | fish-notices | Returned Chum Bucket, day and night change, quieter Banshee | SH/Feesh | done | med | M | done | PR #1169, #1157. `fishing.notices`, Banshee in `fishing.mute`. The bait default is silent with 0.28 baits, `always` works; kept quiet on purpose. Chumcap line UNVERIFIED. Live check pending. |
 | fish-flay-effects | Fewer Flay and Whip dust trails nearby | SH | done | med | M | done | PR #1192, #1183. `performance.whip_trails`, off by default; adds api `RenderLimits.hideWhipTrails`. Colours and swing density UNVERIFIED. Live check pending. |
-| hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | review | #1229, `everyday.in_water` and the value `player.in_water`, finished and read 2026-12-23 05:58 on codex/hud-in-water (3a1c1e231); next batch. New HUD card: needs the client game test. |
+| hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | done | PR #1233 (#1229), merged 2026-12-23. `everyday.in_water` (card hidden by default) and the value `player.in_water`. Needs a live check on a Stranded profile. |
 
 ### Mining
 
@@ -901,7 +903,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-timite | Timite collection and activity tracker | SH | missing | med | M | done | #873, PR #880 (2026-12-22 01:22 run): `world.rift_timite`, learned evolution and expiry timers, pickaxe-aware Stop cue, no new patterns; needs a recording (pane ids, Time Gun repeats, timings). |
 | rift-race | Gunther race route | SH | done | low | S | done | PR #1144, #1125. Gunther in `world.races`, plus a particle switch in `world.rift_orbs`. Live check pending. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
-| rift-horsezooka | Hide horses in the Rift while holding a Horsezooka | SH | missing | low | S | review | #1228, `performance.horsezooka`, off by default, finished and read 2026-12-23 06:00 on codex/rift-horsezooka (66c836ab1); next batch. Needs the client game test. |
+| rift-horsezooka | Hide horses in the Rift while holding a Horsezooka | SH | missing | low | S | done | PR #1233 (#1228), merged 2026-12-23. `performance.horsezooka`, off by default. Live check: fired horses and name labels. |
 
 ### Events (Diana/mythological, Jerry, Spooky, etc.)
 
