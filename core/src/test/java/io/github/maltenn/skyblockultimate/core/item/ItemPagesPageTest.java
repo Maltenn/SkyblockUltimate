@@ -33,6 +33,7 @@ class ItemPagesPageTest {
     private final AnimationClock clock = new AnimationClock();
     private ItemPagesPage page;
     private UiRoot root;
+    private long time;
 
     private void open(float width, float height, ItemPages pages) {
         clock.setReducedMotion(true);
@@ -48,6 +49,11 @@ class ItemPagesPageTest {
         root.resize(new Rect(0, 0, width, height));
         draw();
         root.focus(page.field());
+        wait(1000);
+    }
+
+    private void wait(int millis) {
+        for (int i = 0; i <= millis / 50; i++) clock.advanceTo(time += 50_000_000);
     }
 
     private static Page full(int slot, Optional<Set<Integer>> found) {
@@ -144,6 +150,80 @@ class ItemPagesPageTest {
         assertEquals(List.of("press 1"), asked);
         point(page.pageRect(0), 3, 3);
         assertTrue(page.tip().isEmpty(), "the title line has no item");
+    }
+
+    @Test
+    void theTipGoesWhenThePointerIsOnTheSearchBox() {
+        open(480, 270, storage(5));
+        point(page.pageRect(1), 20, 20);
+        assertTrue(page.tip().isPresent());
+        point(page.field().bounds(), 5, 5);
+        assertTrue(page.tip().isEmpty());
+        point(page.pageRect(1), 20, 20);
+        assertTrue(page.tip().isPresent());
+    }
+
+    @Test
+    void theSecondPressOfADoubleClickThatOpenedTheScreenOpensNoPage() {
+        open(480, 270, storage(5));
+        page = new ItemPagesPage(new ItemPagesPage.Source() {
+            @Override public void press(int slot) { asked.add("press " + slot); }
+            @Override public void search(String words) { }
+            @Override public Optional<ItemTip> tip(int at, int place) { return Optional.empty(); }
+        }, storage(5), "");
+        root = new UiRoot(page, root.context());
+        root.resize(new Rect(0, 0, 480, 270));
+        click(new Rect(0, 0, 480, 270), 60, 100);
+        draw();
+        wait(150);
+        click(page.pageRect(1), 40, 40);
+        assertTrue(asked.isEmpty(), asked.toString());
+        wait(150);
+        click(page.pageRect(1), 40, 40);
+        assertEquals(List.of("press 1"), asked);
+    }
+
+    @Test
+    void newerPagesLeaveTheSheetWhereTheWheelPutIt() {
+        open(480, 270, storage(27));
+        key(Key.TAB);
+        key(Key.TAB);
+        root.scroll(240, 150, -5);
+        draw();
+        float at = page.scroll();
+        assertTrue(at > 0);
+        page.show(storage(27)); // once a minute, for the ages
+        draw();
+        assertEquals(at, page.scroll());
+    }
+
+    @Test
+    void aKeyInTheSameFrameAsTheWordsThatFoundNothing() {
+        open(480, 270, storage(27));
+        for (Key next : new Key[] {Key.TAB, Key.DOWN, Key.END, Key.ENTER, Key.RIGHT}) {
+            page.show(storage(27));
+            draw();
+            page.show(pages(List.of()));
+            root.key(new KeyEvent(next, 0));
+        }
+        page.show(storage(27));
+        draw();
+        key(Key.END);
+        page.show(pages(List.of(unseen(26))));
+        root.key(new KeyEvent(Key.UP, 0));
+        root.key(new KeyEvent(Key.END, 0));
+        draw();
+    }
+
+    @Test
+    void aLargerWindowLeavesNoRoomForWhatWasNarrow() {
+        open(480, 1080, storage(12));
+        float narrow = page.pageRect(11).bottom();
+        root.resize(new Rect(0, 0, 1920, 1080));
+        draw();
+        float top = page.pageRect(0).y(), below = 1080 - page.pageRect(11).bottom();
+        assertTrue(page.pageRect(11).bottom() < narrow);
+        assertEquals(top, below, 40, "in the middle, without an empty rest");
     }
 
     @Test
