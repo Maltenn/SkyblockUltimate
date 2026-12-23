@@ -30,6 +30,7 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
     private Visit visit;
     private GardenXp reading;
     private int tab;
+    private boolean profileKnown;
     private ValuePublisher<Long> level, total, left, past, session;
     private ValuePublisher<String> row;
 
@@ -45,9 +46,12 @@ public final class GardenLevel implements Feature, Tooltips.ShiftProvider {
         row = ctx.own(values.publish(ROW));
         visit = VISIT.open(ctx);
         load();
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, next -> {
             visit = VISIT.of(values);
-            tab = 0;
+            // After a warp the tab list can arrive before the profile id. Its level is already this profile's.
+            if (profileKnown) tab = 0;
+            profileKnown = next.isPresent();
             load();
         }));
         GardenTab.watch(ctx, "Garden Level", widget -> {

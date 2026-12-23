@@ -140,7 +140,11 @@ class VacuumTrackerTest {
         assertEquals(List.of(Map.of("pests", 27L, "fortune", 135L)), ready);
         settings.set(VacuumTracker.HUD, true);
         assertTrue(game.hud().widgets().contains(widget.id()));
+        // The first id after joining names the profile these readings already belong to.
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+        assertEquals(27L, values.get(VacuumTracker.PESTS).orElseThrow());
+        assertEquals(1, ready.size());
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
         cleared();
     }
 
