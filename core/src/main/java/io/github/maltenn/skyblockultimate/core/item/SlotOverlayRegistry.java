@@ -41,23 +41,23 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     private record BackgroundEntry(Id owner, BackgroundProvider provider) {
     }
 
-    private final List<BackgroundEntry> backgrounds = new ArrayList<>();
+    // The lists of providers are replaced on change, so asking for a slot does not copy them.
+    private List<BackgroundEntry> backgrounds = List.of();
     private final Map<SlotSurface, Map<SkyblockItem, Optional<SlotBackground>>> backgroundCache =
             new EnumMap<>(SlotSurface.class);
 
     private record BarEntry(Id owner, BarProvider provider) {
     }
 
-    private final List<BarEntry> bars = new ArrayList<>();
-    /** Replaced on change, so asking every frame neither copies nor locks. */
+    private List<BarEntry> bars = List.of();
     private List<BarEntry> movingBars = List.of();
     // ItemBridge reuses the same snapshot per stack. Avoid hashing its lore and attributes each frame.
     private final Map<SkyblockItem, Optional<ItemBar>> barCache = new IdentityHashMap<>();
 
     private final ClientThread thread;
     private final ErrorSink errors;
-    private final List<Entry> providers = new ArrayList<>();
-    private final List<IconEntry> iconProviders = new ArrayList<>();
+    private List<Entry> providers = List.of();
+    private List<IconEntry> iconProviders = List.of();
     private record Icon(String name, List<String> lore) {
     }
 
@@ -148,7 +148,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     private record MenuSlotEntry(Id owner, MenuSlotProvider provider) {
     }
 
-    private final List<MenuSlotEntry> menuSlots = new ArrayList<>();
+    private List<MenuSlotEntry> menuSlots = List.of();
     private final Map<MenuItem, Optional<SlotDecoration>> menuSlotCache = new IdentityHashMap<>();
     private Menu slotMenu;
     private int ticks;
@@ -168,14 +168,26 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         return register(owner, provider, 0);
     }
 
+    private static <T> List<T> with(List<T> list, int index, T entry) {
+        var next = new ArrayList<>(list);
+        next.add(index, entry);
+        return List.copyOf(next);
+    }
+
+    private static <T> List<T> without(List<T> list, T entry) {
+        var next = new ArrayList<>(list);
+        next.remove(entry);
+        return List.copyOf(next);
+    }
+
     private Subscription register(Id owner, Provider provider, int index) {
         thread.check("SlotOverlays.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        providers.add(index, entry);
+        providers = with(providers, index, entry);
         cache.clear();
         drawn.clear();
         return () -> {
-            providers.remove(entry);
+            providers = without(providers, entry);
             cache.clear();
             drawn.clear();
         };
@@ -185,11 +197,11 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addMenuSlots(Id owner, MenuSlotProvider provider) {
         thread.check("SlotOverlays.addMenuSlots");
         var entry = new MenuSlotEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        menuSlots.add(entry);
+        menuSlots = with(menuSlots, menuSlots.size(), entry);
         menuSlotCache.clear();
         return () -> {
             thread.check("SlotOverlays.removeMenuSlots");
-            menuSlots.remove(entry);
+            menuSlots = without(menuSlots, entry);
             menuSlotCache.clear();
         };
     }
@@ -211,7 +223,9 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return cached;
         }
         Optional<SlotDecoration> result = Optional.empty();
-        for (var entry : List.copyOf(menuSlots)) {
+        List<MenuSlotEntry> asked = menuSlots;
+        for (int i = 0; i < asked.size(); i++) {
+            var entry = asked.get(i);
             Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().decorate(item, menu);
@@ -244,14 +258,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addMenuPictures(Id owner, MenuPictureProvider provider) {
         thread.check("SlotOverlays.addMenuPictures");
         var entry = new PictureEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        var added = new ArrayList<>(pictures);
-        added.add(entry);
-        pictures = List.copyOf(added);
+        pictures = with(pictures, pictures.size(), entry);
         return () -> {
             thread.check("SlotOverlays.removeMenuPictures");
-            var left = new ArrayList<>(pictures);
-            left.remove(entry);
-            pictures = List.copyOf(left);
+            pictures = without(pictures, entry);
         };
     }
 
@@ -280,10 +290,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addIcons(Id owner, IconProvider provider) {
         thread.check("SlotOverlays.addIcons");
         IconEntry entry = new IconEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        iconProviders.add(entry);
+        iconProviders = with(iconProviders, iconProviders.size(), entry);
         iconCache.clear();
         return () -> {
-            iconProviders.remove(entry);
+            iconProviders = without(iconProviders, entry);
             iconCache.clear();
         };
     }
@@ -292,11 +302,11 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addBackground(Id owner, BackgroundProvider provider) {
         thread.check("SlotOverlays.addBackground");
         BackgroundEntry entry = new BackgroundEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        backgrounds.add(entry);
+        backgrounds = with(backgrounds, backgrounds.size(), entry);
         backgroundCache.clear();
         return () -> {
             thread.check("SlotOverlays.removeBackground");
-            backgrounds.remove(entry);
+            backgrounds = without(backgrounds, entry);
             backgroundCache.clear();
         };
     }
@@ -315,7 +325,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return cached;
         }
         Optional<SlotBackground> result = Optional.empty();
-        for (BackgroundEntry entry : List.copyOf(backgrounds)) {
+        for (BackgroundEntry entry : backgrounds) {
             Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().background(item, surface);
@@ -340,10 +350,10 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addBar(Id owner, BarProvider provider) {
         thread.check("SlotOverlays.addBar");
         BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        bars.add(entry);
+        bars = with(bars, bars.size(), entry);
         barCache.clear();
         return () -> {
-            bars.remove(entry);
+            bars = without(bars, entry);
             barCache.clear();
         };
     }
@@ -352,10 +362,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public Subscription addMovingBar(Id owner, BarProvider provider) {
         thread.check("SlotOverlays.addMovingBar");
         BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        List<BarEntry> added = new ArrayList<>(movingBars);
-        added.add(entry);
-        movingBars = List.copyOf(added);
-        return () -> movingBars = movingBars.stream().filter(other -> other != entry).toList();
+        movingBars = with(movingBars, movingBars.size(), entry);
+        return () -> movingBars = without(movingBars, entry);
     }
 
     @Override
@@ -413,7 +421,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return cached;
         }
         Optional<ItemBar> result = Optional.empty();
-        for (BarEntry entry : List.copyOf(bars)) {
+        for (BarEntry entry : bars) {
             Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<ItemBar> answer = entry.provider().bar(item);
@@ -464,7 +472,9 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return cached;
         }
         Optional<SlotDecoration> result = Optional.empty();
-        for (IconEntry entry : List.copyOf(iconProviders)) {
+        List<IconEntry> asked = iconProviders;
+        for (int i = 0; i < asked.size(); i++) {
+            IconEntry entry = asked.get(i);
             Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(name, lore, menu.get());
@@ -510,7 +520,9 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return cached;
         }
         Optional<SlotDecoration> result = Optional.empty();
-        for (Entry entry : List.copyOf(providers)) {
+        List<Entry> asked = providers;
+        for (int i = 0; i < asked.size(); i++) {
+            Entry entry = asked.get(i);
             Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(item, menu);

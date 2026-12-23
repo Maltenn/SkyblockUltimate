@@ -56,4 +56,16 @@ class MaxHealthBookTest {
         book.prune(Instant.EPOCH.plusSeconds(10));
         assertEquals(new MaxHealthBook.Estimate(500, false), book.max(lower));
     }
+
+    @Test
+    void anIdThatShowsAnotherMobAndAForgottenFamilyAreLookedUpAgain() {
+        read(1, 90, 1500, 2000);
+        assertEquals(new MaxHealthBook.Estimate(1500, false), book.max(read(1, 91, 700, 0)), "its own peak, not the family's");
+        read(2, 90, 3000, 3000);
+        assertEquals(new MaxHealthBook.Estimate(3000, true), book.max(read(1, 90, 700, 0)));
+        for (int i = 100; i < 620; i++) read(i, i, 600, 0);
+        read(1, 90, 700, 0);
+        read(3, 90, 4000, 4000);
+        assertEquals(new MaxHealthBook.Estimate(4000, true), book.max(read(1, 90, 700, 0)), "the family that is kept now");
+    }
 }

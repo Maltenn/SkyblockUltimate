@@ -47,4 +47,17 @@ class BuildSiteTest {
         assertEquals(45, site.percent().orElseThrow());
         assertEquals(3, site.helpers().orElseThrow());
     }
+
+    @Test
+    void manyOtherTagsNeverHideAPile() {
+        var site = new BuildSite();
+        for (int i = 0; i < 1200; i++) {
+            var reading = site.scan(List.of(tag(0, 0, "Zombie " + i + "/2000"), tag(5, 0, "Progress " + i % 100 + "%"),
+                    tag(9, 0, "Building Progress " + i % 100 + "% (" + i % 4 + " Players Helping)")));
+            assertEquals(1, reading.piles().size());
+            assertEquals(i % 100, reading.piles().getFirst().percent().orElseThrow());
+            assertEquals(i % 100, reading.total().orElseThrow());
+            assertEquals(i % 4, reading.helpers().orElseThrow());
+        }
+    }
 }

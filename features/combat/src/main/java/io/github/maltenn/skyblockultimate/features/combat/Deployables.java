@@ -171,8 +171,23 @@ public final class Deployables implements Feature {
             scan = new DeployableScan(timer, owner);
         }
         boolean hadInstances = !instances.isEmpty();
+        var stands = scan.read(mobs.nameTags(), mobs.heads(), mobs.player().get(), now);
+        if (hadInstances || !stands.isEmpty()) follow(stands, now, event.self());
+        boolean up = mobs.ownBoss().isPresent();
+        if (up && !boss) {
+            schedule("slayer_boss");
+        } else if (!up) {
+            pending.remove("slayer_boss");
+        }
+        boss = up;
+        if (hadInstances || !instances.isEmpty() || !pending.isEmpty()) {
+            refresh(now);
+        }
+    }
+
+    private void follow(List<Seen> stands, Instant now, String self) {
         var present = new HashSet<Integer>();
-        for (Seen seen : scan.read(mobs.nameTags(), mobs.heads(), mobs.player().get(), now)) {
+        for (Seen seen : stands) {
             present.add(seen.id());
             var kind = seen.kind();
             if (kind.duration == 0) {
@@ -180,13 +195,13 @@ public final class Deployables implements Feature {
             }
             var instance = instances.get(seen.id());
             if (instance == null || instance.kind != kind) {
-                instance = new Instance(seen, now, event.self());
+                instance = new Instance(seen, now, self);
                 instances.put(seen.id(), instance);
                 if (instance.seconds(now) != 0) {
                     instance.announce("placed", instance.seconds(now));
                 }
             } else {
-                instance.observe(seen, now, event.self());
+                instance.observe(seen, now, self);
             }
             if (instance.own && !instance.learned && !instance.expired) {
                 instance.learned = true;
@@ -210,16 +225,6 @@ public final class Deployables implements Feature {
             instance.expire();
             return true;
         });
-        boolean up = mobs.ownBoss().isPresent();
-        if (up && !boss) {
-            schedule("slayer_boss");
-        } else if (!up) {
-            pending.remove("slayer_boss");
-        }
-        boss = up;
-        if (hadInstances || !instances.isEmpty() || !pending.isEmpty()) {
-            refresh(now);
-        }
     }
 
     private final class Instance {

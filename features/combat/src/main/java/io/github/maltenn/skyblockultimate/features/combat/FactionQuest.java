@@ -39,6 +39,10 @@ record FactionQuest(Category category, String name, int amount, int progress, St
         };
     }
 
+    boolean open(Category wanted) {
+        return category == wanted && state == State.TODO;
+    }
+
     FactionQuest with(State next) {
         return new FactionQuest(category, name, amount, progress, next);
     }

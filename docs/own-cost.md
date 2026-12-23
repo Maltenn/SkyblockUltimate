@@ -556,6 +556,27 @@ observers. With `-XX:TieredStopAtLevel=1` the gains are as large or larger.
 | Bestiary, page of 36 mobs opened again / repainted with one new count | 120,546 / 114,685 B | 27,647 / 27,774 B | An item that says the same is not read again, the ranking keeps only the rows it shows, and a mob is saved when more than the time of the look changed (the time alone once an hour) |
 | Bestiary, the same page with 36 new counts | 103,021 B | 86,463 B | Every item has to be read. About 2 KB per mob, most of it the texts of its numbers |
 
+### Shared costs in core, combat and foraging (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, #1259, from local scenes that are not in the repository, run with `-XX:TieredStopAtLevel=1` so
+that nothing short-lived is optimised away: 36 mobs with tags (four losing health, six hurt) around a walking player, the
+same with a Kuudra build of six piles, an inventory of 36 stacks, menus of 36 icons with 17 lore lines, two Attribute
+pages of 28 shards opened in turn. The `:bench:run` rows are the usual run, without that flag. No time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Island change, the performance pack alone | 225,800 B | 108,568 B | `RenderLimitRegistry` merges when somebody reads, not for every feature that starts. The one merge of the next read (6,920 B) is counted |
+| Joining or leaving, all features (`:bench:run`) | 755 KB | 717 KB | The same, without that one merge: the replay draws nothing |
+| Icon marks, first frame of a menu of 54 icons, 8 features | 11,760 B | 3,552 B | `SlotOverlayRegistry` copied its list of features for every slot. The lists are now replaced when a feature comes or goes |
+| Menu slot marks, the same menu after a repaint | 8,240 B | 32 B | The same |
+| Slot marks after a tick, all features (`:bench:run`) | 2,604 B | 1,405 B | The same |
+| Hunting Box / Fusion / Attributes, repaint of any other menu | 594 / 594 / 762 B | 0 / 0 / 0 B | The title first: comparing two menus compares every lore line |
+| Attributes, page opened | 105,951 B | 73,469 B | A shard that says the same is saved again once an hour (`SAVED_WITHIN`), and the table of levels stays. Half of the rest is reading the 28 new icons |
+| Mob health, 36 mobs / in Kuudra | 8,976 / 8,150 B | 3,933 / 3,639 B | A mob keeps its family and its estimate, the lists of an update are used again, percent texts are made once |
+| Deployables, 36 mobs / in Kuudra | 2,312 / 2,540 B | 490 / 492 B | `TagMemo`, one matcher per expression, no lists without a deployable |
+| Kuudra build, building with six piles | 5,779 B | 1,602 B | `TagMemo`, one matcher per expression, a pile that looks the same keeps its marks |
+| Faction quests, inventory change without / with an open Fetch quest | 2,888 / 3,616 B | 32 / 1,784 B | Stacks are counted when a quest asks, and only its items |
+
 ### Garden results
 
 Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.
@@ -669,8 +690,7 @@ short-lived is optimised away and two runs give the same numbers. No time gain i
 | Invisibugs, mob update without particles | 1,327 B | 0 B | Mobs are looked at when a particle needs them |
 | Park quests / Starlyn contest, inventory change | 1,528 / 1,088 B | 0 / 0 B | Ask for the 36 slots, stop when the logs are the same |
 
-A hover card costs its 5 KB when the pointer first rests on the icon. The Attribute Menu still saves the time of every
-read shard, which is most of what an opened page costs.
+A hover card costs its 5 KB when the pointer first rests on the icon.
 
 ### Performance pack results (Windows, JDK 25, 2026-12-22)
 

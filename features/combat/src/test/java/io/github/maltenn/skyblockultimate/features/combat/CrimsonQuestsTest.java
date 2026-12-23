@@ -216,4 +216,18 @@ class CrimsonQuestsTest {
         profile.set("first");
         assertEquals(900, get(REPUTATION));
     }
+
+    @Test void itemsHeldBeforeTheQuestCountAndOthersDoNot() {
+        tab("Mage", "9,600", " ✖ Rescue Mission");
+        stock(3);
+        stock(12);
+        tab("Mage", "9,600", " ✖ Rescue Mission", " ✖ Digested Mushrooms x20");
+        tab("Mage", "9,610", " ✖ Rescue Mission", " ✖ Digested Mushrooms x20");
+        assertTrue(get(CARD).toString().contains("12/20"), get(CARD).toString());
+        assertTrue(ready.isEmpty());
+        stock(0);
+        assertFalse(get(CARD).toString().contains("12/20"), get(CARD).toString());
+        stock(20);
+        assertEquals(1, ready.size());
+    }
 }

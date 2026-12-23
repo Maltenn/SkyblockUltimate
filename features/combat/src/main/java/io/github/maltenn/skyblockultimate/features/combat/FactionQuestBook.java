@@ -97,9 +97,15 @@ final class FactionQuestBook {
         return reset;
     }
 
+    /** Whether a Fetch quest still waits for items. */
+    boolean fetching() {
+        for (var quest : quests.values()) if (quest.open(Fetch)) return true;
+        return false;
+    }
+
     void fetch(Map<String, Long> inventory, SackStock sacks) {
         quests.replaceAll((name, q) -> {
-            if (q.category() != Fetch || q.state() != TODO) return q;
+            if (!q.open(Fetch)) return q;
             long stock = sacks.forName(name).map(SackStock.Entry::amount).orElse(0L);
             return q.advance(inventory.getOrDefault(name, 0L) + stock, q.amount());
         });

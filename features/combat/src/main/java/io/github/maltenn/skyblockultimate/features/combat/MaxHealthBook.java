@@ -12,11 +12,26 @@ final class MaxHealthBook {
     private static final class Peak {
         long health;
         Instant seen;
+        /** The family this mob was last seen as, so it is not looked up by name five times a second. */
+        Family family;
+        History history;
+        Estimate shown;
+
+        boolean fits(Mob mob) {
+            return history != null && !history.forgotten && family.name.equals(mob.name())
+                    && family.level.equals(mob.level());
+        }
+
+        Estimate estimate(long value, boolean exact) {
+            if (shown == null || shown.value != value || shown.exact != exact) shown = new Estimate(value, exact);
+            return shown;
+        }
     }
 
     private static final class History {
         long highest;
         long exact;
+        boolean forgotten;
     }
 
     private final LinkedHashMap<Family, History> families = new LinkedHashMap<>();
@@ -43,25 +58,34 @@ final class MaxHealthBook {
         if (individuals.size() > 4096) {
             individuals.pollFirstEntry();
         }
-        History history = families.computeIfAbsent(new Family(mob.name(), mob.level()), ignored -> new History());
+        if (!peak.fits(mob)) {
+            peak.family = new Family(mob.name(), mob.level());
+            peak.history = families.computeIfAbsent(peak.family, ignored -> new History());
+        }
+        History history = peak.history;
         history.highest = Math.max(history.highest, hp);
         history.exact = Math.max(history.exact, mob.maxHealth().orElse(0));
         if (families.size() > 512) {
-            families.pollFirstEntry();
+            families.pollFirstEntry().getValue().forgotten = true;
         }
     }
 
     Estimate max(Mob mob) {
+        Peak peak = individuals.get(mob.id());
         if (mob.maxHealth().isPresent()) {
-            return new Estimate(mob.maxHealth().getAsLong(), true);
+            return estimate(peak, mob.maxHealth().getAsLong(), true);
         }
         long hp = mob.health().orElseThrow();
-        History history = families.get(new Family(mob.name(), mob.level()));
+        History history = peak != null && peak.fits(mob) ? peak.history
+                : families.get(new Family(mob.name(), mob.level()));
         if (history != null && history.exact > 0 && history.exact >= hp) {
-            return new Estimate(history.exact, true);
+            return estimate(peak, history.exact, true);
         }
-        Peak peak = individuals.get(mob.id());
         long highest = peak == null ? hp : Math.max(hp, peak.health);
-        return new Estimate(history == null ? highest : Math.max(highest, history.highest), false);
+        return estimate(peak, history == null ? highest : Math.max(highest, history.highest), false);
+    }
+
+    private static Estimate estimate(Peak peak, long value, boolean exact) {
+        return peak == null ? new Estimate(value, exact) : peak.estimate(value, exact);
     }
 }

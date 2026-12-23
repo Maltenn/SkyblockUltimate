@@ -33,6 +33,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -84,6 +85,9 @@ public final class MobHealth implements Feature {
     private Triggers triggers;
     private WorldShapes.Handle shapes;
     private List<Shape> previous = List.of();
+    /** Only filled during an update. */
+    private final List<Mob> nearby = new ArrayList<>();
+    private final TagIndex tags = new TagIndex();
     private Mob target;
     private MaxHealthBook.Estimate estimate;
     private Instant started;
@@ -181,11 +185,12 @@ public final class MobHealth implements Feature {
         long range = settings.get(RANGE);
         long reach = settings.get(TARGET_RANGE);
         boolean labels = settings.get(LABELS);
-        List<Mob> nearby = new ArrayList<>();
-        Map<Integer, Fight> stillZero = new HashMap<>();
+        nearby.clear();
+        Map<Integer, Fight> stillZero = null;
         for (Mob mob : event.mobs()) {
             Fight pending = zeroHealth.isEmpty() ? null : zeroHealth.remove(mob.id());
             if (pending != null && mob.health().orElse(-1) == 0 && mob.box().isPresent()) {
+                if (stillZero == null) stillZero = new HashMap<>();
                 stillZero.put(mob.id(), pending);
             }
             double blocks = player.distanceTo(mob.position());
@@ -202,7 +207,7 @@ public final class MobHealth implements Feature {
             zeroHealth.values().forEach(fight -> kill(fight, now));
             zeroHealth.clear();
         }
-        if (!stillZero.isEmpty()) zeroHealth.putAll(stillZero);
+        if (stillZero != null) zeroHealth.putAll(stillZero);
         boolean missing = picker.missing();
         boolean dead = picker.dead();
         Mob next = picker.finish(now);
@@ -219,7 +224,9 @@ public final class MobHealth implements Feature {
         } else if (!missing || lost) {
             publish(next, player, now);
         }
-        draw(labels(nearby));
+        draw(labels());
+        nearby.clear();
+        tags.read(List.of());
     }
 
     private void publish(Mob mob, Vec3 player, Instant now) {
@@ -273,7 +280,7 @@ public final class MobHealth implements Feature {
         }
     }
 
-    private List<Shape> labels(List<Mob> nearby) {
+    private List<Shape> labels() {
         if (nearby.isEmpty()) {
             return List.of();
         }
@@ -283,16 +290,16 @@ public final class MobHealth implements Feature {
         var style = new LabelStyle(settings.get(STYLE), settings.get(NUMBER), settings.get(COLOR_HIGH),
                 settings.get(COLOR_MID), settings.get(COLOR_LOW));
         List<Shape> result = new ArrayList<>(Math.min(limit, nearby.size()));
-        var tags = new TagIndex(mobs.nameTags());
+        tags.read(mobs.nameTags());
         if (target != null && nearby.contains(target)) {
-            addLabel(result, target, full, true, style, tags);
+            addLabel(result, target, full, true, style);
         }
         for (Mob mob : nearby) {
             if (result.size() == limit) {
                 break;
             }
             if (mob != target) {
-                addLabel(result, mob, full, false, style, tags);
+                addLabel(result, mob, full, false, style);
             }
         }
         return result;
@@ -300,8 +307,7 @@ public final class MobHealth implements Feature {
 
     private record LabelStyle(String kind, String number, String high, String mid, String low) {}
 
-    private void addLabel(List<Shape> result, Mob mob, boolean full, boolean selected,
-                          LabelStyle style, TagIndex tags) {
+    private void addLabel(List<Shape> result, Mob mob, boolean full, boolean selected, LabelStyle style) {
         long hp = mob.health().orElseThrow();
         var max = book.max(mob);
         if (!full && hp >= max.value()) {
@@ -310,22 +316,24 @@ public final class MobHealth implements Feature {
         double left = HealthLabel.percent(hp, max);
         int color = HealthLabel.color(left, style.high, style.mid, style.low);
         if (style.kind.equals("shape")) {
-            result.add(new Shape.Bar(tags.position(mob).add(0, -BAR_DROP, 0), left / 100, color,
+            result.add(new Shape.Bar(tags.position(mob, -BAR_DROP), left / 100, color,
                     HealthLabel.beside(hp, max, style.number), selected));
             return;
         }
         String text = (selected ? "▶ " : "") + HealthLabel.text(hp, max, style.kind);
-        result.add(new Shape.Label(tags.position(mob), text, color, false, false));
+        result.add(new Shape.Label(tags.position(mob, 0), text, color, false, false));
     }
 
     // Keep indices into this update only. Equal tag text can belong to several nearby mobs.
     private static final class TagIndex {
-        private final List<NameTag> tags;
-        private int[] first;
-        private int[] next;
+        private List<NameTag> tags = List.of();
+        private int[] first = new int[16];
+        private int[] next = new int[16];
+        private boolean indexed;
 
-        TagIndex(List<NameTag> tags) {
+        void read(List<NameTag> tags) {
             this.tags = tags;
+            indexed = false;
         }
 
         private int bucket(String line) {
@@ -333,8 +341,13 @@ public final class MobHealth implements Feature {
         }
 
         private void index() {
-            first = new int[Math.max(1, tags.size())];
-            next = new int[tags.size()];
+            indexed = true;
+            if (first.length < tags.size()) {
+                first = new int[tags.size() * 2];
+                next = new int[tags.size() * 2];
+            } else {
+                Arrays.fill(first, 0);
+            }
             // One-based links leave zero as the end of a chain.
             for (int i = tags.size() - 1; i >= 0; i--) {
                 int bucket = bucket(tags.get(i).text().strip());
@@ -343,9 +356,11 @@ public final class MobHealth implements Feature {
             }
         }
 
-        Vec3 position(Mob mob) {
-            if (first == null) index();
-            Vec3 head = new Vec3(mob.position().x(), mob.box().orElseThrow().max().y(), mob.position().z());
+        /** Where the label goes, {@code shift} higher. */
+        Vec3 position(Mob mob, double shift) {
+            if (!indexed) index();
+            Vec3 feet = mob.position();
+            double top = mob.box().orElseThrow().max().y();
             int best = -1;
             double nearest = Double.POSITIVE_INFINITY;
             for (String line : mob.lines()) {
@@ -353,18 +368,21 @@ public final class MobHealth implements Feature {
                 for (int i = first[bucket(line)] - 1; i >= 0; i = next[i] - 1) {
                     NameTag tag = tags.get(i);
                     if (!line.equals(tag.text().strip())) continue;
-                    double distance = head.distanceTo(tag.position());
+                    double dx = feet.x() - tag.position().x();
+                    double dy = top - tag.position().y();
+                    double dz = feet.z() - tag.position().z();
+                    double distance = dx * dx + dy * dy + dz * dz;
                     if (distance < nearest || distance == nearest && i < best) {
                         best = i;
                         nearest = distance;
                     }
                 }
             }
-            Vec3 above = head.add(0, ABOVE_BODY, 0);
-            if (best < 0) return above;
+            double above = top + ABOVE_BODY;
+            if (best < 0) return new Vec3(feet.x(), above + shift, feet.z());
             // A tag's own position is its stand's feet, which can sit right on the body, where the label would be hidden.
-            Vec3 below = tags.get(best).position().add(0, -BELOW_TAG, 0);
-            return below.y() >= above.y() ? below : new Vec3(below.x(), above.y(), below.z());
+            Vec3 at = tags.get(best).position();
+            return new Vec3(at.x(), Math.max(at.y() - BELOW_TAG, above) + shift, at.z());
         }
     }
 

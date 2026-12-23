@@ -352,4 +352,34 @@ class PauseTest {
         assertEquals(List.of(), next.errors());
         assertEquals(List.of(), next.alerts());
     }
+
+    /** The render hook reads these several times a tick and trusts them after every kind of change. */
+    @Test
+    void renderLimitsFollowFeaturesThatStopFailOrChangeWithinATick() {
+        var tags = new RenderLimits.Limits(false, 20, 0, List.of(), 0, 0, false, Set.of(), 100);
+        var stricter = new RenderLimits.Limits(false, 8, 0, List.of(), 0, 0, false, Set.of(), 100);
+        var rule = new java.util.concurrent.atomic.AtomicReference<RenderLimits.Handle>();
+        var world = ReplayHarness.withServices(folder.resolve("limits"), () -> now, new ModuleDescriptor(Id.of("test"), Set.of(),
+                List.of(new FeatureDescriptor(MAIN, Scope.always(), RulesRating.SAFE, true, () -> ctx ->
+                                rule.set(ctx.own(ctx.service(RenderLimits.class).apply(tags)))),
+                        new FeatureDescriptor(EXTRA, Scope.always(), RulesRating.SAFE, true, () -> ctx -> {
+                            ctx.own(ctx.service(RenderLimits.class).apply(
+                                    new RenderLimits.Limits(true, 0, 0, List.of(), 0, 0, true, Set.of(), 100)));
+                            throw new IllegalStateException("fails after its rule");
+                        }))));
+        world.accept(new Facts.HypixelHello("PRODUCTION")).accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", "Hub"));
+        var limits = world.kernel().services().get(RenderLimits.class);
+        assertFalse(world.errors().isEmpty(), "the second feature failed to start");
+        assertEquals(tags, limits.current(), "and left nothing behind");
+        rule.get().set(stricter);
+        assertEquals(stricter, limits.current(), "without a tick in between");
+        world.kernel().settings().set(ON, false);
+        world.kernel().features().refresh();
+        assertTrue(limits.current().none());
+        world.kernel().settings().set(ON, true);
+        world.kernel().features().refresh();
+        assertEquals(tags, limits.current());
+        world.warp("mini2", "garden", "Mango", "11111111-2222-3333-4444-555555555555");
+        assertEquals(tags, limits.current());
+    }
 }

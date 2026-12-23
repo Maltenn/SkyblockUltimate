@@ -71,7 +71,7 @@ public final class CrimsonQuests implements Feature {
     private boolean isle, hollow, active, questsSeen, profileKnown;
     private KeyFaction baseline;
     private Long total;
-    private Map<String, Long> inventory;
+    private InventorySnapshot inventory;
     private List<String> previousLines;
     private TabList lastTab;
 
@@ -214,18 +214,13 @@ public final class CrimsonQuests implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         if (!isle) return;
-        var counts = new HashMap<String, Long>();
-        for (var item : snapshot.slots().values()) counts.merge(item.name(), (long) item.count(), Long::sum);
-        if (counts.equals(inventory)) return;
         boolean live = inventory != null;
-        inventory = counts;
+        inventory = snapshot;
         stock(live);
     }
 
     private void stock(boolean live) {
-        if (!isle || !questsSeen || book.quests.values().stream()
-                .noneMatch(q -> q.category() == FactionQuest.Category.Fetch && q.state() == TODO))
-            return;
+        if (!isle || !questsSeen || !book.fetching()) return;
         if (live) change(this::fetch);
         else {
             fetch();
@@ -234,7 +229,14 @@ public final class CrimsonQuests implements Feature {
     }
 
     private void fetch() {
-        if (inventory != null) book.fetch(inventory, values.get(SackStock.STOCK).orElse(new SackStock(List.of())));
+        if (inventory == null || !book.fetching()) return;
+        // Only the names asked for: most changes of the inventory have nothing to do with a quest.
+        var counts = new HashMap<String, Long>();
+        for (var item : inventory.slots().values()) {
+            var quest = book.quests.get(item.name());
+            if (quest != null && quest.open(FactionQuest.Category.Fetch)) counts.merge(item.name(), (long) item.count(), Long::sum);
+        }
+        book.fetch(counts, values.get(SackStock.STOCK).orElse(new SackStock(List.of())));
     }
 
     private void trophy(Long next) {

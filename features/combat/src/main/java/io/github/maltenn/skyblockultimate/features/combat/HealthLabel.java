@@ -8,7 +8,13 @@ final class HealthLabel {
     static final String EMPTY = "□";
 
     private static final String[] BARS = new String[11];
+    private static final String[] EXACT = new String[101];
+    private static final String[] ESTIMATED = new String[101];
     static {
+        for (int i = 0; i <= 100; i++) {
+            EXACT[i] = i + "%";
+            ESTIMATED[i] = "~" + i + "%";
+        }
         for (int i = 0; i <= 10; i++) BARS[i] = FILLED.repeat(i) + EMPTY.repeat(10 - i);
     }
 
@@ -34,7 +40,7 @@ final class HealthLabel {
         return switch (number) {
             case "off" -> "";
             case "health" -> number(health) + "/" + maximum(max);
-            default -> max.value() <= 0 ? "?" : (max.exact() ? "" : "~") + Math.round(percent(health, max)) + "%";
+            default -> max.value() <= 0 ? "?" : (max.exact() ? EXACT : ESTIMATED)[(int) Math.round(percent(health, max))];
         };
     }
 

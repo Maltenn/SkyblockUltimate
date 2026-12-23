@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
@@ -8,18 +7,24 @@ import java.util.List;
 import java.util.OptionalInt;
 
 final class BuildSite {
-    private record Line(boolean overall, int percent, String helpers, boolean done) {}
-    private final TextMemo<Line> lines = new TextMemo<>(BuildSite::parse);
+    private record Line(boolean overall, int percent, String helpers, boolean done) {
+        static final Line NONE = new Line(false, -1, null, false);
+    }
+    private final TagMemo<Line> lines = new TagMemo<>(this::parse);
+    private final LineMatcher totals = new LineMatcher(KuudraBuildPatterns.TOTAL);
+    private final LineMatcher progresses = new LineMatcher(KuudraBuildPatterns.PILE);
+    private final LineMatcher finished = new LineMatcher(KuudraBuildPatterns.DONE);
+    private final LineMatcher prompts = new LineMatcher(KuudraPatterns.BUILD);
 
-    private static Line parse(String text) {
-        var overall = KuudraBuildPatterns.TOTAL.compiled().matcher(text);
-        if (overall.matches()) {
+    private Line parse(String text) {
+        var overall = totals.match(text);
+        if (overall != null) {
             return new Line(true, Integer.parseInt(overall.group("percent")), overall.group("helpers"), false);
         }
-        var progress = KuudraBuildPatterns.PILE.compiled().matcher(text);
-        boolean done = KuudraBuildPatterns.DONE.compiled().matcher(text).matches();
-        int value = progress.matches() ? Integer.parseInt(progress.group("percent")) : -1;
-        if (value < 0 && !done && !KuudraPatterns.BUILD.compiled().matcher(text).matches()) return null;
+        var progress = progresses.match(text);
+        boolean done = finished.matches(text);
+        int value = progress != null ? Integer.parseInt(progress.group("percent")) : -1;
+        if (value < 0 && !done && !prompts.matches(text)) return Line.NONE;
         return new Line(false, value, null, done);
     }
 
@@ -53,7 +58,7 @@ final class BuildSite {
         var piles = new ArrayList<Pile>();
         for (var tag : tags) {
             Line line = lines.get(tag.text());
-            if (line == null) continue;
+            if (line == Line.NONE) continue;
             if (!line.overall) {
                 merge(piles, tag.position(), line.percent, line.done);
             } else if (line.percent > total || (line.percent == total && line.helpers != null)) {

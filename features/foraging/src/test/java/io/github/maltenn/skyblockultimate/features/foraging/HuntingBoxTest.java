@@ -208,4 +208,16 @@ class HuntingBoxTest {
         assertTrue(mark(10).isPresent());
         assertEquals(2, reads.size());
     }
+
+    @Test void theSameBoxAfterAnotherMenuIsShownAgain() {
+        second();
+        assertTrue(draw(10, false).contains("Owned"));
+        open("SkyBlock Menu", icon(10, "Your Skills", "Owned: 4 Shards"));
+        open("SkyBlock Menu", icon(10, "Your Skills", "Owned: 5 Shards"));
+        assertFalse(draw(10, false).contains("Owned"));
+        assertTrue(mark(10).isEmpty());
+        second();
+        assertTrue(draw(10, false).contains("Owned"));
+        assertEquals("4", mark(10).orElseThrow().text().orElseThrow());
+    }
 }
