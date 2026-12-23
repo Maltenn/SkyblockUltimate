@@ -388,7 +388,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | done | #669, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | done | #566, PR #572 (batch). Needs recording. |
 | item-custom-look | Local item names, models and glint | SB | done | low | L | done | PR #1121 (#1106). `items.custom_look`, `/sbu look`; adds api `ItemLooks`. Dyes, trims and heads follow in item-dyes. |
-| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | codex | #1123, started 2026-12-22 21:48: dye, animated dye, trim and head in `/sbu look`. Needs the client game test (`ItemLookGameTest`). |
+| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | codex | #1123, started 2026-12-22 21:41: dye, animated dye, trim and head in `/sbu look`. Needs the client game test (`ItemLookGameTest`). |
 | item-wiki | Open hovered item on a wiki | SB | missing | high | S | done | #318, PR #335 (batch, local gate). Needs recording. |
 | item-modified-mark | Mark tooltip lines and items the mod changed | SO | missing | med | S | done | #725, merged in PR #733 (2026-12-21 13:58); needs recording. #725. Started 2026-12-21 13:03. Promoted 2026-12-17 21:40 to keep 10 queued. Subtle marker plus hover note; builds trust and helps bug reports. Brief ready (G:\sbu-manager\briefs\item-modified-mark.md); touches core `TooltipRegistry` and platform `ItemHooks`, so do not run it beside ah-history-link or price-ironman. |
 | item-lore-drill | Compact drill part lines in lore | SO | done | low | S | done | PR #1039 (#1029, in `items.details`). Needs recording. |
@@ -706,7 +706,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. Beyond this: docs/mods/Odin.md. |
 | dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | done | #353, PR #359; needs recording. Track individual discoveries separately from team totals. |
 | dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | done | #810, PR #822 (merged 2026-12-21: gate 6,503 tests and CI green). #810, started 2026-12-21 19:10. Promoted 2026-12-21 14:06 to keep 10 queued (small; after dungeon-profit, same module); brief still to write. Needs reliable secret collection signals. Beyond this: docs/mods/Odin.md. |
-| dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | next | Promoted 2026-12-22 21:50, the queue is nearly dry. Depends on reusable room model and secret data. |
+| dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | next | Promoted 2026-12-22 21:41, the queue is nearly dry. Depends on reusable room model and secret data. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | done | #862, done: PR #869 (relaunched once: a shown line may finish its 4 s); needs a live recording |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | done | PR #979 (#963), merged 2026-12-22 11:42 after the client game test (815 pass, only known #959). |
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
@@ -818,7 +818,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-snake | Rift Snake puzzle guidance | SH | missing | med | M | done | #886, PR #891 (manager run 2026-12-22 02:19) as `world.rift_snake`: block-change snake tracking in the Living Cave, head or tail mark per tool, solo calm timing; live check pending |
 | rift-gecko | Sun Gecko encounter guidance | SH | missing | low | M | done | #1057, PR #1062. `world.rift_gecko`, adds the api event `ComboBar`; reading the green squares as time left is inferred. Needs recording. |
 | rift-timite | Timite collection and activity tracker | SH | missing | med | M | done | #873, PR #880 (2026-12-22 01:22 run): `world.rift_timite`, learned evolution and expiry timers, pickaxe-aware Stop cue, no new patterns; needs a recording (pane ids, Time Gun repeats, timings). |
-| rift-race | Gunther race route | SH | missing | low | S | next | Promoted 2026-12-22 21:50, the queue is nearly dry. Ordered checkpoint data. |
+| rift-race | Gunther race route | SH | missing | low | S | next | Promoted 2026-12-22 21:41, the queue is nearly dry. Ordered checkpoint data. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
 
 ### Events (Diana/mythological, Jerry, Spooky, etc.)
@@ -865,7 +865,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-raffle | Raffle task and unclaimed reward highlights | SB | missing | med | M | done | #871, PR #876 (2026-12-22 01:02 run): `everyday.raffle`, unfinished tasks and unrevealed prizes, count panel, patterns registered live; needs a recording (menu titles, lore, refresh). |
 | event-anniversary | Anniversary tasks and cake tracking | SH | missing | med | M | done | PR #884 (issue #878), merged 2026-12-22: `everyday.cakes` (cake years owned and missing, Cake Bag and AH panels, Baker reminder). Needs recording (Baker, auction wording). |
 | event-gifts | Gift profit and unique gifting opportunities | SH | missing | med | M | done | #812, PR #822 (merged 2026-12-21: gate 6,503 tests and CI green). #812, started 2026-12-21 19:18; brief G:\sbu-manager\briefs\event-gifts.md (`everyday.gifts`, no api or platform change; only SkyHanni reads gift text). Promoted 2026-12-21 19:05. Track gifts exchanged, rewards and net value. |
-| event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | next | Promoted 2026-12-22 21:50, the queue is nearly dry. Baskets, presents and event eggs require seasonal data. |
+| event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | next | Promoted 2026-12-22 21:41, the queue is nearly dry. Baskets, presents and event eggs require seasonal data. |
 | event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
