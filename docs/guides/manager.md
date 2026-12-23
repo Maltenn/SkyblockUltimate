@@ -123,10 +123,21 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - Write the brief to `G:\sbu-manager\briefs\<id>.md` and start the worker detached:
      `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','G:\SkyblockUltimate\tools\manager\codex-worker.ps1','-Id','<id>','-PromptFile','G:\sbu-manager\briefs\<id>.md'`
    - Set the row to `codex` with the issue number.
-4. **Keep the queue full.** If fewer than 10 rows are `next`, promote the best `todo` rows
-   (value high first, then effort S/M) and say why in the run log. When the backlog has few `todo`
-   rows left, add rows from open GitHub issues (`todo` label, unassigned, not `for-lucas`, not
-   progression or the visual overhaul) and from `docs/better-than.md` items that are still behind.
+4. **Queue only useful work (2026-12-23; replaces "keep ten rows queued").** There is no minimum; the
+   scheduled task's prompt still says 10+ rows, and this step replaces that line. A row is `next`
+   only when it is both:
+   - *useful:* value high or medium, or a real cost, bug or `docs/better-than.md` gap a player would notice. Never
+     promote a low-value row to fill a slot.
+   - *ready:* it can be finished now, without a live recording, surveyed positions, data from another mod, an outside
+     service, or an answer from Marc or Lucas. A row that needs one of these is `blocked`, with what it waits for.
+
+   Look for new work in the `todo` rows, `docs/better-than.md` items still behind, and open GitHub issues (`todo`
+   label, unassigned, not `for-lucas` or `for-marc`, not progression or the visual overhaul). Nothing that belongs to
+   our own closed client ([client.md](../client.md): party finder, shared cosmetics, leaderboards, ghost guide)
+   goes into this public repository without Marc.
+   **Nothing ready:** land what is finished, probe the Codex limit (step 5), check for new issues, new answers and
+   failed CI, write one line "idle, nothing useful ready" in `runs.log`, release the lock and stop. No filler rows,
+   no extra reviews, no builds or game tests.
 5. **Usage limits.** If a worker's `err.txt` shows a Codex usage or rate limit, lower the slot
    count in parity.md by one and note when; raise it again (max 6) after two clean runs.
    `err.txt` is UTF-16, so a plain `grep` misses the message: strip the null bytes first
@@ -134,7 +145,7 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    (`used_percent`, `resets_at`) in the newest file under `~/.codex/sessions/`.
    **Claude workers when Codex is out (Marc, 2026-12-22, before his Christmas trip):** when the weekly
    Codex limit is spent (`used_percent` 100, or every new worker stops on the limit), do not fall back
-   to reviews and merges only. Keep building the queue with Claude workers until Codex resets
+   to reviews and merges only. Keep building the ready rows (step 4) with Claude workers until Codex resets
    (`resets_at`; the 2026-12-22 window resets 2026-12-28 12:52), then go back to Codex. Each run:
    - First read the live limit (the last `rate_limits` entry under `~/.codex/sessions/`, or a small
      test worker): a reset can come before `resets_at` (Marc expects one around Christmas), so go back

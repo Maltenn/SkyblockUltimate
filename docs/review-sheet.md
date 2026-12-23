@@ -49,7 +49,7 @@ Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's D
 **Already in, ahead of your answer:** the Fossil Excavator solver (#1149, #1160) uses six fossil shapes from Skyblocker's
 published source, credited in `fossil_shapes.csv`. If you say no, the solver goes until we record the shapes ourselves.
 
-**Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only.
+**Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. A dungeon room browser (`dungeon-room-preview`) waits on a similar question: which room layouts may we use? Skyblocker's come from a GPL project.
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 
