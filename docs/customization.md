@@ -2252,3 +2252,18 @@ while the profile is unknown. A saved observation fires `items.island_chest_save
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
 There is no HUD card or alert.
+## Garden income
+
+Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
+`garden.coins_per_hour` still means the primary crop alone. Four optional parts default on.
+
+| Setting | Coins per hour |
+| --- | --- |
+| `garden.farming.bountiful` | `garden.income_bountiful` |
+| `garden.farming.mooshroom` | `garden.income_mooshroom` |
+| `garden.farming.seeds` | `garden.income_seeds` |
+| `garden.farming.rare_crops` | `garden.income_rare_crops` |
+
+`garden.income_estimated` is true if any contributing part uses a fallback rate.
+All six income values clear after 20 seconds without farming. No new alert or trigger.
+See [what counts](garden.md#farming-income) for limits and unpriced items.

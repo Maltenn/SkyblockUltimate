@@ -5926,6 +5926,22 @@
           "optional": true
         },
         {
+          "id": "farm_income_sources",
+          "title": "Wheat income",
+          "where": "Garden, with a Bountiful Wheat hoe and Mooshroom Cow",
+          "todo": [
+            "Note purse and sack counts, then farm Wheat for five minutes",
+            "Compare the open card with purse and sack gains times 12"
+          ],
+          "judge": [
+            "Do purse steps follow blocks or counter gains?",
+            "Check seeds, both mushrooms, rare crops and the est. marks"
+          ],
+          "features": ["farm-income-sources"],
+          "enable": ["garden.farming", "garden.hud", "garden.bps"],
+          "optional": true
+        },
+        {
           "id": "garden_shops",
           "title": "Garden shops",
           "where": "Your Garden: the Desk, Anita and Phillip",

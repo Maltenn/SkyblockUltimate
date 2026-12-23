@@ -756,6 +756,38 @@ the same prefix with these triggers.
 high-tier names, cycle timing and every factor and shop price in `composter_inputs.json`.
 All table entries are unverified. Upgrade payback and plot costs are separate work.
 
+## Farming income
+
+The Garden card's **Profit/h** adds the priced parts below. Hover or hold details to see
+positive amounts and the names of unpriced items. **est.** marks a fallback. The total can
+be partial while prices are missing. The price strip applies to items, with NPC fallback
+for missing Bazaar quotes. Switching it leaves direct coin gains alone.
+
+| Part | What counts |
+| --- | --- |
+| Crop | The held tool's counter over 30 seconds at the chosen price. Fortune is already in the counter. |
+| Bountiful | Only on a Bountiful tool. Use purse gains above 1 and below 100,000 within two seconds of harvesting, spanning at least a second. Ignore open menus and the two seconds after pest loot. Until then estimate 0.2 coins per counter step. |
+| Mooshroom Cow | Only with the known active Cow, outside Mushroom farming. Price red and brown gains separately. Until measured, split blocks/s × level % equally between colours. No extra fortune or double drops for Cane or Cactus. |
+| Seeds | Only with Wheat. Use measured gains or estimate 1.5 seeds per Wheat less one per broken block where block speed is available. Use the better plain or enchanted price per seed once. |
+| Rare crops | Kept `RARE CROP!` and `VERY RARE CROP!` items divided by active time on that crop this session, starting with the first drop. Includes pest-linked crops, Tasty Cheese and Dung. No automatic donations, pest `RARE DROP!` or Crop Fever drops. Early rates can swing sharply. |
+
+The purse estimate switches to a measurement after two or more gains spanning at least
+one second, with the largest at most three times the smallest. This heuristic needs a
+recording. Older inventory deposited through a menu is matched against the next summary.
+
+The first purse and inventory snapshots and first sack summary after a warp establish baselines.
+Mushrooms and seeds use net sack changes and inventory gains, converting enchanted items to
+160 plain units. Overlapping quantities in the same sack interval count once. Mixed intervals
+across tool or Cow changes are skipped. Loot lines identify excluded pest and Fever items.
+The last split is kept per profile and crop with its price source for future comparisons.
+See [customization](customization.md#garden-income) for switches and values.
+
+**UNVERIFIED until recorded** — Bountiful payment per block versus counter step, purse timing
+and unrelated gains, mushrooms per proc and fortune effects, seeds per Wheat and whether
+the Wheat counter already includes seeds, and which rare crops come from pests. Transfers
+and independent gains of the same item can look alike. Farm Wheat for five minutes with a
+Bountiful hoe and the Cow, then compare purse and sack changes with the expanded card.
+
 ## Crop milestones (#205, part of garden.farming)
 
 Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
