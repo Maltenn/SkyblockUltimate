@@ -42,6 +42,7 @@ public final class ItemCatalog {
     private final Map<String, Double> motesPrices;
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
+    final Map<String, List<UpgradeCost>> salvages;
     final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
@@ -62,6 +63,7 @@ public final class ItemCatalog {
         this.motesPrices = Map.copyOf(motesPrices);
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
+        salvages = Map.copyOf(upgrades.salvages);
         gemSlots = Map.copyOf(upgrades.gemSlots);
         prestiges = Map.copyOf(upgrades.prestiges);
         memberships = List.copyOf(upgrades.memberships);
@@ -158,6 +160,7 @@ public final class ItemCatalog {
 
     private static final class Upgrades {
         final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
+        final Map<String, List<UpgradeCost>> salvages = new HashMap<>();
         final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
@@ -192,6 +195,10 @@ public final class ItemCatalog {
         }
 
         void read(String key, JsonObject item) {
+            if (item.has("salvages")) {
+                var returns = costs(item.get("salvages"));
+                if (!returns.isEmpty()) salvages.put(key, returns);
+            }
             try {
                 museum(key, item);
             } catch (RuntimeException malformedMuseumData) {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
@@ -25,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
@@ -163,6 +165,11 @@ public final class GameSession {
                 StarlynPatterns.RECORD, StarlynPatterns.KEEP);
         patterns.observed("SkyHanni ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
+        patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
+                TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
+                TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);
+        patterns.unverified(TreeGiftPatterns.MULTIPLE, TreeGiftPatterns.VARIANT, TreeGiftPatterns.DESERT,
+                TreeGiftPatterns.HELIX, TreeGiftPatterns.RUNE);
         patterns.observed("SkyHanni DungeonCopilot.kt countdownPattern", DungeonCopilotPatterns.COUNTDOWN);
         patterns.observed("SkyHanni DungeonCopilot.kt is now ready", DungeonCopilotPatterns.READY);
         patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);
@@ -186,6 +193,8 @@ public final class GameSession {
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni HubSelectorCapacityHighlight.kt", HubPatterns.PLAYERS);
         patterns.unverified(HubPatterns.HERE);
+        patterns.unverified(ClockPatterns.ACTIVITY);
+        patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
         patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
         patterns.observed("SkyHanni CorpseFinder.kt mining.glacitemineshaft.tabwidgetcorpse", CorpsePatterns.STATUS);

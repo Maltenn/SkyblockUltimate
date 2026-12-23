@@ -122,6 +122,7 @@ public final class CardIcons {
             Map.entry("everyday.distance_enchants", new Icon("minecraft:enchanted_book", 0xB58CFF)),
             Map.entry("everyday.drops", new Icon("minecraft:chest_minecart", 0xFFB547)),
             Map.entry("everyday.effects", new Icon("minecraft:potion", 0xFF8EE0)),
+            Map.entry("everyday.enchanted_clock", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.event_timers", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.local_time", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.extra_stats", new Icon("minecraft:experience_bottle", 0xB7F06A)),

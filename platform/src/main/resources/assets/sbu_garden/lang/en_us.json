@@ -1,4 +1,12 @@
 {
+  "skyblockultimate.setting.garden.farming.bountiful": "Include Bountiful",
+  "skyblockultimate.setting.garden.farming.bountiful.desc": "Use recent purse gains or estimate the tool bonus.",
+  "skyblockultimate.setting.garden.farming.mooshroom": "Include Mooshroom Cow",
+  "skyblockultimate.setting.garden.farming.mooshroom.desc": "Count extra mushrooms while the Cow is active.",
+  "skyblockultimate.setting.garden.farming.seeds": "Include Wheat seeds",
+  "skyblockultimate.setting.garden.farming.seeds.desc": "Value seeds at the better plain or enchanted price.",
+  "skyblockultimate.setting.garden.farming.rare_crops": "Include rare crops",
+  "skyblockultimate.setting.garden.farming.rare_crops.desc": "Count rare crops you kept per active farming hour.",
   "skyblockultimate.feature.garden.best_crop.words": "best crop, what to farm, next milestone, garden xp, garden level, crop upgrades",
   "skyblockultimate.setting.garden.best_crop.mode": "Rank crops by",
   "skyblockultimate.setting.garden.best_crop.lookahead": "Tiers to look ahead",

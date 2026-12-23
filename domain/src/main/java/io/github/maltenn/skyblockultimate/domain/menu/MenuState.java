@@ -41,6 +41,10 @@ public final class MenuState {
     public void opened(Facts.MenuOpened opened) {
         String title = CleanText.clean(opened.title().plain()).strip();
         Optional<MenuTypes.Recognised> recognised = MenuTypes.recognise(catalog, title);
+        // Supply the storage type to observers without promoting vanilla chests to SkyBlock menus.
+        if (recognised.isEmpty() && catalog.compiled(MenuTypes.CHEST.pattern()).matcher(title).matches()) {
+            recognised = Optional.of(new MenuTypes.Recognised(MenuTypes.CHEST.id(), Optional.empty()));
+        }
         if (recognised.isEmpty()) {
             unparsed.add("menu.title", title);
         }

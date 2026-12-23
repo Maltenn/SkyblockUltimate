@@ -278,6 +278,88 @@ class KuudraProfitTest {
     }
 
     @Test
+    void salvageSavesPaidButDoesNotMoveMarksOrClaims() {
+        location("crimson_isle");
+        settings.set(KEY_COST, "coins");
+        game.prices().name("CRIMSON_HELMET", "Crimson Helmet").lowestBin("CRIMSON_HELMET", 100_000)
+                .lowestBin("REWARD", 10_000);
+        var free = icon(1, "Free", "Reward", "FREE", "");
+        var paid = icon(2, "Paid", "Crimson Helmet", "Kuudra Key", "Click to open!");
+        var opened = icon(2, "Paid", "Crimson Helmet", "Kuudra Key", "Already opened!");
+        menu("Kuudra - Basic", free, opened);
+        assertTrue(claims.isEmpty());
+        menu("Kuudra - Basic", free, paid);
+        assertTrue(panel().contains("120 essence"), this::panel);
+        assertTrue(values.get(SALVAGE_NET).isEmpty());
+        game.prices().lowestBin("ESSENCE_CRIMSON", 2000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(panel().contains("only if salvaged"), this::panel);
+        assertTrue(panel().contains("With salvage"));
+        assertTrue(panel().contains("sell 100k"));
+        assertTrue(panel().contains("salvage ~240k"));
+        assertEquals(-100_000L, values.get(CHEST).orElseThrow());
+        assertEquals(40_000L, values.get(SALVAGE_NET).orElseThrow());
+        assertEquals(140_000L, values.get(SALVAGE_GAIN).orElseThrow());
+        assertEquals(40_000L, views.getLast().get("salvage_profit"));
+        var best = mark(0);
+        assertTrue(best.highlight().isPresent());
+        settings.set(SALVAGE, "off");
+        assertEquals(best, mark(0));
+        assertTrue(panel().contains("skip"));
+        assertTrue(values.get(SALVAGE_NET).isEmpty());
+        assertTrue(values.get(SALVAGE_GAIN).isEmpty());
+        assertFalse(views.getLast().containsKey("salvage_profit"));
+        settings.set(SALVAGE, "compare");
+        game.accept(new Facts.MenuContents(1, List.of(free, opened)));
+        assertEquals(-100_000L, claims.getFirst().get("profit"));
+        assertFalse(claims.getFirst().containsKey("salvage_profit"));
+        settings.set(SALVAGE, "off");
+        for (var key : List.of(SESSION, TOTAL, LAST_RUN)) assertEquals(-100_000L, values.get(key).orElseThrow());
+        assertEquals(1, claims.size());
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("combat.kuudra_profit"));
+        assertEquals(new KuudraLedger.Stats(1, -100_000, -100_000), KuudraLedger.load(tracker).stats(KeyTier.BASIC));
+        game.accept(new Facts.MenuClosed(1));
+        menu("Kuudra - Basic", free, paid);
+        game.accept(new Facts.MenuContents(1, List.of(free, opened)));
+        assertEquals(2, claims.size());
+        assertEquals(claims.getFirst().get("profit"), claims.getLast().get("profit"));
+        assertEquals(-200_000L, values.get(SESSION).orElseThrow());
+        assertEquals(new KuudraLedger.Stats(2, -200_000, -100_000), KuudraLedger.load(tracker).stats(KeyTier.BASIC));
+        settings.set(SALVAGE, "compare");
+        profile.clear();
+        assertTrue(values.get(SALVAGE_NET).isEmpty());
+        game.warp("mini2A", "kuudra", "Pear", "second");
+        assertTrue(values.get(SALVAGE_GAIN).isEmpty());
+        assertEquals(2, claims.size());
+    }
+
+    @Test
+    void lavaLeechUsesHigherEnabledPercentAndRepricesWhileOpen() {
+        location("crimson_isle");
+        game.prices().lowestBin("ESSENCE_CRIMSON", 10);
+        menu("Kuudra - Hot", icon(1, "Free", "Crimson Essence x250", "FREE", ""));
+        assertEquals(2500L, values.get(CHEST).orElseThrow());
+        var table = values.publish(ATTR);
+        table.set(leech(9, false));
+        assertEquals(2500L, values.get(CHEST).orElseThrow());
+        table.set(leech(9, true));
+        assertEquals(2725L, values.get(CHEST).orElseThrow());
+        settings.set(EXTRA, 5L);
+        assertEquals(2725L, values.get(CHEST).orElseThrow());
+        table.set(leech(13, true));
+        assertEquals(2750L, values.get(CHEST).orElseThrow());
+        settings.set(EXTRA, 11L);
+        assertEquals(2775L, values.get(CHEST).orElseThrow());
+        table.clear();
+        assertEquals(2775L, values.get(CHEST).orElseThrow());
+    }
+
+    private AttributeLevels leech(int level, boolean enabled) {
+        return new AttributeLevels(Map.of("SHARD_LAVA_LEECH",
+                new AttributeLevels.Level("Essence of Crimson", level, 0, 0, enabled)), false, 1);
+    }
+
+    @Test
     void disabled() {
         settings.set(Setting.toggle("combat.kuudra_profit.enabled", true), false);
         game.kernel().features().refresh();

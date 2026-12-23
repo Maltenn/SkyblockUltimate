@@ -28,8 +28,9 @@ public record Menu(String type, String title, Optional<String> titleDetail, int 
         items = List.copyOf(items);
     }
 
+    /** True for recognised SkyBlock menus. Ordinary storage has a type but is a vanilla screen. */
     public boolean known() {
-        return !UNKNOWN.equals(type);
+        return !UNKNOWN.equals(type) && !"storage_chest".equals(type);
     }
 
     /** The item in a slot, if that slot is not empty. */

@@ -13,6 +13,25 @@ import org.junit.jupiter.api.Test;
 
 class ItemCatalogTest {
     @Test
+    void salvageReturnsSkipBadRows() throws DataFormatException {
+        var catalog = ItemCatalog.parse("""
+                {"success":true,"items":[
+                  {"material":"SKULL_ITEM","id":"MOLTEN_BELT","salvages":[null,{},
+                    {"type":"ESSENCE","essence_type":"CRIMSON","amount":1.5},
+                    {"type":"ESSENCE","essence_type":"CRIMSON","amount":500}]},
+                  {"material":"STICK","id":"BAD","salvages":{}},
+                  {"material":"STICK","id":"NONE"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        var returns = upgrades.salvages("molten_belt");
+        assertEquals(1, returns.size());
+        assertEquals("ESSENCE_CRIMSON", returns.getFirst().id());
+        assertEquals(500, returns.getFirst().amount());
+        assertTrue(upgrades.salvages("NONE").isEmpty());
+        assertTrue(upgrades.salvages("BAD").isEmpty());
+    }
+
+    @Test
     void colourDoesNotRequireCategory() throws DataFormatException {
         var catalog = sample();
         var upgrades = new CatalogItemUpgrades(() -> catalog);

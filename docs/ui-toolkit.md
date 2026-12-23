@@ -70,6 +70,18 @@ weight), `Stack` (layers aligned to an anchor), `Box` (padding, background, bord
 minimum size). No general constraint solver: it stays fast and predictable. Golden tests draw
 layouts as ASCII with `TextCanvas`.
 
+### Menu panels on small screens
+
+Standing panels use their natural width on the right, then the left. If neither side fits,
+`MenuPanelRegistry` caches a narrower layout for the wider side (right on ties). A 480 × 270
+screen leaves 144 pixels beside a standard chest with tabs. Side lists reserve their own
+width. Tall columns start below any search box in their path and can run off the bottom.
+
+Only these panels shorten labels before values, keeping span colours and the original row's
+tooltip and click action. Meters shrink and fixed grids that cannot fit drop out individually.
+The panel avoids slots, buttons, search and hover cards, moving clear of item tooltips where
+possible. Below 60 available pixels it stays hidden with one debug message per menu title.
+
 ## Themes
 
 A theme is data: colour tokens (`text`, `text_muted`, `accent`, `danger`, `success`, `surface`,

@@ -9,6 +9,12 @@ import java.util.OptionalInt;
 /** Costs in star order, starting at one. Unknown items have no entries. */
 @Experimental
 public interface ItemUpgrades {
+    /** Base salvage returns from the item list. Empty when unavailable. */
+    @Experimental
+    default List<UpgradeCost> salvages(String id) {
+        return List.of();
+    }
+
     /** Catalogue dye colour (0xRRGGBB), even for items without a category. */
     @Experimental
     default OptionalInt defaultColor(String id) {

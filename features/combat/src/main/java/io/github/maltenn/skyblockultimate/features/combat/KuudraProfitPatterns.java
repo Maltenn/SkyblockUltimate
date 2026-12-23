@@ -6,6 +6,10 @@ import java.util.List;
 final class KuudraProfitPatterns {
     private KuudraProfitPatterns() {}
 
+    /** Source: Odin Vesuvius.kt (gold and light purple star runs); OBSERVED */
+    static final TextPattern STAR_TOKEN = TextPattern.of("menu.combat.kuudra_profit.star_token",
+            "§[0-9A-FK-ORa-fk-or]|✪+", "§6", "§d", "✪", "✪✪✪");
+
     private static final String COUNT = "(?: x(?<amount>[0-9][0-9,]*))?";
     /** Source: Skyblocker ChestValue.java and SkyHanni InstanceChestAPI.kt; OBSERVED */
     static final TextPattern CHEST_TITLE = TextPattern.of("menu.combat.kuudra_profit.chest_title",
@@ -50,7 +54,7 @@ final class KuudraProfitPatterns {
     /** Source: SkyHanni InstanceChestProfit.kt essence and Skyblocker ChestValue.java; OBSERVED */
     static final TextPattern ESSENCE = TextPattern.of("menu.combat.kuudra_profit.essence",
             "(?<type>[A-Za-z]+) Essence" + COUNT,
-            "Crimson Essence x250", "Crimson Essence", "Wither Essence x8", "Undead Essence x10");
+            "Crimson Essence x250", "Crimson Essence x2000", "Crimson Essence", "Wither Essence x8", "Undead Essence x10");
     /** Source: Skyblocker ChestValue.java and Odin Vesuvius.kt (shape only, no literal example); OBSERVED */
     static final TextPattern TEETH = TextPattern.of("menu.combat.kuudra_profit.teeth",
             "Kuudra Teeth" + COUNT,
@@ -84,5 +88,6 @@ final class KuudraProfitPatterns {
             "You cannot afford this!");
 
     static final List<TextPattern> ALL = List.of(CHEST_TITLE, CHEST_ICON, RUN_TIER, CONTENTS, COST, KEY,
-            FREE, OPENED, BLOCKED, CLICK, ESSENCE, TEETH, PEARL, SHARD, REROLL, BOOK, DROP, BUTTON, CANNOT_AFFORD);
+            FREE, OPENED, BLOCKED, CLICK, ESSENCE, TEETH, PEARL, SHARD, REROLL, BOOK, DROP, BUTTON, CANNOT_AFFORD,
+            STAR_TOKEN);
 }

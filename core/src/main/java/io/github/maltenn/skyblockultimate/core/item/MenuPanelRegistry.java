@@ -56,6 +56,12 @@ public final class MenuPanelRegistry implements MenuPanels {
     private final DrawList drawList = new DrawList();
     private MenuContents built;
     private Theme builtTheme;
+    private float builtWidth;
+    private float naturalWidth;
+
+    public float naturalWidth() {
+        return naturalWidth;
+    }
     private Size size = Size.ZERO;
     private boolean dirty = true;
     private int ticks;
@@ -153,10 +159,16 @@ public final class MenuPanelRegistry implements MenuPanels {
      * when nothing is shown. Call on the client thread, then replay {@link #drawList()}.
      */
     public Size update(MenuContents contents, Theme theme, ElementLayout layout) {
-        if (!dirty && contents.equals(built) && theme == builtTheme) {
+        return update(contents, theme, layout, Float.POSITIVE_INFINITY);
+    }
+
+    /** Only constrain the column when its natural width exceeds the wider side of the menu. */
+    public Size update(MenuContents contents, Theme theme, ElementLayout layout, float maxWidth) {
+        if (!dirty && contents.equals(built) && theme == builtTheme && maxWidth == builtWidth) {
             return size;
         }
         dirty = false;
+        builtWidth = maxWidth;
         built = contents;
         builtTheme = theme;
         List<Element> panels = new ArrayList<>();
@@ -175,10 +187,17 @@ public final class MenuPanelRegistry implements MenuPanels {
         }
         drawList.clear();
         if (panels.isEmpty()) {
+            naturalWidth = 0;
             size = Size.ZERO;
             return size;
         }
-        LayoutNode node = layout.layout(Element.column(GAP, panels), Constraints.UNBOUNDED);
+        Element column = Element.column(GAP, panels);
+        LayoutNode node = layout.layout(column, Constraints.UNBOUNDED);
+        naturalWidth = node.width();
+        if (naturalWidth > maxWidth) {
+            layout = layout.forNarrowPanels();
+            node = layout.layout(column, Constraints.loose(maxWidth, Float.POSITIVE_INFINITY));
+        }
         layout.paint(node, 0, 0, theme, drawList);
         List<Part> found = new ArrayList<>();
         for (int i = 0; i < shown.size(); i++) {

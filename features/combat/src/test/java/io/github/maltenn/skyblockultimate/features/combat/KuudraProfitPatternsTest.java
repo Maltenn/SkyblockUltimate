@@ -10,6 +10,7 @@ class KuudraProfitPatternsTest {
     @Test
     void catalogue() {
         var catalog = new PatternCatalog();
+        catalog.observed("Odin Vesuvius.kt", STAR_TOKEN);
         catalog.observed("Skyblocker ChestValue.java", BUTTON);
         catalog.observed("Skyblocker ChestValue.java and SkyHanni InstanceChestAPI.kt", CHEST_TITLE);
         catalog.observed("SkyHanni InstanceChestAPI.kt kuudrachest", CHEST_ICON);

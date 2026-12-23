@@ -567,7 +567,24 @@ and Nether Stars. Without a learned offer, `~ default` uses the tier amounts and
 the cheaper priced material if faction is unknown. NPC valuation counts coins only.
 Free costs zero. For Crimson Essence we use the last Kuudra reading available from
 pet history. At level 100, Common adds 10%, Uncommon and Rare 15%, Epic and Legendary
-20%. Scale by level and add the optional Lava Leech percentage.
+20%. Scale by level and add the larger of the manual percentage and the known,
+enabled Lava Leech level (1% each, capped at 10%). These bonuses apply to direct
+Crimson Essence drops only.
+
+**Best use.** With `salvage` set to `compare` (default, or `off`), the panel puts
+the salvage price beside the sale price when salvage wins. “With salvage” is
+the net after choosing the higher value for each piece. “Only if salvaged” means
+sales would lose coins but this combination would turn a profit. Sale prices
+exclude selling fees. Missing sale or essence prices never decide a winner.
+Without a coin price for essence (including NPC mode), look for the essence count.
+The green mark, chest difference, HUD, claims, best and session still use sales.
+
+Hypixel's item list supplies base returns for unstarred Molten equipment, Aurora
+Staff, Hollow Wand, Tormentor and Kuudra Mandible. A `~` marks an estimate for
+base Crimson, Terror, Aurora, Fervor or Hollow armor. Unknown stars, prestige
+tiers and pieces with detected upgrades such as gems, enchantments, attributes
+above level one or a recombobulator get no recommendation. Vesuvius only gives
+names, so check the actual item before salvaging. Nothing is clicked.
 
 A complete Paid view arms a ten-second window for one matching key to leave inventory.
 The first inventory after travel sets the baseline. An affordability failure cancels
@@ -583,6 +600,8 @@ or `off`), and `result_seconds` to 30 (0–300). No alerts or automatic clicks.
 
 Under `combat.kuudra_profit_` the values are `chest` (net), `chest_value`, `key_cost`,
 `incomplete`, `last_run`, `session`, `session_runs`, `per_run`, `per_hour` and `total`.
+When best use improves a complete net, `salvage_net` gives that net and
+`salvage_gain` the difference. The chest trigger then includes `salvage_profit`.
 Hourly profit uses time since the first claim after two claims or ten minutes.
 `combat.kuudra_chest_value` reports tier, kind, value, key_cost, profit and complete
 on a view or changed valuation. Unknown numbers are absent. A confirmed claim fires
@@ -602,9 +621,14 @@ to lore to rule out applying a bonus twice. Both rivals multiply it, but SkyHann
 gives Common and Uncommon zero. We use Skyblocker's table. Pet history only exposes
 the last pet per profile, so another pet can leave the Kuudra bonus unknown.
 
+UNVERIFIED until recorded in game are the armor amounts by star, bonuses on
+salvage, extra essence on starred catalogue pieces and star colours at Vesuvius.
+Optionally note offers in Salvage Items for clean and starred armor and a Molten
+piece, plus the pet and shard levels. Leave without confirming.
+
 #### Not done yet
 
-Salvage, hiding claimed runs, favourites, reroll and Kismet costs, a history screen
+Hiding claimed runs, favourites, reroll and Kismet costs, a history screen
 and party profit remain open. Kuudra history still needs the chest value trigger.
 
 ### Area boss timers (#287, `combat.area_bosses`)

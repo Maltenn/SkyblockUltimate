@@ -642,6 +642,8 @@
   "skyblockultimate.setting.items.slot_text.dungeon_levels": "Dungeon class and floor levels",
   "skyblockultimate.feature.items.smooth_swap.words": "animation glide move items shift click",
   "skyblockultimate.feature.items.stonks.words": "stock exchange richard bid rank diaz trade center",
+  "skyblockultimate.feature.items.island_chests.words": "private island chest search locate items storage backpacks ender /sbu find",
+  "skyblockultimate.setting.items.island_chests.stale_days": "Dim age after, days",
   "skyblockultimate.feature.items.storage": "Storage search",
   "skyblockultimate.feature.items.storage.desc": "Finds an item on every backpack and Ender Chest page. Anywhere with /sbu storage.",
   "skyblockultimate.feature.items.storage.words": "find where is my item backpack bp ender chest echest ec vault overlay browser page buttons tabs rift storage /storage search all bags",
