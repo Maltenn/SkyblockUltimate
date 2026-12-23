@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -241,6 +242,90 @@ class FossilSolverTest {
         settings.set(FossilSolver.PANEL, false);
         assertEquals("", card());
         best();
+    }
+
+    /** The colours of the panes without a tooltip: brown is dirt, white fossil, black empty. */
+    private String hidden() {
+        var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var colours = new java.util.TreeSet<String>();
+        for (var item : menu.items()) {
+            String path = item.itemId().substring("minecraft:".length());
+            if (replay.services().tooltips().hideMenuTooltip(menu, item.slot(), path)) colours.add(path.split("_")[0]);
+        }
+        return String.join(" ", colours);
+    }
+
+    private long oneFossilOneEmpty() {
+        return Long.lowestOneBit(place) | Long.lowestOneBit(~place);
+    }
+
+    @Test
+    void tooltipsHideOnlyWhatTheSwitchesSay() {
+        var settings = replay.kernel().services().get(Settings.class);
+        open("Fossil Excavator");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("", hidden());
+        assertFalse(card().contains("Progress"), card());
+        settings.set(FossilSolver.HIDE_DIRT, true);
+        assertEquals("brown", hidden());
+        assertTrue(card().contains("Charges 16") && card().contains("Progress 12.5%"), card());
+        settings.set(FossilSolver.HIDE_TILES, true);
+        assertEquals("black brown white", hidden());
+        settings.set(FossilSolver.HIDE_DIRT, false);
+        assertEquals("black brown white", hidden());
+
+        var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var tips = replay.services().tooltips();
+        assertFalse(tips.hideMenuTooltip(menu, 54, "brown_stained_glass_pane"), "the player's own slots");
+        assertFalse(tips.hideMenuTooltip(menu, 60, "brown_stained_glass_pane"), "the player's own slots");
+        assertFalse(tips.hideMenuTooltip(menu, 20, "paper"), "an item that is no tile");
+
+        settings.set(FossilSolver.HIDE_TILES, false);
+        assertEquals("", hidden());
+    }
+
+    @Test
+    void tooltipsStayOutsideADig() {
+        var settings = replay.kernel().services().get(Settings.class);
+        settings.set(FossilSolver.HIDE_DIRT, true);
+        settings.set(FossilSolver.HIDE_TILES, true);
+        open("Fossil Excavator");
+        var ready = new ArrayList<>(tiles(0, 8, 0, 12));
+        ready.set(31, new SlotItem(31, "minecraft:lime_terracotta", null, 1, GameText.of("Start Excavator"), List.of()));
+        show(ready);
+        assertEquals("", hidden(), "start screen");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("black brown white", hidden());
+        show(oneFossilOneEmpty(), 0);
+        assertEquals("", hidden(), "charges gone");
+        show(place, 5);
+        assertEquals("", hidden(), "fossil out");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("black brown white", hidden());
+        replay.accept(new Facts.MenuClosed(window));
+        open("Bazaar");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("", hidden(), "another menu of 54 slots");
+    }
+
+    @Test
+    void tooltipsStayWhileTheCardDoesNotTellTheCharges() {
+        var settings = replay.kernel().services().get(Settings.class);
+        settings.set(FossilSolver.HIDE_TILES, true);
+        settings.set(FossilSolver.PANEL, false);
+        open("Fossil Excavator");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("", hidden(), "card off");
+        settings.set(FossilSolver.PANEL, true);
+        assertEquals("black brown white", hidden());
+        show(tiles(1L | 1L << 53, 8, 1L | 1L << 53, 9));
+        assertEquals("Fossil\nNo known fossil fits", card());
+        assertEquals("", hidden(), "a card without charges");
+        show(oneFossilOneEmpty(), 16);
+        assertEquals("black brown white", hidden());
+        settings.set(Setting.toggle("mining.fossil_solver.enabled", true), false);
+        replay.kernel().features().refresh();
+        assertEquals("", hidden(), "solver off");
     }
 
     @Test

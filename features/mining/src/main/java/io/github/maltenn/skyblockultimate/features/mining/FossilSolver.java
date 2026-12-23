@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -25,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,9 @@ public final class FossilSolver implements Feature {
     private static final String PREFIX = "mining.fossil_solver.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> SHADE = Setting.toggle(PREFIX + "shade", false);
+    /** Both wait while the card does not show the charges, which only the tooltip tells then. */
+    public static final Setting<Boolean> HIDE_DIRT = Setting.toggle(PREFIX + "hide_dirt", false);
+    public static final Setting<Boolean> HIDE_TILES = Setting.toggle(PREFIX + "hide_tiles", false);
 
     static final ValueKey<Long> SLOT = ValueKey.of("mining.fossil_solver_slot", Long.class);
     static final ValueKey<Long> CHANCE = ValueKey.of("mining.fossil_solver_chance", Long.class);
@@ -68,6 +73,8 @@ public final class FossilSolver implements Feature {
     private int kinds = solver.allKinds();
     /** Whether this dig was seen while several fossils were possible, and while it could still be finished. */
     private boolean open, winnable;
+    /** What the tooltip filter hides in {@link #menu}. Worked out in {@link #show}, read every frame. */
+    private boolean hideDirt, hideTiles;
 
     @Override
     public void activate(FeatureContext context) {
@@ -84,9 +91,14 @@ public final class FossilSolver implements Feature {
         fossil = context.own(values.publish(FOSSIL));
         settings.get(PANEL);
         settings.get(SHADE);
+        settings.get(HIDE_DIRT);
+        settings.get(HIDE_TILES);
         context.own((Subscription) this::clear);
         context.own(settings.onChange(PANEL, ignored -> show()));
         context.own(settings.onChange(SHADE, ignored -> show()));
+        context.own(settings.onChange(HIDE_DIRT, ignored -> show()));
+        context.own(settings.onChange(HIDE_TILES, ignored -> show()));
+        context.own(context.service(Tooltips.class).hideMenu(context.featureId(), this::hidesTooltip));
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         read(context.service(SkyblockState.class).menu().orElse(null));
     }
@@ -111,6 +123,12 @@ public final class FossilSolver implements Feature {
             announce();
         }
         show();
+    }
+
+    private boolean hidesTooltip(Menu at, int slot, String path) {
+        if (at != menu || slot >= FossilShapes.TILES) return false;
+        return hideTiles ? path.endsWith("_stained_glass_pane")
+                : hideDirt && path.equals("brown_stained_glass_pane");
     }
 
     private void announce() {
@@ -145,7 +163,12 @@ public final class FossilSolver implements Feature {
         if (settings.get(PANEL)) {
             var now = plan;
             int charges = board.charges();
-            shown.add(context.service(MenuPanels.class).add(context.featureId(), ignored -> panel(now, charges, prices)));
+            boolean told = plan.state() != FossilPlan.State.UNKNOWN;
+            hideTiles = told && settings.get(HIDE_TILES);
+            hideDirt = told && settings.get(HIDE_DIRT);
+            String progress = hideTiles || hideDirt ? progress(board) : "";
+            shown.add(context.service(MenuPanels.class).add(context.featureId(),
+                    ignored -> panel(now, charges, progress, prices)));
         }
     }
 
@@ -157,6 +180,7 @@ public final class FossilSolver implements Feature {
     private void hide() {
         shown.forEach(Subscription::close);
         shown.clear();
+        hideDirt = hideTiles = false;
     }
 
     /** {@code open} and {@code winnable} stay, since the server may reopen the menu between two digs. */
@@ -180,7 +204,13 @@ public final class FossilSolver implements Feature {
         return marks;
     }
 
-    static Element panel(FossilPlan.Plan plan, int charges, Prices prices) {
+    /** As the tooltip writes it, or empty before the first fossil tile. */
+    private static String progress(FossilBoard board) {
+        if (board.percent() <= 0) return "";
+        return BigDecimal.valueOf(board.percent()).stripTrailingZeros().toPlainString() + "%";
+    }
+
+    static Element panel(FossilPlan.Plan plan, int charges, String progress, Prices prices) {
         if (plan.state() == FossilPlan.State.UNKNOWN) return Ui.card("Fossil", Ui.hint("No known fossil fits"));
         var rows = new ArrayList<Element>();
         for (var odds : plan.fossils().subList(0, Math.min(3, plan.fossils().size()))) {
@@ -196,6 +226,7 @@ public final class FossilSolver implements Feature {
         boolean lost = plan.state() == FossilPlan.State.LOST;
         rows.add(Ui.row("Charges", Span.of(Integer.toString(charges), (lost ? Tone.DANGER : Tone.NEUTRAL).text()),
                 Span.of(" need " + plan.needed(), ThemeTokens.HUD_LABEL)));
+        if (!progress.isEmpty()) rows.add(Ui.row("Progress", progress));
         if (lost) rows.add(Ui.row("Finish", "Not possible", Tone.DANGER));
         else if (plan.finish() >= 0) rows.add(Ui.row("Finish", percent(plan.finish())));
         return Ui.card(Ui.header("Fossil"), rows);

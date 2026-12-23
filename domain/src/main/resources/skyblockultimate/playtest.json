@@ -4790,7 +4790,8 @@
             "Record with /sbu record, start an excavation",
             "Dig the blue tile each time until the end",
             "Close and reopen the menu halfway, if it lets you",
-            "On a second dig, waste charges on corners"
+            "On a second dig, waste charges on corners",
+            "Turn on No tooltip on dirt, hover dirt and dug tiles"
           ],
           "judge": [
             "One blue tile, never one already dug",
@@ -4798,7 +4799,8 @@
             "After the first fossil tile the card names one",
             "The named fossil is the one you get",
             "Not possible shows once charges are too few",
-            "Nothing shows before the start or after the end"
+            "Nothing shows before the start or after the end",
+            "Dirt has no tooltip, the card shows Progress"
           ],
           "features": [
             "mine-fossil"
