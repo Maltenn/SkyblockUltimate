@@ -32,6 +32,10 @@ class BudgetTest {
                 """.formatted(i, i, items));
         var shares = Bench.shares(Bench.recordings(Path.of(System.getProperty("sbu.recordings"))), folder, 2,
                 game -> game.kernel().services().get(Settings.class).set(CustomProfit.TRACKERS, lists.toString()));
+        assertEquals(List.of(), Budget.over(shares));
+    }
+
+    @Test
     void mixedCritterBodiesStayWithinBudget() {
         var facts = new ArrayList<TimedFact>();
         facts.add(new TimedFact(0, new Facts.HypixelHello("PRODUCTION")));
