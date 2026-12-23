@@ -549,6 +549,8 @@ Every "behind" row has an issue on the board with the label `todo`.
 
 - **Enderman sounds — ahead pending playback check.** Skyblocker has a single mute. Calls and hits have separate controls here, with per-sound spacing and a Voidgloom exception. SkyHanni and SBO lack this filter.
 
+- **Magma Boss phases — ahead pending live capture.** SkyHanni's ScoreboardEventMagmaBoss repeats the sidebar. We measure both bars, prompt the player to kill the magmas, expose phase changes to rules and offer a return line for participants. No equivalent phase reader found in Skyblocker or SBO. Check bar colours and formation order in the Magma Chamber.
+
 - **Party outlines — ahead pending live check.** SkyHanni matches names with one colour. We use roster UUIDs and selectable colours, preserve tag colours and exclude NPCs. Skyblocker and SBO lack this feature.
 
 - **Quieter mining sounds — ahead pending live playback.** SkyHanni mutes the heat warning outright, remembers the previous detector until another swap and requires visible corpse markers for Organ Donor. We keep a ten-second warning, limit the swap to one second, support hidden markers and count suppressed plays. Coleweight checks the held detector. Skyblocker has a detector solver and we found no equivalent set of filters in it or SBO.

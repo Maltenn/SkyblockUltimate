@@ -278,6 +278,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
 | `sidebar.footer` | verified | testkit recordings/live · `www.hypixel.net` |
+| `sidebar.combat.magma_boss` | observed | SkyHanni ScoreboardPattern.kt · Boss percentage |
+| `sidebar.combat.magma_soaked` | observed | SkyHanni ScoreboardPattern.kt · Damage Soaked header |
+| `sidebar.combat.magma_magmas` | observed | SkyHanni ScoreboardPattern.kt · Kill the Magmas header |
+| `sidebar.combat.magma_bar` | observed | SkyHanni ScoreboardPattern.kt · coloured segments |
+| `sidebar.combat.magma_forming` | observed | SkyHanni ScoreboardPattern.kt · forming or reforming |
+| `sidebar.combat.magma_health` | observed | SkyHanni ScoreboardPattern.kt · Boss Health header |
+| `sidebar.combat.magma_last` | observed | SkyHanni ScoreboardPattern.kt · remaining health out of 10M |
 | `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
 | `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
@@ -4112,6 +4119,17 @@ Observed `effects.gummy` from SkyHanni NonGodPotEffect.SMOLDERING and `item.comb
 ### Enderman audio
 
 The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` sounds from Skyblocker MuteEndermenSounds.java. Relative playback bypasses filtering. Whether Hypixel uses it here needs a live check.
+
+### Magma Chamber sidebar
+
+SkyHanni ScoreboardPattern.kt supplies seven OBSERVED keys under `sidebar.combat.magma_`
+(`boss`, `soaked`, `magmas`, `bar`, `forming`, `health`, `last`). Both the live mode and data
+id are `crimson_isle`. Cleaned lines identify the headers and final health even when
+the private-use heart disappears. `Sidebar.barPercent()` indexes whole segment rows by
+line number. It counts explicitly coloured segments other than grey (§7) as filled,
+rejects missing colours and makes colour-only changes observable. Only the very next
+line can supply a bar or health reading. A missing phase or fallback to just Boss gets
+one update of grace, capped at six ticks. A chamber exit clears immediately.
 
 ### Party outlines
 

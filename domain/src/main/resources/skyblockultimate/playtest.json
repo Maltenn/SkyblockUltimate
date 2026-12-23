@@ -7457,6 +7457,20 @@
           ]
         },
         {
+          "id": "magma_phase",
+          "title": "Magma Boss phases",
+          "optional": true,
+          "todo": [
+            "Turn on Boss return alert and enter the Magma Chamber",
+            "Record a split, reforming and the last phase, then leave"
+          ],
+          "judge": [
+            "Bar percentages and final health match the sidebar",
+            "One line on return, none on arrival, card clears on exit"
+          ],
+          "enable": ["combat.magma_boss"]
+        },
+        {
           "id": "ashfang",
           "title": "Ashfang",
           "todo": [

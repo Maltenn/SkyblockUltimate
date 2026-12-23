@@ -115,6 +115,18 @@ class SidebarParserTest {
     }
 
     @Test
+    void segmentColoursSurviveCleaningButUnknownOrMixedTextIsNotAReading() {
+        String bar = "▎".repeat(25);
+        var lines = List.of(GameText.of("§a§7" + bar),
+                new GameText(bar, "§a" + "▎".repeat(5) + "§r§7§l" + "▎".repeat(20)),
+                GameText.of("§e" + "▎".repeat(20) + "§7" + "▎".repeat(5)),
+                GameText.of("§c" + bar), GameText.of(bar), GameText.of("§a" + bar + " extra"));
+        var sidebar = parser.parse(new Facts.Scoreboard(GameText.EMPTY, lines)).sidebar();
+        assertEquals(java.util.Map.of(0, 0, 1, 20, 2, 80, 3, 100), sidebar.barPercent());
+        assertEquals(bar, sidebar.lines().get(0));
+    }
+
+    @Test
     void anEmptyOrStrangeSidebarIsNotAnError() {
         ParsedSidebar read = parse();
         assertTrue(read.sidebar().lines().isEmpty());

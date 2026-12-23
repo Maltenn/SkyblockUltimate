@@ -2359,6 +2359,14 @@ Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smolde
 
 `enderman_sounds.available` reports playback filter support and `enderman_sounds.active` reports a supported filter in force in the End.
 
+### Magma Boss phases
+
+`combat.magma_boss_phase` reads `boss`, `soaked`, `magmas`, `forming` or `last`. The trigger
+of the same name supplies `previous` and `phase` once per change after the first reading.
+`combat.magma_boss_percent`, `combat.magma_boss_soaked` and `combat.magma_boss_magmas`
+are whole percentages from 0 to 100, absent when their readings disappear. The optional
+line uses `combat.magma_boss.return_line`.
+
 ### Party outlines
 
 `combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.

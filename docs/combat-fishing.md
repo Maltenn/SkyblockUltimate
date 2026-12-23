@@ -984,6 +984,19 @@ Brood name-tag hiding, chat hiding outside the Sanctuary, Keeper fragment counti
 tracking, party sharing and aligning BossClock's separate 20/40 second estimates with the
 learned countdown remain follow-ups.
 
+### Magma Boss phases (`combat.magma_boss`)
+
+In the Magma Chamber on the Crimson Isle, one card takes the area boss slot ahead of the
+miniboss timer. It reads the fight from the sidebar. Boss health can appear alongside
+Soaked or Magmas. Each bar shows its coloured fraction as a percentage. Empty bars
+add no number. During a split the card says **Kill the magmas**. Forming and reforming
+share one phase. The last phase shows the server's remaining health out of 10M.
+
+**Boss return alert** starts off. Turn it on for one local line when the boss becomes
+active after forming, provided you saw a fight phase before formation on this visit.
+Walking out or warping clears the visit. The separate miniboss timer still handles respawns.
+Use the optional Magma Boss phases playtest to check the bars and transition order live.
+
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by

@@ -26,6 +26,8 @@ cocooned mob > combat.cocoon
 primordial cocoon > combat.cocoon
 bladesoul respawn > combat.crimson_minibosses
 magma boss timer > combat.crimson_minibosses
+magma damage soaked > combat.magma_boss
+magma boss return alert > combat.magma_boss
 when does barbarian duke spawn > combat.crimson_minibosses
 pablo flower > combat.crimson_npcs
 sirih sulphur > combat.crimson_npcs
