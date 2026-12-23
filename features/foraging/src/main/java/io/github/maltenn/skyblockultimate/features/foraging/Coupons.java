@@ -156,7 +156,8 @@ public final class Coupons implements Feature {
         if (rates.owned().isPresent()) affordable.set(rates.affordable());
         else affordable.clear();
         var first = rates.best().orElse(null);
-        mark(first == null ? null : first.item());
+        // Green says buy this: never on a page where even the best reward loses coins.
+        mark(first == null || first.rate().orElseThrow() <= 0 ? null : first.item());
         if (first == null) {
             best.clear();
             rate.clear();
