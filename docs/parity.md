@@ -80,8 +80,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 55 | cost2-performance | Second own-cost review of features/performance | #1252 | done: PR #1256 |
 | 56 | bench-scenes | Bench scenes for inventory, Diana and Rift costs, with limits (bench only) | #1237 | done: PR #1241 |
 | 57 | cost-kuudra | Kuudra supplies and spots, Crimson quests, Kuudra keys and the Bestiary page made cheaper | #1253 | done: PR #1256 |
-| 58 | bench-areas | Bench scenes with limits for menus, Kuudra, crowds, dungeons, Garden and mining, so the costs cut on 2026-12-23 cannot come back unseen (bench only; brief bench-areas.md) | open one | next |
-| 59 | cost-shared | Costs in core, combat and foraging that the reviews measured and left (limits merged once per warp, icon marks, mob health; brief cost-shared.md) | open one | next |
+| 58 | bench-areas | Bench scenes with limits for menus, Kuudra, crowds, dungeons, Garden and mining, so the costs cut on 2026-12-23 cannot come back unseen (bench only; brief bench-areas.md) | #1258 | claude |
+| 59 | cost-shared | Costs in core, combat and foraging that the reviews measured and left (limits merged once per warp, icon marks, mob health; brief cost-shared.md) | #1259 | claude |
 
 ## Milestones
 
