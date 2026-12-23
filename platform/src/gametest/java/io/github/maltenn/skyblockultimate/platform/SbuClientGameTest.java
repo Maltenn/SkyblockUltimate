@@ -3532,6 +3532,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         .anyMatch(row -> row.getString().contains("Local lore")));
                 var stand = new net.minecraft.world.entity.decoration.ArmorStand(client.level,
                         client.player.getX(), client.player.getY(), client.player.getZ() + 1);
+                stand.setId(-1115); // the renderer refuses an entity without one
                 stand.setCustomName(source);
                 stand.setCustomNameVisible(true);
                 var state = client.getEntityRenderDispatcher().getRenderer(stand).createRenderState(stand, 1f);
