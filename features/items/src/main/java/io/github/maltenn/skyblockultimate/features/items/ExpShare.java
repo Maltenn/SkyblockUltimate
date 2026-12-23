@@ -52,6 +52,7 @@ public final class ExpShare implements Feature {
     public static final ValueKey<Boolean> DIANA = ValueKey.of(ID + "_diana", Boolean.class);
     static final ValueKey<ExpShareView> VIEW = ValueKey.of(ID + "_view", ExpShareView.class);
     static final ValueKey<Boolean> BORROWED = ValueKey.of("mayor.perk.sharing_is_caring.active", Boolean.class);
+    static final ValueKey<String> JERRY_MAYOR = ValueKey.of("mayor.jerry_mayor", String.class);
     static final ValueKey<AttributeLevels> ATTR = ValueKey.of("foraging.attr_table", AttributeLevels.class);
     private static final ValueKey<String> NAME = ValueKey.of("pet.name", String.class);
     private static final ValueKey<String> TIER = ValueKey.of("pet.rarity", String.class);
@@ -100,6 +101,7 @@ public final class ExpShare implements Feature {
             context.own(values.observe(key.id(), ignored -> refresh()));
         }
         context.own(values.observe(BORROWED, ignored -> perk()));
+        context.own(values.observe(JERRY_MAYOR, ignored -> perk()));
         context.on(ElectionUpdated.class, ignored -> perk());
         context.on(MenuChanged.class, event -> {
             lastPanel = null;
@@ -164,10 +166,17 @@ public final class ExpShare implements Feature {
         return ExpSharePatterns.PERK.compiled().matcher(perk.name()).matches();
     }
 
+    /** Empty while Jerry borrows perks from a mayor nobody has read in the calendar yet. */
+    private Optional<Boolean> elected(Election.Snapshot term) {
+        if (term.perks().stream().anyMatch(ExpShare::sharing)
+                || term.minister().map(m -> sharing(m.perk())).orElse(false)) return Optional.of(true);
+        if (!term.name().equalsIgnoreCase("Jerry")) return Optional.of(false);
+        return values.get(JERRY_MAYOR).filter(name -> !name.isEmpty()).map("Diana"::equalsIgnoreCase);
+    }
+
     private void perk() {
         Optional<Boolean> next = values.get(BORROWED).filter(Boolean::booleanValue).or(() ->
-                election.snapshot().map(s -> s.perks().stream().anyMatch(ExpShare::sharing)
-                        || s.minister().map(m -> sharing(m.perk())).orElse(false)));
+                election.snapshot().flatMap(this::elected));
         boolean changed = !baseline && next.isPresent() && history.last.isPresent() && !history.last.equals(next);
         history.last = next;
         baseline = next.isEmpty();
