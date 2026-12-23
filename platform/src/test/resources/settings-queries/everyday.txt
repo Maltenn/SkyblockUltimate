@@ -1,0 +1,155 @@
+# What players type for the everyday features, before looking at how search ranks them.
+alpha server > everyday.alpha_notice
+test server stats separate > everyday.alpha_notice
+someone outbid me > everyday.auctions
+my auction sold > everyday.auctions
+ah alerts > everyday.auctions
+afk limbo > everyday.away
+how long was i in limbo > everyday.away
+got kicked from skyblock > everyday.away
+beacon fuel > everyday.beacon
+beacon empty > everyday.beacon
+cookie bits > everyday.bits
+how long until my bits are done > everyday.bits
+which cakes am i missing > everyday.cakes
+new year cake bag > everyday.cakes
+cake reminder > everyday.cakes
+math in chat > everyday.calculator
+calculator sign > everyday.calculator
+f5 skip front view > everyday.camera_views
+third person > everyday.camera_views
+carnival tickets > everyday.carnival
+fruit digging > everyday.carnival
+zombie shootout > everyday.carnival
+rare drop > everyday.chat_alerts
+rng drop alert > everyday.chat_alerts
+server restart warning > everyday.chat_alerts
+discord bot in guild chat > everyday.chat_bridge
+guild bridge > everyday.chat_bridge
+which chat am i in > everyday.chat_channel
+typed in guild chat by accident > everyday.chat_channel
+shorten chat messages > everyday.chat_compact
+potion messages > everyday.chat_compact
+bestiary messages > everyday.chat_compact
+click yes in chat > everyday.chat_confirm
+npc options > everyday.chat_confirm
+hide spam > everyday.chat_filter
+stop lobby join messages > everyday.chat_filter
+kill combo spam > everyday.chat_filter
+hide watchdog > everyday.chat_filter
+autopet messages > everyday.chat_filter
+chat filter > everyday.chat_filter
+hide ranks in chat > everyday.chat_format
+timestamps > everyday.chat_format
+chat time > everyday.chat_format
+bold text in chat > everyday.chat_markdown
+spoiler > everyday.chat_markdown
+see chat while walking > everyday.chat_peek
+same message over and over > everyday.chat_repeat
+repeated messages > everyday.chat_repeat
+coins per hour > everyday.coin_tracker
+how much money am i making > everyday.coin_tracker
+collection log > everyday.collection_log
+all my rare drops > everyday.collection_log
+ping > everyday.connection
+tps > everyday.connection
+why am i lagging > everyday.connection
+lag > everyday.connection
+ability cooldown > everyday.cooldowns
+when can i use my ability again > everyday.cooldowns
+legion > everyday.distance_enchants
+bobbin time > everyday.distance_enchants
+god potion > everyday.effects
+godpot running out > everyday.effects
+potion timer > everyday.effects
+event countdown > everyday.event_timers
+when is dark auction > everyday.event_timers
+skyblock clock > everyday.event_timers
+speed cap > everyday.extra_stats
+drowning > everyday.extra_stats
+absorption > everyday.extra_stats
+fire sale > everyday.fire_sale
+glacial cave ice treasure > everyday.frozen_treasure
+frozen tresure > everyday.frozen_treasure
+inventory full > everyday.full_inventory
+free slots > everyday.full_inventory
+invetory full warning > everyday.full_inventory
+gift > everyday.gifts
+white gift profit > everyday.gifts
+primal fear > everyday.great_spook
+great spook > everyday.great_spook
+wrong griffin > everyday.griffin_check
+forgot griffin pet > everyday.griffin_check
+rabbit collection > everyday.hoppity_collection
+missing rabbits > everyday.hoppity_collection
+hide hud until key > everyday.hud_layer
+show cards while holding a key > everyday.hud_layer
+hidden jerry > everyday.jerry
+jerrypocalypse > everyday.jerry
+where is the jerry > everyday.jerry_marker
+magic power > everyday.magical_power
+tuning points > everyday.magical_power
+mp > everyday.magical_power
+who is mayor > everyday.mayor
+election > everyday.mayor
+party list > everyday.party
+party members > everyday.party
+loot share range > everyday.party
+pet level > everyday.pet
+pet xp > everyday.pet
+item pickup > everyday.pickup_log
+what did i just pick up > everyday.pickup_log
+profile viewer > everyday.profile
+networth > everyday.profile
+pv > everyday.profile
+ironman icon > everyday.profile_icons
+who is ironman in chat > everyday.profile_icons
+how long is the queue > everyday.queue
+buttons on inventory > everyday.quicknav
+menu tabs > everyday.quicknav
+arrows > everyday.quiver
+out of arrows > everyday.quiver
+command wheel > everyday.radial
+pie menu > everyday.radial
+raffle > everyday.raffle
+century cake tasks > everyday.raffle
+copy screenshot to clipboard > everyday.screenshots
+f2 > everyday.screenshots
+season > everyday.season_locked
+is this event active > everyday.season_locked
+been on this server before > everyday.server_history
+last lobby > everyday.server_history
+send message with a key > everyday.share
+share to party > everyday.share
+skill xp > everyday.skill_tracker
+xp per hour > everyday.skill_tracker
+farming level time > everyday.skill_tracker
+level instead of xp bar > everyday.skyblock_level_bar
+skyblock level bar > everyday.skyblock_level_bar
+skyblock xp > everyday.skyblock_xp
+sb level up > everyday.skyblock_xp
+custom sounds > everyday.sounds
+alerts too loud > everyday.sounds
+mute mod sounds > everyday.sounds
+change ding sound > everyday.sounds
+trick or treat > everyday.spooky
+candy > everyday.spooky
+hide server id > everyday.streamer_mode
+streaming > everyday.streamer_mode
+hide coords > everyday.streamer_mode
+show tab list on hud > everyday.tab_widgets
+tab widget > everyday.tab_widgets
+time tower > everyday.time_tower
+chocolate factory boost > everyday.time_tower
+stopwatch > everyday.timers
+countdown > everyday.timers
+to do list > everyday.todos
+daily reminder > everyday.todos
+short warp > everyday.warp_alias
+/crypt > everyday.warp_alias
+rain > everyday.weather
+when does it rain > everyday.weather
+jerrys workshop > everyday.winter
+reindrake > everyday.winter
+zoom > everyday.zoom
+optifine zoom > everyday.zoom

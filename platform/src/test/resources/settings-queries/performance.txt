@@ -1,0 +1,38 @@
+hide armor > performance.armor
+other players armour > performance.armor
+lightning > performance.clutter
+hide xp orbs > performance.clutter
+falling blocks > performance.clutter
+hide dead mobs > performance.dead
+death animation > performance.dead
+hide far away mobs > performance.distance
+render distance entities > performance.distance
+bigger items on ground > performance.drop_size
+item size > performance.drop_size
+fire on screen > performance.fire
+low fire > performance.fire
+hide other peoples bobbers > performance.fishing
+fishing lag > performance.fishing
+small hand > performance.held_item
+swing speed > performance.held_item
+sword too big > performance.held_item
+hide other players > performance.limits
+damage numbers > performance.limits
+more fps > performance.limits
+fps boost > performance.limits
+fullbright > performance.night_vision
+gamma > performance.night_vision
+too dark > performance.night_vision
+particles > performance.particles
+block break particles > performance.particles
+too many particals > performance.particles
+clouds > performance.sky
+turn off clouds > performance.sky
+sludge > performance.sludge
+crowd fps > performance.smart_skip
+ghost entities > performance.stale
+stuck name tags > performance.stale
+hide potion icons > performance.status_icons
+effect icons top right > performance.status_icons
+stereo pants > performance.stereo
+annoying music pants > performance.stereo

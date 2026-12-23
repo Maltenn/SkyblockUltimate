@@ -1,0 +1,2 @@
+mouse jumps to middle > menus.keep_cursor
+cursor resets when menu opens > menus.keep_cursor

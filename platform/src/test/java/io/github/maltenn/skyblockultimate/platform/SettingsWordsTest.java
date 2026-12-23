@@ -5,10 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -16,6 +24,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.TreeMap;
@@ -37,11 +46,18 @@ class SettingsWordsTest {
     /** How far down the results a feature may be and still count as found. */
     private static final int IN_REACH = 3;
 
+    /** Areas whose settings are checked for switches that are missing from the screen. Add an area once it is clean. */
+    private static final Set<String> ALL_LISTED = Set.of("everyday", "performance", "social");
+    /** Not switches: what these features remember between sessions. */
+    private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
+            "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
+            "everyday.weather.learned");
+
     private static final List<ModuleDescriptor> MODULES = modules();
     private static final Map<String, String> TEXT = new HashMap<>();
     private static final List<String> TWICE = new ArrayList<>();
-    private static final SettingsCatalog CATALOG = new SettingsCatalog(MODULES,
-            (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
+    /** Reads its words when it is made, so only after {@link #TEXT} is filled. */
+    private static final SettingsCatalog CATALOG;
 
     static {
         try (Stream<Path> spaces = Files.list(ASSETS)) {
@@ -59,11 +75,17 @@ class SettingsWordsTest {
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);
         }
+        CATALOG = new SettingsCatalog(MODULES, (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
     }
 
     private static List<ModuleDescriptor> modules() {
         List<ModuleDescriptor> out = new ArrayList<>();
         ServiceLoader.load(ModuleProvider.class).forEach(p -> out.addAll(p.modules()));
+        // The parts of the mod that live in this project. Their descriptions need no running game.
+        out.add(Appearance.module(() -> null,
+                new NpcDialogueHost(() -> null, () -> false, Optional::empty, () -> null).feature()));
+        out.add(ChatCopy.module());
+        out.add(CursorKeeper.module());
         return out;
     }
 
@@ -118,11 +140,45 @@ class SettingsWordsTest {
         rows(SettingsCatalog.Kind.OPTION).forEach(r -> byFeature
                 .computeIfAbsent(r.feature().id().value(), k -> new ArrayList<>()).add(r));
         byFeature.forEach((feature, options) -> {
+            if (options.getFirst().module().equals("appearance")) {
+                return; // A list of looks with pictures, kept whole on purpose (SettingsCatalog.split).
+            }
             int shown = SettingsCatalog.split(options).main().size();
             if (shown > MOST_IN_SIGHT) {
                 problems.add(feature + " shows " + shown + " of " + options.size() + ": mark fine tuning with .more()");
             }
         });
+        none(problems);
+    }
+
+    /**
+     * Only a feature's public settings reach the settings screen. A switch a player should have and nobody can find
+     * is a bug; what a feature merely remembers through the settings file is named in {@link #STORED}.
+     */
+    @Test
+    void noSwitchIsMissingFromTheScreen() throws ReflectiveOperationException {
+        List<String> problems = new ArrayList<>();
+        for (ModuleDescriptor module : MODULES) {
+            if (!ALL_LISTED.contains(module.id().value())) {
+                continue;
+            }
+            for (FeatureDescriptor feature : module.features()) {
+                String id = feature.id().value();
+                Set<String> listed = new HashSet<>();
+                feature.settings().get().forEach(s -> listed.add(s.id().value()));
+                for (Field field : feature.factory().get().getClass().getDeclaredFields()) {
+                    if (field.getType() != Setting.class || !Modifier.isStatic(field.getModifiers())) {
+                        continue;
+                    }
+                    field.setAccessible(true);
+                    String setting = ((Setting<?>) field.get(null)).id().value();
+                    if (setting.startsWith(id + ".") && !setting.equals(id + ".enabled") && !listed.contains(setting)
+                            && !STORED.contains(setting)) {
+                        problems.add(setting + ": make the field public, or name it in STORED");
+                    }
+                }
+            }
+        }
         none(problems);
     }
 
