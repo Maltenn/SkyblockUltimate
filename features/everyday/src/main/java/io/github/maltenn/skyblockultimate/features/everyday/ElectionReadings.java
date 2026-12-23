@@ -26,11 +26,12 @@ final class ElectionReadings {
     /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern SECTION = TextPattern.of("menu.calendar.jerry_perks",
             "Perkpocalypse Perks:", "Perkpocalypse Perks:");
-    // Calendar lore can identify the borrowed mayor by a perk instead of naming them. Perk names: SkyHanni MayorData.kt.
+    // Calendar lore can identify the borrowed mayor by a perk instead of naming them. Perk names: SkyHanni MayorData.kt;
+    // Frenzied Growth: notes of patch 0.28.
     static final Map<String, List<String>> BORROWED = Map.of(
             "Aatrox", List.of("SLASHED Pricing", "Slayer XP Buff", "Pathfinder"),
             "Cole", List.of("Prospection", "Mining XP Buff", "Mining Fiesta", "Molten Forge"),
-            "Diana", List.of("Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Sharing is Caring"),
+            "Diana", List.of("Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Frenzied Growth", "Sharing is Caring"),
             "Diaz", List.of("Volume Trading", "Shopping Spree", "Stock Exchange", "Long Term Investment"),
             "Finnegan", List.of("Grand Feast", "GOATed", "Blooming Business", "Pest Eradicator"),
             "Foxy", List.of("Sweet Benevolence", "A Time for Giving", "Chivalrous Carnival",

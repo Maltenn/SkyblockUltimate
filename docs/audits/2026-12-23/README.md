@@ -41,6 +41,8 @@
 | [Cheaper Bestiary, Kuudra and Crimson Isle](r19-1256-combat.md) | PR 1256, combat |
 | [Cheaper foraging and performance](r19-1256-foraging.md) | PR 1256, foraging, performance |
 | [Stress test fixes](r20-1260-stress.md) | PR 1260 |
+| [Cheaper shared code, bench limits](r21-1262-shared.md) | PR 1262 |
+| [Pet XP after patch 0.28](r21-pet-growth.md) | pet leveling, effects, mayors |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before

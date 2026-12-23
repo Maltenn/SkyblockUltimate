@@ -10,7 +10,7 @@ import java.util.OptionalLong;
 record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, OptionalDouble buy,
                      OptionalDouble lowest, OptionalDouble median, OptionalLong net, OptionalLong gain,
                      OptionalDouble coinsPerXp, boolean rough) {
-    static PetLevelQuote step(String type, Rarity tier, int from, int to, Prices prices, double multiplier) {
+    static PetLevelQuote step(String type, Rarity tier, int from, int to, Prices prices) {
         String base = type + ";" + tier.ordinal();
         String start = from == 1 ? base : base + "+" + from;
         OptionalDouble buy = valid(prices.lowestBin(start));
@@ -29,7 +29,7 @@ record PetLevelQuote(String key, int fromLevel, int toLevel, double xp, Optional
         var gain = net.isPresent() && buy.isPresent()
                 ? OptionalLong.of(net.getAsLong() - Math.round(buy.getAsDouble())) : OptionalLong.empty();
         var curve = new PetLeveling(type, tier);
-        double xp = multiplier > 0 ? (curve.totalFor(to) - curve.totalFor(from)) / multiplier : 0;
+        double xp = curve.totalFor(to) - curve.totalFor(from);
         double rate = xp > 0 ? gain.orElse(0) / xp : Double.NaN;
         return new PetLevelQuote(key, from, to, xp, buy, lowest, median, net, gain,
                 gain.isPresent() && Double.isFinite(rate) ? OptionalDouble.of(rate) : OptionalDouble.empty(),

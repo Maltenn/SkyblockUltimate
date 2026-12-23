@@ -19,7 +19,7 @@ final class EffectBook {
     static final String GOD = "God Potion";
     private static final Set<String> BUNDLE = Set.of("Speed", "Strength", "Haste", "Jump Boost",
             "Regeneration", "Night Vision", "Fire Resistance", "Water Breathing", "Resistance",
-            "Critical", "Magic Find", "Pet Luck", "Experience", "Rabbit", "Archery");
+            "Critical", "Magic Find", "Pet Luck", "Pet Growth", "Experience", "Rabbit", "Archery");
     private static final Set<String> MIXINS = Set.of("Hot Chocolate", "Zombie Brain", "Spider Egg", "Deepterror",
             "Wolf Fur", "Spirit", "End Portal Fumes", "Gabagoey");
     private final Map<String, Timer> timers = new LinkedHashMap<>();

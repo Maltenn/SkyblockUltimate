@@ -179,8 +179,8 @@ public final class PetLevelProfit implements Feature {
         return type.endsWith("_DRAGON_EGG") ? type.substring(0, type.length() - "_EGG".length()) : type;
     }
 
-    private PetLevelQuote full(String type, Rarity tier, double factor) {
-        return PetLevelQuote.step(type, tier, 1, new PetLeveling(type, tier).cap(), prices, factor);
+    private PetLevelQuote full(String type, Rarity tier) {
+        return PetLevelQuote.step(type, tier, 1, new PetLeveling(type, tier).cap(), prices);
     }
 
     private void refreshActive() {
@@ -193,7 +193,7 @@ public final class PetLevelProfit implements Feature {
             return;
         }
         String type = typeOf(name);
-        var quote = full(type, tier.get(), 1);
+        var quote = full(type, tier.get());
         quote.gain().ifPresentOrElse(gain::set, gain::clear);
         quote.coinsPerXp().ifPresentOrElse(perXp::set, perXp::clear);
         var curve = new PetLeveling(type, tier.get());
@@ -207,7 +207,7 @@ public final class PetLevelProfit implements Feature {
     private void refresh() {
         refreshActive();
         picks = CANDIDATES.picks().stream().map(p -> new Row(p.type(), p.tier(), 0,
-                        full(p.type(), p.tier(), p.multiplier())))
+                        full(p.type(), p.tier())))
                 .filter(Row::priced).sorted(Row.ORDER).toList();
         if (picks.isEmpty()) {
             best.clear();
@@ -266,7 +266,7 @@ public final class PetLevelProfit implements Feature {
         long limit = settings.get(ROWS);
         // Prorating gain by remaining XP and dividing by that XP cancels the remaining fraction.
         contents.items().stream().flatMap(item -> item.pet().stream()).filter(PetLevelProfit::valid)
-                .map(p -> new Row(p.type(), p.tier(), p.exp(), full(p.type(), p.tier(), 1)))
+                .map(p -> new Row(p.type(), p.tier(), p.exp(), full(p.type(), p.tier())))
                 .filter(row -> row.priced() && row.exp() < row.quote().xp()).sorted(Row.ORDER)
                 .limit(limit).map(Row::render).forEach(rows::add);
         if (settings.get(PICKS) && !picks.isEmpty()) {
@@ -299,7 +299,7 @@ public final class PetLevelProfit implements Feature {
 
     private List<TooltipLine> lines(PetInfo pet, boolean shift) {
         var curve = new PetLeveling(pet.type(), pet.tier());
-        var first = PetLevelQuote.step(pet.type(), pet.tier(), 1, 100, prices, 1);
+        var first = PetLevelQuote.step(pet.type(), pet.tier(), 1, 100, prices);
         if (first.net().isEmpty() && curve.cap() == 100) {
             // Keep the compact Shift-only XP view clean for pets with no market data at all.
             if (!shift || first.buy().isEmpty() && settings.get(PetXp.SHIFT_ONLY)) return List.of();
@@ -312,7 +312,7 @@ public final class PetLevelProfit implements Feature {
         boolean max = progress.level() == curve.cap();
         var last = first;
         if (curve.cap() == 200 && (shift || max)) {
-            last = PetLevelQuote.step(pet.type(), pet.tier(), 100, 200, prices, 1);
+            last = PetLevelQuote.step(pet.type(), pet.tier(), 100, 200, prices);
             if (shift) step(lines, last, true);
         }
         if (max) {
@@ -373,7 +373,7 @@ public final class PetLevelProfit implements Feature {
         Instant previous = notices.get(type);
         if (previous != null && now.isBefore(previous.plusSeconds(60))) return;
         notices.put(type, now);
-        var quote = tier.map(t -> full(type, t, 1));
+        var quote = tier.map(t -> full(type, t));
         long net = quote.map(q -> q.net().orElse(0)).orElse(0L);
         long delta = quote.map(q -> q.gain().orElse(0)).orElse(0L);
         triggers.fire(Id.of("items.pet_maxed"), Map.of("pet", name, "type", type, "tier",

@@ -57,6 +57,7 @@ class EffectBookTest {
         book.set("Future Buff", 400, "menu", 0);
         assertEquals(3, book.active(0).size());
         assertEquals("god", EffectBook.group("Speed"));
+        assertEquals("god", EffectBook.group("Pet Growth"), "Pet Luck until patch 0.28");
         assertEquals("mixin", EffectBook.group("Hot Chocolate"));
         assertEquals("other", EffectBook.group("Future Buff"));
         EffectBook restored = new EffectBook();
