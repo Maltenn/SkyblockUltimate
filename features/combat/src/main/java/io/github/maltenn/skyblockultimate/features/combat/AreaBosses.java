@@ -183,7 +183,9 @@ public final class AreaBosses implements Feature {
         listen(context, "combat_3", DOWN, (match, now) -> clock.dragonDown(now));
         listen(context, "combat_1", CALLING, (match, now) -> awakens(match) ? clock.summon(false, now) : null);
         listen(context, "combat_1", CRYSTAL, (match, now) -> clock.summon(true, now));
-        listen(context, "combat_1", BOSS, (match, now) -> clock.arachneSpawn(now));
+        // Her awakening lines belong to the summoning. The countdown still runs, she is not here yet.
+        listen(context, "combat_1", BOSS, (match, now) ->
+                ArachnePatterns.AWAKENING.compiled().matcher(match.text()).matches() ? null : clock.arachneSpawn(now));
         listen(context, "combat_1", DEAD, (match, now) -> clock.arachneDown(now));
         hud(context);
     }
