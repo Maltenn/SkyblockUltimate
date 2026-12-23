@@ -26,6 +26,10 @@ keeps its history. **The closed modules do not live here**: they go in the priva
 | `launcher/core/examples/manifest_tool.rs` | `keygen`, `sign`, and `dev` (unsigned manifest from local jars) |
 | `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests, then the installer (`skyblock-ultimate-setup-windows`) and the bare `.exe` uploaded as build artifacts |
 
+The page has its own tests, `tools/launcher/test/ui.test.mjs`: the real page in a browser against a stand-in
+for the commands of `app/src/main.rs`. They need Playwright (`npm i -g playwright`, or `PLAYWRIGHT=<node_modules>`)
+and are skipped without it, as in CI today. A command that changes in `main.rs` changes there too.
+
 Build: Rust stable (1.85 or newer) in `launcher/`: `cargo test --workspace`, run the app with
 `cargo run -p skyblock-ultimate-launcher`. Linux needs the WebKitGTK 4.1 packages (see the
 workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11 ships with.
