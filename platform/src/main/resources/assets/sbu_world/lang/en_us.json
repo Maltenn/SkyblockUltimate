@@ -447,7 +447,7 @@
   "skyblockultimate.feature.world.rift_time.words": "timer how long remaining out of kicked hearts left wizard",
   "skyblockultimate.setting.world.rift_time.thresholds": "Warn at, seconds left",
   "skyblockultimate.setting.world.rift_time.thresholds.desc": "The last number is the big message. The ones before are a small line.",
-  "skyblockultimate.setting.world.rift_time.title": "Big message for the last warning",
+  "skyblockultimate.setting.world.rift_time.title": "Show the warnings on screen",
   "skyblockultimate.setting.world.rift_time.changes": "Show time won and lost",
   "skyblockultimate.setting.world.rift_time.real_time": "Show real time when it runs slowly",
   "skyblockultimate.feature.world.rift_timite": "Timite mining",
