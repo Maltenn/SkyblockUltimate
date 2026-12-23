@@ -199,6 +199,7 @@ final class ListsGameTest {
         context.runOnClient(c -> {
             c.options.guiScale().set(value);
             c.resizeGui();
+            if (c.getWindow().getGuiScale() != value && value > 0) c.getWindow().setGuiScale(value);
         });
         context.waitTicks(3);
     }
