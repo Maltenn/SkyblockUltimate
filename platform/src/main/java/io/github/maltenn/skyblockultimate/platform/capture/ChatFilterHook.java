@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -52,6 +53,48 @@ public final class ChatFilterHook {
         return plain;
     }
 
+    private static Component pending;
+    private static ChatFilter.Decision block;
+
+    /** Never buffer or cancel chat. Only collapse a complete block after vanilla added its last line. */
+    public static void displayed(ChatStyle.View view) {
+        if (pending == null) return;
+        Component expected = pending;
+        pending = null;
+        var decision = block;
+        block = null;
+        try {
+            var messages = view.sbu$messages();
+            if (!messages.isEmpty() && messages.getFirst().content() == expected && compact(messages, decision))
+                view.sbu$refresh();
+        } catch (RuntimeException | LinkageError error) {
+            LOG.warn("Could not compact chat block", error);
+        }
+    }
+
+    static boolean compact(List<GuiMessage> messages, ChatFilter.Decision decision) {
+        var lines = decision.block();
+        if (lines.isEmpty() || messages.size() < lines.size()) return false;
+        var original = Component.empty();
+        for (int i = 0; i < lines.size(); i++) {
+            var row = messages.get(lines.size() - 1 - i);
+            Component text = row.content();
+            if (row.signature() != null || !lines.get(i).equals(beforeLayout(text, GameTexts.plain(text)))
+                    || text.<Boolean>visitUnbounded((style, part) -> style.getClickEvent() != null || style.getHoverEvent() != null
+                            ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent()) return false;
+            if (i > 0) original.append("\n");
+            original.append(text);
+        }
+        var top = messages.getFirst();
+        var summary = Component.literal(decision.replacement().orElseThrow())
+                .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(original)));
+        var result = new GuiMessage(top.addedTime(), summary, null, top.source(), top.tag());
+        messages.set(0, result);
+        messages.subList(1, lines.size()).clear();
+        return true;
+    }
+
+    private final ChatFolds folds = new ChatFolds();
     private final ChatFilterRegistry filter;
     private final BooleanSupplier onSkyblock;
     private Component lastMessage;
@@ -68,12 +111,22 @@ public final class ChatFilterHook {
     }
 
     public void register() {
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !decide(message).hide());
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            if (overlay) return true;
+            lastMessage = null;
+            return !decide(message).hide();
+        });
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
             if (overlay) {
                 return message;
             }
             ChatFilter.Decision decision = decide(message);
+            if (!decision.block().isEmpty()) {
+                pending = message;
+                block = decision;
+                return message;
+            }
+            if (folds.replacement != null) return folds.replacement;
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
                     if (decision.decorates()) return arriving(message, lastPlain, decision);
@@ -304,12 +357,17 @@ public final class ChatFilterHook {
             return lastDecision;
         }
         lastMessage = message;
+        folds.replacement = null;
         lastDecision = ChatFilter.Decision.KEEP;
         if (filter.isEmpty() || !onSkyblock.getAsBoolean()) {
+            folds.clear();
             return lastDecision;
         }
         try {
             lastPlain = GameTexts.plain(message);
+            folds.accept(filter, message, lastPlain);
+            if (folds.hidden) return lastDecision = ChatFilter.Decision.HIDE;
+            if (folds.replacement != null) return lastDecision;
             lastDecision = filter.decide(lastPlain, capture.gameHover());
         } catch (RuntimeException | LinkageError e) {
             if (!failed) {

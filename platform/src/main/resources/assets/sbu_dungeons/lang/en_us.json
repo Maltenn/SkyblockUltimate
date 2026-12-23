@@ -558,5 +558,8 @@
   "skyblockultimate.feature.dungeons.weirdos.words": "riddle npc lying truth chest 3 weirdos solver puzzle liar",
   "skyblockultimate.setting.dungeons.weirdos.mark_world": "Mark the right one",
   "skyblockultimate.setting.dungeons.weirdos.mark_chest": "Mark the chest",
-  "skyblockultimate.setting.dungeons.weirdos.mark_wrong": "Mark the wrong ones"
+  "skyblockultimate.setting.dungeons.weirdos.mark_wrong": "Mark the wrong ones",
+  "skyblockultimate.feature.dungeons.rng_meter": "Catacombs RNG meter",
+  "skyblockultimate.feature.dungeons.rng_meter.desc": "Shows floor and progress in the menu, and reminds you once when a floor has no drop chosen.",
+  "skyblockultimate.feature.dungeons.rng_meter.words": "rng drop, selected drop, meter score, floor drop, pity, reminder"
 }

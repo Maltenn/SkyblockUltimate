@@ -46,6 +46,8 @@ public final class GuardMenus {
     }
 
     static void registerButtons(PatternCatalog catalog) {
+        catalog.observed("SkyHanni GuardianReminder.kt",
+                io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.EXPERIMENT_TABLE);
         catalog.observed("Skyblocker ItemProtection.java / SkyHanni ShiftClickNpcSell.kt", SHOP);
         catalog.observed("Skyblocker ItemProtection.java", ALL);
         catalog.observed("SkyHanni VisitorRewardWarning.kt, VisitorListener.kt", OFFER);

@@ -165,6 +165,34 @@ class TotemOfCorruptionTest {
     }
 
     @Test
+    void onlyTheSelectedVisibleTotemCoversWitchParticles() {
+        var limits = game.services().renderLimits();
+        stack(1, "Alex", "38s");
+        settings.set(OWN_ONLY, false);
+        assertTrue(limits.current().local().particles().isEmpty());
+        settings.set(HIDE_PARTICLES, true);
+        assertEquals(0, limits.current().local().particles().iterator().next().center().x());
+        read(1, tag(1, "Totem of Corruption", 0, 64), tag(2, "Owner: Alex", 0, 65),
+                tag(4, "Totem of Corruption", 20, 64), tag(5, "Owner: Me", 20, 65), tag(6, "45s", 20, 66));
+        var spots = limits.current().local().particles();
+        assertEquals(1, spots.size());
+        var selected = spots.iterator().next();
+        assertEquals(20, selected.center().x());
+        assertEquals(2, selected.radius());
+        assertEquals(java.util.Set.of("minecraft:witch"), selected.types());
+        settings.set(RING, false);
+        assertTrue(limits.current().local().particles().isEmpty());
+        settings.set(RING, true);
+        assertEquals(spots, limits.current().local().particles());
+        settings.set(RING_COLOR, "00112233");
+        assertTrue(limits.current().local().particles().isEmpty());
+        settings.set(RING_COLOR, "");
+        assertEquals(spots, limits.current().local().particles());
+        advance(46);
+        assertTrue(limits.current().local().particles().isEmpty());
+    }
+
+    @Test
     void otherPlayersAndOwnFirst() {
         stack(1, "Alex", "38s");
         assertTrue(values.get(COUNT).isEmpty());

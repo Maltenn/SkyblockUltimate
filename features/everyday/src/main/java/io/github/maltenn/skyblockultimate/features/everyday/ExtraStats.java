@@ -40,6 +40,7 @@ public final class ExtraStats implements Feature {
     /** Off by default so the card stays away while nothing is happening. */
     public static final Setting<Boolean> SPEED_ALWAYS = Setting.toggle(PREFIX + "speed_always", false);
     public static final Setting<Boolean> OXYGEN = Setting.toggle(PREFIX + "oxygen", true);
+    public static final Setting<Boolean> MEASURED = Setting.toggle(PREFIX + "measured_air", true);
     public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", true);
     public static final Setting<Boolean> SHOW_ABSORPTION = Setting.toggle(PREFIX + "absorption", true);
     public static final Setting<Long> CAP = Setting.wholeNumber(PREFIX + "speed_cap", 0, 0, 1000);
@@ -58,6 +59,7 @@ public final class ExtraStats implements Feature {
     private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(ARMOR_HELMET, ARMOR_CHESTPLATE,
             ARMOR_LEGGINGS, ARMOR_BOOTS);
     private final StatMath.Arm dive = new StatMath.Arm();
+    private long airLife = Long.MIN_VALUE;
     private final StatMath.Arm debuff = new StatMath.Arm();
     private Settings settings;
     private Values values;
@@ -102,7 +104,7 @@ public final class ExtraStats implements Feature {
             context.own(values.observe(key, ignored -> update()));
         }
         for (var setting : List.of(SHOW_SPEED, SPEED_ALWAYS, OXYGEN, SHOW_VITALITY, SHOW_ABSORPTION, CAP, AIR_ALERT,
-                AIR_SECONDS, AIR_SOUND, VITALITY_ALERT)) {
+                AIR_SECONDS, AIR_SOUND, MEASURED, VITALITY_ALERT)) {
             context.own(settings.onChange(setting, ignored -> update()));
         }
         context.on(PetReading.class, event -> {
@@ -135,6 +137,7 @@ public final class ExtraStats implements Feature {
         live = tabSpeed = OptionalLong.empty();
         vitals = Optional.empty();
         dive.update(false, true);
+        airLife = Long.MIN_VALUE;
         debuff.update(false, true);
     }
 
@@ -194,7 +197,7 @@ public final class ExtraStats implements Feature {
                 showSpeed ? (live.isPresent() ? "Client" : "Tab") : "", showAir ? air : OptionalInt.empty(),
                 showAir ? vitals.get().maxAir() : 0, showAir && vitals.get().underwater(),
                 showVitality ? vitality : OptionalLong.empty(), showVitality ? maxVitality : 0,
-                showAbsorption ? amount : 0, showAbsorption ? max : 0);
+                showAbsorption ? amount : 0, showAbsorption ? max : 0, settings.get(MEASURED));
         if (!view.equals(previous)) {
             previous = view;
             if (view.active()) card.set(view);
@@ -204,6 +207,7 @@ public final class ExtraStats implements Feature {
 
     private OptionalInt updateAir() {
         if (vitals.isEmpty() || vitals.get().maxAir() <= 0) {
+            airLife = Long.MIN_VALUE;
             tenths.clear();
             airPercent.clear();
             return OptionalInt.empty();
@@ -213,8 +217,12 @@ public final class ExtraStats implements Feature {
         boolean full = air == player.maxAir();
         long time = StatMath.airTenths(air);
         airPercent.set(StatMath.percent(air, player.maxAir()));
-        boolean low = player.underwater() && settings.get(AIR_ALERT) && air <= settings.get(AIR_SECONDS) * 20;
-        if (dive.update(low, full && !low)) {
+        // Extra Stats can activate before Low air. Never announce the first reading of a life.
+        boolean baseline = airLife != player.life();
+        airLife = player.life();
+        boolean low = player.underwater() && !player.airProtected() && player.health() > 0 && air > 0
+                && settings.get(AIR_ALERT) && air <= settings.get(AIR_SECONDS) * 20;
+        if (dive.update(low, full && !low) && !baseline && values.get(LOW_AIR).isEmpty()) {
             alerts.title("Air " + ExtraStatsCard.seconds(time), 1.5);
             if (settings.get(AIR_SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("extra_stats.low_air"), Map.of("tenths", time));

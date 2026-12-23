@@ -119,6 +119,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -248,6 +249,9 @@ public final class StandardServices {
         });
         services.register(VisibleBlocks.class, new VisibleBlocks() {
             @Override public boolean available() { return visible.available(); }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.EtherwarpHit> etherwarp(int range) {
+                return available() ? visible.etherwarp(range) : Optional.empty();
+            }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
             }
@@ -379,8 +383,18 @@ public final class StandardServices {
             }
 
             @Override
+            public void quietCurrent(SoundHeard play) {
+                if (sounds != null) sounds.quietCurrent(play);
+            }
+
+            @Override
             public Subscription quiet(Map<String, Integer> rules) {
                 return sounds == null ? () -> {} : sounds.quiet(rules);
+            }
+
+            @Override
+            public Subscription quiet(Level level) {
+                return sounds == null ? () -> {} : sounds.quiet(level);
             }
 
             @Override

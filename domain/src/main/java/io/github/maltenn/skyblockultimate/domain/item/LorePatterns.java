@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.item;
 
+import io.github.maltenn.skyblockultimate.api.item.AbilityLore;
 import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -79,6 +80,7 @@ public final class LorePatterns {
 
     public static void register(PatternCatalog catalog) {
         catalog.observed("Skyblocker ItemUtilsTest.java", STAT, GEAR_SCORE, GEM_SLOTS, SET_BONUS, NAME_STARS, SEPARATOR);
+        catalog.observed("Skyblocker ItemAbility.java", AbilityLore.ABILITY, AbilityLore.MANA, AbilityLore.COOLDOWN);
         catalog.observed("Skyblocker ItemAbility.java", ABILITY, MANA_COST, COOLDOWN);
         catalog.observed("Skyblocker ItemUtils.java", FUEL);
         catalog.observed("SkyHanni PetStoragePatterns.kt", PET_PROGRESS, PET_MAX, PET_XP);

@@ -39,10 +39,36 @@ public final class Coupons implements Feature {
     private MenuContents last;
     private CouponRead page;
     private Element card = Element.EMPTY;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
+    private SlotOverlays slots;
+    private Id owner;
+    private Subscription mark = () -> {};
     private Subscription panels;
     private boolean fired, waiting;
 
+    private void mark(SkyblockItem reward) {
+        mark.close();
+        if (reward == null) {
+            mark = () -> {};
+            return;
+        }
+        // Menu lore loses private-use icons and trailing spaces. Only use it to resolve duplicate offers.
+        boolean duplicate = page.trades().stream().map(CouponRead.Trade::item).anyMatch(other ->
+                other != reward && other.id().equals(reward.id()) && other.name().equals(reward.name())
+                        && other.count() == reward.count());
+        mark = slots.addMenuSlots(owner, (item, menu) -> {
+            if (last == null || !menu.equals(last.menu().orElse(null))
+                    || item.skyblockId().filter(reward.id()::equals).isEmpty()
+                    || item.count() != reward.count() || !item.name().equals(reward.name())
+                    || (duplicate && !item.lore().equals(reward.lore()))) return Optional.empty();
+            return Optional.of(SlotDecoration.highlight(0x4435C987));
+        });
+    }
+
     @Override public void activate(FeatureContext context) {
+        slots = context.service(SlotOverlays.class);
+        owner = context.featureId();
+        context.own(() -> mark.close());
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
@@ -53,7 +79,7 @@ public final class Coupons implements Feature {
         sell = context.own(values.publish(SELL));
         owned = context.own(values.publish(OWNED));
         affordable = context.own(values.publish(AFFORDABLE));
-        panels = context.service(MenuPanels.class).add(context.featureId(), this::panel);
+        panels = context.service(MenuPanels.class).add(context.featureId(), this::panel, e -> Optional.ofNullable(parts.get(e)));
         context.own(() -> panels.close());
         context.on(MenuChanged.class, event -> {
             if (event.opened() || event.menu().isEmpty()) {
@@ -78,6 +104,8 @@ public final class Coupons implements Feature {
     }
 
     private void clear() {
+        mark(null);
+        parts.clear();
         last = null;
         page = null;
         fired = false;
@@ -105,7 +133,7 @@ public final class Coupons implements Feature {
         if (page == null) return;
         update();
         panels.close();
-        panels = context.service(MenuPanels.class).add(context.featureId(), this::panel);
+        panels = context.service(MenuPanels.class).add(context.featureId(), this::panel, e -> Optional.ofNullable(parts.get(e)));
     }
 
     private OptionalLong balance() {
@@ -119,14 +147,16 @@ public final class Coupons implements Feature {
 
     private void update() {
         var rates = CouponRates.price(page, prices, settings.get(PRICE).equals("offer"), settings.get(TAX), balance());
+        parts.clear();
         card = settings.get(PANEL) && !page.trades().isEmpty()
-                ? CouponCard.build(rates, settings.get(ROWS).intValue(), settings.get(BASELINE)) : Element.EMPTY;
+                ? CouponCard.build(rates, settings.get(ROWS).intValue(), settings.get(BASELINE), parts) : Element.EMPTY;
         shop.set(page.shop());
         rates.sell().ifPresentOrElse(sell::set, sell::clear);
         rates.owned().ifPresentOrElse(owned::set, owned::clear);
         if (rates.owned().isPresent()) affordable.set(rates.affordable());
         else affordable.clear();
         var first = rates.best().orElse(null);
+        mark(first == null ? null : first.item());
         if (first == null) {
             best.clear();
             rate.clear();

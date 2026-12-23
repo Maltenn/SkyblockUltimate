@@ -1890,6 +1890,37 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Etherwarp (`combat.etherwarp`)
+
+On by default across SkyBlock (SAFE). Hold an Etherwarp Conduit or sneak with an
+Aspect of the End or Void carrying `ethermerge=1`. The accent outline marks the
+first landing block. A warning outline says **No room** or **Mana**. The latter
+requires both a known mana reading and the Ether Transmission cost in the held
+item's lore. The shared ability reader keeps Instant Transmission's cost separate.
+No cost means no mana prediction. Soulflow and server-side restrictions are not checked.
+
+The Helpers marker look controls the box and label. Even “always” keeps this
+preview behind walls. Turn off `label` or `show_fails` to simplify the mark, or turn on
+`distance` for rounded metres. A miss publishes **Too far** without a world mark
+or HUD hint. Aiming into empty sky is common and gives no honest anchor for a label.
+An unloaded chunk clears the prediction. No sounds, inputs or camera changes.
+
+Like the wand preview, this queries `VisibleBlocks.etherwarp` once a tick while
+equipped. It uses player position and look, independent of smooth teleport,
+with eye heights 1.62 standing, 1.27 sneaking and 0.4 swimming. The limit is 57
+plus 0–4 from `tuned_transmission`. The walk crosses voxel boundaries, advancing
+all tied axes together. Distance measures entry into the target cell. The outline
+uses the bounds of the vanilla selection shape. Feet start at the next whole cell
+above the collision top (minimum one up). Both that cell and the next must be free.
+
+**Verify live.** Slabs and carpets catch the ray. Fences need two cells above
+their 1.5-block collision. Flowers and buttons let the ray and player through.
+Signs, banners, tripwire hooks and pressure plates catch the ray but allow standing.
+Heads, pots, ladders, comparators and repeaters allow the ray but block standing.
+Piston heads are treated as passable for both. Check these exceptions, exact corner
+ties and the range boundary against server landings, especially connected fences
+and ceiling edges. Compare a merged Aspect and a Conduit on the private island.
+
 ### Ability areas (`combat.ability_areas`)
 
 Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
@@ -2762,6 +2793,19 @@ order and other players' stand ages. A nearby unrelated skull or mob can mislead
 
 Belt and reforge checks and a per-species editor remain open. Diana hatch links belong to
 `diana-share`.
+
+### Low air
+
+`fishing.air` samples local vitals every client tick on every SkyBlock island. After half a
+second of samples it estimates time from air lost over up to six seconds, including ticks
+when Respiration saved a breath. The estimate rounds up to whole seconds. A short bell and
+one line in the fishing tracker’s place warn at four seconds by default. The line clears on
+surfacing, recovery or loss of the reading. A refill restarts measurement and reaching 80%
+rearms the bell. Water Breathing, Conduit Power, creative and spectator silence the warning.
+
+Joining, warping or respawning low gives a fresh baseline without a bell. The dive latch
+survives warps. Extra Stats yields its fixed warning to Low air and can show the measured
+time. No game text, equipment guesses or server requests are involved.
 
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
@@ -4109,7 +4153,12 @@ On by default in the Rift. A purple box and distance label follow a flying orb.
 Every two ticks the mod checks the eight nearest candidates in range. Only a
 clear line from the eyes to the centre allows a mark, value or rule trigger.
 Losing sight clears the mark. Regaining sight keeps the same discovery.
-There is no built-in alert, sound or card. The original particles stay visible.
+There is no built-in alert, sound or card. The original particles stay visible by default.
+Turn on `hide_particles` to suppress new `minecraft:entity_effect` particles within
+0.85 blocks of the midpoint between each visible mark and its packet origin.
+The filter moves with the box and clears on loss of sight, silence or pickup.
+Packet tracking continues. Another effect of the same type inside that small
+sphere can also be hidden.
 
 Following SkyHanni's RiftMotesOrb.kt observations, we group server entity effects
 within three blocks and look for 60–90 packets per second after half a second.
@@ -6222,7 +6271,7 @@ each as a fixture with the coordinates changed. Check exports back in those mods
 
 ## Races and the Deep Caverns descent (`world.races`)
 
-The Races card appears when the Dungeon Hub timer starts or a descent begins. It stays
+The Races card appears for a Dungeon Hub timer, Gunther's start message or a descent. It stays
 for five seconds after a finish. Hold details for session attempts, best split count
 and route size and source. Groups written this session show as learned, others as
 imported. Changing island, server or profile discards the attempt silently.
@@ -6243,6 +6292,21 @@ and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
 attempts give no result line, best or saved route.
 
+### Gunther's race
+
+In West Village (including Infested House), the full Rift Racing start message
+starts the clock. The card estimates elapsed time between messages. Both finishes
+use Hypixel's exact time, including the personal best line. The faster time wins.
+A cancellation, time limit or area exit clears the guide without saving.
+Joining mid-run gives no result. Attempts, routes and bests are separate from
+Dungeon Hub races, even those with the same name.
+
+With `hide_players` on (default), an eight-block-wide box clears other players
+around the next stop, or around you while learning. Known party members stay.
+The guide uses the existing party snapshot and waits for it when the party
+service is available. It sends no requests. Check the area boundary, split
+timing and party visibility in a live run.
+
 ### Recording and sharing
 
 The first qualifying finish with at least six points saves a route automatically.
@@ -6251,7 +6315,8 @@ Use `record = next_run` to save a complete race regardless of speed. It resets
 after saving. Recording uses spaced feet blocks and stable landings, up to 200
 points. No coordinates ship with the feature.
 
-Reserved waypoint groups are `Race <Name> <n>` on `dungeon_hub` and
+Export Gunther's route with `/sbu waypoint export sbu Race Gunther @the_rift`.
+Reserved groups are `Race Gunther <n>` on `the_rift`, `Race <Name> <n>` on `dungeon_hub` and
 `Deep Caverns Descent <n>` on `deep_caverns`, numbered from one. Group names
 stop at 28 characters, dropping trailing words first. Share in the Dungeon Hub
 with `/sbu waypoint export sbu Race Precursor Ruins`. Copy a share, run
@@ -6300,7 +6365,7 @@ blocks land on the platform or one block above.
 
 ### Not in this run
 
-Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
+Bundled routes, shortcut boxes, category detection, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
 ## Block outline (`world.block_outline`)
@@ -6738,6 +6803,7 @@ All keys start with `fishing.totem.`.
 | `own_only` | on | Only select your own totem. |
 | `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
 | `ring` | on | Draw a 48-segment ground circle. |
+| `hide_particles` | off | Hide witch effects within two blocks of the selected totem's name tag while its ring is drawn. Other placements and offscreen timers keep their particles. |
 | `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
@@ -6767,8 +6833,9 @@ full duration, radius (16 blocks?), whether other players’ totems corrupt your
 the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
 the local item cache), tag read distance and how the lines disappear at expiry.
 
-Particle hiding needs a future API for suppressing particles near a point. Current
-limits discard particles beyond a radius from the hook. Body detection via `Mobs.heads()`,
+SkyHanni checks witch speed zero within four blocks. The creation hook has type and
+position only, so we use half that radius. A different witch effect at the same point
+can still disappear. Body detection via `Mobs.heads()`,
 confirmed corrupted-only counts (need a recorded tag), replacement reminders and
 integration with `combat.deployables` are outside this feature.
 
@@ -7520,6 +7587,10 @@ number of locations learned here.
   by up to 3 blocks. With a Hotspot Sinker it estimates double the displayed amount
   on the card only.
 
+Optional `hide_particles` (off by default) hides water dust or Crimson Isle
+smoke within 0.35 blocks of the measured rim. Both markers and ring must be on.
+Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay visible.
+
 Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
 island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
@@ -7555,7 +7626,7 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 ### Not in this run
 
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
-shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
+shares, pathfinding, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 ## Fishing wormholes (`fishing.wormholes`)
@@ -7576,6 +7647,14 @@ wider span rounded to half a block (1 to 5). Median height gives the surface.
 One isolated sample beyond the confirmed rim and quarter-block tolerance
 cannot expand it until another sample supports expansion.
 Four seconds of silence clears the ring quietly, even for the last wormhole.
+
+`fill` draws a lightly filled disc with the same edge. `hide_particles` hides enchant
+and portal effects within 0.35 blocks of that edge. Both start off and require a
+confirmed ring on screen. A remembered label alone never hides the first clue.
+For all three fishing marks, local render limits leave packet detection running.
+They combine with fishing clutter and performance filters. The hook cannot tell
+who created an effect, so matching effects directly on the rim can disappear too.
+Bite trails and splashes are outside these local rules.
 
 Feesh WormholeGoneAlert.kt supplies the exact chat line `Your Wormhole closed up...`.
 It produces one small line and ping even if the particles stopped first. The last
@@ -7607,8 +7686,7 @@ packet observations to validate signatures and timing.
 
 ### Not in this run
 
-Froggles direction needs text display capture. Particle hiding needs `RenderLimits`.
-Sharing, filled surfaces and columns remain follow-ups.
+Froggles direction needs text display capture. Sharing and columns remain follow-ups.
 
 ## Dojo (combat.dojo)
 

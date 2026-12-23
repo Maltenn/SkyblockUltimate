@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
@@ -184,6 +187,8 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni RiftGunthersRace.kt", RiftRacePatterns.START, RiftRacePatterns.FINISH,
+                RiftRacePatterns.CANCEL);
         catalog.observed("SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt",
                 SacrificePatterns.OWN, SacrificePatterns.BONUS);
         catalog.observed(io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SOURCE,
@@ -212,9 +217,13 @@ public final class ChatPatterns {
         catalog.observed("Skyblocker AbilityFilterTest.java, ComboFilterTest.java / SkyHanni ChatFilter.kt, GhostTracker.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);
         catalog.observed("Skyblocker SkyMallFilterTest.java", SKY_MALL);
+        catalog.observed("SkyHanni StashCompact.kt", StashPatterns.COUNT, StashPatterns.TYPES,
+                StashPatterns.PICKUP, StashPatterns.ADDED);
         catalog.observed("SkyHanni AuctionOutbidWarning.kt", AuctionPatterns.OUTBID);
         catalog.observed("SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         catalog.observed("SkyHanni ShortenCoins.kt", AuctionPatterns.SOLD);
+        catalog.observed("SkyHanni NpcDayLimitTracker.kt / Skysoft ProfitTrackerItemTracking.kt", NpcSalePatterns.SOLD);
+        catalog.observed("Feesh InventoryItemPickupPublisher.kt", NpcSalePatterns.BUYBACK);
         catalog.unverified(AuctionPatterns.BID_PLACED, TRADE_REQUEST, WARNING);
         catalog.add(SACKS, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)");
     }

@@ -35,6 +35,7 @@ public final class Hotspots implements Feature {
     public static final Setting<Boolean> GONE_LINE = Setting.toggle(PREFIX + "gone_line", true);
     public static final Setting<Boolean> SPAWN_LINE = Setting.toggle(PREFIX + "spawn_line", false).more();
     public static final Setting<String> WANTED = Setting.text(PREFIX + "wanted", "");
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", false);
 
     static final ValueKey<Long> COUNT = ValueKey.of("fishing.hotspot_count", Long.class);
     static final ValueKey<Boolean> IN = ValueKey.of("fishing.hotspot_in", Boolean.class);
@@ -64,6 +65,8 @@ public final class Hotspots implements Feature {
     private InstantSource clock;
     private Particles particles;
     private WorldShapes.Handle shapes;
+    private MarkParticles cleanup;
+    private boolean hiding;
     private ValuePublisher<Long> count, distance, guessDistance;
     private ValuePublisher<String> bonus, stat, nearest, source;
     private ValuePublisher<Boolean> in;
@@ -100,6 +103,7 @@ public final class Hotspots implements Feature {
         particles = ctx.service(Particles.class);
         clock = ctx.service(InstantSource.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        cleanup = new MarkParticles(ctx);
         ctx.own(ctx.service(Hud.class).add(HotspotCards.widget()));
         count = ctx.own(values.publish(COUNT));
         in = ctx.own(values.publish(IN));
@@ -113,7 +117,7 @@ public final class Hotspots implements Feature {
         ctx.own((Subscription) this::closeWatches);
         reset();
         configure();
-        for (var key : List.of(MARKERS, RING, HUD, RADAR, LEARN, GONE_LINE, SPAWN_LINE, WANTED)) {
+        for (var key : List.of(MARKERS, RING, HIDE_PARTICLES, HUD, RADAR, LEARN, GONE_LINE, SPAWN_LINE, WANTED)) {
             settings.get(key);
             ctx.own(settings.onChange(key, ignored -> configure()));
         }
@@ -411,7 +415,9 @@ public final class Hotspots implements Feature {
             }
         }
         var target = visible ? guess : null;
-        if (markers.equals(next) && Objects.equals(beam, target)) return;
+        boolean hide = !next.isEmpty() && settings.get(HIDE_PARTICLES);
+        if (markers.equals(next) && Objects.equals(beam, target) && hiding == hide) return;
+        hiding = hide;
         markers = next;
         beam = target;
         List<Shape> all = new ArrayList<>();
@@ -419,7 +425,10 @@ public final class Hotspots implements Feature {
             all.add(new Shape.Label(m.position.add(0, .5, 0), m.label, m.wanted ? ACCENT : 0xFF999999, true, true));
             if (m.radius > 0) {
                 int color = m.inside ? 0xFF7BE87B : m.wanted ? 0xFFFF69B4 : 0x809B5679;
-                all.addAll(LootshareRing.ring(new Vec3(m.position.x(), m.surface - .05, m.position.z()), m.radius, 32, color));
+                Vec3 centre = new Vec3(m.position.x(), m.surface, m.position.z());
+                all.addAll(LootshareRing.ring(centre.add(0, -.05, 0), m.radius, 32, color));
+                if (hide) cleanup.rim(centre, m.radius,
+                        Set.of(island.equals("crimson_isle") ? "minecraft:smoke" : "minecraft:dust"));
             }
         }
         if (beam != null) {
@@ -434,5 +443,6 @@ public final class Hotspots implements Feature {
             }
         }
         shapes.set(all);
+        cleanup.publish();
     }
 }

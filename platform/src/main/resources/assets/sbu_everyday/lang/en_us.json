@@ -684,5 +684,16 @@
   "skyblockultimate.choice.everyday.zoom.remember.off": "No",
   "skyblockultimate.feature.everyday.inventory_hud.words": "show items on screen storage slots free full armor status durability gear card",
   "skyblockultimate.feature.everyday.text_replace.words": "rename word nick censor swap custom names chat",
-  "skyblockultimate.feature.everyday.chat_motion.words": "smooth chat animation slide fade scroll"
+  "skyblockultimate.feature.everyday.chat_motion.words": "smooth chat animation slide fade scroll",
+  "skyblockultimate.feature.everyday.hub_selector": "Players in each hub",
+  "skyblockultimate.feature.everyday.hub_selector.desc": "Shows player counts in the Hub Selector and marks quiet and crowded hubs.",
+  "skyblockultimate.feature.everyday.hub_selector.words": "hub selector, lobby, server, full hub, empty hub, occupancy, capacity, crowded",
+  "skyblockultimate.setting.everyday.hub_selector.quiet": "Quiet at or below, % full",
+  "skyblockultimate.setting.everyday.hub_selector.busy": "Crowded at or above, % full",
+  "skyblockultimate.setting.everyday.chat_compact.stash": "Stash reminder in one line",
+  "skyblockultimate.setting.everyday.chat_compact.stash.words": "stashed away, item stash, material stash, pick up stash, spam",
+  "skyblockultimate.setting.everyday.chat_compact.stash_repeats": "Hide stash reminders without news",
+  "skyblockultimate.setting.everyday.chat_compact.stash_min": "Show stash reminder from, items",
+  "skyblockultimate.setting.everyday.chat_compact.stash_added": "Shorten \"added to your stash\"",
+  "skyblockultimate.setting.everyday.extra_stats.measured_air": "Measured breath time from Low air"
 }

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.world;
 
 import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -145,8 +146,8 @@ public final class WorldShapeRenderer {
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
-                    if (look == MarkerLook.KEEP) draw(batch.get(k), camera, facing);
-                    else draw(batch.get(k), camera, facing, look);
+                    if (look == MarkerLook.KEEP && group.target() == null) draw(batch.get(k), camera, facing);
+                    else draw(batch.get(k), camera, facing, look, group.target());
                 }
             }
             frames++;
@@ -345,7 +346,7 @@ public final class WorldShapeRenderer {
         return new Vec3(v.x(), v.y(), v.z());
     }
 
-    private void draw(Shape shape, Vec3 camera, Facing facing, MarkerLook look) {
+    private void draw(Shape shape, Vec3 camera, Facing facing, MarkerLook look, Tone target) {
         float width = MarkerMath.width(look, LINE_WIDTH);
         switch (shape) {
             case Shape.Outline o -> {
@@ -354,16 +355,17 @@ public final class WorldShapeRenderer {
                 double d = distance(camera, (box.min().x() + box.max().x()) * .5,
                         (box.min().y() + box.max().y()) * .5, (box.min().z() + box.max().z()) * .5);
                 if (!MarkerMath.shown(look, d)) return;
-                int stroke = withAlpha(o.argb(), MarkerMath.alpha(look, d, false));
+                int argb = target == null ? o.argb() : theme.get().color(target.color());
+                int stroke = withAlpha(argb, MarkerMath.alpha(look, d, false));
                 if ((stroke >>> 24) == 0) return;
                 GizmoStyle style = MarkerMath.filled(look, o.filled())
                         ? GizmoStyle.strokeAndFill(stroke, width,
-                                withAlpha(o.argb(), .25f * MarkerMath.alpha(look, d, true)))
+                                withAlpha(argb, .25f * MarkerMath.alpha(look, d, true)))
                         : GizmoStyle.stroke(stroke, width);
-                onTop(Gizmos.cuboid(aabb(box), style), MarkerMath.throughWalls(look, o.throughWalls()));
+                onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
-                    camera, facing, look);
+                    camera, facing, look, target);
             case Shape.Beam b -> {
                 var base = b.base();
                 double d = distance(camera, base.x(), base.y(), base.z());
@@ -380,14 +382,15 @@ public final class WorldShapeRenderer {
                 Vec3 at = vec(t.position());
                 double d = at.distanceTo(camera);
                 if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)) return;
-                int color = withAlpha(t.argb(), MarkerMath.labelAlpha(look, d));
+                int argb = target == null ? t.argb() : theme.get().color(target.text());
+                int color = withAlpha(argb, MarkerMath.labelAlpha(look, d));
                 if ((color >>> 24) == 0) return;
                 String text = MarkerMath.distanceText(look, t.showDistance())
                         ? t.text() + " (" + Math.round(d) + "m)" : t.text();
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
                 TextGizmo.Style sized = style.withScale(style.scale() * MarkerMath.labelScale(look, d));
                 onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
-                        : Gizmos.billboardText(text, at, sized), MarkerMath.throughWalls(look, t.throughWalls()));
+                        : Gizmos.billboardText(text, at, sized), target == null && MarkerMath.throughWalls(look, t.throughWalls()));
             }
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());

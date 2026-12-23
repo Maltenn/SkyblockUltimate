@@ -475,15 +475,21 @@ public interface RenderLimits {
 
     /**
      * A point with particles around it that a mark already explains.
-     * @param radius blocks around the point, above 0 and at most 32
+     * @param radius blocks around the point or rim, above 0 and at most 32
+     * @param ringRadius horizontal ring radius, zero for a single point
      * @param types particle ids such as {@code minecraft:firework}, empty for every type
      */
     @Experimental
-    record Spot(Vec3 center, double radius, Set<String> types) {
+    record Spot(Vec3 center, double radius, Set<String> types, double ringRadius) {
+        public Spot(Vec3 center, double radius, Set<String> types) {
+            this(center, radius, types, 0);
+        }
+
         public Spot {
             Objects.requireNonNull(center, "center");
             types = Set.copyOf(types);
             if (!(radius > 0) || radius > 32) throw new IllegalArgumentException("Spot radius must be above 0 and at most 32");
+            if (!(ringRadius >= 0 && ringRadius <= 32)) throw new IllegalArgumentException("Ring radius must be 0 to 32");
         }
     }
 

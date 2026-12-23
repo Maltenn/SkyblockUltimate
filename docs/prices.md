@@ -3307,6 +3307,34 @@ Confirm which round actually grants the last bonus.
 No pane colour prediction or server confirmation. Rewards and profit stay in
 `items.experiment_profit`. Click blocking and item replacement are deliberately excluded.
 
+## Guardian reminder (items.guardian_check)
+
+The Experimentation Table gets one small suggestion to equip a Guardian for more XP.
+It follows `pet.name` from `everyday.pet` and disappears immediately on a Guardian,
+a missing pet reading or closing the table. Turning off the pet reader also silences it.
+Seeing an active Guardian is remembered per profile. Until then the suggestion appears
+at most once per game session, even across warps. It never opens Pets or plays a sound.
+
+The experiment readers can see rewards and bonus purchases. Neither proves that today's
+last experiment has been used. The hint can therefore appear on a spent table. Record
+that table's lore in the optional Guardian check to find a reliable way to suppress it.
+
+## Daily NPC sales (items.npc_limit)
+
+After a sale, NPC shops show confirmed net sales against the 500 million coin daily
+limit. Buyback confirmations subtract from the total, down to zero. The panel goes
+away at zero and outside shops. Only sales seen by this client count. A late start
+shows “since HH:MM UTC” from the first observation, including on the warning line.
+Earlier sales and trades made elsewhere are unknown.
+
+Like the Bazaar tracker, each profile keeps its own UTC ledger and warning state.
+Confirmations before identification join the first profile. A new day clears both
+the total and the warning at midnight UTC or on the next load. Only crossing the
+chosen percentage on a sale gives a short line, once per day even across buybacks
+and reconnects. The threshold defaults to 90%. Set it to zero for a silent counter.
+The cap is a single constant in `NpcLimit`. The Bazaar cap is a local setting and
+neither cap comes from the data repository.
+
 ## Daily Bazaar limit (items.bazaar_limit)
 
 **Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups

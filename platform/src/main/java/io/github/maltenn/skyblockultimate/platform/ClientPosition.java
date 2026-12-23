@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.lang.ref.WeakReference;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,8 @@ final class ClientPosition implements PlayerPosition {
     private static final Identifier SPRINT = Identifier.withDefaultNamespace("sprinting");
     private boolean failed;
     private boolean vitalsFailed;
+    private WeakReference<Object> lastPlayer = new WeakReference<>(null);
+    private long life;
     private boolean targetFailed;
 
     private boolean aimFailed;
@@ -90,8 +93,15 @@ final class ClientPosition implements PlayerPosition {
         try {
             var player = Minecraft.getInstance().player;
             if (player == null) return Optional.empty();
+            if (!lastPlayer.refersTo(player)) {
+                lastPlayer = new WeakReference<>(player);
+                life++;
+            }
+            boolean underwater = player.isUnderWater();
+            boolean protectedAir = underwater && (player.isCreative() || player.isSpectator()
+                    || player.hasEffect(MobEffects.WATER_BREATHING) || player.hasEffect(MobEffects.CONDUIT_POWER));
             return Optional.of(new PlayerVitals(player.getHealth(), player.getMaxHealth(), player.getAbsorptionAmount(),
-                    player.getAirSupply(), player.getMaxAirSupply(), player.isUnderWater()));
+                    player.getAirSupply(), player.getMaxAirSupply(), underwater, protectedAir, life));
         } catch (RuntimeException | LinkageError e) {
             vitalsFailed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Player vitals disabled", e);

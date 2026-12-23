@@ -97,6 +97,7 @@
     "SkyFlashMixin",
     "SlotWidgetMixin",
     "SoundManagerMixin",
+    "SoundLevelMixin",
     "StatusIconListMixin",
     "StatusIconsMixin",
     "TitleMixin",

@@ -167,6 +167,11 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
         cir.setReturnValue((int) (9.0 * (ChatStyle.spacing(minecraft.options.chatLineSpacing().get()) + 1.0)));
     }
 
+    @Inject(method = ADD, at = @At("RETURN"), require = 0)
+    private void sbu$compact(CallbackInfo ci) {
+        io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook.displayed(this);
+    }
+
     @ModifyVariable(method = ADD, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private Component sbu$arrived(Component content) {
         ChatMotionHook.beginArrival();

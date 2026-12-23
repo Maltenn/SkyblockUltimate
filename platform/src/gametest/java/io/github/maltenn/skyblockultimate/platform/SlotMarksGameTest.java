@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -11,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -106,6 +109,30 @@ final class SlotMarksGameTest {
     }
 
     private void commands() {
+        context.runOnClient(c -> mod.session().accept(new Facts.Chat(
+                GameText.of("Profile ID: 00000000-0000-0000-0000-000000000047"), false)));
+        var tree = new SimpleContainer(54);
+        tree.setItem(12, plain(Items.DIAMOND, "Mole", "Level 46/200"));
+        openMenu(tree, "Heart of the Mountain");
+        close();
+        context.runOnClient(c -> {
+            var sounds = mod.kernel().services().get(Sounds.class);
+            String note = "minecraft:entity.experience_orb.pickup";
+            try (var _ = sounds.watch(java.util.Set.of(note));
+                    var _ = mod.kernel().events().subscribe(Id.of("test.chest"), SoundHeard.class,
+                            EventPriority.NORMAL, play -> {
+                                if (play.id().equals(note) && play.pitch() == 1f) sounds.quietCurrent(play);
+                            })) {
+                check.accept("One exact positional note stops", WorldSignals.sound(note, 1, 1, 0, 0, 0, false));
+                check.accept("A different pitch plays", !WorldSignals.sound(note, 0.5f, 1, 0, 0, 0, false));
+                check.accept("Relative cues play", !WorldSignals.sound(note, 1, 1, 0, 0, 0, true));
+            }
+            var goals = mod.services().trackers().tracker(Id.of("mining.hotm_cost"));
+            c.getConnection().sendCommand("sbu perk Mole");
+            check.accept("Local perk command pins the menu perk", goals.label("gemstone").orElse("").equals("Mole"));
+            c.getConnection().sendCommand("sbu perk clear gemstone");
+            check.accept("Local perk command clears the pin", goals.label("gemstone").isEmpty());
+        });
         context.runOnClient(c -> c.getConnection().sendCommand("sbu timer 4m"));
         context.waitTicks(3);
         check.accept("/sbu timer 4m starts the countdown", state().equals("running"));
@@ -343,6 +370,7 @@ final class SlotMarksGameTest {
                 });
                 essenceShop(gui, sent);
                 npcShop(gui);
+                couponShop(gui);
                 craft(gui);
                 focus(gui);
             }
@@ -387,6 +415,32 @@ final class SlotMarksGameTest {
                 context.waitTicks(4);
                 check.accept("one click on the price sends one search " + sent, sent.equals(List.of("bz Wither Essence")));
             }
+        }
+        close();
+    }
+
+    private void couponShop(int gui) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "Hot Potato Book",
+                "Cost", "Agatha's Coupon x10", "Click to buy!"));
+        openMenu(chest, "Agatha's Shop");
+        hover(10, false);
+        check.accept("coupon shop leaves the item tooltip visible " + gui, context.computeOnClient(c -> {
+            var card = mod.menuExtras().panelBounds().orElse(null);
+            int[] tip = TooltipStyle.lastShown(200);
+            return tip != null && (card == null || !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3])));
+        }));
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(6);
+        double[] at = plot(gui, "Hot Potato Book");
+        check.accept("coupon row at scale " + gui, at != null);
+        if (at != null) {
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(6);
+            check.accept("coupon breakdown at scale " + gui, context.computeOnClient(c ->
+                    mod.menuExtras().shownTip().stream().flatMap(t -> t.lore().stream())
+                            .anyMatch(line -> line.startsWith("Profit per coupon"))));
+            context.takeScreenshot("sbu-coupon-tip-" + gui);
         }
         close();
     }

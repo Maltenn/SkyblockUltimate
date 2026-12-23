@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -24,7 +25,7 @@ public final class WorldShapeRegistry implements WorldShapes {
     private boolean dirty;
     private List<Tagged> tagged = List.of();
 
-    public record Tagged(String category, List<Shape> shapes) {}
+    public record Tagged(String category, List<Shape> shapes, Tone target) {}
 
     public List<Tagged> tagged() {
         shapes();
@@ -56,7 +57,7 @@ public final class WorldShapeRegistry implements WorldShapes {
                 List<Shape> batch = group.shapes.size() <= remaining ? group.shapes
                         : List.copyOf(group.shapes.subList(0, remaining));
                 all.addAll(batch);
-                next.add(new Tagged(group.category, batch));
+                next.add(new Tagged(group.category, batch, group.target));
             }
             tagged = List.copyOf(next);
             snapshot = List.copyOf(all);
@@ -69,6 +70,16 @@ public final class WorldShapeRegistry implements WorldShapes {
         private List<Shape> shapes;
         private boolean closed;
         private String category;
+        private Tone target;
+
+        @Override
+        public void visibleTarget(Tone tone) {
+            thread.check("WorldShapes.visibleTarget");
+            if (!closed && target != tone) {
+                target = tone;
+                dirty = true;
+            }
+        }
 
         @Override
         public void category(String next) {

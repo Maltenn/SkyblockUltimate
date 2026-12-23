@@ -72,6 +72,107 @@ class MiningTest {
     }
 
     @Test
+    void perkProgressUsesActualPriceMeasuredRateAndFreshGainsOnly() {
+        chat(FIRST);
+        open(HEART, icon(1, "Mole", "Level 46/200", "Cost: 12,500 Gemstone Powder"));
+        var commands = harness.services().modCommands();
+        assertEquals(List.of("perk Mole"), commands.suggest("perk mo"));
+        tab("Powders:\n Gemstone: 100");
+        assertTrue(commands.run("perk mole").text().contains("Mole 47"));
+        assertFalse(plain(MiningHud.content(values)).contains("Mole"));
+        tab("Powders:\n Gemstone: 200");
+        String first = plain(MiningHud.content(values));
+        assertTrue(first.contains("Mole 47 12k left"), first);
+        assertFalse(first.contains("about"));
+        later(30);
+        assertFalse(plain(MiningHud.content(values)).contains("Mole"));
+        tab("Powders:\n Gemstone: 500");
+        String measured = plain(MiningHud.content(values));
+        assertTrue(measured.contains("Mole 47 12k left, about"), measured);
+        tab("Powders:\n Gemstone: 50");
+        assertFalse(plain(MiningHud.content(values)).contains("Mole"));
+        tab("Powders:\n Gemstone: 12,500");
+        assertEquals("You can afford Mole 47", line());
+        assertFalse(plain(MiningHud.content(values)).contains("Mole"));
+        later(5);
+        tab("Powders:\n Gemstone: 13,000");
+        assertEquals("", line());
+    }
+
+    private String line() {
+        return values.get(io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class))
+                .orElse("");
+    }
+
+    @Test
+    void coveredAtPinAndWarpIsMenuOnlyThenUpgradeMovesAndMaxEndsGoal() {
+        chat(FIRST);
+        tab("Powders:\n Mithril: 27");
+        Menu menu = open(HEART, icon(1, "Mining Speed", "Level 1/3"));
+        assertTrue(harness.services().modCommands().run("perk Mining Speed").text().contains("Ready"));
+        assertTrue(plain(HotmCost.panel(menu, values, Map.of(), 1, false)).contains("Mining Speed 2 Ready"));
+        assertEquals("", line());
+        harness.warp("mini12B", "crystal_hollows", "Apple", FIRST.substring(12));
+        tab("Powders:\n Mithril: 40");
+        assertEquals("", line());
+        var key = Powder.Type.MITHRIL.goal();
+        assertEquals(2, values.get(key).orElseThrow().level());
+        open(HEART, icon(1, "Mining Speed", "Level 2/3"));
+        assertEquals(64, values.get(key).orElseThrow().price());
+        tab("Powders:\n Mithril: 13");
+        tab("Powders:\n Mithril: 64");
+        assertEquals("You can afford Mining Speed 3", line());
+        open(HEART, icon(1, "Mining Speed", "Level 3"));
+        assertTrue(values.get(key).isEmpty());
+        open(HEART, icon(1, "Mining Speed", "Level 1/3"));
+        assertTrue(values.get(key).isEmpty());
+    }
+
+    @Test
+    void coreChangesPowderWithoutOverwritingAnotherPin() {
+        chat(FIRST);
+        open(HEART, icon(1, HotmCosts.CORE, "Level 2/10"));
+        var commands = harness.services().modCommands();
+        commands.run("perk " + HotmCosts.CORE);
+        assertEquals(100_000, values.get(Powder.Type.MITHRIL.goal()).orElseThrow().price());
+        open(HEART, icon(1, HotmCosts.CORE, "Level 3/10"), icon(2, "Surveyor", "Level 1/20"));
+        assertTrue(values.get(Powder.Type.MITHRIL.goal()).isEmpty());
+        assertEquals(200_000, values.get(Powder.Type.GEMSTONE.goal()).orElseThrow().price());
+        commands.run("perk Surveyor");
+        open(HEART, icon(1, HotmCosts.CORE, "Level 7/10"));
+        assertTrue(values.get(Powder.Type.GEMSTONE.goal()).isEmpty());
+        assertEquals("Surveyor", values.get(Powder.Type.GLACITE.goal()).orElseThrow().name());
+    }
+
+    @Test
+    void goalsReplacePerCurrencyAndIgnoreDamagedProfileLabels() {
+        chat(FIRST);
+        open(HEART, icon(1, "Mining Speed", "Level 1/50"), icon(2, "Mining Fortune", "Level 1/50"),
+                icon(3, "Mole", "Level 1/200"));
+        var commands = harness.services().modCommands();
+        commands.run("perk Mining Speed");
+        commands.run("perk Mining Fortune");
+        commands.run("perk Mole");
+        var key = Powder.Type.MITHRIL.goal();
+        assertEquals("Mining Fortune", values.get(key).orElseThrow().name());
+        assertTrue(values.get(Powder.Type.GEMSTONE.goal()).isPresent());
+        tab("Powders:\n Mithril: 10");
+        chat(SECOND);
+        assertTrue(values.get(key).isEmpty());
+        assertTrue(values.get(Powder.Type.MITHRIL.amount()).isEmpty());
+        tab("Powders:\n Mithril: 100");
+        chat(FIRST);
+        tab("Powders:\n Mithril: 90");
+        assertEquals("", line());
+        assertEquals("Mining Fortune", values.get(key).orElseThrow().name());
+        commands.run("perk clear gemstone");
+        assertTrue(values.get(Powder.Type.GEMSTONE.goal()).isEmpty());
+        harness.services().trackers().tracker(Id.of("mining.hotm_cost")).setLabel("mithril", "broken");
+        harness.warp("mini12B", "mining_3", "Apple", FIRST.substring(12));
+        assertTrue(values.get(key).isEmpty());
+    }
+
+    @Test
     void hotmUsesLoreCapsExplicitStatesAndActualNextCost() {
         tab("Powders:\n Mithril: 1,500");
         Menu menu = open(HEART,

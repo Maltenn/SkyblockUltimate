@@ -52,6 +52,7 @@ class ChatClassifierTest {
     @Test
     void registersEveryKey() {
         assertEquals(Set.of("chat.format.prefix", "chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
+                "chat.world.rift_race_start", "chat.world.rift_race_finish", "chat.world.rift_race_cancel",
                 "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
@@ -60,6 +61,8 @@ class ChatClassifierTest {
                 "chat.tia.relay_1", "chat.tia.relay_2", "chat.tia.relay_3", "chat.tia.relay_4",
                 "chat.tia.relay_5", "chat.tia.relay_6", "chat.tia.relay_7", "chat.tia.relay_8",
                 "chat.tia.relay_9", "chat.tia.finished",
+                "chat.npc.sold", "chat.npc.buyback",
+                "chat.stash.count", "chat.stash.types", "chat.stash.pickup", "chat.stash.added",
                 "chat.combat.sacrifice", "chat.combat.sacrifice_bonus",
                 "chat.dungeon.weirdos.npc", "chat.dungeon.weirdos.solved", "chat.dungeon.weirdos.failed",
                 "chat.dungeon.weirdos.clause.self_holds", "chat.dungeon.weirdos.clause.self_not",

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.EtherwarpHit;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.PathHit;
 import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
@@ -44,6 +45,25 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     private static final VisibleCube.Cell UNLOADED = new VisibleCube.Cell(null, false);
     private static final Id COST = Id.of("reading.survey");
     private boolean failed;
+    private final EtherwarpRay ray = new EtherwarpRay();
+
+    @Override
+    public Optional<EtherwarpHit> etherwarp(int range) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.level == null || client.player == null || client.gui.screen() != null) return Optional.empty();
+            var player = client.player;
+            var look = player.getLookAngle();
+            boolean sneak = player.isShiftKeyDown();
+            double height = player.getPose() == net.minecraft.world.entity.Pose.SWIMMING ? .4 : sneak ? 1.27 : 1.62;
+            return Optional.of(ray.trace(client.level, player.getX(), player.getY() + height, player.getZ(),
+                    look.x, look.y, look.z, range, sneak));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
 
     @Override
     public Optional<ClickFaces> clickFaces(Vec3 corner) {

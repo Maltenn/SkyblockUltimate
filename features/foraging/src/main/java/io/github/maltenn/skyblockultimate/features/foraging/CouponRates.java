@@ -7,7 +7,7 @@ import java.util.*;
 record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, boolean npc, boolean offer,
                    int noResale, int unread) {
     record Row(String name, OptionalDouble rate, String missing, boolean auction, boolean slow,
-               long buys, long need) {
+               long buys, long need, SkyblockItem item, List<String> breakdown) {
         boolean affordable() { return buys > 0 && rate.orElse(0) > 0; }
     }
 
@@ -39,25 +39,42 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
             }
             if (!(value.orElse(0) > 0)) continue;
             double proceeds = value.orElseThrow() * item.count() - trade.coins();
+            var details = new ArrayList<String>();
+            details.add("Resale x" + item.count() + " · " + coins(value.orElseThrow() * item.count()));
+            details.add("Coupons · " + trade.coupons());
+            if (trade.coins() > 0) details.add("Coins · -" + coins(trade.coins()));
             String missing = "";
             for (var extra : trade.materials()) {
                 var id = prices.idForName(extra.name());
                 var cost = id.map(k -> purchase(prices, k, npc)).orElse(OptionalDouble.empty());
                 if (!(cost.orElse(0) > 0)) {
                     missing = extra.name();
-                    break;
+                    details.add(extra.name() + " x" + extra.amount() + " · no price");
+                    continue;
                 }
-                proceeds -= cost.orElseThrow() * extra.amount();
+                double amount = cost.orElseThrow() * extra.amount();
+                details.add(extra.name() + " x" + extra.amount() + " · -" + coins(amount));
+                proceeds -= amount;
             }
             long buys = trade.available() ? owned.orElse(0) / trade.coupons() : 0;
             long need = owned.isPresent() ? Math.max(0, trade.coupons() - owned.getAsLong()) : 0;
+            if (need > 0) details.add("Coupons missing · " + need);
             boolean slow = market && buys > 0 && prices.bazaarBook(key)
                     .map(book -> buys > capacity(book, offer) / item.count()).orElse(false);
             var rate = missing.isEmpty() ? OptionalDouble.of(proceeds / trade.coupons()) : OptionalDouble.empty();
-            rows.add(new Row(item.name(), rate, missing, auction, slow, buys, need));
+            if (rate.isPresent()) {
+                details.add("Profit per purchase · " + coins(proceeds));
+                details.add("Profit per coupon · " + coins(rate.getAsDouble()));
+            }
+            rows.add(new Row(item.name(), rate, missing, auction, slow, buys, need, item, List.copyOf(details)));
         }
         rows.sort(Comparator.comparingDouble((Row row) -> row.rate.orElse(Double.NEGATIVE_INFINITY)).reversed());
         return new CouponRates(List.copyOf(rows), sell, owned, npc, offer, page.trades().size() - rows.size(), page.unread());
+    }
+
+    private static String coins(double amount) {
+        return java.math.BigDecimal.valueOf(amount).setScale(2, java.math.RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
     }
 
     private static String key(SkyblockItem item, Prices prices) {

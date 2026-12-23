@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -25,7 +26,7 @@ import java.util.Map;
  * Source: SkyHanni HotmData.kt; OBSERVED ({@code Mithril: 99,918}).
  */
 @RegisterFeature(id = "mining.powder", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
-        MiningTab.MINESHAFT})
+        MiningTab.MINESHAFT, "dwarven_mines", "glacite_mineshafts"})
 public final class Powder implements Feature {
     public static final Id TRACKER = Id.of("powder");
 
@@ -40,12 +41,14 @@ public final class Powder implements Feature {
         private final ValueKey<Long> amount;
         private final ValueKey<Long> session;
         private final ValueKey<Long> perHour;
+        private final ValueKey<PerkGoals.Goal> goal;
 
         Type(String label, String icon) {
             this.label = label;
             this.icon = icon;
             String id = "mining.powder_" + name().toLowerCase(Locale.ROOT);
             this.amount = ValueKey.of(id, Long.class);
+            this.goal = ValueKey.of(id + "_goal", PerkGoals.Goal.class);
             this.session = ValueKey.of(id + "_session", Long.class);
             this.perHour = ValueKey.of(id + "_per_hour", Long.class);
         }
@@ -70,12 +73,17 @@ public final class Powder implements Feature {
             return perHour;
         }
 
+        ValueKey<PerkGoals.Goal> goal() {
+            return goal;
+        }
+
         String counter() {
             return name().toLowerCase(Locale.ROOT);
         }
     }
 
     private final Map<Type, Long> last = new EnumMap<>(Type.class);
+    private boolean identified;
 
     @Override
     public void activate(FeatureContext context) {
@@ -90,6 +98,16 @@ public final class Powder implements Feature {
             perHour.put(type, context.own(values.publish(type.perHour())));
         }
         last.clear();
+        identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (identified) {
+                last.clear();
+                amount.values().forEach(ValuePublisher::clear);
+                session.values().forEach(ValuePublisher::clear);
+                perHour.values().forEach(ValuePublisher::clear);
+            }
+            identified = id.isPresent();
+        }));
 
         Runnable publishRates = () -> {
             for (Type type : last.keySet()) {

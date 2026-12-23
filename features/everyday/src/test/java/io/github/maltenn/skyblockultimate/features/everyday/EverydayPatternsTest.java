@@ -63,6 +63,7 @@ class EverydayPatternsTest {
                 NavPatterns.class, AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
                 BridgePatterns.class, CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class, PartyPatterns.class, ProfileIconPatterns.class,
                 ChatFormatPatterns.class, CompactPatterns.class, CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
+                io.github.maltenn.skyblockultimate.api.item.AbilityLore.class,
                 ExtraStatPatterns.class, FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class, SpookyPatterns.class,
                 FrozenTreasurePatterns.class, GiftPatterns.class,
                 WinterPatterns.class, SeasonLockedPatterns.class,

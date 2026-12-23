@@ -18,6 +18,16 @@ import java.util.Optional;
 public interface ChatFilter {
     Subscription add(Id owner, Filter filter);
 
+    /** Inspect consecutive game messages before single-line filtering. Never buffer their display. */
+    default Subscription addFold(Id owner, Folder folder) {
+        return () -> {};
+    }
+
+    @FunctionalInterface
+    interface Folder {
+        void fold(String line, FoldSink sink);
+    }
+
     @FunctionalInterface
     interface Filter {
         /** @param line the line without colour codes */
@@ -27,6 +37,16 @@ public interface ChatFilter {
         default Decision decide(String line, List<String> hover) {
             return decide(line);
         }
+    }
+
+    /**
+     * Collapse up to four preceding lines and this line, only if the originals still match.
+     * The click must cover the specified text on the last preceding line (or this line for a
+     * single-line fold). Empty label hides the group. Returns false if nothing changed.
+     */
+    @FunctionalInterface
+    interface FoldSink {
+        boolean apply(List<String> preceding, String clickable, String label);
     }
 
     /** A run of text with an RGB colour (0xRRGGBB, no alpha). */
@@ -88,7 +108,20 @@ public interface ChatFilter {
 
     /** An empty layout leaves original order and visibility intact. */
     record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
-                    List<Insert> inserts, List<Range> layout, List<Inline> inline) {
+                    List<Insert> inserts, List<Range> layout, List<Inline> inline, List<String> block) {
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                        List<Insert> inserts, List<Range> layout, List<Inline> inline) {
+            this(hide, replacement, spans, hover, inserts, layout, inline, List.of());
+        }
+
+        /** Replace only after the exact unsigned lines (oldest first, including this one) are displayed.
+         * Platforms without block support must leave all lines alone. */
+        public static Decision compact(List<String> lines, String summary) {
+            if (lines.size() < 2 || lines.size() > 8 || summary.isBlank()) throw new IllegalArgumentException();
+            return new Decision(false, Optional.of(summary), List.of(), Optional.empty(),
+                    List.of(), List.of(), List.of(), lines);
+        }
+
         public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
                         List<Insert> inserts, List<Range> layout) {
             this(hide, replacement, spans, hover, inserts, layout, List.of());
@@ -112,6 +145,7 @@ public interface ChatFilter {
         }
 
         public Decision {
+            block = List.copyOf(block);
             inline = List.copyOf(inline);
             layout = List.copyOf(layout);
             inserts = List.copyOf(inserts);

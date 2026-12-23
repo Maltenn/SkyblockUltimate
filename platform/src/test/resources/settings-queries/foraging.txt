@@ -71,3 +71,6 @@ logs per hour > foraging.wood_rate
 wood profit > foraging.wood_rate
 foraging xp per hour > foraging.wood_rate
 oak log goal > foraging.wood_rate
+agatha contest > foraging.contest
+mute fusion machine > foraging.fusion_quiet
+tree breaking sound > foraging.tree_quiet
