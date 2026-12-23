@@ -49,7 +49,8 @@ class AirAlertTest {
     @AfterEach
     void healthy() {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
-        assertEquals(events.size(), game.alerts().size(), game.alerts().toString());
+        // Every warning is a title and one bell.
+        assertEquals(2 * events.size(), game.alerts().size(), game.alerts().toString());
     }
 
     private void tick(int air, boolean underwater) {
@@ -73,7 +74,7 @@ class AirAlertTest {
         assertSame(Element.EMPTY, AirAlert.line(values));
         tick(80, true);
         assertNotSame(Element.EMPTY, AirAlert.line(values));
-        assertEquals(List.of("sound BELL"), game.alerts());
+        assertEquals(List.of("title Air 4s", "sound BELL"), game.alerts());
         fall(79, 45);
         assertEquals(3L, values.get(AIR_SECONDS).orElseThrow());
         tick(120, true);
