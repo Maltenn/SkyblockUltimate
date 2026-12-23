@@ -469,6 +469,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `autocomplete.stored` | observed | SkyHanni SackApi.kt · `Stored: 1,024/20,160` |
 | `autocomplete.control` | unverified | no reference · `Go Back`, `Not Added` |
 | `menu.hub_selector` | verified | testkit recordings/live · `SkyBlock Hub Selector` |
+| `menu.hub_selector` case variant | observed | SkyHanni HubSelectorCapacityHighlight.kt · `Skyblock Hub Selector` |
+| `hub.selector.players` | observed | SkyHanni HubSelectorCapacityHighlight.kt · `Players: 54/60`, `Players: 60/60` |
+| `hub.selector.here` | unverified | no reference · `Already connected!` from the Hub Selector UI notes, check in `hub_occupancy` |
 | `menu.slayer_rng` | verified | testkit recordings/live · `Slayer RNG Meter` |
 | `menu.slayer` | verified | testkit recordings/live · `Slayer` |
 | `menu.quiver` | observed | SkyHanni QuiverApi.kt · `Quiver`, `(1/2) Quiver`, `Quiver (2/2)` |
@@ -3252,6 +3255,10 @@ border also use raw chat dispatch. Check both unverified forms in `chat_compact`
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `chat.stash.count` | observed | SkyHanni StashCompact.kt · item or material count |
+| `chat.stash.types` | observed | SkyHanni StashCompact.kt · matching number of types |
+| `chat.stash.pickup` | observed | SkyHanni StashCompact.kt · singular and plural pickup prompts |
+| `chat.stash.added` | observed | SkyHanni StashCompact.kt · inventory overflow |
 | `chat.everyday.potion_splashed_by` | observed | SkyHanni CompactSplashPotionMessage.kt · BUFF splash with an optional rank |
 | `chat.everyday.bestiary_title` | observed | SkyHanni CompactBestiaryChatMessage.kt · padded BESTIARY |
 | `chat.everyday.bestiary_border` | observed | SkyHanni CompactBestiaryChatMessage.kt · 64 ▬, shared with skill messages |

@@ -94,6 +94,7 @@ public final class ChatFilterHook {
         return true;
     }
 
+    private final ChatFolds folds = new ChatFolds();
     private final ChatFilterRegistry filter;
     private final BooleanSupplier onSkyblock;
     private Component lastMessage;
@@ -110,7 +111,11 @@ public final class ChatFilterHook {
     }
 
     public void register() {
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> overlay || !decide(message).hide());
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            if (overlay) return true;
+            lastMessage = null;
+            return !decide(message).hide();
+        });
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
             if (overlay) {
                 return message;
@@ -121,6 +126,7 @@ public final class ChatFilterHook {
                 block = decision;
                 return message;
             }
+            if (folds.replacement != null) return folds.replacement;
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
                     if (decision.decorates()) return arriving(message, lastPlain, decision);
@@ -351,12 +357,17 @@ public final class ChatFilterHook {
             return lastDecision;
         }
         lastMessage = message;
+        folds.replacement = null;
         lastDecision = ChatFilter.Decision.KEEP;
         if (filter.isEmpty() || !onSkyblock.getAsBoolean()) {
+            folds.clear();
             return lastDecision;
         }
         try {
             lastPlain = GameTexts.plain(message);
+            folds.accept(filter, message, lastPlain);
+            if (folds.hidden) return lastDecision = ChatFilter.Decision.HIDE;
+            if (folds.replacement != null) return lastDecision;
             lastDecision = filter.decide(lastPlain, capture.gameHover());
         } catch (RuntimeException | LinkageError e) {
             if (!failed) {

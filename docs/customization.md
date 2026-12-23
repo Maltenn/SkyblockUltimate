@@ -1661,6 +1661,8 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Chat Markdown](everyday.md#chat-markdown-everydaychat_markdown) | Bold, italic and strike in player messages only | `everyday.chat_markdown` · `enabled`, `underscore`, `underline`, `spoilers` (all off) |
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
+| [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
+| [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
 Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`

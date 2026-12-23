@@ -1209,6 +1209,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
+        check("stash keeps the server click across chat relayout", context.computeOnClient(client ->
+                io.github.maltenn.skyblockultimate.platform.capture.StashGameTest.check(client, mod.kernel())));
         check("the Garden features add their cards", context.computeOnClient(client ->
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));

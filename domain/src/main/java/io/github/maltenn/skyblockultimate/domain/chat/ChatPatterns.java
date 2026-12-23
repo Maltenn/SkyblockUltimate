@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.chat;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
@@ -216,6 +217,8 @@ public final class ChatPatterns {
         catalog.observed("Skyblocker AbilityFilterTest.java, ComboFilterTest.java / SkyHanni ChatFilter.kt, GhostTracker.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);
         catalog.observed("Skyblocker SkyMallFilterTest.java", SKY_MALL);
+        catalog.observed("SkyHanni StashCompact.kt", StashPatterns.COUNT, StashPatterns.TYPES,
+                StashPatterns.PICKUP, StashPatterns.ADDED);
         catalog.observed("SkyHanni AuctionOutbidWarning.kt", AuctionPatterns.OUTBID);
         catalog.observed("SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         catalog.observed("SkyHanni ShortenCoins.kt", AuctionPatterns.SOLD);

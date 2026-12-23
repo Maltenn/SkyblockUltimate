@@ -1777,6 +1777,38 @@
           "optional": true
         },
         {
+          "id": "stash_summary",
+          "title": "One clickable stash reminder",
+          "where": "Hub with an item or material stash",
+          "todo": [
+            "Enable everyday.chat_compact.stash and stash_added",
+            "Record overflow and two reminders, then warp"
+          ],
+          "judge": [
+            "Check totals, changes and pickup hover",
+            "An unchanged reminder returns after a warp",
+            "Incomplete blocks stay intact"
+          ],
+          "features": ["chat-compact"],
+          "enable": ["everyday.chat_compact"],
+          "optional": true
+        },
+        {
+          "id": "hub_occupancy",
+          "title": "Hub player counts",
+          "where": "Hub Selector NPC",
+          "todo": [
+            "Open the selector, hover your hub and record its lore",
+            "Compare with the Dungeon Hub selector if available"
+          ],
+          "judge": [
+            "Counts match the lore and only extremes are tinted",
+            "Already connected! adds an asterisk"
+          ],
+          "enable": ["everyday.hub_selector"],
+          "optional": true
+        },
+        {
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",

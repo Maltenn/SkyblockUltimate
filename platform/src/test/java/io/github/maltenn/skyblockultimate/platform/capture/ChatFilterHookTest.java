@@ -31,6 +31,23 @@ class ChatFilterHookTest {
     }
 
     @Test
+    void foldingRequiresOneOriginalActionAcrossTheWholeLink() {
+        var click = new ClickEvent.SuggestCommand("/example");
+        var style = Style.EMPTY.withClickEvent(click).withHoverEvent(new HoverEvent.ShowText(Component.literal("hint")));
+        for (String colour : List.of("3", "6", "3")) {
+            var message = Component.literal("§f                §" + colour + "§l>>> ")
+                    .append(Component.literal("§" + colour + "§lCLICK ").setStyle(style))
+                    .append(Component.literal("HERE").setStyle(style)).append("§b to pick them up! §3§l<<<");
+            var summary = ChatFolds.summary(message, "CLICK HERE", "Stash");
+            assertSame(click, summary.getStyle().getClickEvent());
+            assertSame(style.getHoverEvent(), summary.getStyle().getHoverEvent());
+        }
+        assertNull(ChatFolds.summary(Component.literal("CLICK HERE"), "CLICK HERE", "Stash"));
+        var partial = Component.empty().append(Component.literal("CLICK").setStyle(style)).append(" HERE");
+        assertNull(ChatFolds.summary(partial, "CLICK HERE", "Stash"));
+    }
+
+    @Test
     void boldUsesTheCurrentChatFontWithoutChangingNeighboursOrEvents() {
         var source = Style.EMPTY.withColor(0x123456)
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));

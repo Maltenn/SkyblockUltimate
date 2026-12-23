@@ -62,6 +62,7 @@ class ChatClassifierTest {
                 "chat.tia.relay_5", "chat.tia.relay_6", "chat.tia.relay_7", "chat.tia.relay_8",
                 "chat.tia.relay_9", "chat.tia.finished",
                 "chat.npc.sold", "chat.npc.buyback",
+                "chat.stash.count", "chat.stash.types", "chat.stash.pickup", "chat.stash.added",
                 "chat.combat.sacrifice", "chat.combat.sacrifice_bonus",
                 "chat.dungeon.weirdos.npc", "chat.dungeon.weirdos.solved", "chat.dungeon.weirdos.failed",
                 "chat.dungeon.weirdos.clause.self_holds", "chat.dungeon.weirdos.clause.self_not",
