@@ -396,6 +396,8 @@
   "skyblockultimate.setting.appearance.sounds.volume": "Menu volume",
   "skyblockultimate.menu.mod_settings": "Mod settings",
   "skyblockultimate.menu.more": "More",
+  "skyblockultimate.feature.dungeons.rng_meter": "Catacombs RNG meter",
+  "skyblockultimate.feature.dungeons.rng_meter.desc": "Show floors and progress. Remind me once when a floor has no drop selected.",
   "skyblockultimate.feature.dungeons.save_animation": "Save animation",
   "skyblockultimate.feature.dungeons.save_animation.desc": "Play the totem effect when a mask, Phoenix or Remnant saves you.",
   "skyblockultimate.setting.dungeons.save_animation.bonzo": "Bonzo's Mask",

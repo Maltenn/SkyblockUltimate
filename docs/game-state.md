@@ -52,6 +52,19 @@ to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, 
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
 
+## Catacombs RNG meter
+
+| Keys | Evidence | Use |
+| --- | --- | --- |
+| `menu.dungeon.meter`, `meter_title`, `meter_icon`, `meter_floor`, `meter_empty`, `meter_selected` (same prefix) | OBSERVED SkyHanni RngMeterInventory.kt | Plain title and lore. The shared RNG Meter suffix alone cannot identify a dungeon. |
+| `menu.dungeon.meter_score` | OBSERVED SkyHanni TestCopyRngMeterValues.kt | Dungeon Score pair, including comma groups, k/M and scores above goal |
+| `sidebar.dungeon.meter_queue`, `sidebar.dungeon.meter_tier` | OBSERVED SkyHanni ScoreboardPattern.kt, Odin DungeonQueue.kt | Catacombs queue and Roman floor, combined with the existing entry and run cues |
+| `chat.dungeon.meter_reselect` | OBSERVED SkyHanni DungeonsAchievements.kt | Reselection names a reward and normal floor. Clear the old progress until another reading. |
+| `menu.dungeon.meter_detail`, `menu.dungeon.meter_stored` | UNVERIFIED, no reference | Exact individual title prefix and standalone score wording need a recording. |
+
+The tracker stores each floor separately. A malformed reading becomes unknown. No reference
+established a dungeon fill message or a conversion from team score to meter credit.
+
 ## Dungeon room grid
 
 Odin WorldScan samples even chunks −12 through −2 at offset 7, giving centres

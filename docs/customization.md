@@ -1988,6 +1988,13 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.goal_done` | goal, game |
 | `carnival.tickets_ready` | None, fires with reminder |
 
+## Catacombs RNG meter
+
+`dungeons.rng_meter` publishes `dungeon.rng.floor` (such as M7), `dungeon.rng.drop` (selected
+reward name) and `dungeon.rng.percent` (0–100) for the queue, run or individual meter.
+Unknown values are absent. `dungeon.rng.alert` carries `floor` and `reason` (`missing` or
+`full`) when the corresponding local line appears.
+
 ## Room marks
 
 [Room marks](dungeons.md#room-marks-dungeonsroom_marks) requires room identification.

@@ -6199,6 +6199,23 @@
           "enable": ["dungeons.next_run"]
         },
         {
+          "id": "dungeon_meter",
+          "title": "Catacombs RNG meter",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Open Catacombs RNG Meter. Hover an empty floor.",
+            "Open another floor and hover its selected reward.",
+            "Queue twice for an empty floor. Recheck after a run."
+          ],
+          "judge": [
+            "Check F and M labels, empty and selected tints.",
+            "Record the floor title, stored score and percentage.",
+            "One reminder. Capture selection or full-meter chat."
+          ],
+          "enable": ["dungeons.rng_meter"]
+        },
+        {
           "id": "spirit_bear",
           "title": "Spirit Bear",
           "where": "Floor 4 or Master 4 boss room",
