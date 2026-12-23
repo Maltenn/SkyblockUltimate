@@ -57,6 +57,17 @@ enum LividColors {
         return Map.copyOf(blocks);
     }
 
+    /** Name before "Livid" on the body. Source: SkyHanni DungeonLividFinder.kt, Skyblocker LividColor.java, Odin LividSolver.kt. */
+    private static final Map<String, LividColors> NAMES = Map.of("Vendetta", WHITE, "Doctor", GRAY,
+            "Crossed", LIGHT_PURPLE, "Purple", DARK_PURPLE, "Scream", BLUE, "Hockey", RED, "Arcade", YELLOW,
+            "Smile", GREEN, "Frog", DARK_GREEN);
+
+    static Optional<LividColors> ofBody(String name) {
+        if (!name.endsWith(" Livid")) return Optional.empty();
+        var match = LividPatterns.BODY.compiled().matcher(name);
+        return match.matches() ? Optional.ofNullable(NAMES.get(match.group("name"))) : Optional.empty();
+    }
+
     static Set<String> ids() { return BLOCKS.keySet(); }
 
     static Optional<Signal> forBlock(String id) {

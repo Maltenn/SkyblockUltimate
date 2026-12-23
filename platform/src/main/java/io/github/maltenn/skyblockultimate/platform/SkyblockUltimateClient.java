@@ -79,6 +79,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -96,6 +97,7 @@ import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
+import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -118,6 +120,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import io.github.maltenn.skyblockultimate.platform.world.BlockOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
 import java.net.URI;
@@ -358,6 +361,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
+        BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
                 () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
@@ -586,6 +590,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
+        SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
@@ -702,6 +707,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
+            HeadSizeHook.tick(services.headSizes(), client.player != null && session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.

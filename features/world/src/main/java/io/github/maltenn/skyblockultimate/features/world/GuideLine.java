@@ -69,7 +69,8 @@ public final class GuideLine implements Feature {
     private Route route = Route.NONE;
     private GuideLineShapes style;
     private GuideLineTrack track;
-    private Vec3 lastFeet, lastStart;
+    private Vec3 lastFeet;
+    private double drawnHeight = Double.NaN;
     private String direction;
     private long metres = -1;
     private long seconds = -1;
@@ -132,7 +133,7 @@ public final class GuideLine implements Feature {
         if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = COLOR.defaultValue();
         int color = Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
         style = new GuideLineShapes(color, settings.get(WALLS), settings.get(BEAM));
-        lastStart = null;
+        drawnHeight = Double.NaN;
         if (track != null) player.feet().ifPresent(this::draw);
     }
 
@@ -222,7 +223,7 @@ public final class GuideLine implements Feature {
         if (sample) track.sample(d, clock.millis());
         publishEta(track.eta(d));
         if (Math.round(d) != metres) distance.set(metres = Math.round(d));
-        if (!feet.equals(lastFeet) || lastStart == null) {
+        if (!feet.equals(lastFeet) || Double.isNaN(drawnHeight)) {
             lastFeet = feet;
             String next = IncomingShares.compass(target.x() + .5 - feet.x(), target.z() + .5 - feet.z());
             if (!next.equals(direction)) bearing.set(direction = next);
@@ -252,13 +253,13 @@ public final class GuideLine implements Feature {
         Target target = track.target;
         double x = target.x() + .5, z = target.z() + .5;
         Route next = target.y().isPresent() ? trail.to(feet, new Vec3(x, target.y().getAsInt() + .5, z)) : trail.to(feet, x, z);
-        Vec3 start = next.isEmpty() ? GuideLineShapes.start(target, feet)
-                : GuideLineShapes.start(next.first().x(), next.first().z(), feet);
-        boolean changed = lastStart == null || next != route;
-        if (!changed && start.distanceTo(lastStart) < .05) return;
-        lastStart = start;
+        // The renderer moves the near end. The rest stays put unless the target has no height of its own.
+        double height = target.y().isPresent() ? 0 : feet.y() + 1;
+        boolean changed = Double.isNaN(drawnHeight) || next != route;
+        if (!changed && Math.abs(height - drawnHeight) < .05) return;
+        drawnHeight = height;
         route = next;
-        shapes = show(shapes, next.isEmpty() ? style.draw(target, start) : style.draw(target, start, next));
+        shapes = show(shapes, style.draw(target, height, next));
         // The way itself only changes from place to place, not with every step.
         if (changed && (path != null || !next.isEmpty())) path = show(path, next.lines(style.color(), style.throughWalls()));
     }
@@ -279,7 +280,8 @@ public final class GuideLine implements Feature {
         if (path != null) path.close();
         shapes = path = null;
         route = Route.NONE;
-        lastFeet = lastStart = null;
+        lastFeet = null;
+        drawnHeight = Double.NaN;
         direction = null;
         metres = seconds = -1;
         track = null;

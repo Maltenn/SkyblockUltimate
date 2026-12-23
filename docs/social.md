@@ -3,6 +3,20 @@
 | Feature | Islands | What appears |
 | --- | --- | --- |
 | [Discord status](#discord-status-socialdiscord) (`social.discord`) | All SkyBlock islands | Two lines, a logo and an optional elapsed timer on Discord |
+| [Real players only](#real-players-only-socialreal_players) (`social.real_players`) | All SkyBlock islands | Filtered Social Interactions list and All count |
+
+## Real players only (`social.real_players`)
+
+Press **P** on SkyBlock. The default filter removes tab filler, version 2 NPC profiles and duplicate
+account names before vanilla search and sorting. Names allow 1–16 ASCII letters, digits or underscores.
+A version 4 account wins over an unprotected alias. Other UUID versions alone are inconclusive.
+The filter preserves local, muted and blocked profiles, signed chat participants, verifiable chat
+and draft report targets even when their names collide. Minecraft still controls all social actions.
+
+Switch off `social.real_players.enabled` to restore vanilla rows immediately. The optional hook
+appears as **Social players** in `/sbu diagnostics`. No polling or network requests.
+Live check pending in the Hub. Press P, compare the list and count with the switch off and on,
+and verify which UUID versions Hypixel uses for plain-name NPCs and nicked accounts.
 
 ## Discord status (`social.discord`)
 

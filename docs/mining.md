@@ -1748,6 +1748,7 @@ appears independently. All four are needed for geometry alone to identify the
 interior. Learned coordinates carry across lobbies because only rooms move.
 
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
+`fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
 `labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
 Nucleus and `hud` the card. Range (`range`) defaults to 16 blocks, adjustable
 from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
@@ -1772,7 +1773,7 @@ readability at four-block spacing in narrow tunnels. Keep the session's
 
 ### Not in this run
 
-No shipped Nucleus dimensions, filled planes, through-wall rendering, special
+No shipped Nucleus dimensions, through-wall rendering, special
 room borders, Heat meter or alert, Dwarven
 Mines or Glacite borders. Reconcile the one-block disagreement between
 `CompassSolver` and `commission_places.csv` separately after recording.
@@ -1780,7 +1781,7 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for the l
 
 ## Crystal Hollows map (`mining.hollows_map`)
 
-North is up. The summary shows your zone, facing and a missing crystal when known.
+North is up, or your heading with `rotate`. The summary shows your zone, facing and a missing crystal when known.
 Closed LINE shows only that summary. The map wakes after a cell crossing or a new
 place and fades after 10 idle seconds. Hold Left Alt for the search hint and
 nearest pins with metres and north-up arrows. Walked coverage appears when
@@ -1797,8 +1798,10 @@ the summary reads Magma Fields. The two theme markers keep their normal opacity.
 
 A sample every four ticks brightens just the occupied cell. Teleports leave
 no connecting trail. The [places book](#crystal-hollows-places-mininghollows_locations)
-keeps up to eight lobbies in memory for 520 minutes from first sight.
-A blank server ID records nothing. `/sbu hollows reset` forgets that lobby.
+keeps up to eight lobbies for 520 minutes from first sight, also across a game restart
+(hidden setting `mining.hollows_map.lobbies`, written at most every 10 s). A lobby ends long before
+that, so an old one never returns. Names of players who shared a place are not saved: after a
+restart the card says "shared in chat". A blank server ID records nothing. `/sbu hollows reset` forgets that lobby.
 Search chooses the least walked zone of a missing crystal without a known
 structure. Ties follow crystal order. Topaz counts the entire grid because
 the Magma Fields share the same columns.
@@ -1808,6 +1811,7 @@ the Magma Fields share the same columns.
 | `enabled` | on | Enable the map |
 | `show` | moving | Choose moving or always in the Hollows |
 | `cell` | 3 | 2–5 gp per cell, 64–160 gp across |
+| `rotate` | off | Turn the map with your heading in 24 steps, with N on the summary |
 | `places` | on | Show pins and names |
 | `explored` | on | Track and show walked cells and percentages |
 | `compass` | on | Show the solved target |
@@ -1837,6 +1841,6 @@ the search ends. Restores are silent. For entry and discovery use
 
 ### Not in this run
 
-Terrain textures, rotation, full-screen view, a separate Magma layer,
-restart persistence, lobby-wide sharing, waypoint packs (`mine-hollows-spots`)
+Terrain textures, full-screen view, a separate Magma layer,
+lobby-wide sharing, waypoint packs (`mine-hollows-spots`)
 and click-to-waypoint remain open.

@@ -112,6 +112,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
+| [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
@@ -174,7 +175,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
 | [Secret chime](dungeons.md#secret-chime-dungeonssecret_chime) | Sound for local secret finds and nearby bat deaths | `dungeons.secret_chime.enabled`, `.sound`, `.item_sound`, `.bat_sound`, `.chests`, `.essence`, `.items`, `.bats`, `.levers`, `.in_boss`, `.mute_chest`, `.mute_lever`, `.line` |
-| [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths and revives per teammate; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.low_alert`, `.low_percent` |
+| [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths, revives and metres in sight per teammate; class outline; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.outline`, `.distance`, `.low_alert`, `.low_percent` |
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
@@ -209,6 +210,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
 | [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) | North-up zones, lobby pins, walked cells and crystal search | `mining.hollows_map.show`, `.cell`, `.places`, `.explored`, `.compass`, `.search` |
 | [Discord status](social.md#discord-status-socialdiscord) | Two lines on your Discord profile | `social.discord.details`, `social.discord.state`, `social.discord.privacy`, `social.discord.timer` |
+| [Real players only](social.md#real-players-only-socialreal_players) | Filter Social Interactions on SkyBlock (default on) | `social.real_players.enabled`, hook health value `social.real_players_available` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Lottery](foraging.md#lottery) | Daily Lottery and Beekeeper rolls | `foraging.lottery.enabled` with hud, beekeeper and arrival_line |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -258,7 +260,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Learned storage and stack XP, actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
 | [Inferno minion](prices.md#inferno-minion) | Fuel cost, daily range, profit and a brief collection card | `items.inferno_minion` with `panel`, `expected`, `rare`, `after_collect`, `guard` (off), `guard_grade` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
-| [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.vote_check`, `.hide_chatter`, `.sound` |
+| [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.button`, `.vote_check`, `.hide_chatter`, `.sound` |
 | [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
 | [Rift Guide](combat-fishing.md#rift-guide-401) | Rift objectives done, chapters left, current zone and next objective | `world.rift_guide` with `.menu_marks`, `.hud`, `.hud_rows`, `.alert`, `.sound` and `.color` |
 | [Crux](combat-fishing.md#crux-talisman-and-volts-447) | Per-profile tiers, local kills left and estimated progress | `world.rift_crux` with `.hud`, `.hud_rows`, `.estimate`, `.alert` and `.sound` |
@@ -346,13 +348,13 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `secrets`, default `both`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
-| [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
+| [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room, and the rare room once you enter it | `dungeons.rare_room.enabled`, `.alert`, `.rooms`, `.share` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
 | [Creeper Beams](dungeons.md#creeper-beams-dungeonscreeper-539) | Beam pairs, next beam, beams done | `dungeons.creeper.enabled`, `.hud`, `.marks`, `.show_done`, `.color_next`, `.color_later` |
 | [Ice Path](dungeons.md#ice-path-dungeonssilverfish-540) | Next push, where to hit, pushes left | `dungeons.silverfish.enabled`, `.hud`, `.marks`, `.full_path`, `.hit_marks`, `.color_next`, `.color_later` |
 | [Teleport Maze](dungeons.md#teleport-maze-dungeonsteleport_maze-550) | Correct pad, used pads, pads left | `dungeons.teleport_maze.enabled`, `.hud`, `.marks`, `.show_used`, `.look_hint`, `.show_centre`, `.color_good`, `.color_used` |
-| [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
+| [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, time until he can be hit, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong`, `.hit_timer`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Guardians](dungeons.md#guardians-dungeonsguardians-770) | Total and call above H/R/L/C, then Professor health. Details show spread, revives and sidebar source or individual health. | `dungeons.guardians.enabled`, `.hud`, `.numbers`, `.labels`, `.professor`, `.alert_ready`, `.alert_ahead`, `.sound`, `.ready_percent`, `.ahead_gap`, `.window_seconds`, `.window_seconds_master` |
 | [Class milestones](dungeons.md#class-milestones-dungeonsclass_milestone-782) | Step on the score card or a separate card with the next known target. Details show the last amount and team share. | `dungeons.class_milestone.enabled`, `.hud`, `.boss_warn`, `.sound`, `.summary_line`, `.show_after` |
 | [Save animation](dungeons.md#save-animation-dungeonssave_animation) | Local totem effect anywhere on SkyBlock. Boolean `dungeon.save_animation_available` reports hook health. Trigger `dungeon.save_animation` supplies `saver` (`bonzo`, `spirit`, `phoenix` or `remnant`) | `dungeons.save_animation.enabled` off by default. `.bonzo`, `.spirit`, `.phoenix`, `.remnant`, `.item`, `.particles` on. `.sound` defaults to `game:minecraft:item.totem.use 50%` and accepts a custom file or `none` |
@@ -377,6 +379,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
+| [Draconic Altar](combat-fishing.md#draconic-altar-combatsacrifice) | Last result, session and all-time gear and bonus totals | `combat.sacrifice.enabled`, `.card`, `.show_net` |
 | [Dragon profit](combat-fishing.md#dragon-profit-combatdragon_profit) | Damage, weight, eye costs and measured loot | `combat.dragon_profit.enabled`, `.card`, `.chat`, `.eye_cost`, `.count_no_eyes`, `.essence`, `.loot_seconds` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
@@ -395,7 +398,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
-| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel` |
+| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel`, `world.coord_share.key`, `world.coord_share.key_channel`, `world.coord_share.key_at_once` |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | One press shares a fresh catch, or review a catch or waypoint draft | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Creature routes](combat-fishing.md#creature-routes-fishingcreature_routes) | Nessie's entrance, ready line and party offer, Puddle Jumper loot warning | `fishing.creature_routes.enabled`, `.nessie`, `.nessie_marker`, `.nessie_ready`, `.puddle`, `.puddle_seconds` (40, 30–50), `.sound`, `.share` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
@@ -406,6 +409,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Timer, best splits, recorded routes and descent layers | `world.races` with `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
 | [Walked paths](combat-fishing.md#walked-paths-worldwalked_paths) | Guide lines, the commission route and gem veins follow ground you have walked. `/sbu paths` tells how much is known here, `/sbu paths forget` deletes this island's | `world.walked_paths.enabled` (one switch for all) |
+| [Block outline](combat-fishing.md#block-outline-worldblock_outline) | Style the selected block on SkyBlock, off by default | `world.block_outline` with `.color`, `.fill_color`, `.strength`, `.fill_strength`, `.width`, `.smooth`, `.when` and `.ids` |
 | [Waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) | Opacity, fade, distance, beam, box and labels for waypoints, per category | `world.waypoint_style` with `.opacity`, `.fade_near`, `.fade_far`, `.max_distance`, `.beam`, `.beam_height`, `.beam_hide_near`, `.box`, `.labels`, `.distance_text`, `.label_size`, `.label_far`, `.label_hide_near`, `.label_opacity`, `.label_shadow`, `.line_width`, `.through_walls` and one override per category (`.personal`, `.route`, `.race`, `.diana`, `.shared`, `.helpers`) |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 | [Flowstate](mining.md#flowstate-miningflowstate) | Streak, estimated Mining Speed, countdown and best per mode | `mining.flowstate` with `.hud`, `.count_spread`, `.warn`, `.warn_seconds`, `.warn_from`, `.sound`, `.best_alert` and `.best_from` |
@@ -584,6 +588,7 @@ and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_to
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
 with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+Add-ons read the items themselves from the experimental `StorageStock.STOCK`.
 
 [Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,
 `items.sacks_kinds`, `items.sacks_unpriced`, `items.sacks_full`, `items.sacks_near_full`,
@@ -1013,7 +1018,8 @@ planned drop name), `value` (whole coins, zero if unknown) and `skipped` (text
 [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) publishes `dungeon.puzzles_declared`
 (Long) and, after the hint, `dungeon.rare_room_possible` (String, `Trinity`).
 The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
-`seconds` even when the line is muted.
+`seconds` even when the line is muted. `dungeon.rare_room` and the trigger
+`dungeon.rare_room_found` (`room`, `type`, `floor`, `seconds`, `expected`) name the room once you are in it.
 
 [Rare rewards](dungeons.md#rare-rewards-dungeonsrare_rewards) publishes your
 `dungeon.rare_rewards_session`, `dungeon.rare_reward_last` and `dungeon.rare_reward_value_session`.
@@ -1189,6 +1195,8 @@ reports the shared render hooks and `performance.clutter_flash_available` report
 sky flash hook. `performance.clutter_hidden` (Long) counts skipped entities and flashes
 since startup.
 
+`items.head_size_available` is true once both slot icon hooks have fired successfully.
+
 [Dropped item size](performance.md#dropped-item-size-performancedrop_size) publishes
 two Booleans. `performance.drop_size_active` means some size differs from 100%.
 `performance.drop_size_available` reports hook health. There is no trigger.
@@ -1329,6 +1337,12 @@ then seconds in the final minute, zero when ready). Rules can listen for
 Barn clues publishes `world.treasure_place`, `world.treasure_target`, `world.treasure_distance`, `world.hiker_food`, `world.hiker_carried` and `world.barn_card`, and fires `world.treasure_hint` (place, known), `world.treasure_arrived` (place) and `world.hiker_wants` (food, reminder, carried).
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
+Draconic Altar publishes session `combat.sacrifice_count`, `combat.sacrifice_essence` and
+`combat.sacrifice_net`, plus `combat.sacrifice_last_net` for the latest result. Unknown nets
+are absent. `combat.sacrifice` fires once with `item`, `essence` and, when priced, `net` before
+bonus loot. `combat.sacrifice_bonus` fires with `item` and `amount`. Linked bonuses update the
+values without repeating the sacrifice trigger. Show net affects the card only.
+
 Dragon profit publishes [fight, last result, profit and record values](combat-fishing.md#dragon-profit-combatdragon_profit) under `dragon.` and fires `dragon.result`, `dragon.loot` and `dragon.profit`.
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `source`), `broodmother.soon` (`earliest`, `latest`, `precise`), `broodmother.slain` (`seconds_alive`, `near`) and `broodmother.arrived` (`stage`, `earliest`, `latest`, `restored`).

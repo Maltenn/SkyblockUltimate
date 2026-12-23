@@ -9,6 +9,9 @@ public final class LividPatterns {
     public static final TextPattern TAG = TextPattern.of("mob.dungeon.livid",
             "^(?:\\w+ Livid|\\s*[﴾﴿\\[(]?\\s*(?:\uE07B\uE073 )?Livid(?:\\s+" + HP + "(?:/" + HP + ")?\\s*[❤♥])?\\s*[﴾﴿\\])]?\\s*)$",
             "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "﴾  Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid");
+    /** Source: SkyHanni DungeonLividFinder.kt (lividNamePattern), Skyblocker LividColor.java, Odin LividSolver.kt; OBSERVED */
+    public static final TextPattern BODY = TextPattern.anchored("mob.dungeon.livid_body", " Livid",
+            "^(?<name>[A-Za-z]+) Livid$", "Doctor Livid", "Hockey Livid", "Vendetta Livid");
     private static final String SPEAKER = "^\\[BOSS] (?<name>[A-Za-z]+) Livid: ";
     /** Source: SkyHanni damageindicator/MobFinder.kt (correctLividPattern); OBSERVED */
     public static final TextPattern FOUND = TextPattern.anchored("chat.dungeon.livid_found", "[BOSS] ",
@@ -21,10 +24,10 @@ public final class LividPatterns {
             "[BOSS] Azure Livid: Wrong one!", "[BOSS] Crimson Livid: Keep looking!");
     /** Source: SkyHanni damageindicator/MobFinder.kt ("This Orb you see"); OBSERVED. "Oh my shadows!": no reference */
     public static final TextPattern INTRO = TextPattern.of("chat.dungeon.livid_intro",
-            "^\\[BOSS] Livid: (?:Oh my shadows!|This Orb you see, is Thorn, or what is left of him\\.).*$",
+            "^\\[BOSS] Livid: (?:Oh my shadows!|(?<orb>This Orb you see, is Thorn, or what is left of him\\.)).*$",
             "[BOSS] Livid: This Orb you see, is Thorn, or what is left of him.",
             "[BOSS] Livid: Oh my shadows!", "[BOSS] Livid: Oh my shadows! Come forth!");
-    public static final List<TextPattern> ALL = List.of(TAG, FOUND, WRONG, INTRO);
+    public static final List<TextPattern> ALL = List.of(TAG, BODY, FOUND, WRONG, INTRO);
 
     private LividPatterns() {}
 }

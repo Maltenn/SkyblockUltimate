@@ -85,8 +85,8 @@ class GuideLineTest {
         return game.services().worldShapes().shapes();
     }
 
-    private Shape.Line line() {
-        return shapes().stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).findFirst().orElseThrow();
+    private Shape.Guide line() {
+        return shapes().stream().filter(Shape.Guide.class::isInstance).map(Shape.Guide.class::cast).findFirst().orElseThrow();
     }
 
     private void move(double x) {
@@ -141,7 +141,8 @@ class GuideLineTest {
         move(2);
         assertEquals(18L, values.get(DISTANCE).orElseThrow());
         assertEquals(5L, values.get(ETA).orElseThrow());
-        assertEquals(4, line().from().x());
+        assertSame(before, shapes());
+        assertEquals(4, line().start(feet).x());
         settings.set(SOUND, true);
         move(17);
         move(20);
@@ -163,7 +164,7 @@ class GuideLineTest {
         assertEquals("20 0", values.get(TARGET).orElseThrow());
         feet = feet.add(0, 50, 0);
         game.ticks(1);
-        assertEquals(121.5, line().to().y());
+        assertEquals(121.5, line().end(feet).y());
         assertEquals(20L, values.get(DISTANCE).orElseThrow());
         move(17);
         move(15);

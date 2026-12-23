@@ -677,6 +677,25 @@ first, and check for a single Superior alert.
 M7 dragons belong to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
 no party messages or other chat.
 
+### Draconic Altar (`combat.sacrifice`)
+
+In The End (`combat_3`, data id `the_end`), your own sacrifice wakes the card for one minute
+in the dragon profit slot. The first row shows the gear, essence and signed net coins, with a
+warning colour for a loss. Hold HUD details for session and all-time totals, the five most
+frequently sacrificed names in each period and bonus counts. A warp closes the card and the
+bonus window. The tracker saves totals and the last result per profile. A restart or profile
+switch starts a fresh session without firing old triggers.
+
+Net uses the profile's `prices.valuation` at each message. Multiply Dragon Essence
+(`ESSENCE_DRAGON`) by its unit worth, subtract the gear's sale value and add bonus loot received
+within five seconds of the most recent own sacrifice. Later or standalone bonuses count only
+in the loot list. NPC valuation uses NPC sale prices throughout. A missing price or ambiguous
+catalogue name leaves the affected net blank and marks the unpriced item. Decorated names
+stay intact. The tracker cannot infer the value of upgrades from chat.
+
+Live check pending in the Void Slate. Record exact gear and drop names, including stars and
+reforges, and confirm that bonus lines follow the sacrifice within five seconds.
+
 ### Dragon profit (`combat.dragon_profit`)
 
 The card opens at spawn with your net eyes or when you deal damage. A dragon already up
@@ -6251,6 +6270,26 @@ blocks land on the platform or one block above.
 Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
+## Block outline (`world.block_outline`)
+
+Off by default. On SkyBlock this replaces the outline only when Minecraft has selected a block.
+It uses the same shape and reach, including steps, slabs and crops. No target means no drawing.
+Pausing or leaving SkyBlock restores vanilla, including its high-contrast option.
+
+- `color` and `fill_color` take hex RGB, for example `#62D6FF`. Invalid entries use the defaults.
+  `strength` and `fill_strength` range from 0 to 100% (defaults 100 and 0). Set the first to
+  zero for fill alone. Both zero keeps vanilla. `width` ranges from 0.5 to 8 pixels (default 3).
+- `smooth` moves the new shape from the previous position over 80 ms for face neighbors.
+  Longer jumps, a gap in targeting or Reduce motion show it immediately.
+- `when` defaults to `always`. `tools` uses the held item's SkyBlock type for mining, farming,
+  fishing and other tools. `ids` further limits either mode to exact SkyBlock IDs separated by
+  commas or spaces, ignoring case. Leave it blank for all IDs.
+
+The Fabric callback submits depth-tested gizmos and cancels vanilla only after successful submission.
+Check Block outline in `/sbu diagnostics` or `world.block_outline_available` after targeting a block.
+A missing or failed hook leaves vanilla in place.
+
+
 ## Waypoint look (`world.waypoint_style`)
 
 On by default wherever waypoints draw. The defaults preserve the previous drawing. This feature
@@ -6327,6 +6366,11 @@ gives `/pc x: 12, y: 70, z: -30 | Village`. Each axis rounds down, including neg
 Y is the block at your feet. Text before the token stays in place. Text after `!here` supplies
 the note, otherwise the sidebar area is used if enabled and known. An empty note omits the separator.
 
+Or bind the [Share key](everyday.md#share-key-everydayshare) and press it while no other line waits: its
+card shows the same line for your block, and the next press within 10 s sends it to your party.
+Turn on `key_at_once` to send with the first press. If another line went away in the last three seconds
+the press still only shows, since it may have been meant for that one.
+
 Use `!wp gem 3` for a saved waypoint on this island. The whole tail is the name. An exact
 match wins, then a unique prefix, ignoring case. With `!wp` alone you get the nearest saved
 point. The hint shows its name and distance, and the full name becomes the note.
@@ -6353,7 +6397,8 @@ it expires or you reach it. The card clears on island change.
 ### Settings
 
 Under `world.coord_share`, `enabled`, `area_note`, `card`, `keep` and `refused_line` default to on.
-`rows` defaults to 3 (1–5). `here_token` defaults to `!here` and `waypoint_token` to `!wp`.
+`key` (on) lets the Share key offer your block, `key_channel` is `party`, `guild`, `co-op` or `all`,
+and `key_at_once` is off. `rows` defaults to 3 (1–5). `here_token` defaults to `!here` and `waypoint_token` to `!wp`.
 If they coincide, the waypoint token becomes `!wp`, or `!wpt` if needed. For conflicts with
 `world.diana_share.token` or `combat.vanquisher.token`, the first provider offering a hint wins.
 Incoming lifetime follows `world.chat_coords.seconds`.
@@ -6381,7 +6426,7 @@ Click a received share and check `/sbu waypoint list`.
 
 ### Not in this run
 
-One-press sending and a key to open prefilled chat are follow-ups requiring a platform
+A key to open prefilled chat is a follow-up requiring a platform
 open-chat API or `{coords}` support in `/sbu key` (KeyBook). A `/sbu waypoint share` command
 needs platform work. Keeping leaves the temporary marker alone. Ground snapping would need
 block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
@@ -6392,7 +6437,7 @@ There is no automatic sending, resending or retry tag.
 An [area guide](#areas) adds the set source `area` and can signal arrival from any side, even with radius clearing off.
 
 Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
-straight line, a marker and a distance label. The command stays on your client. It never
+straight line, a marker and a distance label. The near end follows you every frame. The command stays on your client. It never
 moves you, sends coordinates or changes saved waypoints.
 
 | After `/sbu line` | Destination |
@@ -6442,7 +6487,7 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 
 ### Not done yet
 
-No routing over ground you have not walked, per-frame camera tracer, simultaneous targets, waypoint name
+No routing over ground you have not walked, simultaneous targets, waypoint name
 completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
 
 ## Walked paths (`world.walked_paths`)

@@ -334,17 +334,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ProfileGameTest(context, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
             new InventoryTidyGameTest(context, world, mod, this::check).run();
+            new HeadSizeGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
+            new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
+            new WorldMarksGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             new CameraViewGameTest(context, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
+            BlockOutlineGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
+            SocialPlayersGameTest.run(context, mod, this::check);
             DropSizeGameTest.run(context, world, mod, this::check);
             SaveAnimationGameTest.run(context, world, mod, this::check);
             FeverEffectsGameTest.run(context, mod, this::check);
@@ -658,7 +663,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new SightGameTest(context, world, mod, this::check).run();
             new LeashGameTest(context, world, mod, this::check).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
+            new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
+            pestWarpKey(context, mod);
+            new WorldMarksGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
         }
         write();
@@ -5013,7 +5021,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(4);
             check("guide line targets the block 20 south", context.computeOnClient(c ->
                     mod.session().values().get(active).orElse(false) && mod.services().worldShapes().shapes().stream()
-                            .anyMatch(s -> s instanceof Shape.Line line && line.to().equals(expected))));
+                            .anyMatch(s -> s instanceof Shape.Guide line && line.to().equals(expected))));
             context.runOnClient(c -> {
                 c.keyboardHandler.setClipboard("x: 10, y: 70, z: 10");
                 c.getConnection().sendCommand("sbu line clipboard");
@@ -5022,14 +5030,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var pasted = new io.github.maltenn.skyblockultimate.api.world.Vec3(10.5, 70.5, 10.5);
             check("clipboard replaces the guide line", context.computeOnClient(c -> {
                 var shapes = mod.services().worldShapes().shapes();
-                return shapes.stream().anyMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))
-                        && shapes.stream().noneMatch(s -> s instanceof Shape.Line line && line.to().equals(expected));
+                return shapes.stream().anyMatch(s -> s instanceof Shape.Guide line && line.to().equals(pasted))
+                        && shapes.stream().noneMatch(s -> s instanceof Shape.Guide line && line.to().equals(expected));
             }));
             context.runOnClient(c -> c.getConnection().sendCommand("sbu line off"));
             context.waitTicks(4);
             check("line off removes guidance", context.computeOnClient(c ->
                     !mod.session().values().get(active).orElse(true) && mod.services().worldShapes().shapes().stream()
-                            .noneMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))));
+                            .noneMatch(s -> s instanceof Shape.Guide line && line.to().equals(pasted))));
         } finally {
             context.runOnClient(c -> {
                 c.keyboardHandler.setClipboard(clipboard);

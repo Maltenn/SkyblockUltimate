@@ -15,6 +15,7 @@ final class NetWorthBook {
     private record Page(Category category, int index) {
         Page { Objects.requireNonNull(category); }
     }
+    private static final Page STORAGE_SUM = new Page(STORAGE, -1);
     private record Reading(Page page, Holding data) {}
     private final Map<Page, Holding> pages = new LinkedHashMap<>();
     private final Prices prices;
@@ -45,6 +46,7 @@ final class NetWorthBook {
         early.pages.forEach((page, reading) -> pages.merge(page, reading,
                 (saved, recent) -> saved.seen() > recent.seen() ? saved : recent));
         if (early.worn > 0) worn = early.worn;
+        if (itemized()) pages.remove(STORAGE_SUM);
     }
 
     String save(Sheet sheet) {
@@ -52,10 +54,16 @@ final class NetWorthBook {
         for (var part : sheet.parts()) part.top().forEach(r -> names.add(r.stack()));
         var readings = new ArrayList<Reading>();
         pages.forEach((page, h) -> {
+            // The storage preview keeps these items itself. Their sum is enough until it hands them out again.
+            if (opened(page)) return;
             var compact = h.items().stream().map(s -> names.contains(s) || s.key().isEmpty() ? s :
                     new Stack(s.key(), s.uuid(), null, s.count(), s.soulbound())).toList();
             readings.add(new Reading(page, new Holding(h.seen(), compact, h.lump())));
         });
+        if (itemized()) {
+            sheet.parts().stream().filter(part -> part.category() == STORAGE).findFirst().ifPresent(part ->
+                    readings.add(new Reading(STORAGE_SUM, new Holding(part.seen(), List.of(), (double) part.value()))));
+        }
         return JSON.toJson(new Saved(worn, readings));
     }
 
@@ -84,6 +92,26 @@ final class NetWorthBook {
         return c == PURSE || index >= 0 && c != EQUIPMENT;
     }
 
+    /** An Ender Chest page or Backpack whose items are known, in place of the sum of all. */
+    private static boolean opened(Page page) { return page.category == STORAGE && page.index > 0; }
+
+    private boolean itemized() { return pages.keySet().stream().anyMatch(NetWorthBook::opened); }
+
+    private boolean storage(StorageStock stock) {
+        var now = new HashSet<Page>();
+        boolean changed = false;
+        for (var page : stock.pages()) {
+            int index = page.number() + (page.storage().equals("backpack") ? 100 : 0);
+            now.add(new Page(STORAGE, index));
+            changed |= put(STORAGE, index, page.readMillis(), page.entries().stream().map(entry -> new Stack(
+                    entry.priceKey(), entry.fingerprint().orElse(null), entry.name(), Math.max(1, entry.count()),
+                    entry.soulbound())).toList(), null);
+        }
+        changed |= pages.keySet().removeIf(page -> opened(page) && !now.contains(page));
+        if (!now.isEmpty()) changed |= pages.remove(STORAGE_SUM) != null;
+        return changed;
+    }
+
     private boolean put(Category c, int index, long now, List<Stack> stacks, Double lump) {
         var page = new Page(c, index);
         var old = pages.get(page);
@@ -93,16 +121,10 @@ final class NetWorthBook {
         return true;
     }
 
-    private static String hash(String id) {
-        long hash = 0xcbf29ce484222325L;
-        for (int i = 0; i < id.length(); i++) hash = (hash ^ id.charAt(i)) * 0x100000001b3L;
-        return Long.toUnsignedString(hash, 36);
-    }
-
     private Stack stack(SkyblockItem item) {
         String key = prices.priceKey(item);
         if (live != null) live.observe(key, item);
-        return new Stack(key, item.uuid().filter(s -> !s.isBlank()).map(NetWorthBook::hash)
+        return new Stack(key, item.uuid().filter(s -> !s.isBlank()).map(StorageStock::fingerprint)
                 .orElse(null), item.name(), Math.max(1, item.count()), NetWorthPatterns.bound(item));
     }
 
@@ -133,6 +155,8 @@ final class NetWorthBook {
             if (name.isBlank() || name.equals("Empty")) return pages.remove(new Page(EQUIPMENT, i)) != null;
             return put(EQUIPMENT, i, now, List.of(new Stack(prices.idForName(name).orElse(""), null, name, 1, false)), null);
         }
+        if (value instanceof StorageStock stock) return storage(stock);
+        if (id.equals("items.storage_base_value") && itemized()) return false;
         if (value instanceof SackStock stock) {
             long seen = now;
             var stacks = new ArrayList<Stack>();

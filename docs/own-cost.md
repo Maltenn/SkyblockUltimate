@@ -518,3 +518,10 @@ also checks one decode over 100 ticks with a fixed picture.
 `foraging.coupons` retains the latest inventory snapshot. It checks the title before reading
 lore and caches the page and panel by menu contents. Only an open coupon shop needs repricing
 on price, inventory, sack or setting changes. No ticking, polling or network requests.
+
+### Dungeon people
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `dungeons.teammates` | One map lookup per player body in the shared mob read, one sight line per visible teammate on every second read. Shapes and distances go out only when they changed. | Bodies are asked for only with a living teammate |
+| `dungeons.livid` | Names of player bodies once per id during the fight. Hidden ids go out only when they changed. | Heartbeats and bodies only during the fight on F5 and M5 |

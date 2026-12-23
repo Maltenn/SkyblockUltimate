@@ -1884,8 +1884,9 @@ hover rebuild, within a second.
 ### Values and triggers
 
 `items.storage_pages_known` and `items.storage_free_slots` count cached pages and their free slots
-on this profile. `items.storage_base_value` sums their base values and refreshes when prices change.
-All three clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
+on this profile. `items.storage_stock` lists every opened page with its items for other features
+(experimental `api.item.StorageStock`; net worth reads it). `items.storage_base_value` sums their base values and refreshes when prices change.
+All of them clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
 once with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and the boolean `full`.
 
 ### Not verified yet
@@ -3548,7 +3549,7 @@ Coflnet keeps both addresses working.
 ## Builder's Wand preview (items.wand_preview)
 
 Hold a Builder's Wand on the Private Island or in the Garden and aim at a block with air
-in front. Translucent boxes in the block's own shape (slab, stairs, carpet) mark possible
+in front. See-through copies of the block, with its own texture, colour and shape, mark possible
 placements and a count appears at the aimed face.
 Both respect depth. Look away or switch items to clear them. There are no cards or alerts.
 The count estimates reach without checking inventory or wand storage.
@@ -3562,11 +3563,13 @@ count gets a plus (**12+ blocks**): the wand may place more there, and we never 
 A block standing on the surface in plain sight simply ends it.
 
 Shapes are the outline the game draws around the aimed block. More than six parts, or more than 500
-boxes in all, become one box per block. Textures are not drawn.
+boxes in all, become one box per block. The copies are drawn once per frame from the game's own block
+model in the aimed state, without the faces between two copies. Blocks without a model, and any failure
+of that pass (for example with a shader pack), fall back to translucent boxes in the same shape.
 
 ### Builder's Ruler
 
-Hold `BUILDERS_RULER` (NotEnoughUpdates-REPO) in the Garden. Standing, blue boxes mark the free
+Hold `BUILDERS_RULER` (NotEnoughUpdates-REPO) in the Garden. Standing, blue boxes (we cannot tell which block comes next) mark the free
 cells in the direction you look, from the cell in front of the aimed face to the first block or the
 plot's border. Sneaking, red boxes mark the blocks of the same kind it would collect, away from the
 aimed side, or the way you look when you aim at a top or bottom. The line model is Skyblocker's
@@ -3582,7 +3585,9 @@ It signals an incomplete scan. A narrow strip can exhaust the rays before 241 ce
 - `items.wand_preview.enabled` defaults on.
 - `items.wand_preview.ruler` defaults on.
 - `items.wand_preview.boxes` and `items.wand_preview.count` default on.
-- `items.wand_preview.opacity` controls box opacity from 10 to 80 percent (default 35).
+- `items.wand_preview.texture` (on) draws the block's texture. Off gives boxes.
+- `items.wand_preview.texture_opacity` sets how solid the copies are, 10 to 100 percent (default 60).
+- `items.wand_preview.opacity` controls edge and box opacity from 10 to 80 percent (default 35).
 
 ### Values and triggers
 
@@ -3773,6 +3778,18 @@ and whether any Hypixel or mod screen needs input while a tall tooltip is open.
 The plain-lines renderer in Overhaul and Lite still needs positioning support. Widget help and
 other mods with custom positioners are outside this hook. There is no free movement of fitting
 tooltips, inverted direction, reset key or Home/End shortcut.
+
+## Head icon size (`items.head_size`)
+
+Off by default. On SkyBlock, turn it on for 115% player heads. Set `size` from 60 to 140%
+(100% is vanilla). The `menus` switch covers inventory and container slots, including the bottom
+row inside an open inventory. The `hotbar` switch covers the in-game bar.
+
+Only the icon scales around its centre, inside the current menu transform. The slot, count,
+durability, marks and click target stay put. Large custom models may extend past the 18-pixel
+cell. Tooltips, HUD cards, worn heads and dropped items keep their own sizes.
+Check **Head icon size** in `/sbu diagnostics` or `items.head_size_available` after displaying
+items on both surfaces. A missing draw hook leaves that surface vanilla.
 
 ## Menu and tooltip size (`items.gui_scale`)
 

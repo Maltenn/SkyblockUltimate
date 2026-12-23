@@ -12,11 +12,13 @@ final class RareRoomSignal {
     private boolean timed;
     private boolean baseline;
     private boolean fired;
+    private boolean restarted;
 
     /** A new run or a late first timer invalidates any tab values seen so far. */
     boolean sidebar(List<String> lines) {
         boolean known = run.floor() != null;
         boolean next = run.update(lines) && known;
+        restarted = next;
         if (next) {
             timed = false;
             fired = false;
@@ -28,6 +30,11 @@ final class RareRoomSignal {
             return next || baseline;
         }
         return next;
+    }
+
+    /** Whether the last sidebar began another run, not just a late first look at this one. */
+    boolean restarted() {
+        return restarted;
     }
 
     boolean done() {

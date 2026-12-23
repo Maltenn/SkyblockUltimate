@@ -1060,6 +1060,7 @@ bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 | --- | --- | --- |
 | `chat.frozen_treasure.found` | `FROZEN TREASURE! You found White Gift!`, `FROZEN TREASURE! You found Enchanted Packed Ice!`, `FROZEN TREASURE! You found Glowy Chum Bait!`, `FROZEN TREASURE! You found Einary's Red Hoodie!` | OBSERVED · SkyHanni FrozenTreasure.kt `event.jerry.frozentreasure.item.*` |
 | `chat.frozen_treasure.compact` | `COMPACT! You found an Enchanted Ice!`, `COMPACT! You found an Enchanted Hard Stone!` | OBSERVED · SkyHanni FrozenTreasureTracker.kt `event.jerry.frozentreasure.compact` and PowderTracker.kt, Skysoft ProfitDropMessages.kt |
+| `item.frozen_treasure.portrait` | `Steve's Head` | OBSERVED · SkyHanni FrozenTreasureHighlighter.kt skips heads whose name ends in Head |
 
 UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, `an`, `2,048x`, `x32`). Check these and the Glacial Cave sidebar in the optional `events` step `frozen_treasure`.
 
@@ -2942,6 +2943,13 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
+
+## Draconic Altar
+
+| Key | Confidence | Source | Example or check |
+| --- | --- | --- | --- |
+| `chat.combat.sacrifice` | observed | SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt | `SACRIFICE! You turned Ender Boots into 3 Dragon Essence!` |
+| `chat.combat.sacrifice_bonus` | observed | SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt | `BONUS LOOT! You also received 17x Wise Dragon Fragment from your sacrifice!` or Ritual Residue without a count |
 
 ## Dragon summons (#558)
 

@@ -39,8 +39,9 @@ import java.util.stream.Collectors;
 public final class Quiz implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.quiz.hud", true);
     public static final Setting<Boolean> UNKNOWN_LINE = Setting.toggle("dungeons.quiz.unknown_line", true);
-    public static final Setting<String> WRONG_OPTIONS = Setting.choice("dungeons.quiz.wrong_options", "keep",
+    public static final Setting<String> WRONG_OPTIONS = Setting.choice("dungeons.quiz.wrong_options", "dim",
             "keep", "dim", "hide");
+    public static final Setting<Boolean> BUTTON = Setting.toggle("dungeons.quiz.button", true);
     public static final Setting<Boolean> VOTE_CHECK = Setting.toggle("dungeons.quiz.vote_check", true);
     public static final Setting<Boolean> HIDE_CHATTER = Setting.toggle("dungeons.quiz.hide_chatter", false);
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.quiz.sound", false);
@@ -67,6 +68,7 @@ public final class Quiz implements Feature {
     private SkyblockState game;
     private InstantSource clock;
     private QuizFilter filter;
+    private QuizButton button;
     private ValuePublisher<String> state;
     private ValuePublisher<String> answer;
     private ValuePublisher<String> question;
@@ -106,6 +108,7 @@ public final class Quiz implements Feature {
                 .content(v -> DungeonCard.alone(v, reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card(2, "glass_vendor", "ⓑ Wool Weaver", Tone.ACCENT)).build()));
         context.own(settings.onChange(HUD, enabled -> updateCard()));
+        button = new QuizButton(context);
         filter = new QuizFilter(game, settings, clock, this::active);
         context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
         subscribe(context);
@@ -222,6 +225,8 @@ public final class Quiz implements Feature {
         updateCard();
         var result = round.answer();
         if (result.isEmpty()) {
+            // None of the options fits: leave this question alone from now on.
+            if (round.entry() != null && round.size() == 3 && round.candidates().isEmpty()) filter.disable(slug);
             triggers.fire(Id.of("dungeon.quiz_unknown"), Map.of("question", slug));
             if (settings.get(UNKNOWN_LINE)) {
                 String choices = round.candidates().stream().map(o -> String.valueOf(o.letter()))
@@ -233,6 +238,7 @@ public final class Quiz implements Feature {
         }
         var pick = result.get();
         answer.set(pick.label());
+        button.answer(pick);
         String source = switch (round.entry().kind()) {
             case FIXED -> "data";
             case EXCLUDE -> "exclude";
@@ -289,6 +295,7 @@ public final class Quiz implements Feature {
         edited.clear();
         question.clear();
         answer.clear();
+        button.answer(null);
     }
 
     private void clear() {

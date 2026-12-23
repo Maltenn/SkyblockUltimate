@@ -30,6 +30,7 @@ public final class HollowsMap implements Feature {
     private static final String ID = "mining.hollows_map";
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "moving", "moving", "always");
     public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 3, 2, 5);
+    public static final Setting<Boolean> ROTATE = Setting.toggle(ID + ".rotate", false);
     public static final Setting<Boolean> PLACES = Setting.toggle(ID + ".places", true);
     public static final Setting<Boolean> EXPLORED = Setting.toggle(ID + ".explored", true);
     public static final Setting<Boolean> COMPASS = Setting.toggle(ID + ".compass", true);
@@ -70,7 +71,8 @@ public final class HollowsMap implements Feature {
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
-        book = HollowsBook.of(values);
+        book = HollowsBook.of(values, settings, clock.millis());
+        context.own((Subscription) () -> book.flush(settings, clock.millis()));
         cell = context.own(values.publish(CELL_VALUE));
         zone = context.own(values.publish(ZONE));
         crystal = context.own(values.publish(CRYSTAL));
@@ -82,7 +84,7 @@ public final class HollowsMap implements Feature {
         map.load(settings.get(AreaWalls.LEARNED));
         context.own((Subscription) this::clear);
         context.own(settings.onChange(AreaWalls.LEARNED, map::load));
-        for (var option : List.of(SHOW, CELL, PLACES, EXPLORED, COMPASS, SEARCH)) {
+        for (var option : List.of(SHOW, CELL, ROTATE, PLACES, EXPLORED, COMPASS, SEARCH)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
@@ -150,9 +152,11 @@ public final class HollowsMap implements Feature {
             first.clear();
         }
         lastCell = index;
+        book.keep(settings, now);
 
         var look = player.look().orElse(null);
         String heading = look == null ? "" : HollowsMapModel.facing(look.yaw());
+        int turn = look == null || !settings.get(ROTATE) ? HollowsMapModel.NORTH_UP : HollowsMapModel.turn(look.yaw());
         boolean below = feet.y() < map.floorY();
         var here = below ? HollowsZone.MAGMA : HollowsZone.of(values.get(AreaWalls.ZONE)
                 .orElse(values.get(SkyblockValues.AREA).orElse("")));
@@ -162,7 +166,7 @@ public final class HollowsMap implements Feature {
         int compass = compass(spots);
         if (previous != null && !dirty && revision == map.version() && bookVersion == book.version()
                 && exploredVersion == book.exploredVersion() && Objects.equals(lastMissing, missing)
-                && previous.player() == index && previous.heading().equals(heading) && previous.here() == here
+                && previous.player() == index && previous.turn() == turn && previous.heading().equals(heading) && previous.here() == here
                 && previous.below() == below && previous.wanted().equals(wanted) && previous.compass() == compass) return;
 
         if (revision != map.version()) {
@@ -179,8 +183,8 @@ public final class HollowsMap implements Feature {
         int separator = missing == null ? -1 : missing.indexOf(',');
         String summary = separator < 0 ? Objects.requireNonNullElse(missing, "") : missing.substring(0, separator);
         if (hint != null) summary = hint.crystal().display;
-        var model = new HollowsMapModel(zones, visited, settings.get(PLACES) ? HollowsMapModel.pins(spots, feet) : List.of(),
-                compass, index, heading, here, below, wanted, settings.get(CELL).intValue(), hint, summary, tracking);
+        var model = new HollowsMapModel(zones, visited, settings.get(PLACES) ? HollowsMapModel.pins(spots, feet, turn) : List.of(),
+                compass, index, heading, here, below, wanted, settings.get(CELL).intValue(), hint, summary, tracking, turn);
         if (!model.equals(previous)) card.set(model);
         previous = model;
         lastMissing = missing;

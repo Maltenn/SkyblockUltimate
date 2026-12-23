@@ -50,9 +50,13 @@ class WalkedGroundTest {
         game.services().triggers().fire(GuideLine.COMMAND, Map.of("text", text));
     }
 
+    /** The renderer works out the near end of the first stretch; here it stands as a plain line too. */
     private List<Shape.Line> lines() {
-        return game.services().worldShapes().shapes().stream().filter(Shape.Line.class::isInstance)
-                .map(Shape.Line.class::cast).toList();
+        var feet = game.kernel().services().get(PlayerPosition.class).feet().orElseThrow();
+        return game.services().worldShapes().shapes().stream().<Shape.Line>mapMulti((shape, out) -> {
+            if (shape instanceof Shape.Line line) out.accept(line);
+            if (shape instanceof Shape.Guide g) out.accept(new Shape.Line(g.start(feet), g.to(), g.argb(), g.throughWalls()));
+        }).toList();
     }
 
     private String paths(String input) {

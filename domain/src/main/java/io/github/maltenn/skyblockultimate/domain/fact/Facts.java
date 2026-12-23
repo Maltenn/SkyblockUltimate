@@ -175,6 +175,9 @@ public final class Facts {
         /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
          * Age counts client ticks. */
         public static final String WORN_ITEM = "worn_item";
+        /** Item in plain sight inside a watched see-through block: name is its display name, x, y, z the
+         * block's integer corner, texture the block id. */
+        public static final String ENCASED_ITEM = "encased_item";
         /** Button near a map frame at its integer block position, name is null. */
         public static final String BUTTON = "button";
         /** Vanilla block id in name, corner for placed blocks or feet for holders.

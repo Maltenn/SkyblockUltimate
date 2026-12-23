@@ -57,6 +57,7 @@ class ChatClassifierTest {
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
                 "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence", "chat.fishing.loot",
+                "chat.combat.sacrifice", "chat.combat.sacrifice_bonus",
                 "chat.dungeon.weirdos.npc", "chat.dungeon.weirdos.solved", "chat.dungeon.weirdos.failed",
                 "chat.dungeon.weirdos.clause.self_holds", "chat.dungeon.weirdos.clause.self_not",
                 "chat.dungeon.weirdos.clause.other_holds", "chat.dungeon.weirdos.clause.other_not",

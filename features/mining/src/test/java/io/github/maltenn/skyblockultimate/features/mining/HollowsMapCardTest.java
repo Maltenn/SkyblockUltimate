@@ -27,7 +27,7 @@ class HollowsMapCardTest {
         assertTrue(open.toString().contains("Search Goblin Holdout"));
         assertTrue(open.toString().contains("Fairy Grotto ?"));
         var empty = new HollowsMapModel(model.zones(), model.walked(), List.of(), -1, 99, "↑",
-                HollowsZone.JUNGLE, false, "", 3, null, "", true);
+                HollowsZone.JUNGLE, false, "", 3, null, "", true, HollowsMapModel.NORTH_UP);
         assertFalse(HollowsMapCard.render(empty, true).toString().contains("Search"));
     }
 

@@ -141,8 +141,14 @@ final class WalkedPathGameTest {
     }
 
     private List<Shape.Line> lines() {
-        return client(() -> mod.services().worldShapes().shapes().stream().filter(Shape.Line.class::isInstance)
-                .map(Shape.Line.class::cast).toList());
+        return client(() -> {
+            var at = Minecraft.getInstance().player.position();
+            var feet = new Vec3(at.x, at.y, at.z);
+            return mod.services().worldShapes().shapes().stream().<Shape.Line>mapMulti((shape, out) -> {
+                if (shape instanceof Shape.Line line) out.accept(line);
+                if (shape instanceof Shape.Guide g) out.accept(new Shape.Line(g.start(feet), g.to(), g.argb(), g.throughWalls()));
+            }).toList();
+        });
     }
 
     private WalkedPaths paths() {

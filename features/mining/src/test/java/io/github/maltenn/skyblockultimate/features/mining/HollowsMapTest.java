@@ -167,4 +167,26 @@ class HollowsMapTest {
         assertTrue(values.get(CARD).isEmpty());
         assertTrue(values.get(PINNED).isEmpty());
     }
+
+    @Test void lobbyIsSavedForTheNextStartOfTheGame() {
+        sample();
+        assertTrue(settings.get(HollowsBook.SAVED).startsWith("m12B|"));
+        feet = new Vec3(700, 100, 700);
+        sample();
+        String before = settings.get(HollowsBook.SAVED);
+        now += 10_000;
+        sample();
+        assertNotEquals(before, settings.get(HollowsBook.SAVED));
+        var next = new HollowsBook();
+        next.load(settings.get(HollowsBook.SAVED), now);
+        assertEquals(2, next.explored("m12B").count());
+    }
+
+    @Test void turnsWithThePlayerWhenAsked() {
+        assertEquals(HollowsMapModel.NORTH_UP, sample().turn());
+        settings.set(ROTATE, true);
+        // Yaw 0 looks south.
+        assertEquals(12, sample().turn());
+        assertTrue(HollowsMapCard.render(sample(), false).toString().contains("N↓"));
+    }
 }
