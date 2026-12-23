@@ -29,10 +29,14 @@
 | [Chat summaries, Agaricus timer, whip trails, replanting cost](r14-1192.md) | PR 1192 |
 | [Arachne chatter, Brood tags, radio lines, Fruit Bowl](r15-1205-combat-everyday.md) | PR 1205 |
 | [City Project, Brewing Stand, duplicate enchantments, shortbows, Harp](r15-1205-items.md) | PR 1205 |
+| [List editor](r15-1208-lists.md) | PR 1208, lists |
+| [Item search, pet levels, Chicken Head, fossils, Island NPCs](r15-1208-search-1214.md) | PRs 1208 and 1214 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
 the Heart of the Mountain menu was opened; a broken HUD fix writes a line in the log.
+
+Fixed after the fifteenth pass's reports: one unreadable line in the player's short commands no longer drops the whole list.
 
 Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every
 moment gets a sound" (round 12) is about the sound set, which is unchanged; many single alerts are silent by default now.
