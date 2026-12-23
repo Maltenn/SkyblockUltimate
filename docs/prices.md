@@ -3811,7 +3811,8 @@ tooltips, inverted direction, reset key or Home/End shortcut.
 On by default and idle until [a held item is changed](customization.md#give-one-item-a-local-look).
 The account keeps up to 200 UUIDs across profiles and warps. A new entry at the limit
 replaces the least recently displayed or edited one. Undo also restores an evicted entry.
-The account file in `item-looks/` uses the atomic save queue. Invalid data starts empty.
+The account file in `item-looks/` uses the atomic save queue. A damaged file falls back to the
+previous save. Without one it starts empty.
 
 The model resolver receives a separate picture for slots, the hotbar and hands. A held
 title and tooltip can use coloured spans. The muted second line identifies the real item.
