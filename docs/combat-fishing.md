@@ -977,6 +977,13 @@ come first, capped at 30 shapes. ARGB defaults are `arachne_color` FFFF5555, `br
 FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `recap`, `venom_alert`, `compact_venom`
 and `quiet_outside` start off. **Only enabling `through_walls` shows mobs, tracer or altar label behind walls.**
 
+`hide_brood_tags` starts off. During a fight it keeps the nearest Arachne's Brood name and health
+visible and hides the other Brood names in range. Arachne, Keepers, counts and outlines stay
+unchanged. Switching it off, ending the fight or warping restores the tags. The shared mob reader
+handles level, icons and health before the exact family match. The Brood name is OBSERVED in
+SkyHanni's ArachneMinisNametagHider.kt. The full live Brood tag (level, symbols and health)
+remains **UNVERIFIED** pending a recording.
+
 #### Values and triggers
 
 Under `arachne.`, widgets can read `state` (summoning, alive, brood, down or bored, absent at idle),

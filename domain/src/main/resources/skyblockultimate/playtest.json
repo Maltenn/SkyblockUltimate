@@ -3347,6 +3347,7 @@
             "Note awakening line order vs arrival",
             "Brood title at 50% and 20%; brood count right",
             "Note Arachne and Brood tags: level and health",
+            "Toggle Hide Brood name tags. Nearest HP stays",
             "Fight time matches; recap shows damage",
             "Venom lines count; note any other venom text",
             "Over 10 min only: bored line text"
@@ -4297,6 +4298,7 @@
             "Only cheap or listed books are red; their level still shows",
             "The tooltip says why and the price matches the Bazaar",
             "First line like Corruption I (lore.fishing.book_enchant)",
+            "Matching enchants show once, different levels both stay",
             "Kept and locked books are never red"
           ],
           "features": [

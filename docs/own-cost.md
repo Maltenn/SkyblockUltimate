@@ -582,6 +582,12 @@ and line tests. Two fixed histories hold the last position and direction for
 each weapon. Settings changes and warps discard them. Both observation streams
 run normally. Savings start at engine insertion, after construction. Check
 `/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
+### Hide duplicate enchants
+
+`items.enchant_duplicates` runs only during item tooltips. Skip absent lore and hidden or empty
+enchantments. A weak stack cache stores hits and misses until the parsed item, enchantments,
+language, accepted lore edits or rules change. Repeat hovers compare component identities and
+the vanilla prefix without parsing lore text again. No tick work.
 
 ### Quieter mining sounds
 
