@@ -4383,6 +4383,7 @@
           ],
           "judge": [
             "Your dot and arrow match where you face",
+            "Caves you walked and looked into show their shape",
             "Zone colours change where the sidebar does",
             "Card fades while mining, returns on the move",
             "Walked cells and places return in the same lobby",
@@ -6708,6 +6709,7 @@
           "where": "Two or more dungeon runs, any floor",
           "todo": [
             "Look at a block and type /sbu room add test",
+            "/sbu room warp at a far ledge, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
@@ -6715,6 +6717,7 @@
           ],
           "judge": [
             "Mark sits on the same block after rotation",
+            "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "Nothing shows through walls",
             "Import shows a preview and changes nothing yet"

@@ -53,6 +53,6 @@ class TurnedGridTest {
         }
         var grid = assertInstanceOf(Element.Flow.class, HollowsMapCard.grid(turned(5)));
         assertEquals(WIDTH, grid.children().size());
-        assertEquals(SIDE, assertInstanceOf(Element.Flow.class, HollowsMapCard.grid(HollowsMapModel.PREVIEW)).children().size());
+        assertEquals(HollowsTerrain.SIDE, assertInstanceOf(Element.Flow.class, HollowsMapCard.grid(HollowsMapModel.PREVIEW)).children().size());
     }
 }

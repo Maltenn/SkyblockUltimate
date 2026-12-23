@@ -36,6 +36,7 @@ final class HollowsMapCard {
 
     static Element.Flow grid(HollowsMapModel model) {
         if (model.turn() != HollowsMapModel.NORTH_UP) return TurnedGrid.render(model);
+        if (model.terrain() != HollowsTerrain.NONE) return MapGrid.scaled(HollowsTerrain.SIDE, HollowsGrid.SIDE * model.size(), model::square);
         return MapGrid.render(HollowsGrid.SIDE, HollowsGrid.SIDE, model.size(), model::color);
     }
 }

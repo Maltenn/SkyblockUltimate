@@ -2013,7 +2013,7 @@ Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (
 
 | Value or trigger | Meaning |
 | --- | --- |
-| `dungeon.room_marks` | Placed and imported here |
+| `dungeon.room_marks` | Placed and imported here, in packs that are on |
 | `dungeon.room_known_secrets` | Learned here with enough finds to show |
 | `dungeon.room_known_left` | Known and still untaken this run, zero in a green room |
 | `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |

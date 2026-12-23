@@ -119,6 +119,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
+import io.github.maltenn.skyblockultimate.platform.ui.MarksScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
@@ -340,6 +341,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
+        services.installMarkEditor(list -> {
+            openPage = () -> Minecraft.getInstance().gui.setScreen(new MarksScreen(hud, list));
+            return true;
+        });
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud));

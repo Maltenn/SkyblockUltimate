@@ -1923,6 +1923,20 @@ even with walls off. The centre keeps its quarter colours until all four
 Nucleus sides are learned. Below the floor, zone and place colours dim and
 the summary reads Magma Fields. The two theme markers keep their normal opacity.
 
+**Caves you have seen.** With `terrain` on, the map draws the shape of the caves at three times the detail
+of a cell, in the zone's colour: brighter lies higher, in three steps. The Magma Fields are their own layer,
+drawn in their own colour only while you are below. Every four ticks the feature takes the square
+underfoot and the open space along your crosshair, up to the block it ends at or 32 blocks. That is one ray
+and at most eleven squares. No block type is read, so an ore, chest or structure can never show, and nothing behind a
+wall is learned. The picture is renewed at most once a second, kept with the lobby (1 to 2 KB of text) and saved
+once a minute and when you leave. `rotate` keeps whole cells.
+
+Why not the colour of the blocks: a simulated Hollows (noise caves, a quarter of an hour of walking, rays
+in view) was drawn both ways at HUD size on 2026-12-23. Block colours came out as grey speckles, since most
+surfaces are stone, and hid which zone a cave is in. The same squares in zone colours read clearly as tunnels
+and halls. A quarter of an hour's caves are about 1,100 flat squares, built and laid out in 0.2 ms, at most once a
+second.
+
 A sample every four ticks brightens just the occupied cell. Teleports leave
 no connecting trail. The [places book](#crystal-hollows-places-mininghollows_locations)
 keeps up to eight lobbies for 520 minutes from first sight, also across a game restart
@@ -1941,6 +1955,7 @@ the Magma Fields share the same columns.
 | `rotate` | off | Turn the map with your heading in 24 steps, with N on the summary |
 | `places` | on | Show pins and names |
 | `explored` | on | Track and show walked cells and percentages |
+| `terrain` | on | Draw the caves you have seen. Needs `explored`, and a map that does not turn |
 | `compass` | on | Show the solved target |
 | `search` | on | Enable search, its values and trigger |
 
@@ -1962,12 +1977,13 @@ the search ends. Restores are silent. For entry and discovery use
 - Record area walls first. Compare sidebar changes with learned seams and
   Nucleus sides. Cell centres determine colours, so small shifts can stay
   within the same cell.
+- Check that caves look like the real ones, the three height steps (105 and 147), and that a mined tunnel shows.
 - Check same-lobby returns, 520-minute expiry and the idle fade while mining.
 - No committed fixture or December 14 or 17 raw recording covers a visit.
   Only the Crystal Hollows Sack appears. Use `/sbu record` with the Hollows map step.
 
 ### Not in this run
 
-Terrain textures, full-screen view, a separate Magma layer,
+Block colours (see above), caves on a turning map, full-screen view,
 lobby-wide sharing, waypoint packs (`mine-hollows-spots`)
 and click-to-waypoint remain open.

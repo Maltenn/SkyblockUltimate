@@ -146,6 +146,19 @@ final class WorldMarksGameTest {
         context.runOnClient(c -> line.close());
     }
 
+    /** A made-up lobby after a quarter of an hour: walked cells and caves, as the map saves them. */
+    private static final String CAVES = "AAAAADAAAAAQAAAA8F8AAPD/AAAAsAAAAPAAAADw/w8AkAAOAPD/AwAQBgAAHh4AwBsCAECMAwDAhwAAAOYAAICmAAD+vwAAgoIAAP6DAADGgQ"
+            + "AAwoEAAECDAABAggAAQOIAAEAywB9AHngAwP8PAAAQAAAAGAAAABg|~eNrlmYluBCEIQOX4/2/ueA4qzu6ANmlqmnS7zTwQkMMJ4V7AzOHg+gX"
+            + "+UfzFh5MCAp7UHxFO8i88HNYfn/nk5z/iKewSkD9gTyevAMBxFWEXGdOPfwNJBghJKayiBPpkv8/HC8YdcP0QbUNOfnaA0JI5fsRiIUr7cvKH/"
+            + "ZS/CbN3wbuD/umWi6prEbwGWkR+5Gf3HDnZOfRjYB3DF/++2vZbAdFCWkZyxy1VAa2+JX/XhJHw5MhQjQ+xvlH5AkmcvmG9FqBBKJ9ovLdURb/"
+            + "mNyVbIq38S8KAMwigLCBAUbLom22U/EAd3+CAkjKo9yJSZxKb9SUfmoNvt3u9G+5nogAg2kaW/IkjvL3lALcPEPBABhJ1+jA/5Wl/0pnN0/DeW"
+            + "n/FIIlkJvlXhKauwiOC8yIWyU3rkjzwuubIdgqY2SPeVbYSOP4Wx2prOWQx5Z3hA+uRuamcC37Q0ov3ZIHgBzV0vHxYTS1b+E1ANj6d4IOoJOM"
+            + "ItWsDAz9+x8pk5pEiBUShgDtaaJL85uI8mIW9/Nu7dfDbUa4yNXUjzTypPQdw6CtCnjr7U+vCbQNGazj6aitanZrvzXySXX1rx5v2Je6Nzp2as"
+            + "Kq0MH5uGaz83hU5LQwXDmb+mIJL1on8eb738amz1kSz24f06eflDdTTBrJJOi/PMCMfkQbTpxOm6G9JEGm26k7WZZpFmQV4f0cjL6bS+CaurtT"
+            + "KY7lVUq+ZZnODIcHNFXXdYIJFQMDFPdkuvt5AneNnRplT9vMrQ8OHDQIkf/6Pm980VMN/g3Va+y/4vE2A6J4lnwNs4gdF/zjTRPSe+Gx86Gc+W"
+            + "KcftvABxplypX0Z2b7cHc/h8vjmrUyEtav/+BaQWZzWLOMTH8Rixu/44VZI50MaBt++teSBjwt+vG19De+egPLORN9w1Px9tE785cwCtvet8aH"
+            + "7OUwCYLa8OdNdfJYRVPgiWEtcGc+yvPwpAYQEymITf8YzrJZd/ZY085j9UEZ9VzUh88+8N6o6HuQrdygH8HQYT4fx9LfVD/94/QCVcg9w";
+
     private void borders() {
         run("tp @a 505.5 100 400.5 -60 8");
         context.waitTicks(20);
@@ -158,12 +171,23 @@ final class WorldMarksGameTest {
             mod.kernel().settings().set(HollowsMap.ROTATE, true);
             mod.kernel().settings().set(HollowsMap.SHOW, "always");
         });
+        // Before the first visit, which is when the saved lobbies are read.
+        context.runOnClient(c -> mod.kernel().settings().set(Setting.text("mining.hollows_map.lobbies", ""),
+                "m12B|" + (System.currentTimeMillis() - 900_000) + "|" + CAVES));
         island("crystal_hollows", "Jungle");
         context.waitTicks(40);
         SbuClientGameTest.frameShot(context, "sbu-hollows-border");
         run("tp @a 519.5 100 400.5 150 8");
         context.waitTicks(30);
         SbuClientGameTest.frameShot(context, "sbu-hollows-border-back");
+        context.runOnClient(c -> mod.kernel().settings().set(HollowsMap.ROTATE, false));
+        context.waitTicks(30);
+        SbuClientGameTest.frameShot(context, "sbu-hollows-caves");
+        run("fill 517 49 398 521 49 402 smooth_stone");
+        run("tp @a 519.5 50 400.5 150 8");
+        context.waitTicks(30);
+        SbuClientGameTest.frameShot(context, "sbu-hollows-caves-magma");
+        run("fill 517 49 398 521 49 402 air");
         run("fill 490 99 385 526 99 415 air");
     }
 
