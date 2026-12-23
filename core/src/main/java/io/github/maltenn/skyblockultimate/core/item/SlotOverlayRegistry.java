@@ -535,7 +535,37 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         return found.withCorner(corner.corner().orElseThrow(), corner.cornerRgb());
     }
 
+    private record GuideEntry(Id owner, GuideProvider provider) {}
+    private final List<GuideEntry> guides = new ArrayList<>();
+
+    @Override
+    public Subscription addGuides(Id owner, GuideProvider provider) {
+        thread.check("SlotOverlays.addGuides");
+        var entry = new GuideEntry(owner, provider);
+        guides.add(entry);
+        return () -> {
+            thread.check("SlotOverlays.removeGuides");
+            guides.remove(entry);
+        };
+    }
+
+    public Optional<Guide> guide(int slot, Menu menu) {
+        for (int i = 0; i < guides.size(); i++) {
+            var entry = guides.get(i);
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var answer = entry.provider().guide(slot, menu);
+                if (answer.isPresent()) return answer;
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "guide for slot " + slot, e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return Optional.empty();
+    }
+
     public boolean isEmpty() {
-        return players.isEmpty() && tints.isEmpty() && providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
+        return guides.isEmpty() && players.isEmpty() && tints.isEmpty() && providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
     }
 }

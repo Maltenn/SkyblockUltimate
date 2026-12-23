@@ -34,6 +34,11 @@ public final class ItemKeys {
     private KeyMapping wiki;
     private KeyMapping history;
     private KeyMapping recipe;
+    private BooleanSupplier emptyRecipe = () -> false;
+
+    public void emptyRecipe(BooleanSupplier action) {
+        emptyRecipe = action;
+    }
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
     private KeyMapping bazaar;
@@ -187,6 +192,7 @@ public final class ItemKeys {
     private boolean lookup(Screen screen, String action) {
         var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
         if (hovered == null || !hovered.slot().hasItem()) {
+            if (hovered != null && action.equals("recipe")) return !emptyRecipe.getAsBoolean();
             if (!action.equals("history")) return true;
             String title = GameTexts.plain(screen.getTitle());
             if (!AuctionComparePatterns.SEARCH_TITLE.compiled().matcher(title).matches()) return true;

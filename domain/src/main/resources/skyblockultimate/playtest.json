@@ -855,6 +855,24 @@
           ]
         },
         {
+          "id": "crafting",
+          "title": "Manual crafting guide",
+          "where": "Craft Item",
+          "todo": [
+            "Pick Guide at crafting table in /sbu recipe @craft",
+            "Open Craft Item and place a short stack",
+            "Hover a Quick Craft result, warp and reopen the table"
+          ],
+          "judge": [
+            "The short slot shows how many to add",
+            "Sacks stay separate and the tooltip stays clear",
+            "The guide survives the trip"
+          ],
+          "features": ["item-crafting"],
+          "enable": ["items.crafting_helper", "items.recipe_book"],
+          "optional": true
+        },
+        {
           "id": "search",
           "title": "Search, wiki, Quick Craft",
           "where": "Anywhere",

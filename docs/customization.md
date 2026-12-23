@@ -2110,6 +2110,14 @@ Unknown values are absent. Compare `world.diana_loot_per_hour` with
 | `diana.history_average_profit`, `diana.history_average_per_hour` | Mean eligible profit and mean of available hourly rates |
 | `diana.history_last_profit`, `diana.history_last_per_hour` | Most recent finished event's profit and hourly rate when recorded |
 
+### Crafting helper
+
+Toggle `items.crafting_helper.enabled` to enable manual grid hints. Bind **Show hovered item
+recipes** in Controls for empty-slot search in Craft Item. The recipe book offers **Pin recipe**
+and **Guide at crafting table**. The chest button also picks up buy-list targets and followed
+Supercraft plans. **Clear guide** returns to recognition. Turning the helper off forgets the
+session picks. The guide uses the profile valuation and Craft cost purchase settings.
+
 ### Diana gear
 
 | Value | Meaning |

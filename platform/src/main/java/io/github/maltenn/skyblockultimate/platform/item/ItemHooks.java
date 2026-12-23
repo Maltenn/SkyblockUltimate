@@ -90,6 +90,11 @@ public final class ItemHooks {
     private boolean backgroundFailed;
     private boolean pictureFailed;
     private long picturesDrawn;
+    private long ghostsDrawn;
+
+    public static long ghostsDrawn() {
+        return installed == null ? 0 : installed.ghostsDrawn;
+    }
     private final SlotPictures pictures = new SlotPictures();
     private final HudHost hud;
     private boolean rarityTint;
@@ -480,6 +485,26 @@ public final class ItemHooks {
                     continue; // these are drawn after the tooltip and would show through it
                 }
                 ItemStack stack = widget.slot().getItem();
+                if (menu.isPresent() && !(screen instanceof io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen)
+                        && !(widget.slot().container instanceof Inventory)) {
+                    var guide = overlays.guide(widget.slot().index, menu.get());
+                    if (guide.isPresent()) {
+                        if (!guide.get().picture().isEmpty()) {
+                            int size = stack.isEmpty() ? 16 : 8;
+                            int x = widget.getX() + 17 - size, y = widget.getY() + 1;
+                            MinecraftPainter painter = hud.painter().begin(graphics);
+                            try {
+                                painter.item(guide.get().picture(), x, y, size);
+                                graphics.fill(x, y, x + size, y + size, 0x70000000);
+                                ghostsDrawn++;
+                            } finally {
+                                painter.end();
+                            }
+                        }
+                        draw(graphics, font, widget, stack, guide.get().mark());
+                        continue;
+                    }
+                }
                 if (menu.isPresent() && overlays.hasMenuSlotProviders()
                         && !(widget.slot().container instanceof Inventory)) {
                     var overlay = menu.get().item(widget.slot().index)

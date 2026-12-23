@@ -851,6 +851,8 @@
   "skyblockultimate.feature.items.protect_use.desc": "Requires a second use to consume protected items.",
   "skyblockultimate.feature.items.protection": "Item protection",
   "skyblockultimate.feature.items.protection.desc": "Guards against accidental drops and costly NPC sales.",
+  "skyblockultimate.feature.items.crafting_helper": "Crafting helper",
+  "skyblockultimate.feature.items.crafting_helper.desc": "Guide manual placement in Craft Item. Pick a recipe in the recipe book or start filling the grid.",
   "skyblockultimate.feature.items.quick_craft": "Quick Craft protection",
   "skyblockultimate.feature.items.quick_craft.desc": "Guards against crafting valuable items by mistake.",
   "skyblockultimate.setting.items.quick_craft.dim": "Darken guarded results",

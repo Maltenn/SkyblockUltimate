@@ -399,6 +399,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.events()::post, () -> session.context().onSkyblock()
                 && kernel.features().state(BazaarKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 this::openBazaar);
+        itemKeys.emptyRecipe(() -> {
+            if (kernel.features().state(Id.of("items.crafting_helper")) != FeatureState.ACTIVE
+                    || kernel.services().get(SkyblockState.class).menu()
+                    .filter(menu -> menu.type().equals("craft_item")).isEmpty()) return false;
+            services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
+            return true;
+        });
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);

@@ -18,6 +18,10 @@ import java.util.Optional;
 public interface MenuPanels {
     Subscription add(Id owner, Provider provider);
 
+    /** Rebuild on the next draw, for example after a local recipe selection. */
+    @Experimental
+    default void refresh() {}
+
     /** A panel whose parts answer to the pointer, also beside the player's own inventory. */
     @Experimental
     default Subscription add(Id owner, Provider provider, PartProvider parts) {
