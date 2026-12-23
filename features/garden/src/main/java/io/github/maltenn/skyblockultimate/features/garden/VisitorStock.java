@@ -94,6 +94,8 @@ public final class VisitorStock implements Feature {
     private boolean arriving;
     /** The recipes the list was last worked out with. */
     private long planned;
+    /** The item names the list was last worked out with: they load late and without an event. */
+    private long named;
     private Map<String, VisitorStockBook.Visitor> previous = Map.of();
     private ValuePublisher<Long> craftable;
     private ValuePublisher<Double> craftCost;
@@ -208,9 +210,10 @@ public final class VisitorStock implements Feature {
         if (before || current != null || outdated()) refresh();
     }
 
-    /** Whether the same offers and stock would read differently now: older sacks or newly loaded recipes. */
+    /** Whether the same offers and stock would read differently now: older sacks, newly loaded recipes or item names. */
     private boolean outdated() {
-        return !trip.book.empty() && (clock.millis() >= trip.book.freshUntil() || recipes.version() != planned);
+        return !trip.book.empty() && (clock.millis() >= trip.book.freshUntil() || recipes.version() != planned
+                || prices.catalogVersion() != named);
     }
 
     private void closePanel() {
@@ -241,6 +244,7 @@ public final class VisitorStock implements Feature {
             return;
         }
         planned = recipes.version();
+        named = prices.catalogVersion();
         var result = trip.book.calculate(settings.get(INVENTORY) ? trip.inventory() : Map.of(), sacks, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
                 settings.get(HOURS), settings.get(SKIP), recipes,

@@ -225,6 +225,24 @@ class VisitorStockTest {
         assertEquals(22L, values.get(ITEMS).orElseThrow());
     }
 
+    @Test void aLateItemListReachesAnUnchangedInventory(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder.resolve("late"), () -> Instant.EPOCH, module);
+        game.prices().bazaar("HAY", 10, 6);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        values = game.session().values();
+        tab("Sam");
+        open();
+        inventory(2);
+        assertTrue(values.get(TOTAL).isEmpty());
+        // Hypixel's item list arrives without an event.
+        game.prices().name("HAY", "Enchanted Hay Bale");
+        inventory(2);
+        assertEquals(24L, values.get(ITEMS).orElseThrow());
+        assertEquals(240d, values.get(TOTAL).orElseThrow());
+    }
+
     private boolean old() {
         return values.get(CARD).orElseThrow().toString().contains("~");
     }
