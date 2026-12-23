@@ -110,7 +110,7 @@ public final class Bench {
         }
     }
 
-    private static List<ModuleDescriptor> modules() {
+    static List<ModuleDescriptor> modules() {
         List<ModuleDescriptor> modules = new ArrayList<>();
         ServiceLoader.load(ModuleProvider.class).forEach(p -> modules.addAll(p.modules()));
         return modules;
@@ -334,6 +334,10 @@ public final class Bench {
         private long nanos;
         private long worst;
         private long bytes;
+    }
+
+    static Painter nothing() {
+        return new Counter();
     }
 
     /** Takes the drawing calls and draws nothing. */

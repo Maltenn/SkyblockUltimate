@@ -264,8 +264,8 @@ public final class Weather implements Feature {
         book.observe(island, reading, live.source(), live.at(), first);
         dirty = true;
         track(reading.type());
-        // Arriving somewhere with weather to know about shows the card once, then it steps back.
-        if (!greeted && (!reading.type().equals("clear") || !reading.forecasts().isEmpty())) {
+        // Arriving in weather shows the card; a clear sky and rain in half an hour are no news.
+        if (!greeted && !reading.type().equals("clear")) {
             greetUntil = live.at() + HudWidget.IDLE_SECONDS * 1000L;
         }
         greeted = true;

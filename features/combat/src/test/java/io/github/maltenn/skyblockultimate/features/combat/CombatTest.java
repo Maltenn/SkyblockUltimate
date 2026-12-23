@@ -150,6 +150,7 @@ class CombatTest {
     @Test
     void slayerLeavesTheSidebarSlotFreeForIslandCards() {
         assertEquals(Element.EMPTY, SlayerTracker.content(values));
+        harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
         for (String island : List.of("hub", "garden", "dungeon")) {
             harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
             harness.accept(sidebar("Slayer Quest", " Revenant Horror IV", " (1,234/2,400) Combat XP"));

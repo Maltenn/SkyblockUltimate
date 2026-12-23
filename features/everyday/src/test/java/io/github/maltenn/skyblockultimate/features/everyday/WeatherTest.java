@@ -129,12 +129,10 @@ class WeatherTest {
     }
 
     @Test
-    void cardShowsOnArrivalBeforeAndDuringAnyWeatherHere() {
+    void cardShowsBeforeAndDuringAnyWeatherHere() {
         assertTrue(game.hud().widget(CARD).shownByDefault());
-        info(" Rain: in 37m \ue09a");
+        info(" Rain: in 37m \ue09a"); // no news yet
         advance(1);
-        assertTrue(happening());
-        advance(10);
         assertFalse(happening());
         info(" Rain: in 2m \ue09a");
         advance(1);

@@ -114,9 +114,9 @@ class SlayerWrongTest {
         assertEquals(Optional.of(true), values.get(SlayerWrong.AREA_OK));
         island("combat_1");
         assertEquals(Optional.of("wrong_area"), values.get(SlayerWrong.STATE));
-        assertTrue(SlayerTracker.content(values).toString().contains("Wrong · Hub"));
+        assertTrue(SlayerTracker.content(values).toString().contains("Quest mobs in"));
         settings.set(SlayerWrong.ROW, false);
-        assertFalse(SlayerTracker.content(values).toString().contains("Wrong · Hub"));
+        assertFalse(SlayerTracker.content(values).toString().contains("Quest mobs in"));
         island("hub");
         island("combat_1");
         assertEquals(1, arrivals.size());

@@ -363,6 +363,8 @@ public final class EnigmaSouls implements Feature {
         if (reader.get(FOUND).isEmpty()) return Element.EMPTY;
         long done = reader.get(FOUND).orElseThrow();
         long max = reader.get(TOTAL).orElse(52L);
+        // Quiet until the player has found one or has a list.
+        if (done == 0 && reader.get(KNOWN).orElse(0L) == 0) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Found", done + "/" + max, tone));

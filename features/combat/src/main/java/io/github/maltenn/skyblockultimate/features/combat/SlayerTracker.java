@@ -417,7 +417,7 @@ public final class SlayerTracker implements Feature {
             values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));
         }
-        rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
+        if (session > 0 || rate > 0) rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
                 Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
         boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";
@@ -447,7 +447,7 @@ public final class SlayerTracker implements Feature {
         SlayerWrong.rows(rows, values);
         SlayerRng.rows(rows, values, rate);
         SlayerLevel.rows(rows, values);
-        return Ui.card(Element.EMPTY, rows);
+        return rows.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, rows);
     }
 
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */

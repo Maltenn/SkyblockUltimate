@@ -1,0 +1,55 @@
+package io.github.maltenn.skyblockultimate.bench;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.testkit.Recording;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Someone who just installed the mod is left in peace (docs/settings-search.md, section 4): during the live
+ * recordings, with every default, few cards show at once and little speaks up. When this fails, a feature became
+ * louder: run {@code ./gradlew :bench:firstHours} to see which.
+ */
+class FirstHoursTest {
+    private static final int MOST_CARDS = 3;
+    /** Three cards at once are fine for a moment, not as a habit. */
+    private static final double MOST_CROWDED = 0.05;
+    private static final double MOST_SAID_A_MINUTE = 1;
+
+    @Test
+    void aNewPlayerIsLeftInPeace(@TempDir Path folder) throws IOException {
+        List<String> problems = new ArrayList<>();
+        int seconds = 0;
+        double crowded = 0;
+        long said = 0;
+        for (Path file : FirstHours.files(Path.of(System.getProperty("sbu.recordings")))) {
+            String name = file.getFileName().toString();
+            FirstHours.Seen seen = FirstHours.watch(Recording.read(file), Files.createDirectory(folder.resolve(name)));
+            assertEquals(List.of(), seen.errors(), name);
+            if (seen.most() > MOST_CARDS) {
+                problems.add(name + ": " + seen.most() + " cards at once " + seen.crowds());
+            }
+            if (seen.count("banner") > 0) {
+                problems.add(name + ": a banner in quiet play " + seen.said());
+            }
+            seconds += seen.seconds();
+            crowded += seen.over(MOST_CARDS - 1) * seen.seconds();
+            said += seen.said().size();
+        }
+        assertTrue(seconds > 600, "the recordings hold play on SkyBlock");
+        if (crowded / seconds > MOST_CROWDED) {
+            problems.add(MOST_CARDS + " cards at once for " + Math.round(100 * crowded / seconds) + " % of the time");
+        }
+        if (said * 60.0 / seconds > MOST_SAID_A_MINUTE) {
+            problems.add(said + " alerts in " + seconds / 60 + " minutes");
+        }
+        assertTrue(problems.isEmpty(), () -> String.join("\n", problems));
+    }
+}

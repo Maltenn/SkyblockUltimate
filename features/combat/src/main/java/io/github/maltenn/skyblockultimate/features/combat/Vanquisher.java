@@ -473,8 +473,9 @@ public final class Vanquisher implements Feature {
                 double current = metres(shared.point);
                 rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.INFO));
             }
-            if (settings.get(KILLS_SINCE)) {
-                boolean boosted = pity.multiplier() > 1;
+            boolean boosted = pity.multiplier() > 1;
+            // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
+            if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
                 rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }

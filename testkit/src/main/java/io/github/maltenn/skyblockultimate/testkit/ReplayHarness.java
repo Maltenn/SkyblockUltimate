@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -80,7 +81,19 @@ public final class ReplayHarness {
         return new ReplayHarness(toggles, new Services(folder, clock), modules);
     }
 
-    private record Services(Path folder, InstantSource clock) {
+    /**
+     * {@link #withServices(Path, InstantSource, ModuleDescriptor...)} with a moving HUD: cards fade out when nothing
+     * happens, as in the game. The caller advances {@code motion} before each {@link HudRuntime#frame}.
+     */
+    public static ReplayHarness withMotion(Path folder, InstantSource clock, AnimationClock motion,
+                                           ModuleDescriptor... modules) {
+        return new ReplayHarness(null, new Services(folder, clock, motion), modules);
+    }
+
+    private record Services(Path folder, InstantSource clock, AnimationClock motion) {
+        Services(Path folder, InstantSource clock) {
+            this(folder, clock, null);
+        }
     }
 
     private ReplayHarness(FeatureToggles toggles, Services services, ModuleDescriptor... modules) {
@@ -91,7 +104,7 @@ public final class ReplayHarness {
         session = new GameSession(kernel, chat);
         if (services != null) {
             hud = new HudRuntime(session.values(), new HudLayout(), new FixedWidthMeasurer(), Themes.VANILLA,
-                    this::recordError, kernel.clientThread());
+                    this::recordError, kernel.clientThread(), services.motion());
             kernel.services().register(Hud.class, hud);
             standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
                     Runnable::run, problem -> errors.add("problem: " + problem));
@@ -180,7 +193,7 @@ public final class ReplayHarness {
      * Everything features said except sounds: which feature, how, and the words. Unlike
      * {@link #alerts()} this has lines, cards, and a title said again while it still shows.
      */
-    List<String> said() {
+    public List<String> said() {
         return List.copyOf(said);
     }
 

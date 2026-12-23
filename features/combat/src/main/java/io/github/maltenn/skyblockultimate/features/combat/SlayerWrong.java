@@ -315,10 +315,10 @@ public final class SlayerWrong implements Feature {
         if (values.get(SlayerTracker.BOSS).isEmpty() || !values.get(SHOW_ROW).orElse(true)) return;
         switch (values.get(STATE).orElse("")) {
             case "wrong_area" -> values.get(WHERE).ifPresent(hint -> {
-                rows.add(Ui.row("Area", "Wrong · " + hint.split(" · ", 2)[0], Tone.WARNING));
+                rows.add(Ui.row("Quest mobs in", hint.split(" · ", 2)[0], Tone.WARNING));
                 if (values.get(HudWidget.EXPANDED).orElse(false)) rows.add(Ui.hint(hint));
             });
-            case "wrong_target" -> rows.add(Ui.row("Target", "Wrong line", Tone.DANGER));
+            case "wrong_target" -> rows.add(Ui.row("Kills", "Wrong mob", Tone.DANGER));
             case "uncounted" -> rows.add(Ui.row("Kills", "Not counting", Tone.DANGER));
         }
     }
