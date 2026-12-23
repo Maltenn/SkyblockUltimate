@@ -560,3 +560,7 @@ Only enabled in the End. Replace the playback subscription only on a changed rul
 ### Party outlines
 
 Tags and party members share one body watch. Release it when both sets are empty. Only saved tags need a nameplate editor or lobby alert polling. Roster requests share the Mod API gate and have no timer.
+
+### Quieter mining sounds
+
+Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.

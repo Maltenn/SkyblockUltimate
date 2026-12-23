@@ -326,6 +326,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore · SkyHanni MineshaftPityDisplay.kt |
 | `chat.mining.mineshaft` | observed | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts · `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts · SkyHanni MiningNotifications.kt |
 | `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) · SkyHanni MiningApi.kt |
+| `sidebar.mining.heat` | observed | SkyHanni MiningApi.kt heat.scoreboard · `Heat: IMMUNE`, `Heat: 14♨`, `Heat: 0♨`. The old icon is optional after sidebar cleanup. |
 | `chat.mining.metal_found` | observed | SkyHanni MetalDetectorSolver.kt · `You found Gemstone Powder with your Metal Detector!` · SkyHanni CrystalNucleusChatFilter.kt |
 | `chat.mining.crystal_found_header` | observed | SkyHanni CrystalNucleusChatFilter.kt · `✦ CRYSTAL FOUND (1/5)` |
 | `chat.mining.crystal_found_name` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Jade Crystal`, `Amethyst Crystal` |

@@ -47,6 +47,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.monolith` | Dwarven Mines outside Glacite | Dark Monoliths learns spots on sight or confirmed collection, checks them and suggests the nearest unchecked spot |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
+| `mining.quiet` | Crystal Hollows, Glacite Mineshafts | Optional heat, Metal Detector and Organ Donor sound filters |
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
@@ -474,7 +475,7 @@ Under `mining.mineshaft_marks.`, `enabled`, `corpses`, `through_walls`, `exit`, 
 `show` (full marker with check) or `hide`. No card, chat posts or automatic sharing.
 
 Values under `mining.mineshaft_` include `corpses_found`, `corpses_looted`, `corpses_total`
-(widget required), `corpses_left` (positive only), `corpse_next` and `corpse_distance`
+(widget required), `corpses_left` (zero when all found, absent for unknown or inconsistent totals), `corpse_next` and `corpse_distance`
 (nearest seen unlooted), `exit_distance` and `ladder_confirmed`. Triggers are
 `mining.mineshaft_corpse_found` (type, x, y, z, found, total with zero for unknown)
 and `mining.mineshaft_corpses_complete` (total, unlooted).
@@ -1994,3 +1995,13 @@ the search ends. Restores are silent. For entry and discovery use
 Block colours (see above), caves on a turning map, full-screen view,
 lobby-wide sharing, waypoint packs (`mine-hollows-spots`)
 and click-to-waypoint remain open.
+
+## Quieter mining sounds (`mining.quiet`)
+
+Off by default. Each choice accepts `keep` or `mute`. Heat also offers `thin`. The controls affect local playback only, with no card or alert.
+
+- **Heat** defaults to `thin`. At Y ≤ 65 in the Crystal Hollows with at least 90 sidebar heat, the first wolf pant plays and the next can play ten seconds later. Only raw pitch 0 and volume 1 qualify. Immunity, a missing line or unknown height leaves the warning audible.
+- **Metal Detector** defaults to `mute`. In the Mines of Divan, harp notes stop while holding the detector and for one second after putting it away. The solver still reads TREASURE from the action bar.
+- **Organ Donor** defaults to `mute`. In a Glacite Mineshaft, harp notes stop only with a positive known corpse total and zero left. Keep Mineshaft markers enabled. Its display options can all be off. Missing counts and a fresh shaft leave the notes audible.
+
+Both harp rules can silence unrelated positional harp notes during those windows. Today's pitches and volumes for all three sounds and whether Organ Donor uses only harp remain **UNVERIFIED**. Use the optional Quieter mining sounds playtest.

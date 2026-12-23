@@ -2370,3 +2370,6 @@ All four controls start on. In Slot text, open More for Held pet item
 Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
+### Quieter mining sounds
+
+Enable `mining.quiet` for `mining.heat` (zero for IMMUNE, absent without the line), `mining.quiet_available` (playback support) and `mining.quiet_active` (a filter is armed). `mining.muted` counts suppressed plays this session and `mining.muted_total` keeps the profile total. `mining.mineshaft_corpses_left` now reports zero on confirmed completion and disappears when the count is unknown.

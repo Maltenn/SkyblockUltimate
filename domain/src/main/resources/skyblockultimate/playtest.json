@@ -4785,6 +4785,27 @@
           "optional": true
         },
         {
+          "id": "quiet",
+          "title": "Quieter mining sounds",
+          "where": "Crystal Hollows and a Glacite Mineshaft",
+          "todo": [
+            "At Y 65 or lower, listen at 90 heat, then move up",
+            "Use the detector in Divan, swap away and wait two seconds",
+            "Hide corpses but keep Mineshaft markers enabled",
+            "Find the last corpse with Organ Donor and enter a new shaft"
+          ],
+          "judge": [
+            "The first pant plays and repeats are ten seconds apart",
+            "Readings continue and harp notes return after one second",
+            "Donor stops after the last find and returns next shaft",
+            "Check raw pitch and volume for all three sounds",
+            "Does Organ Donor use only harp notes?"
+          ],
+          "features": ["mine-quiet"],
+          "enable": ["mining.quiet", "mining.metal", "mining.mineshaft_marks"],
+          "optional": true
+        },
+        {
           "id": "tunnels-map",
           "title": "Tunnels map",
           "where": "Glacite Tunnels",
