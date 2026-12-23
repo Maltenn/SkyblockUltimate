@@ -186,8 +186,8 @@ HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run t
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
 PB and the run time while the HUD details key (Left Alt) is held and in the editor. It fades after
 10 s without a change of score, secrets, crypts, deaths or puzzles, and stays while it shows a
-warning. Alerts once per run at S (chat) and S+ (title, chat,
-sound); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
+warning. Alerts once per run at S (a small line) and S+ (one corner notice
+with a ping); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
 `dungeon.score_reached` (`score` 270 or 300).
@@ -235,16 +235,20 @@ Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
 The `dungeons.special` settings `enabled`, `mimic_alert`, `prince_alert`, `bat_alert` and
 `mimic_hint` default on. Set `mimic_hint_cleared` to change the threshold (0–100).
 Disabling the feature removes the row and special points. Muting alerts keeps tracking active.
+Each kill is one small line, without a banner or a chat line.
 
 ## Callouts (`dungeons.callouts`)
 
+Each callout is a small line, because the game says the same in chat. Only `deaths` makes a sound
+and starts off.
+
 | Chat line | Callout | Trigger |
 | --- | --- | --- |
-| `Player1 has obtained Wither Key!`, `A Blood Key was picked up!` | title `Wither Key` + bell | `dungeon.key` |
-| `[BOSS] The Watcher: That will be enough for now.` | title `Blood spawned` | `dungeon.blood_spawned` |
-| `[BOSS] The Watcher: You have proven yourself. You may pass.` | title `Blood done` | `dungeon.blood_done` |
-| `PUZZLE FAIL! ...` | title `Puzzle failed` | `dungeon.puzzle_failed` |
-| ` ☠ ... became a ghost.` | warning sound | `dungeon.death` |
+| `Player1 has obtained Wither Key!`, `A Blood Key was picked up!` | `Wither Key picked up` | `dungeon.key` |
+| `[BOSS] The Watcher: That will be enough for now.` | `Blood spawned` | `dungeon.blood_spawned` |
+| `[BOSS] The Watcher: You have proven yourself. You may pass.` | `Blood done` | `dungeon.blood_done` |
+| `PUZZLE FAIL! ...` | `Puzzle failed` | `dungeon.puzzle_failed` |
+| ` ☠ ... became a ghost.` | warning sound (off) | `dungeon.death` |
 
 Each has a switch: `dungeons.callouts.keys`, `.blood`, `.puzzles`, `.deaths`.
 
@@ -875,8 +879,8 @@ or exit without either end line saves nothing. The tracker stores the latest 20 
 per profile and floor (newest first), best ever, and run and secret totals overall and
 by floor. Estimates also enter history. The first run sets a best silently.
 
-Enabled by default. Under `dungeons.secrets`, `hud`, `summary_chat` and `count_levers`
-default on. The optional local line looks like `Secrets: you 14 of 38 (37%) · F7 avg 11.2`
+Enabled by default. Under `dungeons.secrets`, `hud` and `count_levers` default on.
+The optional local line (`summary_chat`, off) looks like `Secrets: you 14 of 38 (37%) · F7 avg 11.2`
 with `· new best` on improvement. `pb_alert` defaults off and plays a level-up sound
 on improvement. Nothing is sent to the server or party. No API key, lookup or proxy.
 
@@ -2794,7 +2798,7 @@ the listed cost and says nothing about whether you claimed it. A cost named as a
 is priced by `combat.kuudra_profit` (trigger `combat.kuudra_chest_value`), so with that feature
 off those offers stay unknown. The Kuudra chest marks also live there.
 
-The feature, `hud` and `chest` start on. Turning off `chest` keeps past offers.
+The feature, `hud` and `chest` start on. The card itself starts hidden in `/sbu hud`. Turning off `chest` keeps past offers.
 `result_seconds` defaults to 30 (0–300). Turn on `on_isle` to keep the card visible
 on the Crimson Isle once you have a finish.
 
@@ -3028,8 +3032,8 @@ When known, the puzzle label or the finished room’s name appears immediately, 
 Each check counts once per run. Going straight to green skips white. Fairy, failed checks
 and boss fights stay quiet. Rejoining or recovering a missing map sets a silent baseline.
 
-Under `dungeons.map`, `room_done` defaults to `both`. Pick `cleared`, `secrets` or `off`
-to limit the notices. The line defaults on and sound defaults to `none`. Rules still get
+Under `dungeons.map`, `room_done` defaults to `secrets`, so only a finished room speaks. Pick
+`both`, `cleared` or `off` to change the notices. The line defaults on and sound defaults to `none`. Rules still get
 `dungeons.room_done` with notices off. Hiding the HUD keeps both notices and rules working.
 Disabling the map feature stops both.
 
