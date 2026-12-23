@@ -525,3 +525,10 @@ on price, inventory, sack or setting changes. No ticking, polling or network req
 | --- | --- | --- |
 | `dungeons.teammates` | One map lookup per player body in the shared mob read, one sight line per visible teammate on every second read. Shapes and distances go out only when they changed. | Bodies are asked for only with a living teammate |
 | `dungeons.livid` | Names of player bodies once per id during the fight. Hidden ids go out only when they changed. | Heartbeats and bodies only during the fight on F5 and M5 |
+
+### Fossil solver
+
+`mining.fossil_solver` checks the title once per menu update. In the excavator it reads 54 panes and one set of lore
+lines, and plans only when the board changed. A plan works out at most about 4,000 small boards (bounded by
+`FossilPlanTest`), 0.3 ms on average on a cloud machine, and remembers them up to 60,000. The slot marks are an array
+lookup. No tick or frame work.

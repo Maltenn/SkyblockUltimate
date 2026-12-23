@@ -50,6 +50,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
+| `mining.fossil_solver` | Dwarven Mines | [Fossil solver](#fossil-solver-miningfossil_solver), the next tile to dig and the chance to finish |
 | `mining.fossil_muncher` | Glacite Tunnels, Great Glacite Lake and Dwarven Base Camp | [Fossil Muncher](#fossil-muncher-miningfossil_muncher) daily fossil, count or price and marker |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
@@ -1405,9 +1406,70 @@ Fire `mining.fossil_profit_reset` to clear the session.
 
 ### Not done yet
 
-Abandoned digs incur no tracked cost. Bare books stay unpriced. No donation valuation, sidebar
-dust check, solver, sack withdrawal, tooltip changes or powder stack overlays.
+Abandoned digs incur no tracked cost. Bare books stay unpriced. The [Fossil solver](#fossil-solver-miningfossil_solver)
+is a feature of its own. No donation valuation, sidebar dust check, sack withdrawal, tooltip changes or powder stack overlays.
 The [Fossil Muncher](#fossil-muncher-miningfossil_muncher) has a separate daily tracker.
+
+
+## Fossil solver (`mining.fossil_solver`)
+
+During a dig in the Fossil Excavator one tile is marked bright blue, the next to dig. Other tiles that must be fossil are green. The
+card beside the menu lists at most three possible fossils with their odds and price, the charges left with the
+fewest digs still needed, and the chance to finish. `Not possible` replaces that chance when the charges can no
+longer do it, and the marks go away. Nothing shows before `Start Excavator` or after the last tile. It reads and
+marks only, every click is yours.
+
+**Settings** under `mining.fossil_solver.`: `panel` (on) for the card, `shade` (off) for a faint tint on other
+tiles at least three quarters as likely as the marked one.
+
+**What it knows.** Six fossils can lie in the ground in 204 ways: Tusk (8 tiles), Webbed (10), Clubbed (11),
+Spine (12), Footprint (13) and Ugly (16). Shapes and allowed turns are data from Skyblocker 6.12.0-beta.3
+(LGPL-3.0-only) in `fossil_shapes.csv`, and loading fails when a tile count does not match. A white pane is fossil,
+a brown one is undug, anything else was empty. From the first white tile on, progress is found tiles over all tiles
+(12.5% can only be a Tusk), cut off or rounded at the last digit shown.
+If a late progress line disagrees after the fossil was settled, the settled fossil stays. When no known shape
+fits, the marks stop and the card says `No known fossil fits`.
+
+**Assumption.** Each fossil is equally likely, and so is each way that fossil can lie. Nobody has published
+counts. The order barely depends on it: the table gives both readings.
+
+**How it picks.** A fossil tile has to be dug anyway, so only misses cost spare charges: 11 charges for a Tusk
+allow 3 misses. Once the fossil is known, an exact search over the ways it can still lie finds the order that wins
+the most of them with the misses left, the likeliest tile first among equals. Before the first white tile every dig
+missed, so the plan is one fixed list per charge count. Those lists come from a wide search
+(`fossil_openings.csv`). They aim at finishing, so with 9 charges they look only for a Tusk, the one fossil that
+fits. Off the list it takes the tile that wins the most if it hits, step by step. That part is a heuristic, not a
+proof. The plain rule, always dig the likeliest tile, finishes fewer fossils (the `Likeliest tile` columns).
+If the percentage cannot be read, several fossils may stay possible after a white tile. Then the plan uses an
+upper bound and the card leaves the chance out.
+
+`FossilPlanTest` digs all 204 ways out with both rules:
+
+| Charges | Finished | Likeliest tile | Every way equally likely | Likeliest tile |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 0.4% | 0.4% | 0.5% | 0.5% |
+| 9 | 2.9% | 2.9% | 3.4% | 3.4% |
+| 10 | 8.8% | 8.0% | 9.8% | 8.8% |
+| 11 | 19.2% | 16.7% | 18.6% | 15.7% |
+| 12 | 33.1% | 27.9% | 28.4% | 24.0% |
+| 13 | 46.4% | 39.0% | 40.2% | 34.3% |
+| 14 | 61.8% | 60.5% | 57.4% | 57.4% |
+| 15 | 77.0% | 76.0% | 75.0% | 74.5% |
+| 16 | 83.4% | 82.1% | 82.4% | 81.4% |
+| 17 | 89.8% | 89.8% | 89.2% | 89.2% |
+| 18 | 100.0% | 99.1% | 100.0% | 99.0% |
+
+Without a limit both need about 14 digs (13.96 and 13.98). The gain is in finishing, not in speed.
+
+Under `mining.fossil_solver_` use `slot` (0 to 53), `chance` and `finish` in percent, `places` (ways left), `needed`
+(fewest digs) and `fossil` once it is known. **Rules** can listen for `mining.fossil_solver_found` (`fossil`,
+`charges`) and `mining.fossil_solver_lost` (`charges`, `needed`).
+
+### Not verified yet
+
+- Record a whole dig: pane colours, the order of the slot and lore updates, and whether progress counts up per tile.
+- Check whether the menu reopens between digs and what it shows after the last charge.
+- Count which fossils turn up, to replace the equal odds.
 
 
 ## Flowstate (`mining.flowstate`)
