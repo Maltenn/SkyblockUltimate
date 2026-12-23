@@ -70,4 +70,21 @@ class WardrobeReplayTest extends WardrobeSession {
         assertTrue(values.get(Wardrobe.WORN_MIXED).isEmpty());
         assertEquals(List.of(Map.of("from", 3L, "to", 5L, "label", "Gear 5 / 0")), changes);
     }
+
+    @Test void theStorageSearchKnowsEachPiecePageAndAge() {
+        open(WardrobeFixtures.page(2, 11));
+        game.accept(new Facts.MenuClosed(1));
+        for (int round = 0; round < 2; round++) {
+            var kept = values.get(KeptItems.WARDROBE).orElseThrow().items();
+            assertEquals(36, kept.size());
+            var worn = kept.stream().filter(KeptItems.Item::worn).toList();
+            assertEquals(4, worn.size());
+            assertEquals("Set 11", worn.getFirst().spot());
+            assertEquals(2, worn.getFirst().page());
+            assertEquals(0, worn.getFirst().seenMillis(), "read at the test's clock, not unknown");
+            game.warp("mini9", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        }
+        game.warp("mini10", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        assertTrue(values.get(KeptItems.WARDROBE).map(all -> all.items().isEmpty()).orElse(true));
+    }
 }

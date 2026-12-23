@@ -3,10 +3,13 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemPagesPage;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.features.items.StorageBrowser;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ItemPagesScreen;
@@ -22,11 +25,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
-/** The storage search beside a full menu, its page buttons and {@code /sbu storage}, on a wide and a small screen. */
+/**
+ * The storage search beside a full menu, its page buttons and {@code /sbu storage}, on a wide and a small screen,
+ * then a search over every other place too.
+ */
 record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
                        BiConsumer<String, Boolean> check) {
     void run() {
         var previous = context.computeOnClient(c -> mod.session().location());
+        var board = context.computeOnClient(c -> mod.session().scoreboard());
         int scale = context.computeOnClient(c -> c.options.guiScale().get());
         var sent = new CopyOnWriteArrayList<String>();
         var sink = context.computeOnClient(c -> {
@@ -59,6 +66,15 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 everyPage(gui, sent);
                 anywhere(gui, sent);
             }
+            fillPlaces();
+            for (int gui : new int[] {2, 4}) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.waitTicks(3);
+                places(gui, sent);
+            }
             for (int gui : new int[] {1, 3}) {
                 context.runOnClient(c -> {
                     c.options.guiScale().set(gui);
@@ -75,8 +91,11 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 mod.commandKeys().sender.sink = sink;
                 c.options.guiScale().set(scale);
                 c.resizeGui();
+                mod.services().modCommands().run("find forget all");
                 previous.ifPresent(mod.session()::accept);
+                mod.session().accept(board);
             });
+            world.getServer().runCommand("clear @a");
             world.getServer().runCommand("gamemode " + mode.getName() + " @a");
             context.waitTicks(5);
         }
@@ -289,6 +308,137 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         context.waitTicks(4);
         check.accept("a click opens the page by one command " + sent + at, sent.equals(List.of("enderchest 2")));
         context.waitTicks(20);
+    }
+
+    private static ItemStack gems(int count) {
+        var gems = SbuClientGameTest.skyblockItem(Items.DIAMOND, "ENCHANTED_DIAMOND", "§aEnchanted Diamond", "§a§lUNCOMMON");
+        gems.setCount(count);
+        return gems;
+    }
+
+    /** Sacks, the wardrobe, the Accessory Bag, 256 chests and the inventory, each read as a player opens it. */
+    private void fillPlaces() {
+        var sack = new SimpleContainer(54);
+        sack.setItem(10, SbuClientGameTest.skyblockItem(Items.DIAMOND, "ENCHANTED_DIAMOND", "§aEnchanted Diamond", "§7Stored: §e12.3k§7/20.1k"));
+        sack.setItem(11, SbuClientGameTest.skyblockItem(Items.DIAMOND, "DIAMOND", "§fDiamond", "§7Stored: §e9,865§7/20.1k"));
+        SbuClientGameTest.open(context, world, sack, 6, "Mining Sack");
+        var wardrobe = new SimpleContainer(54);
+        for (int column = 0; column < 9; column++) {
+            String set = column == 3 ? "DIAMOND" : "YOUNG_DRAGON";
+            var pieces = List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS);
+            var parts = List.of("Helmet", "Chestplate", "Leggings", "Boots");
+            for (int row = 0; row < 4; row++) {
+                wardrobe.setItem(column + 9 * row, SbuClientGameTest.skyblockItem(pieces.get(row), set + "_" + parts.get(row).toUpperCase(java.util.Locale.ROOT),
+                        (column == 3 ? "§fDiamond " : "§6Young Dragon ") + parts.get(row), "§7Defense: §a+80"));
+            }
+            wardrobe.setItem(36 + column, SbuClientGameTest.skyblockItem(Items.GRAY_DYE, "", "§aSlot " + (column + 1) + ": Ready",
+                    "§7This slot is ready to be equipped.", "", "§eClick to equip!"));
+        }
+        SbuClientGameTest.open(context, world, wardrobe, 6, "Armor Sets (1/3)");
+        var bag = new SimpleContainer(54);
+        bag.setItem(10, SbuClientGameTest.skyblockItem(Items.DIAMOND, "DIAMOND_RING", "§aDiamond Ring", "§7Accessory Power: §a5", "§a§lUNCOMMON ACCESSORY"));
+        SbuClientGameTest.open(context, world, bag, 6, "Accessory Bag (1/2)");
+        context.waitTicks(25);
+        close();
+        world.getServer().runOnServer(server -> {
+            var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
+            inventory.setItem(2, gems(64));
+            inventory.setItem(12, gems(20));
+        });
+        context.waitTicks(10);
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+            var feet = c.player.blockPosition();
+            for (int i = 0; i < 256; i++) {
+                var at = new Vec3(feet.getX() + 3 + i % 16 * 2, feet.getY(), feet.getZ() + i / 16 * 2);
+                mod.kernel().events().post(new BlockUsed("minecraft:chest", at, System.currentTimeMillis(), java.util.Optional.empty()));
+                mod.session().accept(new Facts.MenuOpened(99, GameText.of("Chest"), 27));
+                var items = new java.util.ArrayList<SlotItem>();
+                for (int slot = 0; slot < 27; slot++) {
+                    boolean gem = slot == 4 && i % 9 == 0;
+                    String id = gem ? "ENCHANTED_DIAMOND" : "STORED_" + (i * 5 + slot) % 700;
+                    items.add(new SlotItem(slot, gem ? "minecraft:diamond" : "minecraft:stone", id, 32 + i % 32,
+                            GameText.of(gem ? "Enchanted Diamond" : "Stored Thing " + (i * 5 + slot) % 700), List.of()));
+                }
+                mod.session().accept(new Facts.MenuContents(99, items));
+                mod.session().accept(new Facts.MenuClosed(99));
+            }
+        });
+        context.waitTicks(5);
+    }
+
+    /** One search over every place, at home: what stands there, what a press does, and what it costs. */
+    private void places(int gui, List<String> sent) {
+        String at = " at GUI scale " + gui;
+        context.runOnClient(c -> view(false));
+        context.getInput().setCursorPos(2, 2);
+        sent.clear();
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu storage"));
+        context.waitTicks(6);
+        check.accept("without words only storage pages" + at, context.computeOnClient(c -> all(c) != null
+                && all(c).pages().pages().stream().allMatch(page -> page.rows().isEmpty())));
+        type("diamond");
+        context.waitTicks(20);
+        context.takeScreenshot("sbu-storage-places-" + gui);
+        var titles = context.computeOnClient(c -> all(c).pages().pages().stream().limit(6).map(page -> page.title()).toList());
+        check.accept("a search finds every place " + titles + at, titles.equals(List.of("With you", "Sacks", "Wardrobe",
+                "Accessory Bag", "Island chests", "Ender Chest 1")));
+        if (titles.size() < 6) return;
+        long key = context.computeOnClient(c -> {
+            long best = Long.MAX_VALUE;
+            String words = "diamond";
+            for (int round = 0; round < 8; round++) {
+                all(c).field().state().setText("");
+                long begin = System.nanoTime();
+                for (char letter : words.toCharArray()) all(c).onChar(letter);
+                best = Math.min(best, (System.nanoTime() - begin) / words.length());
+            }
+            return best / 1000;
+        });
+        long[] cost = context.computeOnClient(c -> {
+            CostMeter meter = null;
+            for (int frame = 0; frame < 900; frame++) {
+                if (frame == 600) meter = CostMeter.start();
+                c.gui.screen().extractRenderState(new GuiGraphicsExtractor(c, new GuiRenderState(), 0, 0));
+            }
+            CostMeter.stop(meter);
+            var sum = meter.costs("").stream().filter(row -> row.owner().equals(ItemPagesScreen.COST)).findFirst().orElseThrow();
+            return new long[] {sum.nanos() / sum.calls() / 1000, sum.bytes() / sum.calls()};
+        });
+        System.out.println("Every place" + at + ": " + key + " µs a key, " + cost[0] + " µs and " + cost[1] + " bytes a frame");
+        point(line(1, 0));
+        context.waitTicks(4);
+        context.takeScreenshot("sbu-storage-places-tip-" + gui);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+        check.accept("a line of the sacks sends one command " + sent + at, sent.equals(List.of("sacks")));
+        context.waitTicks(20);
+        sent.clear();
+        search("");
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu storage diamond"));
+        context.waitTicks(6);
+        context.getInput().setCursorPos(2, 2);
+        for (int key2 : new int[] {InputConstants.KEY_TAB, InputConstants.KEY_TAB, InputConstants.KEY_TAB, InputConstants.KEY_TAB,
+                InputConstants.KEY_TAB, InputConstants.KEY_DOWN}) context.getInput().pressKey(key2);
+        context.waitTicks(6);
+        context.takeScreenshot("sbu-storage-places-keys-" + gui);
+        check.accept("the keys reach a chest and the narrator reads it" + at, context.computeOnClient(c ->
+                all(c).label().startsWith("Island chests") && all(c).label().contains("Enchanted Diamond")
+                        && all(c).label().endsWith("Enter: Outline the chest")));
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(4);
+        check.accept("Enter on it closes the view and outlines that chest" + at, sent.isEmpty() && context.computeOnClient(c ->
+                c.gui.screen() == null && mod.services().worldShapes().shapes().stream()
+                        .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance).count() == 1));
+        search("");
+        context.runOnClient(c -> mod.services().modCommands().run("find clear"));
+    }
+
+    private Rect line(int page, int row) {
+        return context.computeOnClient(c -> {
+            Rect at = all(c).pageRect(page);
+            return new Rect(at.x() + 24, at.y() + 14 + row * 20, 40, 14);
+        });
     }
 
     private void anywhere(int gui, List<String> sent) {

@@ -17,6 +17,8 @@ final class WardrobeBook {
     private static final int SAVE_LIMIT = 54;
     private final Map<Kind, TreeMap<Integer, StoredSet>> sets = new EnumMap<>(Kind.class);
     private final Map<Integer, Integer> columns = new HashMap<>();
+    /** When each page was last read. A page saved by an earlier version has no time. */
+    private final Map<Kind, TreeMap<Integer, Long>> seen = new EnumMap<>(Kind.class);
 
     record Piece(String skyblockId, Optional<String> uuid, String name, Optional<Rarity> rarity,
                  OptionalDouble value, Map<String, Double> stats) {
@@ -67,6 +69,35 @@ final class WardrobeBook {
     void merge(WardrobeBook pending) {
         pending.sets.forEach((kind, entries) -> entries.values().forEach(set -> put(kind, set)));
         columns.putAll(pending.columns);
+        pending.seen.forEach((kind, pages) -> pages.forEach((page, millis) -> seen(kind, page, millis)));
+    }
+
+    void seen(Kind kind, int page, long millis) {
+        seen.computeIfAbsent(kind, ignored -> new TreeMap<>()).put(page, millis);
+    }
+
+    /** Epoch milliseconds, -1 when nobody noted it. */
+    long seenMillis(Kind kind, int page) {
+        return seen.getOrDefault(kind, new TreeMap<>()).getOrDefault(page, -1L);
+    }
+
+    String saveSeen() {
+        var out = new StringBuilder();
+        seen.forEach((kind, pages) -> pages.forEach((page, millis) ->
+                out.append(kind).append(',').append(page).append(',').append(millis).append(';')));
+        return out.toString();
+    }
+
+    void loadSeen(String text) {
+        for (String row : text.split(";")) {
+            String[] fields = row.split(",");
+            if (fields.length != 3) continue;
+            try {
+                seen(Kind.valueOf(fields[0]), Integer.parseInt(fields[1]), Long.parseLong(fields[2]));
+            } catch (IllegalArgumentException damaged) {
+                // Its age stays unknown.
+            }
+        }
     }
 
     void read(Kind kind, Menu menu, MenuContents contents, int page, Function<SkyblockItem, OptionalDouble> valuer) {

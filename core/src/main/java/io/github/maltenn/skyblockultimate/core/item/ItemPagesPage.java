@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.item;
 import io.github.maltenn.skyblockultimate.api.item.ItemPages;
 import io.github.maltenn.skyblockultimate.api.item.ItemPages.Item;
 import io.github.maltenn.skyblockultimate.api.item.ItemPages.Page;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages.Row;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -30,8 +31,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Many pages of items at once ({@link ItemPages}): their grids side by side in one scrolling sheet, a
- * search box and a button for another view. The places are worked out when the pages or the window change,
+ * Many pages of items at once ({@link ItemPages}): their grids side by side in one scrolling sheet, places
+ * without a grid as short lists of the same width, a search box and a button for another view. The places are worked out when the pages or the window change,
  * and only pages in view are drawn. A press on a page, or Enter, hands its slot to the {@link Source},
  * which decides what that does.
  */
@@ -50,6 +51,8 @@ public final class ItemPagesPage extends Component {
     static final float PAD = 6, HEAD = 24, GAP = 6, TITLE = 12, GUTTER = 6;
     /** Slots as large as the game's, or without a gap where that fits one more page beside the others. */
     static final float CELL = 18, SMALL_CELL = 16;
+    /** A line of a list: the name over where it is. */
+    static final float ROW = 20;
     private static final float FIELD = 130;
     /** Pages drawn on one layer of the game's. */
     private static final int BATCH = 3;
@@ -105,6 +108,7 @@ public final class ItemPagesPage extends Component {
         take(pages);
         page = -1;
         for (int i = 0; i < pages.pages().size() && slot >= 0; i++) if (pages.pages().get(i).slot() == slot) page = i;
+        if (page >= 0 && place >= pages.pages().get(page).size()) place = 0;
         active = null;
         tip = Optional.empty();
         relayout();
@@ -179,14 +183,14 @@ public final class ItemPagesPage extends Component {
         float top = 0, height = 0;
         int column = 0, line = 0;
         for (int i = 0; i < places.length; i++) {
-            // Unknown pages are title lines only, so they stand in lines of their own.
-            if (column == across || i > 0 && column > 0 && pages.get(i).size() == 0 != (pages.get(i - 1).size() == 0)) {
+            // Lists, grids and the title lines of unknown pages each stand in lines of their own.
+            if (column == across || column > 0 && kind(pages.get(i)) != kind(pages.get(i - 1))) {
                 column = 0;
                 line++;
                 top += height + GAP;
                 height = 0;
             }
-            float h = TITLE + rows(pages.get(i)) * cell;
+            float h = TITLE + rows(pages.get(i)) * high(pages.get(i));
             places[i] = new Rect(column++ * (COLUMNS * cell + GAP), top, COLUMNS * cell, h);
             lines[i] = line;
             height = Math.max(height, h);
@@ -194,8 +198,28 @@ public final class ItemPagesPage extends Component {
         content = top + height;
     }
 
+    private static boolean list(Page page) {
+        return !page.rows().isEmpty();
+    }
+
+    private static int kind(Page page) {
+        return page.size() == 0 ? 0 : list(page) ? 1 : 2;
+    }
+
+    private static int columns(Page page) {
+        return list(page) ? 1 : COLUMNS;
+    }
+
     private static int rows(Page page) {
-        return (page.size() + COLUMNS - 1) / COLUMNS;
+        return (page.size() + columns(page) - 1) / columns(page);
+    }
+
+    private float wide(Page page) {
+        return list(page) ? COLUMNS * cell : cell;
+    }
+
+    private float high(Page page) {
+        return list(page) ? ROW : cell;
     }
 
     /** Where a page is on the screen now. It may be out of view. */
@@ -207,7 +231,9 @@ public final class ItemPagesPage extends Component {
     private Rect cellRect(Spot spot) {
         Rect at = pageRect(spot.page);
         if (spot.place < 0) return new Rect(at.x(), at.y(), at.width(), TITLE);
-        return new Rect(at.x() + spot.place % COLUMNS * cell, at.y() + TITLE + spot.place / COLUMNS * cell, cell, cell);
+        Page page = shown.pages().get(spot.page);
+        float w = wide(page), h = high(page);
+        return new Rect(at.x() + spot.place % columns(page) * w, at.y() + TITLE + spot.place / columns(page) * h, w, h);
     }
 
     private Spot spotAt(float x, float y) {
@@ -216,7 +242,9 @@ public final class ItemPagesPage extends Component {
             Rect at = pageRect(i);
             if (!at.contains(x, y)) continue;
             if (y < at.y() + TITLE) return new Spot(i, -1);
-            return new Spot(i, (int) ((y - at.y() - TITLE) / cell) * COLUMNS + (int) ((x - at.x()) / cell));
+            Page page = shown.pages().get(i);
+            int column = Math.min(columns(page) - 1, (int) ((x - at.x()) / wide(page)));
+            return new Spot(i, (int) ((y - at.y() - TITLE) / high(page)) * columns(page) + column);
         }
         return null;
     }
@@ -232,13 +260,19 @@ public final class ItemPagesPage extends Component {
         Spot now = spot();
         if (now == null ? active == null : now.equals(active)) return false;
         active = now;
-        tip = now == null || now.place < 0 || item(now).isEmpty() ? Optional.empty()
+        tip = now == null || now.place < 0 || row(now).isEmpty() && item(now).isEmpty() ? Optional.empty()
                 : source.tip(shown.pages().get(now.page).slot(), now.place);
         return true;
     }
 
     private Optional<Item> item(Spot spot) {
         return shown.pages().get(spot.page).items().stream().filter(item -> item.place() == spot.place).findFirst();
+    }
+
+    /** The line of a list that is meant; empty on its title and on a page of slots. */
+    private Optional<Row> row(Spot spot) {
+        var rows = shown.pages().get(spot.page).rows();
+        return spot.place < 0 || spot.place >= rows.size() ? Optional.empty() : Optional.of(rows.get(spot.place));
     }
 
     /** The tooltip to draw, if an item is pointed at. */
@@ -250,6 +284,8 @@ public final class ItemPagesPage extends Component {
     public String hint() {
         if (active == null) return "";
         Page at = shown.pages().get(active.page);
+        var row = row(active);
+        if (row.isPresent()) return row.get().opens() ? (keys ? "Enter" : "Click") + " · " + row.get().press() : at.closed();
         return at.opens() ? (keys ? "Enter" : "Click") + " · Open " + at.title() : at.closed();
     }
 
@@ -273,9 +309,12 @@ public final class ItemPagesPage extends Component {
         return scroll;
     }
 
-    /** The least way that shows the page the keys are on. */
+    /** The least way that shows the page the keys are on, or the line of a list, which can be longer than the view. */
     private void reveal() {
         Rect r = places[page];
+        if (list(shown.pages().get(page))) {
+            r = new Rect(r.x(), r.y() + (place <= 0 ? 0 : TITLE + place * ROW), r.width(), place <= 0 ? TITLE + ROW : ROW);
+        }
         if (r.y() < scroll) scrollTo(r.y());
         else if (r.bottom() > scroll + view.height()) scrollTo(Math.min(r.y(), r.bottom() - view.height()));
     }
@@ -337,7 +376,7 @@ public final class ItemPagesPage extends Component {
             return true;
         }
         Spot spot = spotAt(event.x(), event.y());
-        if (spot != null) press(spot.page);
+        if (spot != null) press(spot);
         return true;
     }
 
@@ -354,11 +393,12 @@ public final class ItemPagesPage extends Component {
         repaint();
     }
 
-    private void press(int index) {
-        Page at = shown.pages().get(index);
-        if (!at.opens()) return;
+    private void press(Spot spot) {
+        Page at = shown.pages().get(spot.page);
+        var row = row(spot);
+        if (row.isPresent() ? !row.get().opens() : !at.opens()) return;
         sound(UiSound.CLICK);
-        source.press(at.slot());
+        source.press(row.map(Row::slot).orElse(at.slot()));
     }
 
     /** Tab goes from the button to the search box to one page after another; arrows go over the slots. */
@@ -392,7 +432,7 @@ public final class ItemPagesPage extends Component {
                     else go(next < places.length ? next : 0);
                 }
                 case ENTER -> {
-                    if (keys && page >= 0) press(page);
+                    if (keys && page >= 0) press(new Spot(page, place));
                 }
                 case BACKSPACE -> {
                     field.requestFocus();
@@ -445,28 +485,33 @@ public final class ItemPagesPage extends Component {
             go(page < 0 ? firstInView() : page);
             return;
         }
-        int rows = rows(shown.pages().get(page)), column = place % COLUMNS + dx, row = place / COLUMNS + dy;
-        if (rows > 0 && column >= 0 && column < COLUMNS && row >= 0 && row < rows) {
-            place = row * COLUMNS + column;
+        Page at = shown.pages().get(page);
+        int columns = columns(at), rows = rows(at), column = Math.max(0, place) % columns + dx;
+        int row = place < 0 ? -1 + dy : place / columns + dy;
+        // The title of a list does something of its own: for all of its lines.
+        int top = list(at) && at.opens() ? -1 : 0;
+        if (rows > 0 && column >= 0 && column < columns && row >= top && row < rows) {
+            place = row < 0 ? -1 : row * columns + column;
         } else if (dx != 0) {
             int next = page + dx;
             if (next < 0 || next >= places.length) return;
-            page = next;
-            place = clampRow(row) * COLUMNS + (dx > 0 ? 0 : COLUMNS - 1);
+            enter(next, Math.max(0, row), dx > 0 ? 0 : COLUMNS - 1);
         } else {
             int next = beside(dy);
             if (next < 0) {
                 if (dy < 0) field.requestFocus();
                 return;
             }
-            page = next;
-            place = clampRow(dy > 0 ? 0 : Integer.MAX_VALUE) * COLUMNS + place % COLUMNS;
+            enter(next, dy > 0 ? 0 : Integer.MAX_VALUE, column);
         }
         arrived();
     }
 
-    private int clampRow(int row) {
-        return Math.clamp(row, 0, Math.max(0, rows(shown.pages().get(page)) - 1));
+    /** Into another page, at the slot or line nearest to that row and column. */
+    private void enter(int index, int row, int column) {
+        page = index;
+        Page at = shown.pages().get(index);
+        place = Math.clamp(row, 0, Math.max(0, rows(at) - 1)) * columns(at) + Math.min(column, columns(at) - 1);
     }
 
     /** The page in the line above or below, in the same column or the last one there; -1 for none. */
@@ -539,7 +584,9 @@ public final class ItemPagesPage extends Component {
 
     /** What lies under the items: one well with lines over it, not 45 wells. */
     private void well(DrawList out, Theme theme, int index, Rect at) {
-        if (lit(index)) out.fillRect(at.x(), at.y(), at.width(), TITLE, 0, theme.color(ThemeTokens.SURFACE_HOVER));
+        if (lit(index) && (active.place < 0 || !list(shown.pages().get(index)))) {
+            out.fillRect(at.x(), at.y(), at.width(), TITLE, 0, theme.color(ThemeTokens.SURFACE_HOVER));
+        }
         int rows = rows(shown.pages().get(index));
         int line = theme.color(ThemeTokens.DIVIDER);
         if (rows == 0) {
@@ -547,8 +594,19 @@ public final class ItemPagesPage extends Component {
             return;
         }
         float top = at.y() + TITLE;
-        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, at.x(), top, at.width(), rows * cell, 0,
+        Page p = shown.pages().get(index);
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, at.x(), top, at.width(), rows * high(p), 0,
                 theme.color(ThemeTokens.SURFACE_SUNKEN));
+        if (list(p)) {
+            for (int r = Math.max(1, firstRow(at)); r < endRow(at, rows); r++) {
+                out.fillRect(at.x(), top + r * ROW, at.width(), 1, 0, line);
+            }
+            if (lit(index) && active.place >= 0) {
+                Rect hot = cellRect(active);
+                out.fillRect(hot.x(), hot.y(), hot.width(), hot.height(), 0, theme.color(ThemeTokens.SURFACE_HOVER));
+            }
+            return;
+        }
         for (int c = 1; c < COLUMNS; c++) out.fillRect(at.x() + c * cell, top, 1, rows * cell, 0, line);
         for (int r = 1; r < rows; r++) out.fillRect(at.x(), top + r * cell, at.width(), 1, 0, line);
         if (lit(index) && active.place >= 0) {
@@ -557,8 +615,41 @@ public final class ItemPagesPage extends Component {
         }
     }
 
+    /** The first line of a list in view, and the one after the last. */
+    private int firstRow(Rect at) {
+        return Math.max(0, (int) ((view.y() - at.y() - TITLE) / ROW));
+    }
+
+    private int endRow(Rect at, int rows) {
+        return Math.clamp((int) Math.ceil((view.bottom() - at.y() - TITLE) / ROW), 0, rows);
+    }
+
+    private void rows(DrawList out, Page p, Rect at, Part part) {
+        if (part == Part.VEIL) return;
+        for (int i = firstRow(at); i < endRow(at, p.rows().size()); i++) {
+            Row row = p.rows().get(i);
+            float y = at.y() + TITLE + i * ROW;
+            if (part == Part.ICON) {
+                if (!row.icon().isEmpty()) out.item(row.icon(), at.x() + 2, y + 2, 16);
+                continue;
+            }
+            float x = at.x() + (row.icon().isEmpty() ? 4 : 21), right = at.right() - 3;
+            float count = context.measurer().width(row.count(), TextStyle.BODY);
+            text(out, row.name(), x, y + 2, right - x - (count > 0 ? count + 4 : 0), TextStyle.BODY, ThemeTokens.TEXT);
+            text(out, row.count(), right - count, y + 2, count + 1, TextStyle.BODY, ThemeTokens.TEXT);
+            float age = context.measurer().width(row.age(), TextStyle.CAPTION);
+            text(out, row.where(), x, y + 11, right - x - (age > 0 ? age + 4 : 0), TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
+            text(out, row.age(), right - age, y + 11, age + 1, TextStyle.CAPTION,
+                    row.tone() == Tone.NEUTRAL ? ThemeTokens.TEXT_MUTED : row.tone().text());
+        }
+    }
+
     private void items(DrawList out, Theme theme, int index, Rect at, Part part) {
         Page p = shown.pages().get(index);
+        if (list(p)) {
+            rows(out, p, at, part);
+            return;
+        }
         var found = p.found().orElse(null);
         if (part == Part.VEIL && found == null) return;
         float inset = (cell - 16) / 2;
@@ -583,8 +674,9 @@ public final class ItemPagesPage extends Component {
 
     private void title(DrawList out, int index, Rect at) {
         Page p = shown.pages().get(index);
-        boolean lit = lit(index);
-        String note = !lit ? p.note() : !p.opens() ? p.closed() : keys ? "Enter to open" : "Click to open";
+        // On a line of a list the press is the line's, and its tooltip says what it does.
+        boolean lit = lit(index) && (!list(p) || active.place < 0);
+        String note = !lit ? p.note() : !p.opens() ? p.closed() : (keys ? "Enter to " : "Click to ") + p.verb();
         float noteWidth = context.measurer().width(note, TextStyle.CAPTION);
         ColorRef noteColor = lit && p.opens() ? ThemeTokens.ACCENT_TEXT
                 : !lit && p.tone() != Tone.NEUTRAL ? p.tone().text() : ThemeTokens.TEXT_MUTED;
@@ -623,6 +715,13 @@ public final class ItemPagesPage extends Component {
         }
         Page at = shown.pages().get(active.page);
         var text = new StringBuilder(at.title()).append(", ").append(at.note().replace(" · ", ", "));
+        var row = row(active);
+        if (row.isPresent()) {
+            text.append(". ").append(row.get().name()).append(row.get().count().isEmpty() ? "" : " " + row.get().count());
+            for (String part : List.of(row.get().where(), row.get().age())) if (!part.isEmpty()) text.append(", ").append(part);
+            return text.append(row.get().opens() ? ". Enter: " + row.get().press() : at.closed().isEmpty() ? "" : ". " + at.closed())
+                    .toString();
+        }
         if (active.place >= 0) {
             text.append(". Slot ").append(active.place + 1).append(", ");
             var item = item(active);
@@ -633,6 +732,6 @@ public final class ItemPagesPage extends Component {
                 if (at.found().isPresent() && !at.found().get().contains(active.place)) text.append(", no match");
             }
         }
-        return text.append(at.opens() ? ". Enter opens the page" : ". " + at.closed()).toString();
+        return text.append(at.opens() ? list(at) ? ". Enter to " + at.verb() : ". Enter opens the page" : ". " + at.closed()).toString();
     }
 }
