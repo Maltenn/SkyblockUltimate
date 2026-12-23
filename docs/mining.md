@@ -1458,7 +1458,7 @@ tiles at least three quarters as likely as the marked one.
 
 **What it knows.** Six fossils can lie in the ground in 204 ways: Tusk (8 tiles), Webbed (10), Clubbed (11),
 Spine (12), Footprint (13) and Ugly (16). Shapes and allowed turns are data from Skyblocker 6.12.0-beta.3
-(LGPL-3.0-only) in `fossil_shapes.csv`, and loading fails when a tile count does not match. A white pane is fossil,
+(LGPL-3.0-or-later) in `fossil_shapes.csv`, and loading fails when a tile count does not match. A white pane is fossil,
 a brown one is undug, anything else was empty. From the first white tile on, progress is found tiles over all tiles
 (12.5% can only be a Tusk), cut off or rounded at the last digit shown.
 If a late progress line disagrees after the fossil was settled, the settled fossil stays. When no known shape

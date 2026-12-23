@@ -123,7 +123,9 @@ public final class TooltipRegistry implements Tooltips {
     /** First applicable menu writer wins. */
     public List<MenuLine> menuLines(Menu menu, MenuItem item) {
         thread.check("Tooltips.menuLines");
-        for (var entry : menuProviders) {
+        if (menuProviders.isEmpty()) return List.of();
+        // A copy: reporting an error can switch the feature off, which removes its provider here.
+        for (var entry : List.copyOf(menuProviders)) {
             Id before = CostMeter.enter(entry.owner());
             try {
                 var lines = entry.provider().lines(menu, item);

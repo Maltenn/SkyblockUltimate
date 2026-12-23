@@ -4993,7 +4993,7 @@ The Enigma page can get its zone from “To Rift Guide ➜ Wyld Woods”. Both G
 recognise “✖ Not completed yet!”. Record completion lore, Guide counts, collapse warnings,
 Crux display names, spade names and warp lore using the playtest checklist.
 
-Diana counters accept four- and eight-step chains. Rare drops and coin digs stay out of
+Diana counters accept chains of any length. Rare drops and coin digs stay out of
 creature counts. The mob reader understands both legacy ✿ and ✯ and the pack equivalents
 U+E07E and U+E01A. The fight tracker ignores named hit counters from mobs other than King Minos.
 
@@ -5207,7 +5207,7 @@ one-based `candidate`.
 ### Chains
 
 The Burrows card shows **Chains 3/7** only alongside an existing display. Each counted
-dig advances one of up to seven four- or eight-step chains. We use the removed marker's
+dig advances one of up to seven chains of any length (4 to 10 with spade and Erudite). We use the removed marker's
 block or the player's feet. The nearest prediction with the right step and total wins,
 even if far away. Without a prediction we use the oldest chain at the preceding step
 with the same total. Otherwise we start a chain, dropping the oldest at capacity.

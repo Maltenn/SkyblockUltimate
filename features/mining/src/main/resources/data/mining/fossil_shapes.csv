@@ -1,7 +1,7 @@
 # Fossil shapes, tile counts and allowed turns transcribed from the published source of Skyblocker:
 # https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
 # src/main/java/de/hysky/skyblocker/skyblock/dwarven/fossil/FossilTypes.java
-# Copyright the Skyblocker contributors, LGPL-3.0-only (https://www.gnu.org/licenses/lgpl-3.0.html)
+# Copyright the Skyblocker contributors, LGPL-3.0-or-later (https://www.gnu.org/licenses/lgpl-3.0.html)
 # rows: top to bottom, # is fossil. turns: degrees clockwise, F- flips top to bottom first
 # Helix and Claw fossils do not come from the excavator
 name;tiles;rows;turns

@@ -69,10 +69,26 @@ final class SpadeReminder {
         if (values.get(DianaRare.OWNER).filter("own"::equals).isPresent()) return true;
         if (demand == null) return false;
         for (var mob : context.service(Mobs.class).nearby()) {
-            if (mob.name().equalsIgnoreCase(creature) && mob.health().orElse(1) > 0
+            if (creature != null && same(mob.name(), creature) && mob.health().orElse(1) > 0
                     && (mob.ownedByPlayer() || mob.spawnedBy().isEmpty())) return true;
         }
         return false;
+    }
+
+    /**
+     * The dig line names the plain creature. Its tag can add a tier ("Exalted Minotaur", SBO DianaMobDetect.kt),
+     * and the lynxes have names of their own (Skysoft EventFeatureConfig.kt).
+     */
+    private static boolean same(String tag, String creature) {
+        if (creature.regionMatches(true, 0, "Siamese Lynx", 0, 12)) {
+            return ends(tag, "Siamese Lynx") || ends(tag, "Siamese Lynxes") || ends(tag, "Bagheera") || ends(tag, "Azrael");
+        }
+        return ends(tag, creature);
+    }
+
+    private static boolean ends(String tag, String name) {
+        int at = tag.length() - name.length();
+        return at >= 0 && tag.regionMatches(true, at, name, 0, name.length()) && (at == 0 || tag.charAt(at - 1) == ' ');
     }
 
     private void resume() {

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.LoreLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips.MenuLine;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry.OwnedEdit;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -33,7 +34,8 @@ final class LoreSplice {
     static <T> void insertMenuLines(List<T> lines, List<String> lore, List<MenuLine> extra,
                                     Function<T, String> plain, Function<TooltipLine, T> build) {
         if (lines.isEmpty() || extra.isEmpty()) return;
-        int start = locate(lines, lore, plain);
+        // Menu lore is cleaned: no icon glyphs, plain spaces, no trailing blanks.
+        int start = locate(lines, lore, line -> CleanText.clean(plain.apply(line)));
         for (int i = extra.size() - 1; i >= 0; i--) {
             var entry = extra.get(i);
             if (entry.after() == -1) lines.add(1, build.apply(entry.line()));

@@ -21,6 +21,8 @@
 | [Menu panels, island chests, clock, salvage, farm income, tree gifts](tenth-1150.md) | PR 1150 |
 | [Reward folds, Hoppity calls, prompts, effects](r11-1169-chat.md) | PR 1169 |
 | [Garden level and disc, Exp Sharing, Frog Mask, fishing and combat notices](r11-1169-areas.md) | PR 1169 |
+| [My profit, Mantid, quiet sounds, spade reminder, fossil licence](r12-1178-everyday.md) | PRs 1160 and 1178 |
+| [Croesus, puzzles, pet and calendar slots, tooltips](r12-1178-items.md) | PR 1178 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session); the Island Beacon says "no power" once; the spread map works before
