@@ -140,6 +140,67 @@ class CompletionEngineTest {
         assertTrue(names("/friend add ").contains("NewFriend"));
     }
 
+    private StashWaiting stash(String... lines) {
+        PatternCatalog patterns = new PatternCatalog();
+        ChatPatterns.register(patterns);
+        var stash = new StashWaiting();
+        for (String line : lines) stash.chat(new ChatReceived(line), patterns);
+        sources.stash(stash);
+        return stash;
+    }
+
+    private List<String> hints() {
+        return rows("/viewstash ").stream().map(row -> row.tooltip().orElseThrow()).toList();
+    }
+
+    @Test
+    void stashTypes() {
+        assertEquals(List.of("item", "material"), names("/viewstash "));
+        assertEquals(List.of("Item stash", "Material stash"), hints());
+        assertEquals("material", names("/viewstash mat").getFirst());
+        assertEquals("material", names("/viewstash m").getFirst());
+        assertEquals("item", names("/ViewStash i").getFirst());
+        assertEquals(List.of("material"), names("/viewstash material"));
+        assertEquals(List.of("item"), names("/viewstash item"));
+        assertTrue(rows("/viewstash chest").isEmpty());
+        assertTrue(rows("/viewstash materials").isEmpty());
+        assertTrue(rows("/viewstash item ").isEmpty());
+        assertTrue(rows("/pickupstash ").isEmpty());
+        var noItems = new Options(true, true, true, true, false, true, true, 200);
+        assertTrue(engine.complete("/viewstash ", 11, noItems).isEmpty());
+    }
+
+    @Test
+    void filledStashComesFirst() {
+        stash("                 You have 226 materials stashed away!",
+                "               (This totals 3 types of materials stashed!)");
+        assertEquals(List.of("material", "item"), names("/viewstash "));
+        assertEquals(List.of("Material stash · 226 at last reminder", "Item stash"), hints());
+        assertEquals("item", names("/viewstash ite").getFirst());
+        stash("                 You have 1,000 items stashed away!");
+        assertEquals(List.of("Item stash · 1,000 at last reminder", "Material stash"), hints());
+        stash("You have 226 materials stashed away!", "You have 2 items stashed away!");
+        assertEquals(List.of("Item stash · 2 at last reminder", "Material stash · 226 at last reminder"), hints());
+        stash("You have 22 materials stashed away!", "One or more materials didn't fit in your inventory"
+                + " and were added to your material stash! Click here to pick them up!");
+        assertEquals("Material stash · something waiting", hints().getFirst());
+        stash("Party > Bob: You have 226 materials stashed away!", "From stash: Wheat");
+        assertEquals(List.of("Item stash", "Material stash"), hints());
+    }
+
+    @Test
+    void openedOrEmptiedStashIsUnknownAgain() {
+        var stash = stash("You have 226 materials stashed away!");
+        stash.menu(new Menu("sack", "Large Mining Sack", Optional.empty(), 54, List.of()));
+        stash.sent("viewrecipe GEM");
+        assertEquals("material", names("/viewstash ").getFirst());
+        stash.menu(new Menu("stash", "View Stash", Optional.empty(), 54, List.of()));
+        assertEquals(List.of("Item stash", "Material stash"), hints());
+        stash = stash("You have 226 materials stashed away!");
+        stash.sent("pickupstash");
+        assertEquals(List.of("Item stash", "Material stash"), hints());
+    }
+
     @Test
     void switchesAndLimit() {
         var off = new Options(true, false, false, false, false, false, false, 10);

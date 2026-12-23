@@ -970,6 +970,7 @@ local matches, with duplicates removed. Other commands, including `/sbu`, keep t
 | `/warp`, `/travel` | Destinations and aliases with island and scroll hints. Open Fast Travel to teach the list about locks. Unlocked destinations move up and your current island moves down. Epic scrolls show the MVP+ requirement until seen unlocked. |
 | `/bz`, `/bazaar` | Bazaar search names with short buy and sell prices. |
 | `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
+| `/viewstash` | `item` and `material`. The one with something in it comes first, with the amount from the last chat reminder. |
 | `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
 | `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
 | `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
@@ -990,10 +991,16 @@ per profile, including recipient names, never DM bodies. Weight halves weekly. T
 local results and accepts 10–200. If the optional hook fails, vanilla chat remains available.
 Check the command suggestions hook in `/sbu status`.
 
+For `/viewstash`, stash reminders are read even when they are not folded, and the reading survives a
+warp. An overflow notice has no total, so it shows `something waiting`. Opening the stash menu or
+sending `/pickupstash` clears the amounts until the next reminder. The `items` switch covers this row.
+
 **Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
 to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
 `/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
 Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+For `/viewstash`, check both words and that opening the stash
+clears the amount (menu title `View Stash`).
 Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
 
 ## Calculator (#383)

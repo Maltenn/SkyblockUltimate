@@ -114,6 +114,7 @@ public final class MenuTypes {
                     "Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("fast_travel", "Fast Travel", "Fast Travel"),
+            observed("stash", "Skyblocker ChestValue.java", "(?i)View Stash", "View Stash"),
             /* Source: SkyHanni SackApi.kt / SBO DianaState.kt; OBSERVED */
             observed("sack", "SkyHanni SackApi.kt / SBO DianaState.kt", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks",
                     "Fishing Sack", "Enchanted Agronomy Sack", "Runes Sack", "Gemstones Sack", "Trophy Fishing Sack"),

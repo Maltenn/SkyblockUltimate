@@ -2028,14 +2028,16 @@
           "where": "Hub with an item or material stash",
           "todo": [
             "Enable everyday.chat_compact.stash and stash_added",
-            "Record overflow and two reminders, then warp"
+            "Record overflow and two reminders, then warp",
+            "Type /viewstash and a space, open one, then type it again"
           ],
           "judge": [
             "Check totals, changes and pickup hover",
             "An unchanged reminder returns after a warp",
-            "Incomplete blocks stay intact"
+            "Incomplete blocks stay intact",
+            "Filled stash is offered first; amount goes after opening"
           ],
-          "features": ["chat-compact"],
+          "features": ["chat-compact", "chat-autocomplete"],
           "enable": ["everyday.chat_compact"],
           "optional": true
         },
