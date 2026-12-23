@@ -1896,7 +1896,7 @@ MenuChanged.reset distinguishes discarded menus on disconnect from normal closes
 The jingle uses `menu.hoppity.meal_egg` and positional `block.note_block.bit` at volume 1
 under two blocks away (SkyHanni HoppityMuteEggSounds.kt). The Egglocator reads local
 `ItemUsed`, the Hunt clock, server id and live `PetReading`. Pets menu evidence uses
-the existing `pet.label` and `pet.rarity` patterns. The rarity lore still needs a recording.
+the `petInfo` tier of the slot, or its rarity line, with the existing `pet.label` pattern.
 Ownership evidence lasts only for the current profile in memory.
 
 The factory wait shares `chat.hoppity.egg_found`, `chat.hoppity.hitman_egg` and

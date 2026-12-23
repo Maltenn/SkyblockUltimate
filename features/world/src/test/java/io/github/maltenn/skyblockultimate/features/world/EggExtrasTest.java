@@ -125,6 +125,71 @@ class EggExtrasTest {
         assertEquals(List.of("Mythic Rabbit is not out"), lines);
     }
 
+    private void pets(String title, String name, Rarity tier, String... lore) {
+        open(title);
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, "minecraft:player_head", null, 1,
+                GameText.of(name), Arrays.stream(lore).map(GameText::of).toList(), false,
+                tier == null ? null : new MenuItem.PetIdentity(null, tier, false)))));
+        close();
+    }
+
+    @Test void petReadBeforeTheLateProfileIdCounts() {
+        game.kernel().settings().set(PET_LINE, true);
+        rabbit();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        tiger();
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        use();
+        assertEquals(List.of("Mythic Rabbit is not out"), lines);
+    }
+
+    @Test void rabbitReadBeforeAnotherProfilesIdBelongsToIt() {
+        String other = PROFILE.replace("0001", "0002");
+        game.kernel().settings().set(PET_LINE, true);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        rabbit();
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + other), false));
+        tiger();
+        use();
+        assertEquals(1, lines.size());
+        warp("mini3A");
+        tiger();
+        now += 600_000;
+        use();
+        assertEquals(1, lines.size());
+    }
+
+    @Test void petInfoProvesTheRabbitInTheMenu() {
+        game.kernel().settings().set(PET_LINE, true);
+        tiger();
+        pets("Pets", "[Lvl 100] Rabbit", Rarity.LEGENDARY, "Farming Pet", "Click to summon!");
+        use();
+        assertTrue(lines.isEmpty());
+        pets("Pets", "[Lvl 100] Rabbit", Rarity.MYTHIC, "Farming Pet", "Click to summon!");
+        use();
+        assertEquals(1, lines.size());
+    }
+
+    @Test void anotherPageOrSearchKeepsTheRabbitItsOwnPageRemovesIt() {
+        game.kernel().settings().set(PET_LINE, true);
+        tiger();
+        pets("Pets (1/2)", "[Lvl 100] Rabbit", Rarity.MYTHIC);
+        pets("Pets (1/2)", "[Lvl 100] Bee", Rarity.MYTHIC);
+        use();
+        assertTrue(lines.isEmpty());
+        pets("Pets (1/2)", "[Lvl 100] Rabbit", Rarity.MYTHIC);
+        pets("Pets (2/2)", "[Lvl 100] Bee", Rarity.MYTHIC);
+        pets("Pets: \"b\"", "[Lvl 100] Bee", Rarity.MYTHIC);
+        use();
+        assertEquals(1, lines.size());
+    }
+
     @Test void oncePerServerAndTenMinutesAcrossWarps() {
         rabbit();
         tiger();

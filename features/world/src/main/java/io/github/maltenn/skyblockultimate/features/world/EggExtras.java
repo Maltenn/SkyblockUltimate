@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.world.HoppityEggs.*;
 import io.github.maltenn.skyblockultimate.api.alert.*;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -22,6 +23,8 @@ final class EggExtras {
     private static final AcrossWarps<Reminders> REMINDERS = new AcrossWarps<>(Reminders::new);
     private static final class Ownership {
         boolean mythicRabbit;
+        /** Title of the Pets page that showed it, empty when it was seen summoned. */
+        String page = "";
     }
     private static final Kept<Ownership> OWNED = new Kept<>(Ownership::new);
 
@@ -37,6 +40,7 @@ final class EggExtras {
     private boolean inEgg;
     private long grace = Long.MIN_VALUE;
     private PetReading current;
+    private String profile = "";
 
     EggExtras(FeatureContext context, BooleanSupplier hunt) {
         this.hunt = hunt;
@@ -49,8 +53,12 @@ final class EggExtras {
         position = context.service(PlayerPosition.class);
         OWNED.open(context);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            current = null;
-            OWNED.of(values);
+            if (id.isEmpty()) return;
+            // After a warp the id arrives last. The pet read before it is already this profile's.
+            if (!profile.isEmpty() && !profile.equals(id.get())) current = null;
+            profile = id.get();
+            if (current != null) pet(current);
+            else OWNED.of(values);
         }));
         context.on(ServerChanged.class, ignored -> reset());
         context.on(GameContextChanged.class, ignored -> reset());
@@ -102,26 +110,31 @@ final class EggExtras {
 
     private void pet(PetReading reading) {
         current = reading.dismissed() ? null : reading;
-        if (current != null && current.name().equalsIgnoreCase("Rabbit") && current.rarity() == Rarity.MYTHIC)
-            OWNED.of(values).mythicRabbit = true;
+        if (current != null && current.name().equalsIgnoreCase("Rabbit") && current.rarity() == Rarity.MYTHIC) own("");
+    }
+
+    private void own(String page) {
+        var owned = OWNED.of(values);
+        owned.mythicRabbit = true;
+        owned.page = page;
     }
 
     private void pets(Menu menu) {
         if (!menu.type().equals("pets") || menu.items().isEmpty()) return;
-        // Prefer missing a reminder over using stale ownership after a pet was removed.
-        var owned = OWNED.of(values);
-        owned.mythicRabbit = false;
         for (var slot : menu.items()) {
             var label = sky.compiled(PetPatterns.LABEL).matcher(slot.name());
             if (!label.matches() || !"Rabbit".equalsIgnoreCase(label.group("name"))) continue;
-            for (String line : slot.lore()) {
-                var tier = sky.compiled(PetPatterns.TIER).matcher(line.strip());
-                if (tier.matches() && tier.group("tier").equals("MYTHIC")) {
-                    owned.mythicRabbit = true;
-                    return;
-                }
+            // The menu's lore names no rarity on a live pet. Its petInfo does.
+            var tier = slot.pet().map(MenuItem.PetIdentity::tier).or(() -> MenuItemPatterns.rarity(slot.lore()));
+            if (tier.filter(Rarity.MYTHIC::equals).isPresent()) {
+                own(menu.title());
+                return;
             }
         }
+        // Prefer missing a reminder over using stale ownership after a pet was removed. Another page
+        // or a search says nothing about it.
+        var owned = OWNED.of(values);
+        if (menu.title().equals("Pets") || menu.title().equals(owned.page)) owned.mythicRabbit = false;
     }
 
     private void used(ItemUsed use) {
