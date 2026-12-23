@@ -386,6 +386,9 @@
   "skyblockultimate.choice.everyday.frozen_treasure.chat.hide": "Hide",
   "skyblockultimate.setting.everyday.frozen_treasure.highlight": "Mark treasure in the ice",
   "skyblockultimate.setting.everyday.frozen_treasure.highlight_color": "Marker colour",
+  "skyblockultimate.feature.everyday.dice_ledger": "Archfiend Dice results",
+  "skyblockultimate.feature.everyday.dice_ledger.desc": "Counts your dice rolls and what they cost and paid.",
+  "skyblockultimate.feature.everyday.dice_ledger.words": "high class archfiend dice roll gamble dye six seven profit loss",
   "skyblockultimate.feature.everyday.full_inventory": "Inventory full warning",
   "skyblockultimate.feature.everyday.full_inventory.desc": "Tells you when your inventory is almost full or full.",
   "skyblockultimate.feature.everyday.full_inventory.words": "free slots space empty no room pick up bag items left",
@@ -771,5 +774,11 @@
   "skyblockultimate.feature.everyday.fruit_bowl": "Fruit Bowl",
   "skyblockultimate.feature.everyday.fruit_bowl.desc": "Hold the bowl to see which profile names it still needs and who you already asked.",
   "skyblockultimate.feature.everyday.fruit_bowl.words": "missing fruit names, profile name, papaya, duplicate, already clicked players",
-  "skyblockultimate.setting.everyday.fruit_bowl.mark": "Tick players already asked"
+  "skyblockultimate.setting.everyday.fruit_bowl.mark": "Tick players already asked",
+  "skyblockultimate.feature.everyday.witch_stew": "Witches Stew",
+  "skyblockultimate.feature.everyday.witch_stew.desc": "Lists what the stews you have not eaten still need, next to the Witches Stew menu.",
+  "skyblockultimate.feature.everyday.witch_stew.words": "year of the witch, witch stews, ingredients, warmed flakes, eaten, missing items, sacks",
+  "skyblockultimate.setting.everyday.witch_stew.panel": "List the ingredients",
+  "skyblockultimate.setting.everyday.witch_stew.marks": "Mark eaten and ready stews",
+  "skyblockultimate.setting.everyday.witch_stew.rows": "Ingredients shown at most"
 }

@@ -12,7 +12,10 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -173,6 +176,103 @@ class GemProfitTest {
         assertEquals(3L, value("missed"));
         assertEquals(80.0, value("pristine_share"));
         assertEquals(true, value("partial"));
+    }
+
+    /** Pings for these sizes, each hit well after the last. */
+    private List<Integer> heard(int... counts) {
+        var heard = new ArrayList<Integer>();
+        for (int count : counts) {
+            now = now.plusSeconds(5);
+            if (pings(count) > 0) heard.add(count);
+        }
+        return heard;
+    }
+
+    private long pings(int count) {
+        long before = sounds();
+        chat("PRISTINE! You found ❤ Flawed Ruby Gemstone x" + count + "!");
+        return sounds() - before;
+    }
+
+    private long sounds() {
+        return game.alerts().stream().filter("sound PING"::equals).count();
+    }
+
+    private void mayor(String perk, boolean asMinister) {
+        var perks = List.of(new Election.Perk(perk, ""));
+        game.election(Optional.of(new Election.Snapshot("Cole", "mining", asMinister ? List.of() : perks,
+                asMinister ? Optional.of(new Election.Minister("Cole", perks.getFirst())) : Optional.empty(),
+                500, now, List.of(), false)));
+    }
+
+    private void date(SkyblockDate.Season season, int day) {
+        now = SkyblockCalendar.startOf(500, new SkyblockDate(season, day));
+    }
+
+    @Test
+    void pristineSoundIsOffAndFollowsTheLowerLimit() {
+        assertEquals(List.of(), heard(20));
+        settings.set(GemProfit.PRISTINE_ALERT, true);
+        assertEquals(List.of(1, 20), heard(1, 20));
+        settings.set(GemProfit.PRISTINE_MIN, 20L);
+        assertEquals(List.of(20, 21), heard(19, 20, 21));
+    }
+
+    @Test
+    void listedPristineSizesReplaceTheLowerLimit() {
+        settings.set(GemProfit.PRISTINE_ALERT, true);
+        settings.set(GemProfit.PRISTINE_MIN, 22L);
+        settings.set(GemProfit.PRISTINE_SIZES, "3, 20,24");
+        assertEquals(List.of(3, 20, 24), heard(3, 19, 20, 22, 24, 27, 30, 40, 48));
+        settings.set(GemProfit.PRISTINE_SIZES, "x, 20x, -3, 0, , 99999999999999999999, 16;18");
+        assertEquals(List.of(16, 18), heard(3, 16, 18, 20, 30));
+        settings.set(GemProfit.PRISTINE_SIZES, "none");
+        assertEquals(List.of(22, 30), heard(16, 22, 30));
+        settings.set(GemProfit.PRISTINE_SIZES, "");
+        assertEquals(List.of(22), heard(16, 22));
+    }
+
+    @Test
+    void sizesDoubleOnlyInAMiningFiesta() {
+        settings.set(GemProfit.PRISTINE_ALERT, true);
+        settings.set(GemProfit.PRISTINE_SIZES, "20");
+        date(SkyblockDate.Season.SUMMER, 3);
+        assertEquals(List.of(20), heard(20, 40), "mayor unknown");
+        mayor("Molten Forge", false);
+        assertEquals(List.of(20), heard(20, 40), "no Fiesta this year");
+        for (boolean minister : List.of(false, true)) {
+            date(minister ? SkyblockDate.Season.LATE_AUTUMN : SkyblockDate.Season.SUMMER, 7);
+            mayor("Mining Fiesta", minister);
+            assertEquals(List.of(40), heard(20, 40, 41));
+        }
+        date(SkyblockDate.Season.LATE_AUTUMN, 8);
+        assertEquals(List.of(20), heard(20, 40), "over");
+        date(SkyblockDate.Season.EARLY_WINTER, 1);
+        assertEquals(List.of(20), heard(20, 40), "the last one was in Late Autumn");
+    }
+
+    @Test
+    void announcedFiestaDoublesUntilItEnds() {
+        settings.set(GemProfit.PRISTINE_ALERT, true);
+        settings.set(GemProfit.PRISTINE_SIZES, "20");
+        chat("MINING FIESTA STARTED!");
+        assertEquals(List.of(40), heard(20, 40));
+        chat("MINING FIESTA ENDED!");
+        assertEquals(List.of(20), heard(20, 40));
+    }
+
+    @Test
+    void oneSoundPerPristineBurst() {
+        settings.set(GemProfit.PRISTINE_ALERT, true);
+        settings.set(GemProfit.PRISTINE_SIZES, "20");
+        assertEquals(0, pings(5));
+        assertEquals(1, pings(20));
+        assertEquals(0, pings(20));
+        now = now.plusMillis(GemProfit.BURST_MILLIS - 1);
+        assertEquals(0, pings(20));
+        now = now.plusMillis(1);
+        assertEquals(1, pings(20));
+        assertEquals(5L, value("pristine"));
     }
 
     @Test

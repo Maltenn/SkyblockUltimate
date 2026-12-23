@@ -521,6 +521,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
+| `menu.stash` | observed | Skyblocker ChestValue.java · `View Stash` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `menu.items.sack_of_sacks` | observed | SkyHanni HideNotClickableItemsFeature.kt and SackApi.kt / SBO DianaState.kt via `menu.sack` · `Sack of Sacks` |
@@ -1159,6 +1160,9 @@ bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 | `chat.frozen_treasure.found` | `FROZEN TREASURE! You found White Gift!`, `FROZEN TREASURE! You found Enchanted Packed Ice!`, `FROZEN TREASURE! You found Glowy Chum Bait!`, `FROZEN TREASURE! You found Einary's Red Hoodie!` | OBSERVED · SkyHanni FrozenTreasure.kt `event.jerry.frozentreasure.item.*` |
 | `chat.frozen_treasure.compact` | `COMPACT! You found an Enchanted Ice!`, `COMPACT! You found an Enchanted Hard Stone!` | OBSERVED · SkyHanni FrozenTreasureTracker.kt `event.jerry.frozentreasure.compact` and PowderTracker.kt, Skysoft ProfitDropMessages.kt |
 | `item.frozen_treasure.portrait` | `Steve's Head` | OBSERVED · SkyHanni FrozenTreasureHighlighter.kt skips heads whose name ends in Head |
+| `chat.archfiend_dice.roll` | `Your Archfiend Dice rolled a 3! Bonus: -30❤`, `Your High Class Archfiend Dice rolled a 6! Bonus: +300❤`, `Your Archfiend Dice rolled a 7!` | OBSERVED · SkyHanni ItemAddManager.kt `data.itemmanager.diceroll`, Feesh ArchfiendDiceProfitTracker.kt; the text after a 7 needs a recording |
+| `item.archfiend_dice.cost` | `Costs 666.7k coins to roll between 1-6.`, `Costs 6.7M coins to roll between 1-6.` | OBSERVED · Skysoft items.json |
+| `item.archfiend_dice.payout` | `If you roll a 6, earn 15M coins but lose this dice.`, `If you roll a 6, earn 100M coins but lose this dice.` | OBSERVED · Skysoft items.json |
 
 UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, `an`, `2,048x`, `x32`). Check these and the Glacial Cave sidebar in the optional `events` step `frozen_treasure`.
 
@@ -4217,6 +4221,32 @@ Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without c
 | `lore.fruit_bowl.names` | observed | `Papaya`, `Lime, Mango`, `Blueberry, Cucumber, Grapes, Kiwi, Lime, Mango,` |
 
 A comma at the end of a line means the next line has more names; any other line ends the list.
+
+### Witches Stew
+
+Read in SkyHanni StewHelper.kt (`event.year-of-the-witch`), whole lines without colours. No other
+reference mod reads this menu.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.witches_stew` | observed | `Witches Stew` |
+| `lore.witches_stew.requires` | observed | `Requires:` |
+| `lore.witches_stew.item` | observed | `Warmed Flakes x64` |
+| `lore.witches_stew.eaten` | observed | `You've already eaten this stew!` (last line) |
+| `lore.witches_stew.ready` | observed | `Click to give ingredients!` (last line) |
+
+Ingredients run from `Requires:` to a blank line or the last line. SkyHanni reads one line only, so a longer
+block and amounts such as `x1,024` are our reading. Any other last line means ingredients are missing.
+### Coral's Fish Family
+
+Read in SkyHanni CoralFishHelper.kt (`misc.coral.fish.*`). A missing fish is a gray dye (the item, not its lore).
+The backwards name is Frog the Fish, `GORF_THE_FISH` in Skysoft's items.json. Needs a recording.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.coral_fish` | observed | `(1/31) Fish Family`, `(15/31) Fish Family` |
+| `lore.coral_fish.shown` | observed | `Fish Shown: 15/31`, in slot 4 |
+| `lore.coral_fish.name` | observed | `Nope the Fish`, `Herring the Fish`, `hsiF ehT gorF`; an item name |
 
 ### Island NPCs
 

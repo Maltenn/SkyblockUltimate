@@ -41,7 +41,7 @@ public final class SkyblockCompletions {
         boolean accepts(String command) {
             return switch (command) {
                 case "warp" -> warps;
-                case "bz", "viewrecipe", "gfs" -> items;
+                case "bz", "viewrecipe", "gfs", "viewstash" -> items;
                 case "call" -> contacts;
                 default -> !PLAYERS.contains(command) || players;
             };
@@ -64,6 +64,7 @@ public final class SkyblockCompletions {
     private final DecimalFormat decimal = new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private final CompletionMemory memory;
     private CompletionLearner learner;
+    private StashWaiting stash = new StashWaiting();
     String profile = "";
     private String island = "";
     private String self = "";
@@ -78,6 +79,10 @@ public final class SkyblockCompletions {
         island = islandId;
         self = ownName;
         learner = session;
+    }
+
+    public void stash(StashWaiting current) {
+        stash = current;
     }
 
     public void data(GameData data) {
@@ -172,6 +177,7 @@ public final class SkyblockCompletions {
                 case "gfs": return learner.sacks.stream().map(s -> new Candidate(s, "Seen in sacks", 1, false)).toList();
                 case "call": return Stream.concat(learner.contacts.stream(), memory.names(profile, cmd).stream())
                         .map(s -> new Candidate(s, "Abiphone", 0, false)).toList();
+                case "viewstash": return stash.candidates();
                 case "p", "g": return SUBCOMMANDS.stream().map(s -> new Candidate(s, null, 0, false)).toList();
                 case "f": return List.of(new Candidate("add", null, 0, false));
                 default: break;

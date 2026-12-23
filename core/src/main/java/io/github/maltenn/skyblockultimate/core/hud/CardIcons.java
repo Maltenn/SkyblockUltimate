@@ -128,6 +128,7 @@ public final class CardIcons {
             Map.entry("everyday.event_timers", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.local_time", new Icon("minecraft:clock", 0xF0C541)),
             Map.entry("everyday.extra_stats", new Icon("minecraft:experience_bottle", 0xB7F06A)),
+            Map.entry("everyday.dice_ledger", new Icon("minecraft:quartz_block", 0xFF7A7A)),
             Map.entry("everyday.frozen_treasure", new Icon("minecraft:packed_ice", 0x8FE6FF)),
             Map.entry("everyday.winter", new Icon("minecraft:snow_block", 0xDDF4FF)),
             Map.entry("everyday.full_inventory", new Icon("minecraft:bundle", 0xC98D4E)),
