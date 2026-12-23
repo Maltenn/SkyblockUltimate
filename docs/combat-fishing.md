@@ -4131,7 +4131,12 @@ On by default in the Rift. A purple box and distance label follow a flying orb.
 Every two ticks the mod checks the eight nearest candidates in range. Only a
 clear line from the eyes to the centre allows a mark, value or rule trigger.
 Losing sight clears the mark. Regaining sight keeps the same discovery.
-There is no built-in alert, sound or card. The original particles stay visible.
+There is no built-in alert, sound or card. The original particles stay visible by default.
+Turn on `hide_particles` to suppress new `minecraft:entity_effect` particles within
+0.85 blocks of the midpoint between each visible mark and its packet origin.
+The filter moves with the box and clears on loss of sight, silence or pickup.
+Packet tracking continues. Another effect of the same type inside that small
+sphere can also be hidden.
 
 Following SkyHanni's RiftMotesOrb.kt observations, we group server entity effects
 within three blocks and look for 60–90 packets per second after half a second.
@@ -6237,7 +6242,7 @@ each as a fixture with the coordinates changed. Check exports back in those mods
 
 ## Races and the Deep Caverns descent (`world.races`)
 
-The Races card appears when the Dungeon Hub timer starts or a descent begins. It stays
+The Races card appears for a Dungeon Hub timer, Gunther's start message or a descent. It stays
 for five seconds after a finish. Hold details for session attempts, best split count
 and route size and source. Groups written this session show as learned, others as
 imported. Changing island, server or profile discards the attempt silently.
@@ -6258,6 +6263,21 @@ and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
 attempts give no result line, best or saved route.
 
+### Gunther's race
+
+In West Village (including Infested House), the full Rift Racing start message
+starts the clock. The card estimates elapsed time between messages. Both finishes
+use Hypixel's exact time, including the personal best line. The faster time wins.
+A cancellation, time limit or area exit clears the guide without saving.
+Joining mid-run gives no result. Attempts, routes and bests are separate from
+Dungeon Hub races, even those with the same name.
+
+With `hide_players` on (default), an eight-block-wide box clears other players
+around the next stop, or around you while learning. Known party members stay.
+The guide uses the existing party snapshot and waits for it when the party
+service is available. It sends no requests. Check the area boundary, split
+timing and party visibility in a live run.
+
 ### Recording and sharing
 
 The first qualifying finish with at least six points saves a route automatically.
@@ -6266,7 +6286,8 @@ Use `record = next_run` to save a complete race regardless of speed. It resets
 after saving. Recording uses spaced feet blocks and stable landings, up to 200
 points. No coordinates ship with the feature.
 
-Reserved waypoint groups are `Race <Name> <n>` on `dungeon_hub` and
+Export Gunther's route with `/sbu waypoint export sbu Race Gunther @the_rift`.
+Reserved groups are `Race Gunther <n>` on `the_rift`, `Race <Name> <n>` on `dungeon_hub` and
 `Deep Caverns Descent <n>` on `deep_caverns`, numbered from one. Group names
 stop at 28 characters, dropping trailing words first. Share in the Dungeon Hub
 with `/sbu waypoint export sbu Race Precursor Ruins`. Copy a share, run
@@ -6315,7 +6336,7 @@ blocks land on the platform or one block above.
 
 ### Not in this run
 
-Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
+Bundled routes, shortcut boxes, category detection, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
 ## Block outline (`world.block_outline`)

@@ -614,6 +614,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.mana` | verified | testkit recordings/live · `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.armor_stack` | observed | SkyHanni ArmorStackDisplay.kt · `10ᝐ` |
 | `actionbar.ragnarock` | observed | SkyHanni ItemAbilityCooldown.kt · `CASTING IN 3s`, `CASTING`, `CANCELLED` (posts `RagnarockCast` on change) |
+| `chat.world.rift_race_start` | observed | SkyHanni RiftGunthersRace.kt · full Rift Racing start message. |
+| `chat.world.rift_race_finish` | observed | SkyHanni RiftGunthersRace.kt · finish time with optional PERSONAL BEST. |
+| `chat.world.rift_race_cancel` | observed | SkyHanni RiftGunthersRace.kt · plain cancellation, timeout or area exit. |
+| `sidebar.world.rift_race_area` | observed | SkyHanni RiftApi.kt inWestVillage · West Village or Infested House on `rift` (`the_rift`). |
 | `actionbar.race` | observed | SkyHanni DungeonsRaceGuide.kt · `PRECURSOR RUINS RACE 00:05.443` sets `skyblock.race` and `skyblock.race_millis` until three missed bars or leaving SkyBlock. No reference reads Dungeon Hub race finish or cancel lines. |
 | `actionbar.rift_combo` | observed | SkyHanni SunGeckoHelper.kt · Two groups of five squares around the multiplier. Each reading posts `ComboBar` including repeats. Filled counts black squares of any colour. Green counts §a squares, or −1 without colours. Its timing meaning is inferred. |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
@@ -1866,6 +1870,7 @@ requires registration in the domain catalogue.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `lore.rift.motes_sell` | observed | Skyblocker McGrubberUpdater.java — Bare amount or `Sell price: 1,284.5 Motes` gives the assumed stack `amount` inside the Grubber menu. |
+| `ParticleSent` for Motes orbs | observed | SkyHanni RiftMotesOrb.kt · entity effect packets feed tracking before the optional local filter suppresses creation near visible marks. Verify motion and spread on video. |
 | `chat.rift.motes_orb` | observed | SkyHanni RiftMotesOrb.kt, Skyblocker McGrubberUpdater.java — ORB! Picked up +10 Motes! or a recovery suffix with ф or U+E020. `You picked up 25 Motes and 2s of Rift Time!` gives the Motes `amount`. |
 | `menu.rift.motes_grubber` | observed | Skyblocker McGrubberUpdater.java — `Motes Grubber` or `The Motes Grubber` opens the sale window. |
 | `tab.rift.lifetime_motes` | observed | SkyHanni MotesSession.kt — `Lifetime Motes: 1,208,480.5` under Good to know or Rift Info gives the cumulative `amount`. |

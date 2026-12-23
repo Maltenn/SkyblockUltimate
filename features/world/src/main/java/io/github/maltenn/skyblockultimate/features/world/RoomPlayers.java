@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import java.util.HashSet;
 import java.util.List;
@@ -30,7 +31,7 @@ final class RoomPlayers {
     private List<PartyMember> members = List.of();
     private Set<String> keep = Set.of();
     private Box room;
-    private boolean hiding;
+    private boolean hiding, rosterKnown;
 
     RoomPlayers(FeatureContext context, Setting<Boolean> setting) {
         this.context = context;
@@ -39,12 +40,30 @@ final class RoomPlayers {
         limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
         context.own((Subscription) this::leave);
         context.on(PartyChanged.class, event -> {
+            rosterKnown = true;
             members = event.party().others();
+            if (room != null) hiding = true;
             keep = resolve();
             if (wait != null) hide();
             else apply();
         });
         context.own(context.service(Settings.class).onChange(setting, ignored -> apply()));
+    }
+
+    /** Moving race window. Use only the party information already received in this lobby. */
+    void follow(Box box) {
+        if (room == null) {
+            context.service(SkyblockState.class).party().ifPresent(info -> {
+                members = info.others();
+                rosterKnown = true;
+            });
+            keep = resolve();
+            names = context.scheduler().every(NAMES_EVERY, this::names);
+            hiding = rosterKnown || !party.available();
+        }
+        if (box.equals(room)) return;
+        room = box;
+        apply();
     }
 
     /** You are in this room now. Cheap to repeat with the same box. */

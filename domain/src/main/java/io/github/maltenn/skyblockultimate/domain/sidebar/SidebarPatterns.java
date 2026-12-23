@@ -97,6 +97,8 @@ public final class SidebarPatterns {
             "sidebar.footer_alpha", "alpha\\.hypixel\\.net", "alpha.hypixel.net");
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni RiftApi.kt inWestVillage",
+                io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns.AREA);
         catalog.observed("SkyHanni ScoreboardPattern.kt footer; Feesh WorldUtils.kt readIsOnAlpha", FOOTER_ALPHA);
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,

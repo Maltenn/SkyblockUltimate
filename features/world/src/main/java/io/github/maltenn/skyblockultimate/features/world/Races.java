@@ -13,13 +13,16 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -34,7 +37,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** Display-only race timing and guidance over the player's saved waypoint groups. */
-@RegisterFeature(id = "world.races", islands = {"dungeon_hub", "deep_caverns", "mining_2"})
+@RegisterFeature(id = "world.races", islands = {"dungeon_hub", "deep_caverns", "mining_2", "rift", "the_rift"})
 public final class Races implements Feature {
     private static final String PREFIX = "world.races.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
@@ -49,6 +52,8 @@ public final class Races implements Feature {
     public static final Setting<String> DESCENT = Setting.choice(PREFIX + "descent", "auto", "auto", "always", "off");
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
     public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
+
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
 
     static final ValueKey<String> NAME = ValueKey.of("world.race_name", String.class);
     static final ValueKey<Long> MILLIS = ValueKey.of("world.race_millis", Long.class);
@@ -83,7 +88,9 @@ public final class Races implements Feature {
     private Map<String, Integer> runs, learned;
 
     private Subscription sampling, recording, waiting, expiry;
-    private String race, group;
+    private String race, group, historyKey;
+    private boolean gunther;
+    private RoomPlayers others;
     private RaceBook book;
     private RaceRecorder recorder;
     private DescentLayers layers;
@@ -118,6 +125,7 @@ public final class Races implements Feature {
         area = context.own(values.publish(AREA));
         card = context.own(values.publish(RaceCard.KEY));
         context.own(context.service(Hud.class).add(RaceCard.widget()));
+        others = new RoomPlayers(context, HIDE_PLAYERS);
         context.own(this::reset);
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID))
             context.own(values.observe(key, ignored -> reset()));
@@ -127,7 +135,23 @@ public final class Races implements Feature {
             else if (!value.get().equals(race)) reset();
         }));
         context.own(values.observe(SkyblockValues.RACE_MILLIS, value -> value.ifPresent(this::bar)));
-        context.own(values.observe(SkyblockValues.AREA, ignored -> updateLayer()));
+        context.own(values.observe(SkyblockValues.AREA, ignored -> {
+            if (gunther && !westVillage()) reset();
+            else updateLayer();
+        }));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), RiftRacePatterns.START, ignored -> {
+            if (!westVillage()) return;
+            start("Gunther", 0, false);
+            triggers.fire(STARTED, Map.of("race", race, "route", route != null, "partial", false));
+        }));
+        context.own(chat.on(context.featureId(), RiftRacePatterns.FINISH, this::riftFinish));
+        context.own(chat.on(context.featureId(), RiftRacePatterns.CANCEL, ignored -> {
+            if (gunther && active()) {
+                timer = elapsed();
+                finish(false);
+            }
+        }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), RacePatterns.LOCKED,
                 ignored -> lift()));
         // Opening sends an empty snapshot first. Only inspect populated contents.
@@ -154,6 +178,24 @@ public final class Races implements Feature {
         updateLayer();
     }
 
+    private boolean westVillage() {
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("the_rift")
+                && values.get(SkyblockValues.AREA).filter(area ->
+                        RiftRacePatterns.AREA.compiled().matcher(area).matches()).isPresent();
+    }
+
+    private void riftFinish(TextMatch match) {
+        if (!gunther || !active()) return;
+        // Both finishes carry server time. A PERSONAL BEST improves the local record
+        // by the same minimum-time rule, never by overwriting a faster saved run.
+        long exact = match.number("minutes") * 60000 + match.number("seconds") * 1000
+                + Long.parseLong((match.group("fraction") + "00").substring(0, 3));
+        if (exact == 0) return;
+        timer = exact;
+        lastFeet = feet();
+        finish(true);
+    }
+
     private boolean hub() {
         return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon_hub");
     }
@@ -163,7 +205,7 @@ public final class Races implements Feature {
     }
 
     private boolean active() {
-        return book != null && expiry == null && (layers == null ? hub() : caverns());
+        return book != null && expiry == null && (gunther || (layers == null ? hub() : caverns()));
     }
 
     private Vec3 feet() { return context.service(PlayerPosition.class).feet().orElse(null); }
@@ -241,7 +283,9 @@ public final class Races implements Feature {
     private void start(String next, long time, boolean descent) {
         reset();
         race = next;
-        runs.merge(race, 1, Integer::sum);
+        gunther = westVillage();
+        historyKey = gunther ? "the_rift." + race : race;
+        runs.merge(historyKey, 1, Integer::sum);
         group = descent ? "Deep Caverns Descent" : group(next);
         if (descent) layers = new DescentLayers();
         timer = time;
@@ -264,12 +308,13 @@ public final class Races implements Feature {
         }
         if (!book.partial() && (settings.get(LEARN) || force()))
             recorder.sample(feet(), elapsed(), settings.get(SPACING));
-        if (layers != null) publish();
+        if (gunther && walker == null) follow(feet());
+        if (layers != null || gunther) publish();
     }
 
     private boolean force() { return layers == null && settings.get(RECORD).equals("next_run"); }
 
-    private String island() { return layers == null ? "dungeon_hub" : "deep_caverns"; }
+    private String island() { return gunther ? "the_rift" : layers == null ? "dungeon_hub" : "deep_caverns"; }
 
     private RouteBook.Route find() {
         return RouteBook.find(RouteBook.from(waypoints.savedOn(island())), group).orElse(null);
@@ -284,8 +329,8 @@ public final class Races implements Feature {
         if (source != null && Objects.equals(next, route)) return;
         if (sampling != null) sampling.close();
         route = next;
-        book.routeChanged(history.read(race, route));
-        source = route != null && Objects.equals(learned.get(group), route.hashCode()) ? "learned" : "imported";
+        book.routeChanged(history.read(historyKey, route));
+        source = route != null && Objects.equals(learned.get(historyKey), route.hashCode()) ? "learned" : "imported";
         walker = route == null ? null : new RouteWalker(route, rules());
         sampling = walker == null ? null : context.scheduler().every(2, this::sample);
         draw();
@@ -312,7 +357,15 @@ public final class Races implements Feature {
         return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
+    private void follow(Vec3 center) {
+        if (center == null) others.leave();
+        else others.follow(Box.around(center.add(0, -3, 0), 8, 6));
+    }
+
     private void draw() {
+        if (gunther && active()) {
+            follow(walker == null || walker.finished() ? feet() : route.stops().get(walker.target()).waypoint().center());
+        }
         if (!active() || walker == null || !settings.get(GUIDE)) {
             shapes.set(List.of());
             return;
@@ -333,11 +386,12 @@ public final class Races implements Feature {
             return;
         }
         stopTasks();
+        others.leave();
         expiry = context.scheduler().after(100, this::reset);
         shapes.set(List.of());
         if (result.learn()) save(points);
         var updated = book.resultBest(result, route, points);
-        if (result.best() || result.learn()) history.save(race, updated);
+        if (result.best() || result.learn()) history.save(historyKey, updated);
         book.saved(updated);
         publish();
         String line;
@@ -366,7 +420,7 @@ public final class Races implements Feature {
                 waypoints.put(island(), new Waypoint(group + " " + ++number, block.x(), block.y(), block.z(), color));
             }
             route = find();
-            learned.put(group, route.hashCode());
+            learned.put(historyKey, route.hashCode());
             source = "learned";
             walker = null;
         } finally {
@@ -378,7 +432,7 @@ public final class Races implements Feature {
 
     private void publish() {
         if (book == null) return;
-        long time = layers == null || expiry != null ? timer : elapsed();
+        long time = expiry == null && (gunther || layers != null) ? elapsed() : timer;
         name.set(race);
         millis.set(time);
         int count = route == null ? 0 : route.stops().size();
@@ -404,7 +458,7 @@ public final class Races implements Feature {
                 layers == null ? 0 : layers.index() + 1, layers == null ? "" : layers.area(),
                 layers == null ? "" : layers.next(), expiry == null && !book.partial()
                         && (force() || count == 0 && settings.get(LEARN)),
-                runs.get(race), book.previous().splits().size(), source));
+                runs.get(historyKey), book.previous().splits().size(), source));
     }
 
     private void stopTasks() {
@@ -418,6 +472,8 @@ public final class Races implements Feature {
         stopTasks();
         if (expiry != null) expiry.close();
         expiry = null;
+        others.leave();
+        gunther = false;
         book = null;
         recorder = null;
         walker = null;

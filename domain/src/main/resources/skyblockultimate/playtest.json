@@ -7734,18 +7734,37 @@
           "enable": ["world.rift_timite"]
         },
         {
+          "id": "gunther_race",
+          "title": "Gunther's race",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Finish twice, aiming for a personal best",
+            "Start again and cancel or leave the racing area"
+          ],
+          "judge": [
+            "The second run shows the learned route and splits",
+            "Finish and best times match chat to the millisecond",
+            "Party stays visible. Cancel clears guide and filter"
+          ],
+          "features": ["rift-race"],
+          "enable": ["world.races"]
+        },
+        {
           "id": "motes_orbs",
           "title": "Motes orbs",
           "where": "The Rift, wherever Motes orbs fly",
           "optional": true,
           "todo": [
             "Find a flying Motes orb and film it",
+            "Switch on Hide marked orb particles",
             "Watch it for ten seconds, then step behind a wall",
             "Pick it up",
             "Find a spot with two orbs",
             "Look at other coloured swirls in the Rift"
           ],
           "judge": [
+            "Only marked swirls fade. The box follows the orb",
             "Box sits on the orb and moves smoothly",
             "Nothing shows while a wall is in between",
             "The mark goes when you pick the orb up",

@@ -52,6 +52,7 @@ class ChatClassifierTest {
     @Test
     void registersEveryKey() {
         assertEquals(Set.of("chat.format.prefix", "chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
+                "chat.world.rift_race_start", "chat.world.rift_race_finish", "chat.world.rift_race_cancel",
                 "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
