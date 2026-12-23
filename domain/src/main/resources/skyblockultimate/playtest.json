@@ -6471,6 +6471,7 @@
           "where": "Two or more dungeon runs, any floor",
           "todo": [
             "Look at a block and type /sbu room add test",
+            "Look at a far ledge, type /sbu room warp, then sneak with Etherwarp",
             "Open a chest and click an essence head",
             "Type /sbu room copy, then /sbu room import",
             "Play more runs until the same room comes back",
@@ -6478,6 +6479,7 @@
           ],
           "judge": [
             "Mark sits on the same block after rotation",
+            "The warp spot is small, and stands out only while sneaking",
             "Known secrets show, and go away once taken",
             "Nothing shows through walls",
             "Import shows a preview and changes nothing yet"

@@ -100,6 +100,20 @@ final class ClientPosition implements PlayerPosition {
     }
 
     private boolean blindFailed;
+    private boolean sneakFailed;
+
+    @Override
+    public boolean sneaking() {
+        if (sneakFailed) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return player != null && player.isShiftKeyDown();
+        } catch (RuntimeException | LinkageError e) {
+            sneakFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Sneak read disabled", e);
+            return false;
+        }
+    }
 
     @Override
     public boolean blinded() {

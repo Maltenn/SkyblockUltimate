@@ -54,11 +54,13 @@ public final class RoomMarks implements Feature {
     private SecretSignals signals;
     private int hold = 350;
     private boolean started, listening, green;
+    private boolean live = true, holdsWarp, conduit, warps, warping;
     private Vec3 lastFeet;
     private Vec3 clicked;
     private long clickedAt, knownCount, leftCount;
 
     @Override public void activate(FeatureContext context) {
+        live = true;
         RUN.open(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -80,7 +82,8 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
-                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save)));
+                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save, context.service(MarkEditor.class), this::list)));
+        context.own(() -> live = false);
         context.own(this::release);
         for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LABELS, RANGE))
             context.own(settings.onChange(setting, _ -> refresh()));
@@ -111,9 +114,32 @@ public final class RoomMarks implements Feature {
         context.scheduler().every(2, () -> {
             if (listening) accept(signals.tick(time.millis()));
         });
+        context.own(values.observe(SkyblockValues.HELD_ITEM, _ -> hold()));
+        hold();
+        // Sneaking is only read with an Etherwarp item in hand and a spot to land on in this room.
+        context.scheduler().every(2, () -> {
+            boolean next = holdsWarp && warps && (conduit || player.sneaking());
+            if (next == warping) return;
+            warping = next;
+            draw(true);
+        });
         context.scheduler().every(10, () -> {
             if (room != null && room.frame() != null) draw(false);
         });
+    }
+
+    /** Reading the held item costs nothing until it changes. */
+    private void hold() {
+        var item = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        String id = item == null ? "" : item.id();
+        conduit = id.equals("ETHERWARP_CONDUIT");
+        holdsWarp = conduit || (id.equals("ASPECT_OF_THE_VOID") || id.equals("ASPECT_OF_THE_END"))
+                && item.number("ethermerge").orElse(0).intValue() == 1;
+    }
+
+    private MarkList list(String name) {
+        return new RoomMarkList(book, name, this::save, () -> settings.get(SECRETS),
+                shown -> settings.set(SECRETS, shown), () -> live);
     }
 
     private void sidebar(Sidebar side) {
@@ -168,7 +194,7 @@ public final class RoomMarks implements Feature {
 
     private void refresh() {
         boolean wanted = started && room != null && (settings.get(LEARN)
-                || (settings.get(SECRETS) && settings.get(HIDE_TAKEN)));
+                || ((settings.get(SECRETS) || settings.get(PLACED)) && settings.get(HIDE_TAKEN)));
         if (wanted != listening) {
             listening = wanted;
             if (!wanted) {
@@ -190,9 +216,13 @@ public final class RoomMarks implements Feature {
             left.clear();
         } else {
             long placed = 0;
+            warps = false;
             knownCount = leftCount = 0;
             for (var m : book.inRoom(room.name())) {
-                if (!m.learned()) placed++;
+                if (!m.learned() && book.shown(m)) {
+                    placed++;
+                    warps |= m.warp();
+                }
                 if (!m.known()) continue;
                 knownCount++;
                 if (!green && !run.taken.contains(m.spot())) leftCount++;
@@ -213,8 +243,8 @@ public final class RoomMarks implements Feature {
             return;
         }
         var options = new RoomMarkShapes.Options(settings.get(PLACED), settings.get(SECRETS),
-                settings.get(LABELS), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue());
-        shapes.set(RoomMarkShapes.draw(book.inRoom(room.name()), room.frame(), feet, options, run.taken, green));
+                settings.get(LABELS), settings.get(HIDE_TAKEN), settings.get(RANGE).intValue(), warping);
+        shapes.set(RoomMarkShapes.draw(book.inRoom(room.name()), room.frame(), feet, options, run.taken, green, book::shown));
     }
 
     private void click(BlockUsed event) {
@@ -247,8 +277,14 @@ public final class RoomMarks implements Feature {
                 continue;
             }
             boolean learning = settings.get(LEARN);
-            var result = book.learn(room.name(), find.kind(), room.frame().toRelative(block), run.taken, learning);
-            if (result.isEmpty()) continue;
+            Vec3 local = room.frame().toRelative(block);
+            var result = book.learn(room.name(), find.kind(), local, run.taken, learning);
+            // After learning, which counts a find only once.
+            boolean placed = book.take(room.name(), find.kind(), local, run.taken);
+            if (result.isEmpty()) {
+                if (placed) refresh();
+                continue;
+            }
             var hit = result.get();
             if (learning) save();
             else refresh();

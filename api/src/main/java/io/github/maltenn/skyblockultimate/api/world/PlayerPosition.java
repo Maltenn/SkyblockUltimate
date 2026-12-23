@@ -53,6 +53,12 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** Whether the player sneaks right now. */
+    @Experimental
+    default boolean sneaking() {
+        return false;
+    }
+
     /** Movement speed without sprint times 1000, the estimated Speed stat (unverified on Hypixel). */
     @Experimental
     default OptionalDouble walkSpeed() {

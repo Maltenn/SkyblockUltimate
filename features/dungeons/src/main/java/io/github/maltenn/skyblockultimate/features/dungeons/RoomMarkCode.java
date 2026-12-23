@@ -9,25 +9,30 @@ import java.util.zip.*;
 
 final class RoomMarkCode {
     private static final String PREFIX = "SBU-DR1:";
+    /** Adds kind, pack, colour, shape and size to each line. Only written when a mark needs it. */
+    private static final String STYLED = "SBU-DR2:";
     private static final int LIMIT = 256 * 1024;
     record Preview(List<RoomMark> marks, int skipped) {}
 
     static String write(List<RoomMark> marks) {
+        boolean plain = marks.stream().allMatch(RoomMark::plain);
         String rows = marks.stream().filter(m -> !m.learned()).map(m -> m.room() + "|" + m.x()
-                + "|" + m.y() + "|" + m.z() + "|" + m.label()).collect(Collectors.joining("\n"));
+                + "|" + m.y() + "|" + m.z() + "|" + m.label() + (plain ? "" : "|" + m.kind() + "|" + m.pack() + "|"
+                + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size())).collect(Collectors.joining("\n"));
         var bytes = new ByteArrayOutputStream();
         try (var stream = new DeflaterOutputStream(bytes)) {
             stream.write(rows.getBytes(StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        String code = PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
+        String code = (plain ? PREFIX : STYLED) + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.toByteArray());
         if (code.length() > 65536) throw new IllegalArgumentException("Code too long. Copy one room");
         return code;
     }
 
     static Preview read(String code) {
-        if (!code.startsWith(PREFIX)) throw new IllegalArgumentException("Not a room mark code");
+        boolean styled = code.startsWith(STYLED);
+        if (!styled && !code.startsWith(PREFIX)) throw new IllegalArgumentException("Not a room mark code");
         if (code.length() > 65536) throw new IllegalArgumentException("Room mark code too long");
         String rows;
         try (var inflater = new Inflater()) {
@@ -45,11 +50,13 @@ final class RoomMarkCode {
         String[] lines = rows.isEmpty() ? new String[0] : rows.split("\n", RoomMarkBook.MAX + 1);
         if (lines.length > RoomMarkBook.MAX) throw new IllegalArgumentException("More than 600 marks");
         for (var line : lines) {
-            String[] f = line.split("\\|", 6);
-            if (f.length != 5 || !RoomMarkBook.ROOMS.contains(f[0])) continue;
+            String[] f = line.split("\\|", 11);
+            if (f.length != (styled ? 10 : 5) || !RoomMarkBook.ROOMS.contains(f[0])) continue;
             try {
-                marks.add(new RoomMark(f[0], "mark", Integer.parseInt(f[1]), Integer.parseInt(f[2]),
-                        Integer.parseInt(f[3]), f[4], 0, "imported"));
+                marks.add(new RoomMark(f[0], styled ? f[5] : "mark", Integer.parseInt(f[1]), Integer.parseInt(f[2]),
+                        Integer.parseInt(f[3]), f[4], 0, "imported",
+                        styled ? new RoomMarkLook(RoomMarkLook.color(f[7]), f[8], f[9]) : RoomMarkLook.PLAIN,
+                        styled ? f[6] : RoomMark.IMPORTED));
             } catch (IllegalArgumentException damaged) {
                 // Count this row in skipped.
             }

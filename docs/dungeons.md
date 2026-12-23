@@ -991,6 +991,15 @@ whole book holds 600, including tentative finds. New finds stop at the limit.
 | After `/sbu room` | Result |
 | --- | --- |
 | Nothing | Count placed marks and known secrets here |
+| `edit [room]` | Open the editor for this room, or for a named one |
+| `warp [name]` | Mark the block you look at, up to 48 blocks away, as an Etherwarp spot. Without a block in sight it takes the one underfoot |
+| `set <words>` | Change the mark at the crosshair or the closest within three blocks. Any words in any order: a colour (`red`, `#55ff00`), a marker (`edges`, `box`, `flat`, `name`), a size (`small`, `normal`, `large`), a kind (`note`, `etherwarp`, `chest`, `essence`, `lever`, `item`, `bat`), or `plain` for the usual look |
+| `pack` | List the packs, which are off, and where new marks go |
+| `pack use <name>` | Put new marks in this pack from now on, also after a restart |
+| `pack move <name>` | Move the mark at the crosshair to a pack |
+| `pack on <name>`, `pack off <name>` | Show or hide a pack |
+| `pack copy <name>` | Copy one pack over all rooms |
+| `pack remove <name>` | Delete a pack and its marks. Repeat within ten seconds |
 | `add [name]` | Place or rename at the crosshair block, falling back to your feet. Names allow 24 characters |
 | `remove` | Remove a targeted mark or the closest within three blocks, including learned spots |
 | `clear mine`, `clear learned`, `clear imported` | Clear that source in this room. Append ` all` and repeat within ten seconds for every room |
@@ -999,10 +1008,30 @@ whole book holds 600, including tentative finds. New finds stop at the limit.
 | `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
 
 A code starts with `SBU-DR1:` followed by URL-safe Base64 of zlib-deflated UTF-8 lines
-`room|x|y|z|label`. Coordinates are integer blocks relative to the blue clay, including Y.
-Limits are 64 KiB of text, 256 KiB unpacked and 600 lines. Unknown names, malformed rows
-and positions outside ±140 horizontally or −140 to 10 vertically count as skipped.
-Existing blocks win. If any room or the book would overflow, nothing is added. No URL fetches.
+`room|x|y|z|label`. As soon as one mark has a look, a kind or a pack, the code starts with `SBU-DR2:` and
+each line goes on with `|kind|pack|colour|marker|size`, where empty means the usual one. Old codes and
+old saves keep loading, and a plain book is still written the old way. Coordinates are integer blocks
+relative to the blue clay, including Y. Limits are 64 KiB of text, 256 KiB unpacked, 600 lines and 20
+packs. Unknown names, malformed rows and positions outside ±140 horizontally or −140 to 10 vertically
+count as skipped. Existing blocks win. If any room or the book would overflow, nothing is added. No URL fetches.
+
+An imported pack never joins one that holds marks of your own: it becomes `Route 2`, so removing it leaves
+yours alone. A newer copy of a pack you imported before joins the first and adds what is new.
+
+### Packs, looks and the editor
+
+A mark you place starts in `Mine`, one from an old code in `Imported`. The editor (the one behind
+`/sbu waypoint edit`) lists the room by pack. A click on a heading turns that pack on or off everywhere.
+Name, kind, marker, size, colour and pack change at once; an empty colour goes back to the kind's own.
+Learned secrets stand under `Found`, where they can be deleted but not restyled.
+
+A placed mark with a secret's kind goes away when that secret is taken, like a learned one, and is drawn
+once when both exist. Small markers reach the top face of the block, so they also show on a solid one.
+
+An **Etherwarp spot** is a small tile on the block to land on. While you sneak with an Aspect of the Void or
+End that has Etherwarp, or hold an Etherwarp Conduit, it becomes a filled block with its name and distance,
+up to 61 blocks away. Blocks in front still hide it. Whether a landing would work is the job of
+`combat.etherwarp`, not of this mark.
 
 ### Settings and learning
 
@@ -1024,8 +1053,8 @@ Decorative player heads and Redstone Keys can register as Essence.
 
 ### Not in this run
 
-Bundled secrets, sharing learned secrets, Odin or Skyblocker imports, named packs and a manager
-screen, edit mode and keys, custom colours, sizes and fills, etherwarp marks, routes through a room,
+Bundled secrets (waits for Marc), sharing learned secrets, Odin or Skyblocker imports, an edit mode with
+mouse and keys, sizes as numbers, routes through a room,
 superboom, stonk and pearl spots, room preview, boss room marks and party sync.
 
 ## Spirit Leap (`dungeons.leap`, #380)
