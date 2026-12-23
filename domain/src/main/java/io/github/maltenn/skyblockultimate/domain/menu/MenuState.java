@@ -69,15 +69,19 @@ public final class MenuState {
 
     public void closed(Facts.MenuClosed closed) {
         if (menu != null && closed.containerId() == containerId) {
-            close();
+            close(false);
         }
     }
 
     /** Forget the menu without a fact, for example when the connection or island changes. */
     public void close() {
+        close(true);
+    }
+
+    private void close(boolean reset) {
         raw = List.of();
         if (menu != null) {
-            change(null);
+            change(null, reset);
         }
         containerId = -1;
     }
@@ -107,6 +111,10 @@ public final class MenuState {
     }
 
     private void change(Menu next) {
+        change(next, false);
+    }
+
+    private void change(Menu next, boolean reset) {
         Optional<Menu> previous = Optional.ofNullable(menu);
         menu = next;
         if (next == null || !next.known()) {
@@ -114,7 +122,7 @@ public final class MenuState {
         } else {
             values.set(SkyblockValues.MENU, next.type());
         }
-        events.post(new MenuChanged(Optional.ofNullable(next), previous));
+        events.post(new MenuChanged(Optional.ofNullable(next), previous, reset));
     }
 
     private static char nameColor(String formatted) {

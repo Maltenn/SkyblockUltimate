@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import static io.github.maltenn.skyblockultimate.features.world.HoppityEggPatterns.*;
+import static io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns.*;
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.domain.text.*;
 import java.util.List;

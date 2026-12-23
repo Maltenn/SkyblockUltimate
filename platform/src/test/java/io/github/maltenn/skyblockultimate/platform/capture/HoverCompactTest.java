@@ -9,6 +9,41 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HoverCompactTest {
+    @Test void unsafeOrInterruptedPayoutsStayVisible() {
+        String edge = "▬".repeat(64);
+        for (var lines : List.of(List.of(edge, "  CHEST LOCKPICKED", "    Diamond Essence", edge),
+                List.of("You claimed the Superpairs rewards!", " +Thunderlord V"),
+                List.of("HOPPITY'S HUNT You found Arnie (COMMON)!", "DUPLICATE RABBIT! +512 Chocolate"))) {
+            for (String obstacle : List.of("player", "signature", "click")) {
+                var rows = new ArrayList<GuiMessage>();
+                for (String line : lines) rows.addFirst(new GuiMessage(0, Component.literal(line), null, null, null));
+                var first = rows.getLast().content();
+                switch (obstacle) {
+                    case "player" -> rows.add(1, new GuiMessage(0, Component.literal("Alex: hi"), null, null, null));
+                    case "signature" -> rows.set(rows.size() - 1,
+                            new GuiMessage(0, first, new MessageSignature(new byte[256]), null, null));
+                    case "click" -> rows.set(rows.size() - 1, new GuiMessage(0, first.copy().withStyle(style ->
+                            style.withClickEvent(new ClickEvent.RunCommand("/test"))), null, null, null));
+                }
+                var before = List.copyOf(rows);
+                assertFalse(ChatFilterHook.compact(rows, Decision.compact(lines, "summary", () -> fail("displayed"))));
+                assertEquals(before, rows);
+            }
+        }
+    }
+
+    @Test void rollingHoverContainsOnlyOriginalsEvenWithRepeatedLabels() {
+        var rows = new ArrayList<GuiMessage>();
+        rows.add(new GuiMessage(0, Component.literal("claim"), null, null, null));
+        for (int i = 1; i < Decision.MAX_HOVER_LINES; i++) {
+            rows.addFirst(new GuiMessage(0, Component.literal("drop"), null, null, null));
+            var fold = Decision.compact(List.of(i == 1 ? "claim" : "summary", "drop"), "summary", () -> {});
+            assertTrue(ChatFilterHook.compact(rows, fold));
+            var hover = (HoverEvent.ShowText) rows.getFirst().content().getStyle().getHoverEvent();
+            assertEquals("claim" + "\ndrop".repeat(i), hover.value().getString());
+        }
+    }
+
     @Test void preserveHoverOnceAndRefuseUnsafeRowsAtomically() {
         var calls = new AtomicInteger();
         var lines = Collections.nCopies(10, "reward");

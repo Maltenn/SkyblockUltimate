@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.tab;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -70,7 +71,8 @@ public final class TabListParser {
                 continue;
             }
             inPlayers = false;
-            if (indented && header != null) {
+            // The live Garden Level widget also arrives with a leading space after Area.
+            if (indented && header != null && !matches(GardenIconPatterns.TAB, text)) {
                 lines.add(text);
             } else {
                 header = finish(header, lines, widgets, unknown);

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -73,9 +74,7 @@ final class ContestRewardPatterns {
             "   » Melon Slice Contest on Early Spring 17th, Year 473");
 
     /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
-    static final TextPattern CLAIM_REWARDS = TextPattern.of("chat.garden.contest_claim_rewards",
-            "\\s*REWARDS\\s*",
-            "  REWARDS");
+    static final TextPattern CLAIM_REWARDS = PayoutPatterns.CLAIM_REWARDS;
 
     /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
     static final TextPattern CLAIM_TICKET = TextPattern.of("chat.garden.contest_claim_ticket",

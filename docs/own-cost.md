@@ -475,6 +475,8 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `items.ah_browser` | Read controls on menu changes, reuse unchanged slot readings and cache verdicts. Rank up to 30 pages of 24 listings. Hover and slot providers read cached results. | Open menu refresh checks deadlines and stale prices. One expiry after close. No polling or network calls outside the browser. |
+| `fishing.notices` | Two literal chat anchors, phase comparison on clock changes and a local bobber deadline. | No scheduled work or saved state. |
+| Banshee in `fishing.mute` | Watch only ghast ambient while fishing in the Bayou. Check one rounded pitch step per candidate and count individual stops separately. | Reuse the 20-tick check to release an expired watch. Each play checks expiry immediately. |
 | `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
 
 ### Profile viewer
@@ -538,3 +540,15 @@ on price, inventory, sack or setting changes. No ticking, polling or network req
 lines, and plans only when the board changed. A plan works out at most about 4,000 small boards (bounded by
 `FossilPlanTest`), 0.3 ms on average on a cloud machine, and remembers them up to 60,000. The slot marks are an array
 lookup. No tick or frame work.
+
+### Gummy reminder
+
+Reuse the effects pass for the countdown. Check weapon lore only on an eligible attack and query inventory once per reminder.
+
+### Enderman sounds
+
+Only enabled in the End. Replace the playback subscription only on a changed rule map. Sample hook availability once a second.
+
+### Party outlines
+
+Tags and party members share one body watch. Release it when both sets are empty. Only saved tags need a nameplate editor or lobby alert polling. Roster requests share the Mod API gate and have no timer.

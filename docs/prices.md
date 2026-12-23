@@ -1003,6 +1003,28 @@ The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo 
 are outside this feature. A dataset needs a proven source. The feature never clicks,
 accepts, sends commands or sells anything.
 
+## Pet Exp Sharing
+
+Open Pets → Exp Sharing. The panel shows the last level and share rate for each filled slot.
+Slots two and three need Sharing is Caring. A corner × means off. An unreadable or
+incomplete page leaves the previous complete reading intact. The save belongs to the profile.
+The panel flags a maxed pet, a unique active match by name, level and rarity, or an earning pet
+without the Exp Share item. Seeing Kuudra in Pets adds a reminder about its automatic share
+on the Crimson Isle. It needs no slot.
+
+Each Taming level up to 60 adds 0.2 percentage points. The held Exp Share adds 15,
+Sharing is Caring adds 10 and each enabled Why Not More level adds 1. A trailing + means
+a lower bound. Open Your Skills for Taming and check Attributes for Why Not More.
+An unknown election leaves the extra slots pending. A quiet chat line names affected pets
+when the perk changes, with a fresh baseline after a warp, profile change or gap in election data.
+
+Add **Exp Share** below the pet card in the HUD editor. It shows earning pets from the last
+reading. Hold details for disabled pets and missing inputs. Levels update on the next menu read.
+Shared XP per hour is unavailable.
+
+**Live check pending.** Record both perk states to confirm slots 30–32, locked cell text,
+whether pets remain there after Diana, any rate in the lore and what happens with Kuudra in a slot.
+
 ## Pet leveling profit (#580, `items.pet_leveling`)
 
 Hover a pet in inventory, menus or the Auction House for estimated profit and coins per pet XP

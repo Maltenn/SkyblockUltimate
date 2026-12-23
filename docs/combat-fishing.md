@@ -2601,6 +2601,11 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 
 #### Wrong quest warnings (#570, `combat.slayer_wrong`)
 
+- **Gummy bear.** With Active effects enabled, open /effects to establish whether Smoldering
+  Polarization is missing. Attack with a Slayer weapon in the quest area to get one chat
+  reminder on a Blaze quest or while wearing Habanero Tactics on another non-Vampire quest.
+  It mentions a bear in your bag. Warps preserve the reminder. A new quest or another
+  expiry makes it eligible again. Turn off Include Habanero Tactics for Blaze only.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,
@@ -3693,6 +3698,11 @@ Adding types to `combat.mob_highlight` would be separate work.
 
 ## Player tags (`combat.player_tags`)
 
+**Outline party members** works even with an empty tag list. It starts off. Outside Dungeons,
+visible real players with a matching roster UUID get an outline in aqua, green, gold, red or
+white. A tagged member gets one outline in their saved colour. The combined limit is 30
+outlines and walls hide them. Dungeon teammate outlines stay under Dungeon settings.
+
 Turn on `combat.player_tags.enabled` (off by default) and use `/sbu tag Friend carry, owes 2m`.
 Your note follows Friend’s existing nameplate wherever vanilla draws it. If Hypixel hides
 that nameplate, the note disappears too. A colour-only tag shows ✦. A long nameplate
@@ -3829,6 +3839,21 @@ Coming back more than two minutes late silently marks the cycle announced.
 **Needs recording.** Check whether the timer starts on opening or finishing, whether
 the wait message is a single chat line, and the split, steal and Motes results.
 We leave the menu alone and do not estimate profit.
+
+## Hoppity calls and Rabbit the Fish
+
+**Hoppity calls** (`world.hoppity_call`) gives one small line when Hoppity rings to sell a rabbit.
+A ring by itself can be an outgoing call. Only his header starts the timer, even outside Spring.
+Pickup ends it. After seven seconds (adjustable from 3 to 20) a rule can react to a missed call.
+Changing island, server or profile cancels it silently. The optional banner and ping start off.
+The [confirmation prompt](everyday.md#confirmation-prompts-422) shares the ping and handles pickup.
+
+**Rabbit the Fish** (`world.hoppity_fish`) checks every update to a meal egg, including late rewards.
+While the fish is inside, its slot glows gold, the factory button glows dim red and a reminder
+sits beside the menu. Slot 22 is excluded as a fish source. Taking the fish clears the reminder.
+Closing with the fish still there gives one small line. Nothing blocks closing or moving on.
+The optional ping sounds once per egg. Both features start on and keep no saved state.
+See [rule values and triggers](customization.md#hoppity-egg-rules).
 
 ## Hoppity eggs (`world.hoppity_eggs`)
 
@@ -7755,6 +7780,25 @@ Check estimated knock resets, wall geometry, wool timing, standing eye height, f
 belt boundaries. Mastery and Swiftness use observed changes, so targets already present on a warp
 need a fresh change before they can be timed or ordered.
 
+## Fishing notices (`fishing.notices`)
+
+While your bobber is in liquid and for five minutes afterwards on the same server,
+automatic pickup gives one small reminder, for example **Chum Bucket is back · place it again**.
+The original chat line stays. Turn off `bucket` to skip the reminder. Warping or
+switching profiles clears recent fishing, even when returning to the same island.
+
+Day runs from 6am until 7pm. With `light` set to `bait` (default), dusk with Light Bait
+gives **Night · switch to Dark Bait** and dawn with Dark Bait suggests Light Bait.
+Choose `always` for a simple phase announcement when no swap is needed or bait is
+unknown, or `off` for neither. Only changes between readings at most a minute apart
+count. Joining at dawn stays silent and skipping from 5:50am to 6:10am still works.
+Both reminders share an optional `sound` ping (off). No card or title.
+
+**Use `always` for today's baits.** [The fishing guide](game/guides/fishing.md)
+records the 0.28 change. The bait reader now publishes Epic and Legendary Bait for
+the former Dark and Light IDs. Their effects changed too, so only the literal old
+names can prompt a swap. The default stays silent for the current names.
+
 ## Quiet fishing sounds (`fishing.mute`)
 
 Turn on `fishing.mute.enabled` to filter local playback. It starts off. Each group
@@ -7765,6 +7809,7 @@ offers `keep` for normal sound, `thin` for one play per sound ID every `gap_seco
 | --- | --- | --- |
 | `jade` | mute | Galatea (`foraging_2`) in Dragon's Lair or Murkwater Depths. Edit the comma-separated `zones` if a sidebar name changes. Covers dragon ambient, growl, flap, hurt, death and shoot. |
 | `gifts` | mute | All totem uses across Jerry's Workshop (`winter`), including gifts from other players' Reindrakes. |
+| `banshee` | mute | Backwater Bayou (`fishing_1`, `backwater_bayou`) during the same fishing window as notices. Keep or mute only. Positional ghast ambient plays at pitches 12/63 through 31/63 (within 0.0005), except volume 0.15 for Atomsplit. |
 | `dolphin` | thin | Parrot ambient while PetPanel's `pet.name` contains Dolphin. Without pet data, playback continues normally. |
 
 Dolphin excludes the Rift, Garden, Kuudra, dungeons, Dungeon Hub, the End, Glacite
@@ -7778,3 +7823,9 @@ are affected too. Feesh checks volume 0.5 and pitch 1.5–2.0 respectively.
 
 Use the optional **Quiet fishing sounds** playtest to record both sidebar zones,
 other players' gift volume and Dolphin stuns, and confirm the Golemforge mode.
+Record a nearby Banshee too. We need its full pitch range and volumes. A scream at
+volume 0.15 will pass through with the Katana cue.
+
+## Enderman sounds (combat.enderman_sounds)
+
+Off by default. In the End, keep, thin or mute idle calls, screams and stares together, and hurt and death separately. Thin allows each sound once per gap (3 seconds by default, 1–60). Teleports stay audible. Keep in Voidgloom fights pauses this filter during your boss. Slayer cleanup remains independent. Mute wins across features, then the longest gap.

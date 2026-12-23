@@ -9,10 +9,15 @@ import java.util.Optional;
  * A menu opened, its contents changed, or it closed.
  *
  * @param menu the menu now open, empty when it closed
+ * @param reset true when the session discarded the menu without a close packet
  * @param previous the menu before the change, empty when none was open
  */
 @Experimental
-public record MenuChanged(Optional<Menu> menu, Optional<Menu> previous) implements Event {
+public record MenuChanged(Optional<Menu> menu, Optional<Menu> previous, boolean reset) implements Event {
+    public MenuChanged(Optional<Menu> menu, Optional<Menu> previous) {
+        this(menu, previous, false);
+    }
+
     public MenuChanged {
         Objects.requireNonNull(menu, "menu");
         Objects.requireNonNull(previous, "previous");

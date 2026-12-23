@@ -144,3 +144,12 @@ summoning eye > combat.zealots
 speical zealot > combat.zealots
 where will i etherwarp > combat.etherwarp
 aotv landing block > combat.etherwarp
+gummy polar bear > combat.slayer_wrong
+mute endermen > combat.enderman_sounds
+outline party members > combat.player_tags
+include habanero tactics > combat.slayer_wrong
+enderman calls > combat.enderman_sounds
+enderman hits > combat.enderman_sounds
+enderman minimum gap > combat.enderman_sounds
+keep in voidgloom fights > combat.enderman_sounds
+party outline colour > combat.player_tags

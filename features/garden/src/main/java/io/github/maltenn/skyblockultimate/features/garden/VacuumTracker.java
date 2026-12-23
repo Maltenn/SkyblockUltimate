@@ -114,7 +114,7 @@ public final class VacuumTracker implements Feature {
         return HudWidget.builder("garden.vacuum").hiddenByDefault().name("Vacuum").settings("garden.vacuum")
                 .placement(Placement.below(Id.of("garden.pest_profit"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PESTS)
-                .content(values -> values.get(CARD).map(VacuumCard::render).orElse(Element.EMPTY))
+                .content(values -> values.get(CARD).map(c -> c.render(values)).orElse(Element.EMPTY))
                 .preview(PESTS, 27L).preview(CARD, new VacuumCard(27, VacuumBag.LIMIT, false, PestBonus.INACTIVE))
                 .build();
     }

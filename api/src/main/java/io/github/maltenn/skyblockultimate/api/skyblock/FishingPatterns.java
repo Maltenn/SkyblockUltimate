@@ -9,6 +9,17 @@ public final class FishingPatterns {
     private FishingPatterns() {
     }
 
+    /** Feesh ChumBucketAutoPickupAlert.kt, OBSERVED. */
+    public static final TextPattern CHUM = TextPattern.anchored("chat.fishing.chum_returned",
+            "Automatically picked up the Chum Bucket",
+            "Automatically picked up the (?<bucket>Chum Bucket) you left back there!",
+            "Automatically picked up the Chum Bucket you left back there!");
+    /** UNVERIFIED until a Chumcap pickup is recorded. */
+    public static final TextPattern CHUMCAP = TextPattern.anchored("chat.fishing.chumcap_returned",
+            "Automatically picked up the Chumcap Bucket",
+            "Automatically picked up the (?<bucket>Chumcap Bucket) you left back there!",
+            "Automatically picked up the Chumcap Bucket you left back there!");
+
     /**
      * Treasure catches start with an icon (a private-use glyph, or ⛃ and ♪ in Feesh's captures);
      * junk and music catches use the same shape.

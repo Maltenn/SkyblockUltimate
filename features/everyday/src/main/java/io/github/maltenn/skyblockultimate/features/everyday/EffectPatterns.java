@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,6 +31,8 @@ final class EffectPatterns {
             "BUFF! You splashed yourself with Poisoned Candy I!",
             "BUFF! You were splashed by Alex with Poisoned Candy I!",
             "BUFF! You were splashed by Alex with Healing VIII!");
+    /** Source: SkyHanni NonGodPotEffect.SMOLDERING; OBSERVED */
+    static final TextPattern GUMMY = GummyPatterns.GUMMY;
     /** Source: SkyHanni NonGodPotEffectDisplay.kt; OBSERVED */
     static final TextPattern CLEARED = TextPattern.anchored("effects.cleared", "cleared all",
             "You cleared all of your active effects!" + HINT, "You cleared all of your active effects!");
@@ -82,7 +85,7 @@ final class EffectPatterns {
     static final TextPattern SALT_EXPIRED = TextPattern.anchored("effects.salt_expired", "SALT: Your",
             "SALT: Your (?<name>.+?) has expired!",
             "SALT: Your Lushlilac has expired!");
-    static final List<TextPattern> ALL = List.of(GOD, GAINED, CLEARED, MIXIN, EXPIRED,
+    static final List<TextPattern> ALL = List.of(GOD, GAINED, GUMMY, CLEARED, MIXIN, EXPIRED,
             MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
             REMAINING, PARTIAL, TAB, COUNT, HEADER);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */

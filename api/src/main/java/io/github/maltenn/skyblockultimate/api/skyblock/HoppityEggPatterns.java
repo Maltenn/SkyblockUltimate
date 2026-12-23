@@ -1,15 +1,28 @@
-package io.github.maltenn.skyblockultimate.features.world;
+package io.github.maltenn.skyblockultimate.api.skyblock;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-final class HoppityEggPatterns {
+@Experimental
+public final class HoppityEggPatterns {
     private HoppityEggPatterns() {}
 
     private static final String MEAL = "(?<meal>Breakfast|Lunch|Dinner|Brunch|Déjeuner?|Supper)";
+    public static final TextPattern TITLE = TextPattern.of("menu.hoppity.meal_egg", "Chocolate " + MEAL + " Egg.*",
+            "Chocolate Breakfast Egg", "Chocolate Lunch Egg", "Chocolate Dinner Egg", "Chocolate Brunch Egg",
+            "Chocolate Déjeuner Egg", "Chocolate Supper Egg", "Chocolate Déjeune Egg");
+    public static final TextPattern FISH = TextPattern.of("item.hoppity.rabbit_the_fish",
+            "Rabbit the Fish\\s*", "Rabbit the Fish");
+    public static final TextPattern FACTORY = TextPattern.of("lore.hoppity.factory",
+            "Click to open Chocolate Factory!\\s*", "Click to open Chocolate Factory!");
+    public static final TextPattern TAKEN = TextPattern.anchored("chat.hoppity.rabbit_the_fish", "HOPPITY'S HUNT ",
+            "HOPPITY'S HUNT You found Rabbit the Fish!.*", "HOPPITY'S HUNT You found Rabbit the Fish!");
+
     private static final String FROM = "(?:(?:Party|Guild|All) > )?(?:\\[[^\\]]+] )*(?<sender>\\w{1,16})(?: \\[[^\\]]+])?: ";
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear; OBSERVED. */
-    static final TextPattern SPAWN = TextPattern.anchored("chat.hoppity.egg_spawned",
+    public static final TextPattern SPAWN = TextPattern.anchored("chat.hoppity.egg_spawned",
             "HOPPITY'S HUNT ", "HOPPITY'S HUNT A Chocolate " + MEAL + " Egg has appeared!",
             "HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!",
             "HOPPITY'S HUNT A Chocolate Déjeune Egg has appeared!",
@@ -18,7 +31,7 @@ final class HoppityEggPatterns {
             "HOPPITY'S HUNT A Chocolate Brunch Egg has appeared!");
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.found; OBSERVED. */
-    static final TextPattern FOUND = TextPattern.anchored("chat.hoppity.egg_found",
+    public static final TextPattern FOUND = TextPattern.anchored("chat.hoppity.egg_found",
             "HOPPITY'S HUNT ", "HOPPITY'S HUNT You found a Chocolate " + MEAL + " Egg (?<note>.+)!",
             "HOPPITY'S HUNT You found a Chocolate Lunch Egg on a ledge next to the stairs up!",
             "HOPPITY'S HUNT You found a Chocolate Dinner Egg behind Emissary Sisko!",
@@ -28,28 +41,28 @@ final class HoppityEggPatterns {
             "HOPPITY'S HUNT You found a Chocolate Supper Egg underneath the stairwell!");
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.alreadycollected; OBSERVED. */
-    static final TextPattern ALREADY = TextPattern.anchored("chat.hoppity.egg_already",
+    public static final TextPattern ALREADY = TextPattern.anchored("chat.hoppity.egg_already",
             "You have already collected this Chocolate ", "You have already collected this Chocolate " + MEAL + " Egg! Try again when it respawns!",
             "You have already collected this Chocolate Breakfast Egg! Try again when it respawns!",
             "You have already collected this Chocolate Déjeune Egg! Try again when it respawns!");
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.noneleft; OBSERVED. */
-    static final TextPattern NONE = TextPattern.anchored("chat.hoppity.no_eggs",
+    public static final TextPattern NONE = TextPattern.anchored("chat.hoppity.no_eggs",
             "There are no hidden Chocolate Rabbit Eggs nearby! Try again later!", "There are no hidden Chocolate Rabbit Eggs nearby! Try again later!",
             "There are no hidden Chocolate Rabbit Eggs nearby! Try again later!");
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.notevent; OBSERVED. */
-    static final TextPattern OFF = TextPattern.anchored("chat.hoppity.not_event",
+    public static final TextPattern OFF = TextPattern.anchored("chat.hoppity.not_event",
             "This only works during Hoppity's Hunt!", "This only works during Hoppity's Hunt!",
             "This only works during Hoppity's Hunt!");
 
     /** Source: SkyHanni ChatFilter.kt hoppity-begin; OBSERVED. */
-    static final TextPattern BEGIN = TextPattern.anchored("chat.hoppity.hunt_begun",
+    public static final TextPattern BEGIN = TextPattern.anchored("chat.hoppity.hunt_begun",
             "Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!", "Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!",
             "Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!");
 
     /** Source: SkyHanni HoppityEggsShared.kt egg.shared; OBSERVED. */
-    static final TextPattern HANNI = TextPattern.anchored("chat.hoppity.egg_shared_skyhanni",
+    public static final TextPattern HANNI = TextPattern.anchored("chat.hoppity.egg_shared_skyhanni",
             "[SkyHanni]", FROM + "\\[SkyHanni] " + MEAL + " Chocolate Egg located at x: (?<x>-?\\d{1,9}), y: (?<y>-?\\d{1,9}), z: (?<z>-?\\d{1,9})(?: \\((?<note>.*)\\))?",
             "CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453",
             "CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453 (hidden note)",
@@ -57,7 +70,7 @@ final class HoppityEggPatterns {
             "Guild > CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453");
 
     /** Source: Skyblocker EggFinder.java shareLocation, no reference example; UNVERIFIED. */
-    static final TextPattern BLOCKER = TextPattern.anchored("chat.hoppity.egg_shared_skyblocker",
+    public static final TextPattern BLOCKER = TextPattern.anchored("chat.hoppity.egg_shared_skyblocker",
             "[Skyblocker]", FROM + "\\[Skyblocker] Chocolate " + MEAL + " Egg found at (?<x>-?\\d{1,9}), (?<y>-?\\d{1,9}), (?<z>-?\\d{1,9})",
             "Name: [Skyblocker] Chocolate Lunch Egg found at 12, 70, -40");
 }

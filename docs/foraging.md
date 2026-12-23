@@ -1441,6 +1441,25 @@ on Galatea, summary intervals and the row limit before “and N other items”.
 Check action-bar Foraging XP per log in The Park and Galatea and how Tree Gift XP
 appears. Gift logs entering inventory during chopping stay in Wood. Check their delivery.
 
+## Frog Mask (`foraging.frog_mask`)
+
+Wear the mask in The Park. After you break two Park logs or wood blocks within ten seconds
+in the same wrong area, a small line says “Frog Mask · Dark Thicket today”. The reminder
+fires once per area per SkyBlock day, even if you change servers. Changing areas, taking
+off the mask or warping clears the pair of breaks. A carried mask and clicks do nothing.
+
+The reminder compares the helmet lore with the sidebar only for Birch Park, Spruce Woods,
+Dark Thicket, Savanna Woodland and Jungle Island. Elsewhere it stays quiet. An unfamiliar
+region goes to the unparsed report and can still appear in the expanded Wood card. The row
+shows the region and time left, in the success colour when the names match. It never opens
+the card. At midnight the old region disappears until the lore changes or 15 seconds pass.
+Only fresh breaks can warn.
+
+**Live check pending.** Only Dark Thicket and Jungle Island have lore examples. Record
+The Park across SkyBlock midnight to check possible regions, exact sidebar names, bonus
+coverage in caves and small areas, lore refresh delay and how many local breaks a tree
+axe produces. The optional Frog Mask playtest checks the line and expanded row.
+
 ## Tree gifts (`foraging.tree_gifts`)
 
 On Galatea and Torrhus Canyon a complete gift becomes one chat line. It shows the tree,

@@ -48,6 +48,7 @@ public final class SidebarState {
         values.setIfPresent(SkyblockValues.SERVER, read.server());
         values.setIfPresent(SkyblockValues.DATE, read.date());
         values.setIfPresent(SkyblockValues.TIME, read.time());
+        values.set(SkyblockValues.TIME_VISIBLE, read.time().isPresent());
         if (read.profileMode().isEmpty() && parser.plainTitle(read.sidebar().title())) {
             values.clear(SkyblockValues.PROFILE_MODE);
         } else {
@@ -100,6 +101,7 @@ public final class SidebarState {
      * Live recording 2026-12-14: location {@code mini13DV} is sidebar {@code m13DV}. Other names wait.
      */
     public void changeServer(String locationName) {
+        values.set(SkyblockValues.TIME_VISIBLE, false);
         if (locationName.matches("mini\\d+[A-Z]+")) {
             values.set(SkyblockValues.SERVER, "m" + locationName.substring(4));
         }
@@ -107,6 +109,7 @@ public final class SidebarState {
 
     /** Area and objective are per island: forget them when the island changes; keep currencies. */
     public void changeIsland() {
+        values.set(SkyblockValues.TIME_VISIBLE, false);
         values.clear(SkyblockValues.GUEST);
         lastArea = null;
         values.clear(SkyblockValues.AREA);

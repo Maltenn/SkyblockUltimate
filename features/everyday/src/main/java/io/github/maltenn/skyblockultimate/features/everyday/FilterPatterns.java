@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -222,7 +223,12 @@ final class FilterPatterns {
             "[70] [VIP] Tecnoisnoob: SELLING REJUVENATE 5 Book on ah!",
             "[144] [VIP] Benyyy_: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
 
+    static final TextPattern UNCOVERED = PayoutPatterns.FOUND;
+    static final TextPattern PICKED = PayoutPatterns.PICKED;
+    static final TextPattern LOOTED = PayoutPatterns.LOOTED;
+    static final TextPattern POWER = PayoutPatterns.POWER;
+
     static final List<TextPattern> ALL = List.of(TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
             GUILD_EXP, SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE,
-            ACHIEVEMENTS, BLANK_LINES, ADS);
+            ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER);
 }

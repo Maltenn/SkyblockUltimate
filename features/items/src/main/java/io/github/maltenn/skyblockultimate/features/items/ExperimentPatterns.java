@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -57,11 +58,7 @@ final class ExperimentPatterns {
             "XX ULTRA-RARE BOOK! XX", "ULTRA-RARE BOOK!");
 
     /** Source: SkyHanni ExperimentationTableApi.kt (exp), ExperimentationXPOverlay.kt (enchantingxp); OBSERVED */
-    static final TextPattern ENCHANTING_XP = TextPattern.of("text.experiment.enchanting_xp",
-            "(?<amount>(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)(?<unit>[kMB]?) Enchanting Exp",
-            "131k Enchanting Exp", "42,000 Enchanting Exp", "300,000 Enchanting Exp",
-            "151,000 Enchanting Exp", "6.5k Enchanting Exp", "5.5k Enchanting Exp",
-            "31k Enchanting Exp", "41k Enchanting Exp", "137k Enchanting Exp", "3.5k Enchanting Exp");
+    static final TextPattern ENCHANTING_XP = PayoutPatterns.ENCHANTING_XP;
 
     /** Source: SkyHanni ExperimentationTableApi.kt (chat.xpbottle); OBSERVED */
     static final TextPattern BOTTLE = TextPattern.of("text.experiment.bottle",
@@ -70,17 +67,10 @@ final class ExperimentPatterns {
             "Colossal Experience Bottle");
 
     /** Source: SkyHanni ExperimentationTableApi.kt (claim), CompactExperimentRewards.kt (message); OBSERVED */
-    static final TextPattern CLAIMED = TextPattern.anchored("chat.experiment.claimed", "You claimed the ",
-            "\\s*You claimed the (?<task>Superpairs|Chronomatron|Ultrasequencer) rewards!\\s*",
-            "You claimed the Superpairs rewards!", "You claimed the Ultrasequencer rewards!");
+    static final TextPattern CLAIMED = PayoutPatterns.CLAIMED;
 
     /** Source: SkyHanni ExperimentationTableApi.kt (drop), CompactExperimentRewards.kt (drop); OBSERVED */
-    static final TextPattern DROP = TextPattern.anchored("chat.experiment.drop", "+",
-            "\\s?\\+ ?(?:\\[Lvl \\d{1,3}] )?(?<reward>\\S.*?)\\s*",
-            " +Metaphysical Serum", " +149k Enchanting Exp", " +600k Enchanting Exp",
-            " +27k Enchanting Exp", " +400k Enchanting Exp", " +132k Enchanting Exp",
-            " +143k Enchanting Exp", " +Thunderlord V", " +Grand Experience Bottle",
-            " +Caster V", "+[Lvl 1] Guardian");
+    static final TextPattern DROP = PayoutPatterns.DROP;
 
     /** Source: SkyHanni ExperimentationTableApi.kt (renew); OBSERVED */
     static final TextPattern BONUS_CHARGE = TextPattern.anchored("chat.experiment.bonus_charge", "You bought a bonus charge",

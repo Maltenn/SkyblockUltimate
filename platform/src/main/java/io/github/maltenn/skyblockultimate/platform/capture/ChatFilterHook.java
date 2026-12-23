@@ -39,6 +39,8 @@ public final class ChatFilterHook {
     // lifetime of that exact component. Repeat chips wrap it as their first child.
     private static final java.util.Map<Component, String> SOURCES = new MapMaker().weakKeys().makeMap();
 
+    private static final java.util.Map<Component, Boolean> SUMMARIES = new MapMaker().weakKeys().makeMap();
+
     static String beforeLayout(Component message, String plain) {
         String source = SOURCES.get(message);
         if (source != null) return source;
@@ -91,6 +93,12 @@ public final class ChatFilterHook {
                 return Optional.empty();
             }, Style.EMPTY).isPresent()) return false;
             if (i > 0) original.append("\n");
+            // A rolling summary already carries every original. Never include its obsolete label.
+            if (carry && SUMMARIES.containsKey(text)) {
+                if (details.size() != 1) return false;
+                original.append(details.iterator().next());
+                continue;
+            }
             original.append(text);
             for (var detail : details) original.append("\n").append(detail);
         }
@@ -98,6 +106,7 @@ public final class ChatFilterHook {
         var summary = Component.literal(decision.replacement().orElseThrow())
                 .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(original)));
         var result = new GuiMessage(top.addedTime(), summary, null, top.source(), top.tag());
+        if (carry) SUMMARIES.put(summary, true);
         messages.set(0, result);
         messages.subList(1, lines.size()).clear();
         decision.onHoverCompact().ifPresent(Runnable::run);

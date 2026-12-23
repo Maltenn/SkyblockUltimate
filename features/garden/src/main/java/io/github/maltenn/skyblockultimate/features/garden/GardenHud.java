@@ -226,6 +226,8 @@ public final class GardenHud implements Feature {
     }
 
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
+        values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
+        GardenStereo.row(values, lines);
         values.get(Sprays.DETAILS).ifPresent(d -> {
             List<Element> rows = new ArrayList<>();
             values.get(Sprays.SPRAY_MATERIAL).ifPresentOrElse(material -> {
