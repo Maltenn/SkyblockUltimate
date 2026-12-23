@@ -45,7 +45,9 @@ class SlotLabelPatternsTest {
                 Map.entry(SlotLabelPatterns.BINGO_CARD, "Bingo Shop"),
                 Map.entry(SlotLabelPatterns.BINGO_DONE, "GOAL NOT REACHED"),
                 Map.entry(SlotLabelPatterns.BINGO_RANK, "You were the first to"),
-                Map.entry(SlotLabelPatterns.TOOLKIT, "Hunting Toolkit"));
+                Map.entry(SlotLabelPatterns.TOOLKIT, "Hunting Toolkit"),
+                Map.entry(SlotLabelPatterns.BREW_IDLE, "Orange Dye"),
+                Map.entry(SlotLabelPatterns.BREW_TIME, "Brewing Time: 20s"));
         for (var pattern : SlotLabelPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String example : pattern.examples()) {

@@ -141,6 +141,13 @@
   "skyblockultimate.setting.everyday.chat_filter.route_spade.desc": "Choose where to show filtered spade and burrow hints.",
   "skyblockultimate.setting.everyday.chat_filter.route_spade.words": "route diana spade toast action bar",
   "skyblockultimate.choice.everyday.chat_filter.route_spade.toast": "Corner pop-up",
+  "skyblockultimate.setting.everyday.chat_filter.radio": "Hide radio messages",
+  "skyblockultimate.setting.everyday.chat_filter.radio.desc": "Hide Blazetekk signal lines. The first line after it turns weak or lost stays.",
+  "skyblockultimate.setting.everyday.chat_filter.radio.words": "blazetekk ham radio signal strong weak lost enjoyer channel",
+  "skyblockultimate.setting.everyday.chat_filter.route_radio": "Where radio messages go",
+  "skyblockultimate.setting.everyday.chat_filter.route_radio.desc": "Choose where to show filtered Blazetekk radio lines.",
+  "skyblockultimate.setting.everyday.chat_filter.route_radio.words": "route blazetekk ham radio signal toast action bar",
+  "skyblockultimate.choice.everyday.chat_filter.route_radio.toast": "Corner pop-up",
   "skyblockultimate.setting.everyday.chat_compact.chests": "Chest loot in one line",
   "skyblockultimate.setting.everyday.chat_compact.chests.desc": "Keep powder, rare finds and unfamiliar loot visible. Hover for every reward.",
   "skyblockultimate.setting.everyday.chat_compact.chests.words": "powder chest loot gemstone lockpicked",
@@ -757,5 +764,9 @@
   "skyblockultimate.setting.everyday.chat_compact.stash_repeats": "Hide stash reminders without news",
   "skyblockultimate.setting.everyday.chat_compact.stash_min": "Show stash reminder from, items",
   "skyblockultimate.setting.everyday.chat_compact.stash_added": "Shorten \"added to your stash\"",
-  "skyblockultimate.setting.everyday.extra_stats.measured_air": "Measured breath time from Low air"
+  "skyblockultimate.setting.everyday.extra_stats.measured_air": "Measured breath time from Low air",
+  "skyblockultimate.feature.everyday.fruit_bowl": "Fruit Bowl",
+  "skyblockultimate.feature.everyday.fruit_bowl.desc": "Hold the bowl to see which profile names it still needs and who you already asked.",
+  "skyblockultimate.feature.everyday.fruit_bowl.words": "missing fruit names, profile name, papaya, duplicate, already clicked players",
+  "skyblockultimate.setting.everyday.fruit_bowl.mark": "Tick players already asked"
 }

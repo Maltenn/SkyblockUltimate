@@ -34,5 +34,14 @@ final class ArachnePatterns {
             "\\s*(?:\\[BOSS] Arachne: )?Arachne is bored with your feeble attempt!\\s*",
             "Arachne is bored with your feeble attempt!");
 
-    static final List<TextPattern> ALL = List.of(FAMILY, START, AWAKENING, VENOM, BORED);
+    /** The line that closes her result. Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    static final TextPattern BAR = TextPattern.anchored("chat.combat.arachne_bar", "▬▬▬▬",
+            "\\s*▬{20,80}\\s*", "▬".repeat(64));
+
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern FINAL_BLOW = TextPattern.anchored("chat.combat.arachne_final_blow", "final blow",
+            "\\s*(?:\\[[^\\]]{1,16}] )*(?<player>\\w{1,22}) dealt the final blow[.!]\\s*",
+            "            [MVP+] Alex dealt the final blow.");
+
+    static final List<TextPattern> ALL = List.of(FAMILY, START, AWAKENING, VENOM, BORED, BAR, FINAL_BLOW);
 }

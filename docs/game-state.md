@@ -260,6 +260,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.pet_xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k` |
 | `item.lore.not_rarity` | observed | SkyHanni UtilsPatterns.kt · `RARE CROP` |
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
+| `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
 | `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
@@ -506,6 +507,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
 | `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `fame.projects.project` | observed | SkyHanni CityProjectFeatures.kt · first lore of slot 4, `City Project` |
+| `fame.projects.open` | observed | SkyHanni CityProjectFeatures.kt · `Contribute this component!` |
+| `fame.projects.ready` | observed | SkyHanni CityProjectFeatures.kt · `Click to contribute!` |
+| `fame.projects.completed` | observed | SkyHanni CityProjectFeatures.kt · being built or released |
+| `fame.projects.contribute` | observed | SkyHanni CityProjectFeatures.kt · `Contribute again: 1d 3h` |
+| `fame.projects.time` | observed | SkyHanni CityProjectFeatures.kt · duration after the prefix |
+| `fame.projects.soon` | observed | SkyHanni CityProjectFeatures.kt · `Soon!` |
+| `fame.projects.bits` | observed | SkyHanni CityProjectFeatures.kt · skip Bits |
+| `fame.projects.cost_header` | observed | SkyHanni LoreCostUtils.kt · `Donation Cost:` |
+| `fame.projects.material` | unverified | No project recording for the cost lines or title. Check at Elizabeth. |
+| `sidebar.city.fight` | observed | SkyHanni SlayerApi.kt · `Slay the boss!` |
 | `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
 | `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
@@ -564,6 +576,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fairy_souls` | verified | testkit recordings/live · `Fairy Souls Guide` |
 | `menu.enchant_item` | verified | testkit recordings/live · `Enchant Item` |
 | `menu.anvil` | verified | testkit recordings/live · `Anvil` |
+| `menu.brewing_stand` | observed | SkyHanni BrewingStandOverlay.kt · `Brewing Stand` |
 | `menu.npc_shop` | observed | Skyblocker ItemProtection.java · Container button or lore, e.g. `Sell Item`, `Sell Inventory`, `Click to buyback!` |
 | `menu.sell_all` | observed | Skyblocker ItemProtection.java · `Sell Inventory`, `Sell All` |
 | `menu.salvage` | observed | SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java · `Salvage Items` |
@@ -633,7 +646,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.ender_chest` | observed | SkyHanni StorageApi.kt · `Ender Chest`, `Ender Chest (1/9)` |
 | `menu.backpack` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #2)` after colour removal |
 | `menu.melody` | verified | testkit recordings/live · `Melody ♫` |
-| `menu.harp` | verified | testkit recordings/live · `Harp - Hymn to the Joy` |
+| `menu.harp` | observed | SkyHanni HarpFeatures.kt harp.inventory · `Harp - Amazing Grace`, live recording `Harp - Hymn to the Joy`. Excludes `Harpy ➜ Instant Buy`. Slots 37–43 UNVERIFIED. |
 | `menu.loadouts` | verified | testkit recordings/live · `(1/3) Loadouts`, `(1/3) Loadout` · SBO LoadoutKeybinds.kt |
 | `menu.confirm` | verified | testkit recordings/live · `Confirm` |
 | `chat.profile.joined` | verified | testkit recordings/live · `You are playing on profile: Banana` |
@@ -2408,6 +2421,8 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
+| `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
+| `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
@@ -3223,6 +3238,8 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `chat.combat.arachne_awakening` | observed | SkyHanni ArachneChatMessageHider.kt · `[BOSS] Arachne: The Era of Spiders begins now.`, `[BOSS] Arachne: Ahhhh...A Calling...` |
 | `chat.combat.arachne_venom` | observed | SkyHanni ArachneChatMessageHider.kt · `Arachne's Keeper used Venom Shot on you hitting you for 87.7 damage and infecting you with venom.`, `Arachne used Venom Shot on you hitting you for 58 damage and infecting you with venom.`, `Arachne's Brood used Venom Shot on you hitting you for 19.8 damage and infecting you with venom.` |
 | `chat.combat.arachne_bored` | unverified | no reference, wiki snapshot in docs/game/combat-slayers.md · `Arachne is bored with your feeble attempt!` |
+| `chat.combat.arachne_bar` | observed | SkyHanni ArachneChatMessageHider.kt · the line of 64 `▬` that closes her result |
+| `chat.combat.arachne_final_blow` | unverified | no reference · `[MVP+] Alex dealt the final blow.` |
 
 Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.combat.arachne_spawned`, `chat.combat.arachne_down`, `mob.name` and `chat.combat.end_your_damage` (added SkyHanni ArachneKillTimer.kt example `                 Your Damage: 1,155,000 (Position #1)`).
 
@@ -4185,3 +4202,18 @@ delay the line. Without health readings, elapsed quiet time is the fallback.
 On `dynamic` (`private_island`), the first menu after an `EntityUsed` must have the existing
 `minion` type within one second. A block use cancels the pending match. Server and island
 changes discard the positions. Check both features in the optional **Opened minions and Piggy Bank** step.
+
+### Fruit Bowl
+
+Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without colours.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `chat.fruit_bowl.asked` | observed | `FRUIT BOWL! [MVP+] L1nker01's profile name is Grapes!` |
+| `chat.fruit_bowl.duplicate` | observed | `You already found this profile name in your bowl!` |
+| `chat.fruit_bowl.added` | observed | `Grapes has been added to the fruit bowl!` |
+| `chat.fruit_bowl.complete` | observed | `FRUITALICIOUS! You completed your fruit bowl!` |
+| `lore.fruit_bowl.missing` | observed | `Names missing:`, `Name missing:` |
+| `lore.fruit_bowl.names` | observed | `Papaya`, `Lime, Mango`, `Blueberry, Cucumber, Grapes, Kiwi, Lime, Mango,` |
+
+A comma at the end of a line means the next line has more names; any other line ends the list.

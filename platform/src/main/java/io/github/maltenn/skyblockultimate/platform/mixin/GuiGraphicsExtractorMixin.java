@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
@@ -43,6 +46,13 @@ abstract class GuiGraphicsExtractorMixin {
         if (ItemHooks.movingBar((GuiGraphicsExtractor) (Object) this, stack, x, y)) {
             ci.cancel();
         }
+    }
+
+    /** Optional: without it, the game shades every item on cooldown. */
+    @ModifyExpressionValue(method = "itemCooldown", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemCooldowns;getCooldownPercent(Lnet/minecraft/world/item/ItemStack;F)F"))
+    private float sbu$cooldownShade(float shade, @Local(argsOnly = true) ItemStack stack) {
+        return CooldownShadeHook.shade(stack, shade);
     }
 
     // The game's own menus in our font and colours (MenuSkin).
