@@ -40,8 +40,8 @@ class SettingsWordsTest {
     private static final List<ModuleDescriptor> MODULES = modules();
     private static final Map<String, String> TEXT = new HashMap<>();
     private static final List<String> TWICE = new ArrayList<>();
-    private static final SettingsCatalog CATALOG = new SettingsCatalog(MODULES,
-            (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
+    /** Reads its words when it is made, so only after {@link #TEXT} is filled. */
+    private static final SettingsCatalog CATALOG;
 
     static {
         try (Stream<Path> spaces = Files.list(ASSETS)) {
@@ -59,6 +59,7 @@ class SettingsWordsTest {
         } catch (IOException e) {
             throw new ExceptionInInitializerError(e);
         }
+        CATALOG = new SettingsCatalog(MODULES, (key, fallback) -> TEXT.getOrDefault(PREFIX + key, fallback));
     }
 
     private static List<ModuleDescriptor> modules() {
