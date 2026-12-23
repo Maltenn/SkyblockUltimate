@@ -62,6 +62,10 @@ public final class MinionHelper implements Feature {
     public static final Setting<Boolean> STATUS_ALERT = Setting.toggle(PREFIX + "status_alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<String> OK = Setting.text(PREFIX + "ok_statuses", "ACTIVE");
+    public static final Setting<Boolean> MARK_OPENED = Setting.toggle(PREFIX + "mark_opened", false);
+    public static final Setting<Long> MARK_SECONDS = Setting.wholeNumber(PREFIX + "mark_seconds", 60, 10, 600);
+    public static final Setting<String> MARK_COLOR = Setting.text(PREFIX + "mark_color", "55BBFF");
+    public static final ValueKey<Long> OPENED = ValueKey.of("items.minions_opened", Long.class);
 
     static final ValueKey<Double> COST = ValueKey.of("items.minion_next_cost", Double.class);
     static final ValueKey<Double> SLOT_COST = ValueKey.of("items.minion_slot_cost", Double.class);
@@ -123,6 +127,7 @@ public final class MinionHelper implements Feature {
         values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(owner);
         clock = context.service(InstantSource.class);
+        new OpenedMinions(context, this::home);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         prices = context.service(Prices.class);

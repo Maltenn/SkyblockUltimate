@@ -12,6 +12,10 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -56,6 +60,96 @@ class MinionHelperTest {
     private void profile(int n) {
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Profile" + n), false));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + n), false));
+    }
+
+    private void click(int x) {
+        game.kernel().events().post(new EntityUsed(x, new Vec3(x, 70, 2), List.of(), now));
+    }
+
+    private void visit() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Chicken Minion XI"), 54));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private List<Shape.Outline> marks() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)
+                .map(Shape.Outline.class::cast).toList();
+    }
+
+    @Test
+    void requiresFreshEntityUseOnIsland() {
+        location("dynamic");
+        click(1);
+        visit();
+        assertTrue(marks().isEmpty());
+        game.kernel().settings().set(MARK_OPENED, true);
+        click(2);
+        game.kernel().events().post(new BlockUsed("minecraft:chest", new Vec3(3, 70, 2), now));
+        visit();
+        click(3);
+        now += 1100;
+        visit();
+        click(4);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Chest"), 27));
+        game.accept(new Facts.MenuClosed(1));
+        visit();
+        location("hub");
+        click(5);
+        visit();
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
+    }
+
+    @Test
+    void reopeningBrightensAndRefreshesOnlyThatPlace() {
+        location("dynamic");
+        game.kernel().settings().set(MARK_OPENED, true);
+        game.kernel().settings().set(MARK_COLOR, "ABCDEF");
+        click(1);
+        visit();
+        click(2);
+        visit();
+        now += 5000;
+        click(1);
+        visit();
+        assertEquals(2L, values.get(OPENED).orElseThrow());
+        assertEquals(1, marks().getLast().box().center().x());
+        assertEquals(0xFFABCDEF, marks().getLast().argb());
+        assertEquals(0x80ABCDEF, marks().getFirst().argb());
+        assertTrue(marks().stream().noneMatch(m -> m.throughWalls() || m.filled()));
+        now += 55000;
+        game.ticks(5);
+        assertEquals(1L, values.get(OPENED).orElseThrow());
+        now += 5000;
+        game.ticks(5);
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
+    }
+
+    @Test
+    void capSwitchAndWarp() {
+        location("dynamic");
+        game.kernel().settings().set(MARK_OPENED, true);
+        for (int x = 1; x <= 61; x++) {
+            click(x);
+            visit();
+        }
+        assertEquals(60L, values.get(OPENED).orElseThrow());
+        assertEquals(2, marks().getFirst().box().center().x());
+        game.kernel().settings().set(MARK_OPENED, false);
+        assertTrue(marks().isEmpty());
+        game.kernel().settings().set(MARK_OPENED, true);
+        click(1);
+        visit();
+        location("hub");
+        assertTrue(marks().isEmpty());
+        location("dynamic");
+        click(2);
+        visit();
+        assertEquals(1, marks().size());
+        game.warp("mini2A", "dynamic", "Profile1", "00000000-0000-0000-0000-000000000001");
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(OPENED).isEmpty());
     }
 
     private void location(String island) {

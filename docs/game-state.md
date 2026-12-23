@@ -4161,3 +4161,17 @@ Pocket Sacks use the existing numeric `sack_pss` attribute. No additional lore i
 Calendar annotations use the menu snapshot time. Each changed cell gets a new reading. Other cells
 keep their original targets. SkyBlock dates use the epoch in `SkyblockCalendar`. Duration lines
 such as `Event lasts for 1d 7h!` have no target time and receive no annotation.
+
+### Piggy Bank damage and opened minions
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.piggy.damage` | observed | SkyHanni GFSPiggyBank.kt and SkyOcean PiggyBankRepairHelper.kt · `You died and your piggy bank cracked!`, `You died, lost 50,000 coins and your piggy bank broke!` |
+
+`chat.piggy.damage` matches the whole line after stripping colors. The loss accepts decimals.
+`Piggy:` identifies the purse label only. Health drops, local player replacement and attacks
+delay the line. Without health readings, elapsed quiet time is the fallback.
+
+On `dynamic` (`private_island`), the first menu after an `EntityUsed` must have the existing
+`minion` type within one second. A block use cancels the pending match. Server and island
+changes discard the positions. Check both features in the optional **Opened minions and Piggy Bank** step.
