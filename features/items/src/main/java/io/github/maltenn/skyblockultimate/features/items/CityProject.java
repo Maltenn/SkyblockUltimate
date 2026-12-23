@@ -148,7 +148,9 @@ public final class CityProject implements Feature {
         }
         long now = clock.millis();
         // A repaint with the same rounded duration must not push the deadline forward.
-        if (deadline.delay == delay && deadline.due > 0 && (deadline.pending || now < deadline.due + 60000)) return;
+        // Past the deadline only the last minute ("0m", "Soon!") can still be the old one; "23h 59m" is a new day.
+        if (deadline.delay == delay && deadline.due > 0
+                && (now < deadline.due || delay <= 60 && now < deadline.due + 60000)) return;
         deadline.delay = delay;
         deadline.due = now + delay * 1000;
         deadline.pending = true;
