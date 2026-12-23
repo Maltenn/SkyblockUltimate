@@ -23,6 +23,11 @@ public interface Waypoints {
     /** Adds a waypoint, or replaces the one with the same name (case ignored) on that island. */
     void put(String island, Waypoint waypoint);
 
+    /** Append all new names with one notification. Refuse the entire batch on collision or unsupported stores. */
+    default boolean append(String island, List<Waypoint> additions) {
+        return false;
+    }
+
     /** Removes a waypoint by name (case ignored); false if there was none. */
     boolean remove(String island, String name);
 

@@ -1086,6 +1086,25 @@
           ]
         },
         {
+          "id": "route_tools",
+          "title": "Shorten and thin a loop",
+          "todo": [
+            "Use a fresh name like Zinc. Walk a square",
+            "At each corner /sbu waypoint add Zinc 1, then 3, 2, 4",
+            "Use Tab to finish /sbu route optimize Zinc",
+            "Run /sbu route structure Zinc 2. Warp away and back",
+            "Try /sbu route use with Zinc, Zinc short and Zinc check"
+          ],
+          "judge": [
+            "One line shows a shorter lap and blocks saved",
+            "Only the original crosses. Both keep stop 1",
+            "Zinc check has two stops"
+          ],
+          "features": ["nav-route-tools"],
+          "enable": ["world.ordered_route"],
+          "optional": true
+        },
+        {
           "id": "waypoints",
           "title": "Waypoints",
           "todo": [

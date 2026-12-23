@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -90,6 +91,18 @@ public final class WaypointStore implements Waypoints {
             list.add(waypoint);
         }
         changed();
+    }
+
+    @Override
+    public boolean append(String island, List<Waypoint> additions) {
+        thread.check("Waypoints.append");
+        if (additions.isEmpty()) return true;
+        var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Waypoint point : islands.getOrDefault(island, List.of())) names.add(point.name());
+        for (Waypoint point : additions) if (!names.add(point.name())) return false;
+        islands.computeIfAbsent(island, k -> new ArrayList<>()).addAll(additions);
+        changed();
+        return true;
     }
 
     /** Sets a place by hand. One that is already saved moves and keeps its colour, opacity and mark. */

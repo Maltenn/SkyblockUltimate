@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
@@ -119,6 +120,26 @@ final class SlotMarksGameTest {
         context.runOnClient(c -> c.getConnection().sendCommand("sbu timer reset b"));
         context.waitTicks(3);
         check.accept("/sbu timer reset b clears it", state().equals("idle"));
+        context.runOnClient(c -> {
+            var store = mod.services().waypoints();
+            var before = store.savedOn("hub");
+            var square = List.of(new Waypoint("Test loop 1", 0, 70, 0, 1),
+                    new Waypoint("Test loop 2", 10, 70, 10, 2),
+                    new Waypoint("Test loop 3", 10, 70, 0, 3),
+                    new Waypoint("Test loop 4", 0, 70, 10, 4));
+            try {
+                check.accept("Test loop is free", store.append("hub", square));
+                c.getConnection().sendCommand("sbu route optimize Test loop");
+                c.getConnection().sendCommand("sbu route structure Test loop 2");
+                var saved = store.savedOn("hub");
+                check.accept("Route commands keep the crossing", saved.containsAll(square));
+                check.accept("Optimize renumbers the loop", saved.contains(new Waypoint("Test loop short 2", 10, 70, 0, 3)));
+                check.accept("Structure averages stops", saved.contains(new Waypoint("Test loop check 1", 5, 70, 5, 1)));
+            } finally {
+                for (var point : store.savedOn("hub"))
+                    if (point.name().startsWith("Test loop ") && !before.contains(point)) store.remove("hub", point.name());
+            }
+        });
     }
 
     /** A card turned face down keeps its picture, and its preview stays clear of the tooltip. */
