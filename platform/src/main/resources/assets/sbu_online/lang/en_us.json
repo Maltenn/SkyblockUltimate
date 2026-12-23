@@ -1,0 +1,8 @@
+{
+  "skyblockultimate.module.online": "Online",
+  "skyblockultimate.feature.online.account": "Online features",
+  "skyblockultimate.feature.online.account.desc": "Our own server for cosmetics and parties. Not open yet. Your data: /sbu privacy.",
+  "skyblockultimate.feature.online.account.words": "backend account login sign in sync cloud privacy gdpr delete my data export server",
+  "skyblockultimate.setting.online.account.cosmetics": "See others' cosmetics",
+  "skyblockultimate.setting.online.account.cosmetics.desc": "Asks our server about the players near you, by their account id."
+}

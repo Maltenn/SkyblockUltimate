@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
+import io.github.maltenn.skyblockultimate.platform.net.OnlineFeatures;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import java.io.IOException;
@@ -92,6 +93,7 @@ class SettingsWordsTest {
                 new NpcDialogueHost(() -> null, () -> false, Optional::empty, () -> null).feature()));
         out.add(ChatCopy.module());
         out.add(CursorKeeper.module());
+        out.add(OnlineFeatures.module(() -> null));
         return out;
     }
 

@@ -278,6 +278,8 @@ After equal-length `DisplayMasks`, experimental `ChatDisplay` applies layouts an
 - Dev builds assert the thread at every API entry point and fail loudly.
 - Config and storage writes are debounced, done on a worker, atomic (temp file, sync, rename,
   with a backup copy).
+- The online backend has its own client and thread in `platform/net` ([backend.md](backend.md) section 15), so a
+  server that is away never holds up saves or data downloads.
 - One HTTP service for the whole mod: shared client, per-host rate limits, caching, timeouts, and
   an allowlist of hosts. No feature opens its own connection.
 
