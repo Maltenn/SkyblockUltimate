@@ -150,4 +150,19 @@ class CustomLookTest {
         install(registry, account);
         assertTrue(registry.saved().isEmpty());
     }
+
+    @Test void aDamagedFileFallsBackToThePreviousSave(@TempDir Path dir) throws Exception {
+        var registry = new ItemLookRegistry(dir, Runnable::run, ignored -> {});
+        install(registry, account);
+        var first = Map.of("one", new Look(CustomLook.parse("Blade"), Glint.ON, ""));
+        var file = dir.resolve(account + ".json");
+        for (var bad : List.of("{broken", "", "{\"version\":1}",
+                "{\"version\":1,\"looks\":{\"one\":{\"name\":[],\"glint\":\"NORMAL\",\"model\":\"\"}}}")) {
+            registry.show().set(first);
+            registry.show().set(Map.of("two", new Look(List.of(), Glint.OFF, "")));
+            Files.writeString(file, bad);
+            install(registry, account);
+            assertEquals(first, registry.saved(), bad);
+        }
+    }
 }

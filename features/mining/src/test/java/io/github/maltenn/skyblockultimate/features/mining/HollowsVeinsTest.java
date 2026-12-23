@@ -26,6 +26,8 @@ class HollowsVeinsTest {
     private Settings settings;
     private String clipboard, name = "Miner";
     private boolean blocked;
+    private final Set<String> watched = new HashSet<>();
+    private TargetBlock target;
 
     @BeforeEach void start(@TempDir Path folder) {
         assertEquals(MODE, Islands.id(MiningTab.CRYSTAL_HOLLOWS));
@@ -47,6 +49,15 @@ class HollowsVeinsTest {
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.of(P.add(-3, 0, 0)); }
+            @Override public boolean targetAvailable() { return true; }
+            @Override public Optional<TargetBlock> target() { return Optional.ofNullable(target); }
+        });
+        game.services().setBlockChanges(new BlockChanges() {
+            @Override public boolean available() { return true; }
+            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch(Set<String> ids) {
+                watched.addAll(ids);
+                return () -> watched.removeAll(ids);
+            }
         });
         game.services().modCommands().installClipboard(() -> clipboard, text -> clipboard = text);
         enter("mini1A");
@@ -69,6 +80,11 @@ class HollowsVeinsTest {
 
     private void mine(String id, int x) {
         game.kernel().events().post(new BlockBroken(id, P.add(x, 0, 0), 1));
+    }
+
+    private void serverChange(String from, String to, int x) {
+        if (watched.contains(from) || watched.contains(to))
+            game.kernel().events().post(new BlockChanged(from, to, P.add(x, 0, 0), 1));
     }
 
     private List<Shape> shapes() {
@@ -110,6 +126,26 @@ class HollowsVeinsTest {
         command("clear confirm");
         enter("mini2A");
         assertEquals("0 veins, 0 known", command("count"));
+    }
+
+    /** Mining islands break blocks on the server, so the client's own break event may never come. */
+    @Test void serverBreaksOfTheAimedBlockCount() {
+        String air = "minecraft:air";
+        serverChange(RED, air, 0);
+        target = new TargetBlock(RED, P);
+        serverChange(RED, air, 1);
+        serverChange(air, RED, 0);
+        serverChange("minecraft:stone", air, 0);
+        serverChange(RED, RED + "_pane", 0);
+        assertEquals("0 veins, 0 known", command("count"));
+        serverChange(RED, air, 0);
+        assertEquals("1 vein, 0 known", command("count"));
+        enter("mini2A");
+        serverChange(RED, air, 0);
+        assertEquals("1 vein, 1 known", command("count"));
+        settings.set(Setting.toggle(ID + ".enabled", false), false);
+        game.kernel().features().refresh();
+        assertEquals(Set.of(), watched);
     }
 
     @Test void structuresDecorationsAndPlacement() {
