@@ -70,6 +70,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Milestones
 
+- 2026-12-22 22:40: 501 parity features merged (milestone 500); since 491: smooth teleport, custom item looks, inventory cards and Hollows veins (PR #1121), Tia's relays, the crafting helper, text replacements, vanilla HUD fixes, smooth chat and armor looks (PR #1138). All still need a live check.
 - 2026-12-22 20:35: 491 parity features merged (milestone 490); since 482: Draconic Altar, real players, block outline and head size (PR #1098), chat Markdown, route tools, held item, smooth swap and copied screenshots (PR #1109). All still need a live check.
 - 2026-12-22 18:40: 482 parity features merged (milestone 480); since 472: drop size, tidy inventory, Fire Sales, wormholes and burrow parts (PR #1079), save animation, Crop Fever effects, camera views, Stonks Auction and Motes orbs (PR #1091). All still need a live check.
 - 2026-12-22 17:40: 472 parity features merged (milestone 470); since 469: Diana history, the Stereo Pants mute and the spade music fix (PR #1071). All still need a live check.
@@ -118,6 +119,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-22 21:43: landed nav-tia (#1113), item-crafting (#1114), qol-text-replace (#1115), qol-hud-fixes (#1116), chat-smooth (#1120) and item-dyes (#1123) in PR #1138 (clean gate 9,665 tests, node, quests; full client game test on the last commit 1,259 pass, 0 fail; CI green). The game test ran six times and found two crashes the build cannot see (smooth chat clipped text outside the window; text replacement cast chat lines to the wrong type), a crafting panel too wide to show at 1080p, and two game tests that used an entity without an id. Lessons: `Parameters.withScissor` is not cut to the window by the game, `GuiGraphicsExtractor.enableScissor` is; a second entity in a game test needs `setId`. Finished and waiting: nav-etherwarp (#489), forage-contest (#1124), rift-race (#1125), fish-clean-marks (#1126). The backlog is full again: audit-gaps (#1127) found 97 missing jobs, 16 of high value, in [research/parity-gaps.md](research/parity-gaps.md); its tables are the source for new rows (med and low ones are not copied here yet). Running: item-daily-checks (#1133), chat-stash-summary (#1134), mine-perk-reminder (#1135), dungeon-meter (#1136), fish-air (#1137). 501 merged, next milestone 510.
 - 2026-12-22 21:03: landed qol-teleport (#1105), item-custom-look (#1106), hud-inventory (#1107) and mine-hollows-spots (#1108) in PR #1121 (clean gate 9,599 tests, node, quests; full client game test on the merged commit 1,223 pass, 0 fail; CI green). The first game test run failed 9 editor checks: the new inventory card test had cleared the sample cards (`runtime.preview`) that later steps click. Lesson: a game test that calls `preview` puts back the showcase set. Started and finished in the run: nav-tia (#1113), item-crafting (#1114), qol-text-replace (#1115), qol-hud-fixes (#1116). Running: chat-smooth (#1120), item-dyes (#1123). Promoted rift-race, event-lobby, dungeon-room-preview. The backlog is nearly dry: what is left needs positions we may not copy, a backend, Lucas, or an answer from Marc (docs/review-sheet.md). 495 merged, next milestone 500.
 - 2026-12-22 20:03: landed chat-markdown (#1088), nav-route-tools (#1094), qol-animations (#1095), item-smooth-swap (#1096) and qol-screenshots (#1097) in PR #1109 (clean gate 9,541 tests, node 23, quests; full client game test 1,199 pass, 0 fail; after #1103 and #1104 landed, the merged commit passed 9,572 tests and 247 slot checks; CI green). The game test found that Smooth swap never attached to the click (Mixin's local capture only warned and gave up): it now wraps the click. Lesson: a hook that reads vanilla locals needs a game test, the build cannot see it. Manager fixes: gliding heads keep their chosen size, screenshots are written bottom-up for Windows. Finished and waiting for review: qol-teleport (#1105), item-custom-look (#1106), hud-inventory (#1107), mine-hollows-spots (#1108). Promoted chat-smooth, qol-hud-fixes, nav-tia. 491 merged, next milestone 500.
 - 2026-12-22 18:43: landed combat-sacrifice (#1086), qol-social (#1087), qol-block-overlay (#1089) and item-head-size (#1090) in PR #1098 (clean gate 9,475 tests, node 23, quests; full client game test 1,152 pass, 0 fail, then on the merged commit after #1093 landed the slot run 214 pass and the card overlap run 26 pass; CI green). The game test found main broken by #1092 (the pest key check simulated a press that held keys no longer see; #1099 repaired it too; it now also runs in `-PsbuSlots`) and chat-markdown (#1088) drawing bold like normal text in the smooth font: held back, fix finished, to be reviewed. Finished and waiting for review: nav-route-tools (#1094), qol-animations (#1095), item-smooth-swap (#1096), qol-screenshots (#1097). Promoted item-crafting, item-custom-look, item-dyes, qol-teleport. 486 merged, next milestone 490.
@@ -308,6 +310,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | done | low | M | done | PR #1121 (#1107). `everyday.inventory_hud`, off by default; adds api `WornSnapshot` and `EquipmentSnapshot`. |
 | hud-real-time | Local real-time clock | SS | done | low | S | done | PR #1039 (#1024). Hidden Local time card and `clock.local` values in `everyday.event_timers`. |
+| hud-clock-boost | Enchanted Clock boosts and their cooldowns | SH | missing | high | M | next | Needs a recording. From docs/research/parity-gaps.md. |
+| hud-exp-sharing | Pets earning shared XP | SH/SS | missing | high | M | next | New api. From docs/research/parity-gaps.md. |
+| hud-custom-profit | Your own profit tracker with an item list | SS | missing | high | L | next | From docs/research/parity-gaps.md. |
 
 ### Chat
 
@@ -341,7 +346,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-peek | Expand chat while a key is held | SS | missing | low | S | done | #1055, PR #1062. `everyday.chat_peek`, no key bound by default, adds the experimental `ChatPeek`. Live check pending. |
 | chat-history | Longer chat history kept across restarts | SS | missing | med | S | done | #604, PR #613 (2026-12-17 22:55; needs recording). #604, started 2026-12-17 22:21 (domain chat history store + optional platform mixin, client game test). Configurable limit; persisted locally. Promoted 2026-12-17 19:10 to keep 10 queued. |
 | chat-repeat | Merge repeated messages into one line with a count | SS | missing | med | S | done | #547, PR #554 (2026-12-17). Non-adjacent repeats through the filter api; overhaul ChatStyle keeps the adjacent merge. |
-| chat-smooth | Animated new messages and chat opening | SS | missing | low | S | codex | #1120, started 2026-12-22 21:32: `everyday.chat_motion`; not in `platform/ui`. Needs the client game test. |
+| chat-smooth | Animated new messages and chat opening | SS | done | low | S | done | PR #1138 (#1120). `everyday.chat_motion`. Live check pending. |
+| chat-stash-summary | Stash messages in one line, crowded hubs in the Hub Selector | SH | missing | high | M | codex | #1134, started 2026-12-22 22:20 (with qol-hub-occupancy). From docs/research/parity-gaps.md. |
 
 ### Items & inventory
 
@@ -374,7 +380,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-equipment | Equipment slots alongside inventory | SB | missing | high | M | done | #445. Done 2026-12-17, PR #461. Needs recording. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | done | PR #970 (#961), 2026-12-22. `items.wardrobe`. Needs recording: Empty/Locked wording, Equipment Sets, tooltip clearance. #961, started 2026-12-22 10:24 as `items.wardrobe` (subagent brief: set previews, active and locked slots, page row, takes over the Loadouts set list; no menu clicks). Promoted 2026-12-22 08:40 to keep 10 queued (high). Clear set previews, active state and page navigation. |
 | item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | done | #337, PR #344. Needs recording. User-initiated shortcuts to relevant menus. |
-| item-crafting | Improved crafting interface | SB | missing | med | L | review | #1114, finished 2026-12-22, committed on codex/item-crafting, main code read and good: `items.crafting_helper`; adds api `SlotOverlays.addGuides`, `PanelPart.local`, `MenuPanels.refresh`. Needs the client game test (`RecipeBookGameTest`). |
+| item-crafting | Improved crafting interface | SB | done | med | L | done | PR #1138 (#1114). `items.crafting_helper`. Live check pending (Mirrorverse offset, ghost icons). |
 | item-recipes | Searchable SkyBlock recipe book | SB | done | high | L | done | PR #1003 (#991). `items.recipe_book`, `/sbu recipe`. Follow-ups: mob drops, NPC waypoints, in-screen search. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | done | #921, PR #925 (batch, clean gate 7,428 tests, client game test 764 checks, CI green). `items.recipes`: REI and JEI (compileOnly, platform/compat), 4,242 recipes from NotEnoughUpdates-REPO (MIT, notice kept), `tools/recipes/build_recipes.py`. Needs a check in a real instance with REI or JEI. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | done | #834, PR #842 (`items.wand_preview`); needs recording. |
@@ -388,7 +394,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | done | #669, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | done | #566, PR #572 (batch). Needs recording. |
 | item-custom-look | Local item names, models and glint | SB | done | low | L | done | PR #1121 (#1106). `items.custom_look`, `/sbu look`; adds api `ItemLooks`. Dyes, trims and heads follow in item-dyes. |
-| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | codex | #1123, started 2026-12-22 21:41: dye, animated dye, trim and head in `/sbu look`. Needs the client game test (`ItemLookGameTest`). |
+| item-dyes | Custom armor dyes, trims and head textures | SB | done | low | L | done | PR #1138 (#1123). Dye, trim and head in `/sbu look`. Live check pending. |
 | item-wiki | Open hovered item on a wiki | SB | missing | high | S | done | #318, PR #335 (batch, local gate). Needs recording. |
 | item-modified-mark | Mark tooltip lines and items the mod changed | SO | missing | med | S | done | #725, merged in PR #733 (2026-12-21 13:58); needs recording. #725. Started 2026-12-21 13:03. Promoted 2026-12-17 21:40 to keep 10 queued. Subtle marker plus hover note; builds trust and helps bug reports. Brief ready (G:\sbu-manager\briefs\item-modified-mark.md); touches core `TooltipRegistry` and platform `ItemHooks`, so do not run it beside ah-history-link or price-ironman. |
 | item-lore-drill | Compact drill part lines in lore | SO | done | low | S | done | PR #1039 (#1029, in `items.details`). Needs recording. |
@@ -401,6 +407,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-smooth-swap | Animate item movement inside menus | SS | done | low | M | done | PR #1109 (#1096). `items.smooth_swap`, off by default; adds api `SmoothSwaps`. |
 | item-head-size | Resize player-head item icons | SS | done | low | S | done | PR #1098 (#1090). `items.head_size`, off by default; adds api `HeadSizes`. |
 | item-slot-bind | Bound slot pairs swapped by shift-click | SS | missing | med | M | skip | Replaces a vanilla shift-click with a synthetic swap: changes a vanilla inventory interaction (Hypixel 2021 QoL post). |
+| item-daily-checks | Guardian check at the experiment table, daily NPC sale limit | SH | missing | high | M | codex | #1133, started 2026-12-22 22:20 (item-guardian-check, price-npc-limit). From docs/research/parity-gaps.md. |
+| item-menu-width | Menu panels wider than the space beside the menu vanish | own | missing | high | S | next | #1130, own bug: 480 x 270 with menu buttons on. platform/item, not platform/ui. |
+| item-island-chests | Remember what is in your island chests | SO | missing | high | L | next | New api. From docs/research/parity-gaps.md. |
 
 ### Prices & bazaar/AH
 
@@ -547,6 +556,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-share-key | Share last catch or location to party on a key press | Feesh | missing | med | S | done | PR #636 (#630). Fill-only `!catch`/`!spot` drafts, client game test; needs recording. |
 | fish-auto-share | Automatic party/all chat sharing of catches, drops and deaths | Feesh/SO/SS | missing | low | S | skip | Hypixel rules: chat sent on a game event, not a deliberate input. Use fish-share-key. |
 | fish-party-commands | Party chat `!feesh` style commands | Feesh/Odin | missing | low | M | skip | Hypixel rules: the mod answers in chat on its own when others type. |
+| fish-clean-marks | Hide particles behind totem, wormhole and hotspot marks | SH/SO | missing | low | S | review | #1126, finished 2026-12-22, committed on codex/fish-clean-marks, only its report read. All switches off by default. |
+| fish-air | Warning before you run out of breath | Feesh | missing | high | M | codex | #1137, started 2026-12-22 22:20: `fishing.air`. From docs/research/parity-gaps.md. |
 
 ### Mining
 
@@ -600,6 +611,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-pass-renew | Auto-renew Crystal Hollows Pass | CW | missing | low | S | skip | Sends a command on a chat trigger (macro). A reminder title with a one-key command is allowed instead. |
 | mine-quickswitch | HotM ability quickswitch | CW | missing | low | S | skip | Redirects clicks inside the HotM menu: automatic menu interaction. |
 | mine-corpse-esp | Through-wall Mineshaft corpse boxes | CW | missing | med | S | skip | ESP on unseen entities; mine-mineshaft marks only corpses the player has seen. |
+| mine-perk-reminder | Perk goal reminder, quieter treasure chests | SO/SH | missing | high | M | codex | #1135, started 2026-12-22 22:20 (with mine-chest-audio). From docs/research/parity-gaps.md. |
 
 ### Foraging & hunting
 
@@ -634,6 +646,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-floor-drop | Floor Drop highlights | SS | missing | med | S | done | #625, PR #628; needs recording. Visible blocks only. |
 | forage-queen-ant | Queen Ant spawn title and direction | SS | missing | med | S | done | PR #614. #611, started 2026-12-17 22:50. Promoted 2026-12-17 21:40 to keep 10 queued. On the anthill-destroyed message; visible target. |
 | hunt-lotum | Lotum highlight and line on Lotus Atoll | SS | done | low | S | done | PR #1050 (#1045). In `foraging.critters`. Needs recording (tag, hop ids, catch line). |
+| forage-contest | Starlyn contest results, Fusion Machine and tree sound mutes, coupon tips | SH | missing | med | M | review | #1124, finished 2026-12-22, committed on codex/forage-contest, diff read and good; not built by the manager. `foraging.contest` (new card), `fusion_quiet`, `tree_quiet`; adds api `ChatFilter.Decision.compact`, `Sounds.Level`. Needs the full client game test. |
+| forage-tree-gifts | Tree Gift share and loot | SH/SS | missing | high | M | next | From docs/research/parity-gaps.md. |
 
 ### Garden & farming
 
@@ -686,6 +700,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-mouse-lock | Lock mouse rotation while farming | SS | missing | med | S | done | #901, PR #909 (`garden.mouse_lock`; game test fixed: 26.4 drops the first cursor move after grabbing). Needs recording. |
 | farm-crop-rotation | Render crops without random offset or rotation | SS | missing | low | S | done | #1060, PR #1062. `garden.steady_crops`, off by default, adds `SteadyBlocks`. Live check pending. |
 | farm-pest-esp | Through-wall pest boxes | CW | missing | med | S | skip | ESP on entities; farm-pest-waypoints gives plot-level guidance instead. |
+| farm-income-sources | Bountiful, Mooshroom, seeds and rare crops in coins per hour | SH | missing | high | M | next | Needs a recording. From docs/research/parity-gaps.md. |
+| farm-visitor-guard | Warning before refusing a rare visitor or accepting a loss | SH | missing | high | M | next | Stops a click: same kind of call as the Inferno fuel guard, check docs/review-sheet.md first. From docs/research/parity-gaps.md. |
 
 ### Dungeons
 
@@ -759,6 +775,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-chest-reveal | Reveal animation for Obsidian and Bedrock chests | SO | missing | low | M | done | #1056, PR #1062. `dungeons.chest_reveal`, off by default. Needs recording. |
 | dungeon-requeue | Automatic dungeon and Kuudra requeue | Odin | missing | low | S | skip | Sends a command on a timer without a key press (Hypixel automation rule). |
 | dungeon-party-kick | Automatic party kick by stats | Odin | missing | low | S | skip | Sends /p kick automatically; dungeon-party shows joiners' stats instead. |
+| dungeon-meter | Floors without a chosen RNG drop | SH | missing | high | M | codex | #1136, started 2026-12-22 22:20: `dungeons.rng_meter`. From docs/research/parity-gaps.md. |
 
 ### Kuudra & Crimson Isle
 
@@ -791,6 +808,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | done | low | S | done | PR #1050 (#1049). `combat.kuudra_perks`, off by default. Needs recording (tier suffixes, remote shop). |
 | kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | done | #726, merged in PR #733 (2026-12-21 13:58); needs recording. #726. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. Brief ready (G:\sbu-manager\briefs\kuudra-alignment.md); same module as combat-area-effects, one at a time. |
 | crimson-sky | Darker Crimson Isle sky with Night Vision | SO | done | low | S | done | PR #1039 (#1037, in `performance.sky`). |
+| kuudra-salvage | Sell or salvage Kuudra gear | Odin | missing | high | M | next | Needs a recording. From docs/research/parity-gaps.md. |
 
 ### Rift
 
@@ -818,7 +836,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-snake | Rift Snake puzzle guidance | SH | missing | med | M | done | #886, PR #891 (manager run 2026-12-22 02:19) as `world.rift_snake`: block-change snake tracking in the Living Cave, head or tail mark per tool, solo calm timing; live check pending |
 | rift-gecko | Sun Gecko encounter guidance | SH | missing | low | M | done | #1057, PR #1062. `world.rift_gecko`, adds the api event `ComboBar`; reading the green squares as time left is inferred. Needs recording. |
 | rift-timite | Timite collection and activity tracker | SH | missing | med | M | done | #873, PR #880 (2026-12-22 01:22 run): `world.rift_timite`, learned evolution and expiry timers, pickaxe-aware Stop cue, no new patterns; needs a recording (pane ids, Time Gun repeats, timings). |
-| rift-race | Gunther race route | SH | missing | low | S | next | Promoted 2026-12-22 21:41, the queue is nearly dry. Ordered checkpoint data. |
+| rift-race | Gunther race route | SH | missing | low | S | review | #1125, finished 2026-12-22, committed on codex/rift-race, diff read and good; not built by the manager. Gunther in `world.races`, plus a particle switch in `world.rift_orbs`. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
 
 ### Events (Diana/mythological, Jerry, Spooky, etc.)
@@ -886,11 +904,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
 | nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | nav-races | Race and parkour waypoint routes | SH | missing | med | M | done | #905, PR #909 (`world.races`: Dungeon Hub race timing, bests and splits, own routes, Deep Caverns layers). Needs recording. |
-| nav-tia | Tia relay waypoint guidance | SH | missing | low | S | review | #1113, finished 2026-12-22, committed on codex/nav-tia, diff read and good: `world.tia_relays`, places learned by the player; adds api `MenuClick`, `Sounds.watchAll`, `Party.localId`. New card: needs the full client game test. |
+| nav-tia | Tia relay waypoint guidance | SH | done | low | S | done | PR #1138 (#1113). `world.tia_relays`, relay places learned by the player. Live check pending. |
 | nav-trevor | Trevor hunt and pelt animal guidance | SH/SB | partial | med | M | done | #866, PR #875 (2026-12-22): `combat.trevor`, 13 patterns (12 OBSERVED), Theodolite readings intersected into one spot, zones learned on visits; needs recording for cooldown, tab timer and chat variants. |
 | nav-barn | Treasure Hunter and Hungry Hiker clues | SB | missing | med | M | done | #895, PR #902 (`world.barn_clues`): 23 riddles and 8 Hiker foods, Skyblocker hint and want lines OBSERVED; treasure coordinates blank until wiki or recording (playtest step); needs recording |
 | nav-mushrooms | Glowing Mushroom identification | SB | done | low | M | done | PR #1050 (#1044). `world.glowing_mushrooms`. Needs recording. |
-| nav-etherwarp | Etherwarp landing preview | Odin | missing | high | M | blocked | #489. Needs api: platform block ray (~60 blocks) or blockAt, plus sneaking and eye position on PlayerPosition; brief ready at the manager. Target block outline, fail colour when the warp would fail. Visual only. Promoted 2026-12-17 15:27 to keep 10 queued. |
+| nav-etherwarp | Etherwarp landing preview | Odin | missing | high | M | review | #489, finished 2026-12-22, committed on codex/nav-etherwarp, diff read and good; not built by the manager. `combat.etherwarp`; adds api `VisibleBlocks.etherwarp`, `AbilityLore`, `visibleTarget`. Needs the client game test. |
 | nav-route-tools | Route optimiser and structure-check route | CW | done | low | M | done | PR #1109 (#1094). `/sbu route optimize` and `structure`; adds `Waypoints.append`. |
 | nav-line | Guide line to typed coordinates | CW | missing | med | S | done | PR #818 (merged 2026-12-21). In batch PR #818 (local gate 6,356 tests and game test 616 checks green; merge on green CI); game test passed in the first gate. #800: built, committed on codex/nav-line; held for the client game test (another worker's game test held the window 2026-12-21 18:50). #800, started 2026-12-21 18:36. Brief ready 2026-12-21 (G:\sbu-manager\briefs\nav-line.md): `world.guide_line`, `/sbu line`; adds a command in platform, so it needs the client game test. SkyHanni's /shnavigate path-finds and stays ahead there. Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); Command draws a line to x [y] z; clears on arrival. |
 
@@ -938,14 +956,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-zoom | Camera zoom key | SS | missing | med | S | done | PR #916 (2026-12-22 04:45 batch): `everyday.zoom`, `/sbu zoom`, experimental `api.render.CameraZoom`/`ZoomEnded`, optional FOV and mouse mixins; client game test zoom checks green. Needs a live check. |
 | qol-warp-alias | Short warp commands such as /garden | SS | missing | med | S | done | Merged in batch PR #832 (2026-12-21 21:20; game test ran: no Minecraft client was open). Fix landed on codex/qol-warp-alias 2026-12-21 20:58 (declared check reads the tree root; stray log dropped); worker game test 566 checks green; manager gate build green but the client game test was skipped because a Minecraft client was running, so it waits for the next run with no game running. Relaunched 2026-12-21 20:32 with G:\sbu-manager\briefs\qol-warp-alias-fix.md (declared-command check vs the permission-filtered tree; drop committed platform/logs/latest.log).  Held 2026-12-21 19:25: built after a manager fix (26.4 has no `getCommands()`; the declared check now parses through `commandSuggestions()`), committed on codex/qol-warp-alias, but the client game test fails 2 checks ("declared alias saved", "server command wins [warp garden]"): the declared-command check is wrong. Relaunch with a fix brief next run. #798, started 2026-12-21 18:36. Brief ready 2026-12-21 (G:\sbu-manager\briefs\qol-warp-alias.md): `everyday.warp_alias`, new experimental `api.command.CommandAliases`, core and platform; changes typed commands, so it needs the client game test. Closer to M than S. Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); Typed client command maps to one /warp; skip names Hypixel already owns. |
 | qol-resource-pack | Keep the SkyBlock resource pack between servers | SS | missing | med | S | next | Brief ready 2026-12-21 (G:\sbu-manager\briefs\qol-resource-pack.md): `performance.resource_pack`, GREY, off by default; held for Marc: it answers the server pack status without the reload (Skysoft does the same), a rules call. Promoted 2026-12-21 15:45 to keep 10 queued (no input handling, no UI styling); brief still to write. Avoid repeated pack reloads on lobby changes. |
-| qol-hud-fixes | Vanilla HUD fixes for hearts and crosshair | SS | missing | low | S | review | #1116, finished 2026-12-22, committed on codex/qol-hud-fixes, diff read and good: `performance.hud_fixes`, off by default; adds api `HudFixes`. Needs the client game test (in `-PsbuSlots`). |
+| qol-hud-fixes | Vanilla HUD fixes for hearts and crosshair | SS | done | low | S | done | PR #1138 (#1116). `performance.hud_fixes`, off by default. Live check pending. |
 | qol-hide-recipe | Hide recipe book and 2x2 crafting grid on SkyBlock | SS | done | low | S | done | PR #1079 (#1073). `items.inventory_tidy`, off by default, recipe book only; adds api `InventoryParts`. The 2x2 crafting grid waits for Marc (docs/review-sheet.md item 6; the brief has the design). |
 | qol-screenshots | Screenshot manager and clipboard copy | SS | done | low | M | done | PR #1109 (#1097). `everyday.screenshots`, off by default; adds api `Screenshots`. Gallery and editor absent. Pasting needs a check on each OS. |
 | qol-dropped-scale | Dropped item size by rarity | SS | done | low | S | done | PR #1079 (#1072). `performance.drop_size`, off by default; adds api `DropSizes`. Needs a live check (which drops carry a rarity). |
 | qol-block-overlay | Custom targeted block outline | SS | done | low | S | done | PR #1098 (#1089). `world.block_outline`, off by default; adds api `BlockOutlines`. |
 | qol-island-clouds | Hide clouds on chosen islands | SO | done | low | S | done | PR #1039 (#1037). `performance.sky`, off by default; adds `RenderLimits.Sky`. Live look and Sodium/Iris unchecked. |
 | qol-mute-stereo | Mute Stereo Pants music from other players | SO | done | low | S | done | PR #1071 (#1068). `performance.stereo`, off by default; adds `Sounds.quietWorn`. Needs a live check (fast runners, glass, real note blocks near a wearer). |
-| qol-text-replace | Replace text anywhere on screen | SO | missing | low | M | review | #1115, finished 2026-12-22, committed on codex/qol-text-replace, main code read: `everyday.text_replace`, `/sbu replace`; adds api `TextRewrites`. Merging: `ItemHooks` overlaps with custom item looks (#1106), check a renamed item's tooltip with a rule on. Needs the client game test. |
+| qol-text-replace | Replace text anywhere on screen | SO | done | low | M | done | PR #1138 (#1115). `everyday.text_replace`, `/sbu replace`. Behind SkyOcean on a visual editor. |
 | qol-player-animals | Render players as animals | SO | missing | low | L | todo | Cosmetic; fits the client cosmetics track. |
 | qol-auto-announce | Automatic party or chat announcements on game events | Odin/SO/SS | missing | low | S | skip | Hypixel rules: chat sent with no input (Odin ~15 announces, SO Mineshaft/Hotspot auto modes, Skysoft rare drops). Offer click or key to share only. |
 | qol-party-transfer | Automatic party transfer on chat request | CW | missing | low | S | skip | Sends /p transfer in reaction to another player's chat. |

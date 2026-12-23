@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.chat;
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -188,6 +189,8 @@ public final class ChatPatterns {
         catalog.observed(io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SOURCE,
                 io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.PREFIX);
         catalog.observed("Skyblocker ThreeWeirdos.java", WeirdoPatterns.NPC);
+        catalog.observed("SkyHanni Relay.kt", RelayPatterns.JOBS.toArray(TextPattern[]::new));
+        catalog.observed("SkyHanni TiaRelayWaypoints.kt", RelayPatterns.FINISHED);
         catalog.observed("SkyHanni DungeonChatFilter.kt", WeirdoPatterns.SOLVED);
         catalog.observed("Odin PuzzleSolvers.kt (failRegex, any puzzle)", WeirdoPatterns.FAILED);
         // The clauses split an NPC's sentence into logical parts. No reference reads clauses: Skyblocker

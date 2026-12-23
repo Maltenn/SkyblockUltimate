@@ -55,6 +55,7 @@ export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1
 xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" ./gradlew :platform:runClientGameTest -PsbuNotes
 ```
 
+The short `-PsbuSlots` run also checks vanilla crosshair and attack indicator positions, camera views and heart rows.
 `-PsbuSlots` (slot marks, menu panels, shops, Garden map, share and prompt keys, sound picker) takes about 2.5 minutes,
 `-PsbuNotes` takes about a minute, `-PsbuEditor` (every activity in the HUD editor, no cards overlapping) about 90
 seconds. If the log says "Failed to create backend OpenGL", the client waits

@@ -208,3 +208,4 @@ open wiki page of item > items.wiki
 bigger text > items.gui_scale
 rename my sword > items.custom_look
 custom item skin > items.custom_look
+ghost recipe in crafting table > items.crafting_helper

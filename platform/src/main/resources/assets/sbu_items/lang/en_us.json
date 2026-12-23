@@ -740,5 +740,6 @@
   "skyblockultimate.choice.items.wiki.destination.custom": "Own address",
   "skyblockultimate.choice.items.wiki.destination.fandom": "Fandom",
   "skyblockultimate.setting.prices.valuation.words": "ironman stranded bingo npc prices value",
-  "skyblockultimate.feature.items.custom_look.words": "rename item skin glint texture model cosmetic custom name change look sword"
+  "skyblockultimate.feature.items.custom_look.words": "rename item skin glint texture model cosmetic custom name change look sword",
+  "skyblockultimate.feature.items.crafting_helper.words": "ghost items recipe grid place craft table manual"
 }

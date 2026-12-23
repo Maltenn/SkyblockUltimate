@@ -1,5 +1,30 @@
 # Everyday HUD
 
+## Text replacements (`everyday.text_replace`)
+
+On by default on SkyBlock. Nothing changes until you add a rule. Try
+`/sbu replace add red apple => &aPear`. Both “Red Apple!” and “✦red apple” now
+show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
+to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
+
+The first matching position wins, then the longest phrase there, then list order.
+Replacement text is never matched again. The start of a match supplies its colour,
+formatting, hover and click. The next untouched character resumes its own style.
+Rules see streamer aliases. A change that would restore a masked value is discarded.
+Lines that run commands on click are protected, as are local chat feedback, typed text,
+signs, mod screens and cards. Full-message copy, search, recordings and game readers
+keep the original. Copying just the visible wrapped row still copies that row.
+
+Only the displayed sidebar rows, tab names, chat, item tooltips and name tags participate.
+Server menus always keep the item title. Mod tooltip additions, including prices, are
+outside the pass. The current account's rules survive warps and profile changes.
+A damaged file under `config/skyblockultimate/text-replacements/` is set aside
+with a unique `.damaged-` suffix and the list starts empty.
+
+Each active place indexes literals by first code point and remembers 128 lines of
+offsets, without holding click or hover data. Lines over 4,096 UTF-16 units or edits
+exceeding 256 matches or 8,192 output units are left alone. No game pattern is needed.
+
 ## Copy screenshots (`everyday.screenshots`)
 
 Turn on **Copy screenshots** in Settings on SkyBlock. Press your normal screenshot key
@@ -2831,6 +2856,19 @@ in `/sbu diagnostics` too. There is no key trigger, alert or HUD card.
 ### Not verified yet
 
 Check how switching feels on Hypixel and test alongside another mod that changes the same key.
+
+## Chat motion (`everyday.chat_motion`)
+
+New lines slide up at the bottom of chat. Each visible row adds one line of travel to the
+distance still to go, up to two lines. Four or more rows in a GUI tick settle immediately,
+including wrapped messages. The input slides up four pixels inside its well when chat opens.
+Both switches default on for SkyBlock. They share a 120 ms duration (60–250 ms).
+Reduce motion stops both immediately.
+
+The panel and tabs stay fixed. Styled and vanilla text, outlines and count chips move inside
+the chat bounds. Hover, click and right-click copy use the drawn position. Scrolling, peeking,
+switching tabs, rewrapping, merging repeats and restoring history cancel travel. A warp starts
+with no pending motion. Only local display geometry changes.
 
 ## Chat peek (`everyday.chat_peek`)
 

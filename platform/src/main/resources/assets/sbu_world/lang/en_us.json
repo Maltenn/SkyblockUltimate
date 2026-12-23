@@ -558,5 +558,6 @@
   "skyblockultimate.setting.world.waypoint_style.shared": "Shared coordinates only",
   "skyblockultimate.setting.world.waypoint_style.helpers": "Souls, effigies and clues only",
   "skyblockultimate.feature.world.waypoints.words": "marker beacon saved location point poi coordinates add colour waypoint beams",
-  "skyblockultimate.setting.world.waypoints.beams": "Light beams"
+  "skyblockultimate.setting.world.waypoints.beams": "Light beams",
+  "skyblockultimate.feature.world.tia_relays.words": "ninth relay tia the fairy pitch wolf whine chip fairy soul quest"
 }

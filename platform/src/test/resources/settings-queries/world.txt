@@ -104,3 +104,4 @@ turn off waypoint beams > world.waypoints
 make waypoints smaller > world.waypoint_style
 beacon beam height > world.waypoint_style
 waypoint text size > world.waypoint_style
+tia relay quest > world.tia_relays

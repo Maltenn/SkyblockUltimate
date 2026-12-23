@@ -86,6 +86,7 @@ final class SlotMarksGameTest {
                 c.resizeGui();
             });
             superpairs();
+            tiaRelays();
             chestReveal();
             equipment();
             garden();
@@ -166,6 +167,39 @@ final class SlotMarksGameTest {
         hover(20, false);
         apart("superpairs preview");
         context.takeScreenshot("sbu-superpairs-hover");
+        close();
+    }
+
+    private void tiaRelays() {
+        context.runOnClient(c -> mod.session().accept(new Facts.Chat(
+                GameText.of("[NPC] Tia the Fairy: The next relay is in the castle ruins!"), false)));
+        var chest = new SimpleContainer(54);
+        for (int i = 10; i <= 13; i++) {
+            var stack = plain(Items.PAPER, "Chip", "Hear!");
+            stack.setCount(8);
+            chest.setItem(i, stack);
+        }
+        openMenu(chest, "Network Relay");
+        context.runOnClient(c -> {
+            var menu = c.player.containerMenu;
+            var state = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            var marks = mod.services().slotOverlays();
+            for (int i = 10; i <= 11; i++) {
+                c.gameMode.handleContainerInput(menu.containerId, i, 1,
+                        net.minecraft.world.inventory.ContainerInput.PICKUP, c.player);
+                WorldSignals.sound("minecraft:block.note_block.harp", i == 10 ? 1.5f : 1f, 1,
+                        c.player.getX(), c.player.getY(), c.player.getZ(), false);
+            }
+            check.accept("Relay ranks the two right-clicked chips by pitch",
+                    marks.menuSlotDecoration(state.item(10).orElseThrow(), state)
+                            .flatMap(m -> m.text()).orElse("").equals("#2")
+                    && marks.menuSlotDecoration(state.item(11).orElseThrow(), state)
+                            .flatMap(m -> m.text()).orElse("").equals("#1"));
+            check.accept("Relay highlights the next unheard chip",
+                    marks.menuSlotDecoration(state.item(12).orElseThrow(), state)
+                            .filter(m -> m.highlight().isPresent()).isPresent());
+            mod.session().accept(new Facts.Chat(GameText.of("You completed the maintenance on the relay!"), false));
+        });
         close();
     }
 

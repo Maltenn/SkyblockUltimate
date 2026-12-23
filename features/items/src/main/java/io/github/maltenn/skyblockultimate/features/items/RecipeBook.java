@@ -50,7 +50,9 @@ public final class RecipeBook implements Feature {
             var details = new RecipeBookDetails(recipes, prices, context.service(CraftCosts.class),
                     settings, context.service(Values.class), context.service(InventoryQuery.class));
             var menu = new RecipeBookModel(index, request, results, details, settings,
-                    waypoints(context), fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null);
+                    waypoints(context), fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null,
+                    settings.get(CraftChoices.ENABLED) ? context.service(java.time.InstantSource.class) : null,
+                    context.service(MenuPanels.class)::refresh);
             context.service(ClientMenus.class).open(context.featureId(), menu).ifPresent(handle -> {
                 screen = handle;
                 menu.opened();

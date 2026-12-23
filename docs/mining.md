@@ -1802,7 +1802,9 @@ single find goes first. A damaged book starts empty.
 
 Only the five ordinary Hollows zones qualify. The Nucleus, structure areas, unknown
 areas and breaks within 16 blocks of a known structure location are excluded. The seven
-Hollows glass and pane colours come from BlockTable. Breaks are client predictions.
+Hollows glass and pane colours come from BlockTable. A break counts when the client predicts it, or
+when the server removes the gem block under your crosshair, because mining islands break blocks on
+the server. Blocks broken by Mining Spread or by other players do not count.
 Stained-glass use on a support excludes adjacent cells in that lobby because the client
 doesn't confirm placement or the clicked face. Identical decorative glass outside known
 structures can still produce a single find.

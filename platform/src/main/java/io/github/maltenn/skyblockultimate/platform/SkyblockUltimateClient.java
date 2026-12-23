@@ -62,6 +62,7 @@ import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkCapture;
@@ -72,6 +73,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
@@ -98,6 +100,7 @@ import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.HudFixHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
@@ -330,6 +333,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services = new StandardServices(kernel, session.values(), hud.runtime(), Clock.systemUTC(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
+        services.textRewrites().account(Minecraft.getInstance().getUser().getProfileId());
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
@@ -399,6 +403,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.events()::post, () -> session.context().onSkyblock()
                 && kernel.features().state(BazaarKey.ID) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 this::openBazaar);
+        itemKeys.emptyRecipe(() -> {
+            if (kernel.features().state(Id.of("items.crafting_helper")) != FeatureState.ACTIVE
+                    || kernel.services().get(SkyblockState.class).menu()
+                    .filter(menu -> menu.type().equals("craft_item")).isEmpty()) return false;
+            services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", "@craft"));
+            return true;
+        });
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
@@ -433,6 +444,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         capture.register();
         DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
+        TextRewriteHook.install(services.textRewrites());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
@@ -560,7 +572,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks.register();
         ItemLookHook.install(
                 services.itemLooks(), itemHooks.bridge(), items::catalog,
-                () -> session.values().get(DisplayMasks.STREAMER).orElse(false));
+                () -> session.values().get(DisplayMasks.STREAMER).orElse(false),
+                hud.clock()::reducedMotion);
         hud.painter().setSeenSkins(itemHooks.bridge().skins());
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;
@@ -600,11 +613,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
+        HudFixHook.install(services.hudFixes());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         TeleportHook.install(services.cameraGlides(), itemHooks.bridge(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
+        ChatMotionHook.install(services.chatMotion());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */

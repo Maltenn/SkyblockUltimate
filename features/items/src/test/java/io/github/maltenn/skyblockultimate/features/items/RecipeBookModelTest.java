@@ -64,13 +64,27 @@ class RecipeBookModelTest {
         var request = RecipeBookCommand.run(input);
         var index = RecipeBookSearch.index(recipes, game.prices());
         var model = new RecipeBookModel(index, request, index.find(request), details, settings,
-                game.services().waypoints(), viewed::add, () -> {}, () -> {});
+                game.services().waypoints(), viewed::add, () -> {}, () -> {}, () -> Instant.EPOCH, () -> {});
         menu = model;
         model.opened();
     }
 
     private MenuItem slot(int i) {
         return menu.items().stream().filter(s -> s.slot() == i).findFirst().orElseThrow();
+    }
+
+    @Test void guidePinsExactRowAndReturnsToItFromSearch() {
+        open("blade @craft");
+        var choice = CraftChoices.SESSION.of(game.session().values());
+        assertNull(choice.current(recipes, 0));
+        menu.click(41, 0);
+        assertEquals("Unpin recipe", slot(41).name());
+        menu.search("test");
+        menu.click(50, 0);
+        assertEquals("BLADE", slot(0).skyblockId().orElseThrow());
+        assertTrue(slot(0).lore().contains("Pinned"));
+        menu.click(0, 0);
+        assertEquals(recipes.producing("BLADE").getFirst(), choice.current(recipes, 0));
     }
 
     @Test void gridPriceStockAlternativesAndHistory() {

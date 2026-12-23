@@ -9,6 +9,7 @@ source are marked in each report.
 
 | Report | Covers |
 | --- | --- |
+| [parity-gaps.md](parity-gaps.md) | Missing features and options across eight reference mods, source checks and ten recommended jobs |
 | [rendering.md](rendering.md) | Sodium, Iris, ImmediatelyFast, Entity Culling, More Culling, Enhanced Block Entities, and how Minecraft 26.x renders now |
 | [cpu-memory-startup.md](cpu-memory-startup.md) | Lithium, FerriteCore, ModernFix, Krypton, C2ME, spark, Fabric event dispatch, Java 25 techniques |
 | [commercial-clients.md](commercial-clients.md) | Lunar, Badlion, Feather (now Dawn), LabyMod 4, Essential, OptiFine: performance claims, UX, cosmetics, Hypixel limits |

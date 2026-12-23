@@ -157,3 +157,5 @@ too many things on screen > everyday.hud_layer
 cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
+replace words in chat > everyday.text_replace
+smooth chat > everyday.chat_motion

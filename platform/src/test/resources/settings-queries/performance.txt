@@ -38,3 +38,5 @@ stereo pants > performance.stereo
 annoying music pants > performance.stereo
 smooth aotv > performance.smooth_teleport
 smooth teleport > performance.smooth_teleport
+center crosshair > performance.hud_fixes
+crosshair in f5 > performance.hud_fixes

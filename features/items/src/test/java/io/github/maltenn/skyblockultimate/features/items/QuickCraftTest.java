@@ -153,6 +153,9 @@ class QuickCraftTest {
 
     @Test
     void dimsWhatTheGuardWouldStop() {
+        CraftChoices.SESSION.of(harness.session().values()).select(
+                harness.services().recipes().producing("HYPERION").getFirst(),
+                Instant.parse("2026-12-14T12:00:00Z").toEpochMilli());
         harness.prices().name("GEM", "Blue Gem").lowestBin("GEM", 50_000);
         var blade = ItemReader.read(Map.of("id", "HYPERION"), "Crafted Blade",
                 List.of("LEGENDARY SWORD", "Click to craft!"), 1).orElseThrow();
@@ -162,6 +165,7 @@ class QuickCraftTest {
                 slot(34, null, "Relic", "LEGENDARY", "Click to craft!"));
         var contents = new MenuContents(Optional.of(menu), List.of(blade));
         open(contents);
+        assertTrue(harness.services().slotOverlays().guide(10, menu).isPresent());
         assertTrue(dim(menu, 16));
         assertTrue(!dim(menu, 23), "the grid's own result");
         assertTrue(!dim(menu, 25), "cheap");

@@ -32,6 +32,11 @@ public final class ItemLookRegistry implements ItemLooks {
     private Predicate<String> drawable;
     private Function<String, List<String>> suggestions;
     private boolean touched;
+    private Armor armor;
+    private boolean hasArmor;
+
+    public void installArmor(Armor options) { armor = options; }
+    @Override public Armor armor() { return armor; }
 
     public ItemLookRegistry(Path folder, Executor io, Consumer<String> problems) {
         this.folder = folder;
@@ -42,16 +47,24 @@ public final class ItemLookRegistry implements ItemLooks {
     public void install(UUID account, Predicate<String> models, Function<String, List<String>> complete) {
         flush();
         entries.clear();
+        hasArmor = false;
         file = folder.resolve(account + ".json");
         drawable = models;
         suggestions = complete;
         try {
-            AtomicFiles.read(file, bytes -> true).ifPresent(bytes -> {
-                Data data = gson.fromJson(new String(bytes, UTF_8), Data.class);
-                if (data.version == 1 && valid(data.looks)) entries.putAll(data.looks);
-            });
+            AtomicFiles.read(file, bytes -> decode(bytes) != null).ifPresent(bytes -> replace(decode(bytes)));
         } catch (IOException | RuntimeException e) {
             problems.accept("Cannot read item looks: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** Null when damaged, so the previous save is read instead. */
+    private Map<String, Look> decode(byte[] bytes) {
+        try {
+            Data data = gson.fromJson(new String(bytes, UTF_8), Data.class);
+            return (data.version == 1 || data.version == 2) && valid(data.looks) ? data.looks : null;
+        } catch (RuntimeException damaged) {
+            return null;
         }
     }
 
@@ -73,6 +86,14 @@ public final class ItemLookRegistry implements ItemLooks {
 
     public boolean empty() { return active == null || entries.isEmpty(); }
 
+    public boolean armorActive() { return active != null && hasArmor; }
+
+    private void replace(Map<String, Look> looks) {
+        entries.clear();
+        entries.putAll(looks);
+        hasArmor = looks.values().stream().anyMatch(Look::hasArmor);
+    }
+
     public Look find(String uuid) {
         if (empty()) return null;
         Look look = entries.get(uuid);
@@ -89,8 +110,7 @@ public final class ItemLookRegistry implements ItemLooks {
         @Override public void set(Map<String, Look> looks) {
             if (active != this || !available()) return;
             if (!valid(looks)) throw new IllegalArgumentException("Invalid item looks");
-            entries.clear();
-            entries.putAll(looks);
+            replace(looks);
             save();
         }
 
@@ -100,7 +120,7 @@ public final class ItemLookRegistry implements ItemLooks {
     }
 
     private void save() {
-        saves.later(file, gson.toJson(new Data(1, entries)).getBytes(UTF_8));
+        saves.later(file, gson.toJson(new Data(2, entries)).getBytes(UTF_8));
         touched = false;
     }
 

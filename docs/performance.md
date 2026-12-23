@@ -700,6 +700,28 @@ while off? That decision stays with Marc. Custom icons, duration bars, effect
 names as values or triggers, island rules and night vision brightness are
 outside this feature.
 
+## Vanilla HUD fixes (`performance.hud_fixes`)
+
+Off by default. Applies in any world. Each switch works independently.
+
+- **Centre crosshair and attack indicator** (on). Snap the crosshair, full indicator and
+  cooldown background to whole framebuffer pixels. The fill uses the background's origin.
+  If the sprite and window have opposite parity, either edge is half a physical pixel from
+  perfect symmetry. Ties go right and down to keep the sprite sharp.
+- **Show crosshair in back view** (off). Front view stays hidden. The debug crosshair,
+  spectator rules and hidden HUD stay vanilla.
+- **Steady vanilla hearts** (on). Stop regeneration lift and low-health shake. Keep damage
+  blinking, half hearts and the game's status colours.
+- **Extra hearts as a gold count** (on). A gold `+2.5` beside the row means two and a half
+  absorption hearts. All real hearts stay visible and armour stays in place. Zero adds
+  nothing. If the count cannot fit, the normal extra hearts return.
+
+Both heart switches apply only to vanilla hearts. The SkyBlock health bar keeps its own
+absorption and animation. No health, targeting, attack timing or network changes.
+The experimental `HudFixes` service holds the latest open request. The Boolean
+`performance.hud_fixes_available` reports both mixin markers and known failures while enabled.
+The short `-PsbuSlots` client test reads sprite positions, heart rows and the extra count.
+
 ## Held item (`performance.held_item`)
 
 Off by default, SAFE. On SkyBlock, turn it on to shrink first-person items to

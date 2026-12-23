@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
@@ -73,6 +74,7 @@ public final class WorldSignals implements Particles {
     private boolean changesFailed;
     private boolean attackFailed;
     private boolean clickFailed;
+    private boolean menuClickFailed;
     private boolean entityFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
     private VarHandle pitch;
@@ -82,6 +84,22 @@ public final class WorldSignals implements Particles {
     private boolean breakFailed;
     private int blockTick = -1;
     private InteractionHand blockHand;
+
+    public static void menuClick(Player player, int slot, int button) {
+        var hook = current;
+        if (hook == null || hook.menuClickFailed || slot < 0) return;
+        try {
+            if (player == Minecraft.getInstance().player && hook.active.getAsBoolean()
+                    && hook.kernel.events().hasSubscribers(MenuClick.class)
+                    && player.containerMenu != player.inventoryMenu && slot < player.containerMenu.slots.size()
+                    && player.containerMenu.getSlot(slot).container != player.getInventory()) {
+                hook.kernel.events().post(new MenuClick(slot, button, System.currentTimeMillis()));
+            }
+        } catch (RuntimeException | LinkageError error) {
+            hook.menuClickFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Menu click observations disabled", error);
+        }
+    }
 
     WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active) {
         this.kernel = kernel;
@@ -322,6 +340,11 @@ public final class WorldSignals implements Particles {
             public Subscription watch(Set<String> ids) {
                 return WorldSignals.watch(notes, ids);
             }
+
+            @Override
+            public Subscription watchAll() {
+                return WorldSignals.watch(notes, Set.of("*"));
+            }
         };
     }
 
@@ -386,7 +409,7 @@ public final class WorldSignals implements Particles {
         if (hook == null || hook.soundFailed || !Minecraft.getInstance().isSameThread()
                 || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return;
         String id = sound.getIdentifier().toString();
-        if (!hook.notes.containsKey(id)) return;
+        if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return;
         if (hook.pitch == null) {
             var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
             hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
@@ -399,7 +422,7 @@ public final class WorldSignals implements Particles {
     public static void sound(String id, float pitch, float volume, double x, double y, double z, boolean relative) {
         WorldSignals hook = current;
         if (hook != null && !hook.soundFailed && Minecraft.getInstance().isSameThread()
-                && hook.notes.containsKey(id) && hook.active.getAsBoolean()) {
+                && (hook.notes.containsKey(id) || hook.notes.containsKey("*")) && hook.active.getAsBoolean()) {
             hook.kernel.events().post(new SoundHeard(id, pitch, volume, new Vec3(x, y, z),
                     relative, System.currentTimeMillis()));
         }

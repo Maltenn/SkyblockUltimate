@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Blocks;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Surface;
 import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
@@ -42,16 +44,17 @@ public final class DisplayMaskHook {
         display = decorators;
         registry = masks;
         skyblock = onSkyblock;
-        Runnable refresh = () -> {
-            var client = Minecraft.getInstance();
-            if (client != null && client.gui != null && client.gui.hud != null) {
-                var chat = client.gui.hud.getChat();
-                if (chat instanceof ChatStyle.View view) view.sbu$refresh();
-                else chat.rescaleChat();
-            }
-        };
-        masks.onRefresh(refresh);
-        display.onRefresh(refresh);
+        masks.onRefresh(DisplayMaskHook::refreshChat);
+        display.onRefresh(DisplayMaskHook::refreshChat);
+    }
+
+    static void refreshChat() {
+        var client = Minecraft.getInstance();
+        if (client != null && client.gui != null && client.gui.hud != null) {
+            var chat = client.gui.hud.getChat();
+            if (chat instanceof ChatStyle.View view) view.sbu$refresh();
+            else chat.rescaleChat();
+        }
     }
 
     public static Blocks blocks() {
@@ -73,7 +76,8 @@ public final class DisplayMaskHook {
 
     public static GuiMessage display(GuiMessage message) {
         chatReached = true;
-        if (!enabled() && (display == null || display.isEmpty())) return message;
+        boolean rewrite = TextRewriteHook.enabled(Place.CHAT) && message.source() != GuiMessageSource.SYSTEM_CLIENT;
+        if (!rewrite && !enabled() && (display == null || display.isEmpty())) return message;
         Component original = message.content();
         String line = GameTexts.plain(original);
         boolean local = line.startsWith("[SBU] ");
@@ -97,6 +101,7 @@ public final class DisplayMaskHook {
                 LoggerFactory.getLogger("skyblockultimate").warn("Chat decorations unavailable", error);
             }
         }
+        if (rewrite && !local) masked = rewrite(Surface.CHAT, Place.CHAT, line, masked);
         return masked == original ? message : new GuiMessage(message.addedTime(), masked,
                 message.signature(), message.source(), message.tag());
     }
@@ -106,8 +111,24 @@ public final class DisplayMaskHook {
     }
 
     public static Component apply(Surface surface, Component original) {
-        if (registry == null || registry.isEmpty()) return original;
-        return rebuild(surface, original, GameTexts.plain(original));
+        Place place = surface == Surface.SIDEBAR ? Place.SIDEBAR : Place.TAB;
+        if (!enabled()) return TextRewriteHook.draw(place, original);
+        String line = GameTexts.plain(original);
+        Component masked = rebuild(surface, original, line);
+        return rewrite(surface, place, line, masked);
+    }
+
+    private static Component rewrite(Surface surface, Place place, String line, Component masked) {
+        Component result = TextRewriteHook.draw(place, masked);
+        if (result == masked || !enabled()) return result;
+        // Even a literal replacement of the alias must not reconstruct a private value.
+        var masks = registry.masks(surface, line);
+        if (masks.isEmpty()) return result;
+        String visible = GameTexts.plain(result);
+        for (var mask : masks) {
+            if (visible.contains(line.substring(mask.start(), mask.end()))) return masked;
+        }
+        return result;
     }
 
     static Component rebuild(Surface surface, Component original, String line) {

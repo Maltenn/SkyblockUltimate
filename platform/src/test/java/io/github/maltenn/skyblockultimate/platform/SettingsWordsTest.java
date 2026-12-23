@@ -52,7 +52,7 @@ class SettingsWordsTest {
     /** Not switches: what these features remember between sessions. */
     private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
             "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
-            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
+            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "world.tia_relays.learned", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
             "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",
             "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
             "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",

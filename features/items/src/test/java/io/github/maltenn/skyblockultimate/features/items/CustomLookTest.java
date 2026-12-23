@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Glint;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks.Look;
@@ -122,6 +123,132 @@ class CustomLookTest {
         assertFalse(looks.saved().isEmpty());
     }
 
+    private void armor() {
+        looks.installArmor(new ItemLooks.Armor() {
+            @Override public boolean supports(String uuid, String slot, String kind) {
+                return uuid.equals("one") ? kind.equals("head") : slot.equals("chestplate") && !kind.equals("head");
+            }
+            @Override public boolean trim(ItemLooks.Trim trim) {
+                return trim.equals(new ItemLooks.Trim("gold", "spire"));
+            }
+            @Override public boolean head(String id) { return id.equals("MASK"); }
+            @Override public List<String> choices(String field, String prefix) {
+                return List.of(switch (field) {
+                    case "head" -> "MASK";
+                    case "material" -> "gold";
+                    default -> "spire";
+                });
+            }
+        });
+    }
+
+    @Test void clockAndReducedMotion() {
+        var colors = List.of(0xff0000, 0x00ff00, 0x0000ff);
+        var loop = new ItemLooks.Dye(colors, 3000, false);
+        assertEquals(0x808000, loop.color(500, false));
+        assertEquals(0x00ff00, loop.color(1000, false));
+        assertEquals(0x800080, loop.color(2500, false));
+        assertEquals(0xff0000, loop.color(3000, false));
+        var bounce = new ItemLooks.Dye(colors, 4000, true);
+        assertEquals(0x0000ff, bounce.color(2000, false));
+        assertEquals(0x008080, bounce.color(6500, false));
+        assertEquals(0x00ff00, bounce.color(7000, false));
+        assertEquals(0xff0000, bounce.color(7000, true));
+        assertEquals(0xff0000, bounce.color(8000, false));
+    }
+
+    @Test void wornAndHeldShareHistoryAndLeaveFactsAlone() {
+        armor();
+        var values = game.kernel().services().get(Values.class);
+        var real = ItemReader.read(Map.of("id", "ARMOR", "uuid", "two", "color", "1:2:3"),
+                "Real", List.of(), 1).orElseThrow();
+        try (var chest = values.publish(SkyblockValues.ARMOR_CHESTPLATE)) {
+            chest.set(real);
+            assertFalse(looks.armorActive());
+            run("chestplate dye #00ff00");
+            assertTrue(looks.armorActive());
+            assertEquals(0xff00, looks.find("two").dye().color(123, false));
+            run("chestplate dye #000000 #ffffff 2.5 bounce");
+            run("chestplate trim gold spire");
+            run("chestplate name Coat");
+            run("chestplate undo");
+            assertTrue(run("chestplate list").contains("#FFFFFF 2.5 bounce / trim gold spire"));
+            assertSame(real, values.get(SkyblockValues.ARMOR_CHESTPLATE).orElseThrow());
+            assertNull(looks.find("one"));
+            run("chestplate trim off");
+            assertNull(looks.find("two").trim());
+            run("chestplate dye off");
+            assertFalse(looks.armorActive());
+            assertTrue(looks.empty());
+            run("chestplate undo");
+            game.warp("mini2B", "hub", "Apple", "apple");
+            assertEquals(0x808080, looks.find("two").dye().color(3125, false));
+        }
+        hold("one");
+        run("head mask");
+        run("glint on");
+        assertTrue(run("list").contains("head MASK"));
+        run("head off");
+        assertEquals("", looks.find("one").head());
+        run("undo");
+        assertEquals("MASK", looks.find("one").head());
+        run("reset");
+        assertNull(looks.find("one"));
+    }
+
+    @Test void limitsRejectionsAndCompletion() {
+        assertTrue(run("head MASK").contains("unavailable"));
+        armor();
+        assertTrue(run("boots list").contains("UUID"));
+        assertTrue(run("dye #000000").contains("leather"));
+        assertTrue(run("trim gold spire").contains("trimmable"));
+        assertTrue(run("head stick").contains("texture"));
+        assertTrue(run("head a b").contains("item id"));
+        try (var chest = game.kernel().services().get(Values.class).publish(SkyblockValues.ARMOR_CHESTPLATE)) {
+            chest.set(ItemReader.read(Map.of("id", "ARMOR", "uuid", "two"), "Real", List.of(), 1).orElseThrow());
+            assertTrue(run("chestplate head MASK").contains("helmet"));
+            String six = "#000000 #111111 #222222 #333333 #444444 #555555";
+            run("chestplate dye " + six + " 3600");
+            assertFalse(looks.find("two").dye().bounce());
+            run("chestplate dye #000000 #FFFFFF 0.1 loop");
+            assertEquals(100, looks.find("two").dye().millis());
+            var saved = looks.saved();
+            for (String bad : List.of("trim", "trim gold", "trim gold unknown", "trim missing spire",
+                    "dye", "dye #FFFF", "dye #GGGGGG", "dye #000000 1", "dye " + six,
+                    "dye " + six + " #666666 3", "dye " + six + " NaN", "dye " + six + " 0.099",
+                    "dye " + six + " 3601", "dye " + six + " 3 jump", "dye off 3")) {
+                run("chestplate " + bad);
+                assertEquals(saved, looks.saved(), bad);
+            }
+        }
+        var commands = game.services().modCommands();
+        for (String choice : List.of("helmet head MASK", "chestplate trim gold spire", "boots trim gold",
+                "leggings dye off", "dye #000000 #FFFFFF 3 bounce")) {
+            assertTrue(commands.suggest("look " + choice.substring(0, choice.length() - 1)).contains("look " + choice));
+        }
+    }
+
+    @Test void migrateVersionOne(@TempDir Path dir) throws Exception {
+        var registry = new ItemLookRegistry(dir, Runnable::run, ignored -> {});
+        Files.writeString(dir.resolve(account + ".json"), """
+                {"version":1,"looks":{"one":{"name":[],"glint":"ON","model":"stick"}}}
+                """);
+        install(registry, account);
+        assertEquals(new Look(List.of(), Glint.ON, "stick"), registry.saved().get("one"));
+        var updated = new Look(List.of(), Glint.ON, "stick", new ItemLooks.Dye(List.of(0, 255), 3000, true),
+                new ItemLooks.Trim("gold", "spire"), "MASK");
+        try (var handle = registry.show()) {
+            handle.set(Map.of("one", updated));
+            assertTrue(registry.armorActive());
+        }
+        assertFalse(registry.armorActive());
+        install(registry, account);
+        assertEquals(updated, registry.saved().get("one"));
+        assertFalse(registry.armorActive());
+        registry.show();
+        assertTrue(registry.armorActive());
+    }
+
     @Test void seenItemsSurviveEviction() {
         for (int i = 0; i < 200; i++) {
             hold("item" + i);
@@ -149,5 +276,20 @@ class CustomLookTest {
         Files.writeString(dir.resolve(account + ".json"), "{broken");
         install(registry, account);
         assertTrue(registry.saved().isEmpty());
+    }
+
+    @Test void aDamagedFileFallsBackToThePreviousSave(@TempDir Path dir) throws Exception {
+        var registry = new ItemLookRegistry(dir, Runnable::run, ignored -> {});
+        install(registry, account);
+        var first = Map.of("one", new Look(CustomLook.parse("Blade"), Glint.ON, ""));
+        var file = dir.resolve(account + ".json");
+        for (var bad : List.of("{broken", "", "{\"version\":1}",
+                "{\"version\":1,\"looks\":{\"one\":{\"name\":[],\"glint\":\"NORMAL\",\"model\":\"\"}}}")) {
+            registry.show().set(first);
+            registry.show().set(Map.of("two", new Look(List.of(), Glint.OFF, "")));
+            Files.writeString(file, bad);
+            install(registry, account);
+            assertEquals(first, registry.saved(), bad);
+        }
     }
 }

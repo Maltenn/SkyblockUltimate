@@ -682,5 +682,7 @@
   "skyblockultimate.choice.everyday.zoom.remember.island": "For each island",
   "skyblockultimate.choice.everyday.zoom.remember.session": "Until I close the game",
   "skyblockultimate.choice.everyday.zoom.remember.off": "No",
-  "skyblockultimate.feature.everyday.inventory_hud.words": "show items on screen storage slots free full armor status durability gear card"
+  "skyblockultimate.feature.everyday.inventory_hud.words": "show items on screen storage slots free full armor status durability gear card",
+  "skyblockultimate.feature.everyday.text_replace.words": "rename word nick censor swap custom names chat",
+  "skyblockultimate.feature.everyday.chat_motion.words": "smooth chat animation slide fade scroll"
 }
