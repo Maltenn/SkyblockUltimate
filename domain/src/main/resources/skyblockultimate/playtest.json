@@ -44,7 +44,7 @@
             "No card until the first item is named",
             "Each winning bid line names its item",
             "Card lists every item with the right price",
-            "Only your own win gives a Won line",
+            "Only your own win counts as spent",
             "Usual bid shows after three sales of an item",
             "Card is gone after you leave"
           ],
@@ -221,8 +221,8 @@
             "Optional on Ironman, try shop and market-only crafts"
           ],
           "judge": [
-            "Both costs appear and Shift routes and counts make sense",
-            "No line appears without a recipe",
+            "Shift shows both costs; routes and counts make sense",
+            "No cost line without Shift, or without a recipe",
             "NEU and Hypixel price keys match for all four families",
             "Ironman shows only complete NPC and crafting routes."
           ],
@@ -525,6 +525,7 @@
           "title": "Bazaar",
           "where": "Hub, Bazaar",
           "todo": [
+            "Settings: Bazaar flips panel on, Bazaar daily limit from 0 %",
             "Walk to the Bazaar in the Hub",
             "Open any product",
             "Click Buy Instantly",
@@ -671,7 +672,7 @@
             "Right-click your Abiphone: note title and contacts",
             "Type /wardrobe, hover a set, an empty and a locked slot",
             "Type /pets and hover your pet",
-            "In the Hub, offer George a pet; do not accept",
+            "Offer George (Hub) a pet, hold Shift on it; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
             "If you can, rename a loadout and reopen Loadouts",
@@ -794,7 +795,7 @@
           ],
           "judge": [
             "Enchants are grouped and coloured",
-            "Edited lines end in a small mark; Shift names the feature",
+            "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
             "Slot numbers match the items"
           ],
@@ -1458,6 +1459,7 @@
           "title": "Experiment profit",
           "where": "Private Island, Experimentation Table",
           "todo": [
+            "Settings: Totals beside the table's menus, on",
             "Throw a bottle from the Bottles of Enchanting menu",
             "Play both add-ons and Superpairs, then hover the reward",
             "Claim the rewards",
@@ -1610,12 +1612,13 @@
           "title": "Pet leveling profit",
           "where": "Anywhere, /pets",
           "todo": [
+            "Settings: Best pets beside the Pets menu, on",
             "Hover a pet below level 100, then hold Shift",
             "Open /pets and look at the Pet leveling card",
             "Hover a level 100 pet if you have one"
           ],
           "judge": [
-            "Profit and coins per XP shown, or a clear no-price line",
+            "Shift shows profit and coins per XP, or a no-price line",
             "Card ranks your pets and lists picks",
             "XP to 100 matches the pet XP line"
           ],
@@ -8086,6 +8089,7 @@
           "title": "Strays and Hitman",
           "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
           "todo": [
+            "Settings: Panel with strays and Hitman, on",
             "Record with /sbu record, then type /cf and wait for strays",
             "Click one stray, let another run away",
             "Hover the Rabbit Hitman item, then open it",
@@ -8110,6 +8114,7 @@
           "title": "Chocolate Factory upgrades",
           "where": "Anywhere: /cf on a profile with an upgrade left",
           "todo": [
+            "Settings: Line when the best upgrade is affordable, on",
             "Use an alt or early factory if yours is maxed",
             "Record with /sbu record, then type /cf",
             "Hover an employee you can promote",
@@ -8123,7 +8128,7 @@
             "Best upgrade matches the lowest payback",
             "Gain per second matches the lore change after promoting",
             "No panel, marks or card on a fully maxed factory",
-            "One chat line when an upgrade becomes affordable, no repeat",
+            "One line when an upgrade becomes affordable, no repeat",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"
