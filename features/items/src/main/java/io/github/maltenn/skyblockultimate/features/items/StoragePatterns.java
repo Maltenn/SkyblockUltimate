@@ -17,5 +17,8 @@ final class StoragePatterns {
     static final TextPattern BACKPACK = TextPattern.anchored("menu.storage.backpack_page", "Backpack",
             "\\S.* Backpack \\(Slot #(?<slot>[1-9][0-9]?)\\)",
             "Jumbo Backpack (Slot #2)", "Jumbo Backpack (Slot #6)", "Jumbo Backpack (Slot #4)", "Small Backpack (Slot #12)");
-    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK);
+    /** Source: SkyHanni StorageApi.kt; OBSERVED */
+    static final TextPattern RIFT = TextPattern.anchored("menu.storage.rift_page", "Rift Storage",
+            "Rift Storage(?: \\((?<page>[1-9][0-9]?)/(?<pages>[1-9][0-9]?)\\))?", "Rift Storage (1/2)", "Rift Storage");
+    static final List<TextPattern> ALL = List.of(OVERVIEW, ENDER, BACKPACK, RIFT);
 }

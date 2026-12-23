@@ -26,6 +26,14 @@ public interface ClientMenus {
         List<MenuItem> items();
         /** Plain left (0) or right (1) click on a chest slot. */
         void click(int slot, int button);
+        /**
+         * The one command a left click on this slot stands for, asked at the click. The platform closes the
+         * screen and sends it under the rules of {@link MenuButtons.MenuButton}. Empty leaves the click to
+         * {@link #click}.
+         */
+        default Optional<MenuButtons.MenuButton> command(int slot) { return Optional.empty(); }
+        /** The command of this slot went out; {@link #closed} follows. */
+        default void sent(int slot) {}
         /** Advances one tick while open. */
         default void tick() {}
         /** Optional mark for hosts that support slot decorations. */

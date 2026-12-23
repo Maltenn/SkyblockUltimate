@@ -403,6 +403,13 @@ public final class ElementLayout {
                 // Square since round 8 (a theme that rounds gets round ends); the track is a small well, with a shade
                 // half a pixel deep along its top (one device pixel at GUI scale 2).
                 float r = theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? node.height() / 2 : 0;
+                if (b.progress() >= 1 && b.fill().equals(b.track()) && !ThemeTokens.ACCENT.equals(b.fill())) {
+                    // A plain square of a map, not a meter: one fill without the well's shade, which would
+                    // stripe a picture, as strong as the two fills of a full meter.
+                    int color = theme.color(b.fill()), clear = 255 - (color >>> 24);
+                    out.fillRect(x, y, node.width(), node.height(), 0, Colors.withAlpha(color, 255 - clear * clear / 255));
+                    return;
+                }
                 out.fillRect(x, y, node.width(), node.height(), r, theme.color(b.track()));
                 int shade = theme.color(ThemeTokens.INNER_SHADOW);
                 if (shade >>> 24 != 0 && node.width() > 2 * r) {

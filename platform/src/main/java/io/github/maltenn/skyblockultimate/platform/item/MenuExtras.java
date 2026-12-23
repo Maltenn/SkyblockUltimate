@@ -82,7 +82,7 @@ public final class MenuExtras {
     private final Supplier<Optional<Prices>> prices;
     private final HudHost hud;
     private final ElementLayout layout = new ElementLayout(new MinecraftTextMeasurer());
-    private final MenuSearchState search = new MenuSearchState();
+    private final MenuSearchState search;
     private int boxX;
     private int boxY;
     private int boxWidth;
@@ -103,7 +103,7 @@ public final class MenuExtras {
 
     private final MenuButtonsHost buttons;
 
-    public MenuExtras(MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
+    public MenuExtras(MenuSearchState search, MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
         this.buttons = buttons;
         this.bridge = bridge;
@@ -114,6 +114,8 @@ public final class MenuExtras {
         this.keepSeconds = keepSeconds;
         this.prices = prices;
         this.hud = hud;
+        this.search = search;
+        search.shownWhile(this::searching);
     }
 
     public void register() {

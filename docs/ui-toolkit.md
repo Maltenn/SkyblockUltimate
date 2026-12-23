@@ -439,7 +439,12 @@ The host reads the title, rows and item snapshot when the version changes, forwa
 chest clicks and ticks, and calls `closed()` once. Closing the subscription dismisses it.
 The vanilla container skin applies as configured. These screens bypass live menu capture
 and have no server inventory actions. A model that returns `searchText()` gets a search box above
-the menu and hears each change through `search(text)`.
+the menu and hears each change through `search(text)`. A model that returns `command(slot)` lets a left
+click there send that one command: the platform checks it like a menu button, sends it through the shared
+rate limit, calls `sent(slot)` and closes the screen.
+
+Experimental `api.item.MenuSearch` gives features the words in the search box over menus and the same
+reading of words for items they remember. Panels are asked again when the words change.
 
 ## Menu buttons
 

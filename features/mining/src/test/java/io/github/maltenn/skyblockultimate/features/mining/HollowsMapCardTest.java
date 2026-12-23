@@ -33,7 +33,8 @@ class HollowsMapCardTest {
 
     @Test void equalWidthsAndMergedRuns() {
         var layout = new ElementLayout(new FixedWidthMeasurer());
-        var grid = HollowsMapCard.grid(model);
+        var grid = HollowsMapCard.grid(new HollowsMapModel(model.zones(), model.walked(), model.pins(), model.compass(), model.player(),
+                model.heading(), model.here(), false, "", 3, model.search(), model.missing(), true, HollowsMapModel.NORTH_UP));
         assertEquals(32, grid.children().size());
         var node = layout.layout(grid, Constraints.UNBOUNDED);
         assertEquals(96, node.width());
@@ -69,5 +70,17 @@ class HollowsMapCardTest {
             case Element.Flex f -> count(f.child(), wrapped);
             default -> 0;
         };
+    }
+
+    @Test void theCavesKeepTheMapsSizeAtEverySetting() {
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        for (int size = 2; size <= 5; size++) {
+            var grid = HollowsMapCard.grid(new HollowsMapModel(model.zones(), model.walked(), model.pins(), -1, model.player(), "", model.here(),
+                    false, "", size, null, "", true, HollowsMapModel.NORTH_UP, model.terrain()));
+            var node = layout.layout(grid, Constraints.UNBOUNDED);
+            assertEquals(32 * size, node.width());
+            assertEquals(32 * size, node.height());
+            for (var line : grid.children()) assertEquals(32 * size, layout.layout(line, Constraints.UNBOUNDED).width());
+        }
     }
 }

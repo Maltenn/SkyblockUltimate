@@ -504,6 +504,12 @@ also checks one decode over 100 ticks with a fixed picture.
 | --- | --- | --- |
 | `items.museum` | Read first contents by menu type or title, check profile slot 34 only for paired counters. Index the daily catalogue once. Rank on Museum reads using inventory and saved storage. Cache the panel. Tooltip checks the id map and donation flag. | Dirty tracker save every 1,200 ticks and on deactivate. No requests. |
 
+### Storage search
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `items.storage` | Idle outside storage menus. Item texts are prepared once a page and reused for every key press; 27 full pages take about 2 ms a key. Results are kept until the words, the pages or the prices change. | One label a changed page, `visits` at most once a minute. The pages stay in memory across warps. |
+
 ### Diana loot share
 
 | Feature | Work on change | Idle work |
@@ -525,3 +531,10 @@ on price, inventory, sack or setting changes. No ticking, polling or network req
 | --- | --- | --- |
 | `dungeons.teammates` | One map lookup per player body in the shared mob read, one sight line per visible teammate on every second read. Shapes and distances go out only when they changed. | Bodies are asked for only with a living teammate |
 | `dungeons.livid` | Names of player bodies once per id during the fight. Hidden ids go out only when they changed. | Heartbeats and bodies only during the fight on F5 and M5 |
+
+### Fossil solver
+
+`mining.fossil_solver` checks the title once per menu update. In the excavator it reads 54 panes and one set of lore
+lines, and plans only when the board changed. A plan works out at most about 4,000 small boards (bounded by
+`FossilPlanTest`), 0.3 ms on average on a cloud machine, and remembers them up to 60,000. The slot marks are an array
+lookup. No tick or frame work.

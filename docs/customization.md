@@ -266,6 +266,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
 | [Fossil excavation profit](mining.md#fossil-excavation-profit-miningfossil_profit) | Excavator net, scrap spent and charges | `mining.fossil_profit.enabled` with `.chat`, `.hover_min`, `.scrap_price`, `.dust_value`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.fossil_alert`, `.only_center`, `.hud` |
+| [Fossil solver](mining.md#fossil-solver-miningfossil_solver) | Next tile to dig, possible fossils, chance to finish | `mining.fossil_solver.enabled` with `.panel`, `.shade` |
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
 | [Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) | Daily fossil, count or price, completion and distance label | `mining.fossil_muncher.enabled` with `.hud`, `.chat`, `.remind`, `.predict`, `.marker` |
 | [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
@@ -666,7 +667,7 @@ and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_to
 [Storage previews](prices.md#backpack-and-ender-chest-previews-379) publish
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
-with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and `full`.
 Add-ons read the items themselves from the experimental `StorageStock.STOCK`.
 
 [Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,
@@ -1108,6 +1109,8 @@ jobs and hides labels when no gem is wanted. Filters leave learning on.
 [Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
 [Fossil excavation profit](mining.md#fossil-excavation-profit-miningfossil_profit) tracks completed digs. Under `mining.fossil_`, use `profit`, `profit_per_hour`, `profit_per_dig`, `digs`, `empty_digs`, `finds`, `dust`, `powder`, `charges_used`, `charges_avg`, `charges_left`, `progress`, `scrap_used`, `scrap_found`, `last`, `last_profit`, `top`, `unpriced`, `total`, `digs_total`, `best`, `hidden` and `show`. Listen for `mining.fossil_profit_dig`, `mining.fossil_profit_fossil` and `mining.fossil_profit_valuable`. Fire `mining.fossil_profit_reset` for a fresh session.
+
+[Fossil solver](mining.md#fossil-solver-miningfossil_solver) publishes `mining.fossil_solver_slot`, `mining.fossil_solver_chance`, `mining.fossil_solver_finish`, `mining.fossil_solver_places`, `mining.fossil_solver_needed` and `mining.fossil_solver_fossil` during a dig. Listen for `mining.fossil_solver_found` and `mining.fossil_solver_lost`.
 
 [Timers](everyday.md#timers-497) publish `timers.a_state`, `timers.a_name`, `timers.a_seconds`,
 `timers.a_last_tenths`, `timers.a_best_tenths` and `timers.a_runs` for A, with matching keys
@@ -2031,7 +2034,7 @@ Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (
 
 | Value or trigger | Meaning |
 | --- | --- |
-| `dungeon.room_marks` | Placed and imported here |
+| `dungeon.room_marks` | Placed and imported here, in packs that are on |
 | `dungeon.room_known_secrets` | Learned here with enough finds to show |
 | `dungeon.room_known_left` | Known and still untaken this run, zero in a green room |
 | `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
