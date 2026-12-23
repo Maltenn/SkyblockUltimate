@@ -425,6 +425,22 @@ class WalkedPathBookTest {
     }
 
     @Test
+    void aFileThatCannotBeReadIsNeverReplaced() throws IOException {
+        // A folder in its place fails the same way as a file another program holds.
+        Path file = folder.resolve("the_end.bin");
+        Files.createDirectory(file);
+        warp("combat_3", "mini2B");
+        assertEquals(1, problems.size());
+        teleport(0, 70, 0);
+        walk(30, 0);
+        assertTrue(book.known() > 25, "still learns for now");
+        book.flush();
+        assertTrue(Files.isDirectory(file));
+        assertEquals(1, problems.size(), "" + problems);
+        assertTrue(book.forget(), "the player may still throw it away");
+    }
+
+    @Test
     void readsAndWritesOnTheWorker() {
         aroundTheWall();
         book.flush();

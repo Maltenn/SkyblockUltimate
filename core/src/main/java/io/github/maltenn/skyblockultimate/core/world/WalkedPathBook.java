@@ -52,14 +52,18 @@ public final class WalkedPathBook implements WalkedPaths {
 
     private static final class Known {
         final WalkGraph graph;
+        /** False when the file is there but could not be read: what it holds is worth more than the last minutes. */
+        final boolean saves;
         long saved;
 
-        Known(WalkGraph graph) {
+        Known(WalkGraph graph, boolean saves) {
             this.graph = graph;
+            this.saves = saves;
             saved = graph.version();
         }
     }
 
+    /** @param graph null when the file could not be read */
     private record Loaded(Place place, WalkGraph graph) {}
 
     private final ClientThread thread;
@@ -135,7 +139,7 @@ public final class WalkedPathBook implements WalkedPaths {
         place = next;
         known = next == null ? null : kept.get(next);
         if (next != null && known == null) {
-            if (next.file == null) open(new WalkGraph());
+            if (next.file == null) open(new WalkGraph(), true);
             else load(next);
         }
         attach();
@@ -146,6 +150,7 @@ public final class WalkedPathBook implements WalkedPaths {
         collect();
     }
 
+    /** Null when it is there but cannot be read right now, for example held by another program. */
     private WalkGraph read(Path file) {
         try {
             var bytes = AtomicFiles.read(file, b -> WalkGraph.decode(b) != null);
@@ -153,6 +158,7 @@ public final class WalkedPathBook implements WalkedPaths {
             if (Files.exists(file)) problems.accept("Walked paths in " + file.getFileName() + " are damaged; learning them again");
         } catch (IOException | RuntimeException e) {
             problems.accept("Walked paths could not be read: " + e);
+            return null;
         }
         return new WalkGraph();
     }
@@ -160,13 +166,13 @@ public final class WalkedPathBook implements WalkedPaths {
     private void collect() {
         Loaded ready = known == null ? loaded.getAndSet(null) : null;
         if (ready != null && ready.place.equals(place)) {
-            open(ready.graph);
+            open(ready.graph == null ? new WalkGraph() : ready.graph, ready.graph != null);
             attach();
         }
     }
 
-    private void open(WalkGraph graph) {
-        known = new Known(graph);
+    private void open(WalkGraph graph, boolean saves) {
+        known = new Known(graph, saves);
         kept.put(place, known);
         while (kept.size() > KEPT) kept.pollFirstEntry();
     }
@@ -210,7 +216,7 @@ public final class WalkedPathBook implements WalkedPaths {
 
     private void save() {
         nextSave = ticks + SAVE_TICKS;
-        if (known == null || place.file == null || known.saved == known.graph.version()) return;
+        if (known == null || place.file == null || !known.saves || known.saved == known.graph.version()) return;
         known.saved = known.graph.version();
         saves.later(place.file, known.graph.encode());
     }
@@ -235,7 +241,7 @@ public final class WalkedPathBook implements WalkedPaths {
     public boolean forget() {
         thread.check("WalkedPaths.forget");
         if (place == null || known == null || known.graph.size() == 0) return false;
-        open(new WalkGraph());
+        open(new WalkGraph(), true);
         attach();
         if (place.file != null) {
             Path backup = AtomicFiles.backupOf(place.file);
