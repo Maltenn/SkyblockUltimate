@@ -295,7 +295,7 @@ public final class MenuExtras {
                 if (wantPanels) {
                     PanelRoom room = PanelRoom.measure(frame, graphics.guiWidth(), graphics.guiHeight(),
                             rail, searchBox().orElse(Rect.EMPTY), hover);
-                    drawPanels(screen, graphics, painter, theme, slots, room, taken, minY);
+                    drawPanels(screen, graphics, painter, theme, slots, room, taken, minX, minY);
                 }
                 if (panel == null) lastPanel = null;
                 hover = lastHover;
@@ -373,7 +373,7 @@ public final class MenuExtras {
     }
 
     private void drawPanels(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, PanelRoom room, List<Rect> taken, int minY) {
+                            List<SlotWidget> slots, PanelRoom room, List<Rect> taken, int minX, int minY) {
         Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
         List<SkyblockItem> items = new ArrayList<>();
         for (SlotWidget slot : slots) {
@@ -401,7 +401,7 @@ public final class MenuExtras {
         if (at.contains(graphics.mouseX(), graphics.mouseY())) {
             panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part -> {
                 part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at));
-                if (part.card().isPresent()) drawCard(graphics, painter, theme, part, frame, taken, at, minX);
+                if (part.card().isPresent()) drawCard(graphics, painter, theme, part, room.frame(), taken, at, minX);
             });
         }
     }
