@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.Screenshots;
+import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
@@ -48,6 +49,7 @@ import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenshotRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
@@ -58,6 +60,8 @@ import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
+import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
+import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
@@ -192,6 +196,7 @@ public final class StandardServices {
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
     private final ScreenshotRegistry screenshots;
+    private final CameraGlideRegistry cameraGlides;
     private final ZoomRegistry cameraZoom;
     private final SocialPlayerRegistry socialPlayers;
     private final ChatPeekRegistry chatPeek;
@@ -204,6 +209,9 @@ public final class StandardServices {
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
+    private final ItemLookRegistry itemLooks;
+    public ItemLookRegistry itemLooks() { return itemLooks; }
+
     private final HeadSizeRegistry headSizes;
     private final WaypointStore waypoints;
     private final WalkedPathBook paths;
@@ -416,6 +424,8 @@ public final class StandardServices {
             }
         });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
+        itemLooks = new ItemLookRegistry(configDir.resolve("item-looks"), io, problems);
+        services.register(ItemLooks.class, itemLooks);
         quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
         services.register(QuiverHistory.class, quivers);
         pets = new PetStore(configDir.resolve("pets.json"), io, problems);
@@ -481,6 +491,7 @@ public final class StandardServices {
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
         screenshots = new ScreenshotRegistry(kernel.clientThread());
+        cameraGlides = new CameraGlideRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         socialPlayers = new SocialPlayerRegistry(kernel.clientThread());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
@@ -502,6 +513,7 @@ public final class StandardServices {
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
         services.register(Screenshots.class, screenshots);
+        services.register(CameraGlides.class, cameraGlides);
         services.register(CameraZoom.class, cameraZoom);
         services.register(SocialPlayers.class, socialPlayers);
         services.register(ChatPeek.class, chatPeek);
@@ -591,6 +603,7 @@ public final class StandardServices {
     public void flush() {
         trackers.flush();
         pets.flush();
+        itemLooks.flush();
         quivers.flush();
         waypoints.flush();
         paths.flush();
@@ -688,6 +701,7 @@ public final class StandardServices {
 
     public CameraViewRegistry cameraViews() { return cameraViews; }
     public ScreenshotRegistry screenshots() { return screenshots; }
+    public CameraGlideRegistry cameraGlides() { return cameraGlides; }
 
     public SocialPlayerRegistry socialPlayers() {
         return socialPlayers;

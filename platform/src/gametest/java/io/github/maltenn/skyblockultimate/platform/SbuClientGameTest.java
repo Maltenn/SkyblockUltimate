@@ -334,6 +334,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ProfileGameTest(context, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
             new InventoryTidyGameTest(context, world, mod, this::check).run();
+            new ItemLookGameTest(context, world, mod, this::check).run();
             new HeadSizeGameTest(context, world, mod, this::check).run();
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
@@ -347,6 +348,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             new CameraViewGameTest(context, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();
+            new SmoothTeleportGameTest(context, world, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             BlockOutlineGameTest.run(context, world, mod, this::check);

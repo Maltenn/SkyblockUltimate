@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
@@ -78,6 +79,8 @@ import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
 import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
+import io.github.maltenn.skyblockultimate.platform.item.ItemLookHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
@@ -151,6 +154,7 @@ import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
 import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
+import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -554,6 +558,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
                 session.patterns()::compiled);
         itemHooks.register();
+        ItemLookHook.install(
+                services.itemLooks(), itemHooks.bridge(), items::catalog,
+                () -> session.values().get(DisplayMasks.STREAMER).orElse(false));
         hud.painter().setSeenSkins(itemHooks.bridge().skins());
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;
@@ -594,6 +601,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
+        TeleportHook.install(services.cameraGlides(), itemHooks.bridge(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
@@ -709,6 +717,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ZoomHook.tick(client);
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
             CameraViewHook.tick();
+            TeleportHook.tick();
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
@@ -821,6 +830,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void tickInventory(Minecraft client) {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
+            boolean worn = kernel.events().hasSubscribers(WornSnapshot.class);
+            inventoryWatch.watchWorn(worn);
+            snapshots |= worn;
             inventoryWatch.tick(client, session.context().onSkyblock()
                             && (snapshots || kernel.events().hasSubscribers(ItemGained.class)
                             || kernel.events().hasSubscribers(ItemLost.class)

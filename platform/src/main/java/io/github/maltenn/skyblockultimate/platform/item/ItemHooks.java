@@ -341,7 +341,7 @@ public final class ItemHooks {
     }
 
     private void addTooltip(ItemStack stack, List<Component> lines) {
-        if (tooltips.isEmpty() || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
+        if (tooltips.isEmpty() && ItemLookHook.empty() || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;
         }
         try {
@@ -385,7 +385,8 @@ public final class ItemHooks {
             }
             boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
             PriceCard price = styled ? item.flatMap(tooltips::priceCard).orElse(null) : null;
-            if (styled) TooltipStyle.describe(stack, item.orElse(null), price, shift, patterns);
+            ItemStack display = ItemLookHook.tooltip(stack, lines);
+            if (styled) TooltipStyle.describe(display, item.orElse(null), price, shift, patterns);
             var additions = item.isEmpty() ? tooltips.ownedIconLines(bridge.plainOf(stack).lore(), shift)
                     : styled ? tooltips.ownedLinesBesideCard(item.get(), shift) : tooltips.ownedLines(item.get(), shift);
             for (var owned : additions) {

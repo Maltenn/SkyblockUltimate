@@ -56,6 +56,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 final class CritiqueSheets {
     /** A HUD someone could really have. */
     private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"), Id.of("everyday.coin_tracker"),
+            Id.of("everyday.inventory_hud"), Id.of("everyday.inventory_hud.armor"), Id.of("everyday.inventory_hud.equipment"),
             Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"));
 
     private final ClientGameTestContext context;
@@ -109,6 +110,9 @@ final class CritiqueSheets {
     private void hud(TestSingleplayerContext world) {
         var server = world.getServer();
         context.runOnClient(client -> {
+            mod.kernel().settings().override(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(
+                    "everyday.inventory_hud.enabled", false), true);
+            mod.kernel().features().refresh();
             ChatStyle.reset();
             client.gui.hud.getChat().clearMessages(false);
             var hud = mod.hud().runtime();
@@ -257,7 +261,7 @@ final class CritiqueSheets {
         screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
         screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
         screen("editor", () -> new HudEditorScreen(mod.hud()));
-        double[] card = SbuClientGameTest.editorPoint(context, SCENE.get(2), 0.5f, 0.5f);
+        double[] card = SbuClientGameTest.editorPoint(context, Id.of("everyday.skill_tracker"), 0.5f, 0.5f);
         if (card != null) {
             context.getInput().setCursorPos(card[0] - 4, card[1]);
             context.waitTicks(2);

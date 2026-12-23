@@ -8,6 +8,23 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Give one item a local look
+
+Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f and &r to reset. |
+| `/sbu look glint on`, `off` or `normal` | Force the shine, hide it or follow the real item. |
+| `/sbu look model minecraft:diamond` | Show a vanilla item or a drawable SkyBlock catalogue ID. |
+| `/sbu look list` | Read the held item's choices. |
+| `/sbu look reset` | Restore the held item's original appearance. |
+| `/sbu look undo` | Reverse the last change this session while holding the same item. |
+
+Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
+hides custom names. Only you see the changes. The real name stays under a rename and
+server menus always show the original item. See [item looks](prices.md#custom-item-looks-itemscustom_look).
+
 ### Profile viewer
 
 | Value | Type | Meaning |
@@ -114,6 +131,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
+| [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
@@ -416,6 +434,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) | Opacity, fade, distance, beam, box and labels for waypoints, per category | `world.waypoint_style` with `.opacity`, `.fade_near`, `.fade_far`, `.max_distance`, `.beam`, `.beam_height`, `.beam_hide_near`, `.box`, `.labels`, `.distance_text`, `.label_size`, `.label_far`, `.label_hide_near`, `.label_opacity`, `.label_shadow`, `.line_width`, `.through_walls` and one override per category (`.personal`, `.route`, `.race`, `.diana`, `.shared`, `.helpers`) |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 | [Flowstate](mining.md#flowstate-miningflowstate) | Streak, estimated Mining Speed, countdown and best per mode | `mining.flowstate` with `.hud`, `.count_spread`, `.warn`, `.warn_seconds`, `.warn_from`, `.sound`, `.best_alert` and `.best_from` |
+| [Inventory HUD](everyday.md#inventory-hud) | Three movable cards for main storage, armor and last-seen equipment | `everyday.inventory_hud` (off) with `.mode` (low, always, details), `.threshold`, `.compact`, `.armor` and `.equipment` (quiet or always) |
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
 | [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
 | [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
@@ -645,6 +664,14 @@ Both are Long values, unset when unknown and cleared on close. The countdown is 
 and unset during a download. Turning off `refresh` hides only the row. Neither value fires an alert.
 
 Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
+
+[Inventory HUD](everyday.md#inventory-hud) supplies `inventory.main_free` (0 to 27, excluding
+the hotbar) and `inventory.helmet_id`, `inventory.chestplate_id`, `inventory.leggings_id`,
+`inventory.boots_id` even when the cards are quiet. Empty slots have no ID.
+With `items.equipment` enabled, use `items.equipment_necklace_id` and
+`items.equipment_necklace_seen_ms` for the last menu ID and observation time in Unix
+milliseconds. Replace `necklace` with `cloak`, `belt` or `gloves` (includes bracelets).
+An empty slot keeps its observation time. An unknown slot has neither value.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
@@ -970,6 +997,12 @@ powder and others. Under `mining.monolith.`, enabled, markers, alert and hud def
 on, sound off. Set show to hunting or always, hunt_minutes to 1–60, recheck to
 1–30 minutes and max to 1–14 markers. Learned spots start empty.
 
+[Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
+Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),
+`range` (8–128 blocks, default 48) and `max` (1–15 labels, default 5).
+`singles` and `through_walls` start off. Commission mode follows open tab-list
+jobs and hides labels when no gem is wanted. Filters leave learning on.
+
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 
 [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) publishes `mining.tunnels_map_cell`, `mining.tunnels_map_known`, `mining.tunnels_map_level`, `mining.tunnels_map_camp_distance`, `mining.tunnels_map_camp_direction` and `mining.tunnels_map_portal`.
@@ -1201,6 +1234,9 @@ since startup.
 `items.head_size_available` is true once both slot icon hooks have fired successfully.
 
 `performance.held_item_available` (Boolean) reports both first-person drawing hooks while enabled. Hold a tool first. No trigger.
+
+`performance.smooth_teleport_available` (Boolean) reports whether the packet and camera
+hooks are working while Smooth teleport is enabled on SkyBlock.
 
 [Dropped item size](performance.md#dropped-item-size-performancedrop_size) publishes
 two Booleans. `performance.drop_size_active` means some size differs from 100%.

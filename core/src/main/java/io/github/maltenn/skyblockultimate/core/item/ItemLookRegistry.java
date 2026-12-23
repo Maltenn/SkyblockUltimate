@@ -1,0 +1,111 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.google.gson.Gson;
+import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+
+/** One account per client. Access order changes only in memory until an edit or shutdown. */
+public final class ItemLookRegistry implements ItemLooks {
+    private record Data(int version, Map<String, Look> looks) {}
+
+    private final Map<String, Look> entries = new LinkedHashMap<>(LIMIT, .75f, true);
+    private final Path folder;
+    private final SaveSlot saves;
+    private final Consumer<String> problems;
+    private final Gson gson = new Gson();
+    private Path file;
+    private Entry active;
+    private Predicate<String> drawable;
+    private Function<String, List<String>> suggestions;
+    private boolean touched;
+
+    public ItemLookRegistry(Path folder, Executor io, Consumer<String> problems) {
+        this.folder = folder;
+        this.problems = problems;
+        saves = new SaveSlot(io, e -> problems.accept("Cannot save item looks: " + e));
+    }
+
+    public void install(UUID account, Predicate<String> models, Function<String, List<String>> complete) {
+        flush();
+        entries.clear();
+        file = folder.resolve(account + ".json");
+        drawable = models;
+        suggestions = complete;
+        try {
+            AtomicFiles.read(file, bytes -> true).ifPresent(bytes -> {
+                Data data = gson.fromJson(new String(bytes, UTF_8), Data.class);
+                if (data.version == 1 && valid(data.looks)) entries.putAll(data.looks);
+            });
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Cannot read item looks: " + e.getClass().getSimpleName());
+        }
+    }
+
+    private static boolean valid(Map<String, Look> map) {
+        return map.size() <= LIMIT && map.entrySet().stream().allMatch(e ->
+                !e.getKey().isBlank() && e.getKey().length() <= 64 && e.getValue() != null
+                        && !e.getValue().equals(Look.ORIGINAL));
+    }
+
+    @Override public boolean available() { return drawable != null; }
+    @Override public boolean drawable(String model) { return available() && drawable.test(model); }
+    @Override public List<String> suggestModels(String prefix) {
+        return available() ? suggestions.apply(prefix) : List.of();
+    }
+
+    @Override public Map<String, Look> saved() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(entries));
+    }
+
+    public boolean empty() { return active == null || entries.isEmpty(); }
+
+    public Look find(String uuid) {
+        if (empty()) return null;
+        Look look = entries.get(uuid);
+        if (look != null) touched = true;
+        return look;
+    }
+
+    @Override public Handle show() {
+        active = new Entry();
+        return active;
+    }
+
+    private final class Entry implements Handle {
+        @Override public void set(Map<String, Look> looks) {
+            if (active != this || !available()) return;
+            if (!valid(looks)) throw new IllegalArgumentException("Invalid item looks");
+            entries.clear();
+            entries.putAll(looks);
+            save();
+        }
+
+        @Override public void close() {
+            if (active == this) active = null;
+        }
+    }
+
+    private void save() {
+        saves.later(file, gson.toJson(new Data(1, entries)).getBytes(UTF_8));
+        touched = false;
+    }
+
+    public void flush() {
+        if (touched) save();
+        saves.flush();
+    }
+}
