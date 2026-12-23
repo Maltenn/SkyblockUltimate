@@ -73,6 +73,7 @@ final class CrowdGameTest {
         if (part.isEmpty() || part.startsWith("fps")) fps(part.startsWith("fps-") ? part.substring(4) : "");
         if (part.startsWith("window")) windows(part.startsWith("window-") ? part.substring(7) : "");
         if (part.equals("edges")) edges();
+        if (part.equals("profile")) hub("", scene -> profile());
         if (part.isEmpty() || part.equals("kinds") || part.equals("pictures")) kindPictures();
     }
 
@@ -87,6 +88,11 @@ final class CrowdGameTest {
                 mod.services().renderLimits().unseenEntities()) > 0);
         world.getServer().runOnServer(server -> edgeCases(server.overworld()));
         samePictures(List.of("0.5 -60 0.5 0 0", "0.5 -56 0.5 0 12", "8.5 -58 20.5 60 0"));
+        // Letters kept from before the fonts changed would show, or draw from a texture that is gone.
+        context.runOnClient(c -> c.options.forceUnicodeFont().set(true));
+        samePictures(List.of("0.5 -60 0.5 0 0"));
+        context.runOnClient(c -> c.options.forceUnicodeFont().set(false));
+        context.waitTicks(5);
         minecarts();
     }
 
@@ -115,6 +121,7 @@ final class CrowdGameTest {
             frames(stands);
         }
         kinds(only, this::frames);
+        hub(only, this::frames);
         context.runOnClient(c -> c.gui.hud.toggle());
     }
 
@@ -126,7 +133,28 @@ final class CrowdGameTest {
         clear();
         kind("80 players", only, this::window, () -> context.runOnClient(c -> CrowdKinds.players(c.level, 80)));
         context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
-        kind(HUB, only, this::window, () -> {
+        hub(only, this::window);
+        context.runOnClient(c -> c.gui.hud.toggle());
+    }
+
+    /** Nothing but frames of the busy hub with Smart skip on, for a recording with {@code -PsbuJfr}. */
+    private void profile() {
+        smartSkip(true);
+        for (int i = 0; i < 60; i++) {
+            var frames = context.computeOnClient(client -> {
+                try {
+                    return CrowdFrames.of(client, new CrowdFrames.Way(false));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            if (i == 59) report.accept("CROWD PROFILE last second: " + frames);
+        }
+    }
+
+    /** All crowds at once. Its blocks stay. */
+    private void hub(String only, Consumer<String> look) {
+        kind(HUB, only, look, () -> {
             context.runOnClient(c -> CrowdKinds.players(c.level, 80));
             world.getServer().runOnServer(s -> {
                 spawn(s.overworld());
@@ -136,10 +164,8 @@ final class CrowdGameTest {
                 CrowdKinds.signs(s.overworld(), 100);
             });
         });
-        context.runOnClient(c -> {
-            CrowdKinds.removePlayers(c.level);
-            c.gui.hud.toggle();
-        });
+        context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
+        world.getServer().runCommand("kill @e[type=!player]");
     }
 
     private void clear() {
