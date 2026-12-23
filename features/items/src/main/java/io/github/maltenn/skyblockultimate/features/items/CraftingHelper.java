@@ -14,6 +14,8 @@ import java.util.*;
 
 @RegisterFeature(id = "items.crafting_helper")
 public final class CraftingHelper implements Feature {
+    private static final int NAME = 20;
+    private static final int LINE = 20;
     private final Map<Element, PanelPart> actions = new IdentityHashMap<>();
     private final Guide[] marks = new Guide[32];
     private final CraftGrid.Matcher matcher = new CraftGrid.Matcher();
@@ -89,8 +91,7 @@ public final class CraftingHelper implements Feature {
             var cell = grid.cell(index, targets[index]);
             marks[grid.slot(index)] = guide(cell, targets[index]);
             if (cell.state() == CraftGrid.State.WRONG)
-                rows.add(Ui.hint("Row " + (index / 3 + 1) + ", column " + (index % 3 + 1)
-                        + " needs " + name(targets[index].key())));
+                rows.add(Ui.hint("Wrong item: row " + (index / 3 + 1) + ", " + (index % 3 + 1)));
         }
         shown = menu;
         ingredients(recipe, grid, rows);
@@ -103,7 +104,11 @@ public final class CraftingHelper implements Feature {
         return Ui.card(Ui.header((output.count() > 1 ? output.count() + "x " : "") + name(output.key())), rows);
     }
 
-    private String name(String key) { return ShoppingListBook.name(prices, key); }
+    /** Short enough for the panel to fit beside the menu on a 480 pixel wide screen (1080p at GUI scale 4). */
+    private String name(String key) {
+        String name = ShoppingListBook.name(prices, key);
+        return name.length() <= NAME ? name : name.substring(0, NAME - 1).stripTrailing() + "\u2026";
+    }
 
     static Guide guide(CraftGrid.Cell cell, RecipeStack target) {
         var mark = switch (cell.state()) {
@@ -139,9 +144,11 @@ public final class CraftingHelper implements Feature {
             long have = carried + placed;
             crafts = Math.min(crafts, have / part.getValue());
             String count = have == 0 ? "Need " + part.getValue() : have + "/" + part.getValue();
-            rows.add(Ui.itemRow(key, label, count));
-            var stock = sacks.flatMap(s -> s.forItem(key).or(() -> s.forName(label).filter(e -> e.itemId().isEmpty())));
+            boolean fits = label.length() + count.length() <= LINE;
+            rows.add(Ui.itemRow(key, label, fits ? count : ""));
+            var stock = sacks.flatMap(s -> s.forItem(key).or(() -> s.forName(ShoppingListBook.name(prices, key)).filter(e -> e.itemId().isEmpty())));
             var detail = new StringJoiner("  ");
+            if (!fits) detail.add(count);
             if (placed > 0) detail.add("Grid " + placed);
             if (carried > 0) detail.add("Bag " + carried);
             stock.filter(e -> e.amount() > 0).ifPresent(e -> detail.add("Sack " + (e.exact() ? "" : "~") + e.amount()));
@@ -156,10 +163,10 @@ public final class CraftingHelper implements Feature {
             double unit = npc ? prices.worthOf(key).orElse(-1) : quote.map(CraftQuote::unitCost).orElse(-1.0);
             cost += unit > 0 ? unit * part.getValue() : Double.NaN;
         }
-        if (crafts > 0 && crafts < Long.MAX_VALUE) rows.add(Ui.row("Crafts from bag + grid", Long.toString(crafts)));
+        if (crafts > 0 && crafts < Long.MAX_VALUE) rows.add(Ui.row("Crafts from stock", Long.toString(crafts)));
         var output = recipe.outputs().getFirst();
         double value = prices.worthOf(output.key()).orElse(-1) * output.count();
-        if (cost > 0 && value > 0) rows.add(Ui.row(npc ? "Cost / NPC" : "Cost / market",
+        if (cost > 0 && value > 0) rows.add(Ui.row(npc ? "Cost / NPC" : "Cost / sale",
                 Format.coins(cost) + " / " + Format.coins(value)));
     }
 }

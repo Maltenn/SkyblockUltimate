@@ -50,6 +50,6 @@ abstract class ChatMotionMixin {
             ChatMotionHook.reset();
             return;
         }
-        ChatMotionHook.frame(rows * getLineHeight(), graphics.guiHeight(), (float) getScale(), getWidth());
+        ChatMotionHook.frame(rows * getLineHeight(), graphics.guiWidth(), graphics.guiHeight(), (float) getScale(), getWidth());
     }
 }

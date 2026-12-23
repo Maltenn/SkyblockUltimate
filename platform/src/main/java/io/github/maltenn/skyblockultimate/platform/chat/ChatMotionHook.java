@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import net.minecraft.client.gui.ActiveTextCollector.Parameters;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2f;
 
@@ -15,6 +16,7 @@ public final class ChatMotionHook {
     private static float painted;
     private static int bottom;
     private static int right;
+    private static ScreenRectangle screen = ScreenRectangle.empty();
 
     private ChatMotionHook() {}
 
@@ -53,8 +55,9 @@ public final class ChatMotionHook {
         return motion == null ? 0 : motion.lines();
     }
 
-    public static void frame(float offset, int height, float scale, int width) {
+    public static void frame(float offset, int guiWidth, int height, float scale, int width) {
         shift = offset;
+        if (screen.width() != guiWidth || screen.height() != height) screen = new ScreenRectangle(0, 0, guiWidth, height);
         bottom = (int) ((height - 40) / scale);
         right = (int) (width / scale) + 4;
     }
@@ -70,8 +73,10 @@ public final class ChatMotionHook {
 
     private static Parameters transform(Parameters text, float shift) {
         if (shift == 0) return text;
-        // Clip in the original chat pose, then move only the glyphs.
-        return text.withScissor(-4, right, 0, bottom)
+        // Clip in the original chat pose, then move only the glyphs. Text clips are not cut to the window by
+        // the game, and one reaching outside it (chat lifted above the bars) crashes the renderer.
+        Parameters inside = text.scissor() == null ? text.withScissor(screen) : text;
+        return inside.withScissor(-4, right, 0, bottom)
                 .withPose(new Matrix3x2f(text.pose()).translate(0, shift));
     }
 

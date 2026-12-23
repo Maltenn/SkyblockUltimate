@@ -18,7 +18,7 @@ class ChatMotionHookTest {
     @Test
     void scaledClipStaysPutAndHitsUseOnlyPaintedTravel() {
         var text = new Parameters(new Matrix3x2f().scale(2).translate(4, 0));
-        ChatMotionHook.frame(9, 440, 2, 240);
+        ChatMotionHook.frame(9, 640, 440, 2, 240);
         assertSame(text, ChatMotionHook.hit(text));
         var line = ChatMotionHook.draw(text);
         assertEquals(18f, line.pose().m21());
@@ -28,6 +28,18 @@ class ChatMotionHookTest {
         ChatMotionHook.reset();
         assertSame(text, ChatMotionHook.draw(text));
         assertSame(text, ChatMotionHook.hit(text));
+    }
+
+    @Test
+    void liftedChatNeverClipsOutsideTheWindow() {
+        ChatMotionHook.frame(9, 640, 360, 1, 320);
+        var line = ChatMotionHook.draw(new Parameters(new Matrix3x2f().translate(4, -12)));
+        assertEquals(0, line.scissor().top());
+        assertEquals(0, line.scissor().left());
+        assertEquals(308, line.scissor().bottom());
+        var wide = ChatMotionHook.draw(new Parameters(new Matrix3x2f().translate(400, 0)));
+        assertEquals(640, wide.scissor().right());
+        ChatMotionHook.reset();
     }
 
     @Test
