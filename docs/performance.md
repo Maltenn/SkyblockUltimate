@@ -715,6 +715,37 @@ Switching worlds clears playback. Hold a tool in first person before checking
 have fired. A missing or failed hook leaves vanilla drawing in place.
 The Boolean `performance.held_item_available` reports the same health while enabled.
 
+## Smooth teleport (`performance.smooth_teleport`)
+
+Off by default. On SkyBlock, enable it for a first-person ease-out after an Aspect of
+the End, Void or Leech jump, Sinseeker Scythe, Wither Impact or Etherwarp. Set
+`duration` to 40–200 ms (80 by default). `etherwarp` starts on and covers both
+the Conduit and a sneaking End or Void use with `ethermerge` set to 1.
+Reduce motion, third person and spectator view keep the instant cut.
+
+**Aim moves immediately.** You can turn and click from the landing spot while
+the picture catches up. The outline marks the block targeted from there, so it
+can briefly sit off the crosshair. A second confirmed jump carries the remaining
+camera offset forward. No player movement, rotation, hitbox or packet changes.
+
+The local use signal arms one position packet for 350 ms. We check the held
+catalogue ID, player, world, settings revision, look direction and ability range
+(including `tuned_transmission`, with 1.5 blocks for rounding and a hard 65-block
+limit). A warp discards the request. The packet has no ability name. A correction
+or pad jump that coincides with a matching use and displacement could still qualify.
+Late replies, jumps shorter than one block and jumps well off the use direction cut.
+
+The 26.4 client picks before `GameRenderer.extract`. During scene extraction only,
+move the camera and its culling frustum together. Chunk and entity extraction,
+Smart skip and the copied render state see the same origin. Restore the live camera
+before the GUI. The offset uses one monotonic time sample per active frame.
+Skip blocked routes, including thin walls, using half-block occlusion samples and
+a collision ray. Unloaded samples also cut. This can skip a glide near a slab or fence.
+
+Check **Smooth teleport** in `/sbu diagnostics`. Missing hooks leave vanilla drawing
+in place and a hook error disables smoothing for the session. Live checks remain
+for chained jumps, thin walls, chunk edges and crowds with Smart skip enabled.
+
 ## Dropped item size (`performance.drop_size`)
 
 Off by default. On any SkyBlock island, resize the item model on the ground

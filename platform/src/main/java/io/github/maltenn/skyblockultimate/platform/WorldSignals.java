@@ -193,13 +193,17 @@ public final class WorldSignals implements Particles {
                     var eye = player.getEyePosition();
                     var look = player.getLookAngle();
                     kernel.events().post(new ItemUsed(item, new Vec3(eye.x, eye.y, eye.z),
-                            new Vec3(look.x, look.y, look.z), System.currentTimeMillis()));
+                            new Vec3(look.x, look.y, look.z), System.currentTimeMillis(), player.isShiftKeyDown()));
                 });
             }
         } catch (RuntimeException | LinkageError e) {
             disableUse(e);
         }
         return InteractionResult.PASS;
+    }
+
+    public static boolean itemUseAvailable() {
+        return current != null && !current.useFailed;
     }
 
     private void disableUse(Throwable error) {

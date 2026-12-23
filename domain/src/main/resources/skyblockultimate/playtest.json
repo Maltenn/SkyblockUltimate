@@ -2415,6 +2415,26 @@
           "enable": ["performance.held_item"]
         },
         {
+          "id": "smooth_teleport",
+          "title": "Smooth teleport",
+          "where": "Private island with an AOTE or AOTV",
+          "todo": [
+            "Enable Smooth teleport in first person",
+            "Chain two jumps while turning",
+            "Try Etherwarp through a wall and in the open",
+            "Disable Include Etherwarp and repeat",
+            "Try third person and Reduce motion"
+          ],
+          "judge": [
+            "Open jumps glide without losing chunks or mobs",
+            "Aim and outline follow the landing immediately",
+            "Walls, excluded jumps and Reduce motion keep instant cuts"
+          ],
+          "optional": true,
+          "features": ["qol-teleport"],
+          "enable": ["performance.smooth_teleport"]
+        },
+        {
           "id": "drop_size",
           "title": "Dropped item size",
           "where": "Private island, then any dungeon or slayer",

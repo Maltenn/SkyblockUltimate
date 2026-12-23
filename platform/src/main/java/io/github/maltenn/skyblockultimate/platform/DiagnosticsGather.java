@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
+import io.github.maltenn.skyblockultimate.platform.render.TeleportHook;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
@@ -165,6 +166,7 @@ final class DiagnosticsGather {
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         flag(result, "Camera views", CameraViewHook::applied);
+        flag(result, "Smooth teleport", TeleportHook::applied);
         flag(result, "Social players", SocialPlayersHook::applied);
         flag(result, "Screenshot clipboard", ScreenshotHook::available);
         flag(result, "Chat peek", ChatPeekHook::available);
