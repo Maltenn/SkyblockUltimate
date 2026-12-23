@@ -4,9 +4,8 @@ import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
-import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +18,9 @@ final class SludgePlan {
     private static final Exceptions.Rules NO_NAMES = new Exceptions.Rules(Set.of());
     private static final double AIM = Math.cos(Math.toRadians(10));
     private final Map<Integer, Track> tracks = new HashMap<>();
+    private final IdSet ids = new IdSet();
+    private boolean[] hides = new boolean[0];
+    private long reads;
     private boolean active;
     private long since = Long.MIN_VALUE;
 
@@ -42,47 +44,72 @@ final class SludgePlan {
 
     Result read(List<Mob> mobs, List<NameTag> tags, Vec3 feet, Optional<Look> look, long now, Rules rules) {
         int count = 0;
-        for (Mob mob : mobs) if (confirmed(mob)) count++;
+        for (int i = 0; i < mobs.size(); i++) if (confirmed(mobs.get(i))) count++;
         gate(count, rules, now);
         if (!active) return new Result(Set.of(), count, 0, false);
 
-        Set<Integer> spared = Exceptions.keepIds(mobs, NO_NAMES);
-        Set<Integer> seen = new HashSet<>();
-        Set<Integer> bodies = new HashSet<>();
+        reads++;
+        int seen = 0;
+        int hidden = 0;
+        if (hides.length < mobs.size()) hides = new boolean[mobs.size()];
+        else Arrays.fill(hides, false);
         Vec3 eye = feet.add(0, 1.62, 0);
         Vec3 direction = look.map(SludgePlan::direction).orElse(null);
-        for (Mob mob : mobs) {
+        for (int i = 0; i < mobs.size(); i++) {
+            Mob mob = mobs.get(i);
             if (!confirmed(mob)) continue;
-            seen.add(mob.id());
             Track track = tracks.computeIfAbsent(mob.id(), ignored -> new Track());
+            if (track.read != reads) seen++;
+            track.read = reads;
             if (track.keep(feet.distanceTo(mob.position()), now, rules.radius)
-                    || seen.size() <= rules.nearest || spared.contains(mob.id())
+                    || seen <= rules.nearest || Exceptions.keep(mob, NO_NAMES, true)
                     || mob.health().isEmpty() || mob.maxHealth().isEmpty()
                     || mob.health().getAsLong() < mob.maxHealth().getAsLong()
                     || aimed(eye, direction, mob.box().orElseThrow().center())) continue;
-            bodies.add(mob.id());
+            hides[i] = true;
+            hidden++;
+            ids.add(mob.id());
         }
-        tracks.keySet().retainAll(seen);
-        int hidden = bodies.size();
-        if (hidden > 0) addTags(bodies, mobs, tags);
-        return new Result(Set.copyOf(bodies), count, hidden, true);
+        if (tracks.size() > seen) tracks.values().removeIf(track -> track.read != reads);
+        if (hidden > 0) addTags(mobs, tags);
+        return new Result(ids.take(), count, hidden, true);
     }
 
-    private record Sample(long time, double distance) {}
-
     private static final class Track {
-        private final ArrayDeque<Sample> recent = new ArrayDeque<>();
+        // The last second, oldest first. Five reads a second fit without growing.
+        private long[] times = new long[8];
+        private double[] distances = new double[8];
+        private int first;
+        private int end;
+        private long read;
         private long keepUntil = Long.MIN_VALUE;
         private boolean close;
 
         boolean keep(double distance, long now, long radius) {
             close = distance <= radius || (close && distance < radius + 2);
-            while (!recent.isEmpty() && now - recent.getFirst().time > 1000) recent.removeFirst();
+            while (first < end && now - times[first] > 1000) first++;
             // Decreasing distances: the front is the farthest reading in the last second.
-            while (!recent.isEmpty() && recent.getLast().distance <= distance) recent.removeLast();
-            if (!recent.isEmpty() && recent.getFirst().distance - distance > 1) keepUntil = now + 3000;
-            recent.addLast(new Sample(now, distance));
+            while (first < end && distances[end - 1] <= distance) end--;
+            if (first < end && distances[first] - distance > 1) keepUntil = now + 3000;
+            add(now, distance);
             return close || now < keepUntil;
+        }
+
+        private void add(long now, double distance) {
+            if (end == times.length) {
+                int size = end - first;
+                boolean grow = size * 2 > times.length;
+                long[] newTimes = grow ? new long[times.length * 2] : times;
+                double[] newDistances = grow ? new double[times.length * 2] : distances;
+                System.arraycopy(times, first, newTimes, 0, size);
+                System.arraycopy(distances, first, newDistances, 0, size);
+                times = newTimes;
+                distances = newDistances;
+                first = 0;
+                end = size;
+            }
+            times[end] = now;
+            distances[end++] = distance;
         }
     }
 
@@ -99,23 +126,25 @@ final class SludgePlan {
         return dot >= AIM * eye.distanceTo(center);
     }
 
-    private static void addTags(Set<Integer> bodies, List<Mob> mobs, List<NameTag> tags) {
-        Set<Integer> candidates = new HashSet<>();
-        Set<Integer> keep = new HashSet<>();
-        for (Mob mob : mobs) {
-            boolean hidden = bodies.contains(mob.id());
-            if (!hidden) keep.add(mob.id()); // A tag-only mob's id is the stand itself.
-            Vec3 p = mob.position();
-            for (NameTag tag : tags) {
-                Vec3 t = tag.position();
-                double dx = t.x() - p.x(), dz = t.z() - p.z();
-                if (t.y() >= p.y() && t.y() <= p.y() + 4 && dx * dx + dz * dz <= 2.25
-                        && mob.lines().contains(tag.text())) {
-                    (hidden ? candidates : keep).add(tag.id());
-                }
+    /** Adds the labels that only hidden bodies claim. */
+    private void addTags(List<Mob> mobs, List<NameTag> tags) {
+        for (int t = 0; t < tags.size(); t++) {
+            NameTag tag = tags.get(t);
+            boolean claimed = false;
+            boolean kept = false;
+            for (int i = 0; i < mobs.size() && !kept; i++) {
+                Mob mob = mobs.get(i);
+                if (hides[i]) claimed = claimed || claims(mob, tag);
+                else kept = mob.id() == tag.id() || claims(mob, tag); // A tag-only mob's id is the stand itself.
             }
+            if (claimed && !kept) ids.add(tag.id());
         }
-        candidates.removeAll(keep);
-        bodies.addAll(candidates);
+    }
+
+    private static boolean claims(Mob mob, NameTag tag) {
+        Vec3 p = mob.position();
+        Vec3 t = tag.position();
+        double dx = t.x() - p.x(), dz = t.z() - p.z();
+        return t.y() >= p.y() && t.y() <= p.y() + 4 && dx * dx + dz * dz <= 2.25 && mob.lines().contains(tag.text());
     }
 }

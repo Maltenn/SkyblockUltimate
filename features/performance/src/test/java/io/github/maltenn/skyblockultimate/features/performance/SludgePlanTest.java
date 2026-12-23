@@ -90,6 +90,27 @@ class SludgePlanTest {
     }
 
     @Test
+    void approachIsKnownAfterManyReadsInOneSecond() {
+        hidden(0, 40);
+        // Creeping up 0.05 blocks at a time: a read every 40 ms, more than a track first has room for.
+        for (int i = 1; i <= 25; i++) assertTrue(hidden(1000 + i * 40, 40), "standing, read " + i);
+        for (int i = 1; i <= 20; i++) assertTrue(hidden(2000 + i * 40, 40 - i * .05), "read " + i);
+        assertFalse(hidden(2840, 38.95));
+    }
+
+    @Test
+    void unchangedCrowdKeepsItsSetUntilOneSludgeIsHurt() {
+        var mobs = new ArrayList<>(crowd(10));
+        read(0, mobs);
+        var ids = read(1000, mobs).ids();
+        assertSame(ids, read(1200, mobs).ids());
+        mobs.set(5, mob(5, 22, "Sludge", 4999, 5000, true));
+        assertEquals(Set.of(3, 4, 6, 7, 8, 9), read(1400, mobs).ids());
+        mobs.set(5, mob(5, 22));
+        assertEquals(ids, read(1600, mobs).ids());
+    }
+
+    @Test
     void exactNameBodyAndHealthRequired() {
         var mobs = new ArrayList<>(crowd(10));
         for (String name : List.of("Bayou Sludge", "Corrupted Sludge", "Yog", "", "Sludge Juice")) {

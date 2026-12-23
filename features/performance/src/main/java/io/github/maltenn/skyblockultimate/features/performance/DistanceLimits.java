@@ -52,6 +52,7 @@ public final class DistanceLimits implements Feature {
     private Exceptions.Rules exceptions;
     private Set<String> players;
     private Set<Integer> lastIds;
+    private final IdSet ids = new IdSet();
 
     @Override
     public void activate(FeatureContext context) {
@@ -106,11 +107,11 @@ public final class DistanceLimits implements Feature {
     }
 
     private void apply(List<Mob> nearby) {
-        Set<Integer> ids = nearby.isEmpty() ? Set.of() : Exceptions.keepIds(nearby, exceptions);
+        Set<Integer> keep = nearby.isEmpty() ? Set.of() : Exceptions.keepIds(nearby, exceptions, true, ids);
         // Settings and island rule changes invalidate this even when the same bodies remain.
-        if (ids.equals(lastIds)) return;
-        lastIds = ids;
-        Limits next = DistancePlan.build(options, rule, ids, players);
+        if (keep.equals(lastIds)) return;
+        lastIds = keep;
+        Limits next = DistancePlan.build(options, rule, keep, players);
         if (!next.equals(applied)) {
             handle.set(next);
             applied = next;

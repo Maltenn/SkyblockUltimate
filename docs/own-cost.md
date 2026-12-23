@@ -603,6 +603,24 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
 
+### Performance pack results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per entity update, from a local scene, because the recordings hold no Sludge crowd and no protected
+mobs: 40 Sludges with labels in the Crystal Hollows, or 60 mobs of which 3 are starred, 2,000 warmups and 2,000
+measured updates, every performance feature on. The ids of the 60 mobs change every 50 updates.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Sludge crowds, player standing | 11,496 B | 224 B | One pass over labels and bodies without id sets, primitive arrays for the last second of distances, and unchanged ids return the same set (`IdSet`) |
+| Sludge crowds, player walking | 13,184 B | 924 B | The same, plus the merge below |
+| Dying mobs, 3 kept mobs | 1,246 B | 170 B | `IdSet`, plus the merge below |
+| Distance limits, 3 kept mobs | 1,259 B | 180 B | The same |
+| Dying mobs / distance limits per tick, 3 kept mobs | 38.0 / 34.5 B | 4.4 / 0.8 B | The island check once a second reads the same ids |
+| Joining or leaving, all features (`:bench:run`) | 926 KB | 755 KB | `RenderLimitRegistry` merged all rules again for each feature that changed one. It skips empty rules and copies only lists that gain something |
+| Island change, all features (`:bench:run`) | 3,502 KB | 3,200 KB | The same |
+
+One changed rule with the whole pack on went from about 29 to 8 KB, worked out from the 60-mob scene.
+
 Dropped item size reuses the model bounds and one scratch pose. A known drop
 needs a primitive entity-ID lookup and a stack identity check. Unknown rarities
 are cached too. The cache clears above 2,048 entries. Frame cost is unmeasured.

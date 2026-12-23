@@ -314,7 +314,7 @@ public final class RenderLimitRegistry implements RenderLimits {
     private void remerge() {
         Limits next = Limits.NONE;
         for (Entry e : entries) {
-            next = strictest(next, e.limits);
+            if (!e.limits.none()) next = strictest(next, e.limits);
         }
         if (!next.equals(merged)) {
             merged = next;
@@ -324,10 +324,13 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     /** Of each limit the stricter one; keep-lists and hidden particles are joined. */
     static Limits strictest(Limits a, Limits b) {
-        List<String> keep = new ArrayList<>(a.keepNames());
-        b.keepNames().stream().filter(n -> !keep.contains(n)).forEach(keep::add);
-        Set<String> particles = new HashSet<>(a.hiddenParticles());
-        particles.addAll(b.hiddenParticles());
+        List<String> keep = a.keepNames();
+        if (!b.keepNames().isEmpty()) {
+            keep = new ArrayList<>(keep);
+            for (String name : b.keepNames()) if (!keep.contains(name)) keep.add(name);
+        }
+        Set<String> particles = a.hiddenParticles();
+        if (!b.hiddenParticles().isEmpty()) particles = union(particles, b.hiddenParticles());
         return new Limits(a.hideDecorativeStands() || b.hideDecorativeStands(),
                 min(a.nameTagDistance(), b.nameTagDistance()), min(a.maxNameTags(), b.maxNameTags()), keep,
                 min(a.maxDamageNumbers(), b.maxDamageNumbers()), min(a.maxItems(), b.maxItems()),
@@ -481,6 +484,8 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     private static OtherHooks merge(OtherHooks a, OtherHooks b) {
+        if (a.equals(OtherHooks.NONE)) return b;
+        if (b.equals(OtherHooks.NONE)) return a;
         Set<String> owners = new HashSet<>(a.keepOwners());
         owners.addAll(b.keepOwners());
         Set<String> ids = new HashSet<>(a.particles());
@@ -489,6 +494,8 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     private static FishingFocus merge(FishingFocus a, FishingFocus b) {
+        if (a.equals(FishingFocus.NONE)) return b;
+        if (b.equals(FishingFocus.NONE)) return a;
         Set<String> particles = new HashSet<>(a.particles());
         particles.addAll(b.particles());
         Set<String> sounds = new HashSet<>(a.sounds());
