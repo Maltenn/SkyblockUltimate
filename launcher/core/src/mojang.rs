@@ -352,7 +352,9 @@ mod tests {
     fn files_that_differ_only_in_their_extension_do_not_mix() {
         for _ in 0..20 {
             let dir = tempfile::tempdir().unwrap();
-            let bodies = [("bin/java.exe", vec![b'e'; 300_000]), ("bin/java.dll", vec![b'd'; 200_000])];
+            // The same size, so that hashing takes equally long and the writes meet.
+            let bodies: Vec<(String, Vec<u8>)> =
+                (0..8u8).map(|n| (format!("bin/java.x{n}"), vec![n; 50_000])).collect();
             let mut memory = MemoryFetcher::new();
             let mut items = Vec::new();
             for (path, body) in &bodies {
@@ -365,8 +367,8 @@ mod tests {
                     executable: true,
                 });
             }
-            let fetcher = AllAtOnce(memory, std::sync::Barrier::new(2));
-            download_all(dir.path(), &items, &fetcher, 2, &|_, _| {}).unwrap();
+            let fetcher = AllAtOnce(memory, std::sync::Barrier::new(8));
+            download_all(dir.path(), &items, &fetcher, 8, &|_, _| {}).unwrap();
             for (path, body) in &bodies {
                 assert!(std::fs::read(dir.path().join(path)).unwrap() == *body, "{path}");
             }

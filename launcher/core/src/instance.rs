@@ -71,6 +71,8 @@ impl Plan {
 pub enum InstallError {
     #[error("{}", files::explain(.path, .source))]
     Io { path: PathBuf, source: io::Error },
+    #[error("{file} can't be read, so it was left alone. Open the {program} once, close it and try again.")]
+    Unreadable { file: String, program: String },
     #[error("{id}: {source}")]
     Fetch { id: String, source: FetchError },
     #[error("{id}: the download arrived damaged ({what}). Nothing was changed; try again.")]
