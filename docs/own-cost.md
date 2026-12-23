@@ -239,6 +239,35 @@ measure steady reuse. Unique text and changing targets still cost a fresh read.
 In the all-feature replay, bytes per tick went from 1,722 to 1,680 and bytes per scoreboard
 from 14,989 to 15,128. Those totals include other modules.
 
+### Mining results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event. The first row is `:bench:run`. The others come from a local made-up scene that is not in
+the repository: 200 counted steps in the Crystal Hollows, the Dwarven Mines, the Glacite Tunnels and a Mineshaft with
+a full inventory, 30 mobs and all mining tab widgets, then Your Skills, Mining Collections, the Heart of the Mountain
+and the Fossil Excavator. Other builds ran on the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Mining weight, menu contents in the recordings | 7,496 B | 812 B | One matcher per expression for a page, and none for a line without its literal (`LineMatcher`) |
+| Mining weight, XP from a mined block | 9,848 B | 2,768 B | The forty lines of details are written when the details key asks for them. Only the XP reading is saved, not all of them |
+| Mining weight, Mining Collections / Your Skills | 175,628 / 13,020 B | 19,740 / 8,428 B | `LineMatcher`; plain numbers such as `3,820,341` and `3.8M` are read without an expression |
+| Heart of the Mountain, contents / repaint / opened | 201,648 / 198,256 / 29,192 B | 2,824 / 2,584 / 224 B | A perk is read again when its lore changed (`HotmPerk.Reader`), and the tree is written out when a perk changed |
+| Excavator profit, excavator contents | 72,832 B | 1,972 B | All 54 tiles repeat the same two lines: read them once |
+| Fossil solver, new board / repaint | 22,022 / 7,409 B | 6,406 / 2,761 B | One list per search depth instead of one per small board; one matcher per expression |
+| Hollows map, frame while exploring | 16,956 B | 3,030 B | Thousands of squares share about a hundred colours: each is made once |
+| Gemstone profit, inventory change | 8,072 B | 1,151 B | Name expression only on names with ` Gemstone`; ask for each slot, since iterating the map makes an entry per stack |
+| Gemstone profit, mined block / Pristine line | 3,948 / 6,338 B | 2,676 / 4,298 B | Quotes stay until a price event, a setting or the next second; item names and advice are put together once |
+| Gemstone card, frame | 2,543 B | 907 B | Value keys are made once |
+| Commissions in the tab list: gem veins / zone border / natural veins | 9,016 / 8,335 / 2,962 B | 1,632 / 4,282 / 176 B | Five features share one reading of the same lines. Progress alone does not work out veins and borders again |
+| Commission route / target, tab list | 11,488 / 7,702 B | 5,757 / 4,686 B | Same reading |
+| Powder and what follows from it, tab list | 32,387 B | 23,395 B | Gemstone profit and mining weight above |
+| Goblin Raid / Cold / Quieter sounds, sidebar | 4,972 / 1,149 / 1,024 B | 1,483 / 854 / 720 B | Literal before the expression on new lines |
+| Dailies, inventory change in the Dwarven Mines | 952 B | 48 B | Ask for each slot |
+| Mineshaft, Excavator profit and Fossil solver, any other menu | 424 B | 46 B | One matcher for the title |
+
+Powder in the tab list stays the costliest: every changed balance publishes up to three values, and Gemstone profit,
+the weight and the perk goals each follow. It happens every few seconds.
+
 ### Dungeon results
 
 Dungeon cleanup adds no frame work when off. With `boss_splashes`, one cached byte per id covers a single name read and match per cache entry. Three death cues share keyed chat dispatch anchored on `[BOSS] `, alongside the boss entry cue.

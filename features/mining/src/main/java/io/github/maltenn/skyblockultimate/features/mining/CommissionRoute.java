@@ -147,9 +147,10 @@ public final class CommissionRoute implements Feature {
 
     private void update(List<String> lines) {
         List<String> completed = new ArrayList<>();
+        var commission = new LineMatcher(MiningPatterns.COMMISSION);
         for (String line : lines) {
-            var match = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
-            if (match.matches() && match.group("state").equals("DONE")) completed.add(match.group("name").strip());
+            var match = commission.match(line.strip());
+            if (match != null && match.group("state").equals("DONE")) completed.add(match.group("name").strip());
         }
         List<Target> targets = CommissionTargets.open(lines);
         if (targets.equals(open) && completed.equals(done)) return;

@@ -144,4 +144,27 @@ class MiningWeightReplayTest {
         assertTrue(values.get(Id.of("mining.weight_session")).isEmpty());
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
+
+    @Test
+    void experienceSavedOnItsOwnSurvivesAWarp(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        warp("mining_3");
+        profile(1);
+        for (String total : List.of("120,000,000", "120,012,000", "120,024,000")) {
+            xp(total);
+            now = now.plusMillis(100);
+        }
+        var before = values.get(Id.of("mining.weight_experience")).orElseThrow();
+        warp("hub");
+        profile(1);
+        assertEquals(before, values.get(Id.of("mining.weight_experience")).orElseThrow());
+        // The whole list, written later, wins over the single reading.
+        powder();
+        warp("mining_3");
+        profile(1);
+        assertEquals(before, values.get(Id.of("mining.weight_experience")).orElseThrow());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
 }

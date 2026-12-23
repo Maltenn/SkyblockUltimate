@@ -1,8 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /** Plain menu text only. All patterns await a live recording, including bonus levels. */
 record HotmPerk(String name, int level, int max, State state, boolean selected, Cost cost) {
@@ -12,13 +15,13 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
     }
 
     /** Source: SkyHanni HotmData.kt; OBSERVED */
-    static final TextPattern LEVEL = TextPattern.of("menu.mining.hotm_level",
+    static final TextPattern LEVEL = TextPattern.anchored("menu.mining.hotm_level", "Level ",
             "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(.*\\).*)?", "Level 1/50 (0 0%):skull:",
             "Level 1/50", "Level 3/50", "Level 50", "Level 3/50 (+1)");
     /** Source: SkyHanni HotmData.kt; OBSERVED */
-    static final TextPattern ENABLED = TextPattern.of("menu.mining.hotm_enabled", "ENABLED", "ENABLED");
+    static final TextPattern ENABLED = TextPattern.anchored("menu.mining.hotm_enabled", "ENABLED", "ENABLED", "ENABLED");
     /** Source: SkyHanni HotmData.kt; OBSERVED */
-    static final TextPattern SELECTED = TextPattern.of("menu.mining.hotm_selected", "SELECTED!?", "SELECTED");
+    static final TextPattern SELECTED = TextPattern.anchored("menu.mining.hotm_selected", "SELECTED", "SELECTED!?", "SELECTED");
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern DISABLED = TextPattern.of("menu.mining.hotm_disabled",
             "DISABLED|Click to select!", "DISABLED", "Click to select!");
@@ -26,7 +29,7 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
     static final TextPattern LOCKED = TextPattern.of("menu.mining.hotm_locked",
             "Requires\\b.*|.*Mountain!|Click to unlock!|LOCKED", "Mountain!", "Requires Tier 10", "Requires Mining Speed", "Requires Tier 5", "Click to unlock!");
     /** Source: SkyHanni HotmData.kt; OBSERVED */
-    static final TextPattern COST = TextPattern.of("menu.mining.hotm_cost",
+    static final TextPattern COST = TextPattern.anchored("menu.mining.hotm_cost", "Cost",
             "Cost:?\\s*(?<price>.*)", "Cost", "Cost: 1,234 Mithril Powder");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern PRICE = TextPattern.of("menu.mining.hotm_price",
@@ -34,47 +37,85 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
             "1,234 Mithril Powder", "1 Token of the Mountain");
 
     static HotmPerk read(String name, List<String> lore) {
-        int level = -1;
-        int max = -1;
-        State state = State.UNKNOWN;
-        boolean selected = false;
-        boolean awaitingPrice = false;
-        Cost cost = null;
-        for (String raw : lore) {
-            String line = raw.strip();
-            if (line.isEmpty()) {
-                continue;
-            }
-            var rank = LEVEL.compiled().matcher(line);
-            if (level < 0 && rank.matches()) {
-                level = Integer.parseInt(rank.group("level"));
-                max = rank.group("max") == null ? level : Integer.parseInt(rank.group("max"));
-            }
-            if (SELECTED.compiled().matcher(line).matches()) {
-                selected = true;
-                state = State.ENABLED;
-            } else if (ENABLED.compiled().matcher(line).matches()) {
-                state = State.ENABLED;
-            } else if (DISABLED.compiled().matcher(line).matches()) {
-                state = State.DISABLED;
-            } else if (LOCKED.compiled().matcher(line).matches()) {
-                state = State.LOCKED;
-            }
+        return new Reader().read(name, lore);
+    }
 
-            var header = COST.compiled().matcher(line);
-            if (header.matches()) {
-                line = header.group("price").strip();
-                awaitingPrice = true;
+    /** Reads perk after perk, and a perk whose lore did not change only once. */
+    static final class Reader {
+        /** More than the tree has perks. */
+        private static final int LIMIT = 256;
+        private static final List<TextPattern> PATTERNS = List.of(LEVEL, ENABLED, SELECTED, DISABLED, LOCKED, COST, PRICE);
+
+        private record Known(List<String> lore, HotmPerk perk) {}
+
+        private final Map<String, Known> known = new HashMap<>();
+        private final Pattern[] basis = new Pattern[PATTERNS.size()];
+        private final LineMatcher level = new LineMatcher(LEVEL);
+        private final LineMatcher enabled = new LineMatcher(ENABLED);
+        private final LineMatcher selected = new LineMatcher(SELECTED);
+        private final LineMatcher disabled = new LineMatcher(DISABLED);
+        private final LineMatcher locked = new LineMatcher(LOCKED);
+        private final LineMatcher cost = new LineMatcher(COST);
+        private final LineMatcher price = new LineMatcher(PRICE);
+
+        HotmPerk read(String name, List<String> lore) {
+            for (int i = 0; i < basis.length; i++) {
+                var now = PATTERNS.get(i).compiled();
+                if (basis[i] == now) continue;
+                basis[i] = now;
+                known.clear();
             }
-            if (awaitingPrice && !line.isEmpty()) {
-                var price = PRICE.compiled().matcher(line);
-                if (price.matches()) {
-                    cost = new Cost(Long.parseLong(price.group("amount").replace(",", "")), price.group("currency").replace("Tokens of", "Token of"));
-                }
-                awaitingPrice = false;
-            }
+            var before = known.get(name);
+            if (before != null && before.lore.equals(lore)) return before.perk;
+            if (known.size() >= LIMIT) known.clear();
+            var perk = parse(name, lore);
+            known.put(name, new Known(lore, perk));
+            return perk;
         }
-        return new HotmPerk(name, level, max, state, selected, cost);
+
+        private HotmPerk parse(String name, List<String> lore) {
+            int rank = -1;
+            int max = -1;
+            State state = State.UNKNOWN;
+            boolean chosen = false;
+            boolean awaitingPrice = false;
+            Cost paid = null;
+            for (String raw : lore) {
+                String line = raw.strip();
+                if (line.isEmpty()) {
+                    continue;
+                }
+                var levels = rank < 0 ? level.match(line) : null;
+                if (levels != null) {
+                    rank = Integer.parseInt(levels.group("level"));
+                    max = levels.group("max") == null ? rank : Integer.parseInt(levels.group("max"));
+                }
+                if (selected.matches(line)) {
+                    chosen = true;
+                    state = State.ENABLED;
+                } else if (enabled.matches(line)) {
+                    state = State.ENABLED;
+                } else if (disabled.matches(line)) {
+                    state = State.DISABLED;
+                } else if (locked.matches(line)) {
+                    state = State.LOCKED;
+                }
+                var header = cost.match(line);
+                if (header != null) {
+                    line = header.group("price").strip();
+                    awaitingPrice = true;
+                }
+                if (awaitingPrice && !line.isEmpty()) {
+                    var amount = price.match(line);
+                    if (amount != null) {
+                        paid = new Cost(Long.parseLong(amount.group("amount").replace(",", "")),
+                                amount.group("currency").replace("Tokens of", "Token of"));
+                    }
+                    awaitingPrice = false;
+                }
+            }
+            return new HotmPerk(name, rank, max, state, chosen, paid);
+        }
     }
 
     boolean maxed() {

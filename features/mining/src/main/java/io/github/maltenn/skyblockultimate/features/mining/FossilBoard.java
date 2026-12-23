@@ -15,7 +15,10 @@ record FossilBoard(long found, long empty, int charges, double percent, double s
 
     static Optional<FossilBoard> read(Menu menu) {
         if (menu.slots() != FossilShapes.TILES
-                || !FossilPatterns.MENU.compiled().matcher(menu.title().strip()).matches()) return Optional.empty();
+                || !new LineMatcher(FossilPatterns.MENU).matches(menu.title().strip())) return Optional.empty();
+        var start = new LineMatcher(FossilPatterns.START);
+        var remaining = new LineMatcher(FossilPatterns.CHARGES);
+        var percentage = new LineMatcher(FossilPatterns.PROGRESS);
         long found = 0, closed = 0;
         int charges = -1;
         double percent = -1, step = 0;
@@ -24,19 +27,19 @@ record FossilBoard(long found, long empty, int charges, double percent, double s
             if (item.slot() < 0 || item.slot() >= FossilShapes.TILES) continue;
             if (item.itemId().equals("minecraft:white_stained_glass_pane")) found |= 1L << item.slot();
             else if (item.itemId().equals("minecraft:brown_stained_glass_pane")) closed |= 1L << item.slot();
-            else if (FossilPatterns.START.compiled().matcher(item.name()).matches()) return Optional.empty();
+            else if (start.matches(item.name())) return Optional.empty();
             // Every tile repeats the same two lines.
             if (item.lore().equals(last)) continue;
             last = item.lore();
             for (String raw : item.lore()) {
                 String line = raw.strip();
-                var left = FossilPatterns.CHARGES.compiled().matcher(line);
-                if (left.matches()) {
+                var left = remaining.match(line);
+                if (left != null) {
                     int n = Integer.parseInt(left.group("charges"));
                     charges = charges < 0 ? n : Math.min(charges, n);
                 }
-                var progress = FossilPatterns.PROGRESS.compiled().matcher(line);
-                if (progress.matches()) {
+                var progress = percentage.match(line);
+                if (progress != null) {
                     String shown = progress.group("percent");
                     double value = Double.parseDouble(shown);
                     if (value > percent) {

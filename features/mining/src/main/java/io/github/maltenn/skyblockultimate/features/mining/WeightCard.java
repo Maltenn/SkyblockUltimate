@@ -12,7 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
-record WeightCard(String score, WeightHistory.Gains gains, List<String> details) {
+record WeightCard(String score, WeightHistory.Gains gains, Details details) {
     static final ValueKey<WeightCard> KEY = ValueKey.of("mining.weight_card", WeightCard.class);
 
     static HudWidget widget() {
@@ -21,11 +21,12 @@ record WeightCard(String score, WeightHistory.Gains gains, List<String> details)
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(card -> card.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(KEY, new WeightCard("~111.30", new WeightHistory.Gains(42, 110, 1.2), List.of())).build();
+                .preview(KEY, new WeightCard("~111.30", new WeightHistory.Gains(42, 110, 1.2), null)).build();
     }
 
     static String format(long hundredths) {
-        return String.format(Locale.ROOT, "%.2f", hundredths / 100.0);
+        long whole = Math.abs(hundredths), rest = whole % 100;
+        return (hundredths < 0 ? "-" : "") + whole / 100 + (rest < 10 ? ".0" : ".") + rest;
     }
 
     Element render(boolean expanded) {
@@ -33,12 +34,27 @@ record WeightCard(String score, WeightHistory.Gains gains, List<String> details)
         if (gains.session() > 0) rows.add(Ui.row("This session", "+" + format(gains.session())));
         if (gains.today() > 0 && gains.today() != gains.session()) rows.add(Ui.row("Today", "+" + format(gains.today())));
         if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", String.format(Locale.ROOT, "%.2f", gains.hourly())));
-        if (expanded) details.forEach(line -> rows.add(Ui.hint(line)));
+        if (expanded && details != null) details.lines().forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.ACCENT)), rows);
     }
 
-    static WeightCard build(WeightMath score, WeightHistory.Gains gains, WeightInputs inputs, WeightCosts costs,
-                            boolean profile, boolean misc, long now, String tier, List<String> days, String error) {
+    static WeightCard build(WeightHistory.Gains gains, Details details) {
+        return new WeightCard((details.score.complete() ? "" : "~") + format(details.score.total()), gains, details);
+    }
+
+    /**
+     * What the details key shows. Written only when it is asked for: the weight changes with every block
+     * mined, and these are some forty lines. {@code version} tells the state of the inputs apart.
+     */
+    record Details(WeightMath score, WeightInputs inputs, int version, WeightCosts costs, boolean profile,
+                   boolean misc, long now, String tier, WeightHistory history, String error) {
+        List<String> lines() {
+            return write(score, inputs, costs, profile, misc, now, tier, history.recent(), error);
+        }
+    }
+
+    private static List<String> write(WeightMath score, WeightInputs inputs, WeightCosts costs,
+                                      boolean profile, boolean misc, long now, String tier, List<String> days, String error) {
         var details = new ArrayList<String>();
         if (!error.isEmpty()) details.add(error);
         var instructions = new LinkedHashSet<String>();
@@ -71,6 +87,6 @@ record WeightCard(String score, WeightHistory.Gains gains, List<String> details)
         details.add("SULPHUR_ORE · not counted (Coleweight)");
         if (misc) details.add("Nucleus runs counted since SBU saw them");
         details.addAll(days);
-        return new WeightCard((score.complete() ? "" : "~") + format(score.total()), gains, List.copyOf(details));
+        return details;
     }
 }

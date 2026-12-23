@@ -81,6 +81,7 @@ public final class Hotm implements Feature {
     static final ValueKey<Tree> TREE = ValueKey.of("mining.hotm_tree", Tree.class);
     private ValuePublisher<Tree> tree;
     private final Map<String, HotmPerk> ranks = new LinkedHashMap<>();
+    private final HotmPerk.Reader reader = new HotmPerk.Reader();
 
     @Override
     public void activate(FeatureContext context) {
@@ -148,39 +149,63 @@ public final class Hotm implements Feature {
         publish();
     }
 
+    /** The perks as published, written again only when one changed. */
+    private record Written(String text, String saved, Tree tree, long disabled) {}
+
+    private Written written;
+
+    private Written written() {
+        return new Written(
+                ranks.values().stream().map(p -> p.name() + ": " + p.summary()).collect(Collectors.joining("\n")),
+                ranks.values().stream().map(p -> p.name() + ": " + p.saved()).collect(Collectors.joining("\n")),
+                new Tree(ranks), ranks.values().stream().filter(s -> s.state() == HotmPerk.State.DISABLED).count());
+    }
+
     private void publish() {
-        String text = ranks.values().stream().map(p -> p.name() + ": " + p.summary())
-                .collect(Collectors.joining("\n"));
+        written = written();
+        publishFields();
+    }
+
+    private void publishFields() {
         if (identified) {
             for (String key : LABELS) {
                 tracker.setLabel(key, fields.getOrDefault(key, ""));
             }
-            tracker.setLabel("perks", ranks.values().stream().map(p -> p.name() + ": " + p.saved())
-                    .collect(Collectors.joining("\n")));
+            tracker.setLabel("perks", written.saved);
         }
         Optional.ofNullable(fields.get("ability")).ifPresentOrElse(ability::set, ability::clear);
         number("tokens", tokens);
         number("spent", spent);
         number("tier", tier);
-        tree.set(new Tree(ranks));
-        if (text.isEmpty()) {
+        tree.set(written.tree);
+        if (written.text.isEmpty()) {
             perks.clear();
             disabled.clear();
         } else {
-            perks.set(text);
-            disabled.set(ranks.values().stream().filter(s -> s.state() == HotmPerk.State.DISABLED).count());
+            perks.set(written.text);
+            disabled.set(written.disabled);
         }
     }
 
     private void number(String key, ValuePublisher<Long> target) {
-        Optional.ofNullable(fields.get(key)).filter(s -> s.matches("\\d{1,3}")).map(Long::valueOf)
+        Optional.ofNullable(fields.get(key)).filter(Hotm::digits).map(Long::valueOf)
                 .ifPresentOrElse(target::set, target::clear);
     }
 
+    /** One to three digits, as a saved label may be damaged. */
+    private static boolean digits(String text) {
+        if (text.isEmpty() || text.length() > 3) return false;
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) < '0' || text.charAt(i) > '9') return false;
+        }
+        return true;
+    }
+
     private static Optional<String> find(List<String> lore, TextPattern pattern) {
+        var lines = new LineMatcher(pattern);
         for (String raw : lore) {
-            var match = pattern.compiled().matcher(raw.strip());
-            if (match.matches()) {
+            var match = lines.match(raw.strip());
+            if (match != null) {
                 return Optional.of(match.group("n"));
             }
         }
@@ -189,6 +214,8 @@ public final class Hotm implements Feature {
 
     private void read(Menu menu) {
         String before = fields.get("ability");
+        var labels = Map.copyOf(fields);
+        boolean changed = false;
         menu.item("Reset " + HEART).flatMap(item -> find(item.lore(), REFUND))
                 .ifPresent(n -> fields.put("spent", n));
         for (MenuItem item : menu.items()) {
@@ -198,10 +225,10 @@ public final class Hotm implements Feature {
                 find(item.lore(), USED).or(() -> find(item.lore(), REFUND)).ifPresent(n -> fields.put("spent", n));
                 find(item.lore(), RANK).ifPresent(n -> fields.put("tier", n));
             } else if (isCandidate(name)) {
-                HotmPerk perk = HotmPerk.read(name, item.lore());
+                HotmPerk perk = reader.read(name, item.lore());
                 if (perk.cost() != null || perk.level() >= 0 || perk.state() != HotmPerk.State.UNKNOWN
                         || HotmCosts.RULES.containsKey(HotmCosts.key(name))) {
-                    ranks.put(HotmCosts.key(name), perk);
+                    changed |= !perk.equals(ranks.put(HotmCosts.key(name), perk));
                 }
                 if (perk.selected()) {
                     fields.put("ability", name);
@@ -210,7 +237,9 @@ public final class Hotm implements Feature {
                 }
             }
         }
-        publish();
+        // Every other change publishes at once, so an equal page has nothing to add.
+        if (changed) publish();
+        else if (!labels.equals(fields)) publishFields();
         String after = fields.get("ability");
         if (after != null && !after.equals(before)) {
             triggers.fire(Id.of("mining.hotm_ability_changed"), Map.of("ability", after));
@@ -221,14 +250,14 @@ public final class Hotm implements Feature {
         return !name.isBlank() && !name.contains(HEART) && !name.startsWith("Tier ");
     }
 
-    private static Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
+    private Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
         if (HEART.equals(name)) {
             return find(lore, AVAILABLE).map(n -> SlotDecoration.text(n, 0x55FFFF));
         }
         if (!isCandidate(name)) {
             return Optional.empty();
         }
-        HotmPerk perk = HotmPerk.read(name, lore);
+        HotmPerk perk = reader.read(name, lore);
         Optional<String> text = perk.level() > 0 && !perk.maxed()
                 ? Optional.of(Integer.toString(perk.level())) : Optional.empty();
         OptionalInt tint = OptionalInt.empty();

@@ -38,7 +38,7 @@ public final class Cold implements Feature {
     private static final Id RESET = Id.of("mining.cold_reset");
 
     /** Source: SkyHanni MiningApi.kt; OBSERVED */
-    static final TextPattern LINE = TextPattern.of("sidebar.mining.cold",
+    static final TextPattern LINE = TextPattern.anchored("sidebar.mining.cold", "Cold",
             "\\s*Cold\\s*:\\s*-?\\s*(?<level>100|\\d{1,2})\\s*[❄❅]\\s*",
             "Cold: -1❄", "Cold: -3❄", "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄");
     /** Source: SkyHanni MiningApi.kt; OBSERVED */
@@ -53,9 +53,10 @@ public final class Cold implements Feature {
     private record Sample(long time, long level) {}
 
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
+    private final LineMatcher lines = new LineMatcher(LINE);
     private final TextMemo<Long> levels = new TextMemo<>(line -> {
-        Matcher matcher = LINE.compiled().matcher(line);
-        return matcher.matches() ? Long.valueOf(matcher.group("level")) : null;
+        Matcher match = lines.match(line);
+        return match == null ? null : Long.valueOf(match.group("level"));
     });
     private static final Told TOLD = new Told(Duration.ofMinutes(1));
     private Told.News news;

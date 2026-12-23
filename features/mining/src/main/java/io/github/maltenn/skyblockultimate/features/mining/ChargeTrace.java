@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import java.util.List;
 import java.util.Optional;
 
 final class ChargeTrace {
@@ -15,18 +16,26 @@ final class ChargeTrace {
     long left() { return lowest; }
     Double progress() { return progress; }
 
+    private final LineMatcher first = new LineMatcher(FossilPatterns.START);
+    private final LineMatcher remaining = new LineMatcher(FossilPatterns.CHARGES);
+    private final LineMatcher percentage = new LineMatcher(FossilPatterns.PROGRESS);
+
     void read(Menu menu, long nowMillis) {
         boolean start = false;
         long charges = -1;
         Double percent = null;
+        List<String> last = null;
         for (var item : menu.items()) {
-            if (FossilPatterns.START.compiled().matcher(item.name()).matches()) start = true;
+            if (first.matches(item.name())) start = true;
+            // Every tile repeats the same two lines.
+            if (item.lore().equals(last)) continue;
+            last = item.lore();
             for (String raw : item.lore()) {
                 String line = raw.strip();
-                var remaining = FossilPatterns.CHARGES.compiled().matcher(line);
-                if (remaining.matches()) charges = Long.parseLong(remaining.group("charges"));
-                var progressLine = FossilPatterns.PROGRESS.compiled().matcher(line);
-                if (progressLine.matches()) percent = Math.min(100, Double.parseDouble(progressLine.group("percent")));
+                var left = remaining.match(line);
+                if (left != null) charges = Long.parseLong(left.group("charges"));
+                var progressLine = percentage.match(line);
+                if (progressLine != null) percent = Math.min(100, Double.parseDouble(progressLine.group("percent")));
             }
         }
         if (start) {

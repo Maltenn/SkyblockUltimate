@@ -109,9 +109,10 @@ public final class Commissions implements Feature {
     List<String> read(TabWidget widget, Instant now) {
         Map<String, Progress> next = new LinkedHashMap<>();
         List<String> finished = new ArrayList<>();
+        var commission = new LineMatcher(MiningPatterns.COMMISSION);
         for (String line : widget.lines()) {
-            Matcher m = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
-            if (!m.matches()) {
+            Matcher m = commission.match(line.strip());
+            if (m == null) {
                 continue;
             }
             String name = m.group("name").strip();

@@ -262,9 +262,9 @@ public final class Muncher implements Feature {
 
     private long count() {
         long total = 0;
-        for (var slot : inventory.slots().entrySet()) {
-            if (slot.getKey() < 0 || slot.getKey() >= 36) continue;
-            var stack = slot.getValue();
+        for (int slot = 0; slot < 36; slot++) {
+            var stack = inventory.slots().get(slot);
+            if (stack == null) continue;
             String name = stack.name();
             if (name.indexOf('§') >= 0) name = MiningPatterns.COLOR.compiled().matcher(name).replaceAll("");
             if (target.key().equals(stack.id()) || target.name().equals(name)) total += stack.count();

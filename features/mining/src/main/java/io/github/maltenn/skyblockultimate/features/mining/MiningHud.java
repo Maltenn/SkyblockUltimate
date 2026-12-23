@@ -190,7 +190,7 @@ public final class MiningHud implements Feature {
                         need < 0 ? Tone.INFO : need == 0 ? Tone.SUCCESS : Tone.WARNING));
             });
             values.get(Goblins.RAID_REMAINING).ifPresent(n -> rows.add(Ui.row("Goblins left",
-                    String.format(java.util.Locale.US, "%,d", n), Tone.INFO)));
+                    MiningTab.grouped(n), Tone.INFO)));
             values.get(Goblins.RAID_PROGRESS).ifPresent(p -> rows.add(Ui.meter(p.floatValue(), Tone.INFO)));
         }
         if (values.get(Goblins.GOBLIN_OWN_SHOW).orElse(false)) {
@@ -292,8 +292,8 @@ public final class MiningHud implements Feature {
             } else values.get(Mineshafts.PITY).ifPresent(progress -> {
                 double percent = values.get(Mineshafts.PITY_PERCENT).orElse(0.0);
                 Tone tone = percent >= 90 ? Tone.SUCCESS : Tone.NEUTRAL;
-                rows.add(Ui.row("Shaft pity", String.format(java.util.Locale.US, "%,d/%,d · %.0f%%",
-                        progress, values.get(Mineshafts.PITY_MAX).orElse(0L), percent), tone));
+                rows.add(Ui.row("Shaft pity", MiningTab.grouped(progress) + "/"
+                        + MiningTab.grouped(values.get(Mineshafts.PITY_MAX).orElse(0L)) + " · " + Math.round(percent) + "%", tone));
                 rows.add(Ui.meter((float) percent / 100, tone));
                 if (state.equals("stale")) {
                     long age = values.get(Mineshafts.AGE).orElse(0L);
@@ -315,14 +315,14 @@ public final class MiningHud implements Feature {
                 values.get(Mineshafts.TOTAL).ifPresent(total -> rows.add(Ui.row("Shafts found",
                         values.get(Mineshafts.SESSION).orElse(0L) + " today · " + total + " total")));
                 values.get(Mineshafts.AVERAGE).ifPresent(avg -> rows.add(Ui.row("Avg pity at spawn",
-                        String.format(java.util.Locale.US, "%,d", avg))));
+                        MiningTab.grouped(avg))));
             }
         }
         values.get(MiningEvents.SOON).ifPresent(e -> rows.add(Ui.row(e, "Soon", Tone.WARNING)));
         values.get(Commissions.LIST).filter(t -> !t.isBlank()).ifPresent(list -> {
+            Matcher m = COMMISSION.matcher("");
             for (String line : list.split("\n")) {
-                Matcher m = COMMISSION.matcher(line);
-                if (!m.matches()) {
+                if (!m.reset(line).matches()) {
                     continue;
                 }
                 if (m.group("done") != null) {

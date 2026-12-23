@@ -162,8 +162,9 @@ public final class MiningDailies implements Feature {
         context.on(InventorySnapshot.class, inventory -> {
             if (!inMines()) return;
             carried = 0;
-            for (var stack : inventory.slots().values()) {
-                if ("MITHRIL_GOURMAND".equals(stack.id())) carried += stack.count();
+            for (int slot = 0; slot < 36; slot++) {
+                var stack = inventory.slots().get(slot);
+                if (stack != null && "MITHRIL_GOURMAND".equals(stack.id())) carried += stack.count();
             }
             if (gourmand()) gourmandCarried.set(carried);
         });

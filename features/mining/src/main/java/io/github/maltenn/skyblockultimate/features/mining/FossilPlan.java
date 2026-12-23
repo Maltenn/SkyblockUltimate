@@ -259,6 +259,10 @@ final class FossilPlan {
         return new double[] {best, now};
     }
 
+    /** One list of divisions for each step into {@link #wins}, used again by the next search. */
+    private final List<long[]> scratch = new ArrayList<>();
+    private int depth;
+
     /** How many of these places the best order of digs still gets out with this many misses to spare. Exact. */
     int wins(int fossil, long places, int spare) {
         int n = Long.bitCount(places);
@@ -272,7 +276,8 @@ final class FossilPlan {
         Integer before = known.get(places);
         if (before != null) return before;
         work++;
-        long[] hits = splits(fossil, places);
+        if (depth == scratch.size()) scratch.add(new long[FossilShapes.TILES + 1]);
+        long[] hits = splits(fossil, places, scratch.get(depth++));
         int best = 0;
         for (long hit : hits) {
             if (hit == 0 || best == n) break;
@@ -282,6 +287,7 @@ final class FossilPlan {
             if (value + inside <= best) continue;
             best = Math.max(best, value + wins(fossil, hit, spare));
         }
+        depth--;
         if (remembered++ > REMEMBERED) {
             java.util.Arrays.fill(won, null);
             remembered = 0;
@@ -292,8 +298,7 @@ final class FossilPlan {
     }
 
     /** The different ways a tile can divide these places, most hits first, zeros at the end. */
-    private long[] splits(int fossil, long places) {
-        var result = new long[FossilShapes.TILES + 1];
+    private long[] splits(int fossil, long places, long[] result) {
         int count = 0;
         next:
         for (long on : fossils.get(fossil).on()) {
@@ -304,6 +309,7 @@ final class FossilPlan {
             for (; i > 0 && Long.bitCount(result[i - 1]) < size; i--) result[i] = result[i - 1];
             result[i] = hit;
         }
+        result[count] = 0;
         return result;
     }
 }
