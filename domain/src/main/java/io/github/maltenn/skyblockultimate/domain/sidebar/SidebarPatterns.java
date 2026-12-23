@@ -90,6 +90,9 @@ public final class SidebarPatterns {
     /** Source: SBO World.kt; OBSERVED */
     static final TextPattern PLAIN_TITLE = TextPattern.of("sidebar.plain_title", "SKYBLOCK", "SKYBLOCK");
 
+    public static final TextPattern GUEST_TITLE = TextPattern.of(
+            "sidebar.guest_title", ".*GUEST$", "SKYBLOCK GUEST");
+
     private SidebarPatterns() {
     }
 
@@ -100,6 +103,8 @@ public final class SidebarPatterns {
         catalog.observed("SkyHanni RiftApi.kt inWestVillage",
                 io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns.AREA);
         catalog.observed("SkyHanni ScoreboardPattern.kt footer; Feesh WorldUtils.kt readIsOnAlpha", FOOTER_ALPHA);
+        catalog.add(GUEST_TITLE, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                "SkyHanni HypixelLocationApi.kt onScoreboardTitle (suffix only)");
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
                 PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);

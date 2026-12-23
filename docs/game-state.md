@@ -14,6 +14,24 @@ features use, and how every piece of game text stays correctable without a relea
   count and coin amount. Both capture `coins` with optional thousands separators.
   Player quotes, Bazaar trades and auctions have different prefixes. The existing
   `menu.npc_shop` sell or buyback slot identifies where to show the total.
+## Enchanted Clock
+
+These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock`).
+
+| Key | Confidence | Plain text |
+| --- | --- | --- |
+| `menu.enchanted_clock` | observed | Enchanted Time Clock |
+| `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
+| `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |
+| `chat.enchanted_clock.used` | observed | TIME WARP! You have successfully warped time for your …! (Chocolate Factory, minions, forges, aging items, training pets, pets being taken care of by Kat) |
+| `menu.enchanted_clock.activity` | unverified | Candidate labels for the seven activities |
+
+Read each changed status item regardless of slot. The item itself is Enchanted Clock
+(`ENCHANTED_TIME_CLOCK`). Skysoft's item list gives the one-hour skip, 48-hour
+cooldown and seven activities including Greenhouse. Menu labels
+(`menu.enchanted_clock.activity`) are UNVERIFIED, with no reference for the actual buttons.
+Record the labels and slots, any shared statuses, full PROBLEM lore, and the chat
+confirmation including Greenhouse if available. Unrecognized endings do nothing.
 
 ## What features get
 
@@ -225,6 +243,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 
 | Key | Confidence | Example |
 | --- | --- | --- |
+| `effects.gummy` | observed | SkyHanni NonGodPotEffect.SMOLDERING · `You ate a Re-heated Gummy Polar Bear!` |
+| `item.combat.slayer_weapon` | observed | Skysoft item_list/items.json and recorded lore · `Gain +45☯ Combat Wisdom against` |
 | `item.rarity_line` | observed | SkyHanni UtilsPatterns.kt · `a SHINY MYTHIC DUNGEON CHESTPLATE a`, `COMMON COMBAT SHARD (ID C9)` |
 | `item.pet_level` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 200] [122✦] Golden Dragon` |
 | `item.lore.stat` | observed | Skyblocker ItemUtilsTest.java · `Strength: +517 (+30) [+5] (+220) (+32) (+3,194.1)` |
@@ -242,6 +262,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
+| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -488,6 +509,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.slayer_rng` | verified | testkit recordings/live · `Slayer RNG Meter` |
 | `menu.slayer` | verified | testkit recordings/live · `Slayer` |
 | `menu.quiver` | observed | SkyHanni QuiverApi.kt · `Quiver`, `(1/2) Quiver`, `Quiver (2/2)` |
+| `menu.exp_sharing` | observed | SkyHanni PetStorageExpShare.kt · `Exp Sharing` → `exp_sharing` |
+| `menu.exp_share.empty`, `.perk` | observed | SkyHanni PetStorageExpShare.kt and MayorData.kt · No pet in slot, Sharing is Caring |
+| `menu.exp_share.pet`, `.skill`, `.held`, `.item`, `.equipped`, `.bonus` | observed | Marc’s Pets recordings · level, skill, skin, mount and held item |
+| `menu.exp_share.auto`, `.only`, `.isle`, `.button`, `.gain`, `.deployed` | observed | Marc’s Pets recordings · Kuudra and Exp Sharing button |
 | `menu.pets` | verified | testkit recordings/live · `Pets` |
 | `chat.pet.autopet` | observed | Skyblocker AutopetFilterTest.java · `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
 | `chat.pet.summon` | observed | SkyHanni CurrentPetApi.kt · `You summoned your Rabbit ✦!` |
@@ -1248,6 +1273,18 @@ Record a bid, a counterbid, a sale and collection, plus both sides of a live and
 auction. Check rank prefixes, how the game marks your own bid, countdown rounding and any
 extensions after a late bid. [Bids](everyday.md#auctions) uses the latest visible countdown.
 
+## Fishing notices and Banshee
+
+| Signal | Confidence | Evidence and interpretation |
+| --- | --- | --- |
+| `chat.fishing.chum_returned` | observed | Feesh `ChumBucketAutoPickupAlert.kt`. The full chat line supplies `bucket`. |
+| `chat.fishing.chumcap_returned` | unverified | Feesh mentions both buckets in settings but only matches Chum Bucket. Record both pickups and check whether a warp produces either line. |
+| `fishing.night` | derived | Verified `sidebar.time` via `SkyblockValues.TIME`. True from 7pm to before 6am. When `skyblock.time_visible` is false, fishing withdraws the value even though the sidebar reader keeps the previous time. |
+| Banshee | observed | SkyHanni `MuteBanshee.kt` observes 20 raw pitches of `entity.ghast.ambient`. Its `ItemAbilityCooldown.kt` identifies Atomsplit at 31/63 and volume 0.15. Banshee volume and completeness of the pitch list need a Bayou recording. |
+
+Both features use local `BOBBER_TENTHS` presence and a five-minute grace period,
+independent of the fishing tracker. A warp starts a new window only after a fresh cast.
+
 ## Fishing bait (#236)
 
 Record rod and bait lore, bag and sack menus and the festival sidebar. Live layout is still pending.
@@ -1368,6 +1405,19 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `foraging.tree.cutters` | observed | Skyblocker TreeBreakProgressHud.java | `Alex`, `3 players`, `1 player` · Adjacent name tag |
 | `foraging.tree.gift` | observed | SkyHanni ForagingTrackerLegacy.kt | `TREE GIFT` with optional surrounding spaces |
 | `foraging.tree.share` | observed | SkyHanni ForagingTrackerLegacy.kt | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree_gift.border` | observed | SkyHanni ForagingTrackerLegacy.kt | 64 separator characters |
+| `foraging.tree_gift.rewards` | observed | SkyHanni ForagingTrackerLegacy.kt | +5 rewards gained! (hover) |
+| `foraging.tree_gift.loot` | observed | SkyHanni ForagingTrackerLegacy.kt | Tender Wood x0-2 |
+| `foraging.tree_gift.chance` | observed | SkyHanni ForagingTrackerLegacy.kt | Signal Enhancer (0.4%) |
+| `foraging.tree_gift.bonus` | observed | SkyHanni ForagingTrackerLegacy.kt | BONUS GIFT |
+| `foraging.tree_gift.drop` | observed | SkyHanni ForagingTrackerLegacy.kt | Chameleon (0.08%) |
+| `foraging.tree_gift.book` | observed | SkyHanni ForagingTrackerLegacy.kt | Enchanted Book (Karma I) |
+| `foraging.tree_gift.phantom` | observed | SkyHanni ForagingTrackerLegacy.kt | A Phanflare fell from the Tree! |
+| `foraging.tree_gift.multiple` | unverified | Skysoft ProfitDropMessages.kt has no captured example | BONUS GIFT (2) |
+| `foraging.tree_gift.variant` | unverified | Skysoft ProfitDropMessages.kt has no captured example | Chance range or trailing count, possibly from a chat mod |
+| `foraging.tree_gift.helix` | unverified | no reference examples | You helped cut 100% of the Helix Tree. |
+| `foraging.tree_gift.desert` | unverified | no reference examples | Desert Whispers x75 |
+| `foraging.tree_gift.rune` | unverified | no reference examples | Rune icon before a name |
 | `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
 
 Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.
@@ -1379,6 +1429,7 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `menu.foraging.hotf_heart` | observed | SkyHanni HotfData.kt | Heart of the Forest |
 | `menu.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | Reset Heart of the Forest |
 | `menu.foraging.hotf_filler` | unverified | no reference | Tier 2, HotF Locked, navigation buttons |
+| `item.foraging.frog_mask_region` | observed | SkyHanni misc.frogmask description.active / Skysoft items.json FROG_MASK | Today's region: Dark Thicket / Today's region: Jungle Island (stripped helmet lore) |
 | `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
 | `menu.hunting_toolkit.title` | observed | SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java | Hunting Toolkit menu title |
 | `menu.hunting_toolkit.trap_empty` | observed | SkyHanni HuntrapMisclickPrevention.kt | Status: EMPTY lore line on a huntrap |
@@ -1424,6 +1475,9 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.dungeon_class` | observed | SkyHanni ChatFilter.kt · Doubled solo class stats or milestone |
 | `chat.filter.dungeon_noise` | observed | SkyHanni DungeonChatFilter.kt · Locked or searched chest, ineffective lever or stone, Fairy revive stone |
 | `chat.filter.achievements` | observed | SkyHanni ChatFilter.kt · Framed or plain achievement unlock or achievement reward |
+| `chat.filter.chest_picked` | observed | SkyHanni PowderMiningChatFilter.kt · You have successfully picked the lock on this chest! |
+| `chat.filter.chest_looted` | observed | SkyHanni PowderMiningChatFilter.kt · This chest has already been looted. |
+| `chat.filter.tool_power` | observed | SkyHanni PowderMiningChatFilter.kt · Breaking Power 6 for Ruby Gemstone Block or 4 for Mithril |
 | `chat.filter.blank_lines` | observed | SkyHanni ChatFilter.kt · Empty, whitespace or ten or more separator characters |
 | `chat.filter.ads` | observed | Skyblocker AdFilter.java · Public player prefix and message containing an ad keyword |
 
@@ -1805,6 +1859,23 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.rift.soul_missing` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✖ Not completed yet!` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
+
+## Hoppity calls and meal egg contents
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.abiphone.hoppity` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless · `✆ Hoppity ✆ ` |
+| `chat.abiphone.other` | unverified | no reference · `✆ Maddox ✆ ` |
+| `chat.abiphone.hoppity_pickup` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless · `[NPC] Hoppity: ✆ What's up, oBlazin?` |
+| `menu.hoppity.meal_egg` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name · `Chocolate Lunch Egg` |
+| `item.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish · `Rabbit the Fish` |
+| `lore.hoppity.factory` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue · `Click to open Chocolate Factory!` |
+| `chat.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityEventSummary.kt rabbit.thefish · `HOPPITY'S HUNT You found Rabbit the Fish!` |
+
+Outgoing Maddox rings in the recording lack a pickup option. A ring alone cannot identify Hoppity.
+Still unverified are header order or combined rings, duration, calls outside the Hunt, egg contents
+including slot 22 and whether a fish can be taken later. The optional Spring playtest covers both.
+MenuChanged.reset distinguishes discarded menus on disconnect from normal closes.
 
 ## Hoppity eggs
 
@@ -3447,6 +3518,20 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 
 | Key | Confidence | Source · example |
 | --- | --- | --- |
+| `garden.level.menu` | observed | SkyHanni GardenLevelDisplay.kt · Desk, Farming Skill, Garden Levels or SkyBlock Menu |
+| `garden.level.name` | observed | SkyHanni GardenLevelDisplay.kt · Garden Desk, Garden Levels, Garden Level 17 or Garden Level XV |
+| `garden.level.icon` | unverified | No reference mod matches the first lore line `Earn Garden experience by`. Seen in the private 2026-12-14_09-51-05 capture only. |
+| `garden.level.tab` | observed | SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05 · Even indented, Garden Level: XV starts a temporary widget |
+| `garden.level.progress` | observed | SkyHanni GardenLevelDisplay.kt · Progress to Level 15: 78.9% or Roman XV |
+| `garden.level.bar` | observed | SkyHanni GardenLevelDisplay.kt · 7,891/10k after a progress bar |
+| `garden.level.max` | observed | SkyHanni GardenLevelDisplay.kt · Max level reached! |
+| `garden.level.overflow` | observed | SkyHanni GardenLevelDisplay.kt · 62,438 on the max bar |
+| `garden.level.gain` | observed | SkyHanni GardenLevelDisplay.kt · Four spaces before +15 Garden Experience, whole line |
+| `garden.stereo.menu` | observed | SkyHanni PestApi.kt · Stereo Harmony |
+| `garden.stereo.playing` | observed | SkyHanni PestApi.kt · Now Playing: Wings of Harmony (Moth) or None |
+| `garden.stereo.active` | observed | SkyHanni PestApi.kt · PLAYING |
+| `garden.stereo.pest` | observed | Skyblocker StereoHarmonyHelper.java · When playing, Moth Pests… on menu buttons without an ID |
+| `garden.stereo.stop` | observed | Skyblocker VacuumCache.java · Click to stop playing! |
 | `garden.vacuum_bag` | VERIFIED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum), CurrencyApi.kt (pests.amount), SBU raw recording 2026-12-14_09-51-05 (not committed) ("Vacuum Bag: 205 \uE07F Pests") (audit 2026-12-21) · SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
 | `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
 
@@ -3501,7 +3586,7 @@ Key | Confidence | Source · example
 | `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
 | `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
 | `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
-| `chat.garden.contest_claim_rewards` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
+| `chat.garden.contest_claim_rewards` | observed | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
 | `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
 | `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
 | `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
@@ -3650,6 +3735,21 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
+
+## Kuudra chest salvage
+
+On `kuudra` (`kuudras_hollow`), use the stack ID and stars from `upgrade_level`
+or legacy `dungeon_item_level`. On `crimson_isle`, Vesuvius rewards use the
+existing chest patterns and price name lookup. `menu.combat.kuudra_profit.star_token`
+is OBSERVED in Odin Vesuvius.kt (gold §6 ✪ counts one, light purple §d ✪ counts
+two). Colour retention in plain lore is UNVERIFIED. Uncoloured stars alone give no estimate.
+
+`ItemUpgrades.salvages` reads Hypixel's base returns. Only ESSENCE rows for
+CRIMSON count. Without catalogue returns, Odin's UNVERIFIED base armor estimates
+for 0–7 stars are 120, 138, 158, 182, 210, 240, 272 and 308. Salvage bonuses
+and starred catalogue yields remain UNVERIFIED. Direct drops use pet history
+and `foraging.attr_table` → `SHARD_LAVA_LEECH` (Skysoft pets.json and
+attribute_shards.json, Crimson and Essence of Crimson).
 
 ## Faction quests
 
@@ -3952,3 +4052,47 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
 | `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
 | `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
+
+## Private island chest observations
+
+`skyblock.guest` is absent until a nonblank sidebar title arrives for this world.
+SkyHanni checks for the suffix GUEST in HypixelLocationApi.kt. A Guests tab widget says
+nothing about the viewer. Only `dynamic` (`private_island` via `Islands.id`) and a false
+guest flag permit reads, checks or marks. Co-op members are expected to qualify. Verify
+this and the full guest title with the optional island chest playtest.
+
+`BlockUsed.otherHalf` follows chest type and facing. The next menu within three seconds
+must have type `storage_chest` and 27 or 54 slots matching that state. Ordinary chests
+remain outside the SkyBlock menu allowlist (`Menu.known()` is false). Both chest and
+trapped chest blocks qualify with Chest or Large Chest. A separate Trapped Chest title
+is unverified and excluded. The existing unverified Minion Chest matcher invalidates
+an overlapping entry. The platform ignores initial blank chest slots until a full
+container update or a populated snapshot, then checks for a final move on close.
+
+Breaking either half invalidates the whole entry. Once per second at home, request only
+unchecked remembered positions within 40 blocks. Missing reads leave the record alone.
+Checks stop after a complete read and resume on approach or after a warp. Replacement
+by another chest while away cannot be distinguished without opening it.
+
+## Chat reward sequences
+
+`PayoutPatterns` shares the existing chest discovery, opening, loot and item keys,
+the contest REWARDS heading and the experiment claim, drop and XP keys. Chest display
+uses the 64-character Tree Gift border. Rabbit display uses the existing collection
+patterns. Only successful display callbacks continue rolling summaries. The underlying
+chat readers receive every original independently.
+
+**UNVERIFIED** until recorded in game are chest line order and spacing, loot chest
+layout, private-use gem icons, purchase and barn-full ordering, the interval between
+Hitman finds and whether drops can precede the experiment claim. Unmatched rows stay visible.
+### Gummy Polar Bear
+
+Observed `effects.gummy` from SkyHanni NonGodPotEffect.SMOLDERING and `item.combat.slayer_weapon` from Skysoft item_list/items.json and recorded Combat Wisdom lore. Worn Habanero Tactics comes from enchantment data. The Re-Heated spelling, expiry wording and completeness of tab and footer lists remain unverified.
+
+### Enderman audio
+
+The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` sounds from Skyblocker MuteEndermenSounds.java. Relative playback bypasses filtering. Whether Hypixel uses it here needs a live check.
+
+### Party outlines
+
+Player tags read the official party snapshot and PartyChanged replies. Activation and changes to the Party widget request a refresh. A changed widget clears the old roster pending a reply. Only UUIDs from PartyInfo.others() and real loaded player profiles are compared.

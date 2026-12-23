@@ -1,8 +1,13 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.FrogMaskPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
@@ -10,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyRole;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
+import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
@@ -25,7 +31,9 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
@@ -153,6 +161,8 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("SkyHanni NonGodPotEffect.kt (SMOLDERING)", GummyPatterns.GUMMY);
+        patterns.observed("Skysoft item_list/items.json and recorded Slayer weapon lore", GummyPatterns.WEAPON);
         patterns.observed("SkyHanni StockOfStonkFeature.kt", StonksPatterns.TITLE, StonksPatterns.RANK,
                 StonksPatterns.MINIMUM, StonksPatterns.BID, StonksPatterns.ENDS);
         patterns.observed("SkyHanni StonksAuctionTimer.kt", StonksPatterns.PLACED, StonksPatterns.RAISED);
@@ -163,6 +173,25 @@ public final class GameSession {
                 StarlynPatterns.RECORD, StarlynPatterns.KEEP);
         patterns.observed("SkyHanni ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
+        patterns.observed("SkyHanni PowderMiningChatFilter.kt", PayoutPatterns.FOUND, PayoutPatterns.OPENED,
+                PayoutPatterns.LOOT, PayoutPatterns.REWARD, PayoutPatterns.PICKED, PayoutPatterns.LOOTED, PayoutPatterns.POWER);
+        patterns.observed("SkyHanni CompactJacobClaim.kt / PowderMiningChatFilter.kt", PayoutPatterns.CLAIM_REWARDS);
+        patterns.observed("SkyHanni ExperimentationTableApi.kt / CompactExperimentRewards.kt",
+                PayoutPatterns.CLAIMED, PayoutPatterns.DROP, PayoutPatterns.ENCHANTING_XP);
+        patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless", AbiphonePatterns.HOPPITY);
+        patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless", AbiphonePatterns.PICKUP);
+        patterns.unverified(AbiphonePatterns.OTHER);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name", HoppityEggPatterns.TITLE);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish", HoppityEggPatterns.FISH);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue", HoppityEggPatterns.FACTORY);
+        patterns.observed("SkyHanni HoppityEventSummary.kt rabbit.thefish", HoppityEggPatterns.TAKEN);
+        patterns.observed("SkyHanni misc.frogmask description.active / Skysoft items.json FROG_MASK",
+                FrogMaskPatterns.REGION);
+        patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
+                TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
+                TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);
+        patterns.unverified(TreeGiftPatterns.MULTIPLE, TreeGiftPatterns.VARIANT, TreeGiftPatterns.DESERT,
+                TreeGiftPatterns.HELIX, TreeGiftPatterns.RUNE);
         patterns.observed("SkyHanni DungeonCopilot.kt countdownPattern", DungeonCopilotPatterns.COUNTDOWN);
         patterns.observed("SkyHanni DungeonCopilot.kt is now ready", DungeonCopilotPatterns.READY);
         patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);
@@ -186,6 +215,8 @@ public final class GameSession {
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni HubSelectorCapacityHighlight.kt", HubPatterns.PLAYERS);
         patterns.unverified(HubPatterns.HERE);
+        patterns.unverified(ClockPatterns.ACTIVITY);
+        patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
         patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
         patterns.observed("SkyHanni CorpseFinder.kt mining.glacitemineshaft.tabwidgetcorpse", CorpsePatterns.STATUS);
@@ -207,6 +238,15 @@ public final class GameSession {
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
         patterns.unverified(EssencePatterns.TAB);
+        patterns.observed("SkyHanni GardenLevelDisplay.kt and recording 2026-12-14_09-51-05",
+                GardenIconPatterns.MENU, GardenIconPatterns.NAME, GardenIconPatterns.NEXT, GardenIconPatterns.BAR,
+                GardenIconPatterns.MAX, GardenIconPatterns.OVERFLOW, GardenIconPatterns.GAIN);
+        // First lore line in the private 2026-12-14_09-51-05 capture only. No mod matches this line.
+        patterns.unverified(GardenIconPatterns.ICON);
+        patterns.observed("SkyHanni PestApi.kt stereo", GardenIconPatterns.STEREO,
+                GardenIconPatterns.PLAYING, GardenIconPatterns.ACTIVE);
+        patterns.observed("Skyblocker VacuumCache.java", GardenIconPatterns.STOP);
+        patterns.observed("Skyblocker StereoHarmonyHelper.java", GardenIconPatterns.PEST);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);

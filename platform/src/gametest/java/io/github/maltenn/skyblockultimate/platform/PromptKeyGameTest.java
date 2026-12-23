@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.everyday.ChatBridge;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatConfirm;
 import io.github.maltenn.skyblockultimate.features.everyday.SoundBoard;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
@@ -49,6 +50,7 @@ final class PromptKeyGameTest {
         try {
             bind(InputConstants.KEY_Y, InputConstants.KEY_N);
             answers();
+            hoppity();
             bridge();
             sounds();
         } finally {
@@ -111,6 +113,20 @@ final class PromptKeyGameTest {
         check.accept("a click in chat closes the card", !shown());
         press(InputConstants.KEY_Y);
         check.accept("and leaves nothing to answer " + sent, sent.size() == 3);
+    }
+
+    private void hoppity() {
+        int before = sent.size();
+        say(Component.literal("✆ RING...  ").append(choice("[PICK UP]", "/cb 1-2")));
+        say(Component.literal("✆ Hoppity ✆ "));
+        context.waitTicks(10);
+        check.accept("the later caller names the existing pickup card", shown() && context.computeOnClient(c ->
+                mod.session().values().get(ChatConfirm.SUBJECT).orElse("").equals("Hoppity")));
+        check.accept("the warning never answers a call", sent.size() == before);
+        press(InputConstants.KEY_Y);
+        check.accept("the shared Yes key still answers once", sent.size() == before + 1
+                && sent.getLast().equals("cb 1-2"));
+        say(Component.literal("[NPC] Hoppity: ✆ What's up, oBlazin?"));
     }
 
     private void bridge() {

@@ -1014,6 +1014,28 @@ The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo 
 are outside this feature. A dataset needs a proven source. The feature never clicks,
 accepts, sends commands or sells anything.
 
+## Pet Exp Sharing
+
+Open Pets → Exp Sharing. The panel shows the last level and share rate for each filled slot.
+Slots two and three need Sharing is Caring. A corner × means off. An unreadable or
+incomplete page leaves the previous complete reading intact. The save belongs to the profile.
+The panel flags a maxed pet, a unique active match by name, level and rarity, or an earning pet
+without the Exp Share item. Seeing Kuudra in Pets adds a reminder about its automatic share
+on the Crimson Isle. It needs no slot.
+
+Each Taming level up to 60 adds 0.2 percentage points. The held Exp Share adds 15,
+Sharing is Caring adds 10 and each enabled Why Not More level adds 1. A trailing + means
+a lower bound. Open Your Skills for Taming and check Attributes for Why Not More.
+An unknown election leaves the extra slots pending. A quiet chat line names affected pets
+when the perk changes, with a fresh baseline after a warp, profile change or gap in election data.
+
+Add **Exp Share** below the pet card in the HUD editor. It shows earning pets from the last
+reading. Hold details for disabled pets and missing inputs. Levels update on the next menu read.
+Shared XP per hour is unavailable.
+
+**Live check pending.** Record both perk states to confirm slots 30–32, locked cell text,
+whether pets remain there after Diana, any rate in the lore and what happens with Kuudra in a slot.
+
 ## Pet leveling profit (#580, `items.pet_leveling`)
 
 Hover a pet in inventory, menus or the Auction House for estimated profit and coins per pet XP
@@ -1975,8 +1997,9 @@ playtest step `storage-search`).
 theme; `MenuContents` has the menu (if the reader knows it) and the SkyBlock items in the menu's
 own slots, not the player's inventory. Panels rebuild only when the contents change or once a
 second, otherwise the cached draw list is replayed (`core.item.MenuPanelRegistry`). The platform
-(`platform.item.MenuExtras`) puts them right of the menu, or left when the screen is too narrow,
-and also draws the search box. The search box is our own drawing (not a vanilla text field), takes
+(`platform.item.MenuExtras`) draws the search box and places panels to the right or left of the
+menu, narrowing them to the wider free side when needed so slots, buttons, search and hover cards
+stay clear. The search box is our own drawing (not a vanilla text field), takes
 the keyboard only while focused, so typing "e" never closes the menu; the query logic is
 `core.item.ItemSearch` and `MenuSearchState`.
 
@@ -4136,3 +4159,34 @@ pattern is active pending evidence. Check panel placement against long tooltips.
 
 **Not done yet.** Buying, wiki and price keys, dye recolouring, search, salvage
 and NPC sale protection, armor display slots, Appraisal and other players' Museums.
+
+## Island chests
+
+Open a chest on your private island and close it to remember what you saw. Try
+`/sbu find diamond -enchanted`. All words must appear in the item name or id, in any
+order and case. A leading minus excludes a word. The total covers saved island chests
+and the Ender Chest and Backpack pages available from Storage previews. It is a sum of
+last observations. Moving an item between containers can leave two sightings until you
+reopen both. These observations never enter net worth.
+
+At home the nearest 16 matches get outlines and distance labels for 60 seconds. Opening
+a match removes its mark. The answer lists the same 16 chests and how many more match.
+Elsewhere it gives island coordinates. Old sightings
+stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
+to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+
+The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
+It discards the oldest sightings first and mentions the limit once on the next search.
+Each record contains the lower corner, extension axis, free slots, timestamp and totals
+by id and name. Size follows from the axis. No slot layout, lore or item UUID is retained.
+Only a close, observed removal, explicit reset or acknowledgement changes saved history.
+
+In ChestBookTest a deliberately full double with 54 distinct ids, 64 per stack and
+96-character names including a star took 9,523 bytes including the header. 55 of those
+fit in 523,657 bytes. This is a long-name stress case, not a server maximum. On Windows
+with JDK 25, replacing one record at capacity, setting the label and producing the shared
+tracker JSON took 1.98 ms median and 14.16 ms at the 95th percentile in one loaded build
+(5 warmups, 21 samples, other tracker data empty, disk executor excluded). The passing
+two-worker build measured 0.80 ms median and 1.53 ms at the 95th percentile. The tracker
+normally produces the JSON later after changes settle. This is a synthetic client-thread
+measurement, not live frame timing.

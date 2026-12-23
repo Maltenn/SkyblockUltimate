@@ -53,6 +53,11 @@ public final class CaptureHooks {
     static boolean scoreboardChanged;
     static boolean tabListChanged;
     static boolean menuChanged;
+    static int fullContainer = -1;
+
+    public static void fullContainer(int id) {
+        fullContainer = id;
+    }
     static Component tabHeader;
     static Component tabFooter;
 

@@ -158,6 +158,15 @@ cards on a key > everyday.hud_layer
 show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
 replace words in chat > everyday.text_replace
+enchanted time clock > everyday.enchanted_clock
+time warp charges > everyday.enchanted_clock
 smooth chat > everyday.chat_motion
 hub player count > everyday.hub_selector
 which hub is empty > everyday.hub_selector
+chest loot in one line > everyday.chat_compact
+rabbit finds in one line > everyday.chat_compact
+experiments in one line > everyday.chat_compact
+hide chest notices > everyday.chat_filter
+hide tool warnings > everyday.chat_filter
+where chest notices go > everyday.chat_filter
+where tool warnings go > everyday.chat_filter

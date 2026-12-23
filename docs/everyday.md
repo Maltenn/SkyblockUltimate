@@ -1,5 +1,30 @@
 # Everyday HUD
 
+## Enchanted Clock
+
+Open **Enchanted Time Clock** anywhere in SkyBlock to learn the charges on this profile.
+Using a charge advances one activity by an hour. Each activity recharges independently in
+48 hours, including time offline. The menu panel shows local ready times, Ready, Problem
+or Charging when the time is unreadable. New names appear under their menu label.
+
+The layout starts with the card hidden. Enable it to see ready activities and the next
+charge once one is ready or less than an hour away. Hold details for the other known
+activities with a time or status. Each activity has its own switch. Turning one off
+keeps its clock running quietly and removes it from the display and rules.
+
+A confirmed use sets an exact deadline. A minute reading gives the displayed number
+of minutes. For whole hours we wait through the rounding window, so 20 hours means
+up to 21 hours, capped at 48. A consistent finer time survives a coarser reading.
+Contradictory times and explicit statuses correct the record. Problem cannot be used
+and never alerts. A first Ready reading is silent.
+
+When tracked charges return, one small line names them together. Charges due in the
+same minute wait for the last one. After a warp or time offline the reminder waits
+for the profile ID. Sound starts off. There are no repeat reminders.
+
+**Follow-up** — After a Forge use, `mining.forge` can still run an hour late until
+its next tab reading. This feature only tracks the clock charges.
+
 ## Text replacements (`everyday.text_replace`)
 
 On by default on SkyBlock. Nothing changes until you add a rule. Try
@@ -1173,6 +1198,8 @@ Existing settings carry over. Changes apply to the next line.
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Public player messages containing advertising keywords | Any | No |
+| `chest_notices` | Uncovered a chest, picked the lock or already looted | Any | No |
+| `tool_warnings` | Insufficient Breaking Power | Any | No |
 
 The first active whole-line match wins. An unknown island permits the deaths filter and
 disables both dungeon filters. Teammate deaths stay visible during a run. Ads checks only
@@ -1200,13 +1227,13 @@ Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat
 It shows the total and last category when the count changes and fades after idle time.
 
 Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
-`/sbu chat hidden` command (needs platform work), powder and Crystal Nucleus compaction,
+`/sbu chat hidden` command (needs platform work), Crystal Nucleus compaction,
 Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
 drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 22 switches has a matching
+Under `/sbu settings chat`, each of the 24 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1327,7 +1354,7 @@ Dungeon Hub titles and lore still need a recording.
 
 ## Compact chat (#594, `everyday.chat_compact`)
 
-On every SkyBlock island, Compact chat shortens three kinds of messages. Hover for
+On every SkyBlock island, Compact chat shortens these messages. Hover for
 the original text. Features and rules still receive the original lines in order.
 
 | Kind | Before | After |
@@ -1340,7 +1367,7 @@ Drinks and self splashes work too. A duration in the message appears as `· 3m`.
 The potion hover points to `/effects` for exact times. Coins cover auction purchases,
 NPC sales, allowances, Bazaar Sell Offer setup and Sirius's winning bid announcement.
 
-The opening border stays because the display API cannot remove a line already shown.
+For Bestiary, the opening border stays.
 The closing border becomes the summary. Hover for the title and body, including
 blank lines and rewards after the milestone. After 15 body lines the next ordinary
 line passes through. The summary goes to local chat once if the block reaches that
@@ -1353,18 +1380,39 @@ before Chat filter and Chat repeats. Unmatched lines continue down the chain.
 If Chat filter runs first and hides separators with `blank_lines`, the original
 closing border still releases the summary through raw chat dispatch.
 
+### Reward summaries
+
+All three switches start on. The game shows each original immediately. A summary replaces
+only matching consecutive rows. A signed line, click, player interruption or missing row
+prevents replacement. Every successful summary keeps the originals and their text details
+on hover, even with `hover` off. Warping or changing profile clears pending groups.
+
+- The **Chests** switch (`chests`) needs both borders, a chest heading and indented loot within three
+  seconds. Powder, valuable items and unfamiliar drops stay named. Common drops can read
+  as “4 more”. Blank lines and a REWARDS heading can appear inside the block.
+- The **Rabbit finds** switch (`rabbits`) pairs the rabbit with its result and includes a preceding
+  egg. A matching receipt can come before the rabbit, before the result or immediately after it.
+  Hitman groups count actual finds within two seconds, up to eight per row. New Legendary,
+  Mythic and Divine rabbits keep their names. Special bonuses keep their full wording.
+- The **Experiments** switch (`experiments`) starts with the claim and first drop. For three seconds
+  after the claim it totals Enchanting XP and lists four items, books and pets first.
+  The value report from `items.experiment_profit` stays separate.
+
+Try one chest, one experiment and one egg with recording on. Hover each summary and
+check that every original appears once. Check spacing, icons and the order of the lines.
+
 ### Settings
 
 Search `/sbu settings chat` for `everyday.chat_compact`. The switches `enabled`,
 `potions`, `potion_by` (show the splasher), `bestiary` and `hover` start on.
-Turning off hover removes access to the original details on compact lines.
+Turning off hover removes details from potion, Bestiary and coin summaries.
 `coins` starts off because replacing an amount restyles the whole line and loses
 the game's colours. `coins_min` defaults to 10,000 and accepts 1,000 to 1,000,000,000.
 
 ### Values and triggers
 
-`chat_compact.compacted` counts replacements this session, once per block.
-`chat_compact.last_kind` holds `potion`, `bestiary` or `coins`. Changes publish every
+`chat_compact.compacted` counts replacements this session, including each displayed update to a reward summary.
+`chat_compact.last_kind` holds `potion`, `bestiary`, `coins`, `stash`, `chest`, `rabbit` or `experiment`. Changes publish every
 20 ticks. The `chat_compact.bestiary` trigger gives the first nonblank body `line`,
 `from` and `to` (both -1 without a milestone), and `closed_by` (`border`, `timeout`,
 `other_filter` or `limit`, including interruptions and context resets).
@@ -1819,6 +1867,9 @@ a ping draw attention to an offer even with chat closed. The movable **Confirm**
 at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
 countdown. When the question is missing, it uses the latest NPC name and text from
 the last four non-prompt lines, shortened to 48 characters, or the offer type.
+For a pickup prompt, a nearby Abiphone header supplies the caller's name. It can arrive after
+the first ring and update the open card. Without a name the card says Call. Further rings from
+the same caller keep the original deadline. Hoppity shares one ping with the call warning.
 A newer prompt replaces the card and alerts again. An identical line within three
 seconds of opening, after the same question, leaves the timer and count alone.
 
@@ -3222,8 +3273,14 @@ Record two collection pages, the summary, requirements and last lore line. Only 
 Hitman, shop and Abiphone purchases and Garden visitors. Capture special perks, barn crushes
 and any chocolate icons. Use the optional Rabbit collection playtest.
 
+Compact chat can group egg finds and Hitman claims. The collection reads each original separately.
+
 ### Not done yet
 
 No complete rarity table, Resident, Hotspot or location helper, menu overlay, missing-rabbit dyes,
-compact chat, duplicate chat numbering, leaderboard change or factory duration. The chat filter
+duplicate chat numbering, leaderboard change or factory duration. The chat filter
 can run before queued rabbit facts arrive, so a duplicate number there could name the wrong count.
+
+### Smoldering Polarization
+
+Each Re-heated Gummy Polar Bear adds one hour. `effects.smoldering_seconds_left` reports seconds remaining, zero after expiry, clearing or a complete /effects menu without it. The value is absent when unknown, in Dungeons and in the Rift. Missing tab and footer entries leave it unchanged.

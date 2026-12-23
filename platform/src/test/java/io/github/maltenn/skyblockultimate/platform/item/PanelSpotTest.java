@@ -1,13 +1,108 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class PanelSpotTest {
+    @Test void widePanelsClearBothTheFrameAndTwoRowsOfTabs() {
+        Rect frame = frame(SCREENS[2]);
+        for (int count : new int[] {0, 14}) {
+            var rail = MenuButtonsLayout.fit(frame, 480, 270, count, List.of(), "top");
+            var room = PanelRoom.measure(frame, 480, 270, rail, Rect.EMPTY, null);
+            assertEquals(144, room.left().width());
+            assertEquals(144, room.right().width());
+            for (int width : new int[] {234, 242}) {
+                var taken = count == 0 ? List.<Rect>of() : List.of(rail.occupied());
+                Rect at = room.place(new Size(room.maxWidth(), 300), width, frame.y(), Rect.EMPTY, taken, null, 0, 0);
+                assertEquals(new Rect(334, 2, 144, 300), at);
+                assertTrue(taken.stream().noneMatch(at::intersects));
+                assertEquals(0, PanelSpot.shared(at, frame));
+            }
+        }
+    }
+
+    @Test void everyChestSizeAndButtonLayoutLeavesAUsableSide() {
+        for (int[] screen : SCREENS) {
+            int w = screen[0];
+            int h = screen[1];
+            for (int rows = 1; rows <= 6; rows++) {
+                int height = 114 + 18 * rows;
+                Rect frame = new Rect((w - 176) / 2, (h - height) / 2, 176, height);
+                var right = MenuButtonsLayout.fit(frame, w, h, 8, List.of(), "side");
+                var left = MenuButtonsLayout.fit(frame, w, h, 8, List.of(right.occupied()), "side");
+                assertEquals("left", left.side());
+                for (var rail : List.of(MenuButtonsLayout.EMPTY, right, left,
+                        MenuButtonsLayout.fit(frame, w, h, 8, List.of(), "top"),
+                        MenuButtonsLayout.fit(frame, w, h, 14, List.of(), "top"))) {
+                    float above = frame.y() - (rail.side().equals("top") ? 20 : 0) - 18;
+                    Rect box = above < 2 && rail != left ? new Rect(frame.x() - 124, frame.y(), 120, 14)
+                            : new Rect(frame.x() + 8, Math.max(2, above), 160, 14);
+                    for (Rect search : List.of(Rect.EMPTY, box)) {
+                        var room = PanelRoom.measure(frame, w, h, rail, search, null);
+                        var taken = new ArrayList<Rect>();
+                        if (rail.occupied().width() > 0) taken.add(rail.occupied());
+                        if (search.width() > 0) taken.add(search);
+                        if (search.x() < frame.x() && search.width() > 0) {
+                            assertEquals(search.bottom() + PanelSpot.GAP, room.left().y());
+                        }
+                        for (int width : new int[] {100, 144, 145, 234, 242}) {
+                            for (int tall : new int[] {60, 150, 300}) {
+                                float fitted = Math.min(width, room.maxWidth());
+                                Rect at = room.place(new Size(fitted, tall), width, frame.y(), Rect.EMPTY, taken, null, 0, 0);
+                                assertTrue(at != null && at.x() >= 2 && at.right() <= w - 2 && at.y() >= 2);
+                                assertEquals(fitted, at.width());
+                                assertEquals(tall, at.height());
+                                assertTrue(!at.intersects(frame) && taken.stream().noneMatch(at::intersects));
+                                if (width > room.maxWidth()) {
+                                    assertEquals(rail != right, at.x() > frame.right());
+                                    continue;
+                                }
+                                float x = frame.right() + 6 + (rail == right ? 88 : 0);
+                                if (x + width > w - 2) x = frame.x() - 6 - width - (rail == left ? 88 : 0);
+                                Rect home = new Rect(x, frame.y(), width, tall);
+                                Rect old = new PanelSpot(home, frame, Rect.EMPTY, taken, false, w, h).place(null);
+                                if (!old.intersects(frame) && taken.stream().noneMatch(old::intersects)) assertEquals(old, at);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test void aTallPreviewStillLeavesRoomBelowItWhenTheListTakesTheOtherSide() {
+        Rect frame = frame(SCREENS[2]);
+        var rail = MenuButtonsLayout.fit(frame, 480, 270, 8, List.of(), "side");
+        Rect preview = new Rect(2, 44, 144, 152);
+        Rect search = new Rect(28, 24, 120, 14);
+        var room = PanelRoom.measure(frame, 480, 270, rail, search, preview);
+        assertEquals(56, room.right().width());
+        assertEquals(new Rect(2, 200, 144, 68), room.left());
+        assertEquals(new Rect(2, 200, 144, 300), room.place(new Size(144, 300), 242, 24, Rect.EMPTY,
+                List.of(rail.occupied(), preview, search), null, 0, 0));
+    }
+
+    @Test void heldPanelsYieldToAPreviewAndTinyScreensHaveNoRoom() {
+        Rect frame = frame(SCREENS[2]);
+        Rect last = new Rect(334, 24, 144, 60);
+        Size size = new Size(144, 60);
+        var room = PanelRoom.measure(frame, 480, 270, MenuButtonsLayout.EMPTY, Rect.EMPTY, null);
+        assertEquals(last, room.place(size, 242, 24, last, List.of(), last, 350, 40));
+        Rect preview = new Rect(330, 6, 148, 260);
+        room = PanelRoom.measure(frame, 480, 270, MenuButtonsLayout.EMPTY, Rect.EMPTY, preview);
+        assertEquals(new Rect(2, 24, 144, 60),
+                room.place(size, 242, 24, last, List.of(preview), last, 350, 40));
+        room = PanelRoom.measure(frame(new int[] {300, 270}), 300, 270, MenuButtonsLayout.EMPTY, Rect.EMPTY, null);
+        assertNull(room.place(new Size(54, 60), 242, 24, Rect.EMPTY, List.of(), null, 0, 0));
+    }
+
     /** A six-row chest in a 1920 x 1080 window at GUI scales 2, 3 and 4. */
     private static final int[][] SCREENS = {{960, 540}, {640, 360}, {480, 270}};
 

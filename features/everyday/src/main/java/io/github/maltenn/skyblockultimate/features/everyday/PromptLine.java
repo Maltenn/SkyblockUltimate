@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
@@ -18,7 +19,11 @@ final class PromptLine {
         String id() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    record Prompt(Kind kind, String subject, List<String> choices, String line) {}
+    record Prompt(Kind kind, String subject, List<String> choices, String line) {
+        boolean call() { return kind == Kind.CALL; }
+        boolean hoppity() { return call() && subject.equals("Hoppity"); }
+        Prompt named(String name) { return new Prompt(kind, name, choices, line); }
+    }
 
 
     private PromptLine() {}
@@ -53,8 +58,28 @@ final class PromptLine {
         }
         if (choices.size() < (kind == Kind.YES_NO || kind == Kind.OPTIONS ? 2 : 1)) return Optional.empty();
         String subject = group(match, kind == Kind.CALL ? "caller" : "question");
-        if (subject.isEmpty()) subject = npc(recent).orElse(kind.label);
+        if (subject.isEmpty()) {
+            subject = kind == Kind.CALL ? caller(recent).orElse(kind.label) : npc(recent).orElse(kind.label);
+        }
         return Optional.of(new Prompt(kind, subject, List.copyOf(choices), match.text()));
+    }
+
+    private static Optional<String> caller(List<String> recent) {
+        for (String line : recent.reversed()) {
+            var name = caller(line);
+            if (name.isPresent()) return name;
+        }
+        return Optional.empty();
+    }
+
+    static Optional<String> caller(String line) {
+        if (!line.contains("✆")) return Optional.empty();
+        var match = AbiphonePatterns.HOPPITY.compiled().matcher(line);
+        if (!match.matches()) {
+            match = AbiphonePatterns.OTHER.compiled().matcher(line);
+            if (!match.matches()) return Optional.empty();
+        }
+        return Optional.of(match.group("caller"));
     }
 
     private static boolean invite(String text) {

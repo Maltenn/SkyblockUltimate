@@ -22,6 +22,9 @@ public final class SkyblockValues {
     /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */
     public static final ValueKey<String> ENVIRONMENT = ValueKey.of("skyblock.environment", String.class);
 
+    /** Absent until the current world's sidebar title is known. */
+    public static final ValueKey<Boolean> GUEST = ValueKey.of("skyblock.guest", Boolean.class);
+
     /** The island id from the Hypixel Mod API, such as {@code hub} or {@code garden}. */
     public static final ValueKey<String> ISLAND = ValueKey.of("skyblock.island", String.class);
 
@@ -41,6 +44,8 @@ public final class SkyblockValues {
     public static final ValueKey<SkyblockDate> DATE = ValueKey.of("skyblock.date", SkyblockDate.class);
     /** SkyBlock time of day as shown, for example {@code 10:40pm}. */
     public static final ValueKey<String> TIME = ValueKey.of("skyblock.time", String.class);
+    /** Whether the latest sidebar contains a clock. TIME itself survives sidebar flicker. */
+    public static final ValueKey<Boolean> TIME_VISIBLE = ValueKey.of("skyblock.time_visible", Boolean.class);
     /** Server id from the sidebar's first line, for example {@code m1A}. */
     public static final ValueKey<String> SERVER = ValueKey.of("skyblock.server", String.class);
     /** The current objective text under the sidebar's {@code Objective} header. */

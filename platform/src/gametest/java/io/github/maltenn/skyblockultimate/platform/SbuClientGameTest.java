@@ -359,6 +359,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudFixGameTest(context, world, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
+            new IslandChestsGameTest(context, world, mod, this::check).run();
             BlockOutlineGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
             SocialPlayersGameTest.run(context, mod, this::check);
@@ -3563,6 +3564,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 var state = client.getEntityRenderDispatcher().getRenderer(stand).createRenderState(stand, 1f);
                 check("replacement on name tag", state.nameTag != null && state.nameTag.getString().equals("Local")
                         && stand.getCustomName().getString().equals("SbuSample"));
+                // What Entity Culling hands over for a mob behind a wall.
+                state.nameTag = stand.getDisplayName();
+                io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.extracting();
+                io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.culled(stand, state);
+                check("replacement on the name of a mob behind a wall", state.nameTag.getString().equals("Local"));
             } finally {
                 services.textRewrites().save(saved);
                 chat.clearMessages(false);

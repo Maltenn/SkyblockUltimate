@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -17,7 +18,9 @@ import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -95,6 +98,7 @@ final class SlotMarksGameTest {
             equipment();
             garden();
             previews();
+            narrowPanels();
             shops();
             commands();
         } finally {
@@ -746,6 +750,90 @@ final class SlotMarksGameTest {
         context.waitTicks(5);
     }
 
+    private void narrowPanels() {
+        var settings = mod.kernel().settings();
+        var navigation = Setting.toggle("everyday.quicknav.enabled", true);
+        var search = Setting.toggle("items.search.enabled", true);
+        int scale = context.computeOnClient(c -> c.options.guiScale().get());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        var part = PanelPart.local(clicks::incrementAndGet);
+        var row = Ui.row("Enchanted Diamond Block stack", "12.4M");
+        var card = Ui.card(Ui.header("Value"), row, new Element.Spacer(228, 0));
+        world.getServer().runCommand("gamemode survival @a");
+        var subscription = context.computeOnClient(c -> {
+            settings.override(navigation, true);
+            settings.override(search, true);
+            settings.override(QuickNav.BUTTONS, "");
+            settings.override(QuickNav.LAYOUT, "top");
+            mod.kernel().features().refresh();
+            c.options.guiScale().set(4);
+            c.resizeGui();
+            return mod.services().menuPanels().add(Id.of("items.gametest"), contents -> card,
+                    element -> java.util.Optional.ofNullable(element == row ? part : null));
+        });
+        try {
+            context.waitTicks(5);
+            for (int rows : List.of(6, 3)) {
+                context.getInput().setCursorPos(0, 0);
+                openMenu(new SimpleContainer(9 * rows), "Panel test");
+                String what = rows + " rows at scale 4";
+                try {
+                    check.accept("narrow panel clears slots, tabs and search for " + what, context.computeOnClient(c -> {
+                        Rect bounds = mod.menuExtras().panelBounds().orElse(null);
+                        if (bounds == null || bounds.x() < 0 || bounds.y() < 0 || bounds.right() > 480
+                                || bounds.bottom() > 270 || bounds.width() > 144
+                                || c.getWindow().getGuiScaledWidth() != 480 || c.getWindow().getGuiScaledHeight() != 270
+                                || mod.menuExtras().searchBox().filter(b -> !bounds.intersects(b)).isEmpty()
+                                || mod.menuButtons.bounds("pets").isEmpty()) return false;
+                        for (var slot : SlotWidgets.of(c.gui.screen())) {
+                            if (bounds.intersects(new Rect(slot.getX(), slot.getY(), slot.getWidth(), slot.getHeight()))) {
+                                return false;
+                            }
+                        }
+                        var menu = mod.kernel().services().get(SkyblockState.class).menu();
+                        return mod.services().menuButtons().buttons(menu).stream()
+                                .allMatch(button -> mod.menuButtons.bounds(button.id())
+                                        .filter(b -> !bounds.intersects(b)).isPresent());
+                    }));
+                    double[] point = context.computeOnClient(c -> {
+                        var at = mod.menuExtras().panelBounds().orElseThrow();
+                        for (int y = 0; y < at.height(); y++) {
+                            if (mod.services().menuPanels().partAt(at.width() / 2, y).orElse(null) == part) {
+                                return new double[] {at.centerX() * 4, (at.y() + y + 3) * 4};
+                            }
+                        }
+                        return null;
+                    });
+                    check.accept("narrow row has a hit target for " + what, point != null);
+                    if (point != null) {
+                        int before = clicks.get();
+                        context.getInput().setCursorPos(point[0], point[1]);
+                        context.waitTicks(3);
+                        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                        context.waitTicks(4);
+                        check.accept("one local row click for " + what, clicks.get() == before + 1);
+                    }
+                    context.takeScreenshot("sbu-narrow-panel-" + rows);
+                } finally {
+                    close();
+                }
+            }
+        } finally {
+            context.runOnClient(c -> {
+                subscription.close();
+                settings.clearOverride(QuickNav.LAYOUT);
+                settings.clearOverride(QuickNav.BUTTONS);
+                settings.clearOverride(search);
+                settings.clearOverride(navigation);
+                mod.kernel().features().refresh();
+                c.options.guiScale().set(scale);
+                c.resizeGui();
+            });
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+        }
+    }
+
     /** A tall preview, a standing panel and a wide tooltip share the screen at every GUI scale. */
     private void previews() {
         var owner = Id.of("items.gametest");
@@ -805,7 +893,8 @@ final class SlotMarksGameTest {
 
     private void openMenu(SimpleContainer chest, String title) {
         world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(
-                new SimpleMenuProvider((id, inventory, player) -> ChestMenu.sixRows(id, inventory, chest),
+                new SimpleMenuProvider((id, inventory, player) -> chest.getContainerSize() == 27
+                        ? ChestMenu.threeRows(id, inventory, chest) : ChestMenu.sixRows(id, inventory, chest),
                         Component.literal(title))));
         context.waitTicks(20);
     }

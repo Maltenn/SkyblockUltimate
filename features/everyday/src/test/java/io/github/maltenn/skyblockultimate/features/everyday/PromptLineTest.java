@@ -38,6 +38,17 @@ class PromptLineTest {
     }
 
     @Test
+    void onlyUnnamedCallsBorrowTheLatestWholeHeader() {
+        String ring = "✆ RING... RING...  [PICK UP] ";
+        String header = "✆ Hoppity ✆ ";
+        assertEquals("Hoppity", parse(ring, "✆ Maddox ✆", header, "noise").subject());
+        assertEquals("Maddox", parse(ring, header, "✆ Maddox ✆").subject());
+        assertEquals("Call", parse(ring, "[NPC] Fred: ✆ hello", "Bob: " + header).subject());
+        assertEquals("Trevor", parse("[Abiphone] Trevor is calling! [Pick Up]", header).subject());
+        assertEquals("Yes / No", parse("[YES] [NO]", header).subject());
+    }
+
+    @Test
     void channelsCannotImitatePrompts() {
         for (String prefix : List.of("Party > Bob: ", "Guild > Bob: ", "Co-op > Bob: ", "From Bob: ", "To Bob: ",
                 "Bob: ", "[MVP+] Bob: ", "[245] [VIP] Bob: ", "  Party > ")) {

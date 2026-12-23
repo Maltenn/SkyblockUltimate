@@ -19,6 +19,14 @@ public final class PlayerTags implements Feature {
     public static final Setting<String> ENTRIES = Setting.text("combat.player_tags.entries", "");
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle("combat.player_tags.highlight", true);
     public static final Setting<Boolean> LOBBY_ALERT = Setting.toggle("combat.player_tags.lobby_alert", false);
+    public static final Setting<Boolean> PARTY = Setting.toggle("combat.player_tags.party", false);
+    public static final Setting<String> PARTY_COLOUR = Setting.choice("combat.player_tags.party_colour",
+            "aqua", "aqua", "green", "gold", "red", "white");
+    public static final ValueKey<Long> PARTY_NEARBY = ValueKey.of("combat.party_nearby", Long.class);
+    private ValuePublisher<Long> partyNearby;
+    private Set<String> members = Set.of();
+    private Party party;
+    private Values values;
     static final ValueKey<Long> COUNT = ValueKey.of("combat.player_tags_count", Long.class);
     static final ValueKey<Long> NEARBY = ValueKey.of("combat.player_tags_nearby", Long.class);
     static final ValueKey<String> NAMES = ValueKey.of("combat.player_tags_names", String.class);
@@ -57,29 +65,66 @@ public final class PlayerTags implements Feature {
         settings = context.service(Settings.class);
         mobs = context.service(Mobs.class);
         state = context.service(SkyblockState.class);
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        party = context.service(Party.class);
+        partyNearby = context.own(values.publish(PARTY_NEARBY));
         count = context.own(values.publish(COUNT));
         nearby = context.own(values.publish(NEARBY));
         names = context.own(values.publish(NAMES));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own((Subscription) this::release);
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> resetLobby()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            resetLobby();
+            if (book != null && settings.get(PARTY)) requestParty(true);
+        }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> resetLobby()));
         context.on(ServerChanged.class, ignored -> resetLobby());
         context.on(MobsUpdated.class, event -> {
-            if (handle == null) return;
+            if (watch == null) return;
             if (!event.self().isBlank()) self = event.self();
             update();
         });
-        context.on(TabWidgetChanged.class, ignored -> readTab());
+        context.on(TabWidgetChanged.class, event -> {
+            readTab();
+            if (event.name().equals("Party") && settings.get(PARTY)) requestParty(false);
+        });
+        context.on(PartyChanged.class, event -> {
+            if (settings.get(PARTY)) roster(event.party());
+        });
+        context.own(settings.onChange(PARTY, ignored -> requestParty(true)));
+        context.own(settings.onChange(PARTY_COLOUR, ignored -> {
+            if (!members.isEmpty()) update();
+        }));
         context.own(settings.onChange(ENTRIES, this::configure));
         context.own(settings.onChange(HIGHLIGHT, value -> {
             highlight = value;
-            if (handle != null) update();
+            if (watch != null) update();
         }));
         context.own(settings.onChange(LOBBY_ALERT, ignored -> alerts()));
         highlight = settings.get(HIGHLIGHT);
         configure(settings.get(ENTRIES));
+        if (settings.get(PARTY)) requestParty(true);
+    }
+
+    private boolean partyEnabled() {
+        return settings.get(PARTY) && party.available()
+                && !Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon");
+    }
+
+    private void requestParty(boolean useSnapshot) {
+        // A changed widget invalidates the old answer until the shared request gate delivers another.
+        roster(useSnapshot ? state.party().orElse(null) : null);
+        if (partyEnabled()) party.refresh();
+    }
+
+    private void roster(PartyInfo info) {
+        var next = new HashSet<String>();
+        if (info != null && partyEnabled()) {
+            for (var member : info.others()) next.add(member.uuid());
+        }
+        if (members.equals(next)) return;
+        members = next;
+        syncBodies();
     }
 
     private void configure(String saved) {
@@ -90,29 +135,50 @@ public final class PlayerTags implements Feature {
             else count.set((long) total);
         }
         if (total == 0) {
-            release();
-            publish(0, "", List.of());
-            return;
-        }
-        if (handle == null) {
-            handle = context.own(context.service(NameTagText.class).addPlayers(context.featureId(), this::rewrite));
-            need = mobs.need();
-            watch = mobs.watchBodies(Set.of("minecraft:player"));
+            releaseTags();
+        } else if (handle == null) {
+            handle = context.service(NameTagText.class).addPlayers(context.featureId(), this::rewrite);
             alerts();
         } else {
             handle.refresh();
+        }
+        syncBodies();
+    }
+
+    private void syncBodies() {
+        if (total == 0 && members.isEmpty()) {
+            releaseBodies();
+            partyNearby.clear();
+            publish(0, "", List.of());
+            return;
+        }
+        if (watch == null) {
+            need = mobs.need();
+            watch = mobs.watchBodies(Set.of("minecraft:player"));
         }
         update();
     }
 
     private void release() {
+        releaseTags();
+        releaseBodies();
+    }
+
+    private void releaseTags() {
         if (poll != null) poll.close();
         poll = null;
         if (handle != null) {
             handle.close();
             handle = null;
+        }
+    }
+
+    private void releaseBodies() {
+        if (watch != null) {
             watch.close();
             need.close();
+            watch = null;
+            need = null;
         }
     }
 
@@ -136,8 +202,13 @@ public final class PlayerTags implements Feature {
     }
 
     private void update() {
+        if (!members.isEmpty() && !partyEnabled()) {
+            roster(null);
+            return;
+        }
         boolean changed = false;
-        int n = 0;
+        int n = 0, partyCount = 0;
+        int colour = members.isEmpty() ? 0 : PlayerTagColours.rgb(settings.get(PARTY_COLOUR));
         var joined = new StringJoiner(", ");
         var next = new ArrayList<Shape>();
         for (var body : mobs.bodies()) {
@@ -145,13 +216,20 @@ public final class PlayerTags implements Feature {
             var profile = mobs.profile(body.id()).orElse(null);
             if (profile == null) continue;
             var entry = book.match(profile.uuid(), profile.name());
+            boolean member = members.contains(profile.uuid());
+            if (member) partyCount++;
+            if (member || entry != null && highlight) {
+                int rgb = entry == null ? colour : entry.rgb();
+                if (next.size() < 30) next.add(new Shape.Outline(body.box(), 0xAA000000 | rgb, false, false));
+            }
             if (entry == null) continue;
             changed |= book.learn(profile);
             if (n >= 30) continue;
             joined.add(profile.name());
             n++;
-            if (highlight) next.add(new Shape.Outline(body.box(), 0xAA000000 | entry.rgb(), false, false));
         }
+        if (partyCount == 0) partyNearby.clear();
+        else partyNearby.set((long) partyCount);
         publish(n, joined.toString(), next);
         if (changed) settings.set(ENTRIES, book.save());
     }
@@ -181,6 +259,7 @@ public final class PlayerTags implements Feature {
         present.clear();
         incoming.clear();
         rows.clear();
+        partyNearby.clear();
         publish(0, "", List.of());
     }
 

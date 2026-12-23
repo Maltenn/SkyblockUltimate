@@ -27,12 +27,16 @@ public final class KuudraProfit implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(ID + ".slot_marks", true);
     public static final Setting<Boolean> ESSENCE = Setting.toggle(ID + ".essence", true);
+    public static final Setting<String> SALVAGE = Setting.choice(ID + ".salvage", "compare", "compare", "off");
     public static final Setting<Boolean> PET_BONUS = Setting.toggle(ID + ".pet_bonus", true).more();
     public static final Setting<Long> EXTRA = Setting.wholeNumber(ID + ".extra_essence_percent", 0, 0, 50).more();
     public static final Setting<String> KEY_COST = Setting.choice(ID + ".key_cost", "full", "full", "coins", "off");
     public static final Setting<Long> SECONDS = Setting.wholeNumber(ID + ".result_seconds", 30, 0, 300).more();
 
     public static final ValueKey<Long> CHEST = ValueKey.of(ID + "_chest", Long.class);
+    public static final ValueKey<Long> SALVAGE_NET = ValueKey.of(ID + "_salvage_net", Long.class);
+    public static final ValueKey<Long> SALVAGE_GAIN = ValueKey.of(ID + "_salvage_gain", Long.class);
+    static final ValueKey<AttributeLevels> ATTR = ValueKey.of("foraging.attr_table", AttributeLevels.class);
     public static final ValueKey<Long> CHEST_VALUE = ValueKey.of(ID + "_chest_value", Long.class);
     public static final ValueKey<Long> COST_VALUE = ValueKey.of(ID + "_key_cost", Long.class);
     public static final ValueKey<Long> LAST_RUN = ValueKey.of(ID + "_last_run", Long.class);
@@ -56,6 +60,7 @@ public final class KuudraProfit implements Feature {
     private Values values;
     private Triggers triggers;
     private Prices prices;
+    private ItemUpgrades upgrades;
     private PetHistory history;
     private Tracker tracker, keys;
     private InstantSource clock;
@@ -82,12 +87,17 @@ public final class KuudraProfit implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
+        try {
+            upgrades = context.service(ItemUpgrades.class);
+        } catch (IllegalStateException unavailable) {
+            upgrades = null;
+        }
         history = context.service(PetHistory.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         keys = context.service(Trackers.class).tracker(Id.of("combat.kuudra_keys"));
         clock = context.service(InstantSource.class);
         for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, LAST_RUN, SESSION, SESSION_RUNS,
-                PER_RUN, PER_HOUR, TOTAL, INCOMPLETE, RECENT, HUD))
+                PER_RUN, PER_HOUR, TOTAL, INCOMPLETE, RECENT, HUD, SALVAGE_NET, SALVAGE_GAIN))
             outputs.put(key, context.own(values.publish(key)));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Kuudra profit")
                 .placement(Placement.below(Id.of("combat.kuudra_keys"), 4)).show(Show.WHEN_ACTIVE)
@@ -121,7 +131,10 @@ public final class KuudraProfit implements Feature {
         context.on(InventorySnapshot.class, this::inventory);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CANNOT_AFFORD, ignored -> pending = null));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
-        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS))
+        context.own(values.observe(ATTR, ignored -> {
+            if (menu != null) invalidate(context);
+        }));
+        for (var setting : List.of(CARD, PANEL, SLOT_MARKS, ESSENCE, PET_BONUS, EXTRA, KEY_COST, SECONDS, SALVAGE))
             context.own(settings.onChange(setting, ignored -> invalidate(context)));
         context.scheduler().every(20, this::tick);
         reload();
@@ -139,6 +152,10 @@ public final class KuudraProfit implements Feature {
     }
 
     private void invalidate(FeatureContext context) {
+        if (settings.get(SALVAGE).equals("off")) {
+            set(SALVAGE_NET, null);
+            set(SALVAGE_GAIN, null);
+        }
         if (menu != null) {
             refresh(false);
             views.close();
@@ -181,7 +198,8 @@ public final class KuudraProfit implements Feature {
         claimed.clear();
         offered.clear();
         change(null);
-        for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, INCOMPLETE, RECENT, HUD)) outputs.get(key).clear();
+        for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, INCOMPLETE, RECENT, HUD, SALVAGE_NET, SALVAGE_GAIN))
+            outputs.get(key).clear();
     }
 
     private void sidebar(Sidebar sidebar) {
@@ -270,9 +288,12 @@ public final class KuudraProfit implements Feature {
         valuation = prices.valuation();
         marks.clear();
         if (current == null && icons.isEmpty()) return;
-        double bonus = settings.get(EXTRA);
+        var leech = values.get(ATTR).map(table -> table.byShard().get("SHARD_LAVA_LEECH"))
+                .filter(AttributeLevels.Level::enabled).map(level -> Math.clamp(level.level(), 0, 10)).orElse(0);
+        double bonus = Math.max(settings.get(EXTRA), leech);
         if (settings.get(PET_BONUS)) bonus += bonus(Profiles.key(values).flatMap(history::last).orElse(null));
-        var options = new Options(settings.get(ESSENCE), bonus, settings.get(KEY_COST));
+        var options = new Options(settings.get(ESSENCE), bonus, settings.get(KEY_COST),
+                settings.get(SALVAGE).equals("compare"), upgrades);
         var results = new ArrayList<Result>();
         Result open = null;
         if (current != null) {
@@ -305,6 +326,8 @@ public final class KuudraProfit implements Feature {
     private void publish(Result result) {
         last = result;
         set(CHEST, result.net());
+        set(SALVAGE_NET, result.salvageNet());
+        set(SALVAGE_GAIN, result.salvageNet() == null ? null : result.salvageNet() - result.net());
         set(CHEST_VALUE, result.value());
         set(COST_VALUE, result.cost());
         set(INCOMPLETE, !result.complete());
@@ -317,6 +340,7 @@ public final class KuudraProfit implements Feature {
         if (result.value() != null) fields.put("value", result.value());
         if (result.cost() != null) fields.put("key_cost", result.cost());
         if (result.net() != null) fields.put("profit", result.net());
+        if (result.salvageNet() != null) fields.put("salvage_profit", result.salvageNet());
         triggers.fire(Id.of("combat.kuudra_chest_value"), fields);
     }
 

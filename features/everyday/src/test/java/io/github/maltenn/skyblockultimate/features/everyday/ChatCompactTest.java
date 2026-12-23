@@ -136,6 +136,61 @@ class ChatCompactTest {
         game.accept(new Facts.Chat(GameText.of(text), false));
     }
 
+    @Test void payoutsResetAcrossWarpsAndSettings() {
+        for (String[] block : List.of(new String[]{BORDER, "  CHEST LOCKPICKED", "    Mithril Powder x153", BORDER},
+                new String[]{"You claimed the Superpairs rewards!", " +Thunderlord V"},
+                new String[]{"HOPPITY'S HUNT You found Arnie (COMMON)!", "DUPLICATE RABBIT! +512 Chocolate"})) {
+            for (int i = 0; i < block.length - 1; i++) assertTrue(decide(block[i]).keeps());
+            game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
+            assertTrue(decide(block[block.length - 1]).keeps());
+            game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        }
+        decide("You claimed the Superpairs rewards!");
+        settings.set(ChatCompact.EXPERIMENTS, false);
+        settings.set(ChatCompact.EXPERIMENTS, true);
+        assertTrue(decide(" +Thunderlord V").keeps());
+    }
+
+    @Test void filtersInEitherOrderRequireAnExactVisibleSuffix(@TempDir Path folder) {
+        String compact = "everyday.chat_compact";
+        String repeat = "everyday.chat_repeat";
+        String filter = "everyday.chat_filter";
+        for (boolean first : List.of(true, false)) {
+            replay(folder.resolve("order" + first), first ? new String[]{compact, repeat, filter}
+                    : new String[]{filter, repeat, compact});
+            settings.set(ChatCompact.HOVER, false);
+            settings.set(ChatFilters.BLANK_LINES_ON, true);
+            settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(repeat + ".enabled", false), true);
+            settings.set(ChatRepeat.ADJACENT, true);
+            if (!first) settings.set(ChatCompact.ENABLED, false);
+            game.kernel().features().refresh();
+            if (!first) {
+                settings.set(ChatCompact.ENABLED, true);
+                game.kernel().features().refresh();
+            }
+            assertTrue(decide("repeat check").keeps());
+            assertTrue(decide("repeat check").hide());
+            var visible = new ArrayList<String>();
+            for (String line : List.of(BORDER, "  CHEST LOCKPICKED", "", "  REWARDS", "    Mithril Powder x153",
+                    BORDER, "You claimed the Superpairs rewards!", " +Thunderlord V", " +Thunderlord V")) {
+                var d = decide(line);
+                raw(line);
+                if (d.hide()) continue;
+                visible.add(line);
+                if (d.block().isEmpty() || visible.size() < d.block().size()) continue;
+                var tail = visible.subList(visible.size() - d.block().size(), visible.size());
+                if (!tail.equals(d.block())) continue;
+                tail.clear();
+                visible.add(d.replacement().orElseThrow());
+                d.onHoverCompact().orElseThrow().run();
+            }
+            assertTrue(visible.contains("    Mithril Powder x153"));
+            assertTrue(visible.contains("  CHEST LOCKPICKED"));
+            assertTrue(visible.stream().anyMatch(line -> line.startsWith("Superpairs · Thunderlord V")));
+            assertTrue(game.errors().isEmpty());
+        }
+    }
+
     private void open() {
         assertTrue(decide(TITLE).hide());
         assertTrue(decide("  Zombie").hide());

@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
+import io.github.maltenn.skyblockultimate.platform.mixin.FontAccessor;
 import io.github.maltenn.skyblockultimate.platform.mixin.RenderSetupAccessor;
 import io.github.maltenn.skyblockultimate.platform.mixin.RenderTypeAccessor;
 import io.github.maltenn.skyblockultimate.platform.mixin.TextureBindingAccessor;
@@ -21,6 +22,7 @@ import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,12 +39,14 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -81,6 +85,7 @@ public final class UnseenWork {
     public interface AlphaApplied {}
     public interface ModelApplied {}
     public interface PartsApplied {}
+    public interface LettersApplied {}
 
     /** How far the game draws name tags unless the server sets another distance. */
     private static final double NAME_RANGE_SQ = 64.0 * 64.0;
@@ -96,6 +101,8 @@ public final class UnseenWork {
     private static boolean noMinecarts;
     private static WeakReference<ClientLevel> world = new WeakReference<>(null);
     private static final TagWidths<Component> TAGS = new TagWidths<>(UnseenWork::looksSame);
+    private static final SteadyText<FormattedCharSequence, Font.PreparedText> LETTERS =
+            new SteadyText<>(UnseenWork::steady);
     private static final BackFaces FACES = new BackFaces();
     /** See-through places by texture. Filled whether on or not, as a texture is only read once. */
     private static final Map<GpuTexture, ModelTexture> LOOKS = new WeakHashMap<>();
@@ -146,6 +153,7 @@ public final class UnseenWork {
                 && AlphaApplied.class.isAssignableFrom(TextureResources.class)
                 && ModelApplied.class.isAssignableFrom(ModelFeatureRenderer.class)
                 && PartsApplied.class.isAssignableFrom(ModelPart.class)
+                && LettersApplied.class.isAssignableFrom(TextFeatureRenderer.class)
                 && SolidBox.Made.class.isAssignableFrom(ModelPart.Cube.class);
     }
 
@@ -184,11 +192,13 @@ public final class UnseenWork {
         if (!world.refersTo(client.level)) {
             world = new WeakReference<>(client.level);
             TAGS.clear();
+            LETTERS.clear();
         }
         if (++ticks < 20) return;
         ticks = 0;
         // Fonts can be reloaded, options change and entities leave, so nothing measured is kept for long.
         TAGS.clear();
+        LETTERS.clear();
         TEXTURES.clear();
         COVERING.clear();
         registry.reportUnseen(available(), on && frames > 0 ? (int) (skipped / frames) : 0);
@@ -205,6 +215,7 @@ public final class UnseenWork {
     /** Before a frame's entities are chosen. */
     public static void frame() {
         frames++;
+        LETTERS.frame();
     }
 
     /** Before the client ticks its entities. */
@@ -311,6 +322,30 @@ public final class UnseenWork {
 
     public static void measured(Object text, int width) {
         if (on && text instanceof Component name) TAGS.measured(name, width);
+    }
+
+    public static boolean keepsLetters() {
+        return on;
+    }
+
+    /** The placed letters of a line of text in the world, those of the frame before when it is the same line. */
+    public static Font.PreparedText letters(Font font, FormattedCharSequence line, float x, float y, int color,
+            boolean shadow, int background, Supplier<Font.PreparedText> place) {
+        Object glyphs;
+        try {
+            // The fonts' own plain white glyph is made anew whenever they are loaded again.
+            glyphs = ((FontAccessor) font).sbu$provider().effect();
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return place.get();
+        }
+        return LETTERS.letters(line, font, glyphs, new SteadyText.Look(x, y, color, shadow, background), place);
+    }
+
+    /** Not for scrambled text, which changes every frame, nor for player heads, whose skin may still be loading. */
+    private static boolean steady(FormattedCharSequence line) {
+        return line.accept((position, style, letter) -> !style.isObfuscated()
+                && style.getFont() instanceof FontDescription.Resource);
     }
 
     /** While {@code work} runs, block entities outside the camera's view are left out. */

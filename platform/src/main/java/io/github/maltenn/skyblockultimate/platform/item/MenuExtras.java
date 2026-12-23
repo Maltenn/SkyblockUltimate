@@ -30,9 +30,11 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -91,6 +93,7 @@ public final class MenuExtras {
     /** The standing panels' place this frame, and the last one while the same menu is open. */
     private Rect panel;
     private Rect lastPanel;
+    private final Set<String> noRoomLogged = new HashSet<>();
     private Rect lastHover;
     private Screen lastScreen;
     private int lastGui;
@@ -99,6 +102,7 @@ public final class MenuExtras {
     private ItemStack tipStack = ItemStack.EMPTY;
 
     private final MenuButtonsHost buttons;
+    private final TakenPress presses = new TakenPress();
 
     public MenuExtras(MenuSearchState search, MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
@@ -120,13 +124,12 @@ public final class MenuExtras {
             // The practice terminals are only the board: no search box and no tabs to hit by mistake.
             if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof ClientOnlyScreen)) {
                 search.menuOpen();
-                ScreenMouseEvents.allowMouseClick(screen).register(buttons::allowClick);
+                ScreenMouseEvents.allowMouseClick(screen).register(this::allowPress);
+                ScreenMouseEvents.allowMouseRelease(screen).register((current, event) -> presses.release(event.button()));
                 // 26.4 drains deferred tooltips before afterExtract. Keep every menu extra under them.
                 ScreenEvents.afterForeground(screen).register(this::draw);
                 ScreenKeyboardEvents.allowKeyPress(screen).register(this::allowKey);
                 ScreenKeyboardEvents.allowCharType(screen).register(this::allowChar);
-                ScreenMouseEvents.allowMouseClick(screen).register(this::allowClick);
-                ScreenMouseEvents.allowMouseClick(screen).register(this::allowPanelClick);
             }
         });
     }
@@ -199,6 +202,11 @@ public final class MenuExtras {
             return true;
         }
         return false; // typed from the key press (allowKey), so a character event must not add it twice
+    }
+
+    private boolean allowPress(Screen screen, MouseButtonEvent event) {
+        return presses.press(event.button(),
+                buttons.allowClick(screen, event) && allowClick(screen, event) && allowPanelClick(screen, event));
     }
 
     private boolean allowClick(Screen screen, MouseButtonEvent event) {
@@ -285,7 +293,9 @@ public final class MenuExtras {
                 lastHover = hover;
                 if (hover != null) taken.add(hover);
                 if (wantPanels) {
-                    drawPanels(screen, graphics, painter, theme, slots, frame, taken, minX, minY, maxX);
+                    PanelRoom room = PanelRoom.measure(frame, graphics.guiWidth(), graphics.guiHeight(),
+                            rail, searchBox().orElse(Rect.EMPTY), hover);
+                    drawPanels(screen, graphics, painter, theme, slots, room, taken, minY);
                 }
                 if (panel == null) lastPanel = null;
                 hover = lastHover;
@@ -363,7 +373,7 @@ public final class MenuExtras {
     }
 
     private void drawPanels(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, Rect frame, List<Rect> taken, int minX, int minY, int maxX) {
+                            List<SlotWidget> slots, PanelRoom room, List<Rect> taken, int minY) {
         Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
         List<SkyblockItem> items = new ArrayList<>();
         for (SlotWidget slot : slots) {
@@ -372,23 +382,18 @@ public final class MenuExtras {
             }
             bridge.read(slot.slot().getItem()).ifPresent(items::add);
         }
-        Size size = panels.update(new MenuContents(menu, items), theme, layout);
-        if (size.width() <= 0) {
+        Size size = panels.update(new MenuContents(menu, items), theme, layout, room.maxWidth());
+        if (panels.naturalWidth() <= 0) return;
+        Rect at = room.place(size, panels.naturalWidth(), minY - 18, tooltip, taken, lastPanel,
+                graphics.mouseX(), graphics.mouseY());
+        if (at == null) {
+            String title = screen.getTitle().getString();
+            if (noRoomLogged.add(title)) {
+                LOG.debug("No room for panels beside {}: need {} px, available {} px",
+                        title, panels.naturalWidth(), room.maxWidth());
+            }
             return;
         }
-        // Right of the menu's frame (slots sit 8 pixels inside it), or left when there is no room.
-        float x = maxX + 8 + PANEL_GAP;
-        if (x + size.width() > graphics.guiWidth() - 2) {
-            x = Math.max(2, minX - 8 - PANEL_GAP - size.width());
-        }
-        Rect home = new Rect(x, Math.max(2, minY - 18), size.width(), size.height());
-        // The pointer on the panel wants the panel: it stays, whatever its own tooltip covers.
-        boolean held = lastPanel != null && lastPanel.contains(graphics.mouseX(), graphics.mouseY())
-                && lastPanel.width() == home.width() && lastPanel.height() == home.height()
-                && taken.stream().noneMatch(lastPanel::intersects);
-        Rect at = held ? lastPanel : new PanelSpot(home, frame, tooltip, taken, false,
-                graphics.guiWidth(), graphics.guiHeight()).place(lastPanel);
-        if (taken.stream().anyMatch(at::intersects)) return;
         painter.pushTransform(at.x(), at.y(), 1);
         panels.drawList().replay(painter);
         painter.popTransform();
@@ -449,7 +454,10 @@ public final class MenuExtras {
         var part = panels.partAt((float) event.x() - panel.x(), (float) event.y() - panel.y());
         var local = part.flatMap(PanelPart::local);
         if (player == null || !player.containerMenu.getCarried().isEmpty()) {
-            return local.isEmpty(); // never drop a carried stack by pressing a local control
+            // Beside the menu a click throws the carried stack on the ground, so a card never lets one through.
+            var frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
+            return part.filter(p -> p.click().isPresent() || p.local().isPresent()).isEmpty()
+                    && frame != null && frame.contains((float) event.x(), (float) event.y());
         }
         if (local.isPresent()) {
             if (io.github.maltenn.skyblockultimate.platform.ui.MouseButtons.toolkit(event) == 0) {

@@ -25,6 +25,23 @@
           "optional": true
         },
         {
+          "id": "enchanted_clock",
+          "title": "Enchanted Clock",
+          "where": "With an Enchanted Clock and one charge used",
+          "todo": [
+            "Record the chat line and open Enchanted Time Clock",
+            "Record names, slots, statuses and any PROBLEM lore",
+            "Include Greenhouse if owned. Check for shared buttons"
+          ],
+          "judge": [
+            "Local times beside the clock leave tooltips clear",
+            "First Ready is quiet. Problem never counts as ready"
+          ],
+          "features": ["hud-clock-boost"],
+          "enable": ["everyday.enchanted_clock"],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",
@@ -701,6 +718,24 @@
             "items.protection",
             "items.protect_use"
           ]
+        },
+        {
+          "id": "island_chests",
+          "title": "Find items at home",
+          "where": "Private island",
+          "todo": [
+            "Open a single and a double. Move a diamond and close fast",
+            "Run /sbu find diamond, break one chest and search again",
+            "Visit a friend and open a chest"
+          ],
+          "judge": [
+            "Last move counted. Marks fit both halves and clear on break",
+            "Record guest, co-op, minion and trapped chest titles",
+            "No guest chest saved or marked"
+          ],
+          "features": ["item-island-chests"],
+          "enable": ["items.island_chests"],
+          "optional": true
         },
         {
           "id": "storage",
@@ -1774,6 +1809,26 @@
           "enable": [
             "everyday.quicknav"
           ]
+        },
+        {
+          "id": "exp_share",
+          "title": "Pet Exp Sharing",
+          "where": "Anywhere, /pets",
+          "todo": [
+            "Open Pets, then Exp Sharing",
+            "Compare the panel with the slots with and without Diana"
+          ],
+          "judge": [
+            "Names and levels match. Off pets have corner marks",
+            "Check locked slots and any rate in the lore"
+          ],
+          "features": [
+            "hud-exp-sharing"
+          ],
+          "enable": [
+            "items.exp_share"
+          ],
+          "optional": true
         },
         {
           "id": "pet_leveling",
@@ -2855,6 +2910,62 @@
           "optional": true
         },
         {
+          "id": "slayer_gummy",
+          "title": "Gummy bear reminder",
+          "where": "Smoldering Tomb",
+          "todo": [
+            "Start a Blaze quest without the buff and open /effects",
+            "Hit twice with a Slayer weapon",
+            "Eat a bear and watch tab and footer until expiry"
+          ],
+          "judge": [
+            "One reminder before eating and one on a hit after expiry",
+            "Record the consumption and expiry wording"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.slayer_wrong",
+            "everyday.effects"
+          ],
+          "optional": true
+        },
+        {
+          "id": "enderman_audio",
+          "title": "Enderman sounds",
+          "where": "The End",
+          "todo": [
+            "Mute calls, thin hits and fight several Endermen",
+            "Enable Keep in Voidgloom fights and spawn your boss"
+          ],
+          "judge": [
+            "Hear teleports and log any relative sounds still playing",
+            "Calls return during the boss fight with Slayer cleanup off"
+          ],
+          "enable": [
+            "combat.enderman_sounds",
+            "combat.slayer"
+          ],
+          "optional": true
+        },
+        {
+          "id": "party_outline",
+          "title": "Party outlines",
+          "where": "Hub",
+          "todo": [
+            "Enable party outlines without tags and join a party",
+            "Tag one nearby member",
+            "Warp together, then leave the party"
+          ],
+          "judge": [
+            "One outline per visible member, tag colours take priority",
+            "Only saved tags remain after leaving"
+          ],
+          "enable": [
+            "combat.player_tags"
+          ],
+          "optional": true
+        },
+        {
           "id": "slayer_wrong",
           "title": "Wrong slayer warnings",
           "where": "Hub Graveyard, then Spider's Den",
@@ -3547,12 +3658,31 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "fish_notices",
+          "title": "Bucket and bait reminders",
+          "where": "Any fishing spot",
+          "optional": true,
+          "todo": [
+            "Set Day and night to Every change and fish at dawn or dusk",
+            "Walk away from a Chum Bucket and then a Chumcap Bucket",
+            "Warp away from a placed bucket and check chat"
+          ],
+          "judge": [
+            "One line announces dawn at 6am or dusk at 7pm",
+            "Record both pickup messages and check the bucket name",
+            "Chat stays visible and no reminder follows a warp"
+          ],
+          "enable": ["fishing.notices"]
+        },
+        {
           "id": "fish_mute",
           "title": "Quiet fishing sounds",
           "where": "Galatea Dragon's Lair, Jerry's Workshop",
           "optional": true,
           "todo": [
             "Turn on fishing.mute",
+            "Record a Banshee in Backwater Bayou before and after casting",
+            "Compare its pitches and volumes with the Atomsplit cue",
             "Stand in Dragon's Lair near the Jade Dragon",
             "Pick up Reindrake gifts in Jerry's Workshop",
             "Fish with a Dolphin pet until it stuns",
@@ -3561,6 +3691,7 @@
           "judge": [
             "No dragon sounds in the lair; normal outside",
             "Gift pickups are silent; other sounds stay",
+            "Only fishing quiets the scream and Atomsplit stays audible",
             "Dolphin stun is thinned, not every time",
             "fishing.muted rises; all sounds return when off",
             "Note the zone name the sidebar shows in the lair"
@@ -5041,6 +5172,15 @@
           "optional": true
         },
         {
+          "id": "foraging_tree_gifts",
+          "title": "Tree gifts",
+          "where": "Galatea or Torrhus Canyon",
+          "todo": ["Cut three trees, hover each summary and compare with sacks"],
+          "judge": ["Check shares, bonuses and original reward amounts on hover"],
+          "enable": ["foraging.tree_gifts"],
+          "optional": true
+        },
+        {
           "id": "foraging_quiet",
           "title": "Foraging sounds",
           "where": "Galatea, Torrhus Canyon and the Park",
@@ -5106,6 +5246,23 @@
             "foraging.sweep",
             "foraging.clean_trees"
           ]
+        },
+        {
+          "id": "frog-mask",
+          "title": "Frog Mask region",
+          "where": "The Park",
+          "optional": true,
+          "todo": [
+            "Wear a Frog Mask and read today's region",
+            "Chop two logs within 10 seconds in another tree region",
+            "Walk into today's region and expand the Wood card"
+          ],
+          "judge": [
+            "One line names today's region after the second log",
+            "The Wood row turns green and shows the time left"
+          ],
+          "features": ["forage-frog-mask"],
+          "enable": ["foraging.frog_mask", "foraging.wood_rate"]
         },
         {
           "id": "hotf",
@@ -5709,6 +5866,23 @@
           ]
         },
         {
+          "id": "level_stereo",
+          "title": "Garden XP and disc",
+          "todo": [
+            "Open the Desk and hover the Garden level",
+            "Serve a visitor and check the XP in chat",
+            "Change the Hooverius disc in Stereo Harmony"
+          ],
+          "judge": [
+            "Reopen the Desk and compare XP with Garden details",
+            "Check the disc, pest and crop pictures before closing",
+            "Compare Now Playing on the vacuum after closing"
+          ],
+          "features": ["farm-garden-xp"],
+          "enable": ["garden.level", "garden.stereo", "garden.hud"],
+          "optional": true
+        },
+        {
           "id": "visitor_world",
           "title": "Visitor markers",
           "todo": [
@@ -5943,6 +6117,22 @@
             "garden.pests",
             "garden.farming"
           ],
+          "optional": true
+        },
+        {
+          "id": "farm_income_sources",
+          "title": "Wheat income",
+          "where": "Garden, with a Bountiful Wheat hoe and Mooshroom Cow",
+          "todo": [
+            "Note purse and sack counts, then farm Wheat for five minutes",
+            "Compare the open card with purse and sack gains times 12"
+          ],
+          "judge": [
+            "Do purse steps follow blocks or counter gains?",
+            "Check seeds, both mushrooms, rare crops and the est. marks"
+          ],
+          "features": ["farm-income-sources"],
+          "enable": ["garden.farming", "garden.hud", "garden.bps"],
           "optional": true
         },
         {
@@ -7501,6 +7691,9 @@
             "Open the Free Chest, then the Paid Chest",
             "Claim the Paid Chest",
             "Open Vesuvius and a run with unclaimed chests",
+            "Optional Salvage Items preview. Never confirm salvage.",
+            "Note essence for clean armor, starred armor and Molten",
+            "Include Kuudra pet and Lava Leech shard levels",
             "Try a Paid Chest without its key if you can"
           ],
           "judge": [
@@ -8541,6 +8734,24 @@
           ],
           "features": ["hoppity-collection"],
           "enable": ["everyday.hoppity_collection"],
+          "optional": true
+        },
+        {
+          "id": "hoppity_call_fish",
+          "title": "Hoppity calls and Rabbit the Fish",
+          "where": "Spring only, during Hoppity's Hunt",
+          "todo": [
+            "Use /sbu record during a Hoppity call and a meal egg",
+            "Note header, ring order and time to pickup or silence",
+            "Check slot 22 and the factory button, then take the fish"
+          ],
+          "judge": [
+            "One line, at most one ping and Hoppity on the prompt",
+            "Gold fish slot, dim red factory and a reminder until taken",
+            "No warning after taking the fish or warping"
+          ],
+          "features": ["hoppity-call"],
+          "enable": ["world.hoppity_call", "world.hoppity_fish"],
           "optional": true
         },
         {

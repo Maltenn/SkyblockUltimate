@@ -18,6 +18,7 @@ class WrongPatternsTest {
         catalog.observed("SkyHanni SlayerApi.kt (checkTypeForCurrentArea), SlayerQuestWarning.kt (Stronghold); "
                 + "Skyblocker Area.java (Dragon's Nest, Stillgore Château)", WrongPatterns.AREA);
         catalog.observed("SkyHanni BlockNotSpawnable.kt (slayer.notspawnable)", WrongPatterns.NOT_SPAWNABLE);
+        catalog.observed("Skysoft item_list/items.json and recorded Slayer weapon lore", WrongPatterns.WEAPON);
         assertEquals(WrongPatterns.ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) {
             assertEquals(Confidence.OBSERVED, entry.confidence());

@@ -138,7 +138,8 @@ public final class GardenHud implements Feature {
         });
         // The profit says what it is per hour (round 5); hovered in the open chat it shows which
         // price it counts at, and a click switches it.
-        crop.flatMap(c -> values.get(FarmingRate.COINS_PER_HOUR)).ifPresent(c -> {
+        crop.flatMap(c -> values.get(FarmingRate.INCOME).or(() -> values.get(FarmingRate.COINS_PER_HOUR)))
+                .filter(c -> c > 0).ifPresent(c -> {
             Element profit = Ui.itemRow(COIN_ICON, "Profit/h", new Span(compact(c), ThemeTokens.TEXT, true));
             if (hovered) {
                 // One line with its strip under it, so the open card never folds the strip away.
@@ -148,6 +149,16 @@ public final class GardenHud implements Feature {
                         Align.CENTER)), Ui.ROW_GAP, Align.STRETCH);
             }
             lines.add(profit);
+        });
+        if (expanded && crop.isPresent()) values.get(FarmingRate.SPLIT).ifPresent(split -> {
+            List<Element> rows = new ArrayList<>();
+            income(rows, crop.get(), split.crop());
+            income(rows, "Bountiful", split.bountiful());
+            income(rows, "Mooshroom Cow", split.mooshroom());
+            income(rows, "Seeds", split.seeds());
+            income(rows, "Rare crops", split.rare());
+            for (String item : split.missing()) rows.add(Ui.row(item, "Unpriced", Tone.WARNING));
+            if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
         });
         if (inContest(values) && values.get(ContestMedals.CARD).isEmpty()) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
@@ -209,7 +220,14 @@ public final class GardenHud implements Feature {
         return Ui.card(Element.EMPTY, lines);
     }
 
+    private static void income(List<Element> rows, String name, FarmIncome.Part part) {
+        if (part.coins() > 0) rows.add(Ui.row(name, Span.of(compact(part.coins()), ThemeTokens.TEXT),
+                Span.of(part.estimated() ? " est." : "", Tone.INFO.text())));
+    }
+
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
+        values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
+        GardenStereo.row(values, lines);
         values.get(Sprays.DETAILS).ifPresent(d -> {
             List<Element> rows = new ArrayList<>();
             values.get(Sprays.SPRAY_MATERIAL).ifPresentOrElse(material -> {

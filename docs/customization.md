@@ -4,6 +4,23 @@ What milestone A built (docs/roadmap.md), how players use it, and how features p
 Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardServices`,
 `domain/actionbar`, `api/time`, and the first feature module `features/everyday`.
 
+## Enchanted Clock rules
+
+`everyday.enchanted_clock` has `card`, `alert`, `sound` and switches named for the
+activities below. Sound starts off. The layout hides the card by default.
+
+| Value | Meaning |
+| --- | --- |
+| `everyday.clock_ready` | Number of enabled known activities ready, absent before any reading |
+| `everyday.clock_next` | Name of the next charging activity with a time |
+| `everyday.clock_next_at`, `everyday.clock_next_left` | Unix time and remaining time in seconds, absent without a next charge |
+| `everyday.clock_<id>_left` | Seconds remaining, zero for ready, absent for disabled, problem or unknown |
+
+The IDs are `minions`, `chocolate_factory`, `forge`, `aging`, `pet_training` (Fann),
+`pet_sitter` (Kat) and `greenhouse`. The triggers `everyday.clock_used` and
+`everyday.clock_ready` provide the activity name as `boost`. Use the remaining
+seconds in a rule for repeat reminders.
+
 ## For players
 
 Everything here prints only to your own screen; nothing is sent to the server.
@@ -145,6 +162,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Farming Fortune](garden.md#farming-fortune-gardenfortune) | `garden.fortune`, `garden.fortune.<crop>` and `garden.fortune_` values `crop`, `source`, `age`, `universal`, `pest_penalty`, `other`, `next`, `next_coins_per` | `garden.fortune` with `enabled`, `hud`, `menu_panel`, `advice`, `prefer`, `change_step` |
+| [Garden level](garden.md#garden-level-and-stereo-harmony) | `garden.level`, `garden.xp_total`, `garden.xp_left`, `garden.xp_past_max` and `garden.xp_session` are whole numbers when known. Tab alone supplies only level. | `garden.level.enabled` |
+| [Stereo Harmony](garden.md#garden-level-and-stereo-harmony) | `garden.disc` (including None), `garden.disc_pest`, `garden.disc_crop`, and Boolean `garden.disc_fits` when comparable. `garden.disc_changed` fires after the baseline with `disc`, `pest` and `crop` (empty strings for missing details). | `garden.stereo.enabled` and the shared `garden.sprays.aim` |
 | [Vacuum bag](garden.md#vacuum-bag-gardenvacuum) | Bag progress, Phillip’s bonus and hand-in notice | `garden.vacuum` with `enabled`, `hud`, `goal`, `alert`, `sound` |
 | [Crop Fever effects](garden.md#crop-fever-effects-gardenfever_fx) | Edge glow, falling crops and a start sound. Needs Crop Fever. | `garden.fever_fx` with `enabled` (off), `glow`, `strength`, `crops`, `amount`, `sound`. Boolean values `garden.fever_fx_active` and `garden.fever_fx_available` |
 | [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
@@ -178,7 +197,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
-| [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
+| [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `salvage`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `number`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -277,6 +296,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shulker colours](foraging.md#shulker-colours-foragingshulker_colors) | Boolean `foraging.shulker_colors_active` (rule applies here) and `foraging.shulker_colors_available` (renderer support) | `foraging.shulker_colors.enabled` defaults off. Under the same prefix, `hideonleaf` and `hideonsun` each take `off` or any vanilla dye and default to `magenta`. |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
+| [Fishing notices](combat-fishing.md#fishing-notices-fishingnotices) | Returned bucket and bait reminders | `fishing.notices.bucket` (on), `.light` (bait, always, off), `.sound` (off) |
+| Banshee scream | Keep or mute while fishing in Backwater Bayou | `fishing.mute.banshee` (mute when Quieter fishing is enabled) |
 | [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) | Keep, thin or mute each sound group | `fishing.mute.enabled` (off), `.jade`, `.gifts`, `.dolphin`, `.gap_seconds`, `.zones` |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
@@ -783,6 +804,13 @@ Supercraft rules can use `items.supercraft_read` and the values `items.supercraf
 Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
 Anvil rules can use `items.anvil_ready` and `items.anvil_wasted` with the values `items.anvil_left`, `_right`, `_result`, `_useful`, `_warning`, `_cost_levels`, `_value_change` and `_preview`.
 Progress rules can use `items.stacking_level_reached` and `items.evolving_ready` with `items.held_stacking_enchant`, `items.held_stacking_count`, `items.held_stacking_left`, `items.held_stacking_per_hour`, `items.held_stacking_eta_seconds`, `items.evolving_items`, `items.evolving_best`, `items.evolving_best_percent` and `items.evolving_best_seconds_left`.
+[Pet Exp Sharing](prices.md#pet-exp-sharing) has `items.exp_share.panel`, `.marks` and `.chat`
+on by default. The card starts hidden. Rules can use `items.exp_share_earning` and
+`items.exp_share_off` (counts), `items.exp_share_pets` (filled names in order),
+`items.exp_share_rate` (slot one in percent when complete) and `items.exp_share_diana`
+(absent when unknown). The trigger `items.exp_share_changed` supplies `active` and `pets`
+even with chat disabled.
+
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
 Fann publishes `items.fann_xp` (useful XP), `items.fann_level` (level after), `items.fann_net` (resale gain less coins), all Long, and `items.fann_coins_per_xp` and `items.fann_xp_per_bit` (Double). Values clear on close. `items.fann_offer` fires once per distinct offer per opening with `type`, `pet` (type ID), `xp`, `coins`, `bits` and `level`. Unknown fields are empty or zero.
 NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.
@@ -897,6 +925,10 @@ and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
 `combat.kuudra_profit_per_hour` (after two claims or ten minutes) and `combat.kuudra_profit_total`.
 Rules can use `combat.kuudra_chest_value` (tier, kind, value, key_cost, profit, complete)
 and `combat.kuudra_run_profit` (tier, profit, session, runs). Unknown amounts are omitted.
+Set `combat.kuudra_profit.salvage` to `compare` (default) or `off`. An improvement
+publishes `combat.kuudra_profit_salvage_net` and `combat.kuudra_profit_salvage_gain`
+and adds `salvage_profit` to the chest trigger only. Direct essence uses the larger
+of `extra_essence_percent` and the enabled Lava Leech level (up to 10%).
 
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
@@ -1225,6 +1257,11 @@ and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `anthill_destroyed`, `queen_ant_found` (distance, seconds_after, health when shown),
 `queen_ant_missed`, `queen_ant_killed` (seconds) and `queen_ant_lost`.
+
+Fishing notices publish `fishing.night` only with a readable sidebar clock.
+`fishing.bucket_returned` supplies `bucket` on every matching pickup, even after a warp.
+`fishing.light_changed` supplies `phase` (Day or Night) only while fishing. Turning off
+the individual reminders leaves both triggers available.
 
 [Quiet fishing sounds](combat-fishing.md#quiet-fishing-sounds-fishingmute) supplies these widget and rule values while enabled on SkyBlock.
 
@@ -1681,6 +1718,8 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
 | [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
+| Reward summaries | Full originals always available on hover | `everyday.chat_compact` · `chests`, `rabbits`, `experiments` (on) |
+| Mining notices | Hide or route chest notices and Breaking Power warnings independently | `everyday.chat_filter` · `chest_notices`, `tool_warnings` (both off, outside quiet), `route_chest_notices`, `route_tool_warnings` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
 Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`
@@ -1730,6 +1769,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 | Value | Meaning |
 | --- | --- |
+| `world.hoppity_call_seconds` | Remaining seconds in the configured window, only while ringing |
 | `world.hoppity_eggs_ready` | Known ready meals |
 | `world.hoppity_next_egg_seconds` | Seconds until the next spawn |
 | `world.hoppity_next_meal` | Next meal name |
@@ -1743,6 +1783,11 @@ Zero and unknown values are absent. Counts and seconds are Long.
 
 | Trigger | Fields |
 | --- | --- |
+| `world.hoppity_call` | None, once per call |
+| `world.hoppity_call_answered` | None, on Hoppity's greeting |
+| `world.hoppity_call_missed` | None, on timeout only |
+| `world.hoppity_fish_seen` | `meal`, once per opened egg |
+| `world.hoppity_fish_left` | `meal`, closed with the fish inside |
 | `world.hoppity_egg_spawned` | `meal` |
 | `world.hoppity_egg_found` | `meal`, `note`, `island`, `new_spot` (first visit on this profile) |
 | `world.hoppity_egg_wasting` | `meal`, `seconds` |
@@ -2149,6 +2194,38 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
 
+### Frog Mask
+
+`foraging.frog_mask` runs in The Park. Its `alert` line and expanded Wood `row` start on,
+`sound` starts off. Set `repeat_minutes` to 1–20 to allow another reminder while chopping,
+or leave it at 0 for once per area per SkyBlock day.
+
+With readable worn lore, `foraging.frog_mask_region` names today's region,
+`foraging.frog_mask_active` says whether it matches the sidebar and
+`foraging.frog_mask_left` counts seconds to midnight. Region and match are absent while
+waiting for fresh lore. All three disappear outside The Park or without the mask.
+`foraging.frog_mask_wrong` sends `region` and `area` on the same schedule even with the line off.
+
+### Tree gifts
+
+`foraging.tree_gifts` and `foraging.tree_gifts.compact` start on. Session values follow
+the current profile on Galatea and Torrhus Canyon.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.gifts_session` | Long | Gifts with a known share |
+| `foraging.gifts_whole_trees` | Double | Sum of percentages divided by 100 |
+| `foraging.gift_share_average` | Double | Mean percentage per gift |
+| `foraging.gift_whispers_session` | Long | Forest and Desert Whispers from gifts |
+| `foraging.gift_hotf_xp_session` | Long | Heart of the Forest XP from gifts |
+| `foraging.gift_coins_per_hour` | Long | Priced loot per active hour, excluding logs |
+| `foraging.gift_last_bonus` | String | Bonus names from the latest gift, absent without a bonus |
+
+`foraging.tree_gift` fires once per gift with `type` (lowercase with underscores),
+`share` (percentage), `rewards` (announced count, zero if missing), `bonus` (comma-separated
+names or empty) and `value` (known coins at close). Later gains can update Gifts/h without
+firing again. Tree timing and `foraging.tree_felled` remain independent.
+
 ### Starlyn contests and sounds
 
 `foraging.contest` and its `compact` setting start on. The values below follow the current
@@ -2223,3 +2300,41 @@ session picks. The guide uses the profile valuation and Craft cost purchase sett
 
 `diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
 within a session. The first reading after a warp or profile switch stays silent.
+
+## Island chest search
+
+`items.island_chests` adds `/sbu find <words>`, `/sbu find clear` for marks and
+`/sbu find forget all` for this profile's saved island chests. `items.island_chests.stale_days`
+defaults to 7 and dims only the age. `items.island_chests_known` counts remembered chests
+(a double counts once) and `items.island_chests_free` sums their empty slots. Both clear
+while the profile is unknown. A saved observation fires `items.island_chest_saved` with
+numeric `used` and `free` slot counts and boolean `double`. The experimental
+`IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
+There is no HUD card or alert.
+## Garden income
+
+Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
+`garden.coins_per_hour` still means the primary crop alone. Four optional parts default on.
+
+| Setting | Coins per hour |
+| --- | --- |
+| `garden.farming.bountiful` | `garden.income_bountiful` |
+| `garden.farming.mooshroom` | `garden.income_mooshroom` |
+| `garden.farming.seeds` | `garden.income_seeds` |
+| `garden.farming.rare_crops` | `garden.income_rare_crops` |
+
+`garden.income_estimated` is true if any contributing part uses a fallback rate.
+All six income values clear after 20 seconds without farming. No new alert or trigger.
+See [what counts](garden.md#farming-income) for limits and unpriced items.
+
+### Gummy reminder
+
+Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smoldering` carries `quest` (boss and tier) and `reason` (`blaze` or `habanero`). The chat, title and sound settings belong to Wrong Slayer quest.
+
+### Enderman audio
+
+`enderman_sounds.available` reports playback filter support and `enderman_sounds.active` reports a supported filter in force in the End.
+
+### Party outlines
+
+`combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.

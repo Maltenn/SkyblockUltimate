@@ -756,6 +756,39 @@ the same prefix with these triggers.
 high-tier names, cycle timing and every factor and shop price in `composter_inputs.json`.
 All table entries are unverified. Upgrade payback and plot costs are separate work.
 
+## Farming income
+
+The Garden card's **Profit/h** adds the priced parts below. Hover or hold details to see
+positive amounts and the names of unpriced items. **est.** marks a fallback. The total can
+be partial while prices are missing. The price strip applies to items, with NPC fallback
+for missing Bazaar quotes. Switching it leaves direct coin gains alone.
+
+| Part | What counts |
+| --- | --- |
+| Crop | The held tool's counter over 30 seconds at the chosen price. Fortune is already in the counter. |
+| Bountiful | Only on a Bountiful tool. Use purse gains above 1 and below 100,000 within two seconds of harvesting, spanning at least a second. Ignore open menus and the two seconds after pest loot. Until then estimate 0.2 coins per counter step. |
+| Mooshroom Cow | Only with the known active Cow, outside Mushroom farming. Price red and brown gains separately. Until measured, split blocks/s × level % equally between colours. No extra fortune or double drops for Cane or Cactus. |
+| Seeds | Only with Wheat. Use measured gains or estimate 1.5 seeds per Wheat less one per broken block where block speed is available. Use the better plain or enchanted price per seed once. |
+| Rare crops | Kept `RARE CROP!` and `VERY RARE CROP!` items divided by active time on that crop this session, starting with the first drop. Includes pest-linked crops, Tasty Cheese and Dung. No automatic donations, pest `RARE DROP!` or Crop Fever drops. Early rates can swing sharply. |
+
+The purse estimate switches to a measurement after two or more gains spanning at least
+one second, with the largest at most three times the smallest. This heuristic needs a
+recording. Older inventory deposited through a menu is matched against the next summary.
+
+The first purse and inventory snapshots and first sack summary after a warp establish baselines.
+Mushrooms and seeds use net sack changes and inventory gains, converting enchanted items to
+160 plain units. Sack gains are rated over the 30 seconds before the last summary, whatever its length.
+Overlapping quantities in the same sack interval count once. Mixed intervals
+across tool or Cow changes are skipped. Loot lines identify excluded pest and Fever items.
+The last split is kept per profile and crop with its price source for future comparisons.
+See [customization](customization.md#garden-income) for switches and values.
+
+**UNVERIFIED until recorded** — Bountiful payment per block versus counter step, purse timing
+and unrelated gains, mushrooms per proc and fortune effects, seeds per Wheat and whether
+the Wheat counter already includes seeds, and which rare crops come from pests. Transfers
+and independent gains of the same item can look alike. Farm Wheat for five minutes with a
+Bountiful hoe and the Cow, then compare purse and sack changes with the expanded card.
+
 ## Crop milestones (#205, part of garden.farming)
 
 Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
@@ -1407,7 +1440,39 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 ### Not in this run
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
-(`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
+(`farm-shops`), pest-count fortune penalty or kill counting.
+
+## Garden level and Stereo Harmony
+
+**Garden level** (`garden.level`) adds one line to Garden details. The Desk, Farming Skill,
+Garden Levels and SkyBlock Menu can supply the baseline. The level icon starts with
+“Earn Garden experience by” and can move slots. Its tooltip shows exact XP left and
+positive session gains. Until we have a total, Tab can supply a temporary level.
+The first icon and later corrections never count as gains. Each whole Garden Experience
+reward line counts once, independently of the visitor offer log.
+
+The [Garden levels table](game/guides/garden.md) ends at XV (60,120 XP). The tracker
+stores a versioned total per profile. We treat the max bar as total XP, so 62,438
+shows 2,318 past max. A smaller number than 60,120 at max or a conflicting progress
+target leaves only the menu reading on screen and goes into the debug report.
+There are no extra levels, level messages or alerts.
+
+**Stereo Harmony** (`garden.stereo`) adds the same disc and pest to Garden details
+and the Vacuum card. It checks the held vacuum, then other vacuums with a Now Playing
+line, then Stereo Harmony slot 4. Changing the disc in the open menu supersedes old
+vacuum readings. None means playback stopped. A new name stays visible without a
+guessed pest. The spray goal selects the suggested disc. Farming uses the current
+crop or the first upcoming contest crop, contest uses that first crop, and a specific
+crop or pest works too. A mismatch names the suggested disc in the warning colour.
+
+In Stereo Harmony, amber marks playback and green marks the goal. A small crop picture
+leaves the original disc visible. Nothing clicks or sends a command. The 13 IDs are
+checked against pest drops in the item source table.
+
+**Live check pending.** Open the Desk, serve a visitor, compare chat and the new
+total, then change discs. Check both visitor and crop milestone wording, the meaning
+of max XP, whose level Tab shows on a visit, menu slots and lore, and how soon the
+held vacuum updates. The optional Garden playtest step covers this route.
 
 ## Contest rewards (garden.contest_rewards)
 

@@ -69,6 +69,8 @@
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "NameTagWidthMixin",
+    "TextLettersMixin",
+    "CulledNameMixin",
     "NightVisionMixin",
     "CloudsMixin",
     "SkyFogMixin",
