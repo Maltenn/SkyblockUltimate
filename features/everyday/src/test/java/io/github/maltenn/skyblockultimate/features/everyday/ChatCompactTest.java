@@ -51,6 +51,83 @@ class ChatCompactTest {
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 
+    private static final String ITEMS = "You have 1,000 items stashed away!";
+    private static final String TYPES = "(This totals 2 types of items stashed!)";
+    private static final String PICKUP = "                >>> CLICK HERE to pick them up! <<<";
+
+    private List<String> fold(String... lines) {
+        List<String> result = new ArrayList<>();
+        for (String text : lines) {
+            game.services().chatFilter().fold(text, (previous, clickable, label) -> {
+                if (previous.isEmpty()) {
+                    assertEquals("Click here", clickable);
+                } else {
+                    assertEquals(4, previous.size());
+                    assertTrue(previous.getFirst().isBlank());
+                    assertEquals("CLICK HERE", clickable);
+                    assertTrue(previous.getLast().contains(clickable));
+                    assertTrue(text.isBlank());
+                }
+                result.add(label);
+                return true;
+            });
+        }
+        return result;
+    }
+
+    @Test
+    void stashRequiresTheEntireBlockAndNeverClaimsQuotes() {
+        assertTrue(fold("", ITEMS, TYPES, PICKUP, "").isEmpty());
+        settings.set(ChatCompact.STASH, true);
+        assertTrue(fold("Alex: " + ITEMS, TYPES, PICKUP, "").isEmpty());
+        assertTrue(fold("", ITEMS, TYPES, "unknown", PICKUP, "").isEmpty());
+        assertTrue(fold("", ITEMS, PICKUP, "").isEmpty());
+        assertTrue(fold("", ITEMS, TYPES.replace("items", "materials"), PICKUP, "").isEmpty());
+        assertTrue(fold("", ITEMS, TYPES, PICKUP, "Alex: hi").isEmpty());
+        assertTrue(fold(ITEMS, TYPES, PICKUP, "").isEmpty());
+        assertTrue(fold("", ITEMS, TYPES, PICKUP).isEmpty());
+        game.services().chatFilter().fold("", (lines, link, label) -> false);
+        assertEquals(List.of("Stash · 1000 items · 2 types · Pick up"), fold("", ITEMS, TYPES, PICKUP, ""));
+    }
+
+    @Test
+    void separateCountsDeltasRepeatsAndMinimum() {
+        settings.set(ChatCompact.STASH, true);
+        settings.set(ChatCompact.STASH_MIN, 1000L);
+        assertEquals(List.of(""), fold("", ITEMS.replace("1,000", "999"), TYPES, PICKUP, ""));
+        assertTrue(fold("", ITEMS, TYPES, PICKUP, "").getFirst().contains("(+1)"));
+        assertEquals(List.of(""), fold("", ITEMS, TYPES, PICKUP, ""));
+        settings.set(ChatCompact.STASH_REPEATS, false);
+        assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        settings.set(ChatCompact.STASH_MIN, 0L);
+        assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        assertEquals(List.of("Stash · 1 material · 1 type · Pick up"),
+                fold(" ", " You have 1 material stashed away!", "(This totals 1 type of material stashed!)",
+                        ">>> CLICK HERE to pick it up! <<<", ""));
+        assertTrue(fold("", ITEMS.replace("1,000", "109"), TYPES, PICKUP, "").getFirst().contains("(-891)"));
+    }
+
+    @Test
+    void warpForgetsBothPartialAndCompletedStashes() {
+        settings.set(ChatCompact.STASH, true);
+        assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+        assertTrue(fold("", ITEMS, TYPES).isEmpty());
+        game.warp("mini2", "garden", "Apple", "0123456789abcdef0123456789abcdef");
+        assertTrue(fold(PICKUP, "").isEmpty());
+        assertFalse(fold("", ITEMS, TYPES, PICKUP, "").getFirst().isEmpty());
+    }
+
+    @Test
+    void genericOverflowIsIndependent() {
+        for (String line : io.github.maltenn.skyblockultimate.api.skyblock.StashPatterns.ADDED.examples()) {
+            settings.set(ChatCompact.STASH_ADDED, false);
+            assertTrue(fold(line).isEmpty());
+            settings.set(ChatCompact.STASH_ADDED, true);
+            assertTrue(fold("Alex: " + line).isEmpty());
+            assertTrue(fold(line).getFirst().contains(line.contains("materials") ? "material stash" : "item stash"));
+        }
+    }
+
     private Decision decide(String text) {
         return game.services().chatFilter().decide(text);
     }

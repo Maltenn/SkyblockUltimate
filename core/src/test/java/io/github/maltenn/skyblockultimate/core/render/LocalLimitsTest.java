@@ -60,6 +60,18 @@ class LocalLimitsTest {
     }
 
     @Test
+    void onlyTheNarrowRimIsCovered() {
+        Vec3 centre = new Vec3(10, 64, 0);
+        Spot[] spots = {new Spot(centre, .35, Set.of("portal"), 5)};
+        assertTrue(RenderPlan.nearSpot(spots, "portal", 13, 64, 4));
+        assertFalse(RenderPlan.nearSpot(spots, "portal", 10, 64, 0));
+        assertFalse(RenderPlan.nearSpot(spots, "portal", 15.4, 64, 0));
+        assertFalse(RenderPlan.nearSpot(spots, "portal", 15, 64.5, 0));
+        assertFalse(RenderPlan.nearSpot(spots, "splash", 15, 64, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Spot(centre, .35, Set.of(), Double.NaN));
+    }
+
+    @Test
     void aTitleGoesOnlyWhenNothingElseIsWithIt() {
         var shown = List.of(Pattern.compile("(Move|Jump)!"), Pattern.compile("Keep it up!"));
         assertTrue(RenderPlan.hidesTitle(shown, "Move!", ""));

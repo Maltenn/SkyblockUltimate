@@ -11,6 +11,9 @@ import java.util.Set;
 /** Menu text read by both the item guard and features, registered by the domain session. */
 @Experimental
 public final class MenuItemPatterns {
+    public static final TextPattern EXPERIMENT_TABLE = TextPattern.of("menu.experiment.table",
+            "Experimentation Table", "Experimentation Table");
+
     private MenuItemPatterns() {}
 
     /** Suggestion slots beside the grid of the {@code craft_item} menu. Source: SkyHanni QuickCraftFeatures.kt. */

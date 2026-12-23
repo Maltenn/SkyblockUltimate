@@ -837,8 +837,18 @@ Under `mining.treasure_chests` in `/sbu settings`:
 | `ending` | 10 | Warn once per chest with a local line at 0 to 30 seconds remaining. Zero disables warnings |
 | `alert_range` | 24 | Warning radius from 4 to 64 blocks. Lost and unlocated chests always qualify |
 | `sound` | on | Ping with the expiry warning |
+| `quiet_discovery` | off | In the Crystal Hollows, quiet one volume-1, pitch-1 level-up sound within three blocks and 300 ms of your discovery message |
+| `quiet_opening` | off | Quiet the chest and four orb notes for 750 ms after the opening header for a tracked Hollows chest within six blocks |
 | `found_alert` | off | Add a local line with the estimated lifetime on discovery |
 | `count_loot` | on | Count structure loot separately |
+
+Opening requires a discovery in the last minute. Only volume 1 qualifies.
+The chest plays at pitch 1 and the orb pitches are 1.4920635, 0, 0.4920635
+and 1 (SkyHanni `PowderChestTimer.onPlaySound`). Each note can be muted once
+near the player or the tracked block. Relative sounds always play. The
+experimental `Sounds.quietCurrent` affects only the exact play being observed.
+A cue that arrives before its message plays normally. Confirm packet order
+and positions in the optional Hollows sound check.
 
 ### Values and triggers
 
@@ -978,6 +988,22 @@ Dark Hard Stone, Sulphur, Chloronite and other unknown appearances stay unmapped
 Learning from measured breaks would need a dig-start event.
 
 ## Powder planner (#237)
+
+### Pin the next level
+
+Open Heart of the Mountain, close it and type `/sbu perk Mole`. Suggestions come
+from the profile's tree. A new choice replaces that powder's goal. Use
+`/sbu perk clear gemstone` to remove it. Pinning is local and never buys a level.
+
+With the Powders tab widget visible, each gain shows the shortfall for ten seconds
+on the mining panel. The time estimate uses the measured session rate. Spending
+hides the row. Crossing the price from below produces a single quiet line.
+An affordable pin or first reading after a warp shows Ready beside the tree
+without an alert. The next observed rank updates the goal and the maximum
+clears it. Core follows changes in powder type unless that slot already has a
+goal, in which case the existing choice wins.
+
+### Prices and totals
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
 `mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item

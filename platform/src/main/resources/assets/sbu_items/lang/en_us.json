@@ -741,5 +741,12 @@
   "skyblockultimate.choice.items.wiki.destination.fandom": "Fandom",
   "skyblockultimate.setting.prices.valuation.words": "ironman stranded bingo npc prices value",
   "skyblockultimate.feature.items.custom_look.words": "rename item skin glint texture model cosmetic custom name change look sword",
-  "skyblockultimate.feature.items.crafting_helper.words": "ghost items recipe grid place craft table manual"
+  "skyblockultimate.feature.items.crafting_helper.words": "ghost items recipe grid place craft table manual",
+  "skyblockultimate.feature.items.guardian_check": "Guardian reminder",
+  "skyblockultimate.feature.items.guardian_check.desc": "Suggests your Guardian beside the Experimentation Table when it is not out.",
+  "skyblockultimate.feature.items.guardian_check.words": "experiment table, superpairs, wrong pet, chronomatron, ultrasequencer",
+  "skyblockultimate.feature.items.npc_limit": "Daily NPC sales",
+  "skyblockultimate.feature.items.npc_limit.desc": "Counts coins from selling to NPCs and warns once before the 500M daily limit.",
+  "skyblockultimate.feature.items.npc_limit.words": "npc sell limit, 500 million, shop cap, merchant, coins per day",
+  "skyblockultimate.setting.items.npc_limit.warn_percent": "Warn at, % used (0 = off)"
 }

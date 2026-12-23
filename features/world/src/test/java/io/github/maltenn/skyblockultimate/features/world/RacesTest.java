@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -149,6 +150,142 @@ class RacesTest {
         assertEquals("record", learned.getLast().get("how"));
         assertEquals("off", settings.get(RECORD));
         assertEquals(10000L, card().best());
+    }
+
+    private static final String PREFIX = "§3§lRIFT RACING §r";
+    private static final String START = PREFIX + "§eRace started! Good luck!";
+    private static final String FINISH = PREFIX + "§eRace finished in 00:36.539!";
+    private static final String PB = PREFIX + "§eRace finished in §r§300:32.794§r§e! §r§3§lPERSONAL BEST!";
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(new GameText(line.replaceAll("§.", ""), line), false));
+    }
+
+    @Test
+    void guntherLearnsAndUsesExactServerTimes() {
+        location("rift");
+        area("West Village");
+        chat(START);
+        assertTrue(card().recording());
+        for (int i = 1; i <= 5; i++) move(i * 8, 7);
+        assertEquals(35000, card().millis());
+        chat(FINISH);
+        assertEquals(36539, card().best());
+        assertEquals(36539, card().millis());
+        assertEquals("Race Gunther 6", points.savedOn("the_rift").getLast().name());
+        assertTrue(points.savedOn("dungeon_hub").isEmpty());
+        game.ticks(101);
+        quiet();
+        move(0, 1);
+        chat(START);
+        assertEquals(2, card().runs());
+        assertEquals(6, card().splits());
+        assertEquals("learned", card().source());
+        game.ticks(2);
+        area("Infested House");
+        move(8, 6);
+        assertEquals(3, card().stop());
+        assertEquals(-1000L, card().delta());
+        assertFalse(game.services().worldShapes().shapes().isEmpty());
+        for (int i = 2; i <= 5; i++) move(i * 8, 6);
+        chat(PB);
+        assertEquals(32794, card().best());
+        assertEquals(-3745L, card().delta());
+        assertEquals(2, learned.size());
+        assertEquals(true, finishes.getLast().get("best"));
+        assertTrue(game.services().renderLimits().current().local().players().isEmpty());
+        chat(START);
+        chat(FINISH);
+        assertEquals(32794, card().best());
+        assertEquals(3745L, card().delta());
+        assertEquals(0, queries);
+    }
+
+    @Test
+    void riftIgnoresPartialQuotedAndCancelledAttempts() {
+        chat(START);
+        quiet();
+        location("the_rift");
+        area("Wyld Woods");
+        chat(START);
+        quiet();
+        area("West Village");
+        chat("[VIP] Friend: " + START);
+        bar(40);
+        chat(PB);
+        quiet();
+        for (String reason : List.of("", " Time limit reached!", " You left the racing area!")) {
+            chat(START);
+            chat("[VIP] Friend: " + PB);
+            assertTrue(card().recording());
+            chat(PREFIX + "§cRace cancelled!" + reason);
+            quiet();
+            assertTrue(game.services().renderLimits().current().local().players().isEmpty());
+        }
+        assertEquals(3, ended.size());
+        chat(START);
+        area("Wyld Woods");
+        quiet();
+        area("West Village");
+        chat(START);
+        move(8, 5);
+        game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        area("West Village");
+        chat(PB);
+        quiet();
+        chat(START);
+        assertEquals(6, card().runs());
+        assertEquals(0, card().best());
+        assertTrue(lines.isEmpty() && finishes.isEmpty() && learned.isEmpty());
+    }
+
+    @Test
+    void guntherKeepsOldHubLabelsAndAttemptsSeparate() {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("world_races"));
+        tracker.setLabel("best.gunther", "12345,0");
+        tracker.setLabel("index", "best.gunther");
+        game.accept(new Facts.Chat(GameText.of("GUNTHER RACE 00:01.000"), true));
+        assertEquals(12345, card().best());
+        location("rift");
+        area("West Village");
+        chat(START);
+        assertEquals(1, card().runs());
+        assertEquals(0, card().best());
+        chat(PB);
+        assertEquals(32794, card().best());
+        assertEquals("12345,0", tracker.label("best.gunther").orElseThrow());
+    }
+
+    @Test
+    void raceWindowFollowsTargetAndKeepsPartyWithoutRequests() {
+        game.services().setParty(new Party() {
+            public boolean available() { return true; }
+            public boolean refresh() { throw new AssertionError("passive only"); }
+            public Optional<String> name(String uuid) { return Optional.of("Friend"); }
+            public Optional<String> uuid(String name) { return Optional.empty(); }
+            public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        location("rift");
+        area("West Village");
+        points.put("the_rift", new Waypoint("Race Gunther 1", 0, 70, 0, -1));
+        points.put("the_rift", new Waypoint("Race Gunther 2", 12, 70, 0, -1));
+        chat(START);
+        var limits = game.services().renderLimits();
+        assertTrue(limits.current().local().players().isEmpty());
+        game.accept(new Facts.PartyInfo(true, List.of(new Facts.PartyInfo.Member(
+                "00000000-0000-4000-8000-000000000002", "MEMBER", false))));
+        assertEquals(Set.of("friend"), limits.current().local().keepPlayers());
+        assertTrue(limits.current().local().players().iterator().next().contains(feet));
+        game.ticks(2);
+        var box = limits.current().local().players().iterator().next();
+        assertFalse(box.contains(feet));
+        assertTrue(box.contains(feet.add(12, 0, 0)));
+        settings.set(HIDE_PLAYERS, false);
+        assertTrue(limits.current().local().players().isEmpty());
+        settings.set(HIDE_PLAYERS, true);
+        assertFalse(limits.current().local().players().isEmpty());
+        chat(FINISH);
+        assertTrue(limits.current().local().players().isEmpty());
     }
 
     private void imported() {

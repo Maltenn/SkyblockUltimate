@@ -303,7 +303,7 @@
   "skyblockultimate.setting.world.ordered_route.color_behind": "Last stop colour",
   "skyblockultimate.feature.world.races": "Races and parkours",
   "skyblockultimate.feature.world.races.desc": "Clock, checkpoints and best times for the Dungeon Hub races, the mushroom race and the descent.",
-  "skyblockultimate.feature.world.races.words": "giant mushroom deep caverns crystal record pb rhys gunpowder jump",
+  "skyblockultimate.feature.world.races.words": "giant mushroom deep caverns crystal record pb rhys gunpowder jump, gunther, rift race",
   "skyblockultimate.setting.world.races.guide": "Show the way",
   "skyblockultimate.setting.world.races.ahead": "Checkpoints shown ahead",
   "skyblockultimate.setting.world.races.radius": "Checkpoint reached within, blocks",
@@ -559,5 +559,7 @@
   "skyblockultimate.setting.world.waypoint_style.helpers": "Souls, effigies and clues only",
   "skyblockultimate.feature.world.waypoints.words": "marker beacon saved location point poi coordinates add colour waypoint beams",
   "skyblockultimate.setting.world.waypoints.beams": "Light beams",
-  "skyblockultimate.feature.world.tia_relays.words": "ninth relay tia the fairy pitch wolf whine chip fairy soul quest"
+  "skyblockultimate.feature.world.tia_relays.words": "ninth relay tia the fairy pitch wolf whine chip fairy soul quest",
+  "skyblockultimate.setting.world.races.hide_players": "Hide players near Gunther's route",
+  "skyblockultimate.setting.world.rift_orbs.hide_particles": "Hide particles around marked orbs"
 }

@@ -916,6 +916,11 @@ Rules of several features add up; a kept name wins over every box. Players are p
 other entity rules. A title is judged once, not each frame. A particle costs one distance check per point, and only
 while there are points. Particle readers (`ParticleSent`) still see everything.
 
+Fishing totems use one typed point. Hotspots and wormholes use one `Spot` per
+drawn ring with a positive `ringRadius`. Here `radius` is the distance from the
+rim in three dimensions. A height and type check precedes the square root.
+This keeps the centre clear without checking every line segment.
+
 The title hook (`TitleMixin`) is optional: without it titles are drawn as usual. `/sbu status` and
 `/sbu diagnostics` show **Room cleanup**. Check: `:platform:runClientGameTest -PsbuSlots`.
 

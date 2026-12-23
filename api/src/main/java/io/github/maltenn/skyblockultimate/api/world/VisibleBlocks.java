@@ -10,6 +10,10 @@ import java.util.OptionalInt;
 /** Blocks the player can see right now. Client thread only. */
 @Experimental
 public interface VisibleBlocks {
+    /** First Etherwarp target from the player's eyes, up to 61 blocks. Empty without a live view. */
+    @Experimental
+    default Optional<EtherwarpHit> etherwarp(int range) { return Optional.empty(); }
+
     /**
      * Parts of this block's faces the crosshair can reach past a dying mob.
      * Empty if no dying mob covers an otherwise visible part, the block is unloaded

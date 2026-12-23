@@ -28,6 +28,10 @@ public final class ChatCompact implements Feature {
     public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", false);
     public static final Setting<Long> COINS_MIN = Setting.wholeNumber(PREFIX + "coins_min", 10000, 1000, 1000000000);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> STASH = Setting.toggle(PREFIX + "stash", false);
+    public static final Setting<Boolean> STASH_REPEATS = Setting.toggle(PREFIX + "stash_repeats", true);
+    public static final Setting<Long> STASH_MIN = Setting.wholeNumber(PREFIX + "stash_min", 0, 0, 1000000000);
+    public static final Setting<Boolean> STASH_ADDED = Setting.toggle(PREFIX + "stash_added", false);
     static final ValueKey<Long> COMPACTED = ValueKey.of("chat_compact.compacted", Long.class);
     static final ValueKey<String> LAST_KIND = ValueKey.of("chat_compact.last_kind", String.class);
     static final Id TIER = Id.of("chat_compact.bestiary");
@@ -75,6 +79,14 @@ public final class ChatCompact implements Feature {
                     "to", summary.to(), "closed_by", summary.closedBy()));
         });
         var filter = new ChatCompactFilter(lines, settings, block, this::count);
+        var stash = new StashFold(game, settings, this::count);
+        context.own(context.service(ChatFilter.class).addFold(context.featureId(), stash));
+        context.own(settings.onChange(ENABLED, ignored -> stash.clear()));
+        context.own(settings.onChange(STASH, ignored -> stash.clear()));
+        context.own(settings.onChange(STASH_MIN, ignored -> stash.clear()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> stash.clear()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> stash.clear()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> stash.clear()));
         context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
         context.scheduler().every(2, filter::expire);
         context.own(settings.onChange(ENABLED, ignored -> filter.clear()));

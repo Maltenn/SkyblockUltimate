@@ -5,6 +5,10 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -23,6 +27,7 @@ public final class RiftOrbs implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber("world.rift_orbs.range", 32, 8, 48);
     public static final Setting<Double> SIZE = Setting.number("world.rift_orbs.size", 1, .5, 2);
     public static final Setting<Boolean> LABEL = Setting.toggle("world.rift_orbs.label", true);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("world.rift_orbs.hide_particles", false);
     public static final Setting<Boolean> FILLED = Setting.toggle("world.rift_orbs.filled", false);
     public static final ValueKey<Long> VISIBLE = ValueKey.of("world.rift_orbs_visible", Long.class);
     public static final ValueKey<Double> NEAREST = ValueKey.of("world.rift_orb_nearest", Double.class);
@@ -35,6 +40,7 @@ public final class RiftOrbs implements Feature {
     private boolean filled, label;
     private Subscription packets;
     private WorldShapes.Handle shapes;
+    private RenderLimits.Handle limits;
     private ValuePublisher<Long> count;
     private ValuePublisher<Double> nearest;
     private Settings settings;
@@ -55,6 +61,8 @@ public final class RiftOrbs implements Feature {
         nearest = context.own(values.publish(NEAREST));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        limits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
+        context.own(settings.onChange(HIDE_PARTICLES, ignored -> filter()));
         context.own((Subscription) this::stop);
         Runnable scope = () -> {
             if (particles.sentAvailable()
@@ -98,6 +106,7 @@ public final class RiftOrbs implements Feature {
         current.clear();
         if (drawn.isEmpty()) return;
         drawn = Map.of();
+        limits.set(Limits.NONE);
         count.clear();
         nearest.clear();
         shapes.set(List.of());
@@ -153,5 +162,20 @@ public final class RiftOrbs implements Feature {
         });
         drawn = Map.copyOf(current);
         shapes.set(next);
+        if (settings.get(HIDE_PARTICLES)) filter();
+    }
+
+    private void filter() {
+        if (drawn.isEmpty() || !settings.get(HIDE_PARTICLES)) {
+            limits.set(Limits.NONE);
+            return;
+        }
+        // The packet origin sits one block below the mark. Cover both with one small sphere.
+        var spots = new HashSet<Spot>();
+        for (Box box : drawn.values()) {
+            Vec3 center = box.center().add(0, -OrbSignals.CENTER_HEIGHT / 2, 0);
+            spots.add(new Spot(center, .85, Set.of(OrbSignals.EFFECT)));
+        }
+        limits.set(Limits.of(Local.particles(spots)));
     }
 }

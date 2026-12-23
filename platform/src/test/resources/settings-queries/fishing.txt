@@ -76,3 +76,5 @@ volcano eruption > fishing.volcano
 gusher > fishing.volcano
 wormhole fishing > fishing.wormholes
 purple ring in water > fishing.wormholes
+drowning warning > fishing.air
+out of breath > fishing.air

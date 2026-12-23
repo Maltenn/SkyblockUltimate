@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -12,6 +13,32 @@ public final class SoundQuietRegistry {
     private final Map<String, Integer> gaps = new HashMap<>();
     private final Map<String, Long> last = new HashMap<>();
     private final Map<String, Long> counts = new HashMap<>();
+
+    private final Map<Object, Sounds.Level> levels = new HashMap<>();
+    private volatile boolean adjusting;
+
+    public synchronized Subscription add(Sounds.Level level) {
+        Object key = new Object();
+        levels.put(key, level);
+        adjusting = true;
+        return () -> removeLevel(key);
+    }
+
+    private synchronized void removeLevel(Object key) {
+        levels.remove(key);
+        adjusting = !levels.isEmpty();
+    }
+
+    public boolean adjusting() { return adjusting; }
+
+    public synchronized float gain(String id, float raw) {
+        int percent = 100;
+        for (var level : levels.values()) {
+            if (level.ids().contains(id) && (level.sourceVolume().isEmpty()
+                    || level.sourceVolume().getAsDouble() == raw)) percent = Math.min(percent, level.percent());
+        }
+        return percent / 100f;
+    }
 
     static String normalise(String id) {
         if (id.isBlank()) throw new IllegalArgumentException("Blank sound id");

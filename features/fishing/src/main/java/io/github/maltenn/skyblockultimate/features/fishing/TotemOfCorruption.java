@@ -41,6 +41,7 @@ public final class TotemOfCorruption implements Feature {
     public static final Setting<Boolean> OWN_ONLY = Setting.toggle("fishing.totem.own_only", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber("fishing.totem.range", 16, 4, 32);
     public static final Setting<Boolean> RING = Setting.toggle("fishing.totem.ring", true);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false);
     public static final Setting<Boolean> LABEL = Setting.toggle("fishing.totem.label", true);
     public static final Setting<String> RING_COLOR = Setting.text("fishing.totem.ring_color", "");
     public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60).main();
@@ -66,6 +67,7 @@ public final class TotemOfCorruption implements Feature {
     private Triggers triggers;
     private WorldShapes.Handle shapes;
     private Drawing drawing;
+    private MarkParticles cleanup;
     private Vec3 player;
     private Long session;
     private long longest;
@@ -82,6 +84,7 @@ public final class TotemOfCorruption implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        cleanup = new MarkParticles(context);
         Values values = context.service(Values.class);
         seconds = context.own(values.publish(SECONDS));
         distance = context.own(values.publish(DISTANCE));
@@ -97,7 +100,7 @@ public final class TotemOfCorruption implements Feature {
         context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
         for (Setting<?> setting : List.of(HUD, OWN_ONLY, RANGE, RING, LABEL, RING_COLOR,
-                WARN_SECONDS, WARN_SOUND, RANGE_WARNING)) {
+                WARN_SECONDS, WARN_SOUND, RANGE_WARNING, HIDE_PARTICLES)) {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> tick()));
         }
@@ -299,6 +302,9 @@ public final class TotemOfCorruption implements Feature {
     }
 
     private void draw(Drawing next) {
+        if (next != null && next.radius > 0 && settings.get(HIDE_PARTICLES) && (next.argb() >>> 24) != 0)
+            cleanup.totem(next.center);
+        cleanup.publish();
         if (Objects.equals(drawing, next)) return;
         drawing = next;
         shapes.set(next == null ? List.of() : next.build());

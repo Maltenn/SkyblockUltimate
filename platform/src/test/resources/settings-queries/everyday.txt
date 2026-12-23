@@ -159,3 +159,5 @@ show my inventory on screen > everyday.inventory_hud
 armor hud > everyday.inventory_hud
 replace words in chat > everyday.text_replace
 smooth chat > everyday.chat_motion
+hub player count > everyday.hub_selector
+which hub is empty > everyday.hub_selector

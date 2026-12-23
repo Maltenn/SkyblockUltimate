@@ -1302,6 +1302,29 @@ history API. The proposed follow-up is **Chat: counted merge for non-adjacent re
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
 
+## Stash reminders and Hub Selector
+
+Under Compact chat, turn on **Fold complete stash reminders** to see a line like
+`Stash · 109 items (+9) · 2 types · Pick up`. The first reading has no change.
+Items and materials have separate totals. An unchanged total with a new type
+count still matters. A warp clears both readings and any unfinished reminder.
+The minimum includes its boundary. A lower reading is hidden but still counts
+toward the next change. Shortening the inventory overflow notice is independent.
+
+The original lines stay visible until both blank lines, the count, matching type
+count and pickup link are present in order. Folding requires the same messages
+at the top of chat and a single original action across the link. A missing action,
+interruption or unfamiliar line leaves the originals alone. The summary inherits
+the pickup action and hover. Nothing runs automatically. Both folds start off.
+Visible summaries count toward `chat_compact.compacted` with kind `stash`.
+
+**Hub occupancy** shows the player count on each readable SkyBlock Hub Selector
+slot. An asterisk marks the current hub when its lore says `Already connected!`
+(needs confirmation). Green means at most 20% full and red means at least 90%
+full by default. Red wins if the thresholds overlap. Other slots keep their
+usual background. The selector has no existing card, so there is no extra panel.
+Dungeon Hub titles and lore still need a recording.
+
 ## Compact chat (#594, `everyday.chat_compact`)
 
 On every SkyBlock island, Compact chat shortens three kinds of messages. Hover for
@@ -2432,6 +2455,9 @@ default on. `speed_always` (default off) keeps the card up for speed alone, so t
 empty. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
 or 1–1000 to override.
 
+- With [Low air](combat-fishing.md#low-air) enabled, it handles warnings instead of the
+  fixed alert below. `measured_air` defaults on and uses its estimate in the oxygen row
+  when available. The percentage and tenths values still report vanilla supply.
 - `air_alert` and `air_sound` default on. At `air_alert_seconds` (1–15, default 3) or less underwater,
   a 1.5-second title and optional ping fire once. Refill completely to re-arm.
 - `vitality_alert_percent` defaults to 0 (off). Set 1–99 for a title at or below that percentage.

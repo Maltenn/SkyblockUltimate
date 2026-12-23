@@ -45,6 +45,27 @@ public final class ChatFilterRegistry implements ChatFilter {
         return () -> filters.remove(entry);
     }
 
+    private record Group(Id owner, Folder folder) {}
+    private final List<Group> groups = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override
+    public Subscription addFold(Id owner, Folder folder) {
+        thread.check("ChatFilter.addFold");
+        var group = new Group(Objects.requireNonNull(owner), Objects.requireNonNull(folder));
+        groups.add(group);
+        return () -> groups.remove(group);
+    }
+
+    public void fold(String line, FoldSink sink) {
+        for (Group entry : groups) {
+            try {
+                entry.folder().fold(line, sink);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "chat fold", e);
+            }
+        }
+    }
+
     /** What to do with one line. Call on the client thread. */
     public Decision decide(String line) {
         return decide(line, null);
@@ -90,7 +111,7 @@ public final class ChatFilterRegistry implements ChatFilter {
     }
 
     public boolean isEmpty() {
-        return filters.isEmpty();
+        return filters.isEmpty() && groups.isEmpty();
     }
 
     /** Lines hidden and replaced since start, for {@code /sbu status}. */

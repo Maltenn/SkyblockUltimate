@@ -116,6 +116,7 @@ class RiftOrbsTest {
     @Test
     void unavailableAndRayLimit() {
         enter("rift");
+        game.kernel().settings().set(RiftOrbs.HIDE_PARTICLES, true);
         sight = false;
         orbs(36, 32, 28, 24, 20, 16, 12, 8, 4, 0);
         empty();
@@ -126,6 +127,9 @@ class RiftOrbsTest {
         assertEquals(8, rays);
         assertEquals(8, seen);
         assertEquals(28., ray.getLast().x());
+        assertTrue(filtered(28));
+        assertFalse(filtered(32), "the ninth candidate did not get a visibility check");
+        assertFalse(filtered(36), "outside the mark range");
         sight = false;
         game.ticks(2);
         empty();
@@ -155,6 +159,50 @@ class RiftOrbsTest {
         assertEquals(FEET.add(11, 0, 0), slide.to().center());
         assertEquals(100, slide.millis());
         assertEquals(1, seen);
+    }
+
+    private boolean filtered(int x) {
+        var spots = game.services().renderLimits().current().local().particles();
+        return spots.stream().anyMatch(s -> s.types().equals(Set.of(OrbSignals.EFFECT))
+                && s.center().distanceTo(FEET.add(x, -1, 0)) <= s.radius());
+    }
+
+    @Test
+    void filterFollowsOnlyVisibleMarksAndLeavesPacketDetectionLive() {
+        enter("rift");
+        var settings = game.kernel().settings();
+        orbs(4, 12);
+        assertFalse(filtered(4));
+        settings.set(RiftOrbs.HIDE_PARTICLES, true);
+        assertTrue(filtered(4) && filtered(12));
+        settings.set(RiftOrbs.RANGE, 8L);
+        game.ticks(2);
+        assertFalse(filtered(12));
+        orbs(5, 12);
+        assertTrue(filtered(5));
+        assertFalse(filtered(4));
+        assertFalse(filtered(12));
+        assertEquals(2, seen);
+        wall = true;
+        game.ticks(2);
+        assertFalse(filtered(5));
+        wall = false;
+        game.ticks(2);
+        assertTrue(filtered(5));
+        settings.set(RiftOrbs.HIDE_PARTICLES, false);
+        assertFalse(filtered(5));
+        settings.set(RiftOrbs.HIDE_PARTICLES, true);
+        game.accept(new Facts.Chat(GameText.of("ORB! Picked up +10 Motes!"), false));
+        assertFalse(filtered(5));
+        orbs(-5);
+        assertTrue(filtered(-5));
+        now += 300;
+        game.ticks(2);
+        assertFalse(filtered(-5));
+        orbs(-5);
+        assertTrue(filtered(-5));
+        game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(game.services().renderLimits().current().local().particles().isEmpty());
     }
 
     @Test

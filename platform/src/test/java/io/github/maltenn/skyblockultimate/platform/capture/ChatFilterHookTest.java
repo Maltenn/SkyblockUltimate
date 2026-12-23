@@ -15,6 +15,38 @@ import net.minecraft.network.chat.Style;
 import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
+    @Test void compactOnlyExactConsecutiveLinesAndKeepOriginalsOnHover() {
+        var decision = Decision.compact(List.of("first", "last"), "summary");
+        var messages = new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>();
+        for (String line : List.of("last", "unexpected", "first", "older"))
+            messages.add(new net.minecraft.client.multiplayer.chat.GuiMessage(1, Component.literal(line), null, null, null));
+        assertFalse(ChatFilterHook.compact(messages, decision));
+        assertEquals(4, messages.size());
+        messages.remove(1);
+        assertTrue(ChatFilterHook.compact(messages, decision));
+        assertEquals(2, messages.size());
+        var summary = messages.getFirst().content();
+        assertEquals("summary", summary.getString());
+        assertEquals("first\nlast", ((HoverEvent.ShowText) summary.getStyle().getHoverEvent()).value().getString());
+    }
+
+    @Test
+    void foldingRequiresOneOriginalActionAcrossTheWholeLink() {
+        var click = new ClickEvent.SuggestCommand("/example");
+        var style = Style.EMPTY.withClickEvent(click).withHoverEvent(new HoverEvent.ShowText(Component.literal("hint")));
+        for (String colour : List.of("3", "6", "3")) {
+            var message = Component.literal("§f                §" + colour + "§l>>> ")
+                    .append(Component.literal("§" + colour + "§lCLICK ").setStyle(style))
+                    .append(Component.literal("HERE").setStyle(style)).append("§b to pick them up! §3§l<<<");
+            var summary = ChatFolds.summary(message, "CLICK HERE", "Stash");
+            assertSame(click, summary.getStyle().getClickEvent());
+            assertSame(style.getHoverEvent(), summary.getStyle().getHoverEvent());
+        }
+        assertNull(ChatFolds.summary(Component.literal("CLICK HERE"), "CLICK HERE", "Stash"));
+        var partial = Component.empty().append(Component.literal("CLICK").setStyle(style)).append(" HERE");
+        assertNull(ChatFolds.summary(partial, "CLICK HERE", "Stash"));
+    }
+
     @Test
     void boldUsesTheCurrentChatFontWithoutChangingNeighboursOrEvents() {
         var source = Style.EMPTY.withColor(0x123456)

@@ -108,7 +108,7 @@ public final class MenuTypes {
             observed("sack", "SkyHanni SackApi.kt / SBO DianaState.kt", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks",
                     "Fishing Sack", "Enchanted Agronomy Sack", "Runes Sack", "Gemstones Sack", "Trophy Fishing Sack"),
             /* Source: live recording 2026-12-14; VERIFIED */
-            verified("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
+            verified("hub_selector", "(?i)SkyBlock Hub Selector", "SkyBlock Hub Selector", "Skyblock Hub Selector"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
             /* Source: live recording 2026-12-14; VERIFIED */

@@ -142,3 +142,5 @@ eman beam timer > combat.void_laser
 zealots since eye > combat.zealots
 summoning eye > combat.zealots
 speical zealot > combat.zealots
+where will i etherwarp > combat.etherwarp
+aotv landing block > combat.etherwarp

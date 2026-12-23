@@ -37,6 +37,8 @@ public final class Wormholes implements Feature {
     public static final Setting<Boolean> CLOSED_LINE = Setting.toggle(PREFIX + "closed_line", false);
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
     public static final Setting<Boolean> SEEN_SPOTS = Setting.toggle(PREFIX + "seen_spots", false);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", false);
+    public static final Setting<Boolean> FILL = Setting.toggle(PREFIX + "fill", false);
     static final ValueKey<Long> COUNT = ValueKey.of("fishing.wormhole_count", Long.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("fishing.wormhole_distance", Long.class);
     static final ValueKey<Boolean> IN = ValueKey.of("fishing.wormhole_in", Boolean.class);
@@ -82,11 +84,11 @@ public final class Wormholes implements Feature {
         distance = ctx.own(values.publish(DISTANCE));
         in = ctx.own(values.publish(IN));
         card = ctx.own(values.publish(CARD));
-        markers = new WormholeMarkers(ctx.own(ctx.service(WorldShapes.class).add(List.of())));
+        markers = new WormholeMarkers(ctx.own(ctx.service(WorldShapes.class).add(List.of())), new MarkParticles(ctx));
         ctx.own(ctx.service(Hud.class).add(WormholeCard.widget()));
         ctx.own(mobs.watchBodies(Set.of(BOBBER)));
         ctx.own((Subscription) this::stop);
-        for (var setting : List.of(RING, LABEL, HUD, CLOSED_LINE, LEARN, SEEN_SPOTS)) {
+        for (var setting : List.of(RING, FILL, HIDE_PARTICLES, LABEL, HUD, CLOSED_LINE, LEARN, SEEN_SPOTS)) {
             settings.get(setting);
             ctx.own(settings.onChange(setting, ignored -> publish()));
         }
@@ -203,7 +205,11 @@ public final class Wormholes implements Feature {
     }
 
     private void publish() {
-        if (watch == null || player == null) return;
+        if (watch == null) return;
+        if (player == null) {
+            markers.publish();
+            return;
+        }
         long now = clock.millis();
         int total = 0;
         Spot nearest = null, target = null;
@@ -226,6 +232,7 @@ public final class Wormholes implements Feature {
         }
         inside = target == null ? 0 : target.id;
         markers.draw(read, inside, settings.get(RING), settings.get(LABEL), player,
+                settings.get(FILL), settings.get(HIDE_PARTICLES),
                 settings.get(SEEN_SPOTS) ? history : List.of());
         if (nearest == null) {
             count.clear();

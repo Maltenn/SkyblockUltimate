@@ -2,11 +2,12 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
 
 final class CouponCard {
     private CouponCard() {}
 
-    static Element build(CouponRates rates, int limit, boolean baseline) {
+    static Element build(CouponRates rates, int limit, boolean baseline, Map<Element, PanelPart> parts) {
         var rows = new ArrayList<Element>();
         var best = rates.best().orElse(null);
         var affordable = rates.affordableBest().orElse(null);
@@ -22,14 +23,16 @@ final class CouponCard {
             }
             if (row.rate().isEmpty()) {
                 rows.add(Ui.row(row.name(), "no price: " + row.missing(), Tone.WARNING));
+                parts.put(rows.getLast(), tip(row));
                 continue;
             }
             auction |= row.auction();
             double rate = row.rate().getAsDouble();
             Tone tone = rate <= 0 ? Tone.DANGER : row == best && rate >= sell.orElse(0) ? Tone.SUCCESS : Tone.NEUTRAL;
-            String quantity = row.buys() > 0 ? " · x" + row.buys() : row.need() > 0 ? " · need " + row.need() : "";
+            String quantity = row.buys() > 0 ? " · x" + row.buys() : "";
             String mark = row == affordable && row != best ? " · best now" : "";
             rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · slow" : ""), tone));
+            parts.put(rows.getLast(), tip(row));
         }
         if (insert) rows.add(sale(sell.getAsDouble()));
         // The row limit must not hide a missing ingredient behind the priced rewards.
@@ -43,6 +46,10 @@ final class CouponCard {
         rows.add(Ui.hint(hints.toString()));
         var count = rates.owned().isPresent() ? Ui.value(Long.toString(rates.owned().getAsLong())) : Element.EMPTY;
         return Ui.card(Ui.header("Coupons", count), rows);
+    }
+
+    private static PanelPart tip(CouponRates.Row row) {
+        return new PanelPart(Optional.of(new ItemTip(row.item().id(), row.name(), row.breakdown())), Optional.empty());
     }
 
     private static Element sale(double rate) {

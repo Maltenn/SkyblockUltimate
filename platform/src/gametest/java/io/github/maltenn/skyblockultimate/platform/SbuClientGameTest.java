@@ -347,6 +347,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
+            new EtherwarpGameTest(context, world, mod, this::check).run();
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
@@ -695,6 +696,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             pestWarpKey(context, mod);
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
+            new EtherwarpGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -1223,6 +1225,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
+        check("stash keeps the server click across chat relayout", context.computeOnClient(client ->
+                io.github.maltenn.skyblockultimate.platform.capture.StashGameTest.check(client, mod.kernel())));
         check("the Garden features add their cards", context.computeOnClient(client ->
                 hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));

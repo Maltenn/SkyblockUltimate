@@ -3,6 +3,21 @@
 Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
+## Catacombs RNG meter
+
+`dungeons.rng_meter` labels each RNG Meter icon with its floor. A soft red tint means the lore
+explicitly says no drop is selected. Gold marks the selected reward. A percentage compares
+Dungeon Score with the goal, capped at 100%. The menu works anywhere on SkyBlock.
+
+The last reading belongs to this profile and the exact floor printed in the menu. F1 never
+supplies a reading for M1. In the Dungeon Hub a Catacombs queue with a floor or an entry message
+can prompt you to choose a drop. The run start is a second opportunity. The line appears once
+per profile and floor per session, even across warps. Unknown selections stay quiet.
+
+After Team Score, reopen the meter in the dungeon. A new reading crossing the same goal for
+the same drop gives one short line. Team Score alone proves no meter gain. An already full
+meter stays quiet. The optional Dungeon Hub playtest checks the menu titles and score wording.
+
 ## Dungeon copilot (`dungeons.copilot`)
 
 The movable **Next** card shows one action. SAFE, enabled by default in `dungeon`.

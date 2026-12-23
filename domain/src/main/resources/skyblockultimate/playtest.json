@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "fish_air",
+          "title": "Low air",
+          "where": "Hub pond with room to surface",
+          "todo": [
+            "Dive without Water Breathing and surface at the bell",
+            "Dip back in briefly, refill and repeat with Respiration"
+          ],
+          "judge": [
+            "One bell near four seconds left, even with slower air loss",
+            "Line clears on surfacing, no repeat until well refilled",
+            "Extra Stats gives no second warning"
+          ],
+          "features": ["hud-extra-stats"],
+          "enable": ["fishing.air", "everyday.extra_stats"],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",
@@ -639,6 +656,20 @@
             "items.bazaar_flip",
             "items.bazaar_graph"
           ]
+        },
+        {
+          "id": "npc_limit",
+          "title": "Daily NPC sales",
+          "todo": [
+            "Sell a cheap stack to the Farm Merchant and buy it back",
+            "Hover the buyback slot and reopen the shop after a warp"
+          ],
+          "judge": [
+            "Total follows both chat confirmations and hides at zero",
+            "Check UTC start, clear tooltips and no repeated warning"
+          ],
+          "enable": ["items.npc_limit"],
+          "optional": true
         },
         {
           "id": "protect",
@@ -1549,6 +1580,21 @@
           "optional": true
         },
         {
+          "id": "guardian_check",
+          "title": "Guardian reminder",
+          "todo": [
+            "Try the Experimentation Table with a different pet",
+            "Equip Guardian, reopen, then switch back and reopen",
+            "Record table lore after the last experiment"
+          ],
+          "judge": [
+            "Only the other pet gets a quiet hint beside the table",
+            "Item tooltips stay clear. Look for a daily lockout line"
+          ],
+          "enable": ["items.guardian_check", "everyday.pet"],
+          "optional": true
+        },
+        {
           "id": "experiment_profit",
           "title": "Experiment profit",
           "where": "Private Island, Experimentation Table",
@@ -1748,6 +1794,38 @@
           "enable": [
             "items.pet_leveling"
           ],
+          "optional": true
+        },
+        {
+          "id": "stash_summary",
+          "title": "One clickable stash reminder",
+          "where": "Hub with an item or material stash",
+          "todo": [
+            "Enable everyday.chat_compact.stash and stash_added",
+            "Record overflow and two reminders, then warp"
+          ],
+          "judge": [
+            "Check totals, changes and pickup hover",
+            "An unchanged reminder returns after a warp",
+            "Incomplete blocks stay intact"
+          ],
+          "features": ["chat-compact"],
+          "enable": ["everyday.chat_compact"],
+          "optional": true
+        },
+        {
+          "id": "hub_occupancy",
+          "title": "Hub player counts",
+          "where": "Hub Selector NPC",
+          "todo": [
+            "Open the selector, hover your hub and record its lore",
+            "Compare with the Dungeon Hub selector if available"
+          ],
+          "judge": [
+            "Counts match the lore and only extremes are tinted",
+            "Already connected! adds an asterisk"
+          ],
+          "enable": ["everyday.hub_selector"],
           "optional": true
         },
         {
@@ -2556,6 +2634,22 @@
           "optional": true,
           "features": ["qol-animations"],
           "enable": ["performance.held_item"]
+        },
+        {
+          "id": "etherwarp",
+          "title": "Etherwarp landing",
+          "where": "Private Island",
+          "todo": [
+            "Sneak with a merged Aspect. Aim at slab, carpet and fence",
+            "Try a low ceiling, far block and a Conduit standing up"
+          ],
+          "judge": [
+            "Outline matches each landing and disappears beyond range",
+            "No room under ceiling, Mana when short, Conduit works"
+          ],
+          "features": ["nav-etherwarp"],
+          "enable": ["combat.etherwarp"],
+          "optional": true
         },
         {
           "id": "smooth_teleport",
@@ -3958,6 +4052,36 @@
           "optional": true
         },
         {
+          "id": "fish-clean-marks",
+          "title": "Hide particles around fishing marks",
+          "where": "Crimson Isle or Lotus Atoll",
+          "todo": [
+            "Turn on Hide particles for totems, hotspots and wormholes",
+            "Hold a rod, approach a ring and cast across its edge",
+            "Try Fill ring on a wormhole and place a totem nearby",
+            "Switch each ring off and back on, then warp"
+          ],
+          "judge": [
+            "Particles stay until marked and return with the ring off",
+            "Wormhole stays marked until fished out",
+            "Fill meets the rim and leaves the bobber easy to see",
+            "Only the marked totem loses witch particles",
+            "Check for unrelated effects lost on the rim",
+            "Bite trails and splashes stay visible"
+          ],
+          "features": [
+            "fish-totem",
+            "fish-hotspots",
+            "fish-wormholes"
+          ],
+          "enable": [
+            "fishing.totem",
+            "fishing.hotspots",
+            "fishing.wormholes"
+          ],
+          "optional": true
+        },
+        {
           "id": "wormholes",
           "title": "Fishing wormholes",
           "where": "Lotus Atoll",
@@ -4071,6 +4195,42 @@
           "enable": [
             "mining.forge"
           ]
+        },
+        {
+          "id": "hotm-perk-goal",
+          "title": "Next perk level",
+          "where": "Dwarven Mines or Crystal Hollows",
+          "todo": [
+            "In HotM find a perk just short of its next level",
+            "Close it and use /sbu perk followed by the perk name",
+            "Earn enough powder, then warp and reopen the tree",
+            "Upgrade if wanted, then use /sbu perk clear <powder>"
+          ],
+          "judge": [
+            "Gains show progress, then time once the rate is known",
+            "One alert, then Ready with no repeat after warping",
+            "The goal advances or ends at maximum"
+          ],
+          "features": ["mine-hotm-cost"],
+          "enable": ["mining.hotm", "mining.hotm_cost", "mining.powder", "mining.hud"],
+          "optional": true
+        },
+        {
+          "id": "hollows-chest-sounds",
+          "title": "Quiet treasure chests",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Turn on Quiet chest discovery alone and find a chest",
+            "Switch to Quiet chest opening alone and unlock one",
+            "Collect XP nearby and turn both switches off"
+          ],
+          "judge": [
+            "Only the selected discovery or opening sounds go quiet",
+            "Ordinary XP and level ups stay audible"
+          ],
+          "features": ["mine-treasure"],
+          "enable": ["mining.treasure_chests"],
+          "optional": true
         },
         {
           "id": "hollows",
@@ -4809,6 +4969,38 @@
       "minutes": 15,
       "steps": [
         {
+          "id": "starlyn_contest",
+          "title": "Starlyn contests",
+          "where": "Galatea and Torrhus Canyon",
+          "todo": [
+            "Start /sbu record and show the contest tab widget",
+            "Wait, gather logs, finish, hover the result and claim",
+            "Repeat with the other sister and try for a personal best"
+          ],
+          "judge": [
+            "Timer stays hidden until a log gain or record",
+            "Compare the summary and claim place with the hover text",
+            "Record rewards, tab lines and any claim confirmation"
+          ],
+          "enable": ["foraging.contest"],
+          "optional": true
+        },
+        {
+          "id": "foraging_quiet",
+          "title": "Foraging sounds",
+          "where": "Galatea, Torrhus Canyon and the Park",
+          "todo": [
+            "Compare machine blasts and normal fireworks on Galatea",
+            "Try trees at 0% on custom islands and 50% elsewhere"
+          ],
+          "judge": [
+            "Only the machine blasts go quiet",
+            "Check both levels and disable to restore normal sound"
+          ],
+          "enable": ["foraging.fusion_quiet", "foraging.tree_quiet"],
+          "optional": true
+        },
+        {
           "id": "coupon_shop",
           "title": "Coupon shops",
           "where": "Galatea: Agatha; Torrhus Canyon: Miria",
@@ -4817,11 +5009,13 @@
             "Open Agatha's Shop, then Miria's Shop",
             "Hover a reward you can buy and one you cannot",
             "Hover both shard rewards",
+            "Hover each row and check the top reward slot is marked",
             "Compare Sell coupons with the Bazaar"
           ],
           "judge": [
             "Only one card, ranked by coins per coupon",
             "Coupon count matches your inventory",
+            "Check resale, costs, both profit figures and tip overlap",
             "Costs match the lore",
             "x and need amounts are right",
             "Card is gone after closing"
@@ -6030,6 +6224,23 @@
           ],
           "features": ["dungeon-warp-cooldown"],
           "enable": ["dungeons.next_run"]
+        },
+        {
+          "id": "dungeon_meter",
+          "title": "Catacombs RNG meter",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Open Catacombs RNG Meter. Hover an empty floor.",
+            "Open another floor and hover its selected reward.",
+            "Queue twice for an empty floor. Recheck after a run."
+          ],
+          "judge": [
+            "Check F and M labels, empty and selected tints.",
+            "Record the floor title, stored score and percentage.",
+            "One reminder. Capture selection or full-meter chat."
+          ],
+          "enable": ["dungeons.rng_meter"]
         },
         {
           "id": "spirit_bear",
@@ -7697,18 +7908,37 @@
           "enable": ["world.rift_timite"]
         },
         {
+          "id": "gunther_race",
+          "title": "Gunther's race",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Finish twice, aiming for a personal best",
+            "Start again and cancel or leave the racing area"
+          ],
+          "judge": [
+            "The second run shows the learned route and splits",
+            "Finish and best times match chat to the millisecond",
+            "Party stays visible. Cancel clears guide and filter"
+          ],
+          "features": ["rift-race"],
+          "enable": ["world.races"]
+        },
+        {
           "id": "motes_orbs",
           "title": "Motes orbs",
           "where": "The Rift, wherever Motes orbs fly",
           "optional": true,
           "todo": [
             "Find a flying Motes orb and film it",
+            "Switch on Hide marked orb particles",
             "Watch it for ten seconds, then step behind a wall",
             "Pick it up",
             "Find a spot with two orbs",
             "Look at other coloured swirls in the Rift"
           ],
           "judge": [
+            "Only marked swirls fade. The box follows the orb",
             "Box sits on the orb and moves smoothly",
             "Nothing shows while a wall is in between",
             "The mark goes when you pick the orb up",

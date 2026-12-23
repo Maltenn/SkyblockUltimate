@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.api.world;
 
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
@@ -18,6 +19,9 @@ public interface WorldShapes {
     interface Handle extends Subscription {
         /** Marks this group as one kind of waypoint. Untagged groups (null) keep their own look. */
         default void category(String category) {}
+
+        /** Theme outlines and labels for a visible target. Always keep them behind walls. */
+        default void visibleTarget(Tone tone) {}
 
         /** Replaces the group's shapes; an empty list hides it. */
         void set(List<? extends Shape> shapes);

@@ -359,5 +359,13 @@
   "skyblockultimate.setting.fishing.wormholes.label": "Name and distance",
   "skyblockultimate.setting.fishing.wormholes.closed_line": "Tell me when mine closes",
   "skyblockultimate.setting.fishing.wormholes.learn": "Remember where wormholes appear",
-  "skyblockultimate.setting.fishing.wormholes.seen_spots": "Mark places I saw before"
+  "skyblockultimate.setting.fishing.wormholes.seen_spots": "Mark places I saw before",
+  "skyblockultimate.feature.fishing.air": "Low air",
+  "skyblockultimate.feature.fishing.air.desc": "Shows how long your breath lasts under water and rings once when it runs low.",
+  "skyblockultimate.feature.fishing.air.words": "drowning, oxygen, breath, bubbles, underwater, out of air",
+  "skyblockultimate.setting.fishing.air.seconds": "Warn at, seconds left",
+  "skyblockultimate.setting.fishing.totem.hide_particles": "Hide the totem's particles",
+  "skyblockultimate.setting.fishing.hotspots.hide_particles": "Hide particles behind the ring",
+  "skyblockultimate.setting.fishing.wormholes.hide_particles": "Hide particles behind the ring",
+  "skyblockultimate.setting.fishing.wormholes.fill": "Fill the ring"
 }

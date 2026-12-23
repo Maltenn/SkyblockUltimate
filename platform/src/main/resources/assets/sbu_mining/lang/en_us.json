@@ -348,5 +348,7 @@
   "skyblockultimate.setting.mining.weight.islands": "Islands with the card",
   "skyblockultimate.setting.mining.weight.bestiary_names": "Bestiary names, Scatha then Worm",
   "skyblockultimate.setting.mining.weight.costs": "Own points per item",
-  "skyblockultimate.feature.mining.hollows_veins.words": "crystal hollows ruby sapphire jade amber topaz amethyst gems remember route map"
+  "skyblockultimate.feature.mining.hollows_veins.words": "crystal hollows ruby sapphire jade amber topaz amethyst gems remember route map",
+  "skyblockultimate.setting.mining.treasure_chests.quiet_discovery": "Mute the chime of a new chest",
+  "skyblockultimate.setting.mining.treasure_chests.quiet_opening": "Mute the notes while opening a chest"
 }
