@@ -4217,3 +4217,15 @@ Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without c
 | `lore.fruit_bowl.names` | observed | `Papaya`, `Lime, Mango`, `Blueberry, Cucumber, Grapes, Kiwi, Lime, Mango,` |
 
 A comma at the end of a line means the next line has more names; any other line ends the list.
+
+### Island NPCs
+
+Read in SkyHanni HighlightPlaceableNpcs.kt (`stranded.highlightplacement.*`). That file has patterns
+but no example strings, so the examples are ours and each source says "pattern only". Needs a recording.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.island_npcs` | observed | `Island NPCs` |
+| `lore.island_npcs.location` | observed | `Location: [12, 100, 7]`; signs and thousands separators are ours |
+| `lore.island_npcs.set` | observed | `Click to set the location of this NPC!` |
+| `lore.island_npcs.spawn` | observed | `location!`, the last line of a wrapped sentence |

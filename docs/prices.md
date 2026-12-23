@@ -4332,3 +4332,22 @@ for rounding. “Soon!” means about five seconds.
 
 The first lore line in slot 4 identifies the menu. Its variable title and exact component
 cost wording still need a recording. Use the optional City Project step in the Hub playtest.
+
+## Island NPCs (items.island_npcs)
+
+On a Stranded profile, the **Island NPCs** menu tints each NPC you can still place green and adds a
+**+**. One small line beside the menu says how many are left ("3 NPCs to place"). Marks and count
+follow the menu, so an NPC you place loses its mark at once. With none left, nothing shows.
+
+An NPC counts as placeable when its last line is `Click to set the location of this NPC!` or
+`location!`, and as placed when any line gives its `Location: [x, y, z]`, negative numbers included.
+
+Any other profile mode in the sidebar (Ironman, Bingo) keeps the menu plain. The last mode seen is
+remembered for the profile through warps, until the game closes. A normal profile has no mode line,
+which looks the same as a line not read yet. In that case the exact menu title and lore decide,
+because the only known reader of this menu uses it on Stranded profiles.
+
+The feature and **Count beside the menu** start on: both appear only in this one menu, only while
+there is something to do, and without a sound or banner. The lore wording comes from SkyHanni's
+patterns, which have no example strings, so it needs a recording from a Stranded profile. Use the
+optional Island NPCs step of the playtest.

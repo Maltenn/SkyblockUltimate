@@ -240,3 +240,5 @@ shortbow cooldown overlay > items.shortbow_overlay
 white flash on terminator > items.shortbow_overlay
 melody harp numbers > items.harp
 hide note tooltips > items.harp
+stranded npcs > items.island_npcs
+place npc on island > items.island_npcs

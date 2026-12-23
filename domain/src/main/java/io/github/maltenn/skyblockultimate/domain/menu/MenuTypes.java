@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
 import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
+import io.github.maltenn.skyblockultimate.api.item.IslandNpcPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -43,6 +44,7 @@ public final class MenuTypes {
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
             observed("enchanted_clock", "SkyHanni EnchantedClockHelper.kt", "Enchanted Time Clock", "Enchanted Time Clock"),
+            observed("island_npcs", "SkyHanni HighlightPlaceableNpcs.kt", "Island NPCs", "Island NPCs"),
             observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",
@@ -237,6 +239,16 @@ public final class MenuTypes {
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);
         LorePatterns.register(catalog);
+        // Their file has patterns only, no example strings.
+        catalog.observed(
+                "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.location (pattern only, no example strings)",
+                IslandNpcPatterns.LOCATION);
+        catalog.observed(
+                "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.clicktoset (pattern only, no example strings)",
+                IslandNpcPatterns.SET);
+        catalog.observed(
+                "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.clicktospawn (pattern only, no example strings)",
+                IslandNpcPatterns.SPAWN);
         catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
         for (Type type : STORAGE) {
             catalog.add(type.pattern(), type.confidence(), type.source());

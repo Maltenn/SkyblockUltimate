@@ -821,6 +821,23 @@
           ]
         },
         {
+          "id": "island_npcs",
+          "title": "Island NPCs",
+          "where": "Your island, on a Stranded profile",
+          "todo": [
+            "Open the Island NPCs menu and hover some NPCs",
+            "Place one, then open the menu again"
+          ],
+          "judge": [
+            "Only NPCs not placed yet have a green plus",
+            "The count beside the menu is right and drops",
+            "No line or mark when all are placed"
+          ],
+          "features": ["item-stranded-npcs"],
+          "enable": ["items.island_npcs"],
+          "optional": true
+        },
+        {
           "id": "island_chests",
           "title": "Find items at home",
           "where": "Private island",
