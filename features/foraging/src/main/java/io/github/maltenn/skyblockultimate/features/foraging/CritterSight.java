@@ -36,11 +36,20 @@ final class CritterSight {
     List<Sighting> visible() { return List.copyOf(visible.values()); }
 
     Optional<Sighting> nearest(Vec3 feet) {
-        return visible.values().stream().min(Comparator.comparingDouble(s -> s.position().distanceTo(feet)));
+        return nearest(feet, null);
     }
 
     Optional<Sighting> nearest(Vec3 feet, CritterKind kind) {
-        return visible.values().stream().filter(s -> s.kind() == kind)
-                .min(Comparator.comparingDouble(s -> s.position().distanceTo(feet)));
+        Sighting best = null;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (var s : visible.values()) {
+            if (kind != null && s.kind() != kind) continue;
+            double distance = s.position().distanceTo(feet);
+            if (best == null || distance < nearest) {
+                best = s;
+                nearest = distance;
+            }
+        }
+        return Optional.ofNullable(best);
     }
 }

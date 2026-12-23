@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 
 final class SweepCurve {
     record Estimate(OptionalDouble logs, String confidence, double mismatch) {}
@@ -23,7 +24,12 @@ final class SweepCurve {
     private static final Map<String, Formula> FORMULAS = Map.of(
             "fig", new Formula(3.21, -1.441, 1.355),
             "mangrove", new Formula(3.32, -6.589, 40.986));
+    private static final Pattern TREE = Pattern.compile("[a-z]+(?:_[a-z]+)*");
     private final Map<String, LinkedHashMap<Double, Double>> data = new HashMap<>();
+    private int revision;
+
+    /** Grows with every change of an estimate. */
+    int revision() { return revision; }
 
     static OptionalDouble expected(String tree, double sweep) {
         Formula formula = FORMULAS.get(tree);
@@ -57,12 +63,18 @@ final class SweepCurve {
         return Math.round(sweep * 10) / 10.0;
     }
 
-    void observe(String tree, double sweep, double logs) {
+    /** Whether anything changed: the same swing again does not. */
+    boolean observe(String tree, double sweep, double logs) {
         if (!Double.isFinite(sweep) || !Double.isFinite(logs) || sweep < 0 || logs < 0
-                || tree.equals("unknown") || !tree.matches("[a-z]+(?:_[a-z]+)*")) return;
+                || tree.equals("unknown") || !TREE.matcher(tree).matches()) return false;
         var points = data.computeIfAbsent(tree, ignored -> new LinkedHashMap<>());
-        points.putLast(key(sweep), logs);
+        double at = key(sweep);
+        var newest = points.lastEntry();
+        if (newest != null && newest.getKey() == at && newest.getValue() == logs) return false;
+        points.putLast(at, logs);
         if (points.size() > 40) points.pollFirstEntry();
+        revision++;
+        return true;
     }
 
     Estimate estimate(String tree, double sweep) {

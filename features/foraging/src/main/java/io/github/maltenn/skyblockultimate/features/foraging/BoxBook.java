@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -62,7 +63,27 @@ final class BoxBook {
     /** Where a shard was read when it came from a search: results have no page of their own. */
     private static final int SEARCH = -2;
 
-    private record Entry(BoxShard shard, long pending, long sentAt, int home) {}
+    /** Immutable, so its saved text is made once. */
+    private static final class Entry {
+        final BoxShard shard;
+        final long pending, sentAt;
+        final int home;
+        private String text;
+
+        Entry(BoxShard shard, long pending, long sentAt, int home) {
+            this.shard = shard;
+            this.pending = pending;
+            this.sentAt = sentAt;
+            this.home = home;
+        }
+
+        String text(String id) {
+            if (text == null) text = checked(String.join("|", id, shard.name(), "" + shard.owned(), "" + shard.level(),
+                    "" + shard.need().orElse(-1), shard.rarity().map(Enum::name).orElse(""), "" + shard.locked(),
+                    "" + shard.page(), "" + shard.slot(), "" + pending, "" + sentAt, "" + home));
+            return text;
+        }
+    }
     private final Map<String, Entry> entries = new TreeMap<>();
     private final Map<Integer, Long> reads = new TreeMap<>();
     private int pages;
@@ -70,7 +91,9 @@ final class BoxBook {
     private boolean searching;
     private int skipped;
 
-    void merge(BoxReading.Reading reading, long now) {
+    /** Whether any shard differs from what was known. The time of the read always counts. */
+    boolean merge(BoxReading.Reading reading, long now) {
+        boolean changed = false;
         searching = reading.searching();
         skipped = reading.skipped();
         if (searching) {
@@ -80,7 +103,10 @@ final class BoxBook {
             if (pages != reading.pages()) reads.clear();
             pages = reading.pages();
             if (skipped == 0) {
-                entries.values().removeIf(e -> pages == 1 || e.home == reading.page());
+                var read = new HashSet<String>();
+                for (var shard : reading.shards()) read.add(shard.id());
+                changed = entries.entrySet().removeIf(e -> (pages == 1 || e.getValue().home == reading.page())
+                        && !read.contains(e.getKey()));
                 reads.put(reading.page(), now);
             } else {
                 reads.remove(reading.page());
@@ -92,8 +118,12 @@ final class BoxBook {
         for (var shard : reading.shards()) {
             var old = entries.get(shard.id());
             int home = searching ? (old == null ? -1 : old.home) : shard.page();
-            entries.put(shard.id(), new Entry(searching ? shard.onPage(SEARCH) : shard, 0, 0, home));
+            var next = searching ? shard.onPage(SEARCH) : shard;
+            if (old != null && old.pending == 0 && old.sentAt == 0 && old.home == home && old.shard.equals(next)) continue;
+            entries.put(shard.id(), new Entry(next, 0, 0, home));
+            changed = true;
         }
+        return changed;
     }
 
     /** Whether our copy of this shard comes from another page than the one just read. */
@@ -159,17 +189,19 @@ final class BoxBook {
                 .append('|').append(lastSearch).append('|').append(skipped);
         reads.forEach((page, time) -> index.append('|').append(page).append(':').append(time));
         entries.forEach((id, e) -> {
-            var s = e.shard;
             index.append('\n').append(id);
-            labels.put(id, checked(String.join("|", id, s.name(), "" + s.owned(), "" + s.level(),
-                    "" + s.need().orElse(-1), s.rarity().map(Enum::name).orElse(""), "" + s.locked(),
-                    "" + s.page(), "" + s.slot(), "" + e.pending, "" + e.sentAt, "" + e.home)));
+            labels.put(id, e.text(id));
         });
         if (pages > 0 || !entries.isEmpty()) labels.put("index", checked(index.toString()));
         return labels;
     }
 
     static BoxBook decode(Function<String, Optional<String>> label) {
+        return decode(label, null);
+    }
+
+    /** Takes the shards whose label is still the same from {@code before}, which may be null. */
+    static BoxBook decode(Function<String, Optional<String>> label, BoxBook before) {
         BoxBook book = new BoxBook();
         try {
             var index = label.apply("index");
@@ -187,7 +219,10 @@ final class BoxBook {
             }
             for (int i = 1; i < lines.length; i++) {
                 String id = lines[i];
-                var saved = label.apply(id).flatMap(text -> decodeEntry(id, text));
+                var text = label.apply(id);
+                var known = before == null ? null : before.entries.get(id);
+                var saved = known != null && text.filter(known.text(id)::equals).isPresent() ? Optional.of(known)
+                        : text.flatMap(raw -> decodeEntry(id, raw));
                 if (saved.isPresent()) book.entries.put(id, saved.get());
                 else book.reads.clear();
             }

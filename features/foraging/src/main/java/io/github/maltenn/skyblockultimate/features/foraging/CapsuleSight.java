@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
@@ -26,6 +27,11 @@ final class CapsuleSight {
     private record Seen(String name, Vec3 point, long time, Optional<Mob> body) {}
     private final LinkedHashMap<Integer, Seen> recent = new LinkedHashMap<>();
     private long nextExpiry = Long.MAX_VALUE;
+    /** The critter a tag names, or null. */
+    private final TextMemo<String> names = new TextMemo<>(text -> {
+        var match = CapsulePatterns.TAG.compiled().matcher(text);
+        return match.matches() ? match.group("name").strip() : null;
+    });
 
     void see(List<NameTag> tags, long now) {
         see(tags, List.of(), now);
@@ -33,13 +39,13 @@ final class CapsuleSight {
 
     void see(List<NameTag> tags, List<Mob> bodies, long now) {
         prune(now);
+        names.begin(CapsulePatterns.TAG.compiled());
         for (int i = 0; i < tags.size(); i++) {
             var tag = tags.get(i);
             String text = tag.text();
             if (text.isEmpty() || Character.getType(text.codePointAt(0)) != Character.PRIVATE_USE) continue;
-            var match = CapsulePatterns.TAG.compiled().matcher(text);
-            if (!match.matches()) continue;
-            String name = match.group("name").strip();
+            String name = names.get(text);
+            if (name == null) continue;
             Optional<Mob> body = Optional.empty();
             double nearest = 2.5;
             for (var mob : bodies) {

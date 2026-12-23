@@ -5,18 +5,24 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Tentative server ids and compactor recipes, pending a live capture. */
 final class Woods {
-    record Wood(String type, String name, String baseId, String enchantedId, int ratio, String icon) {
-        String counter() {
-            return "logs_" + type;
+    /** @param counter its counter in the tracker */
+    record Wood(String type, String name, String baseId, String enchantedId, int ratio, String icon, String counter) {
+        Wood(String type, String name, String baseId, String enchantedId, int ratio, String icon) {
+            this(type, name, baseId, enchantedId, ratio, icon, "logs_" + type);
         }
     }
 
     record Hit(Wood wood, boolean enchanted) {
+        long logs(long count) {
+            return count * (enchanted ? wood.ratio() : 1);
+        }
+
         void add(Map<String, Long> totals, long count) {
-            totals.merge(wood.type(), count * (enchanted ? wood.ratio() : 1), Long::sum);
+            totals.merge(wood.type(), logs(count), Long::sum);
         }
     }
 
@@ -31,7 +37,7 @@ final class Woods {
             new Wood("mangrove", "Mangrove", "MANGROVE_LOG", "ENCHANTED_MANGROVE_LOG", 160, "MANGROVE_LOG"),
             new Wood("helix", "Helix", "HELIX_LOG", "ENCHANTED_HELIX_LOG", 160, "HELIX_LOG"));
 
-    private static final Map<String, Hit> IDS = new HashMap<>();
+    private static final Map<String, Optional<Hit>> IDS = new HashMap<>();
     private static final Map<String, Wood> NAMES = new HashMap<>();
 
     static {
@@ -39,13 +45,21 @@ final class Woods {
             NAMES.put(wood.name().toLowerCase(Locale.ROOT), wood);
             for (boolean enchanted : List.of(false, true)) {
                 Hit hit = new Hit(wood, enchanted);
-                IDS.put(enchanted ? wood.enchantedId() : wood.baseId(), hit);
+                IDS.put(enchanted ? wood.enchantedId() : wood.baseId(), Optional.of(hit));
             }
         }
     }
 
+    private static final Map<String, String> COUNTERS = ALL.stream().collect(
+            Collectors.toUnmodifiableMap(Wood::type, Wood::counter));
+
+    /** The counter of a type, or of every type for {@code all}. */
+    static String counter(String type) {
+        return type.equals("all") ? "logs" : COUNTERS.getOrDefault(type, "logs_" + type);
+    }
+
     static Optional<Hit> byId(String id) {
-        return Optional.ofNullable(IDS.get(id.toUpperCase(Locale.ROOT)));
+        return IDS.getOrDefault(id.toUpperCase(Locale.ROOT), Optional.empty());
     }
 
     static Optional<Hit> byName(String name) {

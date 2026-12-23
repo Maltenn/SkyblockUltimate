@@ -372,12 +372,14 @@ public final class Honeyhives implements Feature {
         var timers = new ArrayList<Countdown>();
         long count = 0, unseen = 0, first = Long.MAX_VALUE, last = 0;
         Countdown closest = null;
+        long range = settings.get(RANGE);
+        boolean showUnknown = settings.get(SHOW_UNKNOWN);
         for (var hive : book.hives()) {
             long remaining = new HiveTimer(base, book.percent(hive)).remaining(hive, now);
-            boolean bare = empty.contains(hive.position());
+            boolean bare = !empty.isEmpty() && empty.contains(hive.position());
             // Still empty in plain sight, so the estimate ran out too early.
             long seconds = Math.max(bare ? 60 : 0, Math.ceilDiv(remaining, 1000L));
-            double distance = here == null ? Double.MAX_VALUE : here.distanceTo(hive.position());
+            double distance = here == null ? Double.MAX_VALUE : hive.distanceTo(here);
             var timer = new Countdown(hive, seconds, distance, bare);
             if (!hive.confirmed()) unseen++;
             else {
@@ -388,7 +390,7 @@ public final class Honeyhives implements Feature {
                     if (here != null && (closest == null || distance < closest.distance)) closest = timer;
                 }
             }
-            if (distance <= settings.get(RANGE) && (hive.confirmed() || settings.get(SHOW_UNKNOWN))) {
+            if (distance <= range && (hive.confirmed() || showUnknown)) {
                 timers.add(timer);
             }
         }

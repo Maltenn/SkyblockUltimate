@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -22,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -79,6 +81,14 @@ public final class WoodRate implements Feature {
     private record Batch(long start, long count, String source, long session) {}
     private final Map<String, Outputs> outputs = new HashMap<>();
     private final Map<String, Batch> pending = new LinkedHashMap<>();
+    /** Hotbar and main storage: see {@link InventorySnapshot}. */
+    private static final int SLOTS = 36;
+    private final SkyblockItem[] stacks = new SkyblockItem[SLOTS];
+    private final Woods.Hit[] hits = new Woods.Hit[SLOTS];
+    /** Logs by wood, in the order of {@link Woods#ALL}: now, and when the ledger last looked. */
+    private final long[] reading = new long[Woods.ALL.size()], held = new long[Woods.ALL.size()];
+    /** Whether this ledger has seen {@link #held}. */
+    private boolean counted;
     private WoodLedger ledger = new WoodLedger();
     private boolean running;
     private Values values;
@@ -166,6 +176,7 @@ public final class WoodRate implements Feature {
 
     private void travel() {
         ledger = new WoodLedger();
+        counted = false;
         running = false;
         guard();
         configure();
@@ -183,10 +194,25 @@ public final class WoodRate implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
+        // A stack stays the same object until it changes, so only a changed one is looked up.
+        var slots = snapshot.slots();
+        Arrays.fill(reading, 0);
+        for (int slot = 0; slot < SLOTS; slot++) {
+            var item = slots.get(slot);
+            if (item != stacks[slot]) {
+                stacks[slot] = item;
+                hits[slot] = item == null ? null
+                        : Woods.byId(item.id()).or(() -> Woods.byId(prices.priceKey(item))).orElse(null);
+            }
+            var hit = hits[slot];
+            if (hit != null) reading[Woods.ALL.indexOf(hit.wood())] += hit.logs(item.count());
+        }
+        if (counted && Arrays.equals(reading, held)) return;
+        counted = true;
+        System.arraycopy(reading, 0, held, 0, held.length);
         var totals = new LinkedHashMap<String, Long>();
-        for (var item : snapshot.slots().values()) {
-            Woods.byId(item.id()).or(() -> Woods.byId(prices.priceKey(item)))
-                    .ifPresent(hit -> hit.add(totals, item.count()));
+        for (int i = 0; i < reading.length; i++) {
+            if (reading[i] != 0) totals.put(Woods.ALL.get(i).type(), reading[i]);
         }
         count(ledger.inventory(totals, clock.millis()), "inventory");
     }
@@ -221,7 +247,7 @@ public final class WoodRate implements Feature {
             String target = settings.get(GOAL_TYPE);
             long oldGoal = progress(target);
             tracker.add("logs", amount);
-            tracker.add("logs_" + type, amount);
+            tracker.add(Woods.counter(type), amount);
             tracker.setLabel("wood_type", type);
             ledger.record(type, amount, now);
             pending.merge(type, new Batch(now, amount, source, progress(type)),
@@ -260,12 +286,8 @@ public final class WoodRate implements Feature {
         });
     }
 
-    private static String counter(String type) {
-        return type.equals("all") ? "logs" : "logs_" + type;
-    }
-
     private long progress(String type) {
-        return (long) tracker.session(counter(type));
+        return (long) tracker.session(Woods.counter(type));
     }
 
     private OptionalDouble price(String id, String source) {
@@ -307,7 +329,7 @@ public final class WoodRate implements Feature {
         for (var wood : Woods.ALL) {
             var out = outputs.get(wood.type());
             long count = progress(wood.type());
-            double rate = tracker.perHour(wood.counter());
+            double rate = count == 0 ? 0 : tracker.perHour(wood.counter());
             out.session().set(count);
             out.rate().set(Math.round(rate));
             ledger.live(wood.type(), now).ifPresentOrElse(out.live()::set, out.live()::clear);
@@ -324,7 +346,7 @@ public final class WoodRate implements Feature {
         String target = settings.get(GOAL_TYPE);
         long goal = settings.get(GOAL);
         long current = progress(target);
-        double pace = tracker.perHour(counter(target));
+        double pace = tracker.perHour(Woods.counter(target));
         if (goal > current && pace > 0) woodGoalSeconds.set((long) Math.ceil((goal - current) * 3600 / pace));
         else woodGoalSeconds.clear();
         if (total > 0) card.set(new WoodCard(settings.get(HUD_ROWS), settings.get(AXE_ONLY),

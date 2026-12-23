@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.AttributeLevels;
 import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Advanced;
 import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Page;
 import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Total;
@@ -15,8 +16,38 @@ final class AttributeBook {
     record Coverage(int read, int pages, long minutes, boolean stale, boolean filtered, Advanced advanced) {
         boolean complete() { return pages > 0 && read == pages && !filtered && !stale; }
     }
-    record Saved(AttributeEntry entry, long time, boolean chat, long spent) {}
+    /** Immutable, so its saved text is made once. */
+    static final class Saved {
+        private final AttributeEntry entry;
+        private final long time;
+        private final boolean chat;
+        private final long spent;
+        private String text;
+
+        Saved(AttributeEntry entry, long time, boolean chat, long spent) {
+            this.entry = entry;
+            this.time = time;
+            this.chat = chat;
+            this.spent = spent;
+        }
+
+        AttributeEntry entry() { return entry; }
+        long time() { return time; }
+        long spent() { return spent; }
+
+        private String text() {
+            var e = entry;
+            if (text == null) text = seal(String.join("\n", e.name(), e.shard(), e.rarity().map(Enum::name).orElse(""),
+                    "" + e.number(), e.category().orElse(""), "" + e.level(), "" + e.need(), "" + e.toMax(),
+                    e.enabled().map(String::valueOf).orElse(""), "" + e.syphonable(), "" + e.slot(),
+                    "" + time, "" + chat, "" + spent));
+            return text;
+        }
+    }
     private final Map<String, Saved> entries = new TreeMap<>();
+    /** The levels by shard and the oldest reading, until an entry changes. */
+    private Map<String, AttributeLevels.Level> levels;
+    private long oldest;
     private final Map<Integer, Long> reads = new TreeMap<>();
     private int pages, unmapped;
     private Advanced advanced = Advanced.UNKNOWN;
@@ -26,6 +57,22 @@ final class AttributeBook {
     private Optional<Total> found = Optional.empty(), maxed = Optional.empty(), xp = Optional.empty();
 
     Collection<Saved> entries() { return Collections.unmodifiableCollection(entries.values()); }
+    /** Every known level. The same instance until something was read or syphoned. */
+    AttributeLevels levels(boolean complete) {
+        if (levels == null) {
+            var next = new HashMap<String, AttributeLevels.Level>();
+            oldest = Long.MAX_VALUE;
+            for (var saved : entries.values()) {
+                var e = saved.entry;
+                oldest = Math.min(oldest, saved.time);
+                next.put(e.id(), new AttributeLevels.Level(e.name(), e.level(), e.need(), e.toMax(),
+                        e.enabled().orElse(true)));
+            }
+            levels = Map.copyOf(next);
+        }
+        return new AttributeLevels(levels, complete, oldest);
+    }
+
     Optional<Total> found() { return found; }
     Optional<Total> maxed() { return maxed; }
     Optional<Total> xp() { return xp; }
@@ -37,6 +84,7 @@ final class AttributeBook {
     }
 
     void merge(Page page, long now) {
+        levels = null;
         if (pages != page.pages() || advanced != page.advanced()) reads.clear();
         pages = page.pages();
         advanced = page.advanced();
@@ -102,6 +150,7 @@ final class AttributeBook {
         int total = ShardLevels.maxed(level) ? 0 : e.rarity()
                 .map(r -> ShardLevels.toMax(r, level, remaining).orElse(-1)).orElse(-1);
         var next = e.update(level, remaining, total, e.enabled());
+        levels = null;
         entries.put(e.id(), new Saved(next, now, true, entries.get(e.id()).spent + count));
         // Keep the lead useful even when only one page has been seen.
         found = found.map(t -> adjust(t, Integer.signum(level) - Integer.signum(e.level())));
@@ -114,6 +163,7 @@ final class AttributeBook {
         var known = named(name);
         if (known.isEmpty()) return false;
         var e = known.get();
+        levels = null;
         entries.put(e.id(), new Saved(e.update(e.level(), e.need(), e.toMax(), Optional.of(enabled)),
                 now, true, entries.get(e.id()).spent));
         return true;
@@ -121,7 +171,7 @@ final class AttributeBook {
 
     /** Keep what was spent of shards the box still shows as they were before (on a page not read now). */
     void boxRead(Predicate<String> old) {
-        entries.replaceAll((id, s) -> old.test(id) ? s : new Saved(s.entry, s.time, s.chat, 0));
+        entries.replaceAll((id, s) -> s.spent == 0 || old.test(id) ? s : new Saved(s.entry, s.time, s.chat, 0));
     }
 
     // One field per line. Names come from a bounded single-line alphabet.
@@ -158,11 +208,7 @@ final class AttributeBook {
         reads.forEach((page, time) -> index.add(page.toString()).add(time.toString()));
         entries.forEach((id, saved) -> {
             index.add(id);
-            var e = saved.entry;
-            labels.put(id, seal(String.join("\n", e.name(), e.shard(), e.rarity().map(Enum::name).orElse(""),
-                    "" + e.number(), e.category().orElse(""), "" + e.level(), "" + e.need(), "" + e.toMax(),
-                    e.enabled().map(String::valueOf).orElse(""), "" + e.syphonable(), "" + e.slot(),
-                    "" + saved.time, "" + saved.chat, "" + saved.spent)));
+            labels.put(id, saved.text());
         });
         labels.put("index", seal(index.toString()));
         return labels;

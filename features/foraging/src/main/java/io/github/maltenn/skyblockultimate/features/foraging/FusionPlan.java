@@ -34,7 +34,7 @@ final class FusionPlan {
     }
 
     private final FusionBook book;
-    private final Map<String, BoxBook.Row> rows = new HashMap<>();
+    private final Map<String, BoxBook.Row> rows;
     private final Function<String, OptionalDouble> price;
     private final boolean complete;
     private final String age;
@@ -42,13 +42,18 @@ final class FusionPlan {
     final boolean noBox;
 
     FusionPlan(FusionBook book, BoxBook box, long now, long staleHours, Prices prices, String source) {
+        this(book, box, rows(box), now, staleHours, prices, source);
+    }
+
+    /** @param rows {@link #rows(BoxBook)} of this box, kept while the box is the same */
+    FusionPlan(FusionBook book, BoxBook box, Map<String, BoxBook.Row> rows, long now, long staleHours, Prices prices,
+               String source) {
         this.book = book;
+        this.rows = rows;
         var coverage = box.coverage(now);
         complete = coverage.complete();
         noBox = coverage.pages() == 0;
         age = coverage.minutes() >= staleHours * 60 ? "box " + coverage.minutes() / 60 + "h ago" : "";
-        box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true))
-                .rows().forEach(row -> rows.put(row.shard().id(), row));
         noMarket = prices.valuation() == Valuation.NPC;
         price = noMarket || source.equals("none") ? id -> OptionalDouble.empty()
                 : source.equals("sell_order") ? prices::bazaarBuy : prices::bazaarSell;
@@ -56,6 +61,13 @@ final class FusionPlan {
     }
 
     final boolean pricing;
+
+    static Map<String, BoxBook.Row> rows(BoxBook box) {
+        var rows = new HashMap<String, BoxBook.Row>();
+        box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true))
+                .rows().forEach(row -> rows.put(row.shard().id(), row));
+        return rows;
+    }
 
     Stock stock(FusionRead.Icon icon, boolean fresh) {
         String id = icon.id();

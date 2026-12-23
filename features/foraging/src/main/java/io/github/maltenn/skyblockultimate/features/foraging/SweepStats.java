@@ -129,6 +129,10 @@ public final class SweepStats implements Feature {
     private String perkLabel;
     private SweepSwing recent;
     private String classic = "";
+    /** What the published estimates were worked out from, or null. */
+    private SweepCurve forecast;
+    private int forecastRevision;
+    private double forecastSweep;
     private long changedAt = -5000;
     private long alertedAt = -3000;
     private long detailsAt = -3000;
@@ -356,6 +360,15 @@ public final class SweepStats implements Feature {
 
     private void forecast() {
         var current = values.get(SWEEP);
+        if (current.isPresent() && forecast == model && forecastRevision == model.revision()
+                && forecastSweep == current.get()) {
+            // The estimates depend on nothing else, and only the branch below clears them.
+            refresh();
+            return;
+        }
+        forecast = current.isPresent() ? model : null;
+        forecastRevision = model.revision();
+        forecastSweep = current.orElse(0.0);
         classic = "";
         if (current.isEmpty()) {
             expectedFig.clear();
@@ -416,8 +429,7 @@ public final class SweepStats implements Feature {
         penalty.set(swing.penalty());
         tip.set(swing.tip());
         if (swing.baseLogs() != null) {
-            model.observe(swing.tree(), swing.sweep(), swing.baseLogs());
-            if (profile != null) tracker.setLabel("curve", model.saved());
+            if (model.observe(swing.tree(), swing.sweep(), swing.baseLogs()) && profile != null) tracker.setLabel("curve", model.saved());
         }
         add("swings", 1);
         add("swings_" + swing.tree(), 1);

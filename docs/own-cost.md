@@ -596,6 +596,42 @@ These are repeated misses. The worst single call includes pauses and rose for Qu
 | Safari, mob update | 2.007 / 1852.0 / 10632 | 1.219 / 29.1 / 445 | Reuse label readings independently of entity IDs and expiry |
 | Sweep, idle tick | 0.317 / 10.2 / 56 | 0.142 / 5.1 / 0 | Compare the last published count directly and avoid boxing missing counters |
 
+### Foraging results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, local scenes that are not in the repository: Galatea, Torrhus Canyon, the Park, the
+Critter Safari and the menus, 36 stacks with 17 lore lines, 40 mobs, one icon or stack changing per event. Each feature
+ran alone and the bytes of a game without features are taken off. Run with `-XX:TieredStopAtLevel=1`, so nothing
+short-lived is optimised away and two runs give the same numbers. No time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Hunting Box repaint, every foraging feature | 1,444,815 B | 100,484 B | The rows below; Fusion and Attributes read the saved box again with every repaint, now only the shards whose label changed |
+| Hunting Box repaint | 1,110,155 B | 46,954 B | One changed icon is one icon to read (`IconMemo`), a shard's saved text is made once, hover cards when hovered. Without news the views stay |
+| Hunting Box open, prices | 275,084 B | 22,668 B | Hover cards made 45 at a time |
+| Attribute Menu, page opened | 980,240 B | 194,526 B | One matcher per expression and page, saved texts of the other pages kept |
+| Attributes, prices | 119,840 B | 38,336 B | The table of levels is made again only when a level changed |
+| Fusion results / box, repaint | 345,401 / 268,633 B | 21,401 / 16,113 B | Same as the Hunting Box, and the stored shards are kept with the box |
+| Fusion results / box, prices | 270,472 / 193,608 B | 14,752 / 9,464 B | Same |
+| Confirm Fusion, repaint | 29,472 B | 8,984 B | One matcher per expression, stored shards kept |
+| Heart of the Forest, repaint | 260,024 B | 9,696 B | Read a perk again when its lore changed (`HotfIcons`), publish only news |
+| Heart of the Forest, slot marks after a repaint | 192,464 B | 8,896 B | The marks use the same readings |
+| Heart of the Forest, panel after a repaint | 116,008 B | 44,560 B | Kept while the perks, balance and settings are the same |
+| Lottery, Heart of the Forest repaint | 5,448 B | 3,280 B | One matcher per expression |
+| Wood rate, inventory change without logs | 4,160 B | 24 B | A stack is looked up once, equal counts end there |
+| Wood rate, logs gained | 9,230 B | 4,714 B | Same, and counter names are made once |
+| Throwing Axe, tick while aiming on the move | 11,088 B | 1,868 B | The flight makes no points, only its blocks |
+| Capsule aim, tick on the move | 7,498 B | 3,478 B | Test the boxes without making a point per step |
+| Capsule helper / aim, mob update | 3,964 / 3,951 B | 988 / 975 B | A tag's text is matched once while it shows (`TextMemo`) |
+| Honeyhives, mob update with 8 hives | 9,577 B | 3,657 B | The nearest hive is found without streams and positions |
+| Sweep, Stats list changed (Hub) | 4,121 B | 1,014 B | Estimates are worked out again only for another Sweep or a new measurement |
+| Tree progress, mob update without a tree | 1,512 B | 72 B | Check for `TREE` before remembering a tag |
+| Critters / Plants, mob update in view | 8,102 / 7,014 B | 6,064 / 5,742 B | Loops and plain distances instead of streams |
+| Invisibugs, mob update without particles | 1,327 B | 0 B | Mobs are looked at when a particle needs them |
+| Park quests / Starlyn contest, inventory change | 1,528 / 1,088 B | 0 / 0 B | Ask for the 36 slots, stop when the logs are the same |
+
+A hover card costs its 5 KB when the pointer first rests on the icon. The Attribute Menu still saves the time of every
+read shard, which is most of what an opened page costs.
+
 ### Performance pack results (Windows, JDK 25, 2026-12-22)
 
 Full replay with two warmups and temporary per-owner reporting in `Bench.shares`. Bytes are
@@ -722,7 +758,9 @@ only on change. No per-frame feature scan. FPS not measured.
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
 - **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items`,
-  `features/garden` and `features/dungeons` use `TitleMatch`, which also follows remote pattern corrections.
+  `features/garden`, `features/dungeons` and `features/foraging` use `TitleMatch`, which also follows remote pattern corrections.
+- **A repaint is one changed icon.** Hypixel sends the whole menu again. Keep what each icon meant while it is equal (`IconMemo` in
+  `features/foraging`), leave the views alone when nothing changed, and make a hover card when it is hovered (`HoverCards`).
 - **A value observer runs on every change of the value.** The held farming tool changes with every harvest, because its
   counter does. Compare what you read from it before working anything out.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first

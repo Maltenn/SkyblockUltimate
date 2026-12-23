@@ -160,7 +160,7 @@ public final class Attributes implements Feature {
     }
 
     private void loadBox() {
-        box = BoxBook.decode(boxTracker::label);
+        box = BoxBook.decode(boxTracker::label, box);
         amounts.clear();
         var totals = box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true));
         for (var row : totals.rows()) amounts.put(row.shard().id(), row.amount());
@@ -238,15 +238,7 @@ public final class Attributes implements Feature {
         var coverage = book.coverage(now);
         if (coverage.stale() || !book.entries().isEmpty()) stale.set(coverage.stale());
         if (book.entries().isEmpty()) return null;
-        var levels = new HashMap<String, AttributeLevels.Level>();
-        long oldest = Long.MAX_VALUE;
-        for (var savedEntry : book.entries()) {
-            var entry = savedEntry.entry();
-            oldest = Math.min(oldest, savedEntry.time());
-            levels.put(entry.id(), new AttributeLevels.Level(entry.name(), entry.level(), entry.need(),
-                    entry.toMax(), entry.enabled().orElse(true)));
-        }
-        var snapshot = new AttributeLevels(levels, coverage.complete(), oldest);
+        var snapshot = book.levels(coverage.complete());
         if (!snapshot.equals(lastTable)) {
             lastTable = snapshot;
             table.set(snapshot);
@@ -291,17 +283,18 @@ public final class Attributes implements Feature {
                     ? panel : Element.EMPTY));
         }
         if (page == null) return;
-        Map<Integer, Element> cards = new HashMap<>();
+        Map<Integer, AttributePlan.Row> cards = new HashMap<>();
         Map<Integer, SlotDecoration> marks = new HashMap<>();
         for (var entry : page.entries()) {
             var row = plan.byId().get(entry.id());
             if (row == null) continue;
-            if (settings.get(HOVER)) cards.put(entry.slot(), AttributeCard.hover(row));
+            if (settings.get(HOVER)) cards.put(entry.slot(), row);
             if (settings.get(SLOT_TEXT)) AttributeCard.mark(row).ifPresent(mark -> marks.put(entry.slot(), mark));
         }
         boolean shift = settings.get(REQUIRE_SHIFT);
+        var made = new HoverCards<>(cards, AttributeCard::hover);
         if (!cards.isEmpty()) views.add(panels.addHover(owner, (shown, item, held) ->
-                current.equals(shown) && (!shift || held) ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));
+                current.equals(shown) && (!shift || held) ? made.get(item.slot()) : Element.EMPTY));
         if (!marks.isEmpty()) views.add(overlays.addMenuSlots(owner, (item, shown) -> current.equals(shown)
                 ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty()));
     }

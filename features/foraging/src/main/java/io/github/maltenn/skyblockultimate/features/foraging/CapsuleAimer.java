@@ -166,7 +166,8 @@ public final class CapsuleAimer implements Feature {
         Optional<PathHit> wall = world.pathHit(path);
         double reach = wall.map(hit -> Math.min(CapsuleAim.REACH,
                 hit.segment() + path.get(hit.segment()).distanceTo(hit.point()))).orElse((double) CapsuleAim.REACH);
-        var boxes = critters.stream().map(c -> c.box().grow(.15)).toList();
+        var boxes = new ArrayList<Box>(critters.size());
+        for (var c : critters) boxes.add(c.box().grow(.15));
         var hit = aim.first(from.eye(), from.look(), reach, boxes);
         return hit.isPresent() ? new Aim(hit.get().along(), Optional.of(critters.get(hit.get().index())), Optional.empty())
                 : new Aim(reach, Optional.empty(), wall.map(PathHit::block));

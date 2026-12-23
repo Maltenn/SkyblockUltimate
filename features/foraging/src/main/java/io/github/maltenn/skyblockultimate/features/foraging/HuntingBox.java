@@ -94,6 +94,10 @@ public final class HuntingBox implements Feature {
     private BoxBook book = new BoxBook();
     private Menu open;
     private BoxReading.Reading page;
+    private final BoxReading reader = new BoxReading(TextPattern::compiled);
+    /** What the values and the open views show, or null before the first publish. */
+    private BoxBook.Totals shown;
+    private BoxBook.Coverage shownCoverage;
 
     @Override
     public void activate(FeatureContext context) {
@@ -143,6 +147,7 @@ public final class HuntingBox implements Feature {
 
     private void reset() {
         profile = null;
+        shown = null;
         open = null;
         page = null;
         closePanels();
@@ -185,21 +190,29 @@ public final class HuntingBox implements Feature {
     }
 
     private void menu(Menu menu) {
-        closePanels();
-        open = null;
-        page = null;
-        if (profile == null || menu == null || menu.items().isEmpty()) return;
-        var reading = BoxReading.read(menu, TextPattern::compiled);
-        if (reading.isEmpty()) return;
+        var reading = profile == null || menu == null || menu.items().isEmpty() ? Optional.<BoxReading.Reading>empty()
+                : reader.read(menu);
+        if (reading.isEmpty()) {
+            closePanels();
+            open = null;
+            page = null;
+            return;
+        }
+        // The server repaints the whole menu for one icon. Without news the views stay as they are.
+        boolean same = open != null && reading.get().equals(page);
         open = menu;
         page = reading.get();
         long now = clock.millis();
-        book.merge(page, now);
+        same &= !book.merge(page, now);
         save();
-        var total = publish();
+        var coverage = book.coverage(now);
+        same &= shown != null && coverage.equals(shownCoverage);
+        var total = same ? shown : publish();
+        // The timer may have aged the last reading since.
+        if (same) numbers.get(READ_AGE_MINUTES).set(coverage.minutes());
         triggers.fire(READ, Map.of("page", (long) page.page(), "pages", (long) page.pages(),
                 "shards", total.shards(), "kinds", total.kinds(), "value", total.value(),
-                "surplus_value", total.surplusValue(), "complete", book.coverage(now).complete()));
+                "surplus_value", total.surplusValue(), "complete", coverage.complete()));
     }
 
     private void sent(ShardLines.Gain gain) {
@@ -231,6 +244,8 @@ public final class HuntingBox implements Feature {
         }, rules);
         if (profile == null) return total;
         var coverage = book.coverage(clock.millis());
+        shown = total;
+        shownCoverage = coverage;
         boolean pricing = !source.equals("none");
         numbers.get(SHARDS).set(total.shards());
         numbers.get(KINDS).set(total.kinds());
@@ -274,11 +289,12 @@ public final class HuntingBox implements Feature {
             Element view = summary.panel(total, coverage, settings.get(SORT), settings.get(ROWS), pricing, include);
             panel = panels.add(owner, contents -> open.equals(contents.menu().orElse(null)) ? view : Element.EMPTY);
         }
-        Map<Integer, Element> cards = new HashMap<>();
+        Map<Integer, BoxBook.Row> cards = new HashMap<>();
+        var here = new HashSet<>(page.shards());
         for (var row : total.rows()) {
-            if (!page.shards().contains(row.shard())) continue;
+            if (!here.contains(row.shard())) continue;
             int slot = row.shard().slot();
-            if (settings.get(HOVER)) cards.put(slot, BoxCard.hover(row, pricing, include));
+            if (settings.get(HOVER)) cards.put(slot, row);
             if (settings.get(SLOT_MARKS)) marks.put(slot, BoxCard.mark(row, settings.get(SLOT_TEXT)));
         }
         if (!marks.isEmpty()) {
@@ -288,8 +304,9 @@ public final class HuntingBox implements Feature {
         }
         if (!cards.isEmpty()) {
             boolean requireShift = settings.get(REQUIRE_SHIFT);
+            var made = new HoverCards<>(cards, row -> BoxCard.hover(row, pricing, include));
             hover = panels.addHover(owner, (menu, item, shift) -> menu.equals(open) && (!requireShift || shift)
-                    ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+                    ? made.get(item.slot()) : Element.EMPTY);
         }
     }
 }

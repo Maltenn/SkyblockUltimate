@@ -268,7 +268,7 @@ public final class Critters implements Feature {
                 }
             }
             for (var mob : mobs.nearby()) {
-                var body = bodies.remove(mob.id());
+                var body = bodies.isEmpty() ? null : bodies.remove(mob.id());
                 if (mob.position().distanceTo(here) > range) continue;
                 var kind = names.get(mob.name());
                 if (kind == null || !enabled.contains(kind) || attached(mob.id())) continue;
@@ -395,10 +395,13 @@ public final class Critters implements Feature {
             if (target != null) {
                 rows.add(new CritterCard.Row(target.kind().display(),
                         CritterCard.direction(feet, target.position(), look)));
-            } else enabled.stream().map(kind -> sight.nearest(feet, kind)).flatMap(Optional::stream)
-                    .sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet)))
-                    .forEach(s -> rows.add(new CritterCard.Row(s.kind().display(),
-                            CritterCard.direction(feet, s.position(), look))));
+            } else {
+                var closest = new ArrayList<Sighting>();
+                for (var kind : enabled) sight.nearest(feet, kind).ifPresent(closest::add);
+                if (closest.size() > 1) closest.sort(Comparator.comparingDouble(s -> s.position().distanceTo(feet)));
+                for (var s : closest) rows.add(new CritterCard.Row(s.kind().display(),
+                        CritterCard.direction(feet, s.position(), look)));
+            }
         } else {
             nearest.clear();
             distance.clear();

@@ -37,11 +37,17 @@ final class FusionBook {
     long required(String id) { return learned.getOrDefault(id, 0L); }
     long size() { return learned.size(); }
 
-    void learn(FusionRead.Plan plan) {
+    /** Whether anything new was learned. */
+    boolean learn(FusionRead.Plan plan) {
+        boolean changed = false;
         for (var input : plan.inputs()) {
             String id = input.icon().id();
-            if (learned.size() < LIMIT || learned.containsKey(id)) learned.put(id, input.required());
+            if (learned.size() < LIMIT || learned.containsKey(id)) {
+                Long before = learned.put(id, input.required());
+                changed |= before == null || before != input.required();
+            }
         }
+        return changed;
     }
 
     void log(List<FusionRead.Input> inputs, String output, int count, FusionPlan.Value value) {

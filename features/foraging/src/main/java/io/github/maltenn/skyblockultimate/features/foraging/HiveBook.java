@@ -11,6 +11,10 @@ final class HiveBook {
         }
 
         Vec3 position() { return new Vec3(x, y, z); }
+        double distanceTo(Vec3 other) {
+            double dx = x - other.x(), dy = y - other.y(), dz = z - other.z();
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
         int flags() { return (fastAtLoot ? 1 : 0) | (confirmed ? 2 : 0) | (skipLearn ? 4 : 0) | (full ? 8 : 0); }
     }
 
@@ -19,7 +23,7 @@ final class HiveBook {
     private final Map<Vec3, Integer> rates = new HashMap<>();
 
     List<Hive> hives() { return Collections.unmodifiableList(rows); }
-    int percent(Hive hive) { return rates.getOrDefault(hive.position(), 20); }
+    int percent(Hive hive) { return rates.isEmpty() ? 20 : rates.getOrDefault(hive.position(), 20); }
 
     void clear() {
         rows.clear();
@@ -27,17 +31,32 @@ final class HiveBook {
     }
 
     Optional<Hive> nearest(Vec3 feet, double within) {
-        return rows.stream().filter(h -> h.position().distanceTo(feet) <= within)
-                .min(Comparator.comparingDouble(h -> h.position().distanceTo(feet)));
+        int index = nearestIndex(feet, within);
+        return index < 0 ? Optional.empty() : Optional.of(rows.get(index));
+    }
+
+    /** Asked for every nest of every read, so it makes no positions. */
+    private int nearestIndex(Vec3 feet, double within) {
+        int best = -1;
+        double nearest = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < rows.size(); i++) {
+            double distance = rows.get(i).distanceTo(feet);
+            if (distance <= within && (best < 0 || distance < nearest)) {
+                best = i;
+                nearest = distance;
+            }
+        }
+        return best;
     }
 
     void learn(Vec3 corner, long now) {
-        Hive old = nearest(corner, 1).orElse(null);
-        if (old == null) {
+        int index = nearestIndex(corner, 1);
+        if (index < 0) {
             insert(new Hive((int) Math.floor(corner.x()), (int) Math.floor(corner.y()),
                     (int) Math.floor(corner.z()), -1, false, false, false, now), 20);
         } else {
-            rows.set(rows.indexOf(old), new Hive(old.x, old.y, old.z, old.lastLoot, old.fastAtLoot,
+            Hive old = rows.get(index);
+            rows.set(index, new Hive(old.x, old.y, old.z, old.lastLoot, old.fastAtLoot,
                     old.confirmed, old.skipLearn, now, old.full));
         }
     }

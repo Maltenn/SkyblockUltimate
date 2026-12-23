@@ -42,10 +42,13 @@ final class CapsuleAim {
     /** How far the capsule has fallen after 0, 1, 2… blocks along the look. */
     List<Double> drops() { return drops; }
 
-    private Vec3 at(Vec3 eye, Vec3 look, double along) {
+    private double drop(double along) {
         int i = Math.min((int) along, REACH - 1);
-        double drop = drops.get(i) + (drops.get(i + 1) - drops.get(i)) * (along - i);
-        return eye.add(look.x() * along, look.y() * along - drop, look.z() * along);
+        return drops.get(i) + (drops.get(i + 1) - drops.get(i)) * (along - i);
+    }
+
+    private Vec3 at(Vec3 eye, Vec3 look, double along) {
+        return eye.add(look.x() * along, look.y() * along - drop(along), look.z() * along);
     }
 
     List<Vec3> path(Vec3 eye, Vec3 look) {
@@ -57,15 +60,16 @@ final class CapsuleAim {
     /** The first of these boxes the capsule meets before {@code reach}. */
     Optional<Hit> first(Vec3 eye, Vec3 look, double reach, List<Box> boxes) {
         for (double along = 1; along <= Math.min(reach, REACH); along += STEP) {
-            Vec3 p = at(eye, look, along);
-            for (int i = 0; i < boxes.size(); i++) if (contains(boxes.get(i), p)) return Optional.of(new Hit(i, along));
+            double x = eye.x() + look.x() * along, y = eye.y() + (look.y() * along - drop(along)),
+                    z = eye.z() + look.z() * along;
+            for (int i = 0; i < boxes.size(); i++) if (contains(boxes.get(i), x, y, z)) return Optional.of(new Hit(i, along));
         }
         return Optional.empty();
     }
 
-    private static boolean contains(Box box, Vec3 p) {
-        return p.x() >= box.min().x() && p.x() <= box.max().x() && p.y() >= box.min().y() && p.y() <= box.max().y()
-                && p.z() >= box.min().z() && p.z() <= box.max().z();
+    private static boolean contains(Box box, double x, double y, double z) {
+        return x >= box.min().x() && x <= box.max().x() && y >= box.min().y() && y <= box.max().y()
+                && z >= box.min().z() && z <= box.max().z();
     }
 
     /** The correction one sight of the player's own flying capsule asks for, when it can be told. */
