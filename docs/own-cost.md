@@ -70,6 +70,36 @@ each feature's allocations by all events of that kind. Total tooltip allocations
 13,127 to 5,747 B. Concurrent builds made timings noisy. The literal checks apply only to
 built-in expressions, so remote corrections can still change the wording.
 
+### Item results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, #1231. The replay rows divide each feature's bytes by all events of that kind. Rows
+marked \* come from a local probe, because the replay sends no inventory and draws no player slots: 36 stacks
+with 16 lore lines, one of them changing per event, 2,000 warmups and 2,000 measured calls. Other builds ran on
+the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Every tooltip, all features | 5,113 B | 1,719 B | A provider without lines cost 56 B for an empty sublist (`TooltipRegistry`), plus the rows below. The game asks again every frame of a hover. |
+| Reforge advice, tooltip | 1,051 B | 85 B | Keep the last stack's lines until a price, setting, Mining level or the item list changes |
+| Bazaar orders, tooltip | 256 B | 24 B | Check for `BUY ` or `SELL ` before matching |
+| Slot marks after a tick, all features | 2,572 B | 542 B | The rows below |
+| Slot text, slots after tick | 1,989 B | 185 B | Match the menu title once, not once per slot (`TitleMatch`) |
+| Bazaar orders / Dungeon salvage, slots after tick | 147 / 100 B | 18 / 22 B | Literal check; title matched once |
+| Menu focus, menu contents | 8,056 B | 228 B | Match the title once, one matcher for all lore of a possible NPC shop |
+| Menu focus, 36 tints after a repaint\* | 82,944 B | 0 B | Keep each stack's verdict while the kind of menu and the item list stay the same |
+| Auction search, menu contents | 1,435 B | 210 B | Title once, skip names already learned |
+| Pets page, menu contents | 1,087 B | 340 B | One matcher per page |
+| Bazaar quantity / reorder / flips, menu contents | 933 / 912 / 378 B | 40 / 46 / 32 B | Match the title once |
+| Experiment profit, menu contents | 719 B | 16 B | Match the title once |
+| Chronomatron, Ultrasequencer, Superpairs, menu contents | 296 / 296 / 152 B | 0 B | Match the title once, return early without a board |
+| Compactors, inventory change\* | 3,498 B | 1,256 B | Only devices are looked up; hashing a stack hashes its lore |
+| Evolving items, inventory change\* | 3,801 B | 1,800 B | Read the counter without optionals |
+| Auction search, inventory change\* | 3,488 B | 944 B | Skip names already learned |
+| Evolving items, 36 player slots a frame\* | 576 B | 0 B | No method reference per slot |
+
+A menu that opens with a new title still matches it, and storing the answer adds about 20 B per pattern, so
+Experiment profit went from 678 to 780 B per opened menu. All features together went from 13,500 to 12,867 B.
+
 ### Fishing results (Windows, JDK 25, 2026-12-21)
 
 Mean microseconds / allocated bytes per work item from the expanded owner report. Both
@@ -441,6 +471,8 @@ only on change. No per-frame feature scan. FPS not measured.
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
+- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` use
+  `TitleMatch`, which also follows remote pattern corrections.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first
   (island, distance, setting), then the text.
 - **Bundled data is parsed once** and kept in a static holder: a feature is activated again on every

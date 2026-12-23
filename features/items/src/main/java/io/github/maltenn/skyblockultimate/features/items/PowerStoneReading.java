@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import java.util.*;
 
 final class PowerStoneReading {
+    private static final TitleMatch GUIDE_TITLE = new TitleMatch(SlotLabelPatterns.GUIDE);
+
     private PowerStoneReading() {}
 
     record Stat(String key, String name, String icon, double amount) {}
@@ -29,8 +31,11 @@ final class PowerStoneReading {
     }
 
     static Optional<Reading> read(Menu menu) {
-        var title = SlotLabelPatterns.GUIDE.compiled().matcher(menu.title().strip());
-        boolean guide = title.matches() && title.group("stones") != null;
+        boolean guide = false;
+        if (GUIDE_TITLE.test(menu.title().strip())) {
+            var title = SlotLabelPatterns.GUIDE.compiled().matcher(menu.title().strip());
+            guide = title.matches() && title.group("stones") != null;
+        }
         if (!guide && !menu.type().equals("thaumaturgy")) return Optional.empty();
         var entries = new ArrayList<GuideEntry>();
         var powers = new ArrayList<Power>();

@@ -68,8 +68,10 @@ final class MenuFocusPatterns {
     }
 
     static boolean any(TextPattern pattern, List<String> lines) {
+        if (lines.isEmpty()) return false;
+        var matcher = pattern.compiled().matcher("");
         for (String line : lines) {
-            if (is(pattern, line)) return true;
+            if (matcher.reset(line.strip()).matches()) return true;
         }
         return false;
     }

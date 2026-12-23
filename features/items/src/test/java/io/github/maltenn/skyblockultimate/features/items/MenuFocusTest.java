@@ -30,6 +30,7 @@ class MenuFocusTest {
     private Settings settings;
     private int lookups;
     private boolean product;
+    private long version;
     @TempDir Path folder;
 
     private void start(boolean loaded) {
@@ -39,6 +40,7 @@ class MenuFocusTest {
         // FixedPrices always has an empty bazaarUpdated(), even after adding products.
         var market = new MenuFocusRules.PriceFacts() {
             @Override public boolean loaded() { return true; }
+            @Override public long version() { return version; }
             @Override public boolean product(String id) {
                 lookups++;
                 return product;
@@ -130,6 +132,30 @@ class MenuFocusTest {
         assertTrue(tint(bound, menu).isEmpty());
         assertTrue(tint(bound, menu).isEmpty());
         assertEquals(4, lookups);
+    }
+
+    /** A repaint of the same menu keeps the verdicts but not the drawn list; the item list loads without an event. */
+    @Test
+    void repaintsReuseVerdictsUntilTheItemListOrTheMenuChanges() {
+        start(true);
+        assertTrue(tint(bound, open("Bazaar ➜ Farming")).isPresent());
+        assertEquals(1, lookups);
+        for (int i = 1; i <= 5; i++) {
+            game.accept(new Facts.MenuContents(1, List.of(new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(
+                    5, "paper", null, i, GameText.of("Wheat"), List.of()))));
+            assertTrue(lines(bound).isEmpty());
+            assertTrue(tint(bound, game.kernel().services().get(SkyblockState.class).menu().orElseThrow()).isPresent());
+            assertEquals(List.of(bazaar), lines(bound));
+        }
+        assertEquals(1, lookups);
+        product = true;
+        version++;
+        assertTrue(tint(bound, open("Bazaar ➜ Mining")).isEmpty());
+        assertEquals(2, lookups);
+        assertTrue(tint(bound, open("Auction House")).isPresent());
+        assertEquals(List.of(auction), lines(bound));
+        assertTrue(tint(bound, open("Bazaar ➜ Mining")).isEmpty());
+        assertEquals(3, lookups);
     }
 
     @Test

@@ -27,6 +27,7 @@ import java.util.Objects;
 
 @RegisterFeature(id = "items.stonks")
 public final class Stonks implements Feature {
+    private static final TitleMatch TITLE = new TitleMatch(StonksPatterns.TITLE);
     private static final String ID = "items.stonks";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -125,7 +126,7 @@ public final class Stonks implements Feature {
     }
 
     private static boolean auction(Menu menu) {
-        return StonksPatterns.TITLE.compiled().matcher(menu.title()).matches();
+        return TITLE.test(menu.title());
     }
 
     private void menu(Menu menu) {

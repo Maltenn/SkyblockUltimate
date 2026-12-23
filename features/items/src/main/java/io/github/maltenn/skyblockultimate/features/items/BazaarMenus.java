@@ -38,6 +38,13 @@ final class BazaarMenus {
     static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
             "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit");
 
+    private static final TitleMatch INSTANT_TITLE = new TitleMatch(INSTANT);
+    private static final TitleMatch ORDER_TITLE = new TitleMatch(ORDER);
+    private static final TitleMatch PRICE_TITLE = new TitleMatch(PRICE);
+    private static final View AMOUNT_VIEW = new View(Page.ORDER_AMOUNT, Optional.empty());
+    private static final View PRICE_VIEW = new View(Page.ORDER_PRICE, Optional.empty());
+    private static final View NO_VIEW = new View(Page.NONE, Optional.empty());
+
     private BazaarMenus() {}
 
     static Optional<String> productId(Menu menu, Prices prices) {
@@ -46,20 +53,16 @@ final class BazaarMenus {
     }
 
     static View view(Menu menu) {
-        var instant = INSTANT.compiled().matcher(menu.title());
-        if (instant.matches()) {
-            return new View(Page.INSTANT, Optional.of(instant.group("product")));
+        if (INSTANT_TITLE.test(menu.title())) {
+            var instant = INSTANT.compiled().matcher(menu.title());
+            if (instant.matches()) return new View(Page.INSTANT, Optional.of(instant.group("product")));
         }
-        if (ORDER.compiled().matcher(menu.title()).matches()) {
-            return new View(Page.ORDER_AMOUNT, Optional.empty());
-        }
-        if (PRICE.compiled().matcher(menu.title()).matches()) {
-            return new View(Page.ORDER_PRICE, Optional.empty());
-        }
+        if (ORDER_TITLE.test(menu.title())) return AMOUNT_VIEW;
+        if (PRICE_TITLE.test(menu.title())) return PRICE_VIEW;
         if (menu.type().equals("bazaar_item") && menu.titleDetail().isPresent()) {
             return new View(Page.PRODUCT, menu.titleDetail());
         }
-        return new View(Page.NONE, Optional.empty());
+        return NO_VIEW;
     }
 
     static boolean priceSign(List<String> lines) {

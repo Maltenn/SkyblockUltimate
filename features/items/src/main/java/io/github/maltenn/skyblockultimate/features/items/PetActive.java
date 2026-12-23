@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Matcher;
 
 @RegisterFeature(id = "items.pet_active")
 public final class PetActive implements Feature {
@@ -84,13 +85,20 @@ public final class PetActive implements Feature {
                 r.name())).orElse(null);
     }
 
+    private static boolean despawns(Matcher despawn, MenuItem item) {
+        for (String line : item.lore()) {
+            if (despawn.reset(line.strip()).matches()) return true;
+        }
+        return false;
+    }
+
     // Read a coherent page. Two despawn buttons during a slot update are inconclusive.
     int select(Menu menu, Name fallback) {
         MenuItem equipped = null;
+        var despawn = MenuItemPatterns.PET_ACTIVE.compiled().matcher("");
         for (var item : menu.items()) {
             Boolean active = item.pet().map(PetIdentity::active).orElse(null);
-            if (!(active != null ? active : item.lore().stream()
-                    .anyMatch(line -> MenuItemPatterns.PET_ACTIVE.compiled().matcher(line.strip()).matches()))) continue;
+            if (!(active != null ? active : despawns(despawn, item))) continue;
             if (equipped != null) return -1;
             equipped = item;
         }

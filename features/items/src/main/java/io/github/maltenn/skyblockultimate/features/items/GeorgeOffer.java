@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 
 final class GeorgeOffer {
+    private static final TitleMatch TITLE = new TitleMatch(GeorgePatterns.TITLE);
     record Read(String petKey, long coins) {
     }
 
@@ -17,7 +18,7 @@ final class GeorgeOffer {
     }
 
     static boolean matches(Menu menu) {
-        return GeorgePatterns.TITLE.compiled().matcher(menu.title()).matches();
+        return TITLE.test(menu.title());
     }
 
     static Optional<Read> read(MenuContents contents) {

@@ -93,13 +93,22 @@ public final class GeorgeSale implements Feature {
         close();
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
-        context.on(InventorySnapshot.class, snapshot -> inventory = snapshot.slots().values().stream()
-                .filter(item -> item.pet().isPresent()).toList());
+        context.on(InventorySnapshot.class, snapshot -> inventory = pets(snapshot));
         context.on(MenuChanged.class, change -> {
             if (change.menu().filter(GeorgeOffer::matches).isEmpty()) close();
         });
         context.own(settings.onChange(MIN_GAIN_PERCENT, ignored -> refresh()));
         context.own(settings.onChange(LEVELLED, ignored -> refresh()));
+    }
+
+    private static List<SkyblockItem> pets(InventorySnapshot snapshot) {
+        List<SkyblockItem> pets = List.of();
+        for (var item : snapshot.slots().values()) {
+            if (item.pet().isEmpty()) continue;
+            if (pets.isEmpty()) pets = new ArrayList<>();
+            pets.add(item);
+        }
+        return pets;
     }
 
     private void close() {

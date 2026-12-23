@@ -124,7 +124,7 @@ public final class BazaarFill implements Feature {
         for (var pattern : OrderPatterns.CHAT)
             context.own(chat.on(context.featureId(), pattern, ignored -> schedule(context)));
         context.on(MenuChanged.class, event -> event.menu().ifPresent(menu -> {
-            if (OrderPatterns.MENU.compiled().matcher(menu.title()).matches()) schedule(context);
+            if (OrderPatterns.MENU_TITLE.test(menu.title())) schedule(context);
             else if (enabled() && menu.type().equals("bazaar_item")) snapshot(menu);
         }));
         context.on(PricesUpdated.class, event -> {

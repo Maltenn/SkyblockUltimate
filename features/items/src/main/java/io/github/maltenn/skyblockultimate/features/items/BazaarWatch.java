@@ -161,7 +161,7 @@ public final class BazaarWatch implements Feature {
     }
 
     private static boolean orders(Menu menu) {
-        return OrderPatterns.MENU.compiled().matcher(menu.title()).matches();
+        return OrderPatterns.MENU_TITLE.test(menu.title());
     }
 
     private void sync(Menu menu) {

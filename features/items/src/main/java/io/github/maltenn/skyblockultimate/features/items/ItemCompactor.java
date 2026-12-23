@@ -100,6 +100,7 @@ public final class ItemCompactor implements Feature {
     }
 
     private Optional<Device> read(SkyblockItem item) {
+        if (!CompactorReading.device(item)) return Optional.empty();
         if (item.equals(hovered)) return hoverReading;
         var known = cache.get(item);
         return known == null ? CompactorReading.read(item) : known;
@@ -123,8 +124,12 @@ public final class ItemCompactor implements Feature {
         // Immutable stack keys include both UUID and field values. Retain only the latest inventory.
         var next = new HashMap<SkyblockItem, Optional<Device>>();
         var slots = new TreeMap<Integer, Carried>();
-        snapshot.slots().forEach((slot, item) -> next.computeIfAbsent(item, this::read).ifPresent(device ->
-                slots.put(slot, new Carried(item.id(), item.uuid(), device, CompactorMarks.mark(device)))));
+        snapshot.slots().forEach((slot, item) -> {
+            // Hashing a stack hashes its lore, so only devices get that far.
+            if (!CompactorReading.device(item)) return;
+            next.computeIfAbsent(item, this::read).ifPresent(device ->
+                    slots.put(slot, new Carried(item.id(), item.uuid(), device, CompactorMarks.mark(device))));
+        });
         cache = next;
         State previous = state;
         if (previous != null && previous.slots().equals(slots)) return;

@@ -6,6 +6,7 @@ import static io.github.maltenn.skyblockultimate.features.items.MenuFocusPattern
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -22,6 +23,8 @@ final class MenuFocusRules {
         /** Whether Hypixel's item list, which holds the NPC and Motes prices, knows this id. */
         default boolean listed(String id) { return false; }
         default OptionalDouble npc(String id) { return OptionalDouble.empty(); }
+        /** Changes when Hypixel's item list does: it loads without an event. */
+        default long version() { return 0; }
         default OptionalDouble motes(String id) { return OptionalDouble.empty(); }
         /** Coins for one at the Bazaar, empty on profiles that cannot sell there. */
         default OptionalDouble market(SkyblockItem item) { return OptionalDouble.empty(); }
@@ -83,7 +86,7 @@ final class MenuFocusRules {
     static Group group(Menu menu, String island) {
         Group group = group(menu.type(), menu.title());
         if (group != Group.OTHER) return group == Group.MOTES && !rift(island) ? Group.OTHER : group;
-        if (island.equals("private_island") && is(MenuFocusPatterns.CHEST, menu.title())) return Group.ISLAND_CHEST;
+        if (island.equals("private_island") && CHEST_TITLE.test(menu.title().strip())) return Group.ISLAND_CHEST;
         if (menu.known() || !MenuItemPatterns.shop(menu)) return Group.OTHER;
         return rift(island) ? Group.MOTES : Group.NPC_SHOP;
     }
@@ -92,20 +95,29 @@ final class MenuFocusRules {
         return island.equals("the_rift");
     }
 
-    private static Group titled(String title) {
-        if (is(StoragePatterns.OVERVIEW, title) || is(StoragePatterns.ENDER, title) || is(StoragePatterns.BACKPACK, title)) {
-            return Group.STORAGE;
+    private record Titled(TitleMatch title, Group group) {
+        Titled(TextPattern pattern, Group group) {
+            this(new TitleMatch(pattern), group);
         }
-        if (is(MenuFocusPatterns.POTION_BAG, title)) return Group.POTION_BAG;
-        if (is(MenuFocusPatterns.SEED_BASKET, title)) return Group.SEED_BASKET;
-        if (is(MenuFocusPatterns.WART_POUCH, title)) return Group.WART_POUCH;
-        if (is(MenuFocusPatterns.CANDY_BAG, title)) return Group.CANDY_BAG;
-        if (is(MenuFocusPatterns.FUSION, title)) return Group.FUSION;
-        if (is(MenuFocusPatterns.MOTES, title)) return Group.MOTES;
-        if (is(MenuFocusPatterns.RIFT_CHEST, title)) return Group.RIFT_CHEST;
-        if (is(MenuFocusPatterns.EXCAVATOR, title)) return Group.EXCAVATOR;
-        if (is(MenuFocusPatterns.RESEARCH, title)) return Group.RESEARCH;
-        if (is(MenuFocusPatterns.BIRDFEEDER, title)) return Group.BIRDFEEDER;
+    }
+
+    private static final List<Titled> TITLES = List.of(new Titled(StoragePatterns.OVERVIEW, Group.STORAGE),
+            new Titled(StoragePatterns.ENDER, Group.STORAGE), new Titled(StoragePatterns.BACKPACK, Group.STORAGE),
+            new Titled(MenuFocusPatterns.POTION_BAG, Group.POTION_BAG),
+            new Titled(MenuFocusPatterns.SEED_BASKET, Group.SEED_BASKET),
+            new Titled(MenuFocusPatterns.WART_POUCH, Group.WART_POUCH),
+            new Titled(MenuFocusPatterns.CANDY_BAG, Group.CANDY_BAG), new Titled(MenuFocusPatterns.FUSION, Group.FUSION),
+            new Titled(MenuFocusPatterns.MOTES, Group.MOTES), new Titled(MenuFocusPatterns.RIFT_CHEST, Group.RIFT_CHEST),
+            new Titled(MenuFocusPatterns.EXCAVATOR, Group.EXCAVATOR),
+            new Titled(MenuFocusPatterns.RESEARCH, Group.RESEARCH),
+            new Titled(MenuFocusPatterns.BIRDFEEDER, Group.BIRDFEEDER));
+    private static final TitleMatch CHEST_TITLE = new TitleMatch(MenuFocusPatterns.CHEST);
+
+    private static Group titled(String title) {
+        String text = title.strip();
+        for (int i = 0; i < TITLES.size(); i++) {
+            if (TITLES.get(i).title().test(text)) return TITLES.get(i).group();
+        }
         return Group.OTHER;
     }
 
@@ -136,8 +148,9 @@ final class MenuFocusRules {
         switch (group) {
             case AUCTION, TRADE -> {
                 boolean auction = group == Group.AUCTION;
+                var bound = ItemPatterns.SOULBOUND.compiled().matcher("");
                 for (String line : item.lore()) {
-                    if (ItemPatterns.SOULBOUND.compiled().matcher(line).matches()) {
+                    if (bound.reset(line).matches()) {
                         return Optional.of(auction ? Reason.AUCTION_BOUND : Reason.TRADE_BOUND);
                     }
                 }

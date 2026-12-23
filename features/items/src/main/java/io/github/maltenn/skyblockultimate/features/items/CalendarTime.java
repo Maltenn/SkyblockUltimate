@@ -30,6 +30,7 @@ import java.util.regex.Matcher;
 @RegisterFeature(id = "items.calendar_time")
 public final class CalendarTime implements Feature {
     private Menu page;
+    private LocalTimes times;
     private Map<Integer, List<MenuLine>> notes = Map.of();
 
     @Override
@@ -54,7 +55,8 @@ public final class CalendarTime implements Feature {
     }
 
     private void read(Menu next, Instant now, ZoneId zone, Locale locale) {
-        var times = new LocalTimes(zone, locale);
+        // The page repaints every second while a countdown runs, the time zone hardly ever changes.
+        if (times == null || !times.zone.equals(zone) || !times.locale.equals(locale)) times = new LocalTimes(zone, locale);
         Map<Integer, List<MenuLine>> updated = new HashMap<>();
         for (var item : next.items()) {
             // An update to a different slot must not slide a rounded countdown forward.
@@ -70,10 +72,14 @@ public final class CalendarTime implements Feature {
     }
 
     static final class LocalTimes {
+        private final ZoneId zone;
+        private final Locale locale;
         private final DateTimeFormatter precise;
         private final DateTimeFormatter hour;
 
         LocalTimes(ZoneId zone, Locale locale) {
+            this.zone = zone;
+            this.locale = locale;
             String shortTime = DateTimeFormatterBuilder.getLocalizedDateTimePattern(null, FormatStyle.SHORT,
                     IsoChronology.INSTANCE, locale);
             precise = DateTimeFormatter.ofPattern("EEE " + shortTime, locale).withZone(zone);

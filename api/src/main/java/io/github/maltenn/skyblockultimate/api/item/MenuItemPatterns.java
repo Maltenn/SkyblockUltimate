@@ -86,9 +86,16 @@ public final class MenuItemPatterns {
     /** Whether the menu buys items from the player: an NPC shop with a sell slot, and not a Garden visitor. */
     public static boolean shop(Menu menu) {
         boolean shop = false;
+        // One matcher for the whole page: this reads every lore line of every unknown menu.
+        var offer = OFFER.compiled().matcher("");
+        var sells = SHOP.compiled().matcher("");
         for (MenuItem item : menu.items()) {
-            if (matches(OFFER, item.name())) return false;
-            shop |= matches(SHOP, item.name()) || any(SHOP, item.lore());
+            if (offer.reset(item.name().strip()).matches()) return false;
+            if (shop) continue;
+            shop = sells.reset(item.name().strip()).matches();
+            for (int i = 0; !shop && i < item.lore().size(); i++) {
+                shop = sells.reset(item.lore().get(i).strip()).matches();
+            }
         }
         return shop;
     }

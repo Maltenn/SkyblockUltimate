@@ -32,6 +32,7 @@ import java.util.OptionalInt;
 
 @RegisterFeature(id = "items.dungeon_salvage")
 public final class DungeonSalvage implements Feature, ItemGuard.Guard {
+    private static final TitleMatch TITLE = new TitleMatch(SalvagePatterns.OPHELIA);
     private static final String PREFIX = "items.dungeon_salvage.";
     private static final int SAFE_COLOR = 0x6055FF55;
     private static final int KEEP_COLOR = 0x60FF5555;
@@ -92,7 +93,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
                 return Optional.empty();
             }
         } else if (!menu.type().equals("booster_cookie")
-                && !SalvagePatterns.OPHELIA.compiled().matcher(menu.title()).matches()) {
+                && !TITLE.test(menu.title())) {
             return Optional.empty();
         }
         return verdict(item, settings, prices).map(v -> {
