@@ -89,6 +89,38 @@ class KernelTest {
     }
 
     @Test
+    void introduceALittleAtATimeAndAFeatureSwitchedOnLater() {
+        Id later = Id.of("garden.later");
+        switchedOff.add(later);
+        Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> log.add("garden")),
+                gardenFeature(later, ctx -> log.add("later")));
+        assertFalse(kernel.features().introduce(0), "no time, nothing started");
+        assertEquals(List.of(), log);
+        assertTrue(kernel.features().introduce(Long.MAX_VALUE));
+        switchedOff.clear();
+        assertFalse(kernel.features().introduce(0));
+        kernel.features().introduce();
+        assertTrue(kernel.features().introduce(0));
+        assertEquals(List.of("garden", "later"), log);
+    }
+
+    @Test
+    void aFeatureThatFailsWhileIntroducedStillRunsOnItsIsland() {
+        boolean[] ready = {false};
+        Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> {
+            if (!ready[0]) throw new IllegalStateException("not here");
+            log.add("garden");
+        }));
+        kernel.features().introduce();
+        assertEquals(1, errors.size());
+        assertEquals(FeatureState.ENABLED, kernel.features().state(GARDEN_TIMER));
+        ready[0] = true;
+        kernel.features().setContext(GARDEN);
+        assertEquals(FeatureState.ACTIVE, kernel.features().state(GARDEN_TIMER));
+        assertEquals(List.of("garden"), log);
+    }
+
+    @Test
     void deactivationReleasesEverythingInReverseOrder() {
         Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> {
             ctx.own(() -> log.add("close first"));

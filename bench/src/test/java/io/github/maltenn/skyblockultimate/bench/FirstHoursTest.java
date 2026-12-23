@@ -72,4 +72,23 @@ class FirstHoursTest {
         System.out.println("Features of other islands started once: " + millis + " ms");
         assertTrue(millis < 2000, millis + " ms");
     }
+
+    /** The title screen does it a little per tick, before any server is joined; the settings then find it done. */
+    @Test
+    void theTitleScreenStartsThemBeforehand(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now, Bench.modules().toArray(ModuleDescriptor[]::new));
+        int ticks = 0;
+        for (boolean done = false; !done; ticks++) {
+            done = game.kernel().features().introduce(4_000_000);
+            game.ticks(1);
+        }
+        System.out.println("Features started on the title screen in " + ticks + " ticks");
+        assertTrue(ticks > 1, "spread over ticks");
+        assertTrue(game.kernel().features().introduce(0), "nothing left for the settings screen");
+        assertEquals(List.of(), game.said());
+        assertEquals(List.of(), game.errors());
+        game.warp("mini1", "hub", "Papaya", "00000000-0000-0000-0000-000000000000");
+        game.ticks(40);
+        assertEquals(List.of(), game.errors());
+    }
 }
