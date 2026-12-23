@@ -70,6 +70,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Milestones
 
+- 2026-12-23 05:00: 552 parity features merged (milestone 550); since 548: pet level lines, the Chicken Head egg, quiet Fossil Excavator tooltips and Island NPCs (PR #1214). All still need a live check.
 - 2026-12-23 04:40: 548 parity features merged (milestone 540); since 535: chat noise, the Agaricus Cap timer, thinner whip trails and the replanting cost (PR #1192), City Project, Fruit Bowl, Brewing Stand, quiet Arachne and radio chat, clear shortbows, Harp lanes, duplicate enchantments and Brood name tags (PR #1205). All still need a live check.
 - 2026-12-23 02:36: 535 parity features merged (milestone 530); since 523: your own profit lists, quieter mining and garden sounds, Mantid stacks, finished Croesus runs, slot facts and the spade reminder (PR #1178), the Magma Boss, three critter species, terminal sounds, Hoppity extras, drop outlines, Piggy Bank and opened minions (PR #1185). All still need a live check.
 - 2026-12-23 01:30: 523 parity features merged (milestone 520); since 510: panels on small screens, island chests, the Enchanted Clock, sell or salvage for Kuudra gear, farming income by source and Tree Gifts (PR #1150), reward messages in one line, Hoppity calls and Rabbit the Fish, Garden level and Stereo Harmony, Frog Mask, Exp Sharing, fishing notices and quiet combat helpers (PR #1169). All still need a live check.
@@ -123,6 +124,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-23 04:43: Codex still at its weekly limit, so three Claude workers (Opus 5.6) built hud-chicken (#1210), mine-fossil-tooltip (#1211) and item-stranded-npcs (#1212) before the quiet window (05:15 to 05:40). Landed with hud-pet-level-ping (#1207) in PR #1214 (clean gate 10,454 tests, node 24 pass and 31 skipped without Playwright, quests; CI green). The client game test was not run: no input handling, HUD card or default place changed. Main code of all four read, patterns compared with SkyHanni ChickenHeadTimer.kt and HighlightPlaceableNpcs.kt. item-fish-upgrade skipped: the rarity background dot already shows it. Briefs written for qol-dice-ledger, chat-viewstash and mine-pristine-sizes; five low-value gaps queued, nothing better is left without Marc, Lucas, a backend or outside data.
 - 2026-12-23 03:42: Codex still at its weekly limit, so six Claude workers (Opus 5.6) built hud-city-project (#1189), chat-arachne (#1201), chat-radio (#1202), item-brewing-labels (#1204), qol-fruit-bowl (#1203) and item-shortbow-overlay (#1206), and finished item-harp-lanes (#1191). Landed all seven with item-enchant-duplicates (#1181) and combat-brood-tags (#1190) from PR #1197 in PR #1205 (clean gate 10,425 tests, node 24 pass and 31 skipped, quests; full client game test of the same commit on GitHub's runner 1,415 pass, 0 fail; CI green). PR #1209 reached main after the test; merged main builds green but was not game-tested together. The first GitHub game test (03:02 run) had tested nothing: no OpenGL window without EGL; recipe now in guides/manager.md. hud-pet-level-ping (#1207) finished, waits for the next batch. Six gaps from docs/research/parity-gaps.md queued; almost every other `todo` row needs a backend, Lucas, Marc or outside data.
 - 2026-12-23 03:02: short run before the quiet window (03:15 to 03:50), no workers started. Found why item-enchant-duplicates (#1181) failed its game test: vanilla `ItemLore.styledLines()` builds new components on every read, so a lookup by identity never matched. Fixed. PR #1197 opened with it and combat-brood-tags (#1190): clean gate 10,310 tests, node, quests. Its client game test runs on GitHub's runner (branch `throwaway/gametest-20261223-0302`); the PR waits for that and CI. Five briefs written, and the two unfinished ones (item-harp-lanes, hud-city-project) say how to go on. Nothing merged, still 539.
 - 2026-12-23 02:37: landed chat-noise (#1179), rift-agaricus (#1180), fish-flay-effects (#1183) and farm-replant-cost (#1184) in PR #1192 (clean gate 10,280 tests, node 24 pass and 31 skipped without Playwright, quests; CI green). The full client game test ran on the batch before two last commits: 1,360 pass, 1 fail. The failure was item-enchant-duplicates (#1181), which was reverted and stays in review. The merged commit, with the revert and PRs #1193 and #1195 from main, was NOT game-tested. The main code was read; contest, Nucleus and spade patterns were compared with SkyHanni CompactJacobClaim.kt and CrystalNucleusChatFilter.kt and SBO MessageHider.kt. Harvested combat-brood-tags (#1190), waiting for the gate. Codex weekly limit reached at 02:50 (resets 2026-12-28 12:52 unless earlier): item-harp-lanes (#1191) and hud-city-project (#1189) stopped unfinished. Next runs use Claude workers. None were started here because of the quiet window 03:15 to 03:50. Three rows promoted from parity-gaps.md. 539 merged, next milestone 540.
@@ -326,9 +328,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-exp-sharing | Pets earning shared XP | SH/SS | done | high | M | done | PR #1169, #1155. `items.exp_share`, card hidden by default. Still behind on shared XP per hour. Live check pending. |
 | hud-custom-profit | Your own profit tracker with an item list | SS | done | high | L | done | PR #1178, #1163. `everyday.custom_profit`, `/sbu profit`, card hidden by default. Still behind Skysoft on a screen editor and more periods. Sack timing after a warp and compactors need a recording. Live check pending. |
 | hud-city-project | City project materials still missing, one reminder | SH | missing | med | M | done | #1189. Merged in PR #1205 (2026-12-23). Cost lines UNVERIFIED, needs recording. |
-| hud-pet-level-ping | Pet level gains from a chosen level | Feesh | missing | low | S | review | #1207, finished and read 2026-12-23 04:15 on codex/hud-pet-level-ping; next batch. Also fixes a false maxed notice for unhatched dragons. |
-| hud-chicken | Chicken Head egg cooldown | SH | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. |
-| qol-dice-ledger | Archfiend Dice costs and payouts | Feesh | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Needs a recording. |
+| hud-pet-level-ping | Pet level gains from a chosen level | Feesh | done | low | S | done | PR #1214 (#1207), `items.pet_leveling.levels`, off by default. Also fixes a false maxed notice for unhatched dragons. |
+| hud-chicken | Chicken Head egg cooldown | SH | done | low | S | done | PR #1214 (#1210), a row in `everyday.cooldowns`; `hide_egg_chat` off by default. |
+| qol-dice-ledger | Archfiend Dice costs and payouts | Feesh | missing | low | M | next | Brief ready 2026-12-23 04:47 (G:\sbu-manager\briefs\qol-dice-ledger.md). From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Needs a recording. |
 
 ### Chat
 
@@ -368,7 +370,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-noise | Contest payout, Nucleus and spade messages in fewer lines | SH/SBO | done | med | M | done | PR #1192, #1179. In `everyday.chat_compact` (contest rewards, Nucleus) and `everyday.chat_filter` (Metal Detector finds and spade messages, off by default). Live check pending. |
 | chat-arachne | Quiet Arachne chatter outside her Sanctuary | SH | missing | low | S | done | #1201. Merged in PR #1205 (2026-12-23). 1/4 to 3/4 Calling and final blow lines need a recording. |
 | chat-radio | Filter Blazetekk radio strength, loss and interference lines | SO | missing | med | S | done | #1202. Merged in PR #1205 (2026-12-23).  |
-| chat-viewstash | Complete the stash type when typing /viewstash | SH/SB | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Input handling: needs the client game test. |
+| chat-viewstash | Complete the stash type when typing /viewstash | SH/SB | missing | low | S | next | Brief ready 2026-12-23 04:47 (G:\sbu-manager\briefs\chat-viewstash.md). From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Input handling: needs the client game test. |
 
 ### Items & inventory
 
@@ -433,11 +435,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-island-chests | Remember what is in your island chests | SO | done | high | L | done | PR #1150, #1139. `items.island_chests`, `/sbu find`. Adds `IslandChestStock`, `SkyblockValues.GUEST` and a second half on `BlockUsed`. The sidebar guest title is UNVERIFIED. Live check pending. |
 | item-slot-facts | Pet item and Pocket Sack slot labels, the equipped pet marked, local time on calendar items | SH/SB | done | med | M | done | PR #1178, #1167. `items.pet_active`, `items.calendar_time`, in `items.slot_text`. Adds the experimental `Tooltips.addMenu`, `SlotDecoration.outline` and `MenuItem.PetIdentity`. Month menu counts UNVERIFIED. Live check pending. |
 | item-enchant-duplicates | Hide a vanilla enchantment line that the lore already shows | SS | missing | med | M | done | #1181. Merged in PR #1205 (2026-12-23). Live check pending. |
-| item-fish-upgrade | Mark rarity-upgraded fishing drops in their slots | Feesh | missing | low | S | next | Brief ready 2026-12-23 (G:\sbu-manager\briefs\item-fish-upgrade.md). Not beside another items worker. |
+| item-fish-upgrade | Mark rarity-upgraded fishing drops in their slots | Feesh | done | low | S | skip | Already covered: with rarity backgrounds on, `items.rarity_background.recomb_mark` puts a dot on every item with a rarity upgrade, these fishing drops included. A second mark for 15 of them would only add noise. |
 | item-harp-lanes | Numbered lanes in Melody's Harp, quiet note tooltips | SH | missing | low | S | done | #1191. Merged in PR #1205 (2026-12-23). Slots 37 to 43 UNVERIFIED. |
 | item-shortbow-overlay | No vanilla cooldown overlay on instant shortbows | SS | missing | low | S | done | #1206. Merged in PR #1205 (2026-12-23). New optional hook on the cooldown shade. |
 | item-brewing-labels | Brewing Stand input, progress and output labels | SH | missing | low | S | done | #1204. Merged in PR #1205 (2026-12-23). Progress slot text UNVERIFIED, needs recording. |
-| item-stranded-npcs | Mark NPCs you can still place on a Stranded island | SH | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Menu "Island NPCs", module items. |
+| item-stranded-npcs | Mark NPCs you can still place on a Stranded island | SH | done | low | S | done | PR #1214 (#1212), `items.island_npcs`. SkyHanni has patterns but no example strings: needs a recording of the menu on a Stranded profile. |
+| item-coop-collections | Former co-op members left out of the collection tooltip | SH | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
 
 ### Prices & bazaar/AH
 
@@ -476,6 +479,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | done | #498, PR #518; needs recording. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | done | PR #775 (2026-12-21), #767, `items.bazaar_flip`. Needs recording: tax semantics of claim and Sold lines. Behind Skysoft on cost carried through crafting. Promoted 2026-12-21 15:45 to keep 10 queued (no input handling, no UI styling); brief written 2026-12-21 16:10. Session and total, built on bz-order-history, tax included. |
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | done | #861, done: PR #869 (manager run 2026-12-22 00:02, batch 2); needs a live recording |
+| price-coral-fish | Missing fish in the Coral collection by lowest price | SH | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
 
 ### Slayers
 
@@ -588,6 +592,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-air | Warning before you run out of breath | Feesh | done | high | M | done | PR #1144, #1137. `fishing.air`, measured air loss, also used by `everyday.extra_stats`. Live check pending. |
 | fish-notices | Returned Chum Bucket, day and night change, quieter Banshee | SH/Feesh | done | med | M | done | PR #1169, #1157. `fishing.notices`, Banshee in `fishing.mute`. The bait default is silent with 0.28 baits, `always` works; kept quiet on purpose. Chumcap line UNVERIFIED. Live check pending. |
 | fish-flay-effects | Fewer Flay and Whip dust trails nearby | SH | done | med | M | done | PR #1192, #1183. `performance.whip_trails`, off by default; adds api `RenderLimits.hideWhipTrails`. Colours and swing density UNVERIFIED. Live check pending. |
+| hud-in-water | Show Stranded players whether they stand in water | SH | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a small api value. |
 
 ### Mining
 
@@ -643,8 +648,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-corpse-esp | Through-wall Mineshaft corpse boxes | CW | missing | med | S | skip | ESP on unseen entities; mine-mineshaft marks only corpses the player has seen. |
 | mine-perk-reminder | Perk goal reminder, quieter treasure chests | SO/SH | done | high | M | done | PR #1144, #1135. `/sbu perk` in `mining.hotm_cost`; two chest sound switches in `mining.treasure_chests`, off by default. Live check pending. |
 | mine-quiet | Quieter wolf panting in high heat, Divan detector and Organ Donor pings | SH/CW | done | med | M | done | PR #1178, #1164. `mining.quiet` (off). `mining.mineshaft_corpses_left` is now 0 when all are found. Sound pitches UNVERIFIED. Live check pending. |
-| mine-fossil-tooltip | Hide dirt tooltips in the Fossil Excavator, keep the useful ones | SH | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Can use `Tooltips.hideMenu` once PR #1205 is in. |
-| mine-pristine-sizes | Sound on chosen Pristine sizes, adjusted for Mining Fiesta | CW | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. |
+| mine-fossil-tooltip | Hide dirt tooltips in the Fossil Excavator, keep the useful ones | SH | done | low | S | done | PR #1214 (#1211), `mining.fossil_solver.hide_dirt` and `.hide_tiles`, off by default. |
+| mine-pristine-sizes | Sound on chosen Pristine sizes, adjusted for Mining Fiesta | CW | missing | low | S | next | Brief ready 2026-12-23 04:47 (G:\sbu-manager\briefs\mine-pristine-sizes.md). From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. |
 
 ### Foraging & hunting
 
@@ -884,6 +889,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-timite | Timite collection and activity tracker | SH | missing | med | M | done | #873, PR #880 (2026-12-22 01:22 run): `world.rift_timite`, learned evolution and expiry timers, pickaxe-aware Stop cue, no new patterns; needs a recording (pane ids, Time Gun repeats, timings). |
 | rift-race | Gunther race route | SH | done | low | S | done | PR #1144, #1125. Gunther in `world.races`, plus a particle switch in `world.rift_orbs`. Live check pending. |
 | rift-ubik | Ubik cube timer | SH | done | low | S | done | PR #1050 (#1044). `world.rift_ubik`. Needs recording. |
+| rift-horsezooka | Hide horses in the Rift while holding a Horsezooka | SH | missing | low | S | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs an api render rule. |
 
 ### Events (Diana/mythological, Jerry, Spooky, etc.)
 
@@ -938,6 +944,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
+| event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
 
 ### Waypoints & navigation
 

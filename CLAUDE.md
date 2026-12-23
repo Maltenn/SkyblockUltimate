@@ -118,6 +118,8 @@ Read the last one before picking up anything the other side started.
   (`items.shortbow_overlay`, adds the experimental `CooldownShades`), Harp lanes (`items.harp`, adds the experimental
   `Tooltips.hideMenu`), duplicate enchantments (adds the experimental `Tooltips.filterEnchantments`), Brewing Stand labels,
   Brood name tags, quiet Arachne chat and radio lines in the chat filter.
+- **Batch #1214 (2026-12-23):** Island NPCs on Stranded (`items.island_npcs`), pet level lines (in `items.pet_leveling`, off by
+  default), the Chicken Head egg (in `everyday.cooldowns`) and quiet Fossil Excavator tooltips (in `mining.fossil_solver`, off by default).
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
