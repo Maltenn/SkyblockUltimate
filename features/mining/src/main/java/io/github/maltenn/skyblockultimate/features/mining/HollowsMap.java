@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
@@ -35,6 +36,8 @@ public final class HollowsMap implements Feature {
     public static final Setting<Boolean> EXPLORED = Setting.toggle(ID + ".explored", true);
     public static final Setting<Boolean> COMPASS = Setting.toggle(ID + ".compass", true);
     public static final Setting<Boolean> SEARCH = Setting.toggle(ID + ".search", true);
+
+    public static final Setting<Boolean> TERRAIN = Setting.toggle(ID + ".terrain", true);
 
     static final ValueKey<String> CELL_VALUE = ValueKey.of(ID + "_cell", String.class);
     static final ValueKey<Long> WALKED = ValueKey.of(ID + "_explored", Long.class);
@@ -64,6 +67,10 @@ public final class HollowsMap implements Feature {
     private long bookVersion, exploredVersion, firstUntil;
     private int lastCell = -1, known;
     private boolean dirty, moved;
+    /** What the card shows, renewed once a second at most. */
+    private HollowsTerrain shown = HollowsTerrain.NONE;
+    private long nextTerrain;
+    private static final long TERRAIN_EVERY = 1000;
 
     @Override public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
@@ -84,7 +91,7 @@ public final class HollowsMap implements Feature {
         map.load(settings.get(AreaWalls.LEARNED));
         context.own((Subscription) this::clear);
         context.own(settings.onChange(AreaWalls.LEARNED, map::load));
-        for (var option : List.of(SHOW, CELL, ROTATE, PLACES, EXPLORED, COMPASS, SEARCH)) {
+        for (var option : List.of(SHOW, CELL, ROTATE, PLACES, EXPLORED, COMPASS, SEARCH, TERRAIN)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
@@ -111,6 +118,8 @@ public final class HollowsMap implements Feature {
         previous = null;
         lastMissing = null;
         lastCell = -1;
+        shown = HollowsTerrain.NONE;
+        nextTerrain = 0;
         moved = false;
         firstUntil = 0;
         cell.clear();
@@ -155,6 +164,7 @@ public final class HollowsMap implements Feature {
         book.keep(settings, now);
 
         var look = player.look().orElse(null);
+        terrain(tracking && settings.get(TERRAIN) ? book.terrain(server) : null, feet, look, now);
         String heading = look == null ? "" : HollowsMapModel.facing(look.yaw());
         int turn = look == null || !settings.get(ROTATE) ? HollowsMapModel.NORTH_UP : HollowsMapModel.turn(look.yaw());
         boolean below = feet.y() < map.floorY();
@@ -167,7 +177,7 @@ public final class HollowsMap implements Feature {
         if (previous != null && !dirty && revision == map.version() && bookVersion == book.version()
                 && exploredVersion == book.exploredVersion() && Objects.equals(lastMissing, missing)
                 && previous.player() == index && previous.turn() == turn && previous.heading().equals(heading) && previous.here() == here
-                && previous.below() == below && previous.wanted().equals(wanted) && previous.compass() == compass) return;
+                && (turn != HollowsMapModel.NORTH_UP || previous.terrain() == shown) && previous.below() == below && previous.wanted().equals(wanted) && previous.compass() == compass) return;
 
         if (revision != map.version()) {
             zones = HollowsGrid.zones(map);
@@ -184,7 +194,8 @@ public final class HollowsMap implements Feature {
         String summary = separator < 0 ? Objects.requireNonNullElse(missing, "") : missing.substring(0, separator);
         if (hint != null) summary = hint.crystal().display;
         var model = new HollowsMapModel(zones, visited, settings.get(PLACES) ? HollowsMapModel.pins(spots, feet, turn) : List.of(),
-                compass, index, heading, here, below, wanted, settings.get(CELL).intValue(), hint, summary, tracking, turn);
+                compass, index, heading, here, below, wanted, settings.get(CELL).intValue(), hint, summary, tracking, turn,
+                turn == HollowsMapModel.NORTH_UP ? shown : HollowsTerrain.NONE);
         if (!model.equals(previous)) card.set(model);
         previous = model;
         lastMissing = missing;
@@ -192,6 +203,19 @@ public final class HollowsMap implements Feature {
         bookVersion = book.version();
         exploredVersion = book.exploredVersion();
         dirty = false;
+    }
+
+    /** One line along the crosshair, never a search through blocks. */
+    private void terrain(HollowsTerrain terrain, Vec3 feet, Look look, long now) {
+        if (terrain == null) {
+            shown = HollowsTerrain.NONE;
+            return;
+        }
+        var ray = player.aimAvailable() && !player.blinded() ? look : null;
+        terrain.see(feet, ray, ray == null ? null : player.aim(HollowsTerrain.REACH).orElse(null), map.floorY());
+        if (shown != HollowsTerrain.NONE && (now < nextTerrain || shown.version() == terrain.version())) return;
+        nextTerrain = now + TERRAIN_EVERY;
+        shown = terrain.copy();
     }
 
     private int compass(Map<HollowsPlace, HollowsBook.Spot> spots) {

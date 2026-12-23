@@ -30,6 +30,9 @@ class HollowsMapTest {
     private Values values;
     private Settings settings;
     private Vec3 feet = new Vec3(300, 100, 300);
+    private Look look = new Look(0, 0);
+    private Vec3 wall;
+    private int rays;
     private long now;
     private int changes;
 
@@ -45,7 +48,12 @@ class HollowsMapTest {
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
             @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
-            @Override public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
+            @Override public Optional<Look> look() { return Optional.of(look); }
+            @Override public boolean aimAvailable() { return true; }
+            @Override public Optional<Vec3> aim(double reach) {
+                rays++;
+                return Optional.ofNullable(wall);
+            }
         });
         game.services().triggers().listen(CHANGED, data -> changes++);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
@@ -188,5 +196,70 @@ class HollowsMapTest {
         // Yaw 0 looks south.
         assertEquals(12, sample().turn());
         assertTrue(HollowsMapCard.render(sample(), false).toString().contains("N↓"));
+    }
+
+    private static int seen(HollowsTerrain terrain) {
+        int count = 0;
+        for (int i = 0; i < HollowsTerrain.TOTAL; i++) if (terrain.level(i) > 0) count++;
+        return count;
+    }
+
+    @Test void cavesAreLearnedWithOneLinePerSampleAndKeptPerLobby() {
+        wall = feet.add(0, 1.62, 13);
+        var first = sample();
+        assertEquals(1, rays);
+        int near = seen(first.terrain());
+        assertEquals(1, first.terrain().level(HollowsTerrain.index(300, 300)));
+        assertEquals(1, first.terrain().level(HollowsTerrain.index(300, 312)));
+        assertEquals(0, first.terrain().level(HollowsTerrain.index(300, 320)), "nothing behind the wall");
+        wall = null;
+        look = new Look(-90, 0);
+        assertSame(first.terrain(), sample().terrain(), "at most one new picture a second");
+        now += 1000;
+        var second = sample();
+        assertTrue(seen(second.terrain()) > near);
+        assertEquals(0, second.terrain().level(HollowsTerrain.index(300 + HollowsTerrain.REACH + 8, 300)));
+        lobby("mini34C");
+        wall = feet.add(0, 1.62, 1);
+        assertEquals(1, seen(sample().terrain()));
+        lobby("mini12B");
+        assertEquals(seen(second.terrain()), seen(sample().terrain()));
+        settings.set(HollowsMap.TERRAIN, false);
+        int before = rays;
+        assertSame(HollowsTerrain.NONE, sample().terrain());
+        assertEquals(before, rays);
+        settings.set(HollowsMap.TERRAIN, true);
+        settings.set(HollowsMap.EXPLORED, false);
+        assertSame(HollowsTerrain.NONE, sample().terrain());
+        settings.set(HollowsMap.EXPLORED, true);
+        settings.set(HollowsMap.ROTATE, true);
+        assertSame(HollowsTerrain.NONE, sample().terrain(), "a turned map keeps whole cells");
+    }
+
+    @Test void magmaFieldsAreTheirOwnLayer() {
+        wall = feet.add(0, 1.62, 1);
+        sample();
+        feet = new Vec3(300, 50, 340);
+        wall = feet.add(0, 1.62, 1);
+        now += 1000;
+        var below = sample();
+        int magma = HollowsTerrain.index(300, 340), cave = HollowsTerrain.index(300, 300);
+        assertTrue(below.terrain().magma(magma));
+        assertEquals(0, below.terrain().level(magma));
+        assertNotEquals(below.square(cave), new HollowsMapModel(below.zones(), below.walked(), below.pins(), -1, 0, "", below.here(), false,
+                "", 3, null, "", true, HollowsMapModel.NORTH_UP, below.terrain()).square(cave));
+    }
+
+    @Test void cavesSurviveAWarpAndARestart(@TempDir Path other) {
+        wall = feet.add(0, 1.62, 20);
+        int count = seen(sample().terrain());
+        game.warp("mini99", "hub", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        game.ticks(20);
+        String saved = settings.get(HollowsBook.SAVED);
+        assertTrue(saved.contains("|~"), "written when leaving");
+        var book = new HollowsBook();
+        book.load(saved, now);
+        assertEquals(count, seen(book.terrain("m12B")));
+        assertEquals(saved, book.save(now));
     }
 }

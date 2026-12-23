@@ -33,6 +33,7 @@ goblin queen den location > mining.hollows_locations
 share mines of divan coords > mining.hollows_locations
 crystal hollows map > mining.hollows_map
 ch map > mining.hollows_map
+crystal hollows terrain > mining.hollows_map
 heart of the mountain disabled perks > mining.hotm
 hotm upgrade cost > mining.hotm_cost
 how much powder to max perk > mining.hotm_cost
