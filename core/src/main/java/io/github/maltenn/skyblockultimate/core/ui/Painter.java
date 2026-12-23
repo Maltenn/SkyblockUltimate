@@ -38,6 +38,14 @@ public interface Painter {
 
     void popClip();
 
+    /**
+     * Everything after this lies over everything before it. Drawing is the same without it, but the game
+     * compares each icon and text with all of its layer, so a screen with hundreds of them starts a new
+     * layer every hundred or so.
+     */
+    default void layer() {
+    }
+
     /** Moves and scales everything drawn until the matching {@link #popTransform()}. */
     void pushTransform(float translateX, float translateY, float scale);
 

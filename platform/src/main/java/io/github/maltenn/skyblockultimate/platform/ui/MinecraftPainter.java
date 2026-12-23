@@ -658,6 +658,11 @@ public final class MinecraftPainter implements Painter {
     }
 
     @Override
+    public void layer() {
+        graphics.nextStratum();
+    }
+
+    @Override
     public void pushTransform(float translateX, float translateY, float scale) {
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();

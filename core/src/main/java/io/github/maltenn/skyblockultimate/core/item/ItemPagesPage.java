@@ -51,6 +51,8 @@ public final class ItemPagesPage extends Component {
     /** Slots as large as the game's, or without a gap where that fits one more page beside the others. */
     static final float CELL = 18, SMALL_CELL = 16;
     private static final float FIELD = 130;
+    /** Pages drawn on one layer of the game's. */
+    private static final int BATCH = 3;
     private static final double GLIDE_MS = 45;
     private static final int VEIL = 0xC0000000;
 
@@ -248,7 +250,7 @@ public final class ItemPagesPage extends Component {
     public String hint() {
         if (active == null) return "";
         Page at = shown.pages().get(active.page);
-        return at.opens() ? (keys ? "Enter" : "Click") + " · Open " + at.title() : at.hint();
+        return at.opens() ? (keys ? "Enter" : "Click") + " · Open " + at.title() : at.closed();
     }
 
     /** Where the keys point, for the tooltip; empty while the pointer does. */
@@ -501,14 +503,9 @@ public final class ItemPagesPage extends Component {
         int first = 0, end = places.length;
         while (first < end && pageRect(first).bottom() <= view.y()) first++;
         while (end > first && pageRect(end - 1).y() >= view.bottom()) end--;
-        // One kind after the other over all pages: the game sorts what overlaps into layers, and hundreds
-        // of icons, veils and numbers in turns cost it far more than each kind at once.
-        for (int i = first; i < end; i++) well(out, theme, i, pageRect(i));
-        for (int i = first; i < end; i++) items(out, theme, i, pageRect(i), Part.ICON);
-        for (int i = first; i < end; i++) items(out, theme, i, pageRect(i), Part.VEIL);
-        for (int i = first; i < end; i++) {
-            items(out, theme, i, pageRect(i), Part.COUNT);
-            title(out, i, pageRect(i));
+        for (int i = first; i < end; i += BATCH) {
+            if (i > first) out.layer();
+            pages(out, theme, i, Math.min(end, i + BATCH));
         }
         if (keys && active != null) {
             Rect ring = cellRect(active);
@@ -520,6 +517,17 @@ public final class ItemPagesPage extends Component {
             boolean hot = dragging || overThumb(mouseX, mouseY);
             out.fillRect(thumb.x(), thumb.y(), thumb.width(), thumb.height(), 0,
                     theme.color(hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED));
+        }
+    }
+
+    /** One kind after the other: in turns, icons, veils and numbers would need a layer each for the game. */
+    private void pages(DrawList out, Theme theme, int first, int end) {
+        for (int i = first; i < end; i++) well(out, theme, i, pageRect(i));
+        for (int i = first; i < end; i++) items(out, theme, i, pageRect(i), Part.ICON);
+        for (int i = first; i < end; i++) items(out, theme, i, pageRect(i), Part.VEIL);
+        for (int i = first; i < end; i++) {
+            items(out, theme, i, pageRect(i), Part.COUNT);
+            title(out, i, pageRect(i));
         }
     }
 
@@ -576,7 +584,7 @@ public final class ItemPagesPage extends Component {
     private void title(DrawList out, int index, Rect at) {
         Page p = shown.pages().get(index);
         boolean lit = lit(index);
-        String note = lit ? p.hint() : p.note();
+        String note = !lit ? p.note() : !p.opens() ? p.closed() : keys ? "Enter to open" : "Click to open";
         float noteWidth = context.measurer().width(note, TextStyle.CAPTION);
         ColorRef noteColor = lit && p.opens() ? ThemeTokens.ACCENT_TEXT
                 : !lit && p.tone() != Tone.NEUTRAL ? p.tone().text() : ThemeTokens.TEXT_MUTED;
@@ -625,6 +633,6 @@ public final class ItemPagesPage extends Component {
                 if (at.found().isPresent() && !at.found().get().contains(active.place)) text.append(", no match");
             }
         }
-        return text.append(at.opens() ? ". Enter opens the page" : ". " + at.hint()).toString();
+        return text.append(at.opens() ? ". Enter opens the page" : ". " + at.closed()).toString();
     }
 }

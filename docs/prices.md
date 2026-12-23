@@ -1923,16 +1923,28 @@ Storage menu lists that nobody has looked into, so "Not found" is never more cer
 menu: amber means full, pale means never opened. The Storage menu itself gets no buttons, since its icons are
 the buttons.
 
-**`/sbu storage [words]`** shows the same from anywhere: all pages, results merged over pages with the count and
-age for each place, or the inside of one page (right click). A left click opens the page with the most of it and
-leaves the words in the search box, so the item is outlined there. Names in your storage are suggested.
+**`/sbu storage [words]`** shows every page at once from anywhere: one scrolling view with each Ender Chest page,
+backpack and Rift Storage page as its real item grid, with its free slots and age (amber from
+`items.storage_preview.stale_hours` on). Pages never opened stand at the end as a title line that says so, also
+while searching, since the item could be in one. Typing searches: pages without a match go, the other items on the
+rest are dimmed. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
+words in the search box, so the item is outlined there. Names in your storage are suggested.
+
+Three pages stand side by side at 480 x 270 (GUI scale 4 at 1920 x 1080), five at scale 2, and all 27 are in view
+at scale 1. Keys: type to search, Tab, Down or Enter goes to the first match, Tab to the next page, arrows from slot to slot, Enter opens the page, Shift+Tab goes back to the box and the
+button, Page Up and Down scroll, Escape closes. The narrator reads the page, the slot and the item.
+
+**List** (the button beside the search box, remembered as `items.storage.grid`) shows the results merged over pages
+instead, with the count and age for each place, or the inside of one page (right click). There a left click opens the
+page with the most of it. *Every page at once* switches back.
 
 One press sends one command, `/enderchest <n>` or `/backpack <n>`, through the shared sender. No menu slot is ever
-clicked. Rift Storage has no known command and the Rift allows none of the others: there a left click looks inside
-the remembered page instead. The words are those of the search box: see `items.search` above.
+clicked. Rift Storage has no known command and the Rift allows none of the others: there a page says so when it is
+pointed at, and in the list a left click looks inside the remembered page instead. The words are those of the search box: see `items.search` above.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
+| `items.storage.grid` | on | `/sbu storage` shows every page at once; off: the list |
 | `items.storage.panel` | on | What the search box finds, beside the menu |
 | `items.storage.buttons` | on | Page buttons beside an open page |
 | `items.storage.rows` | 8 (4 to 16) | Lines of pages and items at most |

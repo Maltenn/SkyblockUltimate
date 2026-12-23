@@ -111,6 +111,11 @@ public final class AlphaPainter implements Painter {
     }
 
     @Override
+    public void layer() {
+        target.layer();
+    }
+
+    @Override
     public float ambientDrift() {
         return target.ambientDrift();
     }

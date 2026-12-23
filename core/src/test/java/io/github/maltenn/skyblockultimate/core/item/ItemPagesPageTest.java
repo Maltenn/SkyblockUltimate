@@ -52,11 +52,11 @@ class ItemPagesPageTest {
 
     private static Page full(int slot, Optional<Set<Integer>> found) {
         return new Page(slot, "Page " + slot, "Full · 2h", Tone.NEUTRAL, 45,
-                IntStream.range(0, 45).mapToObj(i -> new Item(i, "ITEM_" + slot, 64)).toList(), found, true, "Click to open");
+                IntStream.range(0, 45).mapToObj(i -> new Item(i, "ITEM_" + slot, 64)).toList(), found, "");
     }
 
     private static Page unseen(int slot) {
-        return new Page(slot, "Page " + slot, "Never opened", Tone.NEUTRAL, 0, List.of(), Optional.empty(), true, "Click to open");
+        return new Page(slot, "Page " + slot, "Never opened", Tone.NEUTRAL, 0, List.of(), Optional.empty(), "");
     }
 
     private static ItemPages pages(List<Page> pages) {
@@ -149,7 +149,7 @@ class ItemPagesPageTest {
     @Test
     void aPageThatCannotOpenIgnoresThePress() {
         var closed = new Page(3, "Rift Storage 1", "44 free · 1d", Tone.WARNING, 45, List.of(new Item(0, "DIAMOND", 1)),
-                Optional.empty(), false, "Opens in the Rift");
+                Optional.empty(), "Opens in the Rift");
         open(480, 270, pages(List.of(closed)));
         click(page.pageRect(0), 5, 20);
         assertTrue(asked.isEmpty());

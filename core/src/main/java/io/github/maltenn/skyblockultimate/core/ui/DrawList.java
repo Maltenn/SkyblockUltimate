@@ -29,6 +29,7 @@ public final class DrawList implements Painter {
     private static final int GRAIN = 12;
     private static final int SHADOW = 13;
     private static final int DRIFT = 14;
+    private static final int LAYER = 15;
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private int[] ops = new int[16];
@@ -130,6 +131,11 @@ public final class DrawList implements Painter {
     @Override
     public void popClip() {
         op(UNCLIP);
+    }
+
+    @Override
+    public void layer() {
+        op(LAYER);
     }
 
     @Override
@@ -265,6 +271,7 @@ public final class DrawList implements Painter {
                     fi += 4;
                 }
                 case UNCLIP -> painter.popClip();
+                case LAYER -> painter.layer();
                 case TRANSFORM -> {
                     painter.pushTransform(fl[fi], fl[fi + 1], fl[fi + 2]);
                     fi += 3;

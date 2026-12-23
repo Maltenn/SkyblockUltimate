@@ -15,6 +15,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -207,14 +209,18 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         boolean open = context.computeOnClient(c -> all(c) != null && all(c).pages().pages().size() == 27);
         check.accept("/sbu storage shows every page at once" + at, open);
         if (!open) return;
-        var meter = context.computeOnClient(c -> CostMeter.start());
-        context.waitTicks(40);
+        // Many frames in a row on a sheet of their own: the machine that runs this draws too few to warm up.
         var cost = context.computeOnClient(c -> {
+            CostMeter meter = null;
+            for (int frame = 0; frame < 900; frame++) {
+                if (frame == 600) meter = CostMeter.start();
+                c.gui.screen().extractRenderState(new GuiGraphicsExtractor(c, new GuiRenderState(), 0, 0));
+            }
             CostMeter.stop(meter);
             return meter.costs("").stream().filter(sum -> sum.owner().equals(ItemPagesScreen.COST)).findFirst().orElseThrow();
         });
         System.out.println("Every page" + at + ": " + cost.nanos() / cost.calls() / 1000 + " µs and "
-                + cost.bytes() / cost.calls() + " bytes a frame over " + cost.calls() + " frames, " + context.computeOnClient(c -> c.getFps()) + " fps");
+                + cost.bytes() / cost.calls() + " bytes a frame over " + cost.calls() + " frames, " + context.computeOnClient(c -> c.getFps()) + " fps on screen");
         sent.clear();
         point(context.computeOnClient(c -> {
             Rect page = all(c).pageRect(1);

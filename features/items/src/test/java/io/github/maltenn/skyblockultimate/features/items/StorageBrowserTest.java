@@ -177,7 +177,7 @@ class StorageBrowserTest {
         warp("rift", 1);
         command("");
         assertFalse(page("Backpack 4").opens());
-        assertEquals("Not from the Rift", page("Backpack 4").hint());
+        assertEquals("Not from the Rift", page("Backpack 4").closed());
         assertTrue(screen.command(page("Backpack 4").slot()).isEmpty());
     }
 

@@ -167,7 +167,7 @@ final class StorageMenu implements ClientMenus.Model {
         for (var id : store.unseen()) {
             targets.put(place(id), id);
             pages.add(new ItemPages.Page(place(id), id.label(), "Never opened", Tone.NEUTRAL, 0, List.of(),
-                    Optional.empty(), opens(id), hint(id)));
+                    Optional.empty(), closed(id)));
         }
         actions.put(VIEW, () -> view(false));
         return new ItemPages(summary, words.isBlank() ? "Open your storage once" : "Not found", pages,
@@ -188,13 +188,12 @@ final class StorageMenu implements ClientMenus.Model {
                 .orElseGet(() -> page.full() ? "Full" : page.free() + " free");
         return new ItemPages.Page(place(id), id.label(), about + " · " + StorageCard.age(age),
                 age > StorageBrowser.stale(settings) ? Tone.WARNING : Tone.NEUTRAL, page.size(), known.items, found,
-                opens(id), hint(id));
+                closed(id));
     }
 
-    private boolean opens(PageId id) { return id.open().isPresent() && !drawnRift; }
-
-    private String hint(PageId id) {
-        return opens(id) ? "Click to open" : id.kind() == Kind.RIFT ? "Opens in the Rift" : "Not from the Rift";
+    /** Why no press opens it, or nothing. */
+    private String closed(PageId id) {
+        return id.open().isPresent() && !drawnRift ? "" : id.kind() == Kind.RIFT ? "Opens in the Rift" : "Not from the Rift";
     }
 
     @Override public Optional<ItemTip> tip(int page, int place) {

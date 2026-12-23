@@ -429,7 +429,13 @@ The vanilla container skin applies as configured. These screens bypass live menu
 and have no server inventory actions. A model that returns `searchText()` gets a search box above
 the menu and hears each change through `search(text)`. A model that returns `command(slot)` lets a left
 click there send that one command: the platform checks it like a menu button, sends it through the shared
-rate limit, calls `sent(slot)` and closes the screen.
+rate limit, calls `sent(slot)` and closes the screen. A model that returns `pages()` (`ItemPages`) is shown as many
+item grids in one scrolling sheet instead of a chest, with the same search, clicks and commands; `tip(page, place)`
+is asked for the item pointed at. The sheet is `core.item.ItemPagesPage`: it lays out only when the pages or the
+window change, records only pages in view, and draws one kind of thing after the other (wells, icons, veils,
+numbers) with a new `Painter.layer()` every three pages, because the game compares every element with those before it
+on its layer. An item id may name a
+stand-in after a bar (`NEW_SWORD|minecraft:iron_sword`).
 
 Experimental `api.item.MenuSearch` gives features the words in the search box over menus and the same
 reading of words for items they remember. Panels are asked again when the words change.

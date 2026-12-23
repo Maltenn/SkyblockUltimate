@@ -31,22 +31,25 @@ public record ItemPages(String summary, String empty, List<Page> pages, Optional
      *     as long as the screen is open
      * @param size how many slots it has, 0 when nobody knows what is in it
      * @param found places of the items that match the search, which dims the others; empty without a search
-     * @param opens whether a press opens it
-     * @param hint shown in place of the note while the page is pointed at: what a press does, or why none can
+     * @param closed why no press opens it, shown in place of the note while it is pointed at; empty when one does
      */
     @Experimental
     public record Page(int slot, String title, String note, Tone tone, int size, List<Item> items,
-                       Optional<Set<Integer>> found, boolean opens, String hint) {
+                       Optional<Set<Integer>> found, String closed) {
         public Page {
             Objects.requireNonNull(title, "title");
             Objects.requireNonNull(note, "note");
             Objects.requireNonNull(tone, "tone");
-            Objects.requireNonNull(hint, "hint");
+            Objects.requireNonNull(closed, "closed");
             items = List.copyOf(items);
             found = found.map(Set::copyOf);
             if (size < 0 || items.stream().anyMatch(item -> item.place() < 0 || item.place() >= size)) {
                 throw new IllegalArgumentException("Item outside its page");
             }
+        }
+
+        public boolean opens() {
+            return closed.isEmpty();
         }
     }
 
