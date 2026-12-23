@@ -142,6 +142,9 @@ final class StoragePlaces {
     private Elsewhere last;
     private long lastVersion = -1;
     private long lastStore = -1;
+    /** The block the player stood on, null away from home. */
+    private Vec3 lastFeet;
+    private boolean repriced;
 
     StoragePlaces(FeatureContext context, StorageStore store, MenuSearch search) {
         this.store = store;
@@ -169,8 +172,8 @@ final class StoragePlaces {
 
     /** New prices change worth, and names known only by id. */
     void repriced() {
-        shelves.clear();
-        version++;
+        // What is known stays until the next look, so an open view does not go empty in between.
+        repriced = true;
     }
 
     /**
@@ -179,6 +182,8 @@ final class StoragePlaces {
      * @param carried false beside an open menu, where what the player holds is on the screen anyway
      */
     void look(boolean carried, boolean rift) {
+        if (repriced) shelves.clear();
+        repriced = false;
         var held = carried ? held() : List.<SkyblockItem>of();
         var equipment = values.get(KeptItems.EQUIPMENT).filter(all -> !all.items().isEmpty()).orElse(null);
         boolean dressed = ARMOR.stream().anyMatch(key -> values.get(key).isPresent());
@@ -316,11 +321,14 @@ final class StoragePlaces {
     }
 
     Elsewhere find(String words) {
-        if (last != null && lastVersion == version && lastStore == store.version() && last.words.equals(words)) return last;
+        Vec3 feet = atHome() ? player.feet().orElse(null) : null;
+        Vec3 block = feet == null ? null : new Vec3(Math.floor(feet.x()), Math.floor(feet.y()), Math.floor(feet.z()));
+        if (last != null && lastVersion == version && lastStore == store.version() && Objects.equals(lastFeet, block)
+                && last.words.equals(words)) return last;
+        lastFeet = block;
         lastVersion = version;
         lastStore = store.version();
         var filter = search.filter(words);
-        Vec3 feet = atHome() ? player.feet().orElse(null) : null;
         var sections = new ArrayList<Section>();
         int spots = 0;
         long items = 0;

@@ -412,6 +412,31 @@ class PetLevelProfitTest {
     }
 
     @Test
+    void petsSeenBeforeTheProfileIdAfterAWarpCount() {
+        String id = "00000000-0000-0000-0000-000000000003";
+        game.warp("mini1A", "hub", "Pear", id);
+        levelLines(2);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        see(pet("BEE", 0));
+        var values = game.session().values();
+        values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
+        values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
+        chat("You are playing on profile: Pear");
+        chat("Profile ID: " + id);
+        assertEquals(42650000L, values.get(PetLevelProfit.ACTIVE_GAIN).orElseThrow(), "the active pet is still known");
+        chat("Your Blue Whale leveled up to level 90!");
+        assertEquals("line: Blue Whale 90 · " + left("BLUE_WHALE", 90), told().getLast());
+        now = now.plusSeconds(3);
+        chat("Your Bee leveled up to level 12!");
+        assertEquals("line: Bee 12 · " + left("BEE", 12), told().getLast());
+        game.warp("mini3A", "hub", "Pear", id);
+        chat("Your Bee leveled up to level 13!");
+        assertEquals("line: Bee 13 · " + left("BEE", 13), told().getLast(), "and it was saved");
+    }
+
+    @Test
     void menuObservationsStayOnTheirProfile() {
         chat("You are playing on profile: Pear");
         chat("Profile ID: 00000000-0000-0000-0000-000000000003");
@@ -438,6 +463,8 @@ class PetLevelProfitTest {
 
     @Test
     void activeAndMarketValues() {
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000004");
         var values = game.session().values();
         values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
         values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");

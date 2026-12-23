@@ -41,21 +41,20 @@ final class AliasBook {
         return text;
     }
 
-    // One name and its command per line. Reject a damaged book as a whole.
+    /**
+     * One name and its command per line. A line that cannot be used (damaged, or a name reserved since) is left out
+     * alone: the next change saves what this returns, so dropping the rest with it would delete the player's list.
+     */
     static Map<String, String> custom(String saved) {
         var result = new LinkedHashMap<String, String>();
-        if (saved.isEmpty()) return result;
-        try {
-            for (String row : saved.split("\n", -1)) {
-                int space = row.indexOf(' ');
-                if (space < 1 || result.size() >= LIMIT) throw new IllegalArgumentException();
-                String name = row.substring(0, space);
-                if (!allowed(name) || result.put(name, target(row.substring(space + 1))) != null) {
-                    throw new IllegalArgumentException();
-                }
+        for (String row : saved.split("\n", -1)) {
+            int space = row.indexOf(' ');
+            if (space < 1 || result.size() >= LIMIT || !allowed(row.substring(0, space))) continue;
+            try {
+                result.putIfAbsent(row.substring(0, space), target(row.substring(space + 1)));
+            } catch (IllegalArgumentException damaged) {
+                // this line only
             }
-        } catch (IllegalArgumentException invalid) {
-            result.clear();
         }
         return result;
     }
