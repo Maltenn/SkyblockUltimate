@@ -15,21 +15,63 @@ public final class PrivacyDesk {
     private final Path folder;
     private final InstantSource clock;
     private final Consumer<String> say;
+    private final Consumer<String> agree;
     private final Runnable switchOff;
+    private boolean reminded;
     private Instant confirmUntil = Instant.MIN;
 
-    PrivacyDesk(BackendClient backend, Path folder, InstantSource clock, Consumer<String> say, Runnable switchOff) {
+    PrivacyDesk(BackendClient backend, Path folder, InstantSource clock, Consumer<String> say, Consumer<String> agree, Runnable switchOff) {
         this.backend = backend;
         this.folder = folder;
         this.clock = clock;
         this.say = say;
+        this.agree = agree;
         this.switchOff = switchOff;
     }
 
     public void overview() {
-        say.accept("Online features: " + backend.status() + ". Signing in is like joining a server: your game asks"
-                + " Mojang to vouch for you. Your login token goes only to Mojang, never to us.");
+        say.accept("Online features: " + backend.status() + ".");
+        var place = backend.place();
+        if (place.isEmpty()) {
+            say.accept("There is no online service yet. Nothing is sent, on or off.");
+            return;
+        }
+        explain(place.get());
         say.accept("/sbu privacy export, delete or leaderboard on|off");
+    }
+
+    /** Switched on, but never asked: says so once a game, and nothing is sent meanwhile. */
+    void remind() {
+        if (backend.needsConsent()) {
+            if (!reminded) {
+                reminded = true;
+                backend.place().ifPresent(this::explain);
+            }
+        } else {
+            reminded = false;
+        }
+    }
+
+    private void explain(String place) {
+        say.accept("Our server " + place + " gets your Minecraft name and account id, the account ids of players"
+                + " near you when their cosmetics are shown, and what you ask it for. It also sees your IP address.");
+        say.accept("Your game asks Mojang to vouch for you, as when joining a server. Your login token goes only to"
+                + " Mojang, never to us.");
+        if (backend.needsConsent()) {
+            say.accept("Nothing is sent until you agree: /sbu privacy agree");
+        }
+    }
+
+    public void agree() {
+        var place = backend.place();
+        if (place.isEmpty()) {
+            say.accept(BackendException.Kind.NO_ADDRESS.text);
+        } else if (!backend.needsConsent()) {
+            say.accept("Online features: " + backend.status() + ".");
+        } else {
+            agree.accept(place.get());
+            say.accept("Agreed. To stop, switch Online features off or type /sbu privacy delete.");
+        }
     }
 
     public void export() {

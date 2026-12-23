@@ -23,7 +23,7 @@ final class MenuFocusRules {
         /** Whether Hypixel's item list, which holds the NPC and Motes prices, knows this id. */
         default boolean listed(String id) { return false; }
         default OptionalDouble npc(String id) { return OptionalDouble.empty(); }
-        /** Changes when Hypixel's item list does: it loads without an event. */
+        /** Changes when Hypixel's item list or the kind of profile does: both come without an event. */
         default long version() { return 0; }
         default OptionalDouble motes(String id) { return OptionalDouble.empty(); }
         /** Coins for one at the Bazaar, empty on profiles that cannot sell there. */

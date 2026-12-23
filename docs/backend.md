@@ -343,6 +343,9 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
 - **Never in the way:** one background thread for all requests, 10 seconds at most for each, no redirects. After an
   error, requests nobody typed wait 30 seconds, doubling up to 30 minutes; a `Retry-After` counts for typed ones too.
   One log line when the kind of trouble changes.
+- **The switch alone sends nothing.** With an address built in, the player is told in chat what goes to which
+  address and agrees with `/sbu privacy agree`. The agreement is for that one address, so a switch set while nothing was
+  open, or a changed address, asks again. Deleting the account takes it back.
 - **Signs in only when something is asked**, not at start: no feature that needs it, no sign-in. The session lives in
   memory, is renewed 5 minutes before its end and once when the server answers 401. A wrong PC clock cannot cause more
   than one sign-in per 5 minutes.
@@ -357,7 +360,7 @@ fake server on the same PC (`BackendClientTest`), never yet against the Worker o
   `PartyFinder.load(activity)` with the value `party.listings` (one snapshot; live updates come with #100).
 
 To turn it on: deploy (tools/backend/README.md), the privacy notice and #102, then put the address in
-`BackendAddress.ADDRESS` and take "Not open yet" out of the feature's description.
+`BackendAddress.ADDRESS` (all of this is Marc's decision) and take "Not open yet: nothing is sent" out of the feature's description.
 
 Not built yet (follow-up issues): the cosmetics renderer, the finder screen with its WebSocket (#100),
 progress sync from the mod, Discord slash commands for the admin API, unlocking

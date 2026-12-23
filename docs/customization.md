@@ -684,7 +684,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 /sbu values            (every value you can use, with its current value)
 /sbu values event      (only names containing "event")
 /sbu diagnostics       (show mod health and copy a scrubbed report)
-/sbu privacy           (your online data: export, delete, leaderboard on|off)
+/sbu privacy           (your online data: what is sent; agree, export, delete, leaderboard on|off)
 ```
 
 ` | ` separates lines. A placeholder is `{name}` or `{name:format}`; formats: `short` (1.2M),

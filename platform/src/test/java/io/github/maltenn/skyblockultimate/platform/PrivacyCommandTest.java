@@ -15,7 +15,7 @@ class PrivacyCommandTest {
         var status = dispatcher.register(SbuCommands.build(null)).getChild("status").getCommand();
         dispatcher.register(PrivacyCommand.build(null));
         assertSame(status, dispatcher.getRoot().getChild("sbu").getChild("status").getCommand());
-        for (String path : List.of("", " export", " delete", " delete confirm", " leaderboard", " leaderboard on",
+        for (String path : List.of("", " agree", " export", " delete", " delete confirm", " leaderboard", " leaderboard on",
                 " leaderboard off")) {
             assertNotNull(dispatcher.findNode(List.of(("sbu privacy" + path).split(" "))).getCommand(), path);
         }
