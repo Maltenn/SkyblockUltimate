@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -24,11 +25,13 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * Farming rate (#120): from the held farming tool's counter
@@ -109,6 +112,8 @@ public final class FarmingRate implements Feature {
     private Optional<Crop> crop = Optional.empty();
     private Instant lastChange;
     private String tool;
+    private final Map<String, Optional<SlotDecoration>> icons = new HashMap<>();
+    private Pattern iconPattern;
     private FarmIncome income = new FarmIncome(new java.util.HashMap<>());
 
     private void reset() {
@@ -204,16 +209,17 @@ public final class FarmingRate implements Feature {
         });
         Consumer<Menu> readMenu = menu -> {
             if (menu.type().equals("crop_milestones")) {
-                menu.items().forEach(item -> milestones.menu(item.name(), item.lore()));
+                var page = new CropMilestones.Page();
+                menu.items().forEach(item -> milestones.menu(item.name(), item.lore(), page));
                 publish.run();
             }
         };
         context.service(SkyblockState.class).menu().ifPresent(readMenu);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(readMenu));
         SlotOverlays overlays = context.service(SlotOverlays.class);
-        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> CropMilestones.icon(name, menu)));
+        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, menu)));
         context.own(overlays.add(context.featureId(), (item, menu) ->
-                menu.flatMap(m -> CropMilestones.icon(item.name(), m))));
+                menu.flatMap(m -> icon(item.name(), m))));
         onHeld(values.get(SkyblockValues.HELD_ITEM), clock.instant());
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> {
             Instant now = clock.instant();
@@ -230,6 +236,22 @@ public final class FarmingRate implements Feature {
             source.set(value);
             publish.run();
         }));
+    }
+
+    /** The registry asks again after every tick; a name keeps its tier. */
+    private Optional<SlotDecoration> icon(String name, Menu menu) {
+        if (!menu.type().equals("crop_milestones")) return Optional.empty();
+        var expression = GardenPatterns.ICON.compiled();
+        if (iconPattern != expression || icons.size() >= 128) {
+            iconPattern = expression;
+            icons.clear();
+        }
+        var known = icons.get(name);
+        if (known == null) {
+            known = CropMilestones.icon(name, menu);
+            icons.put(name, known);
+        }
+        return known;
     }
 
     long onHeld(Optional<SkyblockItem> held, Instant now) {

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.RecipePlan;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -121,16 +122,33 @@ final class VisitorStockBook {
         return name;
     }
 
-    private static String byName(String name) { return "name:" + name.toLowerCase(Locale.ROOT); }
+    static String byName(String name) { return "name:" + name.toLowerCase(Locale.ROOT); }
 
-    static Map<String, Long> count(InventorySnapshot snapshot) {
+    private static final int SLOTS = 36;
+
+    /** Whether both snapshots {@link #count} the same, slot by slot. */
+    static boolean sameCounts(InventorySnapshot a, InventorySnapshot b) {
+        for (int slot = 0; slot < SLOTS; slot++) {
+            var old = a.slots().get(slot);
+            var item = b.slots().get(slot);
+            if (old == item) continue;
+            if (old == null || item == null || old.count() != item.count() || !old.id().equals(item.id())
+                    || !old.name().equals(item.name())) return false;
+        }
+        return true;
+    }
+
+    /** @param names gives {@link #byName} */
+    static Map<String, Long> count(InventorySnapshot snapshot, TextMemo<String> names) {
         Map<String, Long> counts = new HashMap<>();
-        for (var item : snapshot.slots().values()) {
-            if (item.count() <= 0) continue;
+        for (int slot = 0; slot < SLOTS; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item == null || item.count() <= 0) continue;
             if (!item.id().isBlank()) counts.merge(item.id(), (long) item.count(), Math::addExact);
             if (!item.name().isBlank()) {
-                counts.merge(byName(item.name()), (long) item.count(), Math::addExact);
-                if (item.id().isBlank()) counts.merge("unresolved:" + byName(item.name()),
+                String key = names.get(item.name());
+                counts.merge(key, (long) item.count(), Math::addExact);
+                if (item.id().isBlank()) counts.merge("unresolved:" + key,
                         (long) item.count(), Math::addExact);
             }
         }
@@ -179,6 +197,7 @@ final class VisitorStockBook {
 
     Result calculate(Map<String, Long> inventory, SackStock sacks, Prices prices, boolean order,
                      long now, long hours, String skip, Recipes recipes, int depth) {
+        freshUntil = nextHour(sacks, now);
         var excluded = Arrays.stream(skip.split(",")).map(VisitorStockBook::clean)
                 .map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
         var names = new LinkedHashSet<>(queue);
@@ -265,6 +284,22 @@ final class VisitorStockBook {
     private record Planned(Map<String, Visitor> visitors, Map<String, Long> raw) {}
     private Inputs cached;
     private Planned planned;
+
+    private static final long HOUR = 3_600_000L;
+    private long freshUntil = Long.MAX_VALUE;
+
+    /** When the last result starts to read differently without news: a sack reading is an hour older then. */
+    long freshUntil() { return freshUntil; }
+
+    private static long nextHour(SackStock sacks, long now) {
+        long next = Long.MAX_VALUE;
+        for (var entry : sacks.entries()) {
+            // One more millisecond, as a reading is too old only beyond its last hour.
+            if (entry.readMillis() >= 0) next = Math.min(next, entry.readMillis()
+                    + (Math.max(0, now - entry.readMillis()) / HOUR + 1) * HOUR + 1);
+        }
+        return next;
+    }
 
     void pricesChanged() { cached = null; }
 

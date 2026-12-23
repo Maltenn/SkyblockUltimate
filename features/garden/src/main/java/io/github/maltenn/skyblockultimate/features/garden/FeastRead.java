@@ -33,12 +33,15 @@ final class FeastRead {
         };
     }
 
+    private static final TitleMatch MAIN_MENU = new TitleMatch(FarmEventPatterns.MAIN);
+    private static final TitleMatch ALL_MENU = new TitleMatch(FarmEventPatterns.ALL);
+
     static boolean isMain(Menu menu) {
-        return FarmEventPatterns.MAIN.compiled().matcher(menu.title().strip()).matches();
+        return MAIN_MENU.test(menu.title().strip());
     }
 
     static boolean isAll(Menu menu) {
-        return FarmEventPatterns.ALL.compiled().matcher(menu.title().strip()).matches();
+        return ALL_MENU.test(menu.title().strip());
     }
 
     static List<String> current(Menu menu) {

@@ -125,4 +125,21 @@ class FortuneTest {
         tab("Pests", "Alive: 7");
         assertEquals(1, cuts.size());
     }
+
+    @Test void aHarvestKeepsTheReadingAndItsAge() {
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 1));
+        menu();
+        assertEquals("Wheat", values.get(CROP).orElseThrow());
+        assertEquals(0L, values.get(AGE).orElseThrow());
+        // The same tool counting on, first within the second and then after it.
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 2));
+        assertEquals(0L, values.get(AGE).orElseThrow());
+        now = now.plusSeconds(5);
+        held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 3));
+        assertEquals(5L, values.get(AGE).orElseThrow());
+        // Another tool within the same second.
+        held.set(ToolCheckTest.tool("CACTUS_KNIFE", 3));
+        assertNotEquals("Wheat", values.get(CROP).orElse(""));
+    }
 }

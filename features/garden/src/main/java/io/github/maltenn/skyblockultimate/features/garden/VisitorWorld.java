@@ -146,6 +146,7 @@ public final class VisitorWorld implements Feature {
     }
 
     private void open(Optional<Menu> next) {
+        boolean before = current != null;
         menu = next;
         current = next.flatMap(m -> VisitorOffer.read(m, String.join(", ", book.names()))).orElse(null);
         if (current != null) {
@@ -170,7 +171,8 @@ public final class VisitorWorld implements Feature {
             book.entry(name).offer = current;
             announce(name, book.offer(name, ready, missing, accepted, rares(current)));
         }
-        refresh();
+        // Any other menu changes nothing here.
+        if (before || current != null) refresh();
     }
 
     private List<Rare> rares(VisitorOffer offer) {

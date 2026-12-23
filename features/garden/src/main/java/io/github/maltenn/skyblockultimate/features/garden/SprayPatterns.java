@@ -30,7 +30,8 @@ final class SprayPatterns {
             "(?<tier>\\w+)(?:\\s*\\((?<time>[0-9dhms ]+)\\))?",
             "None", "MAX (12s)", "Regular (58m)", "Max (58m)");
     /** Source: SkyHanni GardenPlotApi.kt; OBSERVED */
-    static final TextPattern MENU_PLOT = TextPattern.of("menu.garden.plot", "Plot - (?<plot>.+)", "Plot - 4");
+    static final TextPattern MENU_PLOT = TextPattern.anchored("menu.garden.plot", "Plot - ",
+            "Plot - (?<plot>.+)", "Plot - 4");
     /** Source: SkyHanni PestApi.kt; OBSERVED */
     static final TextPattern PLOT = TextPattern.of("sidebar.garden.plot", "Plot - (?<plot>.+?)(?: +x[0-9]+)?",
             "Plot - 12", "Plot - 22a", "Plot - 4  x1", "Plot - 3");

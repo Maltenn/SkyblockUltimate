@@ -13,15 +13,16 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 final class PlotBook {
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), no reference mod; VERIFIED */
-    static final TextPattern PRESET = TextPattern.of("menu.garden.plot_preset",
+    static final TextPattern PRESET = TextPattern.anchored("menu.garden.plot_preset", "Preset: ",
             "Preset: (?<preset>.+)", "Preset: FullInfinite1", "Preset: EMPTY");
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt (locked when lore has Cost:); VERIFIED */
-    static final TextPattern COST = TextPattern.of("menu.garden.plot_cost", "Cost:", "Cost:");
+    static final TextPattern COST = TextPattern.anchored("menu.garden.plot_cost", "Cost:", "Cost:", "Cost:");
     /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt (greenhouse); VERIFIED */
-    static final TextPattern GREENHOUSE = TextPattern.of("menu.garden.plot_greenhouse",
+    static final TextPattern GREENHOUSE = TextPattern.anchored("menu.garden.plot_greenhouse", "Greenhouse Plot",
             "Greenhouse Plot", "Greenhouse Plot");
 
     enum State { OPEN, LOCKED, GREENHOUSE, UNKNOWN }
@@ -76,6 +77,7 @@ final class PlotBook {
     /** Unpicked and locked plots in the 2026-12-14 menus recording, and heads, which need more than an id. */
     private static final Set<String> NO_ICON = Set.of("minecraft:lime_stained_glass_pane", "minecraft:oak_button",
             "minecraft:player_head");
+    private static final Pattern ITEM_ID = Pattern.compile("minecraft:[a-z0-9_.-]+");
     record Standing(Cell cell, PlotInfo info, double edge, Side side, Optional<String> across) {}
 
     private final PlotGrid grid = new PlotGrid();
@@ -85,23 +87,27 @@ final class PlotBook {
     long version() { return version; }
 
     boolean readMenu(String title, List<MenuItem> items) {
-        if (!PestFinder.CONFIGURE.compiled().matcher(title).matches()) return false;
+        if (!PestFinder.CONFIGURE_MENU.test(title)) return false;
         long before = version;
+        var plot = new LineMatcher(SprayPatterns.MENU_PLOT);
+        var presetLine = new LineMatcher(PRESET);
+        var cost = new LineMatcher(COST);
+        var greenhouse = new LineMatcher(GREENHOUSE);
         for (var item : items) {
             Cell cell = new Cell(item.slot() % 9 - 2, item.slot() / 9);
             if (PlotGrid.number(cell).isEmpty()) continue;
-            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
-            if (!match.matches()) continue;
+            var match = plot.of(item.name());
+            if (match == null) continue;
             String name = match.group("plot").strip();
             if (!valid(name)) continue;
             Optional<String> preset = Optional.empty();
             State state = State.OPEN;
             for (String line : item.lore()) {
                 String text = line.strip();
-                var found = PRESET.compiled().matcher(text);
-                if (found.matches()) preset = Optional.of(found.group("preset").strip()).filter(PlotBook::valid);
-                if (COST.compiled().matcher(text).matches()) state = State.LOCKED;
-                if (state != State.LOCKED && GREENHOUSE.compiled().matcher(text).matches()) state = State.GREENHOUSE;
+                var found = presetLine.of(text);
+                if (found != null) preset = Optional.of(found.group("preset").strip()).filter(PlotBook::valid);
+                if (cost.matches(text)) state = State.LOCKED;
+                if (state != State.LOCKED && greenhouse.matches(text)) state = State.GREENHOUSE;
             }
             var old = info(cell);
             grid.learn(name, cell);
@@ -144,7 +150,7 @@ final class PlotBook {
     }
 
     private static boolean icon(String itemId) {
-        return !NO_ICON.contains(itemId) && itemId.matches("minecraft:[a-z0-9_.-]+");
+        return !NO_ICON.contains(itemId) && ITEM_ID.matcher(itemId).matches();
     }
 
     private PlotInfo describe(Cell cell, Optional<String> preset, State state, Optional<String> icon) {
@@ -155,11 +161,13 @@ final class PlotBook {
     }
 
     private static boolean numeric(String name) {
-        return name.chars().allMatch(Character::isDigit);
+        for (int i = 0; i < name.length(); i++) if (!Character.isDigit(name.charAt(i))) return false;
+        return true;
     }
 
     private static boolean valid(String text) {
-        if (text.isBlank() || text.chars().anyMatch(Character::isISOControl)) return false;
+        if (text.isBlank()) return false;
+        for (int i = 0; i < text.length(); i++) if (Character.isISOControl(text.charAt(i))) return false;
         if (!numeric(text)) return true;
         try {
             Long.parseLong(text);

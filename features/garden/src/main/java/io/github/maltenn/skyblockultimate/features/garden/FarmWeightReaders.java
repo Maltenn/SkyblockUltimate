@@ -53,7 +53,7 @@ final class FarmWeightReaders {
                 }
             }
             default -> {
-                if (!ShopPatterns.ANITA.compiled().matcher(menu.title()).matches()) break;
+                if (!ShopRead.ANITA_MENU.test(menu.title())) break;
                 for (var item : menu.items()) {
                     if (!FortunePatterns.EXTRA.compiled().matcher(item.name()).matches()) continue;
                     var tier = FortuneRead.anita(item.lore());

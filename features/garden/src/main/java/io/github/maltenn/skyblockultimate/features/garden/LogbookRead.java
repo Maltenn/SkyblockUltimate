@@ -6,7 +6,10 @@ import java.util.*;
 record LogbookRead(int page, int pages, List<Entry> entries) {
     record Entry(int slot, String name, long visited, long accepted) {}
 
+    private static final TitleMatch LOGBOOK = new TitleMatch(VisitorLogPatterns.TITLE);
+
     static Optional<LogbookRead> read(Menu menu) {
+        if (!LOGBOOK.test(menu.title())) return Optional.empty();
         var title = VisitorLogPatterns.TITLE.compiled().matcher(menu.title());
         if (!title.matches()) return Optional.empty();
         try {

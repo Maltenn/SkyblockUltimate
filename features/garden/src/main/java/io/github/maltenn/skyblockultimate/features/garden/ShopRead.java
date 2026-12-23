@@ -29,9 +29,14 @@ final class ShopRead {
         boolean fits(Kind kind) { return unit.shop == kind; }
     }
 
+    static final TitleMatch ANITA_MENU = new TitleMatch(ANITA);
+    private static final TitleMatch PHILLIP_MENU = new TitleMatch(PHILLIP);
+    private static final TitleMatch SKY_MENU = new TitleMatch(SKY);
+
     static Optional<Page> kind(String title) {
-        if (ANITA.compiled().matcher(title).matches()) return Optional.of(new Page(Kind.ANITA, ""));
-        if (PHILLIP.compiled().matcher(title).matches()) return Optional.of(new Page(Kind.PESTHUNTER, ""));
+        if (ANITA_MENU.test(title)) return Optional.of(new Page(Kind.ANITA, ""));
+        if (PHILLIP_MENU.test(title)) return Optional.of(new Page(Kind.PESTHUNTER, ""));
+        if (!SKY_MENU.test(title)) return Optional.empty();
         var sky = SKY.compiled().matcher(title);
         return sky.matches() ? Optional.of(new Page(Kind.SKYMART, sky.group("page"))) : Optional.empty();
     }

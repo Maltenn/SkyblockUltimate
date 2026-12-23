@@ -98,7 +98,8 @@ public final class DeskPests implements Feature {
 
     private void refresh() {
         clearMarks();
-        var snapshot = open.flatMap(menu -> DeskPestRead.read(menu, PlotCounts.parse(values.get(Pests.PLOTS).orElse(""))));
+        var snapshot = open.filter(menu -> PestFinder.CONFIGURE_MENU.test(menu.title()))
+                .flatMap(menu -> DeskPestRead.read(menu, PlotCounts.parse(values.get(Pests.PLOTS).orElse(""))));
         if (snapshot.isEmpty()) {
             open = Optional.empty();
             total.clear();

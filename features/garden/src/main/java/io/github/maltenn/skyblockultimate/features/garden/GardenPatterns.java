@@ -18,12 +18,12 @@ final class GardenPatterns {
             "Wheat XXIII", "Potato XLV", "Melon Slice XXI", "Cocoa Beans XXI", "Moonflower XXXV", "Wild Rose XXII",
             "Wheat 12", "Cocoa Beans Milestone 46");
     /** Source: SkyHanni CropMilestonesApi.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
-    static final TextPattern HARVEST = TextPattern.of("menu.garden.harvest",
+    static final TextPattern HARVEST = TextPattern.anchored("menu.garden.harvest", "Harvest ",
             "Harvest (.+?) on .+",
             "Harvest Wheat on your Garden to", "Harvest Cocoa Beans on your", "Harvest Sugar Cane on your Garden",
             "Harvest Melon Slice on your Garden", "Harvest Wild Rose on your Garden to");
     /** Source: SkyHanni CropMilestonesApi.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
-    static final TextPattern TOTAL = TextPattern.of("menu.garden.total",
+    static final TextPattern TOTAL = TextPattern.anchored("menu.garden.total", "Total: ",
             "Total: (\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,15}|\\d{1,6}(?:\\.\\d{1,3})?[kKmMbB])",
             "Total: 36,967,397", "Total: 1.5M", "Total: 64,849,230", "Total: 60");
 

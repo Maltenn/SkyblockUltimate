@@ -118,18 +118,29 @@ final class FortuneRead {
     }
 
     static Upgrade upgrade(MenuItem item) {
-        int tier = -1, max = 0;
-        double amount = -1;
-        for (String line : item.lore()) {
-            var level = TIER.compiled().matcher(line.strip());
-            if (level.matches()) {
-                tier = Integer.parseInt(level.group("tier"));
-                max = Integer.parseInt(level.group("max"));
+        return new UpgradeLines().read(item);
+    }
+
+    /** The upgrades of one page. */
+    static final class UpgradeLines {
+        private final LineMatcher tiers = new LineMatcher(TIER);
+        private final LineMatcher bonuses = new LineMatcher(UPGRADE);
+
+        Upgrade read(MenuItem item) {
+            int tier = -1, max = 0;
+            double amount = -1;
+            for (String raw : item.lore()) {
+                String line = raw.strip();
+                var level = tiers.of(line);
+                if (level != null) {
+                    tier = Integer.parseInt(level.group("tier"));
+                    max = Integer.parseInt(level.group("max"));
+                }
+                var bonus = bonuses.of(line);
+                if (bonus != null && canonical(bonus.group("crop")).equals(canonical(item.name()))) amount = value(bonus);
             }
-            var bonus = UPGRADE.compiled().matcher(line.strip());
-            if (bonus.matches() && canonical(bonus.group("crop")).equals(canonical(item.name()))) amount = value(bonus);
+            return tier >= 0 && tier <= max && amount >= 0 ? new Upgrade(tier, max, amount) : null;
         }
-        return tier >= 0 && tier <= max && amount >= 0 ? new Upgrade(tier, max, amount) : null;
     }
 
     static Anita anita(List<String> lore) {
@@ -151,10 +162,14 @@ final class FortuneRead {
     }
 
     static double reward(List<String> lore, boolean plot) {
+        return reward(lore, plot, new LineMatcher(BONUS), new LineMatcher(HEADER));
+    }
+
+    static double reward(List<String> lore, boolean plot, LineMatcher bonus, LineMatcher header) {
         for (int i = 0; i < lore.size(); i++) {
-            if (!plot && (i == 0 || !matches(HEADER, lore.get(i - 1)))) continue;
-            var amount = BONUS.compiled().matcher(lore.get(i).strip());
-            if (amount.matches()) return value(amount);
+            if (!plot && (i == 0 || !header.matches(lore.get(i - 1).strip()))) continue;
+            var amount = bonus.of(lore.get(i).strip());
+            if (amount != null) return value(amount);
         }
         return -1;
     }

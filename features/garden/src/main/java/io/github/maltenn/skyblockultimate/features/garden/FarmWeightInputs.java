@@ -11,6 +11,12 @@ final class FarmWeightInputs {
 
     private static final Reading UNKNOWN = new Reading(0, State.MISSING, 0, 0);
     private final Map<String, Reading> data = new TreeMap<>();
+    /** Written on every harvest, so its space is kept. */
+    private final StringBuilder out = new StringBuilder();
+    private long corrections;
+
+    /** Changes with every reading that is not a {@link #gain}. */
+    long corrections() { return corrections; }
 
     Reading get(String id) { return data.getOrDefault(id, UNKNOWN); }
 
@@ -18,6 +24,7 @@ final class FarmWeightInputs {
         var old = get(id);
         if (old.seenAt() > next.seenAt() || old.equals(next)) return false;
         data.put(id, next);
+        corrections++;
         return true;
     }
 
@@ -34,7 +41,7 @@ final class FarmWeightInputs {
     }
 
     String encode() {
-        var out = new StringBuilder();
+        out.setLength(0);
         data.forEach((id, r) -> out.append(id).append('|').append(r.amount()).append('|')
                 .append(r.state()).append('|').append(r.seenAt()).append('|').append(r.pending()).append('\n'));
         return out.toString();

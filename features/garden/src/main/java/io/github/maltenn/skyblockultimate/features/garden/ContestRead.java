@@ -42,7 +42,11 @@ final class ContestRead {
         }
     }
 
+    private static final TitleMatch CONTESTS = new TitleMatch(TITLE);
+
     static Optional<Page> page(String title) {
+        // Two features ask for every menu's title.
+        if (!CONTESTS.test(title)) return Optional.empty();
         var m = TITLE.compiled().matcher(title);
         if (!m.matches()) return Optional.empty();
         if (m.group("page") == null) return Optional.of(new Page(1, 1));

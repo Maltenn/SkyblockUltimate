@@ -450,6 +450,36 @@ Concurrent builds affected timings, so these figures describe allocation savings
 Full replay rows use all events of that kind, including time outside the Garden. The second
 measurement used the same recordings with all owners listed via `Bench.shares` after two warmups.
 
+### Garden results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event. The first five rows come from `:bench:run` with every owner listed. The others come from a
+local probe with every feature on: a player farming wheat (hoe with 17 lore lines, its counter moving every second
+tick, a full inventory, five visitors waiting, one offer read, all collections known), a menu of 45 buttons that are
+not ours, and the Garden menus of the recordings. Observers of a value were charged to their class. Other builds ran on
+the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Visitor stock, inventory change without an offer | 7,320 B | 0 B | Count the stacks when somebody asks |
+| Farming Fortune, menu contents | 7,151 B | 872 B | One matcher for every item name (`LineMatcher`) |
+| Harvest Feast / Contest rewards, menu contents | 280 / 168 B | 0 B | Match the title once (`TitleMatch`) |
+| Plot costs / Plot borders, menu contents | 292 / 232 B | 63 / 62 B | Same, and the rows below |
+| Desk pests, menu contents | 93 B | 29 B | Title before the tab list's plots |
+| Farming weight, each harvest | 28,625 B | 8,332 B | Only the farmed crop is weighed again, the card's details are written when it is opened |
+| Farming Fortune, each harvest | 4,816 B | 339 B | Read the tool again only when a Fortune line changed, refresh once a second for the age |
+| Farming rate, each harvest | 3,160 B | 2,553 B | Keep the milestone progress of the other 12 crops |
+| Visitor stock, inventory change with an offer, counter moved | 21,176 B | 0 B | Same items and counts: nothing to work out |
+| Stereo disc / Vacuum, inventory change | 6,072 / 1,000 B | 3 / 32 B | Ask for each slot, literal before the expression |
+| Visitor stock, any other menu | 13,656 B | 200 B | Work the list out again only when a sack reading got an hour older or recipes loaded |
+| Visitor markers / Desk pests, any other menu | 1,214 / 1,344 B | 408 / 0 B | Return early |
+| Plot costs, Configure Plots | 190,465 B | 43,197 B | One matcher per expression and page, make a plot's hover card when it is hovered |
+| Plot borders, Configure Plots | 128,395 B | 23,171 B | Same, and `String.matches` compiled an expression per plot |
+| Desk pests / Pest finder / Fortune, Configure Plots | 43,484 / 35,840 / 22,789 B | 18,720 / 6,216 / 3,533 B | One matcher per expression and page |
+| Farming, Crop Milestones | 97,864 B | 32,752 B | Same |
+| Farming, milestone marks, slots after tick | 5,652 B | 0 B | A button keeps its mark while its name is the same |
+
+A pickup that changes a count still works the whole shopping list out, about 14 KB with an offer open.
+
 ### Foraging results (Windows, JDK 25, 2026-12-22)
 
 Cells give **mean µs / worst µs / bytes** per owner per operation. A local foraging-only
@@ -574,8 +604,10 @@ only on change. No per-frame feature scan. FPS not measured.
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
-- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` use
-  `TitleMatch`, which also follows remote pattern corrections.
+- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` and
+  `features/garden` use `TitleMatch`, which also follows remote pattern corrections.
+- **A value observer runs on every change of the value.** The held farming tool changes with every harvest, because its
+  counter does. Compare what you read from it before working anything out.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first
   (island, distance, setting), then the text.
 - **Bundled data is parsed once** and kept in a static holder: a feature is activated again on every

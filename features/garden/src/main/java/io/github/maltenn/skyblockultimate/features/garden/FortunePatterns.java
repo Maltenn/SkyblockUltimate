@@ -65,7 +65,7 @@ final class FortunePatterns {
             "Crop Upgrades");
 
     /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
-    static final TextPattern UPGRADE = TextPattern.of("menu.garden.crop_upgrade_fortune",
+    static final TextPattern UPGRADE = TextPattern.anchored("menu.garden.crop_upgrade_fortune", " Fortune: +",
             CROP_NAME + " Fortune: \\+" + VALUE + ICON,
             "Wheat Fortune: +25\uE051",
             "Potato Fortune: +35\uE051",
@@ -95,7 +95,7 @@ final class FortunePatterns {
             "Permanently gain +4\uE051 Farming");
 
     /** Source: no reference; UNVERIFIED (recording 2026-12-14_09-51-05) */
-    static final TextPattern BONUS = TextPattern.of("menu.garden.bestiary_fortune",
+    static final TextPattern BONUS = TextPattern.anchored("menu.garden.bestiary_fortune", " Farming Fortune",
             "\\+" + VALUE + ICON + " Farming Fortune",
             "+57.6\uE051 Farming Fortune",
             "+3\uE051 Farming Fortune");

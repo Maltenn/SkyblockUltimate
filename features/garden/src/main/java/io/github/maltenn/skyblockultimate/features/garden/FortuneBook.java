@@ -13,6 +13,7 @@ final class FortuneBook {
     static final int PLOT_GAIN = 3; // From plot lore. Wiki/patch notes win.
     // From Marc's recording 2026-12-14. Menu wins.
     private static final Table DEFAULT = new Table(new TreeMap<>(Map.of(4, 0, 5, 5, 6, 15, 7, 30, 8, 50)), 0);
+    private static final TitleMatch UPGRADES = new TitleMatch(FortunePatterns.UPGRADES);
     private static final String UNIVERSAL = "Farming";
     private final Map<String, Double> upgrades = new HashMap<>();
     private FortuneSnapshot menu;
@@ -40,22 +41,28 @@ final class FortuneBook {
             accept(snapshot);
             return true;
         }
-        boolean crops = matches(FortunePatterns.UPGRADES, screen.title());
-        boolean shop = matches(ShopPatterns.ANITA, screen.title());
-        boolean plots = matches(PestFinder.CONFIGURE, screen.title());
+        boolean crops = UPGRADES.test(screen.title().strip());
+        boolean shop = ShopRead.ANITA_MENU.test(screen.title().strip());
+        boolean plots = PestFinder.CONFIGURE_MENU.test(screen.title());
         boolean pets = screen.type().equals("pets") && !activePet.isBlank();
         boolean changed = false;
         Map<String, Double> refined = null;
+        // Most menus are not ours, and every item name is asked. One matcher does them all.
+        var extra = new LineMatcher(FortunePatterns.EXTRA);
+        var garden = new LineMatcher(FortunePatterns.GARDEN);
+        var upgrade = new FortuneRead.UpgradeLines();
+        var bonusLine = new LineMatcher(FortunePatterns.BONUS);
+        var header = new LineMatcher(FortunePatterns.HEADER);
         for (var item : screen.items()) {
             String name = item.name();
             var lore = item.lore();
             if (crops) {
-                var tier = upgrade(item);
+                var tier = upgrade.read(item);
                 if (tier != null) {
                     upgrades.put(canonical(name), tier.fortune());
                     changed = true;
                 }
-            } else if (shop && matches(FortunePatterns.EXTRA, name)) {
+            } else if (shop && extra.matches(name.strip())) {
                 var offer = FortuneRead.anita(lore);
                 if (offer != null) {
                     anita = offer;
@@ -65,8 +72,8 @@ final class FortuneBook {
                 pet = gear(lore);
                 petName = activePet;
                 changed = true;
-            } else if (plots || matches(FortunePatterns.GARDEN, name)) {
-                double bonus = reward(lore, plots);
+            } else if (plots || garden.matches(name.strip())) {
+                double bonus = reward(lore, plots, bonusLine, header);
                 if (bonus >= 0) {
                     if (plots) plot = bonus;
                     else bestiary = bonus;

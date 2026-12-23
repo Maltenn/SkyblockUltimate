@@ -55,6 +55,7 @@ public final class PestBait implements Feature {
     // Same tints as Greenhouse. Only the target gets a slot mark, warnings use Tone.WARNING.
     private static final int GREEN = 0x8056DF94;
     private static final int AMBER = 0x80FFAC42;
+    private static final TitleMatch TRAP_MENU = new TitleMatch(PestBaitPatterns.TRAP_MENU);
     private static final Optional<SlotDecoration> MARK = Optional.of(SlotDecoration.highlight(GREEN));
 
     private Settings settings;
@@ -105,7 +106,7 @@ public final class PestBait implements Feature {
 
     private void update(FeatureContext context, Optional<Menu> menu, boolean opened) {
         if (opened || menu.isEmpty()) fired = false;
-        trap = menu.filter(m -> PestBaitPatterns.TRAP_MENU.compiled().matcher(m.title()).matches());
+        trap = menu.filter(m -> TRAP_MENU.test(m.title()));
         if (trap.isEmpty()) {
             clearMarks();
             loaded = List.of();

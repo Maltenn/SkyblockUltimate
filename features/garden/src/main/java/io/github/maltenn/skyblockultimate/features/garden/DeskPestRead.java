@@ -11,21 +11,23 @@ record DeskPestRead(List<Plot> infested, List<Plot> tabOnly, boolean mismatch) {
     record Plot(int slot, String number, String name, int pests) {}
 
     static Optional<DeskPestRead> read(Menu menu, Set<String> tabPlots) {
-        if (!PestFinder.CONFIGURE.compiled().matcher(menu.title()).matches()) return Optional.empty();
+        if (!PestFinder.CONFIGURE_MENU.test(menu.title())) return Optional.empty();
         var infested = new ArrayList<Plot>();
         var tabOnly = new ArrayList<Plot>();
         boolean loaded = false;
+        var plotName = new LineMatcher(SprayPatterns.MENU_PLOT);
+        var pestLine = new LineMatcher(PestFinder.LORE);
         for (var item : menu.items()) {
             int slot = item.slot();
             var number = PlotGrid.number(new PlotGrid.Cell(slot % 9 - 2, slot / 9));
             if (number.isEmpty()) continue;
-            var name = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
-            if (!name.matches()) continue;
+            var name = plotName.of(item.name());
+            if (name == null) continue;
             loaded = true;
             int pests = 0;
             for (String line : item.lore()) {
-                var lore = PestFinder.LORE.compiled().matcher(line.strip());
-                if (lore.matches()) {
+                var lore = pestLine.of(line.strip());
+                if (lore != null) {
                     pests = (int) Math.min(8, GardenTab.number(lore.group("count")).orElse(0));
                     break;
                 }

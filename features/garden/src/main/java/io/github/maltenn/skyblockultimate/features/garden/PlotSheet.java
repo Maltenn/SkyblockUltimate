@@ -52,34 +52,45 @@ record PlotSheet(Map<String, Entry> entries) {
     }
 
     static Optional<PlotSheet> read(Menu menu) {
-        if (!PestFinder.CONFIGURE.compiled().matcher(menu.title()).matches()) return Optional.empty();
+        if (!PestFinder.CONFIGURE_MENU.test(menu.title())) return Optional.empty();
         var entries = new HashMap<String, Entry>();
+        var plot = new LineMatcher(SprayPatterns.MENU_PLOT);
+        var lines = new Lines();
         for (MenuItem item : menu.items()) {
             var cell = new Cell(item.slot() % 9 - 2, item.slot() / 9);
             var number = PlotGrid.number(cell);
-            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
-            if (number.isEmpty() || !match.matches()) continue;
+            var match = number.isEmpty() ? null : plot.of(item.name());
+            if (match == null) continue;
             String n = number.get();
-            entries.put(n, parse(cell, n, match.group("plot").strip(), item.lore()));
+            entries.put(n, parse(cell, n, match.group("plot").strip(), item.lore(), lines));
         }
         return Optional.of(new PlotSheet(entries));
     }
 
-    private static Entry parse(Cell cell, String n, String name, List<String> lore) {
+    /** The lore of one page. */
+    private static final class Lines {
+        final LineMatcher cost = new LineMatcher(PlotBook.COST);
+        final LineMatcher greenhouse = new LineMatcher(PlotBook.GREENHOUSE);
+        final LineMatcher shortage = new LineMatcher(PlotCostPatterns.SHORT);
+        final LineMatcher ready = new LineMatcher(PlotCostPatterns.READY);
+        final LineMatcher requirement = new LineMatcher(PlotCostPatterns.REQUIREMENT);
+    }
+
+    private static Entry parse(Cell cell, String n, String name, List<String> lore, Lines lines) {
         boolean locked = false, greenhouse = false, met = false, shortage = false, ready = false;
         Optional<Cost> cost = Optional.empty();
         OptionalInt level = OptionalInt.empty();
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i).strip();
-            if (PlotBook.COST.compiled().matcher(line).matches()) {
+            if (lines.cost.matches(line)) {
                 locked = true;
                 if (i + 1 < lore.size()) cost = Cost.parse(lore.get(i + 1).strip());
             }
-            greenhouse |= PlotBook.GREENHOUSE.compiled().matcher(line).matches();
-            shortage |= PlotCostPatterns.SHORT.compiled().matcher(line).matches();
-            ready |= PlotCostPatterns.READY.compiled().matcher(line).matches();
-            var requirement = PlotCostPatterns.REQUIREMENT.compiled().matcher(line);
-            if (requirement.matches()) {
+            greenhouse |= lines.greenhouse.matches(line);
+            shortage |= lines.shortage.matches(line);
+            ready |= lines.ready.matches(line);
+            var requirement = lines.requirement.of(line);
+            if (requirement != null) {
                 level = level(requirement.group("level"));
                 met = level.isPresent() && requirement.group("met") != null;
             }
@@ -105,7 +116,9 @@ record PlotSheet(Map<String, Entry> entries) {
     }
 
     int owned(Group group) {
-        return (int) entries.values().stream().filter(e -> e.group == group && !e.locked()).count();
+        int count = 0;
+        for (Entry entry : entries.values()) if (entry.group == group && !entry.locked()) count++;
+        return count;
     }
 
     List<Entry> locked() {
