@@ -3499,6 +3499,20 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 
 | Key | Confidence | Source · example |
 | --- | --- | --- |
+| `garden.level.menu` | observed | SkyHanni GardenLevelDisplay.kt · Desk, Farming Skill, Garden Levels or SkyBlock Menu |
+| `garden.level.name` | observed | SkyHanni GardenLevelDisplay.kt · Garden Desk, Garden Levels, Garden Level 17 or Garden Level XV |
+| `garden.level.icon` | unverified | No reference mod matches the first lore line `Earn Garden experience by`. Seen in the private 2026-12-14_09-51-05 capture only. |
+| `garden.level.tab` | observed | SkyHanni TabWidget.kt GARDEN_LEVEL and recording 2026-12-14_09-51-05 · Even indented, Garden Level: XV starts a temporary widget |
+| `garden.level.progress` | observed | SkyHanni GardenLevelDisplay.kt · Progress to Level 15: 78.9% or Roman XV |
+| `garden.level.bar` | observed | SkyHanni GardenLevelDisplay.kt · 7,891/10k after a progress bar |
+| `garden.level.max` | observed | SkyHanni GardenLevelDisplay.kt · Max level reached! |
+| `garden.level.overflow` | observed | SkyHanni GardenLevelDisplay.kt · 62,438 on the max bar |
+| `garden.level.gain` | observed | SkyHanni GardenLevelDisplay.kt · Four spaces before +15 Garden Experience, whole line |
+| `garden.stereo.menu` | observed | SkyHanni PestApi.kt · Stereo Harmony |
+| `garden.stereo.playing` | observed | SkyHanni PestApi.kt · Now Playing: Wings of Harmony (Moth) or None |
+| `garden.stereo.active` | observed | SkyHanni PestApi.kt · PLAYING |
+| `garden.stereo.pest` | observed | Skyblocker StereoHarmonyHelper.java · When playing, Moth Pests… on menu buttons without an ID |
+| `garden.stereo.stop` | observed | Skyblocker VacuumCache.java · Click to stop playing! |
 | `garden.vacuum_bag` | VERIFIED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum), CurrencyApi.kt (pests.amount), SBU raw recording 2026-12-14_09-51-05 (not committed) ("Vacuum Bag: 205 \uE07F Pests") (audit 2026-12-21) · SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
 | `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
 

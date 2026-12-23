@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyRole;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
+import io.github.maltenn.skyblockultimate.api.item.GardenIconPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
@@ -231,6 +232,15 @@ public final class GameSession {
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
         patterns.unverified(EssencePatterns.TAB);
+        patterns.observed("SkyHanni GardenLevelDisplay.kt and recording 2026-12-14_09-51-05",
+                GardenIconPatterns.MENU, GardenIconPatterns.NAME, GardenIconPatterns.NEXT, GardenIconPatterns.BAR,
+                GardenIconPatterns.MAX, GardenIconPatterns.OVERFLOW, GardenIconPatterns.GAIN);
+        // First lore line in the private 2026-12-14_09-51-05 capture only. No mod matches this line.
+        patterns.unverified(GardenIconPatterns.ICON);
+        patterns.observed("SkyHanni PestApi.kt stereo", GardenIconPatterns.STEREO,
+                GardenIconPatterns.PLAYING, GardenIconPatterns.ACTIVE);
+        patterns.observed("Skyblocker VacuumCache.java", GardenIconPatterns.STOP);
+        patterns.observed("Skyblocker StereoHarmonyHelper.java", GardenIconPatterns.PEST);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);

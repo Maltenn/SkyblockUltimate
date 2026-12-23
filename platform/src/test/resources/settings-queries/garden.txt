@@ -96,3 +96,5 @@ visitor queue full > garden.visitors
 farming weight > garden.weight
 elite weight > garden.weight
 elitebot > garden.weight
+garden experience > garden.level
+vacuum disc > garden.stereo

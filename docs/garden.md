@@ -1439,7 +1439,39 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 ### Not in this run
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
-(`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
+(`farm-shops`), pest-count fortune penalty or kill counting.
+
+## Garden level and Stereo Harmony
+
+**Garden level** (`garden.level`) adds one line to Garden details. The Desk, Farming Skill,
+Garden Levels and SkyBlock Menu can supply the baseline. The level icon starts with
+“Earn Garden experience by” and can move slots. Its tooltip shows exact XP left and
+positive session gains. Until we have a total, Tab can supply a temporary level.
+The first icon and later corrections never count as gains. Each whole Garden Experience
+reward line counts once, independently of the visitor offer log.
+
+The [Garden levels table](game/guides/garden.md) ends at XV (60,120 XP). The tracker
+stores a versioned total per profile. We treat the max bar as total XP, so 62,438
+shows 2,318 past max. A smaller number than 60,120 at max or a conflicting progress
+target leaves only the menu reading on screen and goes into the debug report.
+There are no extra levels, level messages or alerts.
+
+**Stereo Harmony** (`garden.stereo`) adds the same disc and pest to Garden details
+and the Vacuum card. It checks the held vacuum, then other vacuums with a Now Playing
+line, then Stereo Harmony slot 4. Changing the disc in the open menu supersedes old
+vacuum readings. None means playback stopped. A new name stays visible without a
+guessed pest. The spray goal selects the suggested disc. Farming uses the current
+crop or the first upcoming contest crop, contest uses that first crop, and a specific
+crop or pest works too. A mismatch names the suggested disc in the warning colour.
+
+In Stereo Harmony, amber marks playback and green marks the goal. A small crop picture
+leaves the original disc visible. Nothing clicks or sends a command. The 13 IDs are
+checked against pest drops in the item source table.
+
+**Live check pending.** Open the Desk, serve a visitor, compare chat and the new
+total, then change discs. Check both visitor and crop milestone wording, the meaning
+of max XP, whose level Tab shows on a visit, menu slots and lore, and how soon the
+held vacuum updates. The optional Garden playtest step covers this route.
 
 ## Contest rewards (garden.contest_rewards)
 

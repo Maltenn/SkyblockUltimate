@@ -5751,6 +5751,23 @@
           ]
         },
         {
+          "id": "level_stereo",
+          "title": "Garden XP and disc",
+          "todo": [
+            "Open the Desk and hover the Garden level",
+            "Serve a visitor and check the XP in chat",
+            "Change the Hooverius disc in Stereo Harmony"
+          ],
+          "judge": [
+            "Reopen the Desk and compare XP with Garden details",
+            "Check the disc, pest and crop pictures before closing",
+            "Compare Now Playing on the vacuum after closing"
+          ],
+          "features": ["farm-garden-xp"],
+          "enable": ["garden.level", "garden.stereo", "garden.hud"],
+          "optional": true
+        },
+        {
           "id": "visitor_world",
           "title": "Visitor markers",
           "todo": [
