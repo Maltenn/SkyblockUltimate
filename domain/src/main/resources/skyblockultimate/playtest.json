@@ -8511,6 +8511,7 @@
             "Start three chains from three Start burrows",
             "Dig one step of each chain, in a mixed order",
             "Finish one chain",
+            "Check the spade reminder and time the first working cast",
             "Die to a burrow mob once",
             "Change lobby with chains still running"
           ],
