@@ -42,6 +42,7 @@ public final class MenuValue implements Feature {
 
     static final Set<String> STORAGE_TYPES = Set.of("minion", "accessory_bag", "wardrobe", "pets");
     static final int NAME_LIMIT = 22;
+    private static final int LABEL_LIMIT = 19;
 
     /** One line of the panel: an item with its merged count and total value. */
     record Line(String icon, String name, long count, double value, boolean unknown) {
@@ -76,8 +77,7 @@ public final class MenuValue implements Feature {
         List<Element> rows = new ArrayList<>();
         int shown = (int) Math.min(settings.get(ROWS), lines.size());
         for (Line line : lines.subList(0, shown)) {
-            String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "\u2026" : line.name();
-            String label = line.count() > 1 ? name + " \u00D7" + Format.shortNumber(line.count()) : name;
+            String label = label(line);
             rows.add(Ui.itemRow(line.icon(), label, Format.coins(line.value()) + (line.unknown() ? "+" : "")));
         }
         if (lines.size() > shown && shown > 0) {
@@ -88,6 +88,14 @@ public final class MenuValue implements Feature {
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
         return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+    }
+
+    /** Name and count together stay short: a wider card has no room beside a menu at the largest GUI scale. */
+    static String label(Line line) {
+        String count = line.count() > 1 ? " \u00D7" + Format.shortNumber(line.count()) : "";
+        int room = LABEL_LIMIT - count.length();
+        String name = line.name();
+        return (name.length() > room ? name.substring(0, room - 1).stripTrailing() + "\u2026" : name) + count;
     }
 
     /** One card per menu: the bag, wardrobe and minion cards know more than a sum of prices. */

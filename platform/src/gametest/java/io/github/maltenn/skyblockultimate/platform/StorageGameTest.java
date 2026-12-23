@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 
 /** The storage search beside a full menu, its page buttons and {@code /sbu storage}, on a wide and a small screen. */
 record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
@@ -32,6 +33,7 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
             mod.kernel().features().refresh();
             return before;
         });
+        GameType mode = context.computeOnClient(c -> c.gameMode.getPlayerMode());
         world.getServer().runCommand("gamemode survival @a");
         context.waitTicks(5);
         try {
@@ -55,7 +57,7 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 c.resizeGui();
                 previous.ifPresent(mod.session()::accept);
             });
-            world.getServer().runCommand("gamemode creative @a");
+            world.getServer().runCommand("gamemode " + mode.getName() + " @a");
             context.waitTicks(5);
         }
     }
