@@ -125,7 +125,7 @@ public final class KuudraSupplies implements Feature {
                     "player", player, "count", count, "total", outOf, "self", mine));
             if (!completed && last == SupplyRun.Phase.BUILD) {
                 completed = true;
-                if (settings.get(ALERT_DONE)) alerts.title("Supplies done", 2);
+                if (settings.get(ALERT_DONE)) alerts.notice("minecraft:chest", "Supplies done", 3);
             }
         }));
         refresh();

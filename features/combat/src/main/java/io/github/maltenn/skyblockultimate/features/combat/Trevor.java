@@ -30,16 +30,16 @@ public final class Trevor implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> ZONE = Setting.toggle(ID + ".zone", true);
-    public static final Setting<Boolean> RINGS = Setting.toggle(ID + ".rings", true);
-    public static final Setting<Boolean> SPOT = Setting.toggle(ID + ".spot", true);
-    public static final Setting<Boolean> SEEN_LINE = Setting.toggle(ID + ".seen_line", true);
+    public static final Setting<Boolean> RINGS = Setting.toggle(ID + ".rings", true).more();
+    public static final Setting<Boolean> SPOT = Setting.toggle(ID + ".spot", true).more();
+    public static final Setting<Boolean> SEEN_LINE = Setting.toggle(ID + ".seen_line", true).more();
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
     public static final Setting<Boolean> NPC = Setting.toggle(ID + ".npc", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
-    public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true);
-    public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown", 20, 0, 120);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFC8915A");
-    public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off", "off", "all");
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
+    public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
+    public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown", 20, 0, 120).more();
+    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FFC8915A").more();
+    public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off", "off", "all").more();
     static final Setting<String> ZONES = Setting.text(ID + ".zones", "");
 
     /** Vanilla blindness fog ends about here. */

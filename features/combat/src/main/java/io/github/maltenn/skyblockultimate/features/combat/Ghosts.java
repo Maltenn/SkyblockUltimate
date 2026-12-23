@@ -281,8 +281,7 @@ public final class Ghosts implements Feature {
         if (each.orElse(0) >= settings.get(ALERT_VALUE)) {
             String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble()))
                     + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "unpriced";
-            alerts.title(item + " " + price + (sorrow ? " · after " + streak : ""), 3);
-            alerts.sound(Alerts.Sound.RARE);
+            alerts.line(item + " " + price + (sorrow ? " · after " + streak : ""), 4);
         }
     }
 
@@ -322,8 +321,7 @@ public final class Ghosts implements Feature {
         coins(1_000_000);
         triggers.fire(Id.of("ghosts.bag_of_cash"), Map.of());
         if (settings.get(BAG_ALERT)) {
-            alerts.title("Bag of cash · 1M", 3);
-            alerts.sound(Alerts.Sound.BELL);
+            alerts.line("Bag of cash · 1M", 4);
         }
     }
 

@@ -22,12 +22,12 @@ public final class DungeonCopilot implements Feature {
     public static final Setting<Boolean> READY_UP = Setting.toggle(ID + ".ready_up", true);
     public static final Setting<Boolean> KEYS_AND_DOORS = Setting.toggle(ID + ".keys_and_doors", true);
     public static final Setting<Boolean> PUZZLES = Setting.toggle(ID + ".puzzles", true);
-    public static final Setting<Boolean> BLOOD_EVERYONE = Setting.toggle(ID + ".blood_everyone", false);
+    public static final Setting<Boolean> BLOOD_EVERYONE = Setting.toggle(ID + ".blood_everyone", false).more();
     public static final Setting<Boolean> SCORE_CHECK = Setting.toggle(ID + ".score_check", true);
-    public static final Setting<Long> TARGET_SCORE = Setting.wholeNumber(ID + ".target_score", 300, 250, 317);
+    public static final Setting<Long> TARGET_SCORE = Setting.wholeNumber(ID + ".target_score", 300, 250, 317).more();
     public static final Setting<Boolean> BOSS = Setting.toggle(ID + ".boss", true);
     public static final Setting<Boolean> CHESTS = Setting.toggle(ID + ".chests", true);
-    public static final Setting<Boolean> DISTANCES = Setting.toggle(ID + ".distances", true);
+    public static final Setting<Boolean> DISTANCES = Setting.toggle(ID + ".distances", true).more();
 
     public static final ValueKey<String> STEP = ValueKey.of("dungeon.copilot_step", String.class);
     public static final ValueKey<String> TEXT = ValueKey.of("dungeon.copilot_text", String.class);

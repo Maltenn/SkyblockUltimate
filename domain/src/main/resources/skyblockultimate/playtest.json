@@ -2515,7 +2515,7 @@
             "Kill the boss, pick up the loot"
           ],
           "judge": [
-            "A warning came just before spawn",
+            "A small line came just before spawn",
             "Dying mobs and their name vanish at once",
             "No bolt, no white sky, no XP orbs; sounds stay",
             "Flames sit low and faint; hide removes them",
@@ -2585,9 +2585,9 @@
           ],
           "judge": [
             "Vampire icon tinted red",
-            "Area row and one arrival line",
-            "Wrong slayer title once",
-            "No slayer quest title once"
+            "The Slayer card shows the right area",
+            "One chat line for the wrong mobs",
+            "One chat line without a quest"
           ],
           "features": [
             "slayer-wrong"
@@ -2625,6 +2625,7 @@
           "title": "Ender Nodes",
           "where": "The End, Zealot area",
           "todo": [
+            "Add the Ender Nodes card in /sbu hud",
             "Find purple node particles on a block",
             "Walk round it, then behind a wall",
             "Mine three nodes",
@@ -2692,6 +2693,7 @@
           "title": "Dragon profit",
           "where": "The End, Dragon's Nest",
           "todo": [
+            "Add the Dragon profit card in /sbu hud",
             "Place at least one Summoning Eye",
             "Hit the dragon until it dies",
             "Pick up your loot near the altar",
@@ -2796,9 +2798,9 @@
           ],
           "judge": [
             "Row time matches the next stage change",
-            "One soon title, one spawn title",
+            "One soon line, one spawn line",
             "HP shows on the row while alive",
-            "Return shows your last visit"
+            "The timer goes on after the hop"
           ],
           "features": [
             "combat-broodmother"
@@ -2816,7 +2818,7 @@
           "todo": [
             "Kill Keepers in Arachne's Burrow",
             "Place a Calling (4/4) or a Crystal, or join one",
-            "Fight Arachne to the end, read the recap"
+            "Turn on the recap, fight Arachne to the end"
           ],
           "judge": [
             "Keeper outlines and count; note the Keeper tag",
@@ -3139,7 +3141,7 @@
             "Spawn line matches chat.combat.summon_spawned",
             "Check your tag: Name's Mob 1.2M❤ or with /max",
             "Card health matches the tags",
-            "Low-health title once, before death",
+            "One low-health line, before death",
             "Death names the summon; despawn shows no death",
             "Soul label names the mob that died",
             "Note the soul head texture from /sbu record"
@@ -3157,7 +3159,7 @@
           "title": "Cocoons",
           "where": "A mob that you can cocoon, or a slayer",
           "todo": [
-            "Cocoon a mob, watch the title and label",
+            "Cocoon a mob, watch the label",
             "Cocoon your slayer boss",
             "Ask a friend to cocoon one near you"
           ],
@@ -6142,6 +6144,7 @@
           "title": "Room done line",
           "where": "Dungeon, any floor",
           "todo": [
+            "Set When a room is done to both",
             "Clear a room and stay in it",
             "Find all secrets in a room",
             "Leave a room just as its last mob dies",
@@ -6986,6 +6989,7 @@
           "id": "kuudra",
           "title": "Kuudra run",
           "todo": [
+            "Add the Kuudra history card in /sbu hud",
             "Play a Kuudra run",
             "Hold a pearl, aim at a supply pile with the marker",
             "Throw from three distances",
@@ -7041,6 +7045,7 @@
           "where": "Kuudra, then Vesuvius on the Crimson Isle",
           "optional": true,
           "todo": [
+            "Add the Kuudra profit card in /sbu hud",
             "Open your Emissary once so key prices are known",
             "Finish a run holding the run's key",
             "Open the Free Chest, then the Paid Chest",

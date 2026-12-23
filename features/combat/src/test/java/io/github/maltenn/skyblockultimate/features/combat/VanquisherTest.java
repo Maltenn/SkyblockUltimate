@@ -38,6 +38,7 @@ class VanquisherTest {
     private final List<Map<String, Object>> killed = new ArrayList<>();
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
+    private List<String> lines;
     private Values values;
     private Settings settings;
     private Tracker tracker;
@@ -46,6 +47,7 @@ class VanquisherTest {
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(game);
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
         tracker = game.services().trackers().tracker(Id.of("combat.vanquisher"));
@@ -219,7 +221,7 @@ class VanquisherTest {
         marker("Alice", "VANQUISHER mini1A");
         marker("Alice", "Vanquisher");
         assertEquals(1, received.size());
-        assertTrue(game.alerts().contains("title Vanquisher from Alice"));
+        assertTrue(lines.contains("Vanquisher from Alice"));
         assertTrue(shapes().isEmpty());
         assertNotEquals(Element.EMPTY, Vanquisher.content(values));
         now = now.plusSeconds(61);

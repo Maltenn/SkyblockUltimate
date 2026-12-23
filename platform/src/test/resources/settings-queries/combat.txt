@@ -1,0 +1,144 @@
+# words a player types > feature id
+fire veil range > combat.ability_areas
+gyro wand radius > combat.ability_areas
+wisp pet pool heal > combat.ability_areas
+arachne crystal boss > combat.arachne
+when does arachne spawn > combat.arachne
+broodmother spawn timer > combat.area_bosses
+eyes placed dragon > combat.area_bosses
+ashfang blazing souls > combat.ashfang
+gravity orbs > combat.ashfang
+exe wai zee > combat.atoms
+combine exes with charminizer > combat.atoms
+bestiary next tier > combat.bestiary
+how many kills until bestiary maxed > combat.bestiary
+which dagger for blaze slayer > combat.blaze_daggers
+hellion shield > combat.blaze_daggers
+blaze slayer pillar > combat.blaze_fire
+fire pits demonlord > combat.blaze_fire
+box around my slayer boss > combat.boss_highlight
+highlight slayer boss > combat.boss_highlight
+broodmother alive or dead > combat.broodmother
+spiders den nest stage > combat.broodmother
+cells alignment timer > combat.cells_alignment
+gyrokinetic right click cooldown > combat.cells_alignment
+cocooned mob > combat.cocoon
+primordial cocoon > combat.cocoon
+bladesoul respawn > combat.crimson_minibosses
+magma boss timer > combat.crimson_minibosses
+when does barbarian duke spawn > combat.crimson_minibosses
+pablo flower > combat.crimson_npcs
+sirih sulphur > combat.crimson_npcs
+avorius > combat.crimson_npcs
+faction quests > combat.crimson_quests
+mage reputation daily quests > combat.crimson_quests
+short damage numbers > combat.damage
+damage splash too long > combat.damage
+my dps > combat.damage
+plasmaflux timer > combat.deployables
+flare running out > combat.deployables
+power orb time left > combat.deployables
+umberella > combat.deployables
+dojo helper > combat.dojo
+test of mastery bow timing > combat.dojo
+dojo discipline which sword > combat.dojo
+dragon loot profit > combat.dragon_profit
+how much do i make from dragons > combat.dragon_profit
+end stone protector location > combat.end_protector
+golem spawn end > combat.end_protector
+ender node highlight > combat.ender_nodes
+ender nodes profit > combat.ender_nodes
+fire freeze staff timer > combat.fire_freeze
+when to freeze again f3 > combat.fire_freeze
+ghost profit > combat.ghosts
+sorrow drops mist > combat.ghosts
+mob health bar > combat.health
+boss hp bar above mob > combat.health
+kuudra ballista build progress > combat.kuudra_build
+elle building piles > combat.kuudra_build
+kuudra dropship warning > combat.kuudra_danger
+kuudra backbone lava floor > combat.kuudra_danger
+fresh tools > combat.kuudra_fresh
+kuudra fresh timer > combat.kuudra_fresh
+kuudra health > combat.kuudra_health
+where is kuudra box > combat.kuudra_health
+kuudra key cost > combat.kuudra_keys
+how many kuudra keys can i craft > combat.kuudra_keys
+kuudra phase what to do > combat.kuudra_overview
+hide useless kuudra perks > combat.kuudra_perks
+toxic arrow poison low > combat.kuudra_poison
+out of arrows > combat.kuudra_poison
+which crate next kuudra > combat.kuudra_priority
+no pre kuudra > combat.kuudra_priority
+kuudra chest profit > combat.kuudra_profit
+vesuvius > combat.kuudra_profit
+pearl waypoints kuudra > combat.kuudra_spots
+ender pearl trajectory kuudra supply > combat.kuudra_spots
+kuudra supply waypoints > combat.kuudra_supplies
+supply crates > combat.kuudra_supplies
+matriarch pearls > combat.matriarch
+heavy pearls belly of the beast > combat.matriarch
+healing melon > combat.melon
+low hearts rift > combat.melon
+glow mobs by name > combat.mob_highlight
+highlight a mob i choose > combat.mob_highlight
+zealot esp > combat.mob_highlight
+undead arthropod icons in mob names > combat.mob_types
+mob type symbols > combat.mob_types
+note on a player > combat.player_tags
+remember scammer name > combat.player_tags
+ragnarock axe cooldown > combat.ragnarock
+rag axe strength > combat.ragnarock
+rescue mission undercover agent > combat.rescue
+crimson isle rescue quest path > combat.rescue
+revenant boom explosion > combat.revenant
+t5 rev tnt boom > combat.revenant
+dragon altar sacrifice essence > combat.sacrifice
+draconic altar > combat.sacrifice
+extremely real shuriken > combat.shuriken
+slayer quest card > combat.slayer
+slayer boss about to spawn > combat.slayer
+bosses per hour > combat.slayer
+slayer tracker > combat.slayer
+slayer personal best time > combat.slayer_best
+slayer kill time > combat.slayer_best
+mute enderman sounds > combat.slayer_cleanup
+annoying slayer sounds > combat.slayer_cleanup
+slayer particles > combat.slayer_cleanup
+xp to next slayer level > combat.slayer_level
+how many bosses until level 9 > combat.slayer_level
+slayer miniboss > combat.slayer_minibosses
+voidling radical highlight > combat.slayer_minibosses
+slayer money per hour > combat.slayer_profit
+scorched power crystal profit > combat.slayer_profit
+forgot to claim slayer reward > combat.slayer_rewards
+maddox auto slayer reminder > combat.slayer_rewards
+wrong slayer quest > combat.slayer_wrong
+mobs dont count for slayer > combat.slayer_wrong
+runic mobs > combat.special_mobs
+corrupted mob highlight > combat.special_mobs
+crimson armor stacks > combat.stacks
+dominus > combat.stacks
+ferocity > combat.stacks
+necromancer summons health > combat.summons
+souls on the ground reaper scythe > combat.summons
+superior dragon alert > combat.superior_dragon
+which dragon spawned > combat.superior_dragon
+spider slayer egg sacs > combat.tarantula
+tara boss invulnerable > combat.tarantula
+trevor trapper animal > combat.trevor
+theodolite > combat.trevor
+vampire slayer twinclaws > combat.vampire
+mania circle > combat.vampire
+steak stake bloodfiend > combat.vampire
+vanquisher alert > combat.vanquisher
+vanq > combat.vanquisher
+yang glyph beacon > combat.void_glyph
+enderman slayer beacon > combat.void_glyph
+nukekubi skulls > combat.void_heads
+enderman slayer heads > combat.void_heads
+voidgloom laser phase > combat.void_laser
+eman beam timer > combat.void_laser
+zealots since eye > combat.zealots
+summoning eye > combat.zealots
+speical zealot > combat.zealots

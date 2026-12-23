@@ -27,7 +27,7 @@ import java.util.function.Function;
 
 @RegisterFeature(id = "combat.broodmother", islands = {"combat_1"})
 public final class Broodmother implements Feature {
-    public static final Setting<Boolean> ARRIVAL = Setting.toggle("combat.broodmother.arrival", true);
+    public static final Setting<Boolean> ARRIVAL = Setting.toggle("combat.broodmother.arrival", false);
     public static final Setting<Boolean> SLAIN_LINE = Setting.toggle("combat.broodmother.slain_line", false);
     public static final Setting<Boolean> NEST_QUIET = Setting.toggle("combat.broodmother.nest_quiet", true);
     public static final Setting<Boolean> LEARN = Setting.toggle("combat.broodmother.learn", true);
@@ -333,6 +333,7 @@ public final class Broodmother implements Feature {
                 "latest", window.latest(), "precise", window.precise()));
         if (!settings.get(AreaBosses.BROODMOTHER)) return;
         if (settings.get(AreaBosses.TITLE)) alerts.title("Broodmother soon", 2);
+        else alerts.line("Broodmother soon", 4);
         if (settings.get(AreaBosses.SOUND)) alerts.sound(Alerts.Sound.WARNING);
         if (settings.get(AreaBosses.CHAT)) {
             String text = anonymous() && !window.precise() ? "within " + duration(window.latest())

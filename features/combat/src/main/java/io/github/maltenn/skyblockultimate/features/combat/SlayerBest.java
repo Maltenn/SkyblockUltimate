@@ -50,10 +50,10 @@ import java.util.Optional;
 public final class SlayerBest implements Feature {
     private static final String PREFIX = "combat.slayer_best.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", true);
+    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", false);
     public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
     public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true);
 
     public static final ValueKey<Double> FIGHT_SECONDS = ValueKey.of("slayer.fight_seconds", Double.class);
@@ -282,7 +282,6 @@ public final class SlayerBest implements Feature {
                 if (!settings.get(ANNOUNCE)) return;
                 var old = outcome.previous().orElseThrow();
                 var date = Instant.ofEpochMilli(old.epochMillis()).atZone(ZoneId.systemDefault()).toLocalDate();
-                alerts.title("New best " + duration, 3);
                 alerts.chat(name + ", new best (−" + time(-outcome.gap()) + ")",
                         "Previous best " + time(old.millis()) + " · " + date);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);

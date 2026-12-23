@@ -20,7 +20,7 @@ public final class ArrowAlign implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
     public static final Setting<Boolean> SHOW_DONE = Setting.toggle(ID + ".show_done", false);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
     public static final Setting<String> COLOR_NEXT = Setting.text(ID + ".color_next", "");
     public static final Setting<String> COLOR_UNSURE = Setting.text(ID + ".color_unsure", "");

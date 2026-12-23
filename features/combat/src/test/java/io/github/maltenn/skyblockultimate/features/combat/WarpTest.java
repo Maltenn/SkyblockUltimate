@@ -109,18 +109,18 @@ class WarpTest {
         chat("  SLAYER QUEST STARTED!");
         quest(BOSS, "(0/1,000) Combat XP");
         quest(BOSS, "(950/1,000) Combat XP");
-        assertEquals(1, alerts("title Boss"));
+        assertEquals(1, lines("Boss in"));
     }
 
     @Test
     void aWarpDoesNotRepeatTheSpawnWarning() {
         quest(BOSS, "(0/1,000) Combat XP");
         quest(BOSS, "(950/1,000) Combat XP");
-        assertEquals(1, alerts("title Boss"));
+        assertEquals(1, lines("Boss in"));
         warp("mini2A", "combat_1");
         quest(BOSS, "(950/1,000) Combat XP");
         quest(BOSS, "(990/1,000) Combat XP");
-        assertEquals(1, alerts("title Boss"));
+        assertEquals(1, lines("Boss in"));
     }
 
     @Test
@@ -206,7 +206,7 @@ class WarpTest {
             warp("mini" + i + "B", "combat_1");
         }
         quest(BOSS, "(500/1,000) Combat XP");
-        assertEquals(1, alerts("to Zombie LVL 7"), game.alerts().toString());
+        assertEquals(1, lines("to Zombie LVL 7"), lines.toString());
     }
 
     @Test

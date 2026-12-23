@@ -30,7 +30,7 @@ public final class Bloodfiend implements Feature {
     public static final Setting<Long> STEAK_SOON_HP = Setting.wholeNumber(PREFIX + "steak_soon_hp", 300, 0, 3000);
     public static final Setting<Long> MANIA_RIDE_SECONDS = Setting.wholeNumber(PREFIX + "mania_ride_seconds", 26, 10, 40);
     public static final Setting<Boolean> EFFECT_ALERT = Setting.toggle(PREFIX + "effect_alert", true);
-    public static final Setting<Boolean> EFFECT_GUESS = Setting.toggle(PREFIX + "effect_guess", true);
+    public static final Setting<Boolean> EFFECT_GUESS = Setting.toggle(PREFIX + "effect_guess", true).more();
     /** Blood Ichor bare hashes from slayer.vampire_last_head_texture, comma-separated without the texture: prefix. */
     public static final Setting<String> ICHOR_TEXTURES = Setting.text(PREFIX + "ichor_textures", "");
     /** Killer Spring bare hashes from slayer.vampire_last_head_texture, comma-separated without the texture: prefix. */

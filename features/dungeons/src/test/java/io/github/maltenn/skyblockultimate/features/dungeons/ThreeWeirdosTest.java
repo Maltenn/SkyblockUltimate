@@ -174,13 +174,14 @@ class ThreeWeirdosTest {
 
     @Test
     void beforeTabRequiresBodiesThenFailureClears() {
+        var lines = Lines.of(game);
         game.accept(chat("[NPC] Hope: Baxter has it."));
         cleared();
         bodies();
         solve();
         game.accept(chat("PUZZLE FAIL! Alex was fooled by Baxter!"));
         cleared();
-        assertEquals(1, game.alerts().stream().filter(a -> a.equals("title Puzzle failed")).count());
+        assertEquals(1, java.util.Collections.frequency(lines, "Puzzle failed"));
     }
 
     @Test

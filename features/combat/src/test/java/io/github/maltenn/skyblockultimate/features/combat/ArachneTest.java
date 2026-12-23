@@ -31,6 +31,8 @@ class ArachneTest {
     private Values values;
     private Settings settings;
 
+    private List<String> lines;
+
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
@@ -45,6 +47,8 @@ class ArachneTest {
         });
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(RECAP, true);
+        lines = Lines.of(game);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("combat_1");
         chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b11");
@@ -103,7 +107,7 @@ class ArachneTest {
         read("Arachne's Brood 12❤", "Arachne's Brood 9❤");
         assertEquals(2L, values.get(BROOD_LEFT).orElseThrow());
         read();
-        assertTrue(game.alerts().contains("title Arachne returns"));
+        assertTrue(lines.contains("Arachne returns"));
         now += 102000;
         chat(DOWN);
         chat("                 Your Damage: 1,155,000 (Position #1)");

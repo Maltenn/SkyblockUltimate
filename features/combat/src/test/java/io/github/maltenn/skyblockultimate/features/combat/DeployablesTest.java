@@ -24,14 +24,18 @@ import org.junit.jupiter.api.io.TempDir;
 class DeployablesTest {
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
+    private List<String> lines;
     private Values values;
     private Settings settings;
 
     @BeforeEach
     void start(@TempDir Path folder) {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        lines = Lines.of(game);
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(Deployables.WARN_TITLE, true);
+        settings.set(Deployables.WARN_SOUND, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
     }
@@ -136,7 +140,7 @@ class DeployablesTest {
         read(22, tag(1, "Radiant 26s"));
         advance(3);
         assertEquals(1, left.size());
-        assertEquals(List.of("title Out of Radiant range"), game.alerts());
+        assertEquals(List.of("Out of Radiant range"), lines);
     }
 
     @Test
@@ -212,7 +216,7 @@ class DeployablesTest {
         assertTrue(missing.isEmpty());
         advance(1);
         assertEquals(List.of(Map.of("reason", "slayer_boss", "category", "orb")), missing);
-        assertTrue(game.alerts().contains("title Place your Mana Flux"));
+        assertTrue(lines.contains("Place your Mana Flux"));
         read(0);
         boss();
         advance(5);

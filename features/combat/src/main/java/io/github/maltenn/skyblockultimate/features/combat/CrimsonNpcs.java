@@ -49,10 +49,10 @@ public final class CrimsonNpcs implements Feature {
     public static final Setting<Boolean> PABLO = Setting.toggle(ID + ".pablo", true);
     public static final Setting<Boolean> SIRIH = Setting.toggle(ID + ".sirih", true);
     public static final Setting<Boolean> AVORIUS = Setting.toggle(ID + ".avorius", true);
-    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(ID + ".count_sacks", true);
+    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(ID + ".count_sacks", true).more();
     public static final Setting<Boolean> SHOW_COST = Setting.toggle(ID + ".cost", true);
-    public static final Setting<Boolean> EVERYWHERE = Setting.toggle(ID + ".everywhere", false);
-    public static final Setting<Long> FORGET_HOURS = Setting.wholeNumber(ID + ".forget_hours", 24, 1, 72);
+    public static final Setting<Boolean> EVERYWHERE = Setting.toggle(ID + ".everywhere", false).more();
+    public static final Setting<Long> FORGET_HOURS = Setting.wholeNumber(ID + ".forget_hours", 24, 1, 72).more();
 
     public static final ValueKey<Long> OPEN = ValueKey.of(ID + "_open", Long.class);
     public static final ValueKey<String> NPC = ValueKey.of(ID + "_npc", String.class);

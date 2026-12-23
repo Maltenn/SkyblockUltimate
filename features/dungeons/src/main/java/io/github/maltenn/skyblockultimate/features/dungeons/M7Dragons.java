@@ -22,13 +22,13 @@ public final class M7Dragons implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
     public static final Setting<Boolean> TIMERS = Setting.toggle(ID + ".timers", true);
-    public static final Setting<Boolean> HEALTH_LABELS = Setting.toggle(ID + ".health_labels", false);
-    public static final Setting<Boolean> GUIDE_LINE = Setting.toggle(ID + ".guide_line", false);
+    public static final Setting<Boolean> HEALTH_LABELS = Setting.toggle(ID + ".health_labels", false).more();
+    public static final Setting<Boolean> GUIDE_LINE = Setting.toggle(ID + ".guide_line", false).more();
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
     public static final Setting<Boolean> DANGER = Setting.toggle(ID + ".danger", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", false);
-    public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "seconds", "seconds", "ticks");
+    public static final Setting<Boolean> KILL_LINE = Setting.toggle(ID + ".kill_line", false).more();
+    public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "seconds", "seconds", "ticks").more();
     public static final Setting<String> ORDER = Setting.text(ID + ".order", DragonKind.DEFAULT);
     public static final Setting<String> SIDE = Setting.choice(ID + ".side", "auto", "auto", "first", "second", "none");
     public static final Setting<String> HEALER_SIDE = Setting.choice(ID + ".healer_side", "first", "first", "second");

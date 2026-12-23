@@ -165,7 +165,7 @@ public final class DungeonSpecial implements Feature {
         if (events.firstHint(cleared, threshold)) {
             triggers.fire(MISSING.id(), Map.of("seconds", clock.seconds()));
             if (settings.get(MIMIC_HINT)) {
-                alerts.chat("Mimic not found yet");
+                alerts.line("Mimic not found yet", 4);
             }
         }
     }
@@ -201,21 +201,21 @@ public final class DungeonSpecial implements Feature {
         switch (event) {
             case MIMIC -> {
                 if (settings.get(MIMIC_ALERT)) {
-                    alerts.title(source == Source.INFERRED ? "Mimic ?" : "Mimic killed", 2);
-                    alerts.sound(Alerts.Sound.PING);
-                    if (source == Source.SEEN || source == Source.HYPIXEL) {
-                        alerts.chat("Mimic killed: tell your party");
-                    }
+                    alerts.line(switch (source) {
+                        case INFERRED -> "Mimic ?";
+                        case SEEN, HYPIXEL -> "Mimic killed: tell your party";
+                        default -> "Mimic killed";
+                    }, 4);
                 }
             }
             case PRINCE -> {
                 if (settings.get(PRINCE_ALERT)) {
-                    alerts.chat("Prince +1");
+                    alerts.line("Prince +1", 3);
                 }
             }
             case BAT -> {
                 if (settings.get(BAT_ALERT)) {
-                    alerts.chat("Bat +1");
+                    alerts.line("Bat +1", 3);
                 }
             }
         }
