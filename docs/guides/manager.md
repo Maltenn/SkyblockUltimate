@@ -58,6 +58,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `assets/sbu_<area>/lang/en_us.json` (with `.words`, what a player would type), a line in
      `settings-queries/<area>.txt`, `public static final` settings, loud parts and statistic cards off by default,
      no `hud` switch (the settings screen adds "Show card"). Rules: [docs/settings-search.md](../settings-search.md).
+     The worker preamble says so too. When one of the two fails, fix the words or the default, never the test or its
+     limits. In a merge conflict in `en_us.json`, keep main's wording of keys that main already has. A branch started
+     before PR 1131 lacks both tests: merge main into it before reviewing.
    - **Warp check:** the build warps after every feature test and fails on news told twice or a
      damaged save that breaks a feature ([docs/testing.md](../testing.md)). A `@NoWarpAfter` in the
      diff needs a reason you believe; "the test fails without it" is a reject.
