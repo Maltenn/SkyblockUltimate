@@ -22,6 +22,11 @@ Nothing here was checked on the live server.
 | Fourth pass: Smart skip, commands, slot marks | [fourth-engine.md](fourth-engine.md) |
 | Fourth pass: share key, Bestiary highlights, Bazaar depth, equipment | [fourth-share-bazaar.md](fourth-share-bazaar.md) |
 | Fourth pass: Diana gear, room done, time away, Bazaar refresh | [fourth-gear-away.md](fourth-gear-away.md) |
+| Fifth pass: combat, dungeons, Fossil Muncher | [fifth-combat-dungeons.md](fifth-combat-dungeons.md) |
+| Fifth pass: items, minions, essence, Garden | [fifth-items-garden.md](fifth-items-garden.md) |
+| Fifth pass: Rift, Diana, foraging, fishing | [fifth-world-foraging-fishing.md](fifth-world-foraging-fishing.md) |
+| Fifth pass: keys, prompts, chat, drawing, Smart skip | [fifth-engine-everyday.md](fifth-engine-everyday.md) |
+| Fifth pass: Fire Sale, wormholes, tidy inventory, drop size, burrow faces | [fifth-drops-wormholes.md](fifth-drops-wormholes.md) |
 
 ## The lesson for every feature: a warp is a restart
 

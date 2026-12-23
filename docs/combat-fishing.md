@@ -3343,7 +3343,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
-  block you stand on, on the island you are on; `/sbu waypoint list` and
+  block you stand on, on the island you are on (a name you already use moves that waypoint and keeps
+  its colour, opacity and mark); `/sbu waypoint list` and
   `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
   through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
   Setting `world.waypoints.beams`. Coordinates shared in chat become temporary markers: see Chat coordinates (#375).
@@ -4278,7 +4279,8 @@ health, ground tentacle count and nearest distance. A growth announcement can ad
 the phase immediately. After five seconds without a fresh reading the fight clears.
 Only a run that starts with B appearing after the initial scan gets a clock.
 A confirmed death of the final body counts once. Hold Details for profile kills and best
-time, stored in `world_rift_bacte` as `kills` and `best_ms`. Warping resets the fight.
+time, stored in `world_rift_bacte` as `kills` and `best_ms`. Stepping between the two areas keeps
+the fight; leaving both or warping resets it.
 
 The nearest six ground tentacles get outlines, brightest first, hidden by walls.
 The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three

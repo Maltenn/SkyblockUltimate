@@ -158,6 +158,22 @@ class WidgetTest {
     }
 
     @Test
+    void aSavedTextOverTheLimitCanOnlyShrink() {
+        TextEditState s = new TextEditState(5, cp -> true);
+        s.setText("abcdefgh");
+        s.typed('x');
+        assertEquals("abcdefgh", s.text());
+        s.key(key(Key.BACKSPACE), clipboard);
+        assertEquals("abcdefg", s.text());
+        s.key(key(Key.HOME), clipboard);
+        s.key(key(Key.DELETE), clipboard);
+        assertEquals("bcdefg", s.text());
+        s.key(key(Key.A, Modifiers.CTRL), clipboard);
+        s.insert("123456");
+        assertEquals("12345", s.text());
+    }
+
+    @Test
     void textFieldTakesTypedCharacters() {
         List<String> changes = new ArrayList<>();
         TextField field = new TextField("Search", new TextEditState(), changes::add);

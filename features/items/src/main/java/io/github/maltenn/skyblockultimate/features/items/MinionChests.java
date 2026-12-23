@@ -38,8 +38,13 @@ final class MinionChests {
 
     void use(BlockUsed click) { block = click; }
 
-    /** A minion's menu opened with no other menu before it. */
-    void minionOpened(long now) {
+    /**
+     * A minion's menu opened.
+     *
+     * @param follows whether another menu was open just before, as on the way back from one of its own pages
+     */
+    void minionOpened(long now, boolean follows) {
+        if (follows && (minion == null || now - minion.atMillis() > CLICK)) return;
         if (minion != null && now - minion.atMillis() > CLICK) minion = null;
         beside = minion != null && minion.beside().stream().anyMatch(MinionChests::chest);
     }

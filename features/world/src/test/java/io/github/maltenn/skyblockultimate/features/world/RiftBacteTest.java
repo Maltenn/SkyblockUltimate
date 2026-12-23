@@ -138,6 +138,32 @@ class RiftBacteTest {
     }
 
     @Test
+    void knockedOutOfTheArenaTheFightGoesOn() {
+        area("Colosseum");
+        read("", 0);
+        read("B", 1);
+        now += 1000;
+        read("Bac", 1, body(4, ""));
+        game.kernel().events().post(new EntityAttacked(4, new Vec3(4, 64, 0), now));
+        int marks = shapes().size();
+        area("Around Colosseum");
+        assertEquals(3, values.get(PHASE).orElseThrow());
+        assertEquals(marks, shapes().size(), "the counted hit stays");
+        assertTrue(game.session().mobs().wanted());
+        now += 1000;
+        read("Bacte", 1);
+        area("Colosseum");
+        read("Bacte", 1);
+        now += 1000;
+        die(1);
+        assertEquals(List.of("Bacte down \u00b7 3s"), lines);
+        assertEquals(3., values.get(BEST_SECONDS).orElseThrow());
+        read("B", 2);
+        area("Village");
+        assertTrue(values.get(PHASE).isEmpty());
+    }
+
+    @Test
     void damagedRecordAndUnknownStart() {
         game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
                 .tracker(Id.of("world_rift_bacte")).setLabel("best_ms", "broken");

@@ -104,6 +104,7 @@ public final class RiftBacte implements Feature {
         for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.PROFILE_ID))
             c.own(values.observe(key, ignored -> {
                 zone = new KillZone();
+                release();
                 configure(values);
             }));
         for (var setting : List.of(CARD, TENTACLES, HITS, MAX_MARKS, WAY_BACK, KILL_ZONE))
@@ -137,9 +138,10 @@ public final class RiftBacte implements Feature {
     }
 
     private void configure(Values values) {
-        release();
         String area = values.get(SkyblockValues.AREA).orElse("");
-        if (area.equals("Colosseum") || area.equals("Around Colosseum")) {
+        // The fight throws you around: both areas belong to it, so a step between them keeps it.
+        if (!area.equals("Colosseum") && !area.equals("Around Colosseum")) release();
+        else if (fight == null) {
             fight = new BacteFight();
             book = new TentacleBook();
             need = mobs.need();
