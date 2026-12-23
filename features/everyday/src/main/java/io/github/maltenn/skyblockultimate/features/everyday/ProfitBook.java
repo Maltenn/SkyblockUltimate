@@ -14,6 +14,8 @@ final class ProfitBook {
     private static final int LIMIT = 16 * 1024;
     final List<Spec> entries = new ArrayList<>();
     final Set<String> retired = new LinkedHashSet<>();
+    /** Entries this version cannot read. Saved again unchanged, so an edit elsewhere does not delete them. */
+    private final List<JsonElement> unread = new ArrayList<>();
     int skipped;
 
     record Quote(double coins, boolean fallback) {}
@@ -101,6 +103,7 @@ final class ProfitBook {
                     }
                 } catch (RuntimeException badEntry) {
                     skipped++;
+                    if (element.isJsonObject()) unread.add(element);
                 }
             }
             entries.removeIf(spec -> {
@@ -139,6 +142,7 @@ final class ProfitBook {
         JsonArray array = new JsonArray();
         for (String id : retired) array.add(JSON.toJsonTree(Map.of("retired", id)));
         for (Spec spec : entries) array.add(JSON.toJsonTree(spec));
+        unread.forEach(array::add);
         return JSON.toJson(array);
     }
 

@@ -102,7 +102,7 @@ public final class PickupLog implements Feature {
             // One change per item and message (#506): compaction removes and adds in one update.
             List<SackRows.Row> rows = SackRows.parse(chat, state::compiled).netted();
             for (var row : rows) {
-                var id = prices.idForName(row.name());
+                var id = SackRows.id(row.name(), prices);
                 change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(),
                         SackRows.compacted(row, rows) ? PickupBook.Source.COMPACTED : PickupBook.Source.SACK);
             }
