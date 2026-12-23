@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
@@ -222,6 +223,9 @@ public final class GameSession {
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni HubSelectorCapacityHighlight.kt", HubPatterns.PLAYERS);
         patterns.unverified(HubPatterns.HERE);
+        patterns.observed("SkyHanni FruitBowlFeatures.kt misc.fruit-bowl", FruitBowlPatterns.ASKED,
+                FruitBowlPatterns.DUPLICATE, FruitBowlPatterns.ADDED, FruitBowlPatterns.COMPLETE,
+                FruitBowlPatterns.MISSING, FruitBowlPatterns.NAMES);
         patterns.unverified(ClockPatterns.ACTIVITY);
         patterns.observed("SkyHanni EnchantedClockHelper.kt", ClockPatterns.USED, ClockPatterns.STATUS, ClockPatterns.COOLDOWN);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);

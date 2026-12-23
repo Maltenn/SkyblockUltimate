@@ -4201,3 +4201,18 @@ delay the line. Without health readings, elapsed quiet time is the fallback.
 On `dynamic` (`private_island`), the first menu after an `EntityUsed` must have the existing
 `minion` type within one second. A block use cancels the pending match. Server and island
 changes discard the positions. Check both features in the optional **Opened minions and Piggy Bank** step.
+
+### Fruit Bowl
+
+Read in SkyHanni FruitBowlFeatures.kt (`misc.fruit-bowl`), whole lines without colours.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `chat.fruit_bowl.asked` | observed | `FRUIT BOWL! [MVP+] L1nker01's profile name is Grapes!` |
+| `chat.fruit_bowl.duplicate` | observed | `You already found this profile name in your bowl!` |
+| `chat.fruit_bowl.added` | observed | `Grapes has been added to the fruit bowl!` |
+| `chat.fruit_bowl.complete` | observed | `FRUITALICIOUS! You completed your fruit bowl!` |
+| `lore.fruit_bowl.missing` | observed | `Names missing:`, `Name missing:` |
+| `lore.fruit_bowl.names` | observed | `Papaya`, `Lime, Mango`, `Blueberry, Cucumber, Grapes, Kiwi, Lime, Mango,` |
+
+A comma at the end of a line means the next line has more names; any other line ends the list.

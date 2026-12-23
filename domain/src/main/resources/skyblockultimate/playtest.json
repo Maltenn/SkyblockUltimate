@@ -75,6 +75,22 @@
           "optional": true
         },
         {
+          "id": "fruit_bowl",
+          "title": "Fruit Bowl",
+          "where": "A busy Hub with an unfinished Fruit Bowl",
+          "todo": [
+            "Hold the bowl and use it on a few players, one of them twice",
+            "Put it away, take it out again, then change hubs"
+          ],
+          "judge": [
+            "Card names match the lore and leave with the bowl",
+            "Asked players have a small tick, also after the hub change"
+          ],
+          "features": ["qol-fruit-bowl"],
+          "enable": ["everyday.fruit_bowl"],
+          "optional": true
+        },
+        {
           "id": "enchanted_clock",
           "title": "Enchanted Clock",
           "where": "With an Enchanted Clock and one charge used",

@@ -764,5 +764,9 @@
   "skyblockultimate.setting.everyday.chat_compact.stash_repeats": "Hide stash reminders without news",
   "skyblockultimate.setting.everyday.chat_compact.stash_min": "Show stash reminder from, items",
   "skyblockultimate.setting.everyday.chat_compact.stash_added": "Shorten \"added to your stash\"",
-  "skyblockultimate.setting.everyday.extra_stats.measured_air": "Measured breath time from Low air"
+  "skyblockultimate.setting.everyday.extra_stats.measured_air": "Measured breath time from Low air",
+  "skyblockultimate.feature.everyday.fruit_bowl": "Fruit Bowl",
+  "skyblockultimate.feature.everyday.fruit_bowl.desc": "Hold the bowl to see which profile names it still needs and who you already asked.",
+  "skyblockultimate.feature.everyday.fruit_bowl.words": "missing fruit names, profile name, papaya, duplicate, already clicked players",
+  "skyblockultimate.setting.everyday.fruit_bowl.mark": "Tick players already asked"
 }

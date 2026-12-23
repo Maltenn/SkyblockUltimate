@@ -1339,6 +1339,21 @@ history API. The proposed follow-up is **Chat: counted merge for non-adjacent re
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
 
+## Fruit Bowl (`everyday.fruit_bowl`)
+
+Hold a Fruit Bowl to see how many profile names it still needs and which ones. Long lists end in
+"+4"; the HUD details key shows the rest. The card shares the mayor card's place and leaves when the
+bowl is put away or complete, or when its lore cannot be read.
+
+A small tick follows the name plate of players you already asked, so you do not click them twice
+(`everyday.fruit_bowl.mark`, on). Only the game's own name plate changes, only while the bowl is in the
+hand, and nobody else gets a mark. The last 300 players are kept per profile with the name they gave.
+A new bowl that needs that name again drops the tick, so you can ask them again. A
+[player tag](combat-fishing.md#player-tags-combatplayer_tags) on the same player wins over the tick.
+
+Finishing the bowl shows one line. Found names and duplicates say nothing, the game does that in chat.
+Nothing is clicked, sent or searched for you, and player names stay in the tracker file on your PC.
+
 ## Stash reminders and Hub Selector
 
 Under Compact chat, turn on **Fold complete stash reminders** to see a line like
