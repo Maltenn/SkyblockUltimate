@@ -264,6 +264,20 @@ async function refresh() {
   await updateHead();
 }
 
+/** Switches a mod and what goes with it: Iris brings Sodium, without Sodium there is no Iris. */
+function choose(f, on) {
+  if (f.enabled !== on) {
+    f.enabled = on;
+    invoke("set_choice", { id: f.id, enabled: on }).catch((e) => { $("content-hint").textContent = String(e); });
+  }
+  for (const o of content) {
+    const goes = on ? f.needs?.includes(o.id) : o.needs?.includes(f.id);
+    if (goes && o.optional && o.enabled !== on) choose(o, on);
+  }
+  const box = [...document.querySelectorAll("#files .switch")].find((b) => b.dataset.id === f.id);
+  if (box) box.checked = on;
+}
+
 let content = null; // the published files, once they could be read
 const countMods = () => { $("mods-count").textContent = content ? `${content.filter((f) => !f.optional || f.enabled).length} on` : ""; };
 function fileRow(f) {
@@ -284,11 +298,7 @@ function fileRow(f) {
     right.checked = f.enabled;
     right.setAttribute("aria-label", prettyName(f.id));
     right.dataset.id = f.id;
-    right.addEventListener("change", () => {
-      f.enabled = right.checked;
-      countMods();
-      invoke("set_choice", { id: f.id, enabled: f.enabled }).catch((e) => { $("content-hint").textContent = String(e); });
-    });
+    right.addEventListener("change", () => { choose(f, right.checked); countMods(); });
   } else {
     right = document.createElement("span");
     right.className = "kind";

@@ -96,7 +96,7 @@ x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-l
 
 One signed JSON per channel (`stable`, `beta`): Minecraft and Loader versions, Java major, and
 every jar with id, kind (`mod`, `dependency`, `module`, `performance`), version, file name, https
-URL, size, SHA-512, SPDX licence, optional or not, and `requires` ranges. Same trust model as the
+URL, size, SHA-512, SPDX licence, optional or not, `requires` ranges, and `needs` (an optional mod that does not run without another one: Iris without Sodium stays out, and the Mods page switches the two together). Same trust model as the
 data repository: Ed25519 over the exact bytes, several keys allowed for rotation, **a serial that
 never goes down** (no rollback), schema version check, safe file names only. The last good manifest and its signature are
 kept in `<app data>/content/` and used, after the same checks, while the server is down or a publish is halfway.

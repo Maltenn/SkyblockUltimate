@@ -56,6 +56,10 @@ pub struct ManifestFile {
     /// `{"skyblockultimate": ">=0.2.0, <0.3.0"}`. Checked before anything is written.
     #[serde(default)]
     pub requires: std::collections::BTreeMap<String, String>,
+    /// Optional entries the game does not start without when this one is in, by id (Iris needs Sodium). Any
+    /// version: Modrinth's version names are not semver.
+    #[serde(default)]
+    pub needs: Vec<String>,
 }
 
 fn yes() -> bool {

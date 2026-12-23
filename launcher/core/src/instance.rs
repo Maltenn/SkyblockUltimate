@@ -310,6 +310,7 @@ mod tests {
                 default_on: true,
                 access: Access::Public,
                 requires: Default::default(),
+                needs: Default::default(),
             },
             bearer: None,
         }

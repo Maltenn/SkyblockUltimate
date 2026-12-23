@@ -40,7 +40,7 @@ function backend(given) {
     overview: () => ({ version: "0.1.0", devBuild: b.dev, detected: { official: null, prism: null }, settings: b.settings,
       microsoft: b.dev ? { status: "not-approved", reason: "" } : { status: "ready" }, ownAvailable: true, installed: b.installed, running: b.running, account: b.account }),
     load_manifest: () => ({ channel: "stable", serial: 1, minecraft: "26.4", fabricLoader: "0.20.1",
-      files: b.files.map(([id, kind, on = true]) => ({ id, kind, version: "1.0", license: "MIT", optional: kind === "performance", enabled: b.settings.choices.enabled[id] ?? on })) }),
+      files: b.files.map(([id, kind, on = true]) => ({ id, kind, version: "1.0", license: "MIT", optional: kind === "performance", enabled: b.settings.choices.enabled[id] ?? on, needs: id === "iris" ? ["sodium"] : [] })) }),
     player_skin: () => null,
     set_target: ({ target }) => { b.settings.target = target; return null; },
     set_choice: ({ id, enabled }) => { b.settings.choices.enabled[id] = enabled; return null; },
@@ -283,6 +283,21 @@ ui("a page that comes up while the game runs shows Stop", { running: true }, asy
   await emit("game-exit", { code: 0, diagnosis: null });
   await settle();
   assert.equal(await text(LABEL), "Play");
+});
+
+ui("Iris brings Sodium, and goes with it", {}, async ({ page, settle }) => {
+  await page.click("#mods");
+  const on = (id) => page.isChecked(`#files [data-id=${id}]`);
+  const saved = () => page.evaluate(() => window.backend.settings.choices.enabled);
+  await page.click("#files [data-id=sodium]");
+  await page.click("#files [data-id=iris]");
+  await settle();
+  assert.deepEqual([await on("sodium"), await on("iris")], [true, true]);
+  assert.deepEqual(await saved(), { sodium: true, iris: true });
+  await page.click("#files [data-id=sodium]");
+  await settle();
+  assert.deepEqual([await on("sodium"), await on("iris")], [false, false]);
+  assert.deepEqual(await saved(), { sodium: false, iris: false });
 });
 
 ui("play time goes to the day it was played", {}, async ({ page, emit, settle }) => {

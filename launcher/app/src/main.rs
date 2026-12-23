@@ -314,6 +314,8 @@ struct FileView {
     license: String,
     optional: bool,
     enabled: bool,
+    /// Ids this one does not run without.
+    needs: Vec<String>,
 }
 
 fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
@@ -360,6 +362,7 @@ async fn load_manifest(app: tauri::AppHandle) -> Result<ManifestView, String> {
                     version: f.version.clone(),
                     license: f.license.clone(),
                     optional: f.optional,
+                    needs: f.needs.clone(),
                     enabled: !f.optional || choices.enabled.get(&f.id).copied().unwrap_or(f.default_on),
                 })
                 .collect(),
