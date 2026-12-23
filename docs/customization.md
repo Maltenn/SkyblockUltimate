@@ -213,7 +213,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | `items.held_egg_blocks` | Long | Recorded blocks walked with the held Prehistoric Egg, including zero |
 | `items.held_egg_to_next` | Long | Blocks to the next listed step, absent after the last one |
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
-| [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
+| [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | `wardrobe.sets` | Long | Known non-empty unlocked armor sets |
 | `wardrobe.value` | Long | Equipped armor estimate with four known prices |
 | `wardrobe.worn` | Long | Lowest matching stored armor number |

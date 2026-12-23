@@ -119,6 +119,8 @@ import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.WornLooks;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
@@ -173,6 +175,7 @@ public final class StandardServices {
     private DungeonMaps maps = new DungeonMaps() {};
     private VisibleBlocks visible = new VisibleBlocks() {};
     private InventoryQuery inventory = match -> false;
+    private WornLooks wornLooks = new WornLooks() {};
     private final QuiverStore quivers;
 
     private final PetStore pets;
@@ -463,6 +466,12 @@ public final class StandardServices {
             }
         });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
+        services.register(WornLooks.class, new WornLooks() {
+            @Override public boolean available() { return wornLooks.available(); }
+            @Override public Optional<WornPiece.Look> menuSlot(int slot, String skyblockId) {
+                return wornLooks.menuSlot(slot, skyblockId);
+            }
+        });
         itemLooks = new ItemLookRegistry(configDir.resolve("item-looks"), io, problems);
         services.register(ItemLooks.class, itemLooks);
         quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
@@ -632,6 +641,10 @@ public final class StandardServices {
 
     public void setBlockChanges(BlockChanges source) {
         blockChanges = Objects.requireNonNull(source);
+    }
+
+    public void setWornLooks(WornLooks source) {
+        wornLooks = Objects.requireNonNull(source);
     }
 
     public void setInventory(InventoryQuery query) {

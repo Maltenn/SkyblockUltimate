@@ -288,6 +288,7 @@ public final class MenuExtras {
                     drawPanels(screen, graphics, painter, theme, slots, frame, taken, minX, minY, maxX);
                 }
                 if (panel == null) lastPanel = null;
+                hover = lastHover;
                 covered = panel == null ? hover == null ? List.of() : List.of(hover)
                         : hover == null ? List.of(panel) : List.of(panel, hover);
             } finally {
@@ -393,9 +394,28 @@ public final class MenuExtras {
         painter.popTransform();
         panel = lastPanel = at;
         if (at.contains(graphics.mouseX(), graphics.mouseY())) {
-            panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part ->
-                    part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at)));
+            panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part -> {
+                part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at));
+                if (part.card().isPresent()) drawCard(graphics, painter, theme, part, frame, taken, at, minX);
+            });
         }
+    }
+
+    /** The card of the panel row under the pointer, on the other side of the menu like a slot's. */
+    private void drawCard(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, PanelPart part,
+                          Rect frame, List<Rect> taken, Rect row, int minX) {
+        Size size = panels.card(part, Minecraft.getInstance().hasShiftDown(), theme, layout);
+        if (size.width() <= 0) return;
+        List<Rect> keepOff = new ArrayList<>(taken);
+        keepOff.add(row);
+        Rect at = new PanelSpot(new Rect(Math.max(2, minX - 8 - PANEL_GAP - size.width()), frame.y(), size.width(), size.height()),
+                frame, Rect.EMPTY, keepOff, true, graphics.guiWidth(), graphics.guiHeight()).place(null);
+        if (at.intersects(row)) return;
+        graphics.nextStratum(); // it may lie over the menu's items
+        painter.pushTransform(at.x(), at.y(), 1);
+        panels.hoverDrawList().replay(painter);
+        painter.popTransform();
+        lastHover = at;
     }
 
     /** The last tooltip a part of a card showed. */

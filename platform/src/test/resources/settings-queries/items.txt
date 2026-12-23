@@ -207,6 +207,7 @@ wand preview blocks > items.wand_preview
 wardrobe overview > items.wardrobe
 compare armor sets > items.wardrobe
 wardorbe > items.wardrobe
+armor preview on my skin > items.wardrobe
 wiki key > items.wiki
 open wiki page of item > items.wiki
 bigger text > items.gui_scale

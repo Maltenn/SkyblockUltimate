@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Recorded draw commands, replayed into a {@link Painter} every frame without being rebuilt. This
@@ -29,6 +31,7 @@ public final class DrawList implements Painter {
     private static final int GRAIN = 12;
     private static final int SHADOW = 13;
     private static final int DRIFT = 14;
+    private static final int WORN = 15;
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private int[] ops = new int[16];
@@ -119,6 +122,16 @@ public final class DrawList implements Painter {
         op(ITEM);
         f(x, y, size);
         o(itemId);
+    }
+
+    @Override
+    public void worn(List<WornPiece> pieces, float x, float y, float w, float h) {
+        if (fade < 0.5f) {
+            return;
+        }
+        op(WORN);
+        f(x, y, w, h);
+        o(pieces);
     }
 
     @Override
@@ -230,6 +243,7 @@ public final class DrawList implements Painter {
     }
 
     /** Sends every command to the painter, in order. */
+    @SuppressWarnings("unchecked")
     public void replay(Painter painter) {
         float[] fl = floats;
         int[] in = ints;
@@ -258,6 +272,11 @@ public final class DrawList implements Painter {
                 case ITEM -> {
                     painter.item((String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2]);
                     fi += 3;
+                    oi += 1;
+                }
+                case WORN -> {
+                    painter.worn((List<WornPiece>) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3]);
+                    fi += 4;
                     oi += 1;
                 }
                 case CLIP -> {

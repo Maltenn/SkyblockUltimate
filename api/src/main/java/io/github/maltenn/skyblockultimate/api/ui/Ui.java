@@ -40,6 +40,9 @@ public final class Ui {
     private static final Insets CHIP_PADDING = new Insets(3, 1, 3, 1);
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
+    /** A worn set's well ({@link #worn}): narrow enough for a name and a price beside it in a 146 pixel card. */
+    public static final float WORN_WIDTH = 40;
+    public static final float WORN_HEIGHT = 72;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
     public static final int MAX_ROWS = 4;
     /** Lines a card shows on the HUD by default (density first); the rest wait for the details key or the editor. */
@@ -194,6 +197,12 @@ public final class Ui {
     /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */
     public static Element itemRow(String itemId, String label, String value, Tone tone) {
         return itemRow(itemId, label, valueSpan(value, tone.text()));
+    }
+
+    /** The player's own model in a set of armor (helmet to boots), in a sunken well. One per frame. */
+    public static Element worn(List<WornPiece> pieces) {
+        return new Element.Box(new Element.WornSet(pieces, WORN_WIDTH, WORN_HEIGHT),
+                BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withRadius(BoxStyle.RADIUS_THEME_SMALL));
     }
 
     /**

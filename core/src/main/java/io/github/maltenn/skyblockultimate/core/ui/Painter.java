@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
+import java.util.List;
 
 /**
  * The drawing back end. The platform implements it with the game's GUI renderer; tests use
@@ -29,6 +31,17 @@ public interface Painter {
 
     /** Draws an item icon of the given size. Unknown ids draw a placeholder. */
     void item(String itemId, float x, float y, float size);
+
+    /** Draws four pieces of armor on the player's model; painters that cannot draw their icons, top to bottom. */
+    default void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
+        float size = Math.min(16, Math.min(width, height / pieces.size()));
+        float step = height / pieces.size();
+        for (int i = 0; i < pieces.size(); i++) {
+            if (!pieces.get(i).empty()) {
+                item(pieces.get(i).itemId(), x + (width - size) / 2, y + i * step + (step - size) / 2, size);
+            }
+        }
+    }
 
     /** Limits drawing to a rectangle until the matching {@link #popClip()}. Clips nest by intersection. */
     void pushClip(float x, float y, float width, float height);
