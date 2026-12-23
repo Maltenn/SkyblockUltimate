@@ -12,6 +12,9 @@ final class CooldownPatterns {
     static final TextPattern CHARGE = TextPattern.anchored("cooldowns.charge", "No more charges",
             "No more charges, next one in " + SECONDS + "!", "No more charges, next one in 0.5s!",
             "No more charges, next one in 13.2s!");
+    /** Source: SkyHanni ChickenHeadTimer.kt; OBSERVED */
+    static final TextPattern EGG = TextPattern.anchored("cooldowns.egg", "laid an egg",
+            "You laid an egg!", "You laid an egg!");
 
     private CooldownPatterns() {}
 }

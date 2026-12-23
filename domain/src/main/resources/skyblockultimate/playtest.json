@@ -8,6 +8,24 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "chicken_egg",
+          "title": "Chicken Head egg",
+          "where": "Anywhere, with a Chicken Head",
+          "todo": [
+            "Add the Ability cooldowns card, wear the head and sneak",
+            "Sneak again when it says Ready",
+            "Turn on Hide the egg message, lay one more, then warp"
+          ],
+          "judge": [
+            "Egg counts down five seconds, then the row leaves",
+            "The next egg works as soon as it says Ready",
+            "The message is gone, and the warp starts no timer"
+          ],
+          "features": ["hud-chicken"],
+          "enable": ["everyday.cooldowns"],
+          "optional": true
+        },
+        {
           "id": "city_project",
           "title": "City Project",
           "where": "Elizabeth during an active project",
