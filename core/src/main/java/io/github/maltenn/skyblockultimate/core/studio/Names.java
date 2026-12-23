@@ -82,6 +82,7 @@ public final class Names {
     private final Map<String, Entry> eventById = new HashMap<>();
     /** Values that a line of text cannot show, such as a whole card. */
     private final Set<String> unusable = new java.util.HashSet<>();
+    private final Set<String> dates = new java.util.HashSet<>();
 
     /**
      * @param lines what the build wrote; see {@code studio-names.gradle}
@@ -108,6 +109,7 @@ public final class Names {
                 unusable.add(part[1]);
                 continue;
             }
+            if (part[2].equals("SkyblockDate")) dates.add(part[1]);
             add(part[1], group, feature, kind);
         }
     }
@@ -127,9 +129,15 @@ public final class Names {
             // Without a value its type is not known, and it may be a card. It is asked again next time.
             if (value == null) continue;
             Kind kind = kind(key, value instanceof SkyblockDate ? "SkyblockDate" : value.getClass().getSimpleName());
+            if (value instanceof SkyblockDate) dates.add(key);
             if (kind == null) unusable.add(key);
             else add(key, group(key), "", kind);
         }
+    }
+
+    /** Whether a condition can compare it with what a player writes. A date is compared by its inner text. */
+    boolean comparable(Entry entry) {
+        return !dates.contains(entry.id());
     }
 
     /** All values, the ones of one group together. */
@@ -172,7 +180,9 @@ public final class Names {
     /** The name of a value, also for one nobody lists. */
     public String name(String id) {
         var entry = byId.get(id);
-        return entry != null ? entry.full() : derived(id, "", Kind.TEXT);
+        if (entry != null) return entry.full();
+        String name = derived(id, "", Kind.TEXT);
+        return name.isEmpty() ? id : name;
     }
 
     /** A field of an event. */
@@ -207,7 +217,7 @@ public final class Names {
         }
         List<String> parts = List.of(id.split("\\."));
         var words = new ArrayList<String>();
-        for (String part : parts.size() == 1 ? parts : parts.subList(1, parts.size())) words.addAll(List.of(part.split("_")));
+        for (String part : parts.size() < 2 ? parts : parts.subList(1, parts.size())) words.addAll(List.of(part.split("_")));
         List<String> own = feature.isEmpty() ? List.of() : List.of(feature.substring(feature.lastIndexOf('.') + 1).split("_"));
         if (words.size() > own.size() && words.subList(0, own.size()).equals(own)) words.subList(0, own.size()).clear();
         if (kind == Kind.TIME) {

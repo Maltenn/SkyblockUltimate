@@ -175,14 +175,14 @@ final class Picker extends Component {
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
         float head = ctx.measurer().width(title, TextStyle.TITLE) + 12;
-        search.setBounds(new Rect(b.x() + head, b.y() - 2, b.width() - head, 18), ctx);
+        search.setBounds(Form.rect(b.x() + head, b.y() - 2, b.width() - head, 18), ctx);
         float foot = b.bottom() - 18;
-        rows.setBounds(new Rect(b.x(), b.y() + 22, b.width(), foot - 6 - b.y() - 22), ctx);
-        back.setBounds(new Rect(b.right() - 48, foot, 48, 18), ctx);
-        pick.setBounds(new Rect(b.right() - 48 - 4 - 56, foot, 56, 18), ctx);
+        rows.setBounds(Form.rect(b.x(), b.y() + 22, b.width(), foot - 6 - b.y() - 22), ctx);
+        back.setBounds(Form.rect(b.right() - 48, foot, 48, 18), ctx);
+        pick.setBounds(Form.rect(b.right() - 48 - 4 - 56, foot, 56, 18), ctx);
         if (as != null) {
             float w = Math.min(as.measure(ctx, Constraints.UNBOUNDED).width(), b.width() * 0.42f);
-            as.setBounds(new Rect(pick.bounds().x() - 8 - w, foot + 1, w, 16), ctx);
+            as.setBounds(Form.rect(pick.bounds().x() - 8 - w, foot + 1, w, 16), ctx);
         }
     }
 

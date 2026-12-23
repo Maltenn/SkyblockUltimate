@@ -224,30 +224,34 @@ public final class SoundPickerPage extends Component {
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        sheet = rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
         float top = sheet.y() + 30, bottom = sheet.bottom() - PAD;
         float listW = Math.min(LIST_W, Math.round(w * 0.32f));
         float x = sheet.x() + PAD, right = sheet.right() - PAD;
         float folderH = 18;
         float targetH = Math.min(TARGET_H, (bottom - folderH - 4 - top) / Math.max(1, targets.size()));
         for (int i = 0; i < targetRows.size(); i++) {
-            targetRows.get(i).setBounds(new Rect(x, top + i * targetH, listW, targetH), ctx);
+            targetRows.get(i).setBounds(rect(x, top + i * targetH, listW, targetH), ctx);
         }
-        folder.setBounds(new Rect(x, bottom - folderH, listW, folderH), ctx);
+        folder.setBounds(rect(x, bottom - folderH, listW, folderH), ctx);
         float cx = x + listW + PAD;
-        search.setBounds(new Rect(cx, sheet.y() + 6, right - cx, 20), ctx);
+        search.setBounds(rect(cx, sheet.y() + 6, right - cx, 20), ctx);
         // Two lines under the list: how it plays, then what to do with it.
         float actions = bottom - 18;
         float sliders = actions - FOOT_H;
-        rows.setBounds(new Rect(cx, top, right - cx, Math.max(ROW_H, sliders - 4 - top)), ctx);
+        rows.setBounds(rect(cx, top, right - cx, Math.max(ROW_H, sliders - 4 - top)), ctx);
         float half = (right - cx - PAD) / 2;
         float labelW = Math.max(ctx.measurer().width("Volume", TextStyle.BODY), ctx.measurer().width("Pitch", TextStyle.BODY)) + 6;
-        volume.setBounds(new Rect(cx + labelW, sliders + 4, half - labelW, 16), ctx);
-        pitch.setBounds(new Rect(cx + half + PAD + labelW, sliders + 4, half - labelW, 16), ctx);
+        volume.setBounds(rect(cx + labelW, sliders + 4, half - labelW, 16), ctx);
+        pitch.setBounds(rect(cx + half + PAD + labelW, sliders + 4, half - labelW, 16), ctx);
         float third = (right - cx - 2 * 4) / 3;
-        play.setBounds(new Rect(cx, actions, third, 18), ctx);
-        use.setBounds(new Rect(cx + third + 4, actions, third, 18), ctx);
-        reset.setBounds(new Rect(cx + 2 * (third + 4), actions, third, 18), ctx);
+        play.setBounds(rect(cx, actions, third, 18), ctx);
+        use.setBounds(rect(cx + third + 4, actions, third, 18), ctx);
+        reset.setBounds(rect(cx + 2 * (third + 4), actions, third, 18), ctx);
+    }
+
+    private static Rect rect(float x, float y, float width, float height) {
+        return new Rect(x, y, Math.max(0, width), Math.max(0, height));
     }
 
     @Override

@@ -640,7 +640,7 @@ public final class StudioPage extends Component {
                 changed();
                 commit();
             }, true)), 74));
-            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : "Number", now.to(), 200, text -> {
+            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
                 condition(simple().orElseThrow().to(text));
                 changed();
             }, this::commit)), 72));
@@ -654,6 +654,8 @@ public final class StudioPage extends Component {
     }
 
     private void compare(Entry entry) {
+        // Taken again: what it is compared with stays.
+        if (simple().filter(c -> c.value().equals(entry.id()) && c.kind() == entry.kind()).isPresent()) return;
         Object now = now(entry);
         String to = switch (entry.kind()) {
             case YESNO -> "true";
@@ -782,12 +784,13 @@ public final class StudioPage extends Component {
         return now != null ? Samples.text(now, format) : entry.group().equals(Names.THIS_EVENT) ? "" : "-";
     }
 
+    /** @param formats whether it goes into a text; else it is compared */
     private void pickValue(String title, String button, boolean formats, String at, java.util.function.BiConsumer<Entry, String> use, Component field) {
         names.learn(values.published(), id -> values.get(id).orElse(null));
         var groups = new ArrayList<Picker.Group>();
-        groups.add(new Picker.Group(Names.THIS_EVENT, fields().stream().map(Names::field).toList()));
+        groups.add(new Picker.Group(Names.THIS_EVENT, fields().stream().filter(f -> formats || Condition.nameable(f)).map(Names::field).toList()));
         groups.add(new Picker.Group(Names.COMMON, names.commonValues()));
-        groups.addAll(grouped(names.values()));
+        groups.addAll(grouped(names.values().stream().filter(v -> formats || names.comparable(v)).toList()));
         var page = new Picker(title, button, groups, formats, this::nowText, (entry, format) -> {
             unpick();
             use.accept(entry, format);
@@ -990,31 +993,40 @@ public final class StudioPage extends Component {
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        sheet = Form.rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
         float x = sheet.x() + PAD, top = sheet.y() + PAD, end = sheet.right() - PAD, bottom = sheet.bottom() - PAD;
         if (view == View.PICK) {
-            picker.setBounds(new Rect(x, top, end - x, bottom - top), ctx);
+            picker.setBounds(Form.rect(x, top, end - x, bottom - top), ctx);
             return;
         }
-        tabs.setBounds(new Rect(x, top, LIST_W, 18), ctx);
-        done.setBounds(new Rect(end - 44, top, 44, FOOT), ctx);
+        // At the smallest windows the fields need the room more than the names.
+        float side = Math.clamp(Math.round(w * 0.302f), 90, (int) LIST_W);
+        tabs.setBounds(Form.rect(x, top, side, 18), ctx);
+        done.setBounds(Form.rect(end - 44, top, 44, FOOT), ctx);
         float body = top + 26;
         boolean alone = view == View.EXAMPLES && keys().isEmpty();
-        list.setBounds(new Rect(x, body, LIST_W, bottom - FOOT - 6 - body), ctx);
-        create.setBounds(new Rect(x, bottom - FOOT, LIST_W, FOOT), ctx);
-        float from = alone ? x : x + LIST_W + 10;
-        right = new Rect(from, body, end - from, bottom - body);
-        starts.setBounds(new Rect(from + 1, body + 1, right.width() - 2, right.height() - 2), ctx);
-        delete.setBounds(new Rect(end - 50, bottom - FOOT, 50, FOOT), ctx);
-        extra.setBounds(new Rect(end - 50 - 4 - 44, bottom - FOOT, 44, FOOT), ctx);
+        list.setBounds(Form.rect(x, body, side, bottom - FOOT - 6 - body), ctx);
+        create.setBounds(Form.rect(x, bottom - FOOT, side, FOOT), ctx);
+        float from = alone ? x : x + side + 10;
+        right = Form.rect(from, body, end - from, bottom - body);
+        starts.setBounds(Form.rect(from + 1, body + 1, right.width() - 2, right.height() - 2), ctx);
+        delete.setBounds(Form.rect(end - 50, bottom - FOOT, 50, FOOT), ctx);
+        extra.setBounds(Form.rect(end - 50 - 4 - 44, bottom - FOOT, 44, FOOT), ctx);
         extra.setEnabled(widget == null || widget.saved != null);
-        well = memory.rules ? Rect.EMPTY : new Rect(from, body, right.width(), WELL);
+        well = memory.rules ? Rect.EMPTY : Form.rect(from, body, right.width(), WELL);
         float formTop = memory.rules ? body : well.bottom() + 6;
-        form.setBounds(new Rect(from, formTop, right.width(), bottom - FOOT - 6 - formTop), ctx);
+        form.setBounds(Form.rect(from, formTop, right.width(), bottom - FOOT - 6 - formTop), ctx);
+    }
+
+    /** Typing searches also after a click beside everything, when nothing has the focus. */
+    @Override
+    public boolean onChar(int codePoint) {
+        return view == View.PICK && uiRoot() != null && uiRoot().focused() == null && picker.onChar(codePoint);
     }
 
     @Override
     public boolean onKey(KeyEvent event) {
+        if (view == View.PICK && uiRoot() != null && uiRoot().focused() == null && picker.onKey(event)) return true;
         if (event.key() == Key.ESCAPE) {
             if (view == View.PICK) unpick();
             else if (view == View.EXAMPLES && !keys().isEmpty()) {
@@ -1112,7 +1124,7 @@ public final class StudioPage extends Component {
 
         @Override
         public void paint(DrawList out, UiContext ctx) {
-            Picker.text(out, ctx, text, bounds().x(), bounds().y() + 5, 300, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
+            Picker.text(out, ctx, text, bounds().x(), bounds().y() + 5, bounds().width() + 1, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
         }
     }
 }

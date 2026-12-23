@@ -46,6 +46,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
@@ -421,7 +422,9 @@ public final class GameSession {
                     if (context.onSkyblock()) {
                         guard(ACTION_BAR, "action bar", () -> actionBarState.accept(line.text().plain(), line.text().formatted()));
                     }
-                } else {
+                } else if (!line.text().plain().startsWith(AlertCenter.CHAT_PREFIX)) {
+                    // What the mod writes itself comes back here. A chat rule that writes the line it saw would
+                    // otherwise start itself, forever and within one tick.
                     chat.dispatch(line.text().plain());
                     if (onHypixel) {
                         kernel.events().post(new ChatReceived(line.text().plain(), line.hover()));

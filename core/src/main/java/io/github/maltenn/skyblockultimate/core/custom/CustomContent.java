@@ -41,6 +41,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -247,6 +248,9 @@ public final class CustomContent {
     private final Map<String, CustomWidget> widgets = new LinkedHashMap<>();
     private final Map<String, Rule> rules = new LinkedHashMap<>();
     private final Map<String, Instant> lastFired = new HashMap<>();
+    /** Patterns that took too long on a chat line, and the rules the player has not been told about yet. */
+    private final Set<Pattern> tooSlow = new HashSet<>();
+    private final List<String> slowRules = new ArrayList<>();
     /** The fields each trigger had last, as example data for a rule on it. */
     private final Map<Id, Map<String, Object>> lastFields = new HashMap<>();
     /** The file as it was read, so what we do not know or could not read is still there after a save. */
@@ -551,7 +555,21 @@ public final class CustomContent {
     }
 
     /** The rule's fields for this line ({@code message}, groups), or empty when it does not match. */
-    private static Optional<Map<String, Object>> match(Rule rule, String line) {
+    private Optional<Map<String, Object>> match(Rule rule, String line) {
+        Pattern pattern = rule.when().chatMatches().orElse(null);
+        if (pattern == null) return fields(rule, line);
+        if (tooSlow.contains(pattern)) return Optional.empty();
+        try {
+            return fields(rule, line);
+        } catch (SlowPattern.TooSlow | StackOverflowError slow) {
+            // It rests until it is changed or the game restarts; the saved rule stays as it is.
+            tooSlow.add(pattern);
+            slowRules.add(rule.name());
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Map<String, Object>> fields(Rule rule, String line) {
         Map<String, Object> fields = new HashMap<>();
         fields.put("message", line);
         if (rule.when().chatContains().isPresent()) {
@@ -559,7 +577,7 @@ public final class CustomContent {
                 return Optional.empty();
             }
         } else if (rule.when().chatMatches().isPresent()) {
-            Matcher m = rule.when().chatMatches().get().matcher(line);
+            Matcher m = rule.when().chatMatches().get().matcher(SlowPattern.limited(line));
             if (!m.find()) {
                 return Optional.empty();
             }
@@ -654,6 +672,11 @@ public final class CustomContent {
 
     /** Call once per client tick. Starts a save when changes have settled. */
     public void tick() {
+        if (!slowRules.isEmpty()) {
+            List<String> names = List.copyOf(slowRules);
+            slowRules.clear();
+            names.forEach(name -> alerts.chat("Rule \"" + name + "\" rests: its pattern takes too long. Change it with /sbu rule edit"));
+        }
         if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
             String json = toJson();
             dirty = false;

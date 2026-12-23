@@ -756,6 +756,162 @@ class StudioPageTest {
                 again().widgets().getLast().lines().stream().map(Template::source).toList());
     }
 
+    @Test
+    void aTextThatGrowsTooLongWithItsValuesIsSaidAndKept() {
+        content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title \"x\""));
+        open(true);
+        click(page.control("texttitle"));
+        type("y".repeat(490));
+        clipboard.set("{skyblock.purse:short}");
+        root.key(new KeyEvent(Key.V, 2));
+        assertEquals("A text is too long", page.message());
+        click("Try it");
+        key(Key.TAB);
+        page.commit();
+        assertEquals("x", content.rules().getFirst().title().orElseThrow().source());
+        assertTrue(page.list().valueText().contains("Not saved"));
+    }
+
+    @Test
+    void threeDotsInBracesAreText() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "{.} {_}"));
+        open(false);
+        click(page.control("line0"));
+        key(Key.END);
+        type(" {...}");
+        key(Key.TAB);
+        assertEquals("a {{}...}", content.widgets().getFirst().lines().getFirst().source());
+        click(page.list().row(1));
+        assertTrue(draw().contains(" . "), "a name without a word shows as it is");
+    }
+
+    @Test
+    void aPatternThatCouldFreezeTheGameIsNotSaved() {
+        content.putRule(RuleSpec.parse("drop", "matches \"^RARE (.+)$\" do title x"));
+        open(true);
+        var field = (TextField) page.control("pattern");
+        long from = System.nanoTime();
+        for (String slow : List.of("(.*)(.*)(.*)(.*)(.*)(.*)x$", "((a*)*)*b", "(\\w*)*\\1Q")) {
+            field.setText(slow);
+            draw();
+            assertTrue(page.message().startsWith("This pattern is too slow"), slow + ": " + page.message());
+            page.commit();
+        }
+        assertTrue((System.nanoTime() - from) / 1_000_000 < 3_000);
+        assertEquals("^RARE (.+)$", content.rules().getFirst().when().chatMatches().orElseThrow().pattern());
+        for (String fine : List.of(".*foo.*bar.*", "^.*?(\\d+).*?(\\d+).*?(\\d+).*end$", "(\\w+\\s?)*$", "(\\w+) (\\w+) (\\w+).*sold.*coins", ".*a.*b")) {
+            field.setText(fine);
+            assertEquals("", page.message(), fine);
+        }
+    }
+
+    @Test
+    void onlyWhatAConditionCanNameIsOfferedToCompare() {
+        content.putRule(RuleSpec.parse("drop", "matches \"^(?<who>\\w+) found (\\w+)\" do title x"));
+        open(true);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("part");
+        assertNull(page.picker().chosen(), "1 is the number in a condition");
+        key(Key.ESCAPE);
+        type("who");
+        key(Key.ENTER);
+        type("Alex");
+        key(Key.TAB);
+        assertEquals("who == \"Alex\"", content.rules().getFirst().condition().orElseThrow().source());
+        click(page.control("valuetexttitle"));
+        type("part");
+        assertEquals("2", page.picker().chosen().id());
+    }
+
+    @Test
+    void aTimeIsComparedAsItIsShownAndTakingTheSameValueKeepsIt() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("cookie");
+        while (!page.picker().chosen().id().equals("cookie.seconds_left")) key(Key.DOWN);
+        key(Key.ENTER);
+        type("5m");
+        key(Key.TAB);
+        assertEquals("cookie.seconds_left > 300", content.widgets().getFirst().showIf().orElseThrow().source());
+        click(page.control("compare"));
+        key(Key.ENTER);
+        assertEquals("cookie.seconds_left > 300", content.widgets().getFirst().showIf().orElseThrow().source());
+        assertEquals("", page.message());
+    }
+
+    @Test
+    void theKeysStillSearchAfterAClickBesideEverything() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        click(page.control("valueline0"));
+        root.focus(null);
+        type("purse");
+        assertEquals("skyblock.purse", page.picker().chosen().id());
+        root.focus(null);
+        key(Key.ENTER);
+        assertFalse(page.picking());
+    }
+
+    @Test
+    void aRowDoesNotMoveAwayBetweenPressAndRelease() {
+        content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title x"));
+        open(true);
+        root.resize(new Rect(0, 0, 480, 230));
+        draw();
+        float cut = page.control("name").parent().bounds().bottom();
+        Rect at = page.control("valuetextchat").bounds();
+        assertTrue(at.y() < cut - 1 && at.bottom() > cut, at + " is cut at " + cut);
+        var event = new PointerEvent(at.centerX(), cut - 1, PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        draw();
+        root.pointerUp(event);
+        assertTrue(page.picking());
+    }
+
+    @Test
+    void theControlsStayInSmallWindows() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "b"));
+        open(false);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("purse");
+        key(Key.ENTER);
+        type("5");
+        key(Key.TAB);
+        click(page.control("add"));
+        for (float width : new float[] {480, 427, 320}) {
+            root.resize(new Rect(0, 0, width, 240));
+            draw();
+            Rect form = page.control("name").parent().bounds();
+            for (String id : List.of("name", "line0", "valueline0", "remove0", "only", "compare", "op", "to")) {
+                Rect at = page.control(id).bounds();
+                assertTrue(at.x() >= form.x() && at.right() <= form.right() && at.width() >= (id.startsWith("remove") ? 14 : 25), width + " " + id + " " + at + " in " + form);
+            }
+            if (width > 400) assertTrue(page.control("compare").bounds().width() >= 48, width + " " + page.control("compare").bounds());
+        }
+    }
+
+    @Test
+    void aWindowTooSmallForThePageDoesNotBreakIt() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        root.resize(new Rect(0, 0, 120, 60));
+        draw();
+        root.resize(new Rect(0, 0, 480, 270));
+        click(page.control("valueline0"));
+        root.resize(new Rect(0, 0, 90, 30));
+        draw();
+        root.resize(new Rect(0, 0, 480, 270));
+        assertTrue(page.picking());
+        key(Key.ESCAPE);
+        assertEquals("line0", focusedId());
+    }
+
     private String focusedId() {
         for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "raw", "texttitle", "valuetexttitle",
                 "textline", "texttoast", "textchat", "sound", "hide", "wait", "line0", "line1", "add")) {

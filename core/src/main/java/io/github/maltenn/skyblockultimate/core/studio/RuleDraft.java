@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.studio;
 
+import io.github.maltenn.skyblockultimate.core.custom.SlowPattern;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
@@ -49,6 +50,8 @@ final class RuleDraft {
     Line line = Line.SHOW;
     String replace = "";
     String wait = "0";
+    private String timed;
+    private boolean slow;
 
     RuleDraft(String name) {
         this.name = name;
@@ -128,13 +131,21 @@ final class RuleDraft {
                 if (pattern.isEmpty() && (saved == null || saved.when().chatMatches().filter(p -> p.pattern().isEmpty()).isEmpty())) yield "Write the pattern";
                 if (pattern.length() > 300) yield "The pattern is too long";
                 try {
-                    Pattern.compile(pattern);
-                    yield "";
+                    yield slow(Pattern.compile(pattern)) ? "This pattern is too slow. Use fewer .* and + in it" : "";
                 } catch (PatternSyntaxException e) {
                     yield "Pattern: " + e.getDescription();
                 }
             }
         };
+    }
+
+    /** Asked for on every drawing, so the answer is kept. */
+    private boolean slow(Pattern compiled) {
+        if (!pattern.equals(timed)) {
+            timed = pattern;
+            slow = SlowPattern.is(compiled);
+        }
+        return slow;
     }
 
     Rule build() {
