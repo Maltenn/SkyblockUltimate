@@ -73,6 +73,7 @@ public final class TunnelGems implements Feature {
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private boolean wayWalls;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, distance;
     private ValuePublisher<String> next, commissions, missing;
@@ -318,9 +319,11 @@ public final class TunnelGems implements Feature {
                 && values.get(CommissionRoute.NEXT).isEmpty()
                 && waypoints.on(MiningTab.DWARVEN_MINES).stream().noneMatch(w -> first.distance(w.center()) <= 8);
         var next = wants ? trail.to(feet, first.anchor()) : WalkedPaths.Route.NONE;
-        if (next == way) return;
+        boolean walls = settings.get(THROUGH_WALLS);
+        if (next == way && walls == wayWalls) return;
         way = next;
-        path.set(next.isEmpty() ? List.of() : next.lines(rgb(first.gem()) | 0xff000000, settings.get(THROUGH_WALLS)));
+        wayWalls = walls;
+        path.set(next.isEmpty() ? List.of() : next.lines(rgb(first.gem()) | 0xff000000, walls));
     }
 
     private void display(List<Shape> marks) {
