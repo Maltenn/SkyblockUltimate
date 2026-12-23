@@ -16,7 +16,7 @@ class FarmIncomeTest {
     private final PetReading cow = PetReading.identity("Mooshroom Cow", 50, false);
 
     private FarmIncome.Split quote() {
-        return income.quote(10_000, 0, 36_000, 72_000, "Wheat", 4, prices, "npc",
+        return income.quote(10_000, 0, 36_000, 2, "Wheat", 4, prices, "npc",
                 new FarmIncome.Options(true, true, true, true));
     }
 
@@ -24,6 +24,51 @@ class FarmIncomeTest {
         income.tool(crop, 0);
         income.harvest(0, 8000);
         income.harvest(8000, 10_000);
+    }
+
+    private FarmIncome.Split planted(String crop, boolean replenish, double bps, double price) {
+        income.tool(crop, 0, replenish);
+        return income.quote(10_000, 0, 36_000, price, crop, bps, prices, "npc",
+                new FarmIncome.Options(true, true, true, true));
+    }
+
+    @Test void onlySelfPlantedCropsLoseCounterIncomeWithReplenish() {
+        for (String crop : List.of("Carrot", "Potato", "Nether Wart", "Cocoa Beans", "Sunflower", "Moonflower", "Wild Rose")) {
+            var net = planted(crop, true, 4, 2.5);
+            assertEquals(new FarmIncome.Part(54_000, true), net.crop(), crop);
+            assertEquals(36_000, net.replanting(), crop);
+            assertEquals(54_000, net.total(), crop);
+            assertTrue(net.estimated());
+            assertEquals(90_000, planted(crop, false, 4, 2.5).total(), crop);
+        }
+        for (String crop : List.of("Sugar Cane", "Cactus", "Melon", "Pumpkin", "Mushroom")) {
+            var net = planted(crop, true, 4, 2);
+            assertEquals(72_000, net.total(), crop);
+            assertFalse(net.estimated());
+            assertEquals(0, net.replanting());
+        }
+    }
+
+    @Test void noGuessOrNegativePartWhenRatesOrPricesAreMissingOrSmall() {
+        assertEquals(72_000, planted("Carrot", true, 0, 2).total());
+        var missing = planted("Carrot", true, 4, -1);
+        assertEquals(List.of("Carrot"), missing.missing());
+        assertEquals(0, missing.replanting());
+        var capped = planted("Carrot", true, 20, 2);
+        assertEquals(0, capped.total());
+        assertEquals(72_000, capped.replanting());
+        assertTrue(capped.estimated());
+        assertEquals(72_000, planted("Wheat", true, 20, 2).total());
+        assertEquals(180_000, planted("Wheat", true, 0, 2).total());
+    }
+
+    @Test void measuredSeedSummaryAlreadyIncludesPlanting() {
+        income.tool("Wheat", 0, true);
+        income.sack(Map.of(), 10, 0);
+        income.harvest(0, 10_000);
+        income.sack(Map.of(FarmIncome.Drop.SEED, 10L), 10, 10_000);
+        assertEquals(new FarmIncome.Part(7200, false), quote().seeds());
+        assertEquals(0, quote().replanting());
     }
 
     @Test void steadyPurseReplacesEstimateAndFiltersOtherMoney() {
@@ -69,10 +114,16 @@ class FarmIncomeTest {
 
     @Test void wheatOnlyUsesOneSeedPriceAndDeductsReplantingOnlyFromTheEstimate() {
         farm("Wheat");
+        assertEquals(108_000, quote().seeds().coins());
+        assertEquals(0, quote().replanting());
+        income.tool("Wheat", 0, true);
+        income.harvest(0, 10_000);
+        assertEquals(28_800, quote().replanting());
         assertEquals(new FarmIncome.Part(79_200, true), quote().seeds());
         income.inventory("ENCHANTED_SEEDS", 1, 10_000);
         income.inventory("SEEDS", 2, 10_000);
         assertEquals(new FarmIncome.Part(116_640, false), quote().seeds());
+        assertEquals(0, quote().replanting());
         prices.npc("SEEDS", 3);
         assertEquals(174_960, quote().seeds().coins());
         farm("Potato");
@@ -108,7 +159,7 @@ class FarmIncomeTest {
         assertTrue(quote().seeds().estimated());
         assertTrue(quote().bountiful().estimated());
         income.harvest(9000, 39_000);
-        var resumed = income.quote(39_000, 9000, 36_000, 72_000, "Wheat", 0,
+        var resumed = income.quote(39_000, 9000, 36_000, 2, "Wheat", 0,
                 new FixedPrices(), "npc", new FarmIncome.Options(true, true, true, true));
         assertEquals(List.of("Seeds"), resumed.missing());
         assertEquals(79_200, resumed.total());

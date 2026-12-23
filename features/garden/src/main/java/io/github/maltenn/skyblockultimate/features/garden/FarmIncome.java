@@ -21,13 +21,14 @@ final class FarmIncome {
             return coins > 0 ? new Part(coins, estimate) : NONE;
         }
     }
-    record Split(Part crop, Part bountiful, Part mooshroom, Part seeds, Part rare, List<String> missing) {
+    // Parts are net. Replanting explains the amount already removed from crop or estimated seeds.
+    record Split(Part crop, Part bountiful, Part mooshroom, Part seeds, Part rare, long replanting, List<String> missing) {
         long total() {
             return crop.coins + bountiful.coins + mooshroom.coins + seeds.coins + rare.coins;
         }
 
         boolean estimated() {
-            return bountiful.estimated || mooshroom.estimated || seeds.estimated;
+            return replanting > 0 || crop.estimated || bountiful.estimated || mooshroom.estimated || seeds.estimated;
         }
     }
 
@@ -92,6 +93,8 @@ final class FarmIncome {
     private final Map<String, Harvest> harvests;
     private Harvest harvest;
     private boolean wheat;
+    private boolean replenish;
+    private boolean selfPlanted;
     private boolean mushroom;
     private boolean cow;
     private int level;
@@ -109,6 +112,15 @@ final class FarmIncome {
     }
 
     void tool(String crop, long now) {
+        tool(crop, now, false);
+    }
+
+    void tool(String crop, long now, boolean replenish) {
+        this.replenish = replenish;
+        selfPlanted = switch (crop) {
+            case "Carrot", "Potato", "Nether Wart", "Cocoa Beans", "Wild Rose", "Sunflower", "Moonflower" -> true;
+            default -> false;
+        };
         wheat = crop.equals("Wheat");
         mushroom = crop.equals("Mushroom");
         harvest = harvests.computeIfAbsent(crop, ignored -> new Harvest());
@@ -233,7 +245,7 @@ final class FarmIncome {
         return 3_600_000.0 / Math.max(1000, now - start);
     }
 
-    Split quote(long now, long first, double cropsPerHour, long primary, String crop, double bps,
+    Split quote(long now, long first, double cropsPerHour, double unitPrice, String crop, double bps,
                 Prices prices, String source, Options options) {
         long start = Math.max(since, Math.max(first, now - FarmingRate.WINDOW.toMillis()));
         // Summaries come every 5 to 30 seconds. Rate them over the time up to the last one, or two of
@@ -263,7 +275,12 @@ final class FarmIncome {
             }
         }
         var missing = new ArrayList<String>();
-        if (primary < 0) missing.add(crop);
+        if (unitPrice < 0) missing.add(crop);
+        double planted = replenish && bps > 0 ? bps * 3600 : 0;
+        double kept = selfPlanted ? Math.max(0, cropsPerHour - planted) : cropsPerHour;
+        Part primary = Part.of(kept * unitPrice, kept < cropsPerHour);
+        // Round after pricing the kept items. Derive the row from the difference so it balances.
+        long cost = Math.max(0, Math.round(cropsPerHour * unitPrice) - primary.coins());
         Part bonus = Part.NONE;
         if (options.bountiful && bountiful) {
             // Reject isolated jumps mixed with small regular payments. Packet cadence needs a recording.
@@ -279,8 +296,10 @@ final class FarmIncome {
         }
         Part grain = Part.NONE;
         if (options.seeds && wheat) {
-            double count = seeds > 0 ? seeds : cropsPerHour * 1.5 - bps * 3600;
-            grain = Part.of(Drop.SEED.value(prices, source, count, missing), seeds == 0);
+            double count = seeds > 0 ? seeds : cropsPerHour * 1.5;
+            double price = Drop.SEED.value(prices, source, 1, missing);
+            grain = Part.of((seeds > 0 ? seeds : Math.max(0, count - planted)) * price, seeds == 0);
+            if (seeds == 0) cost = Math.round(count * price) - grain.coins();
         }
         double rare = 0;
         if (options.rare) {
@@ -291,7 +310,7 @@ final class FarmIncome {
                 else rare += entry.getValue() * price.getAsDouble();
             }
         }
-        return new Split(Part.of(primary, false), bonus, mushrooms, grain,
-                Part.of(rare * hourly(0, harvest.millis), false), List.copyOf(missing));
+        return new Split(primary, bonus, mushrooms, grain,
+                Part.of(rare * hourly(0, harvest.millis), false), cost, List.copyOf(missing));
     }
 }

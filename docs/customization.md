@@ -348,6 +348,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail`, `.hide_title`, `.hide_players` |
 | [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.hide_players`, `.color_target`, `.color_ahead` |
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
+| [Agaricus Cap timer](combat-fishing.md#agaricus-cap-timer-worldrift_agaricus) | Mushroom timers and an optional sound on red | `world.rift_agaricus.enabled`, `.ping` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
@@ -1381,6 +1382,11 @@ and a Long. `performance.armor_active` means the rule applies here,
 `performance.armor_available` reports the armor layer hook and
 `performance.armor_players` counts loaded players covered last tick, including self when selected.
 
+[Thin whip trails](performance.md#thin-whip-trails-performancewhip_trails) starts off.
+Set `performance.whip_trails.weapon` to `both` (default), `flay` or `whip` and
+`performance.whip_trails.distance` to 1–64 blocks (default 16). Changes reset the
+line history immediately. Includes your own trails. Check `/sbu diagnostics` for the count.
+
 [Stereo Pants](performance.md#stereo-pants-performancestereo) publishes hook health
 `performance.stereo_available` (Boolean) and stopped plays `performance.stereo_muted`
 (session) and `performance.stereo_muted_total` (profile), both Long. Values refresh
@@ -1399,6 +1405,10 @@ Try `/sbu widget add Icons {performance.status_icons_shown}`.
 and `world.kloon_visor` (Boolean). With the visor, `world.kloon_left` counts remaining
 terminals (Long). A known destination adds `world.kloon_next` (String) and
 `world.kloon_next_distance` (Double, metres).
+
+Agaricus Cap supplies `rift.agaricus_ready` (Long, number of red caps while tracking)
+and `rift.agaricus_next_seconds` (Long, earliest positive estimate rounded up, absent
+while learning or when no countdown remains).
 
 Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gathered`
 (positive Long), `world.berberis_per_hour` (measured Double), `world.berberis_target`
@@ -1697,7 +1707,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 22 switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 26 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1724,6 +1734,8 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
 | [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
+| Contest and Nucleus | Hover a claim, crystal, run or component summary for the originals | `everyday.chat_compact` · `contest`, `nucleus` (on) |
+| Detector and spade | Hide or route separately. Rules read `chat_filter.hidden_metal` and `chat_filter.hidden_spade` | `everyday.chat_filter` · `metal`, `spade` (off), `route_metal`, `route_spade` |
 | Reward summaries | Full originals always available on hover | `everyday.chat_compact` · `chests`, `rabbits`, `experiments` (on) |
 | Mining notices | Hide or route chest notices and Breaking Power warnings independently | `everyday.chat_filter` · `chest_notices`, `tool_warnings` (both off, outside quiet), `route_chest_notices`, `route_tool_warnings` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
@@ -2346,7 +2358,7 @@ for this session and across sessions on this profile.
 ## Garden income
 
 Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
-`garden.coins_per_hour` still means the primary crop alone. Four optional parts default on.
+`garden.coins_per_hour` is the primary crop alone after planting. Four optional parts default on.
 
 | Setting | Coins per hour |
 | --- | --- |
@@ -2355,8 +2367,10 @@ Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
 | `garden.farming.seeds` | `garden.income_seeds` |
 | `garden.farming.rare_crops` | `garden.income_rare_crops` |
 
-`garden.income_estimated` is true if any contributing part uses a fallback rate.
-All six income values clear after 20 seconds without farming. No new alert or trigger.
+`garden.income_replanting` is the positive cost per hour already deducted from the crop
+or estimated Wheat seeds. It is zero when no deduction applies. Avoid subtracting it again.
+`garden.income_estimated` is true for a planting deduction or another estimated part.
+All income values clear after 20 seconds without farming. No new alert or trigger.
 See [what counts](garden.md#farming-income) for limits and unpriced items.
 
 ### Gummy reminder

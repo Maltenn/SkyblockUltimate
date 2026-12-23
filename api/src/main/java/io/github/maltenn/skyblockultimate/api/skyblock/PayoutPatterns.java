@@ -6,6 +6,13 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 /** Plain reward messages shared by chat display and the independent profit readers. */
 @Experimental
 public final class PayoutPatterns {
+    /** Source: SBO MessageHider.kt and ChatSettings.kt; OBSERVED */
+    public static final TextPattern SPADE = TextPattern.of("chat.filter.spade",
+            "(?:Follow the arrows|There are blocks in the way|Couldn't find an appropriate burrow, try again"
+                    + "|Defeat all the burrow defenders in order to dig it)!",
+            "Follow the arrows!", "There are blocks in the way!", "Couldn't find an appropriate burrow, try again!",
+            "Defeat all the burrow defenders in order to dig it!");
+
     private PayoutPatterns() {}
 
     /** Source: SkyHanni ExperimentationTableApi.kt (exp), ExperimentationXPOverlay.kt (enchantingxp); OBSERVED */
@@ -60,6 +67,59 @@ public final class PayoutPatterns {
             "    ❈ Flawed Amethyst Gemstone x4", "    ⸕ Fine Amber Gemstone", "    ⸕ Flawless Amber Gemstone",
             "    ⸕ Flawed Amber Gemstone", "    ⸕ Flawed Amber Gemstone x2", "    ❁ Rough Jasper Gemstone x24",
             "    ❁ Flawed Jasper Gemstone");
+
+    private static final String NUMBER = "(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)";
+    private static final String AMOUNT_FORM = "(?<amount>" + NUMBER + ")";
+    private static final String CROP_FORM = "(?<crop>[\\w'-]+(?: +[\\w'-]+)*)";
+    private static final String DATE_FORM = "(?<season>[A-Za-z]+(?: +[A-Za-z]+)?) +(?<day>[0-9]+)"
+            + "(?:st|nd|rd|th), +Year +(?<year>" + NUMBER + ")";
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_OPEN = TextPattern.of("chat.garden.contest_claim_open",
+            "\\s*FARMING CONTEST REWARDS CLAIMED\\s*",
+            "  FARMING CONTEST REWARDS CLAIMED");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_CONTEST = TextPattern.of("chat.garden.contest_claim_contest",
+            "\\s*» " + CROP_FORM + " Contest on " + DATE_FORM + "\\s*",
+            "   » Sunflower Contest on Autumn 31st, Year 472",
+            "   » Melon Slice Contest on Early Spring 17th, Year 473");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_TICKET = TextPattern.of("chat.garden.contest_claim_ticket",
+            "\\s*(?<type>Jacob's|Carnival) Ticket(?: x" + AMOUNT_FORM + ")?\\s*",
+            "    Jacob's Ticket x271",
+            "    Carnival Ticket x21",
+            "    Carnival Ticket");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_BOOK = TextPattern.of("chat.garden.contest_claim_book",
+            "\\s*" + AMOUNT_FORM + "x Turbo-(?<crop>\\S+) I Book\\s*",
+            "    1x Turbo-Cacti I Book",
+            "    1x Turbo-Pumpkin I Book",
+            "    4x Turbo-Wheat I Book",
+            "    6x Turbo-Mushrooms I Book",
+            "    1x Turbo-Warts I Book",
+            "    1x Turbo-Sunflower I Book");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_MEDAL = TextPattern.of("chat.garden.contest_claim_medal",
+            "\\s*\\+" + AMOUNT_FORM + " (?<tier>gold|silver|bronze) medals?\\s*",
+            "    +8 gold medals",
+            "    +7 silver medals",
+            "    +5 bronze medals",
+            "    +1 gold medal");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_BITS = TextPattern.of("chat.garden.contest_claim_bits",
+            "\\s*\\+" + AMOUNT_FORM + " Bits\\s*",
+            "    +2,293 Bits");
+
+    /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
+    public static final TextPattern CLAIM_OVERCLOCKER = TextPattern.of("chat.garden.contest_claim_overclocker",
+            "\\s*Overclocker 3000(?: x" + AMOUNT_FORM + ")?\\s*",
+            "    Overclocker 3000",
+            "    Overclocker 3000 x4");
 
     /** Source: SkyHanni CompactJacobClaim.kt; OBSERVED */
     public static final TextPattern CLAIM_REWARDS = TextPattern.of("chat.garden.contest_claim_rewards",

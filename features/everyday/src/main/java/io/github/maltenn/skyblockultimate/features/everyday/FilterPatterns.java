@@ -226,9 +226,11 @@ final class FilterPatterns {
     static final TextPattern UNCOVERED = PayoutPatterns.FOUND;
     static final TextPattern PICKED = PayoutPatterns.PICKED;
     static final TextPattern LOOTED = PayoutPatterns.LOOTED;
+    static final TextPattern SPADE = PayoutPatterns.SPADE;
+    static final TextPattern METAL = io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns.FOUND;
     static final TextPattern POWER = PayoutPatterns.POWER;
 
     static final List<TextPattern> ALL = List.of(TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
             GUILD_EXP, SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE,
-            ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER);
+            ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER, METAL, SPADE);
 }

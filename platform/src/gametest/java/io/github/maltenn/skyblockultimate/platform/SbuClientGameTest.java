@@ -10,6 +10,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import net.minecraft.core.particles.DustParticleOptions;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -468,6 +471,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             carpets(context, mod);
             islandSky(context, mod);
             axeTrail(context, mod);
+            whipTrails(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -1639,6 +1643,51 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         long start = System.nanoTime();
         while (System.nanoTime() - start < 2_100_000_000L) context.waitTicks(2);
         context.waitTicks(10);
+    }
+
+    private void whipTrails(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("performance.whip_trails.enabled", false);
+        try {
+            context.runOnClient(client -> {
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(2);
+            context.runOnClient(client -> {
+                var player = client.player;
+                var particles = mod.kernel().services().get(Particles.class);
+                var ids = Set.of("minecraft:dust");
+                var sent = new java.util.ArrayList<ParticleSent>();
+                var seen = new java.util.ArrayList<ParticleSeen>();
+                var events = mod.kernel().events();
+                var owner = Id.of("test.whips");
+                var packets = particles.watchSent(ids);
+                var creations = particles.watch(ids);
+                var first = events.subscribe(owner, ParticleSent.class, EventPriority.NORMAL, sent::add);
+                var second = events.subscribe(owner, ParticleSeen.class, EventPriority.NORMAL, seen::add);
+                try {
+                    long before = RenderLimitHook.whipHidden();
+                    for (int i = 0; i < 4; i++) {
+                        player.connection.handleParticleEvent(new ClientboundLevelParticlesPacket(
+                                DustParticleOptions.REDSTONE, true, true, player.getX() + Math.min(i, 2),
+                                player.getY(), player.getZ(), 1f, 0f, i == 3 ? 1f : 0f, 1f, 0));
+                        check("only confirmed whip dust hidden", RenderLimitHook.whipHidden() == before + (i >= 2 ? 1 : 0));
+                    }
+                    check("all dust reached packet and creation readers", sent.size() == 4 && seen.size() == 4);
+                } finally {
+                    second.close();
+                    first.close();
+                    creations.close();
+                    packets.close();
+                }
+            });
+        } finally {
+            context.runOnClient(client -> {
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+        }
     }
 
     private void axeTrail(ClientGameTestContext context, SkyblockUltimateClient mod) {

@@ -8,6 +8,22 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "fish_flay_effects",
+          "title": "Whip trails",
+          "where": "Hub graveyard with both weapons",
+          "todo": [
+            "Try both weapons on zombies with the filter off and on",
+            "Pick Flay only, then move away from another player swinging"
+          ],
+          "judge": [
+            "Both trails shrink after two points, hits and sounds stay",
+            "Soul Whip returns and distant dust stays visible"
+          ],
+          "features": ["fish-flay-effects"],
+          "enable": ["performance.whip_trails"],
+          "optional": true
+        },
+        {
           "id": "item_slot_facts",
           "title": "Pet and calendar slots",
           "where": "Hub, GUI scale 4",
@@ -4626,6 +4642,7 @@
             "Hand the Sapphire parts or the Apparatus to Professor Robot",
             "Place all five crystals",
             "Open the loot bundle at the Nucleus Vault",
+            "Hover crystal, Robot and run summaries. Check loot stays.",
             "Hover the run line"
           ],
           "judge": [
@@ -6234,6 +6251,23 @@
           "optional": true
         },
         {
+          "id": "farm_replant_cost",
+          "title": "Replanting cost",
+          "where": "Garden, with and without Replenish",
+          "todo": [
+            "Break 100 mature Carrots with each tool",
+            "Compare counter gains with sack plus inventory gains",
+            "Expand Profit/h, then repeat with Wheat and watch Seeds"
+          ],
+          "judge": [
+            "One extra Carrot on the counter per replanted block?",
+            "Cost only with Replenish and never on measured Seeds"
+          ],
+          "features": ["farm-replant-cost"],
+          "enable": ["garden.farming", "garden.hud", "garden.bps"],
+          "optional": true
+        },
+        {
           "id": "garden_shops",
           "title": "Garden shops",
           "where": "Your Garden: the Desk, Anita and Phillip",
@@ -6454,6 +6488,7 @@
             "Hover a waiting and a claimed contest",
             "Open page 2 if there is one",
             "Claim one reward, then use the bulk claim",
+            "Hover contest rewards. Check medals, tickets, books and Bits",
             "Close the menu and read the card"
           ],
           "judge": [
@@ -8220,6 +8255,26 @@
           ],
           "enable": [
             "world.rift_kloon"
+          ]
+        },
+        {
+          "id": "agaricus",
+          "title": "Agaricus Cap timer",
+          "where": "Dreadfarm, Rift",
+          "optional": true,
+          "todo": [
+            "Hold the Wand of Farming as caps regrow",
+            "Aim at a brown cap, then look away",
+            "Compare with watching one until red",
+            "Repeat for three full regrowth cycles"
+          ],
+          "judge": [
+            "Do caps turn red while you look away?",
+            "Harvest appears only on red",
+            "Compare time left with actual growth"
+          ],
+          "enable": [
+            "world.rift_agaricus"
           ]
         },
         {

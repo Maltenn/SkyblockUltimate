@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -97,6 +98,91 @@ class PayoutFoldTest {
         now = now.plusSeconds(3);
         display(HIT, ARNIE, FRESH, HIT, ARNIE, FRESH, HIT, ARNIE, FRESH, HIT, RABBIT.examples().get(2), FRESH);
         assertEquals("Hitman · 4 eggs · 4 new: Arnie, Arnie, Solomon, …", rows.getLast());
+    }
+
+    @Test void contestAndOriginals() {
+        String open = PayoutPatterns.CLAIM_OPEN.examples().getFirst();
+        String heading = "  REWARDS";
+        String bits = "    +2,293 Bits";
+        var claim = List.of(EDGE, open, "   » Melon Slice Contest on Early Spring 17th, Year 473",
+                heading, "    Jacob's Ticket x271", "    +8 gold medals", "    1x Turbo-Cacti I Book",
+                "    3x Turbo-Rose I Book", "    Overclocker 3000 x4", bits, EDGE);
+        for (String line : claim.subList(0, claim.size() - 1)) assertTrue(fold.accept(line).keeps());
+        var result = fold.accept(EDGE);
+        assertEquals(claim, result.block());
+        assertEquals("Contest rewards · 8 gold · 271 tickets · 4 Turbo books · 2,293 Bits · 4 Overclocker",
+                result.replacement().orElseThrow());
+        display(open, heading, "    +1 gold medal", "    0x Turbo-Cacti I Book", "    New reward x5", bits,
+                EDGE, open, heading, "    Carnival Ticket", "    Overclocker 3000", EDGE);
+        assertEquals(List.of("Contest rewards · 1 gold · 2,293 Bits · New reward x5",
+                "Contest rewards · 1 Carnival ticket · 1 Overclocker"), rows);
+        check(ChatCompact.CONTEST, open, heading, "    +1 gold medal", bits);
+        check(ChatCompact.CONTEST, claim.toArray(String[]::new));
+        for (var pattern : List.of(PayoutPatterns.CLAIM_TICKET, PayoutPatterns.CLAIM_MEDAL,
+                PayoutPatterns.CLAIM_BOOK, PayoutPatterns.CLAIM_OVERCLOCKER, PayoutPatterns.CLAIM_BITS)) {
+            for (var example : pattern.examples()) {
+                display(EDGE, open, heading, example, EDGE);
+                assertTrue(rows.getLast().startsWith("Contest rewards · "), example);
+            }
+        }
+    }
+
+    @Test void crystalsVaultAndLoot() {
+        String header = "  ✦ CRYSTAL FOUND (1/5)";
+        String vault = "Pick it up near the Nucleus Vault!";
+        String placed = "✦ You placed the Sapphire Crystal!";
+        String hint = "  Keep exploring the Crystal Hollows to find the rest!";
+        for (String name : NucleusPatterns.NAME.examples()) {
+            display(EDGE, header, "", name, EDGE);
+            assertEquals(name.strip() + " · 1/5", rows.getLast());
+        }
+        rows.clear();
+        display(placed, hint, EDGE, vault, EDGE, EDGE, "  CRYSTAL NUCLEUS LOOT BUNDLE", "  REWARDS", POWDER, EDGE);
+        assertEquals(List.of("Sapphire Crystal placed", "Nucleus run done", EDGE,
+                "  CRYSTAL NUCLEUS LOOT BUNDLE", "  REWARDS", POWDER, EDGE), rows);
+        check(ChatCompact.NUCLEUS, EDGE, header, "Amethyst Crystal", EDGE);
+        check(ChatCompact.NUCLEUS, EDGE, vault, EDGE);
+        check(ChatCompact.NUCLEUS, placed, hint);
+        display(EDGE, header, EDGE, "Amethyst Crystal", EDGE);
+        assertEquals(EDGE, rows.getLast());
+    }
+
+    @Test void interruptedClaimsNeverConsumePlayerTextOrTheNextClaim() {
+        String open = PayoutPatterns.CLAIM_OPEN.examples().getFirst();
+        String heading = "  REWARDS";
+        String medal = "    +1 gold medal";
+        String bits = "    +2,293 Bits";
+        display(open, heading, medal, open, heading, medal, bits);
+        assertEquals(List.of(open, heading, medal, "Contest rewards · 1 gold · 2,293 Bits"), rows);
+        rows.clear();
+        display(EDGE, open, heading, medal, bits);
+        now = now.plusSeconds(4);
+        display(EDGE);
+        assertEquals(List.of(EDGE, open, heading, medal, bits, EDGE), rows);
+        for (String line : List.of(open, heading, bits, "✦ CRYSTAL FOUND (1/5)", "Pick it up near the Nucleus Vault!")) {
+            assertTrue(fold.accept("Player: " + line).keeps());
+        }
+    }
+
+    @Test void robotAcknowledgementsOnly() {
+        var examples = NucleusPatterns.PROFESSOR.examples();
+        for (String line : examples) {
+            var result = fold.accept(line);
+            assertEquals(line, result.hover().orElseThrow());
+            assertTrue(fold.accept("Alex: " + line).keeps());
+            assertTrue(fold.accept(line + " Now go find the giant!").keeps());
+        }
+        assertEquals("Synthetic Heart handed in · 5 left", fold.accept(examples.getFirst()).replacement().orElseThrow());
+        assertEquals("Electron Transmitter handed in · 1 left", fold.accept(examples.get(5)).replacement().orElseThrow());
+        for (String line : NucleusPatterns.NPC.examples()) assertTrue(fold.accept(line).keeps());
+        for (String line : List.of("[NPC] Professor Robot: That's not one of the components I need! Bring me one of the missing components:",
+                "  FTX 3070", "  Electron Transmitter", "  Superlite Motor", "  Synthetic Heart", "  Control Switch",
+                "  Robotron Reflector", "Whew! That was a close one, better get out of here...",
+                "The Goblin King's foul stench has dissipated!", "[GUARD] Ooblak: THEY'RE STEALING THE CRYSTAL! GET THEM!")) {
+            assertTrue(fold.accept(line).keeps(), line);
+        }
+        settings.set(ChatCompact.NUCLEUS, false);
+        assertTrue(fold.accept(examples.getFirst()).keeps());
     }
 
     @Test void experiments() {

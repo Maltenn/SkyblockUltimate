@@ -768,8 +768,38 @@ for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 | Crop | The held tool's counter over 30 seconds at the chosen price. Fortune is already in the counter. |
 | Bountiful | Only on a Bountiful tool. Use purse gains above 1 and below 100,000 within two seconds of harvesting, spanning at least a second. Ignore open menus and the two seconds after pest loot. Until then estimate 0.2 coins per counter step. |
 | Mooshroom Cow | Only with the known active Cow, outside Mushroom farming. Price red and brown gains separately. Until measured, split blocks/s × level % equally between colours. No extra fortune or double drops for Cane or Cactus. |
-| Seeds | Only with Wheat. Use measured gains or estimate 1.5 seeds per Wheat less one per broken block where block speed is available. Use the better plain or enchanted price per seed once. |
+| Seeds | Only with Wheat. Use measured gains or estimate 1.5 seeds per Wheat before planting. Use the better plain or enchanted price per seed once. |
 | Rare crops | Kept `RARE CROP!` and `VERY RARE CROP!` items divided by active time on that crop this session, starting with the first drop. Includes pest-linked crops, Tasty Cheese and Dung. No automatic donations, pest `RARE DROP!` or Crop Fever drops. Early rates can swing sharply. |
+
+**Replanting** appears only in expanded details when the tool has the `replenish`
+enchantment and the matching blocks/s reading gives a priced cost. The affected row
+shows the amount before planting with **est.**. Subtract the displayed cost once to
+get the net amount already used in Profit/h, widget values and saved splits.
+The deduction stops at the value of that part. Measured seed pickups and sack gains
+are already net. Switching tools starts a fresh counter window. Older saved splits
+keep their original amounts with zero recorded cost. Best Crop uses XP and milestone
+time, so its harvest rate stays unchanged.
+
+| Crop | Planting item |
+| --- | --- |
+| Wheat | `SEEDS` (estimated seeds only) |
+| Carrot | `CARROT_ITEM` |
+| Potato | `POTATO_ITEM` |
+| Nether Wart | `NETHER_STALK` |
+| Cocoa Beans | `INK_SACK:3` |
+| Wild Rose | `WILD_ROSE` |
+| Sunflower (day) | `DOUBLE_PLANT` |
+| Moonflower (night) | `MOONFLOWER` |
+| Sugar Cane | None |
+| Cactus | None |
+| Melon | None |
+| Pumpkin | None |
+| Mushroom | None |
+
+**UNVERIFIED** — We assume both tool counters count before planting and Replenish
+uses one item per block. The repository docs, data and recordings do not establish
+either point. Use the optional **Replanting cost** playtest to compare counter and
+kept gains with and without the enchantment.
 
 The purse estimate switches to a measurement after two or more gains spanning at least
 one second, with the largest at most three times the smallest. This heuristic needs a

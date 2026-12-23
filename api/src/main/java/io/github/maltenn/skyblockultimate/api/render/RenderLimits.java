@@ -23,6 +23,18 @@ public interface RenderLimits {
     /** Applies limits until the handle is closed. */
     Handle apply(Limits limits);
 
+    /** Radius in blocks for each weapon, zero keeps that weapon visible. */
+    @Experimental
+    record WhipTrails(int flay, int whip) {
+        public WhipTrails {
+            if (flay < 0 || whip < 0) throw new IllegalArgumentException("Negative trail distance");
+        }
+    }
+
+    /** Thin confirmed dust lines after particle observers. Unsupported platforms keep all dust. */
+    @Experimental
+    default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }
+
     /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
      * this never changes the picture: it hides nothing.

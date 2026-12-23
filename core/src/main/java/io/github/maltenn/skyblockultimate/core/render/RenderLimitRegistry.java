@@ -22,6 +22,38 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private final List<WhipTrails> whipRules = new ArrayList<>();
+    private WhipDust whipDust;
+
+    @Override
+    public Subscription hideWhipTrails(WhipTrails rule) {
+        thread.check("RenderLimits.hideWhipTrails");
+        whipRules.add(Objects.requireNonNull(rule));
+        rebuildWhips();
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                whipRules.remove(rule);
+                rebuildWhips();
+            }
+        };
+    }
+
+    private void rebuildWhips() {
+        int flay = 0, whip = 0;
+        for (var rule : whipRules) {
+            flay = Math.max(flay, rule.flay());
+            whip = Math.max(whip, rule.whip());
+        }
+        whipDust = flay == 0 && whip == 0 ? null : new WhipDust(flay, whip);
+    }
+
+    public WhipDust whipDust() { return whipDust; }
+
     private final Set<Object> unseen = new HashSet<>();
     private boolean unseenAvailable;
     private int unseenEntities;

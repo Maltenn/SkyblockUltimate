@@ -46,6 +46,7 @@ public final class FarmingRate implements Feature {
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("garden.crops_per_hour", Long.class);
     public static final ValueKey<Long> COINS_PER_HOUR = ValueKey.of("garden.coins_per_hour", Long.class);
     public static final ValueKey<Long> INCOME = ValueKey.of("garden.income_per_hour", Long.class);
+    public static final ValueKey<Long> REPLANTING = ValueKey.of("garden.income_replanting", Long.class);
     public static final ValueKey<Long> INCOME_BOUNTIFUL = ValueKey.of("garden.income_bountiful", Long.class);
     public static final ValueKey<Long> INCOME_MOOSHROOM = ValueKey.of("garden.income_mooshroom", Long.class);
     public static final ValueKey<Long> INCOME_SEEDS = ValueKey.of("garden.income_seeds", Long.class);
@@ -182,14 +183,13 @@ public final class FarmingRate implements Feature {
             perSecond.set(Math.round(rate * 10));
             perHour.set(hourly);
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
-            long primary = price.isPresent() ? Math.round(rate * 3600 * price.getAsDouble()) : -1;
+            var result = readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
+                    price.orElse(-1), crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
             if (price.isPresent()) {
-                coins.set(primary);
+                coins.set(result.crop().coins());
             } else {
                 coins.clear();
             }
-            readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
-                    primary, crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
         };
         readings.listen(context, publish);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -249,7 +249,8 @@ public final class FarmingRate implements Feature {
         }
         SkyblockItem item = held.orElseThrow();
         income.reforge(item.reforge().filter("bountiful"::equals).isPresent(), now.toEpochMilli());
-        String identity = item.uuid().orElse(item.id()) + ":" + key;
+        boolean replenish = item.enchantments().getOrDefault("replenish", 0) > 0;
+        String identity = item.uuid().orElse(item.id()) + ":" + key + ":" + replenish;
         if (!next.equals(crop) || !identity.equals(tool)) {
             reset();
             tool = identity;
@@ -264,7 +265,7 @@ public final class FarmingRate implements Feature {
             samples.clear(); // another tool of the same crop
         }
         if (samples.isEmpty()) {
-            income.tool(next.orElseThrow().name(), now.toEpochMilli());
+            income.tool(next.orElseThrow().name(), now.toEpochMilli(), replenish);
         } else {
             income.harvest(samples.getLast().at().toEpochMilli(), now.toEpochMilli());
             lastChange = now;

@@ -161,6 +161,7 @@ final class DiagnosticsGather {
         detail(result, "Room cleanup", RenderLimitHook::localStatus);
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
+        detail(result, "Whip trails", RenderLimitHook::whipTrailStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);

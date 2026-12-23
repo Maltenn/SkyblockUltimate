@@ -59,6 +59,66 @@ class IncomeReadingsTest {
                 "Hoe", List.of(), 1).orElseThrow());
     }
 
+    private void carrot(int second, int level) {
+        now = Instant.ofEpochSecond(second);
+        held.set(ItemReader.read(ItemReader.parseJson("""
+                {"id":"THEORETICAL_HOE_CARROT_3","enchantments":{"replenish":%d},"farmed_cultivating":%d}
+                """.formatted(level, second * 10)), "Hoe", List.of(), 1).orElseThrow());
+    }
+
+    @Test void plantingFollowsToolAndPriceAndOnlyAppearsInDetails() {
+        game.prices().npc("CARROT_ITEM", 2).bazaar("CARROT_ITEM", 5, 3);
+        var blocks = values.publish(BlocksPerSecond.CROP);
+        blocks.set("Potato");
+        values.publish(BlocksPerSecond.BPS).set(4.0);
+        carrot(0, 1);
+        carrot(1, 1);
+        assertEquals(0, values.get(REPLANTING).orElseThrow());
+        blocks.set("Carrot");
+        carrot(2, 1);
+        assertEquals(43_200, values.get(REPLANTING).orElseThrow());
+        assertEquals(64_800, values.get(COINS_PER_HOUR).orElseThrow());
+        assertEquals(values.get(COINS_PER_HOUR), values.get(INCOME));
+        assertTrue(values.get(ESTIMATED).orElseThrow());
+        assertFalse(GardenHud.content(values).toString().contains("Replanting"));
+        values.publish(HudWidget.EXPANDED).set(true);
+        String detail = GardenHud.content(values).toString();
+        assertTrue(detail.contains("Replanting") && detail.contains("est.") && detail.contains("-43"), detail);
+        game.kernel().settings().set(PRICE_SOURCE, "npc");
+        assertEquals(28_800, values.get(REPLANTING).orElseThrow());
+        assertEquals(43_200, values.get(INCOME).orElseThrow());
+        assertEquals(values.get(SPLIT), IncomeReadings.last(tracker, "Carrot", "npc"));
+        carrot(3, 0);
+        assertTrue(values.get(REPLANTING).isEmpty());
+        carrot(4, 0);
+        assertEquals(72_000, values.get(INCOME).orElseThrow());
+        assertFalse(GardenHud.content(values).toString().contains("Replanting"));
+        carrot(5, 1);
+        assertTrue(values.get(INCOME).isEmpty());
+        carrot(6, 1);
+        var saved = values.get(SPLIT);
+        assertEquals(28_800, saved.orElseThrow().replanting());
+        held.clear();
+        // The rate stays until idle, so its cost stays too: a vacuum in hand must not raise the profit.
+        assertEquals(28_800, values.get(REPLANTING).orElseThrow());
+        carrot(7, 1);
+        carrot(8, 1);
+        assertEquals(saved, values.get(SPLIT));
+        game.warp("mini2", "garden", "Apple", PROFILE);
+        assertTrue(values.get(REPLANTING).isEmpty());
+        assertTrue(values.get(INCOME).isEmpty());
+        assertEquals(saved, IncomeReadings.last(tracker, "Carrot", "npc"));
+    }
+
+    @Test void oldSplitsKeepTheirTotalsAndEstimates() {
+        tracker.setLabel("wheat", "npc 100 0 0 -42 0\nCropie");
+        var old = IncomeReadings.last(tracker, "Wheat", "npc").orElseThrow();
+        assertEquals(142, old.total());
+        assertTrue(old.estimated());
+        assertEquals(0, old.replanting());
+        assertEquals(List.of("Cropie"), old.missing());
+    }
+
     private void farm(int second) {
         now = Instant.ofEpochSecond(second);
         hoe("a", second * 10, "bountiful");

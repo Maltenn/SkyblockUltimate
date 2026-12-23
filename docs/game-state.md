@@ -334,6 +334,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.mineshaft` | observed | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts · `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts · SkyHanni MiningNotifications.kt |
 | `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) · SkyHanni MiningApi.kt |
 | `sidebar.mining.heat` | observed | SkyHanni MiningApi.kt heat.scoreboard · `Heat: IMMUNE`, `Heat: 14♨`, `Heat: 0♨`. The old icon is optional after sidebar cleanup. |
+| `chat.mining.metal_pickup` | observed | SkyHanni CrystalNucleusChatFilter.kt · `PICK IT UP!` |
+| `chat.mining.nucleus_vault` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Pick it up near the Nucleus Vault!` |
+| `chat.mining.crystal_explore` | observed | SkyHanni CrystalNucleusChatFilter.kt · `  Keep exploring the Crystal Hollows to find the rest!` |
+| `chat.filter.spade` | observed | SBO MessageHider.kt and ChatSettings.kt · `Follow the arrows!`, `There are blocks in the way!`, `Couldn't find an appropriate burrow, try again!`, `Defeat all the burrow defenders in order to dig it!` |
 | `chat.mining.metal_found` | observed | SkyHanni MetalDetectorSolver.kt · `You found Gemstone Powder with your Metal Detector!` · SkyHanni CrystalNucleusChatFilter.kt |
 | `chat.mining.crystal_found_header` | observed | SkyHanni CrystalNucleusChatFilter.kt · `✦ CRYSTAL FOUND (1/5)` |
 | `chat.mining.crystal_found_name` | observed | SkyHanni CrystalNucleusChatFilter.kt · `Jade Crystal`, `Amethyst Crystal` |
@@ -3609,14 +3613,14 @@ Key | Confidence | Source · example
 | `menu.garden.contest_placed` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt and Skyblocker JacobMedalBackground.java · `You placed in the BRONZE bracket!` |
 | `menu.garden.contest_threshold` | OBSERVED | SkyHanni ContestBracket.kt · example built from its pattern · `GOLD (Top 5%): 123,000` |
 | `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
-| `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
-| `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
+| `chat.garden.contest_claim_open` | observed | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
+| `chat.garden.contest_claim_contest` | observed | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
 | `chat.garden.contest_claim_rewards` | observed | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
-| `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
-| `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
-| `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
-| `chat.garden.contest_claim_bits` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +2,293 Bits` |
-| `chat.garden.contest_claim_overclocker` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Overclocker 3000 x4` |
+| `chat.garden.contest_claim_ticket` | observed | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
+| `chat.garden.contest_claim_book` | observed | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
+| `chat.garden.contest_claim_medal` | observed | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
+| `chat.garden.contest_claim_bits` | observed | SkyHanni CompactJacobClaim.kt · `    +2,293 Bits` |
+| `chat.garden.contest_claim_overclocker` | observed | SkyHanni CompactJacobClaim.kt · `    Overclocker 3000 x4` |
 | `chat.garden.contest_best_new` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!` |
 | `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
 | `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
@@ -4117,10 +4121,16 @@ by another chest while away cannot be distinguished without opening it.
 ## Chat reward sequences
 
 `PayoutPatterns` shares the existing chest discovery, opening, loot and item keys,
-the contest REWARDS heading and the experiment claim, drop and XP keys. Chest display
+all Garden contest claim rows and the experiment claim, drop and XP keys. Chest display
 uses the 64-character Tree Gift border. Rabbit display uses the existing collection
 patterns. Only successful display callbacks continue rolling summaries. The underlying
 chat readers receive every original independently.
+
+Chat and mining share `NucleusPatterns` for crystal headers, names, placements, bundles
+and Robot receipts. The display checks the end of the acknowledgement so extra task text
+stays intact. The vault prompt completes a run notice inside the 64-character borders.
+Record the exact border order and the end of a claim without Bits on the optional Garden
+and Hollows steps. No timeout counts as an end.
 
 **UNVERIFIED** until recorded in game are chest line order and spacing, loot chest
 layout, private-use gem icons, purchase and barn-full ordering, the interval between

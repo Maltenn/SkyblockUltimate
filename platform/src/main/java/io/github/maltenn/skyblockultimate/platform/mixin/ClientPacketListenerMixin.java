@@ -32,7 +32,19 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$particles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         WorldSignals.particleSent(packet);
+        RenderLimitHook.whipTrail(packet);
         if (RenderLimitHook.axeTrail(packet)) ci.cancel();
+    }
+
+    // End the count-zero attempt even when vanilla decided against creating the particle.
+    // A primitive pass-through avoids another CallbackInfo allocation on every packet.
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "handleParticleEvent",
+            at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;"
+                    + "tryAddParticle(Lnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket;DDDDDD)Z"),
+            require = 0)
+    private boolean sbu$endWhip(boolean result, ClientboundLevelParticlesPacket packet) {
+        RenderLimitHook.endWhip(packet);
+        return result;
     }
 
     // After the packet moved to the client thread, and only for chat lines, not the action bar.
