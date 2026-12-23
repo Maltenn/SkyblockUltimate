@@ -37,9 +37,9 @@ size squared.
 
 ### Results
 
-`./gradlew :platform:runClientGameTest -PsbuCrowd` (four minutes, needs a display) builds made-up
+`./gradlew :platform:runClientGameTest -PsbuCrowd` (needs a display) builds made-up
 crowds, measures them with and without, and compares screenshots from seven places.
-`-PsbuCrowd=stands`, `=kinds` or `=pictures` runs one part, `-PsbuMods=<folder>` loads other mods too.
+`-PsbuCrowd=stands`, `=kinds` or `=pictures` runs one part (all of it takes about twelve minutes), `-PsbuMods=<folder>` loads other mods too.
 Cloud machine, 2026-12-22, median of 200 rounds. **The times are noisy (the same work has taken twice as
 long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the
 other mods, except for the stray dots below.
@@ -72,11 +72,49 @@ Vertices built per frame for the other kinds:
 
 Other mods: Sodium 0.9.4, Lithium 0.27.1, Entity Culling 1.12.3, ImmediatelyFast 1.18.0, More Culling
 1.10.0-beta.1. Lithium already makes the tick cheap, and Entity Culling already leaves out blocks outside
-the view, so next to them the gain is in stands, items and models. **These are not FPS numbers**: a real Hub has
-a different mix, and nothing here was measured on a real graphics card.
+the view, so next to them the gain is in stands, items and models. **These are not FPS numbers**; those are below.
+A real Hub has a different mix.
 
 The players wore the game's default skins; the cloud cannot download real ones. A player whose skin uses every
 layer gains nothing from the empty parts, only from the far sides.
+
+### On a real PC
+
+The same crowds on Marc's PC (Ryzen 7 9800X3D, RTX 5080, 1920 x 1080 window, 2026-12-22, only our mod and
+Fabric API; coding assistants were working in the background). Whole frames, seven rounds of three seconds each way in changing order, median, lowest and highest in brackets.
+"Work" is the time the game spends on a frame without the wait for Windows to take the finished picture:
+
+| | Work off, µs | Work on, µs | Work | FPS off | FPS on | FPS |
+| --- | --- | --- | --- | --- | --- | --- |
+| 560 armor stands | 1333 (1115 to 1906) | 1029 (870 to 1248) | -23 % | 733 (512 to 875) | 656 (518 to 806) | unclear |
+| 80 players in armor, holding swords | 1597 (1517 to 1673) | 1371 (1093 to 1440) | -14 % | 610 (582 to 642) | 707 (675 to 766) | +16 % |
+| 120 mobs | 1246 (1188 to 1833) | 1022 (996 to 1053) | -18 % | 776 (532 to 812) | 922 (886 to 927) | +19 % |
+| 100 item frames | 1193 (1180 to 1204) | 1085 (1058 to 1110) | -9 % | 809 (802 to 818) | 887 (867 to 908) | +10 % |
+| 300 head blocks | 419 (408 to 436) | 332 (306 to 367) | -21 % | 506 (502 to 509) | 507 (505 to 511) | same |
+| 300 head blocks and 100 signs | 614 (595 to 619) | 386 (381 to 396) | -37 % | 468 (464 to 470) | 507 (506 to 522) | +8 % |
+| Empty world | 190 (176 to 260) | 188 (182 to 249) | same | 507 (498 to 512) | 504 (502 to 514) | same |
+
+**Trust the work, not the FPS, for the armor stands and head blocks.** Even the empty world stays near 500 FPS here with
+a fifth of a millisecond of work: the rest is waiting for the picture to be taken, and that wait jumps between two
+speeds. For the stands it swings more than the crowd costs; two short runs before this one gave -42 % and +50 % FPS for the
+same scene. On a slower PC the work decides more of the frame rate, but that has not been measured.
+The entity tick of the 560 stands fell from 541 to 89 µs.
+
+Next to Sodium 0.9.4, Lithium 0.27.0, Entity Culling 1.12.3, ImmediatelyFast 1.18.0 and More Culling 1.10.0-beta.1
+(same PC and evening):
+
+| | Work off, µs | Work on, µs | Work | FPS off | FPS on |
+| --- | --- | --- | --- | --- | --- |
+| 560 armor stands | 1657 (1164 to 2338) | 1490 (940 to 1766) | -10 % | 590 (419 to 841) | 604 (551 to 727) |
+| 80 players in armor, holding swords | 977 (911 to 1055) | 870 (846 to 949) | -11 % | 608 (526 to 694) | 531 (501 to 590) |
+| 120 mobs | 737 (704 to 1166) | 687 (664 to 770) | -7 % | 498 (483 to 809) | 487 (480 to 527) |
+| 100 item frames | 654 (634 to 668) | 635 (614 to 644) | -3 % | 481 (479 to 487) | 481 (480 to 483) |
+| 300 head blocks | 217 (210 to 223) | 218 (213 to 222) | same | 499 (498 to 500) | 500 (497 to 501) |
+| 300 head blocks and 100 signs | 254 (245 to 255) | 254 (246 to 258) | same | 498 (497 to 501) | 499 (497 to 502) |
+
+So with those mods the gain is small, and there is **no FPS gain** in this test: every scene already sits near the
+500 frames of the empty world. The players even drew fewer frames with Smart skip on, although the work fell; that is
+most likely the same jump in the wait, but it has not been proven.
 
 ### Stray dots
 
@@ -86,6 +124,11 @@ A model built from fewer sides differs from the whole one by single dots on its 
 - where a see-through part's edge lies exactly on a pixel's centre, the game reads the neighbouring area of the
   skin and draws one wrong dot, for example a skin-coloured dot floating above the hat; now it is gone;
 - on the outline of a box its near and far side are equally far away, and the far one sometimes wins a pixel.
+
+**Not only dots (2026-12-22, open):** on the PC above, next to the five mods, one picture of the stands failed this test: a
+column one pixel wide and 86 high on the outline of a worn head close to the camera had the brown of the near side
+instead of the far side (31, 23, 11 instead of 26, 19, 10). It is the second cause along a whole edge, and hard to see by eye.
+Without the other mods every picture passed.
 
 The picture test fails on more than twenty dots or on two that touch; with models built whole, the pictures must
 be the same to the pixel.
