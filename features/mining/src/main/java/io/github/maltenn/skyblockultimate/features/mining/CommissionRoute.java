@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -61,7 +62,10 @@ public final class CommissionRoute implements Feature {
     private Waypoints waypoints;
     private PlayerPosition player;
     private InstantSource clock;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, path;
+    private WalkedPaths.Trail trail;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private int wayColor;
     private ValuePublisher<String> route, next;
     private ValuePublisher<Long> distance, stops, unknown, placeless;
     private ValuePublisher<Boolean> returning;
@@ -88,6 +92,8 @@ public final class CommissionRoute implements Feature {
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        trail = context.service(WalkedPaths.class).trail();
         Values values = context.service(Values.class);
         route = context.own(values.publish(ROUTE));
         next = context.own(values.publish(NEXT));
@@ -108,7 +114,10 @@ public final class CommissionRoute implements Feature {
         }));
         context.own(waypoints.onChange(this::overrides));
         for (Setting<?> setting : List.of(MARKERS, LABELS, MAX, COLOR, COLOR_HAND_IN)) {
-            context.own(settings.onChange(setting, ignored -> draw()));
+            context.own(settings.onChange(setting, ignored -> {
+                draw();
+                lead(feet());
+            }));
         }
         for (Setting<?> setting : List.of(HAND_IN, PIGEON, RADIUS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -204,7 +213,21 @@ public final class CommissionRoute implements Feature {
         }
         if (open.isEmpty() && done.isEmpty()) return;
         if (changed || origin == null || origin.distanceTo(p) > 16) refresh();
-        else approach(p);
+        else {
+            approach(p);
+            lead(p);
+        }
+    }
+
+    /** The walked way to the first stop. Nothing is drawn where none is known, as the marker shows the direction. */
+    private void lead(Vec3 p) {
+        boolean wanted = p != null && !arrived && !plan.isEmpty() && settings.get(MARKERS);
+        var next = wanted ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
+        int color = next.isEmpty() ? 0 : color(plan.getFirst().place().equals(RETURN) ? COLOR_HAND_IN : COLOR);
+        if (next == way && color == wayColor) return;
+        way = next;
+        wayColor = color;
+        path.set(next.lines(color, false));
     }
 
     private List<Spot> handIn() {
@@ -219,6 +242,11 @@ public final class CommissionRoute implements Feature {
     }
 
     private void refresh() {
+        plan();
+        lead(origin);
+    }
+
+    private void plan() {
         origin = feet();
         List<Need> needs = new ArrayList<>();
         Map<String, List<String>> gaps = new LinkedHashMap<>();

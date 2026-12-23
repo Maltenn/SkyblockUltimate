@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
@@ -69,7 +70,9 @@ public final class TunnelGems implements Feature {
     private Values values;
     private Triggers triggers;
     private Waypoints waypoints;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, path;
+    private WalkedPaths.Trail trail;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, distance;
     private ValuePublisher<String> next, commissions, missing;
@@ -88,6 +91,8 @@ public final class TunnelGems implements Feature {
         triggers = context.service(Triggers.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        trail = context.service(WalkedPaths.class).trail();
         values = context.service(Values.class);
         known = context.own(values.publish(KNOWN));
         distance = context.own(values.publish(DISTANCE));
@@ -242,6 +247,7 @@ public final class TunnelGems implements Feature {
             updateNext(null, null);
             publish(null);
             display(List.of());
+            lead(null, null);
             return;
         }
         var ages = ages(feet);
@@ -256,6 +262,7 @@ public final class TunnelGems implements Feature {
                 .filter(v -> v.distance(feet) <= range).limit(settings.get(MAX)).toList();
         updateNext(picks.isEmpty() ? null : picks.getFirst(), feet);
         draw(picks);
+        lead(picks.isEmpty() ? null : picks.getFirst(), feet);
         publish(settings.get(HUD) && (!ranked.isEmpty() || !wanted.isEmpty())
                 ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look()) : null);
     }
@@ -303,6 +310,17 @@ public final class TunnelGems implements Feature {
             }
         }
         display(marks);
+    }
+
+    /** The walked way to the first vein a commission asks for, unless the commission route already leads somewhere. */
+    private void lead(GemVein first, Vec3 feet) {
+        boolean wants = first != null && wanted.contains(first.gem()) && settings.get(MARKERS) && first.distance(feet) > 6
+                && values.get(CommissionRoute.NEXT).isEmpty()
+                && waypoints.on(MiningTab.DWARVEN_MINES).stream().noneMatch(w -> first.distance(w.center()) <= 8);
+        var next = wants ? trail.to(feet, first.anchor()) : WalkedPaths.Route.NONE;
+        if (next == way) return;
+        way = next;
+        path.set(next.isEmpty() ? List.of() : next.lines(rgb(first.gem()) | 0xff000000, settings.get(THROUGH_WALLS)));
     }
 
     private void display(List<Shape> marks) {

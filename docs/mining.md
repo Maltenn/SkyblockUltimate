@@ -286,6 +286,9 @@ For a group of veins only the nearest one on that leg appears. Distances are str
 The route updates on widget, area and spot changes and after moving over 16 blocks. Position
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
+A line leads to the first stop over ground you have walked
+([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). It hides on arrival and with `markers` off.
+
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
 Glacite collector, it uses Lissandra. Set `pigeon` if you can hand in remotely. Save only
@@ -314,7 +317,7 @@ marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Trigger
   names, learned centres against actual mining zones and derived centres against Hollows zones.
 - Add confirmed coordinates as `SEED` rows with a `recorded` note. Moving waypoint sets to the
   data repo needs a core loader change.
-- No tunnel paths, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
+- No paths over ground you have not walked, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
   Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
   card line could use the next-stop values.
 
@@ -1475,7 +1478,7 @@ mining blocks per second, sharing bests and a reset command.
 Gem veins starts empty. We have no recorded coordinates to ship. In Glacite
 Tunnels and Great Glacite Lake, aim at three different glass blocks or panes
 of one gem, or mine one. Only the reachable crosshair target and your own
-breaks count. The feature never scans behind stone, draws paths or sends input.
+breaks count. The feature never scans behind stone or sends input.
 It groups observations within five blocks on each axis and merges neighbouring
 groups up to 24 blocks per side. Unconfirmed groups stay out of the saved list.
 
@@ -1486,6 +1489,9 @@ gem says “not seen yet”. After five breaks and walking over eight blocks awa
 that vein ranks last within its priority group. “Mined” gives elapsed time
 since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.
+
+When a commission asks for the nearest marked vein, a line leads there over ground you have walked
+([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already has a stop.
 
 Settings under `mining.tunnel_gems.` apply immediately.
 
@@ -1519,7 +1525,7 @@ as the source for future data repository rows.
 
 Shipped spots need a recording and a core loader change. See the
 [Tunnels map](#glacite-tunnels-map-miningtunnels_map) for your walk.
-Paths, Glacite, Umber, Tungsten, Mithril and Titanium spots,
+Glacite, Umber, Tungsten, Mithril and Titanium spots,
 mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
 `mining.commission_route`, regrowth timers, hotkeys, commands, individual
 deletion and imports from other mods are outside this feature.
