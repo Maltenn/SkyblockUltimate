@@ -1,0 +1,476 @@
+package io.github.maltenn.skyblockultimate.core.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.sun.management.ThreadMXBean;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import io.github.maltenn.skyblockultimate.core.world.Footing.Kind;
+import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class WalkedPathBookTest {
+    private static final Id OWNER = Id.of("test.paths");
+    /** Thin walls: from, to, along x or z. */
+    private record Wall(double x1, double z1, double x2, double z2) {}
+
+    @TempDir Path folder;
+    private Kernel kernel;
+    private WalkedPathBook book;
+    private ValuePublisher<String> island, server;
+    private Subscription learning;
+    private final List<Wall> walls = new ArrayList<>();
+    private final List<String> problems = new ArrayList<>();
+    private final Footing.Step now = new Footing.Step();
+    private double x, y, z;
+    private boolean placed;
+    private long millis;
+
+    @BeforeEach
+    void start() {
+        start(Runnable::run);
+        warp("hub", "mini1A");
+    }
+
+    private void start(Executor io) {
+        kernel = new Kernel(List.of(), (owner, during, error) -> fail(error));
+        var values = new ValueRegistry(kernel.clientThread());
+        island = values.publish(SkyblockValues.ISLAND);
+        server = values.publish(SkyblockValues.SERVER);
+        book = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo,
+                () -> Instant.ofEpochMilli(millis), folder, io, problems::add);
+        book.setFooting(new Footing() {
+            @Override public boolean read(Step into) {
+                into.set(now.x, now.y, now.z, now.kind, now.placed, 0.75);
+                return true;
+            }
+            @Override public boolean walkable(double ax, double ay, double az, double bx, double by, double bz) {
+                return !blocked(ax, ay, az, bx, by, bz);
+            }
+            @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) {
+                return walls.stream().anyMatch(w -> cross(w, ax, az, bx, bz));
+            }
+        });
+        learning = book.learn(OWNER);
+    }
+
+    private static boolean cross(Wall w, double ax, double az, double bx, double bz) {
+        return side(w.x1, w.z1, w.x2, w.z2, ax, az) != side(w.x1, w.z1, w.x2, w.z2, bx, bz)
+                && side(ax, az, bx, bz, w.x1, w.z1) != side(ax, az, bx, bz, w.x2, w.z2);
+    }
+
+    private static boolean side(double ax, double az, double bx, double bz, double px, double pz) {
+        return (bx - ax) * (pz - az) - (bz - az) * (px - ax) > 0;
+    }
+
+    private void warp(String to, String lobby) {
+        // As in the game: features stop, the values go, and everything starts again.
+        learning.close();
+        island.clear();
+        server.clear();
+        server.set(lobby);
+        island.set(to);
+        learning = book.learn(OWNER);
+        placed = true;
+    }
+
+    private void tick(double nx, double ny, double nz, Kind kind) {
+        x = nx;
+        y = ny;
+        z = nz;
+        now.set(nx, ny, nz, kind, placed, 0.75);
+        placed = false;
+        kernel.tick();
+    }
+
+    private void teleport(double nx, double ny, double nz) {
+        placed = true;
+        tick(nx, ny, nz, Kind.GROUND);
+    }
+
+    private void walk(double toX, double toZ) { move(toX, y, toZ, Kind.GROUND, 0.28); }
+
+    private void move(double toX, double toY, double toZ, Kind kind, double pace) {
+        double fromX = x, fromY = y, fromZ = z;
+        int steps = (int) Math.ceil(Math.max(Math.hypot(toX - x, toZ - z), Math.abs(toY - y)) / pace);
+        for (int i = 1; i <= steps; i++) {
+            double t = i / (double) steps;
+            tick(fromX + (toX - fromX) * t, fromY + (toY - fromY) * t, fromZ + (toZ - fromZ) * t, kind);
+        }
+    }
+
+    private Vec3 feet() { return new Vec3(x, y, z); }
+    private Route route(double tx, double tz) { return book.trail().to(feet(), new Vec3(tx, 70, tz)); }
+
+    /** From here over every point, nothing in between closed by a wall. */
+    private double open(Route route) {
+        double length = 0;
+        Vec3 from = feet();
+        for (Vec3 to : route.points()) {
+            for (Wall w : walls) assertFalse(cross(w, from.x(), from.z(), to.x(), to.z()), from + " to " + to);
+            length += from.distanceTo(to);
+            from = to;
+        }
+        return length;
+    }
+
+    /** Round the end of a long wall and back along its other side. */
+    private void aroundTheWall() {
+        walls.add(new Wall(-100, 0, 30, 0));
+        teleport(0, 70, -8);
+        walk(0, -0.5);
+        walk(30.6, -0.4);
+        walk(30.6, 0.4);
+        walk(0, 0.4);
+    }
+
+    @Test
+    void leadsAroundAWallNotThroughIt() {
+        aroundTheWall();
+        Route back = route(0, -8);
+        assertTrue(back.joined());
+        assertEquals(69, open(back), 3, back.points().toString());
+        assertTrue(back.points().getLast().distanceTo(new Vec3(0, 70, -8)) < 1);
+        assertTrue(book.known() > 62 && book.known() < 76, "" + book.known());
+        // Walking the same ground again learns next to nothing new.
+        long before = book.known();
+        walk(30.6, 0.5);
+        walk(30.6, -0.5);
+        walk(0, -0.5);
+        assertTrue(book.known() - before < 12, before + " then " + book.known());
+    }
+
+    @Test
+    void drawsKnownGroundSolidAndTheRestFaint() {
+        aroundTheWall();
+        Route route = route(0, -8);
+        var lines = route.lines(0xff7aa2f7, true);
+        assertEquals(route.points().size(), lines.size());
+        for (Shape shape : lines.subList(0, lines.size() - 1)) {
+            var line = (Shape.Line) shape;
+            assertFalse(line.throughWalls());
+            assertEquals(0xff7aa2f7, line.argb());
+        }
+        var rest = (Shape.Line) lines.getLast();
+        assertEquals(new Vec3(0, 70, -8), rest.to());
+        assertEquals(0x557aa2f7, rest.argb());
+        assertTrue(rest.throughWalls());
+    }
+
+    @Test
+    void sameRouteUntilThePlayerMovesOnAndNothingPerTick() {
+        aroundTheWall();
+        var trail = book.trail();
+        var target = new Vec3(0, 70, -8);
+        Route first = trail.to(feet(), target);
+        assertSame(first, trail.to(feet(), target));
+        int left = first.points().size();
+        walk(10, 0.4);
+        Route later = trail.to(feet(), target);
+        assertTrue(later.points().size() < left && !later.isEmpty());
+        walk(30.6, 0.4);
+        trail.to(feet(), target);
+        walk(30.6, -0.4);
+        trail.to(feet(), target);
+        walk(0, -0.4);
+        trail.to(feet(), target);
+        walk(0, -7);
+        assertTrue(trail.to(feet(), target).isEmpty(), "at the end the way is done");
+        assertTrue(book.trail().to(feet(), 0, -8).isEmpty());
+    }
+
+    @Test
+    void everyKindOfJumpInPlaceLeavesNoStep() {
+        List<Runnable> jumps = List.of(
+                () -> teleport(60, 70, 0),
+                // A warp of two blocks through a wall is still not a step.
+                () -> { walls.add(new Wall(1, -9, 1, 9)); teleport(2, 70, 0); walk(60, 0); },
+                () -> move(60, 70, 0, Kind.CARRIED, 0.7),
+                // A launch pad: high, then down far away.
+                () -> { move(10, 78, 0, Kind.AIR, 0.7); move(60, 70, 0, Kind.AIR, 0.7); },
+                // Flat, but further than legs jump.
+                () -> move(60, 71, 0, Kind.AIR, 0.7),
+                // Faster than legs, as with a hook.
+                () -> { tick(3, 71, 0, Kind.AIR); tick(6, 71, 0, Kind.AIR); teleport(60, 70, 0); },
+                () -> { move(1, 40, 0, Kind.AIR, 0.7); tick(1, 40, 0, Kind.GROUND); move(60, 40, 0, Kind.GROUND, 0.28);
+                    teleport(60, 70, 0); },
+                () -> move(0.5, 90, 0, Kind.HELD, 0.8));
+        for (int i = 0; i < jumps.size(); i++) {
+            book.forget();
+            teleport(-20, 70, 0);
+            walk(0, 0);
+            jumps.get(i).run();
+            move(x + 20, y, z, Kind.GROUND, 0.28);
+            Route back = book.trail().to(feet(), new Vec3(-20, 70, 0));
+            assertTrue(back.points().stream().noneMatch(p -> p.x() < 0.4), "case " + i + " " + back);
+        }
+    }
+
+    @Test
+    void aJumpOverAGapIsAStepBothWays() {
+        teleport(0, 70, 0);
+        walk(10, 0);
+        move(12, 71.2, 0, Kind.AIR, 0.35);
+        move(14, 70, 0, Kind.AIR, 0.35);
+        walk(30, 0);
+        assertFalse(route(0, 0).isEmpty());
+        teleport(0, 70, 0);
+        assertFalse(route(30, 0).isEmpty());
+    }
+
+    @Test
+    void aLedgeGoesDownOnly() {
+        teleport(0, 76, 0);
+        walk(20, 0);
+        move(21, 70, 0, Kind.AIR, 0.6);
+        tick(21, 70, 0, Kind.GROUND);
+        walk(40, 0);
+        Route up = book.trail().to(feet(), new Vec3(0, 76, 0));
+        assertTrue(up.points().stream().allMatch(p -> p.y() < 71), "no way back up " + up);
+        teleport(0, 76, 0);
+        Route down = route(40, 0);
+        assertFalse(down.isEmpty());
+        assertTrue(down.points().stream().anyMatch(p -> p.x() > 19 && p.x() < 20.5 && p.y() == 76), "over the edge " + down);
+        // The part before the ledge is ordinary ground.
+        walk(18, 0);
+        assertFalse(book.trail().to(feet(), new Vec3(0, 76, 0)).isEmpty());
+    }
+
+    @Test
+    void loopsTakeTheShorterSide() {
+        teleport(0, 70, 0);
+        walk(0, 40);
+        walk(20, 40);
+        walk(20, 0);
+        walk(0, 0);
+        walk(0, 10);
+        assertEquals(22, open(route(20, 0)) - 8, 3);
+        walk(0, 34);
+        assertEquals(20 + 6 + 10, open(route(20, 30)), 3);
+    }
+
+    @Test
+    void aCutOffPartIsNeverClaimed() {
+        teleport(0, 70, 0);
+        walk(30, 0);
+        teleport(100, 70, 0);
+        walk(140, 0);
+        teleport(0, 70, 0);
+        assertTrue(route(140, 0).isEmpty(), "saves too little of 140 blocks");
+        Route near = route(45, 0);
+        assertEquals(30, near.points().getLast().x(), 1, "as far as it is known, then unknown");
+        assertEquals(45, near.target().x());
+    }
+
+    @Test
+    void aWayNearbyIsOfferedFromOutside() {
+        teleport(0, 70, 0);
+        walk(40, 0);
+        placed = true;
+        tick(0, 70, 8, Kind.CARRIED);
+        Route route = route(40, 0);
+        assertFalse(route.joined());
+        assertEquals(0, route.points().getFirst().x(), 1);
+        placed = true;
+        tick(0, 70, 30, Kind.CARRIED);
+        assertTrue(route(40, 0).isEmpty());
+    }
+
+    @Test
+    void aNewWallClosesTheStepBehindIt() {
+        teleport(0, 70, 0);
+        walk(30, 0);
+        teleport(0, 70, 0);
+        var trail = book.trail();
+        assertFalse(trail.to(feet(), new Vec3(30, 70, 0)).isEmpty());
+        walls.add(new Wall(16, -5, 16, 5));
+        assertFalse(trail.to(feet(), new Vec3(30, 70, 0)).isEmpty(), "not seen from here");
+        for (int i = 1; i <= 14; i++) {
+            walk(i, 0);
+            trail.to(feet(), new Vec3(30, 70, 0));
+        }
+        for (int i = 0; i < 12; i++) tick(14, 70, 0, Kind.GROUND);
+        assertTrue(trail.to(feet(), new Vec3(30, 70, 0)).isEmpty());
+        // Another way round is taken as soon as it is walked.
+        walk(14, 6);
+        walk(18, 6);
+        walk(18, 0);
+        teleport(0, 70, 0);
+        Route round = book.trail().to(feet(), new Vec3(30, 70, 0));
+        assertFalse(round.isEmpty());
+        open(round);
+    }
+
+    @Test
+    void survivesAWarpAndARestart() {
+        aroundTheWall();
+        warp("combat_1", "mini2B");
+        assertTrue(book.here());
+        assertEquals(0, book.known());
+        warp("hub", "mini9Z");
+        teleport(0, 70, 0.4);
+        assertFalse(route(0, -8).isEmpty());
+        long before = book.known();
+        book.flush();
+        start(Runnable::run);
+        warp("hub", "mini1A");
+        assertEquals(before, book.known());
+        teleport(0, 70, 0.4);
+        assertFalse(route(0, -8).isEmpty());
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void changingPlacesStayPerLobbyAndPrivateOnesOut() throws IOException {
+        warp("crystal_hollows", "mini3C");
+        teleport(300, 70, 300);
+        walk(330, 300);
+        warp("crystal_hollows", "mini4D");
+        assertEquals(0, book.known());
+        warp("crystal_hollows", "mini3C");
+        assertTrue(book.known() > 25);
+        millis += 521 * 60_000L;
+        warp("hub", "mini1A");
+        warp("crystal_hollows", "mini3C");
+        assertEquals(0, book.known(), "a new lobby under an old name");
+        for (String mode : List.of("dynamic", "garden", "dungeon", "kuudra", "something_new")) {
+            warp(mode, "mini5E");
+            assertFalse(book.here());
+            teleport(0, 70, 0);
+            walk(20, 0);
+            assertEquals(0, book.known());
+        }
+        book.flush();
+        try (var files = Files.list(folder)) {
+            assertEquals(List.of(), files.toList());
+        }
+    }
+
+    @Test
+    void aDamagedFileFallsBackThenStartsAgain() throws IOException {
+        aroundTheWall();
+        book.flush();
+        walk(-5, 0.4);
+        book.flush();
+        Path file = folder.resolve("hub.bin");
+        byte[] bytes = Files.readAllBytes(file);
+        bytes[bytes.length / 2] ^= 5;
+        Files.write(file, bytes);
+        start(Runnable::run);
+        warp("hub", "mini1A");
+        assertTrue(book.known() > 50, "the backup");
+        assertEquals(List.of(), problems);
+        Files.write(file, new byte[] {1, 2, 3});
+        Files.write(AtomicFiles.backupOf(file), bytes);
+        start(Runnable::run);
+        warp("hub", "mini1A");
+        assertEquals(0, book.known());
+        assertEquals(1, problems.size());
+        teleport(0, 70, 0);
+        walk(30, 0);
+        assertTrue(book.known() > 25);
+    }
+
+    @Test
+    void readsAndWritesOnTheWorker() {
+        aroundTheWall();
+        book.flush();
+        var worker = new ArrayDeque<Runnable>();
+        start(worker::add);
+        warp("hub", "mini1A");
+        teleport(0, 70, 0.4);
+        assertEquals(0, book.known(), "still loading");
+        assertTrue(route(0, -8).isEmpty());
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(0, 70, 0.4);
+        teleport(0, 70, 0.4);
+        assertFalse(route(0, -8).isEmpty());
+        walk(0, 20);
+        int before = worker.size();
+        for (int i = 0; i < 1300; i++) tick(x, y, z, Kind.GROUND);
+        assertEquals(before + 1, worker.size(), "one save a minute");
+        for (int i = 0; i < 1300; i++) tick(x, y, z, Kind.GROUND);
+        assertEquals(before + 1, worker.size(), "and none without news");
+    }
+
+    @Test
+    void forgetsTheIslandOnDiskToo() throws IOException {
+        aroundTheWall();
+        book.flush();
+        walk(0, 10);
+        book.flush();
+        var trail = book.trail();
+        assertFalse(trail.to(feet(), new Vec3(0, 70, -8)).isEmpty());
+        assertTrue(book.forget());
+        assertTrue(trail.to(feet(), new Vec3(0, 70, -8)).isEmpty());
+        assertEquals(0, book.known());
+        assertFalse(Files.exists(AtomicFiles.backupOf(folder.resolve("hub.bin"))));
+        assertEquals(0, WalkGraph.decode(Files.readAllBytes(folder.resolve("hub.bin"))).size());
+        assertFalse(book.forget());
+    }
+
+    @Test
+    void withoutALearnerThereIsOnlyTheStraightLine() {
+        aroundTheWall();
+        learning.close();
+        assertSame(WalkedPaths.Route.NONE, route(0, -8));
+        learning = book.learn(OWNER);
+        teleport(0, 70, 0.4);
+        assertFalse(route(0, -8).isEmpty());
+    }
+
+    @Test
+    void aStepCostsNoMemory() {
+        aroundTheWall();
+        var trail = book.trail();
+        var target = new Vec3(0, 70, -8);
+        for (int round = 0; round < 3; round++) {
+            walk(29, 0.4);
+            walk(0, 0.4);
+        }
+        Vec3 here = feet();
+        trail.to(here, target);
+        long idle = bytes(() -> kernel.scheduler().tick());
+        learning.close();
+        kernel.scheduler().scopedTo(OWNER).every(1, () -> {});
+        kernel.scheduler().tick();
+        long without = bytes(() -> kernel.scheduler().tick());
+        // The scheduler's own cost is not ours.
+        assertTrue(idle - without < 2_000, idle + " bytes in 1000 ticks, " + without + " without paths");
+        learning = book.learn(OWNER);
+        teleport(0, 70, 0.4);
+        trail.to(here, target);
+        long asked = bytes(() -> trail.to(here, target));
+        assertTrue(asked < 2_000, asked + " bytes for 1000 questions");
+    }
+
+    private long bytes(Runnable each) {
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long before = bean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 1000; i++) {
+            double at = i % 200 < 100 ? i % 100 * 0.25 : 25 - i % 100 * 0.25;
+            now.set(at, 70, 0.4, Kind.GROUND, false, 0.75);
+            each.run();
+        }
+        return bean.getCurrentThreadAllocatedBytes() - before;
+    }
+}
