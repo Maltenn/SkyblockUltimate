@@ -11,10 +11,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
-import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneId;
@@ -38,7 +36,6 @@ public final class CalendarTime implements Feature {
     public void activate(FeatureContext context) {
         InstantSource clock = context.service(InstantSource.class);
         clear();
-        context.own(context.service(Values.class).observe(SkyblockValues.PROFILE_ID, ignored -> clear()));
         context.on(MenuChanged.class, change -> {
             Menu next = change.menu().orElse(null);
             if (next == null || !(next.type().equals("calendar") || next.type().equals("calendar_month"))) {
@@ -80,7 +77,9 @@ public final class CalendarTime implements Feature {
             String shortTime = DateTimeFormatterBuilder.getLocalizedDateTimePattern(null, FormatStyle.SHORT,
                     IsoChronology.INSTANCE, locale);
             precise = DateTimeFormatter.ofPattern("EEE " + shortTime, locale).withZone(zone);
-            boolean twelve = shortTime.contains("h") || shortTime.contains("K");
+            // Quoted letters are words, not fields: Canadian French writes 21 h 15.
+            String fields = shortTime.replaceAll("'[^']*'", "");
+            boolean twelve = fields.contains("h") || fields.contains("K");
             hour = DateTimeFormatter.ofPattern(twelve ? "EEE h a" : "EEE HH", locale).withZone(zone);
         }
 
@@ -96,7 +95,7 @@ public final class CalendarTime implements Feature {
             if (season.isEmpty() || number != day || number < 1 || number > 31) return List.of();
             var start = SkyblockCalendar.startOf(Integer.parseInt(month.group("year")),
                     new SkyblockDate(season.get(), number));
-            return List.of(line(-1, precise.format(start)));
+            return List.of(line(-1, text(precise, start)));
         }
 
         List<MenuLine> events(MenuItem item, Instant now) {
@@ -111,11 +110,17 @@ public final class CalendarTime implements Feature {
                         : m.group("hours") != null ? 3600 : 86400;
                 Instant estimate = now.plusSeconds(seconds);
                 Instant exact = scheduled(item.name(), "Ends".equals(m.group("kind")), now, estimate, resolution);
-                String text = exact != null ? precise.format(exact)
-                        : resolution >= 3600 ? "about " + hour.format(estimate) : precise.format(estimate);
-                lines.add(line(i, text));
+                lines.add(line(i, exact != null ? text(precise, exact)
+                        : resolution >= 3600 ? "about " + text(hour, estimate.plusSeconds(1800))
+                        : text(precise, estimate.plusSeconds(resolution == 1 ? 30 : 59))));
             }
             return List.copyOf(lines);
+        }
+
+        // The game cuts countdowns off, so an estimate sits just before the real minute: callers round, this formats.
+        // The narrow space before AM is not in every font.
+        private static String text(DateTimeFormatter format, Instant time) {
+            return format.format(time).replace('\u202f', ' ');
         }
 
         private static long units(Matcher m, String key) {
@@ -126,10 +131,16 @@ public final class CalendarTime implements Feature {
             return new MenuLine(after, new TooltipLine(text, TooltipLine.GRAY));
         }
 
+        // Live icons are numbered: "531st New Year Celebration" (recording of 2026-12-14).
+        private static boolean names(SkyblockEvent event, String name) {
+            return name.equals(event.displayName()) || !name.isEmpty() && Character.isDigit(name.charAt(0))
+                    && name.endsWith(" " + event.displayName());
+        }
+
         // Mayor changes and bonus events can invalidate a normal window. Require agreement with the timer.
         private static Instant scheduled(String name, boolean end, Instant now, Instant estimate, int resolution) {
             for (var event : SkyblockEvent.values()) {
-                if (!event.displayName().equals(name)) continue;
+                if (!names(event, name)) continue;
                 var window = event.current(now);
                 if (!end && window.isActive(now)) window = event.following(now);
                 if (end && !window.isActive(now)) return null;

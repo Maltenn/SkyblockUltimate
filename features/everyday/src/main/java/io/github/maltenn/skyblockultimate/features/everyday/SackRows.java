@@ -1,11 +1,14 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
@@ -30,6 +33,24 @@ record SackRows(List<Row> rows, boolean incomplete) {
             }
         }
         return new SackRows(List.copyOf(rows), incomplete || rows.isEmpty());
+    }
+
+    /**
+     * The price key of a row. Gemstones carry their stat icon in front (Skyblocker PowderMiningTracker.java,
+     * SkyHanni SackApi.kt), and the item list may show another icon or none.
+     */
+    static Optional<String> id(String name, Prices prices) {
+        var known = prices.idForName(name);
+        if (known.isPresent()) return known;
+        int start = 0;
+        while (start < name.length() && !Character.isLetterOrDigit(name.codePointAt(start))) {
+            start += Character.charCount(name.codePointAt(start));
+        }
+        String plain = name.substring(start);
+        known = start == 0 ? known : prices.idForName(plain);
+        if (known.isPresent() || !plain.endsWith(" Gemstone")) return known;
+        return Optional.of(plain.substring(0, plain.length() - "stone".length())
+                .toUpperCase(Locale.ROOT).replace(' ', '_'));
     }
 
     /**

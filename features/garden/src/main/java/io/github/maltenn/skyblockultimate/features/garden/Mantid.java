@@ -34,6 +34,7 @@ public final class Mantid implements Feature {
     private final ArrayDeque<Long> ends = new ArrayDeque<>(20);
     private PestLedger ledger;
     private long farmUntil, warnAfter;
+    private String profile;
     private Values values;
     private Settings settings;
     private Alerts alerts;
@@ -51,8 +52,14 @@ public final class Mantid implements Feature {
         stacks = ctx.own(values.publish(STACKS));
         next = ctx.own(values.publish(NEXT));
         count = ctx.own(values.publish(COUNT));
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         reset();
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // The first id comes a moment after landing. Kills until then belong to this profile.
+            if (id.isEmpty() || id.get().equals(profile)) return;
+            if (profile != null) reset();
+            profile = id.get();
+        }));
         ctx.on(BlockBroken.class, event -> {
             if (CropBlocks.crop(event.block()).isPresent()) farmUntil = clock.millis() + 60_000;
         });

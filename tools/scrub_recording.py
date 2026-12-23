@@ -50,6 +50,14 @@ def fix(g):
     g['formatted']=UUID.sub('00000000-0000-0000-0000-000000000000',f)
 for o in lines:
     for g in texts(o): fix(g)
+# pet identities (since 2026-12-23): other ids, but twins stay apart and a pet stays the same pet
+pets={}
+for o in lines:
+    if o['type']!='menu_contents': continue
+    for it in o['fact']['items']:
+        pet=it.get('pet')
+        if pet and pet.get('uuid'):
+            pet['uuid']=pets.setdefault(pet['uuid'],f'00000000-0000-4000-9000-{len(pets)+1:012x}')
 with open(dst,'w',encoding='utf-8',newline='\n') as out:
     for o in lines: out.write(json.dumps(o,ensure_ascii=False,separators=(',',':'))+'\n')
 # leftovers to review by eye

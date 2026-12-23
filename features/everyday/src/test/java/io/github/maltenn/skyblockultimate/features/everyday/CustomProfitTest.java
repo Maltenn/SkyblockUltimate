@@ -331,4 +331,26 @@ class CustomProfitTest {
         assertEquals(1, gains.size());
         assertEquals(-1, items("mine"));
     }
+
+    @Test void gemstoneSackRowsWithIcons() {
+        game.prices().name("ROUGH_RUBY_GEM", "\u2764 Rough Ruby Gemstone").name("FINE_JADE_GEM", "Fine Jade Gemstone");
+        run("new Gems");
+        run("add Gems ROUGH_RUBY_GEM");
+        run("add Gems FINE_JADE_GEM");
+        sack(" +24 \uE010 Rough Ruby Gemstone (Gemstone Sack)", " +2 \uE053 Fine Jade Gemstone (Gemstone Sack)");
+        assertEquals(26, items("gems"));
+        assertFalse(card().partial());
+    }
+
+    @Test void editingKeepsEntriesItCannotRead() {
+        make("Mine");
+        String broken = "{\"id\":\"later\",\"name\":\"Later\",\"items\":{\"COAL\":\"inherit\"},\"price\":\"selll\",\"places\":{}}";
+        settings.set(CustomProfit.TRACKERS, "[" + broken + "," + settings.get(CustomProfit.TRACKERS).substring(1));
+        run("add Mine Ice");
+        assertTrue(settings.get(CustomProfit.TRACKERS).contains(broken));
+        settings.set(CustomProfit.TRACKERS, settings.get(CustomProfit.TRACKERS).replace("selll", "sell"));
+        gain(2);
+        assertEquals(2, items("later"));
+        assertEquals(2, items("mine"));
+    }
 }

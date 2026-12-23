@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every way a fossil can lie in the excavator. The shapes are data from Skyblocker (LGPL-3.0-only), named in
+ * Every way a fossil can lie in the excavator. The shapes are data from Skyblocker (LGPL-3.0-or-later), named in
  * fossil_shapes.csv. A board is a long: bit {@code row * 9 + column}, the menu's own slot number.
  */
 final class FossilShapes {

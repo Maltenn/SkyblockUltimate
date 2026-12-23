@@ -32,6 +32,19 @@ class TooltipRegistryTest {
     }
 
     @Test
+    void menuWriterSwitchedOffByItsOwnErrorLeavesTheOthers() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var open = new ArrayList<io.github.maltenn.skyblockultimate.api.event.Subscription>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> open.getFirst().close());
+        var icon = new MenuItem(5, "minecraft:paper", Optional.empty(), 1, "Event", List.of("Starts in: 44h"));
+        var menu = new Menu("calendar", "Calendar and Events", Optional.empty(), 54, List.of(icon));
+        open.add(registry.addMenu(Id.of("test.bad"), (m, i) -> { throw new IllegalStateException(); }));
+        assertEquals(List.of(), registry.menuLines(menu, icon));
+        assertTrue(registry.isEmpty());
+    }
+
+    @Test
     void colouredWritersShareRegistrationOrderAndFailureIsolation() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

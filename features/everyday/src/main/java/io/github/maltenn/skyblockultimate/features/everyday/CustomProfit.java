@@ -231,7 +231,7 @@ public final class CustomProfit implements Feature {
     }
 
     private boolean sackRow(SackRows.Row row, String product, long seconds) {
-        String key = prices.idForName(row.name()).orElse(null);
+        String key = SackRows.id(row.name(), prices).orElse(null);
         if (key == null) return false;
         move(new Move(key, row.name(), row.delta()), PickupBook.Source.SACK, product, seconds);
         return true;
