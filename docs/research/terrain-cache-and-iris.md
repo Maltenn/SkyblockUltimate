@@ -49,6 +49,11 @@ and we have never checked our mod with it: no test runs with Iris, and earlier a
 common pack, comparing pictures with smart skip on and off. If nothing fails, it ends there. If smart skip
 harms shadows, the simple fix is to pause those rules while a pack is active. It needs the test PC's graphics card.
 
+## Decision (2026-12-23)
+
+The Iris test goes ahead (`perf-shaders`). The terrain cache is dropped; one small test of Diana guesses with Bobby
+follows (`diana-bobby`). Results are added here and in docs/performance.md.
+
 ## Recommendation
 
 1. **Iris: yes, as a test first.** It protects something we already offer, and is cheap.
