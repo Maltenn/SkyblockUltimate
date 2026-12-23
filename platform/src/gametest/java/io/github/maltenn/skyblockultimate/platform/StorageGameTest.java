@@ -66,6 +66,14 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 everyPage(gui, sent);
                 anywhere(gui, sent);
             }
+            for (int gui : new int[] {1, 3}) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.waitTicks(3);
+                everyPage(gui, sent);
+            }
             fillPlaces();
             context.waitTicks(120); // the game's own "new recipe" notes leave
             for (int gui : new int[] {1, 2, 3, 4}) {
@@ -75,14 +83,6 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
                 });
                 context.waitTicks(3);
                 places(gui, sent);
-            }
-            for (int gui : new int[] {1, 3}) {
-                context.runOnClient(c -> {
-                    c.options.guiScale().set(gui);
-                    c.resizeGui();
-                });
-                context.waitTicks(3);
-                everyPage(gui, sent);
             }
         } finally {
             close();

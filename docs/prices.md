@@ -1987,7 +1987,7 @@ nothing changes.
 
 Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
 for the rest, "age unknown" for a wardrobe or bag page saved before ages were kept. The top line has the total over all places.
-An item with its own id (gear, accessories, pets' items) that was seen in two places counts once, at the latest sighting. Stacks have no
+An item with its own id (gear and accessories) that was seen in two places counts once, at the latest sighting. Stacks have no
 id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
 is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
 
@@ -1995,7 +1995,11 @@ Not searched, because the contents are not remembered today: Personal Vault, min
 Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
 name and id of an item, so an enchantment does not find a book in a chest.
 
-Cost: a key press over 27 full pages, 256 chests and 600 sack items takes 2 to 3 ms (`StoragePlacesTest`). Only the lines in view are drawn.
+Accessory Bag pages nobody has looked at stand at the end, like unopened storage pages, since the item could be there.
+
+Cost: a key press over 27 full pages, 256 chests and 600 sack items takes 2 to 3 ms (`StoragePlacesTest`). Only the lines in
+view are drawn: a frame with every place on screen takes 0.1 ms at GUI scale 4 and about 1 ms at scale 1 (software
+renderer, `StorageGameTest`).
 
 **List** (the button beside the search box, remembered as `items.storage.grid`) shows the results merged over pages
 instead, with the count and age for each place, or the inside of one page (right click). There a left click opens the
