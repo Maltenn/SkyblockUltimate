@@ -493,6 +493,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.effects` | observed | SkyHanni EffectApi.kt · `(1/2) Active Effects`, `Active Effects` |
 | `menu.booster_cookie` | verified | testkit recordings/live · `Booster Cookie` |
 | `menu.community_shop` | verified | testkit recordings/live · `Community Shop` |
+| `menu.calendar_month` | observed | Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt · `Early Spring, Year 473` |
+| `menu.calendar.day` | observed | SkyHanni CalendarApi.kt · `Day 3`. The stack count as day remains UNVERIFIED. |
+| `menu.calendar.timer` | observed | Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt and recorded menus · `Starts in: 44h`, `Ends in: 23h`, `All day: Traveling Zoo (40h)` |
 | `menu.calendar` | verified | testkit recordings/live · `Calendar and Events` |
 | `menu.fast_travel` | verified | testkit recordings/live · `Fast Travel` · Skyblocker FastTravelMenu.java |
 | `menu.sack` | observed | SkyHanni SackApi.kt / SBO DianaState.kt · `Large Mining Sack`, `Sack of Sacks` |
@@ -4112,3 +4115,17 @@ The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` s
 ### Party outlines
 
 Player tags read the official party snapshot and PartyChanged replies. Activation and changes to the Party widget request a refresh. A changed widget clears the old roster pending a reply. Only UUIDs from PartyInfo.others() and real loaded player profiles are compared.
+
+### Pet identity and calendar cells
+
+Menu captures keep the pet's tier, equipped flag and owned UUID from `petInfo` in the same slot as
+its name and lore. Scrub pet UUIDs consistently before sharing a recording. Old recordings lack
+this optional field. Prefer `uniqueId` to `uuid` as in SkyHanni SkyBlockItemModifierUtils.kt.
+The stack UUID belongs to the item. Active flags and the existing despawn prompt identify the
+equipped pet. A UUID can follow it across pages. Without one, match a single name, level and
+rarity using the Pets reading or the everyday pet values. A profile change or warp clears the match.
+Pocket Sacks use the existing numeric `sack_pss` attribute. No additional lore is parsed.
+
+Calendar annotations use the menu snapshot time. Each changed cell gets a new reading. Other cells
+keep their original targets. SkyBlock dates use the epoch in `SkyblockCalendar`. Duration lines
+such as `Event lasts for 1d 7h!` have no target time and receive no annotation.

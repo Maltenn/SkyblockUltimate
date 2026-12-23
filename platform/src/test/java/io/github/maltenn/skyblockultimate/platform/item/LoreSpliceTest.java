@@ -8,6 +8,22 @@ import org.junit.jupiter.api.Test;
 
 class LoreSpliceTest {
     @Test
+    void insertUnderTitleOrTimersAndLeaveChangedLoreAlone() {
+        var lines = new ArrayList<>(List.of("Event", "Extra", "Starts in: 44h", "Ends in: 23h", "Tail"));
+        var lore = List.of("Starts in: 44h", "Ends in: 23h");
+        var start = new Tooltips.MenuLine(0, new TooltipLine("Start", TooltipLine.GRAY));
+        var end = new Tooltips.MenuLine(1, new TooltipLine("End", TooltipLine.GRAY));
+        LoreSplice.insertMenuLines(lines, lore, List.of(start, end), s -> s, TooltipLine::text);
+        assertEquals(List.of("Event", "Extra", "Starts in: 44h", "Start", "Ends in: 23h", "End", "Tail"), lines);
+        LoreSplice.insertMenuLines(lines, lore, List.of(start), s -> s, TooltipLine::text);
+        assertEquals(7, lines.size());
+        var day = new ArrayList<>(List.of("Day 31"));
+        LoreSplice.insertMenuLines(day, List.of(), List.of(new Tooltips.MenuLine(-1, start.line())),
+                s -> s, TooltipLine::text);
+        assertEquals(List.of("Day 31", "Start"), day);
+    }
+
+    @Test
     void exactMatchAfterTitleAndReverseSplice() {
         var lines = new ArrayList<>(List.of("a", "a", "b", "c", "tail"));
         var lore = List.of("a", "b", "c");

@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.api.item;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,6 +59,22 @@ public interface Tooltips {
     @FunctionalInterface
     interface LoreRewriter {
         Optional<LoreEdit> edit(SkyblockItem item, boolean shiftDown);
+    }
+
+    /** Insert after a zero-based lore line, or after the title (-1). Includes id-less menu icons. */
+    @Experimental
+    record MenuLine(int after, TooltipLine line) {}
+
+    @Experimental
+    @FunctionalInterface
+    interface MenuProvider {
+        /** Cached insertions in ascending order. */
+        List<MenuLine> lines(Menu menu, MenuItem item);
+    }
+
+    @Experimental
+    default Subscription addMenu(Id owner, MenuProvider provider) {
+        return () -> {};
     }
 
     Subscription add(Id owner, Provider provider);

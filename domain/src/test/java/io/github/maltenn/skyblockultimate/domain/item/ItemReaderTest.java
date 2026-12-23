@@ -65,6 +65,21 @@ class ItemReaderTest {
     }
 
     @Test
+    void petIdentitySurvivesCaptureAndRejectsDamagedFields() {
+        String first = "12345678-1234-1234-1234-123456789abc";
+        String second = "22345678-1234-1234-1234-123456789abc";
+        var pet = ItemReader.pet(Map.of("type", "BEE", "tier", "RARE", "uuid", second,
+                "uniqueId", first.replace("-", ""), "active", true), "").orElseThrow();
+        assertEquals(first, pet.uuid().orElseThrow().toString());
+        assertTrue(pet.active().orElseThrow());
+        var other = ItemReader.pet(Map.of("type", "BEE", "tier", "RARE", "uuid", second,
+                "uniqueId", "broken", "active", "true"), "").orElseThrow();
+        assertEquals(second, other.uuid().orElseThrow().toString());
+        assertTrue(other.active().isEmpty());
+        assertTrue(ItemReader.pet("{bad", "").isEmpty());
+    }
+
+    @Test
     void readsAPetFromItsJsonString() {
         String data = "{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"ENDER_DRAGON\\\",\\\"tier\\\":\\\"LEGENDARY\\\","
                 + "\\\"exp\\\":2.5E7,\\\"heldItem\\\":\\\"PET_ITEM_TIER_BOOST\\\"}\"}";

@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "item_slot_facts",
+          "title": "Pet and calendar slots",
+          "where": "Hub, GUI scale 4",
+          "todo": [
+            "Open Pets, switch pets, search and change pages",
+            "Check a stitched sack, a timer and calendar days 1 and 31"
+          ],
+          "judge": [
+            "One outline moves and both pet labels are readable",
+            "Sack count is correct and an hour estimate stays steady",
+            "Day numbers match stack counts and local starts"
+          ],
+          "features": ["item-slot-facts"],
+          "enable": ["items.slot_text", "items.pet_active", "items.calendar_time"],
+          "optional": true
+        },
+        {
           "id": "fish_air",
           "title": "Low air",
           "where": "Hub pond with room to surface",

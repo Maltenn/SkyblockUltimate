@@ -13,6 +13,9 @@ class SlotTextFitTest {
 
     @Test
     void shortLabelsKeepFullSize() {
+        for (String initials : List.of("TB", "ES", "LC", "MR", "TX", "WW")) {
+            assertEquals(new SlotTextFit(initials, 1f), SlotTextFit.of(initials, FONT));
+        }
         assertEquals(new SlotTextFit("57", 1f), SlotTextFit.of("57", FONT));
     }
 

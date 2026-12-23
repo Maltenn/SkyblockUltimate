@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +33,46 @@ class SlotLabelsTest {
 
     private static SkyblockItem stack(String id, String... lore) {
         return item("{\"id\":\"" + id + "\"}", id, lore);
+    }
+
+    @Test
+    void petGearSharesSpaceWithLevelAndRespectsStackCount() {
+        var prices = new FixedPrices().name("MYSTERY", "Glowing Charm");
+        Map.of("PET_ITEM_EXP_SHARE", "ES", "PET_ITEM_TIER_BOOST", "TB", "PET_ITEM_LUCKY_CLOVER", "LC",
+                "PET_ITEM_TEXTBOOK", "TX", "MINOS_RELIC", "MR", "MYSTERY", "GC", "PET_ITEM_NEW_GEAR", "NG")
+                .forEach((id, text) -> assertEquals(text, PetItemLabel.of(id, prices)));
+        var pet = Map.of("id", "PET", "petInfo", Map.of("type", "SQUID", "tier", "COMMON", "heldItem", "MYSTERY"));
+        var single = ItemReader.read(pet, "[Lvl 8] Squid", List.of(), 1).orElseThrow();
+        var stack = ItemReader.read(pet, "[Lvl 8] Squid", List.of(), 2).orElseThrow();
+        var level = SlotDecoration.text("8", WHITE);
+        assertEquals(level.withCorner("GC", AQUA), decorate(single, settings, prices).orElseThrow());
+        assertEquals(level, decorate(stack, settings, prices).orElseThrow());
+        settings.set(PET_LEVEL, false);
+        assertEquals(SlotDecoration.corner("GC", AQUA), decorate(stack, settings, prices).orElseThrow());
+        settings.set(PET_ITEM, false);
+        assertTrue(decorate(single, settings, prices).isEmpty());
+    }
+
+    @Test
+    void noHeldItemLeavesLevelAlone() {
+        var pet = ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", "SQUID", "tier", "COMMON")),
+                "[Lvl 8] Squid", List.of(), 1).orElseThrow();
+        assertEquals(SlotDecoration.text("8", WHITE), decorate(pet, settings).orElseThrow());
+    }
+
+    @Test
+    void onlyWholePocketSackCounts() {
+        for (String id : List.of("INK_SACK", "ENCHANTED_INK_SACK", "POCKET_SACK_IN_A_SACK")) {
+            var other = ItemReader.read(Map.of("id", id, "sack_pss", 1), "Other", List.of(), 1).orElseThrow();
+            assertTrue(decorate(other, settings).isEmpty());
+        }
+        for (Object n : List.of(0, 1, 2, 3, -1, 4, 1.5, "2", Double.NaN, 4294967297L)) {
+            var sack = ItemReader.read(Map.of("id", "LARGE_MINING_SACK", "sack_pss", n), "Sack", List.of(), 1)
+                    .orElseThrow();
+            assertEquals(List.of(1, 2, 3).contains(n) ? Optional.of(SlotDecoration.text(n.toString(), GREEN))
+                    : Optional.empty(), decorate(sack, settings));
+        }
+        assertTrue(decorate(item("{\"id\":\"PET\",\"sack_pss\":1}", "Wrong"), settings).isEmpty());
     }
 
     private void check(Setting<Boolean> toggle, SkyblockItem item, String label, int colour) {

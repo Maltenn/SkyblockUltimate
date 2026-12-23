@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -105,6 +107,42 @@ public final class TooltipRegistry implements Tooltips {
         accepted.sort(java.util.Comparator.comparingInt((OwnedEdit e) -> e.edit().from())
                 .thenComparingInt(e -> e.edit().to()));
         return List.copyOf(accepted);
+    }
+
+    private record MenuEntry(Id owner, MenuProvider provider) {}
+    private final List<MenuEntry> menuProviders = new ArrayList<>();
+
+    @Override
+    public Subscription addMenu(Id owner, MenuProvider provider) {
+        thread.check("Tooltips.addMenu");
+        var entry = new MenuEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        menuProviders.add(entry);
+        return () -> menuProviders.remove(entry);
+    }
+
+    /** First applicable menu writer wins. */
+    public List<MenuLine> menuLines(Menu menu, MenuItem item) {
+        thread.check("Tooltips.menuLines");
+        for (var entry : menuProviders) {
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var lines = entry.provider().lines(menu, item);
+                if (lines.isEmpty()) continue;
+                int last = -1;
+                for (var line : lines) {
+                    if (line.after() < last || line.after() >= item.lore().size() || line.line() == null) {
+                        throw new IllegalArgumentException("Invalid menu tooltip index");
+                    }
+                    last = line.after();
+                }
+                if (lines.size() <= MAX_LINES_PER_PROVIDER) return lines;
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner())) errors.report(entry.owner(), "menu tooltip", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return List.of();
     }
 
     private record PriceEntry(Id owner, PriceProvider provider) { }
@@ -224,6 +262,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
+        return menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
     }
 }

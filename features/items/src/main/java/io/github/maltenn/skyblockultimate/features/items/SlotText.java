@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.Optional;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.Map;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -23,6 +24,8 @@ import java.util.regex.Matcher;
 @RegisterFeature(id = "items.slot_text")
 public final class SlotText implements Feature {
     public static final Setting<Boolean> STARS = Setting.toggle("items.slot_text.stars", true);
+    public static final Setting<Boolean> PET_ITEM = Setting.toggle("items.slot_text.pet_item", true).more();
+    public static final Setting<Boolean> POCKET_SACKS = Setting.toggle("items.slot_text.pocket_sacks", true).more();
     public static final Setting<Boolean> PET_LEVEL = Setting.toggle("items.slot_text.pet_level", true);
     public static final Setting<Boolean> BOOK_LEVEL = Setting.toggle("items.slot_text.book_level", true);
     public static final Setting<Boolean> MINION_TIER = Setting.toggle("items.slot_text.minion_tier", true);
@@ -68,6 +71,7 @@ public final class SlotText implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        Prices prices = context.service(Prices.class);
         Settings settings = context.service(Settings.class);
         SlotOverlays overlays = context.service(SlotOverlays.class);
         context.own(overlays.add(context.featureId(), (item, menu) -> {
@@ -78,7 +82,7 @@ public final class SlotText implements Feature {
                     return fill;
                 }
             }
-            return decorate(item, settings);
+            return decorate(item, settings, prices);
         }));
         context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, lore, menu, settings)));
         var labels = context.own(new SlotLabelRegistration(() -> overlays.addMenuSlots(context.featureId(),
@@ -87,7 +91,22 @@ public final class SlotText implements Feature {
     }
 
     static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings) {
+        return decorate(item, settings, null);
+    }
+
+    static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings, Prices prices) {
         Optional<SlotDecoration> label = label(item, settings);
+        if (item.pet().isPresent() && settings.get(PET_ITEM)) {
+            if (item.count() > 1 && label.isPresent()) return label;
+            String id = item.pet().get().heldItem().orElse("");
+            if (!id.isBlank()) {
+                String letters = PetItemLabel.of(id, prices);
+                if (!letters.isEmpty()) {
+                    return Optional.of(label.isPresent() ? label.get().withCorner(letters, AQUA)
+                            : SlotDecoration.corner(letters, AQUA));
+                }
+            }
+        }
         Optional<SlotDecoration> corner = SlotLabels.corner(item, settings);
         if (label.isEmpty() || corner.isEmpty()) {
             return label.isEmpty() ? corner : label;
@@ -101,6 +120,14 @@ public final class SlotText implements Feature {
             if (pet.level().isPresent()) {
                 int level = pet.level().getAsInt();
                 return Optional.of(SlotDecoration.text(Integer.toString(level), level >= 100 ? GOLD : WHITE));
+            }
+        }
+        if (item.id().endsWith("_SACK") && !item.id().endsWith("INK_SACK")
+                && !item.id().equals("POCKET_SACK_IN_A_SACK") && settings.get(POCKET_SACKS)
+                && item.attributes().get("sack_pss") instanceof Number stitches) {
+            int count = stitches.intValue();
+            if (count >= 1 && count <= 3 && stitches.doubleValue() == count) {
+                return Optional.of(SlotDecoration.text(Integer.toString(count), GREEN));
             }
         }
         if (item.stars() > 0 && settings.get(STARS)) {

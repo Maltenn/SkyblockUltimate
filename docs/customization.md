@@ -2353,3 +2353,11 @@ Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smolde
 ### Party outlines
 
 `combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.
+
+### Pet slots and local calendar times
+
+All four controls start on. In Slot text, open More for Held pet item
+(`items.slot_text.pet_item`) and Pocket Sacks (`items.slot_text.pocket_sacks`).
+Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
+(`items.calendar_time`) uses the computer's time zone and regional clock format.
+These controls add no HUD cards, alerts or input actions.
