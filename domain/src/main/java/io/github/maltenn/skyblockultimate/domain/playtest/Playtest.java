@@ -39,7 +39,7 @@ public final class Playtest {
     public boolean start(String areaId, boolean optional) {
         List<PlaytestScript.Step> steps;
         if (areaId == null || areaId.isBlank()) {
-            steps = script.steps();
+            steps = script.route();
             scope = "";
         } else {
             Optional<PlaytestScript.Area> area = script.area(areaId);

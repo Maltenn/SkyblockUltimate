@@ -315,15 +315,18 @@ final class CrowdGameTest {
         double[] on = Arrays.stream(offOn[1]).mapToDouble(number).toArray();
         double[] change = new double[ROUNDS];
         int up = 0;
+        int down = 0;
         for (int i = 0; i < ROUNDS; i++) {
             change[i] = (on[i] / off[i] - 1) * 100;
             if (change[i] > 0) up++;
+            if (change[i] < 0) down++;
         }
         for (double[] rounds : List.of(off, on, change)) Arrays.sort(rounds);
-        int same = Math.max(up, ROUNDS - up);
+        // A card that does not tell its times gives no numbers, and those agree with nothing.
+        int same = Math.max(up, down);
         return String.format(Locale.ROOT, "off %.0f (%.0f to %.0f), on %.0f (%.0f to %.0f), %+.1f %%, %s: %d of %d pairs %s",
                 off[ROUNDS / 2], off[0], off[ROUNDS - 1], on[ROUNDS / 2], on[0], on[ROUNDS - 1], change[ROUNDS / 2],
-                same >= CLEAR ? "clear" : "unclear", same, ROUNDS, up * 2 > ROUNDS ? "higher" : "lower");
+                same >= CLEAR ? "clear" : "unclear", same, ROUNDS, up > down ? "higher" : "lower");
     }
 
     private void switchTo(boolean on) {

@@ -80,6 +80,24 @@ class PlaytestTest {
     }
 
     @Test
+    void theQuickRunStaysOutOfTheWholeRoute() {
+        PlaytestScript script = PlaytestScript.builtIn();
+        var quick = script.area("quick").orElseThrow();
+        assertTrue(quick.extra());
+        assertTrue(script.steps().containsAll(quick.steps()));
+        assertTrue(script.route().stream().noneMatch(s -> s.area().equals("quick")));
+        assertEquals(script.steps().size() - quick.steps().size(), script.route().size());
+
+        Playtest run = new Playtest(script, List.of("quick.menus"));
+        assertTrue(run.start("quick", false));
+        assertEquals("quick.dungeon", run.current().orElseThrow().id());
+        assertEquals(quick.steps().size(), run.length());
+        assertTrue(run.start("", true));
+        assertEquals(script.route().size(), run.length());
+        assertEquals("hub", run.current().orElseThrow().area());
+    }
+
+    @Test
     void rejectsMistakes() {
         assertThrows(IllegalArgumentException.class, () -> PlaytestScript.parse(new StringReader("{}")));
         assertThrows(IllegalArgumentException.class, () -> PlaytestScript.parse(new StringReader(

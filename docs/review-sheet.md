@@ -20,11 +20,11 @@ Links: [Walkthrough 4](https://claude.ai/artifact/Mvhi9Y9RXvT9MAVT5iwVqP), [#160
 
 ### 4. One live recording session
 
-*Marc or Lucas · 1 to 2 h*
+*Marc or Lucas · about 1 h, or the first 27 minutes of it*
 
 217 parity features have merged, plus milestones 2 and 3, and none of their chat or menu patterns has been checked on live Hypixel. Every one is marked "needs recording".
 
-**Recommended:** One /sbu record pass per area (farming, fishing, slayer, dungeon, mining, Rift), following the in-game /sbu guide. Lucas already owns #60 and #103; send him the list or split areas with him.
+**Recommended (2026-12-23):** start your screen recording, then `/sbu playtest start quick`: ten steps, the most useful first, stop whenever you like ([the list](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/playtest.md#short-on-time-the-quick-run), needs alpha.12). For everything: one /sbu record pass per area (farming, fishing, slayer, dungeon, mining, Rift), following the in-game /sbu guide. Lucas already owns #60 and #103; send him the list or split areas with him.
 
 Links: [recording guide](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/recording.md), [parity.md](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/parity.md), [#60](https://github.com/Maltenn/SkyblockUltimate/issues/60), [#103](https://github.com/Maltenn/SkyblockUltimate/issues/103)
 

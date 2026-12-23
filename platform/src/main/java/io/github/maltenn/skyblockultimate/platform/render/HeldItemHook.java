@@ -84,9 +84,9 @@ public final class HeldItemHook {
                 lastTick = owner.tickCount;
                 cycling = mining && playback.hand() == InteractionHand.MAIN_HAND;
                 if (cycling) elapsed %= cycleTicks();
+                source = follow(source, owner.getItemInHand(playback.hand()));
                 // Hold the end pose until vanilla also finishes, or a fast swing would play twice.
-                if ((!cycling && playback != real && view.progress(elapsed, duration()) >= 1)
-                        || source != owner.getItemInHand(playback.hand())) {
+                if (source == null || !cycling && playback != real && view.progress(elapsed, duration()) >= 1) {
                     playback = null;
                     source = null;
                 }
@@ -94,6 +94,14 @@ public final class HeldItemHook {
         } catch (RuntimeException | LinkageError | AssertionError error) {
             fail(error);
         }
+    }
+
+    /**
+     * The stack the swing belongs to now, or null when another item is held. The server may send the
+     * same item again at any time; vanilla goes on drawing it, so the swing goes on too.
+     */
+    static ItemStack follow(ItemStack swung, ItemStack held) {
+        return swung == held || ItemStack.matches(swung, held) ? held : null;
     }
 
     private static void begin(SwingDescription swing) {

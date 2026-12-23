@@ -46,8 +46,11 @@ public final class PlaytestScript {
         }
     }
 
-    /** A part of the game, done in one go. {@code minutes} is a rough time for all its steps. */
-    public record Area(String id, String name, String where, int minutes, List<Step> steps) {
+    /**
+     * A part of the game, done in one go. {@code minutes} is a rough time for all its steps. An {@code extra}
+     * area repeats what others hold in another order (the quick run), so the whole route leaves it out.
+     */
+    public record Area(String id, String name, String where, int minutes, boolean extra, List<Step> steps) {
         public Area {
             steps = List.copyOf(steps);
         }
@@ -72,13 +75,19 @@ public final class PlaytestScript {
         return areas.stream().filter(a -> a.id().equalsIgnoreCase(id)).findFirst();
     }
 
-    /** Every step, in route order. */
+    /** Every step there is. */
     public List<Step> steps() {
         return areas.stream().flatMap(a -> a.steps().stream()).toList();
     }
 
+    /** The steps of the whole route, in order, without extra areas. */
+    public List<Step> route() {
+        return areas.stream().filter(a -> !a.extra()).flatMap(a -> a.steps().stream()).toList();
+    }
+
+    /** Rough time for the whole route. */
     public int minutes() {
-        return areas.stream().mapToInt(Area::minutes).sum();
+        return areas.stream().filter(a -> !a.extra()).mapToInt(Area::minutes).sum();
     }
 
     /** The route built into the mod. */
@@ -130,7 +139,7 @@ public final class PlaytestScript {
                 throw new IllegalArgumentException("Area " + areaId + " has no steps");
             }
             areas.add(new Area(areaId, required(a.name, areaId + " name"), required(a.where, areaId + " where"),
-                    Math.max(1, a.minutes), steps));
+                    Math.max(1, a.minutes), a.extra, steps));
         }
         return new PlaytestScript(areas);
     }
@@ -170,6 +179,7 @@ public final class PlaytestScript {
         String name;
         String where;
         int minutes;
+        boolean extra;
         List<JsonStep> steps;
     }
 

@@ -8,20 +8,34 @@ import java.util.*;
 /** A change can arrive before the first post-blindness mob read. Keep its original time. */
 final class LividSignal {
     private record Change(Signal signal, long at) {}
+    /**
+     * Wool in the ceiling of Livid's room. Any other block may have changed for a reason of its own.
+     * Source: Odin LividSolver.kt, SkyHanni DungeonLividFinder.kt, Skyblocker LividColor.java.
+     */
+    private static final Set<Vec3> CEILING = Set.of(new Vec3(5, 108, 43), new Vec3(6, 109, 43), new Vec3(5, 110, 42));
     private final Map<Vec3, Change> pending = new HashMap<>();
     private Vec3 position;
     private Signal colour;
-    private long firstAt, changedAt, changes;
+    private long firstAt, changedAt, changes, proven;
 
     void offer(BlockChanged event, Set<LividColors> seen, long now) {
         if (event == null || event.position() == null) return;
         Vec3 pos = event.position();
-        if (position != null && !position.equals(pos)) return;
+        boolean ceiling = CEILING.contains(pos);
+        if (position != null && !position.equals(pos) && (!ceiling || proven > 0)) return;
         var next = LividColors.forBlock(event.to()).orElse(null);
-        if (next == null || next.equals(colour)) return;
+        if (next == null) return;
+        if (next.equals(colour)) {
+            if (ceiling && proven == 0) {
+                position = pos;
+                proven = 1;
+            }
+            return;
+        }
         if (position == null) {
             expire(now);
             var prior = pending.put(pos, new Change(next, now));
+            if (!ceiling && pending.keySet().stream().anyMatch(CEILING::contains)) return;
             boolean repeated = pending.size() == 1 && prior != null && !prior.signal.equals(next);
             if (!repeated && Collections.disjoint(next.accepted(), seen)) return;
             if (repeated) lock(pos, prior);
@@ -32,10 +46,12 @@ final class LividSignal {
     void observe(Set<LividColors> seen, long now) {
         if (position != null) return;
         expire(now);
+        boolean ceiling = pending.keySet().stream().anyMatch(CEILING::contains);
         Map.Entry<Vec3, Change> match = null;
         for (var candidate : pending.entrySet()) {
+            if (ceiling && !CEILING.contains(candidate.getKey())) continue;
             if (!Collections.disjoint(candidate.getValue().signal.accepted(), seen)) {
-                if (match != null) return;
+                if (match != null && !match.getValue().signal.equals(candidate.getValue().signal)) return;
                 match = candidate;
             }
         }
@@ -48,6 +64,7 @@ final class LividSignal {
 
     private void lock(Vec3 pos, Change change) {
         if (changes++ == 0) firstAt = change.at;
+        if (CEILING.contains(pos)) proven++;
         position = pos;
         colour = change.signal;
         changedAt = change.at;
@@ -64,11 +81,13 @@ final class LividSignal {
     long changedAt() { return changedAt; }
     long firstAt() { return firstAt; }
     long changes() { return changes; }
+    /** Colours read from the ceiling itself. Zero while the colour comes from a block we do not know. */
+    long proven() { return proven; }
 
     void reset() {
         pending.clear();
         position = null;
         colour = null;
-        changedAt = firstAt = changes = 0;
+        changedAt = firstAt = changes = proven = 0;
     }
 }
