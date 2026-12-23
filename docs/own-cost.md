@@ -572,13 +572,6 @@ Only enabled in the End. Replace the playback subscription only on a changed rul
 
 Tags and party members share one body watch. Release it when both sets are empty. Only saved tags need a nameplate editor or lobby alert polling. Roster requests share the Mod API gate and have no timer.
 
-### Hide duplicate enchants
-
-`items.enchant_duplicates` runs only during item tooltips. Skip absent lore and hidden or empty
-enchantments. A weak stack cache stores hits and misses until the parsed item, enchantments,
-language, accepted lore edits or rules change. Repeat hovers compare component identities and
-the vanilla prefix without parsing lore text again. No tick work.
-
 ### Whip trails
 
 `performance.whip_trails` owns no watch, timer or line history while off.

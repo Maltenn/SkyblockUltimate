@@ -8,33 +8,6 @@ import org.junit.jupiter.api.Test;
 
 class LoreSpliceTest {
     @Test
-    void vanillaPrefixRemovalKeepsTitleLoreAndMenuAnchors() {
-        String server = new String("Silk Touch");
-        var lore = List.of(server, "Efficiency 5", "RARE");
-        var lines = new ArrayList<>(List.of("Silk Touch", "Efficiency V", "Silk Touch", "Fortune III",
-                server, "Efficiency 5", "RARE", "Efficiency V"));
-        LoreSplice.removeVanilla(lines, lore, List.of("Efficiency V", "Silk Touch"));
-        assertEquals(2, LoreSplice.locate(lines, lore));
-        assertSame(server, lines.get(2));
-        var extra = new Tooltips.MenuLine(1, new TooltipLine("Cost", TooltipLine.GRAY));
-        LoreSplice.insertMenuLines(lines, lore, List.of(extra), s -> s, TooltipLine::text);
-        assertEquals(List.of("Silk Touch", "Fortune III", "Silk Touch", "Efficiency 5", "Cost",
-                "RARE", "Efficiency V"), lines);
-    }
-
-    @Test
-    void missingOrInterruptedServerLoreKeepsVanilla() {
-        var lore = List.of(new String("Efficiency V"), "RARE");
-        var lines = new ArrayList<>(List.of("Title", "Efficiency V", "RARE"));
-        LoreSplice.removeVanilla(lines, lore, List.of("Efficiency V"));
-        assertEquals(3, lines.size());
-        lines.add(2, lore.getFirst());
-        lines.add(3, "Changed");
-        LoreSplice.removeVanilla(lines, lore, List.of("Efficiency V"));
-        assertEquals(5, lines.size());
-    }
-
-    @Test
     void insertUnderTitleOrTimersAndLeaveChangedLoreAlone() {
         var lines = new ArrayList<>(List.of("Event", "Extra", "Starts in: 44h", "Ends in: 23h", "Tail"));
         var lore = List.of("Starts in: 44h", "Ends in: 23h");

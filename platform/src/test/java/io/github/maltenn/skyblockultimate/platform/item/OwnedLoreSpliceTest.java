@@ -18,7 +18,6 @@ class OwnedLoreSpliceTest {
                 new OwnedEdit(Id.of("test.a"), new LoreEdit(0, 1, List.of(x, LoreLine.original(2)))),
                 new OwnedEdit(Id.of("test.b"), new LoreEdit(1, 2, List.of())),
                 new OwnedEdit(Id.of("test.c"), new LoreEdit(2, 3, List.of(LoreLine.original(0), x))));
-        assertEquals(List.of("x", "c", "a", "x"), LoreSplice.visible(lore, edits));
         var seen = new ArrayList<Id>();
         assertFalse(LoreSplice.apply(lines, -1, edits, lore::get, (edit, line) -> fail()));
         assertTrue(LoreSplice.apply(lines, 1, edits, lore::get, (edit, line) -> {

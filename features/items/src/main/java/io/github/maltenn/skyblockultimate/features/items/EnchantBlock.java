@@ -25,14 +25,6 @@ record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
         String label() { return name + " " + levelText; }
     }
 
-    static int level(String numeral) {
-        if (Character.isDigit(numeral.charAt(0))) return Integer.parseInt(numeral);
-        for (int level = 1; level <= 12; level++) {
-            if (Format.roman(level).equals(numeral)) return level;
-        }
-        return -1;
-    }
-
     static Optional<EnchantBlock> find(List<String> lore, Map<String, Integer> enchants) {
         if (enchants.isEmpty()) return Optional.empty();
         List<Entry> candidates = new ArrayList<>();
@@ -52,7 +44,9 @@ record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
                 String id = enchants.containsKey(key) ? key : "";
                 unused.remove(id);
                 String numeral = match.group(2);
-                int level = level(numeral);
+                int level = 1;
+                if (Character.isDigit(numeral.charAt(0))) level = Integer.parseInt(numeral);
+                else while (level <= 12 && !Format.roman(level).equals(numeral)) level++;
                 candidates.add(new Entry(name, level, numeral, Objects.toString(match.group(3), ""),
                         id, i, List.of()));
             }

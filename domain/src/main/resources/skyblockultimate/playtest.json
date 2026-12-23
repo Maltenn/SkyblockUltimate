@@ -4220,7 +4220,6 @@
             "Only cheap or listed books are red; their level still shows",
             "The tooltip says why and the price matches the Bazaar",
             "First line like Corruption I (lore.fishing.book_enchant)",
-            "Matching enchants show once, different levels both stay",
             "Kept and locked books are never red"
           ],
           "features": [

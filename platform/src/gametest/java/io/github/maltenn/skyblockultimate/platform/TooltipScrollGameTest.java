@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
@@ -15,9 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,8 +25,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 
 /** Exercises real screen input. Fabric calls the before listeners only after all allow checks pass. */
 final class TooltipScrollGameTest {
@@ -56,31 +51,6 @@ final class TooltipScrollGameTest {
         boolean enabled = context.computeOnClient(client -> mod.kernel().settings().get(ENABLED));
         try {
             configure("classic", true);
-            check.accept("stored enchantment is hidden only while matching lore is visible", context.computeOnClient(client -> {
-                var book = SbuClientGameTest.skyblockItem(Items.ENCHANTED_BOOK, "ENCHANTED_BOOK",
-                        "Enchanted Book", "Efficiency 5, Silk Touch I", "", "RARE");
-                var enchants = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-                var efficiency = enchants.getOrThrow(Enchantments.EFFICIENCY);
-                book.enchant(efficiency, 5);
-                var vanilla = Enchantment.getFullname(efficiency, 5);
-                var calls = new AtomicInteger();
-                var probe = mod.services().tooltips().filterEnchantments(Id.of("test.enchant_cache"), (lore, entries) -> {
-                    calls.incrementAndGet();
-                    return java.util.Set.of();
-                });
-                try {
-                    for (int i = 0; i < 2; i++) {
-                        var lines = Screen.getTooltipFromItem(client, book);
-                        if (lines.contains(vanilla) || lines.stream().noneMatch(c -> c.getString().contains("Efficiency 5"))) {
-                            return false;
-                        }
-                    }
-                    book.remove(DataComponents.LORE);
-                    return calls.get() == 1 && Screen.getTooltipFromItem(client, book).contains(vanilla);
-                } finally {
-                    probe.close();
-                }
-            }));
             scale(4);
             open();
             hover(0);
