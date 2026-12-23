@@ -20,21 +20,28 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
     static final MenuButtonsLayout EMPTY = new MenuButtonsLayout("", Rect.EMPTY, List.of());
     static final int TAB = 20;
     static final int GAP = 2;
-    /** The side list's width and its distance from the menu. */
+    /** The side list's width, how far long names may widen it, and its distance from the menu. */
     static final int LIST_W = 82;
+    static final int LIST_WIDEST = 106;
     static final int LIST_GAP = 4;
     static final int LIST_PAD = 4;
     private static final int LIST_MIN = 11;
     private static final int LIST_MAX = 22;
 
     static MenuButtonsLayout fit(Rect frame, int width, int height, int count, List<Rect> blocked, String preferred) {
+        return fit(frame, width, height, count, blocked, preferred, LIST_W);
+    }
+
+    /** @param wanted the side list's width for its names; it stays at {@link #LIST_W} where that has no room */
+    static MenuButtonsLayout fit(Rect frame, int width, int height, int count, List<Rect> blocked, String preferred,
+            int wanted) {
         if (count == 0) {
             return EMPTY;
         }
         for (String style : List.of(preferred, "top", "side")) {
             MenuButtonsLayout found = switch (style) {
                 case "top" -> tabs(frame, height, count);
-                case "side" -> list(frame, width, count, blocked);
+                case "side" -> sideList(frame, width, count, blocked, Math.clamp(wanted, LIST_W, LIST_WIDEST));
                 default -> null;
             };
             if (found != null && blocked.stream().noneMatch(b -> found.tabs().stream().anyMatch(b::intersects))) {
@@ -66,16 +73,21 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
         }
     }
 
-    private static MenuButtonsLayout list(Rect frame, int width, int count, List<Rect> blocked) {
+    private static MenuButtonsLayout sideList(Rect frame, int width, int count, List<Rect> blocked, int wide) {
+        MenuButtonsLayout found = list(frame, width, count, blocked, wide);
+        return found != null || wide == LIST_W ? found : list(frame, width, count, blocked, LIST_W);
+    }
+
+    private static MenuButtonsLayout list(Rect frame, int width, int count, List<Rect> blocked, int listW) {
         float room = frame.height() - 2 * LIST_PAD;
         int step = (int) Math.min(LIST_MAX, room / count);
         if (step < LIST_MIN) {
             return null;
         }
         for (boolean right : new boolean[] {true, false}) {
-            float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - LIST_W;
-            Rect area = new Rect(x, frame.y(), LIST_W, frame.height());
-            if (x < 2 || x + LIST_W > width - 2 || blocked.stream().anyMatch(area::intersects)) {
+            float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - listW;
+            Rect area = new Rect(x, frame.y(), listW, frame.height());
+            if (x < 2 || x + listW > width - 2 || blocked.stream().anyMatch(area::intersects)) {
                 continue;
             }
             // The rows fill the list's height, the spare pixels going to the first ones.
@@ -84,7 +96,7 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
             float y = frame.y() + LIST_PAD;
             for (int i = 0; i < count; i++) {
                 int h = step + (i < spare ? 1 : 0);
-                out.add(new Rect(x + LIST_PAD, y, LIST_W - 2 * LIST_PAD, h - 1));
+                out.add(new Rect(x + LIST_PAD, y, listW - 2 * LIST_PAD, h - 1));
                 y += h;
             }
             return new MenuButtonsLayout(right ? "right" : "left", area, List.copyOf(out));

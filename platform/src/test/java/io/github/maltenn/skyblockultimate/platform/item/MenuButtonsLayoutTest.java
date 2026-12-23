@@ -44,4 +44,13 @@ class MenuButtonsLayoutTest {
         assertEquals("left", left.side());
         assertFalse(left.occupied().intersects(CHEST));
     }
+
+    @Test void longNamesWidenTheListWhereThereIsRoom() {
+        assertEquals(94, MenuButtonsLayout.fit(CHEST, 960, 540, 14, List.of(), "side", 94).occupied().width());
+        assertEquals(82, MenuButtonsLayout.fit(CHEST, 960, 540, 14, List.of(), "side", 60).occupied().width());
+        assertEquals(106, MenuButtonsLayout.fit(CHEST, 960, 540, 14, List.of(), "side", 300).occupied().width());
+        // 90 pixels beside the menu: the names are cut before the list is given up.
+        var tight = MenuButtonsLayout.fit(new Rect(90, 24, 176, 222), 356, 270, 14, List.of(), "side", 100);
+        assertEquals(82, tight.occupied().width());
+    }
 }
