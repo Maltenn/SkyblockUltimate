@@ -98,3 +98,11 @@ elite weight > garden.weight
 elitebot > garden.weight
 garden experience > garden.level
 vacuum disc > garden.stereo
+mantid stacks > garden.mantid
+mantid group > garden.mantid
+mantid warning > garden.mantid
+mantid minimum > garden.mantid
+mantid ping > garden.mantid
+quiet garden tools > garden.quiet
+mute vacuum > garden.quiet
+hoe level up > garden.quiet

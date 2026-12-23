@@ -2311,6 +2311,18 @@ while the profile is unknown. A saved observation fires `items.island_chest_save
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
 There is no HUD card or alert.
+## Garden tool values
+
+[Mantid and quiet tools](garden.md#mantid-and-quiet-tools) start off. `garden.mantid_stacks`
+counts active stacks. `garden.mantid_next_seconds` (rounded up) and `garden.mantid_next_count`
+describe the earliest group and clear at zero stacks. `garden.mantid_ending` supplies `count`
+ending within 30 seconds and `stacks` in total. It follows the farming, armor, threshold and
+five-minute checks even if the built-in line is switched off.
+
+`garden.quiet_available` reports hook health. `garden.quiet_active` means at least one filter
+currently applies. `garden.quiet_muted` and `garden.quiet_muted_total` count suppressed plays
+for this session and across sessions on this profile.
+
 ## Garden income
 
 Use `garden.income_per_hour` for the Garden card's total priced coins per hour.

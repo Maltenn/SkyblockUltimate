@@ -5756,6 +5756,24 @@
       "minutes": 21,
       "steps": [
         {
+          "id": "mantid",
+          "title": "Mantid and tool sounds",
+          "todo": [
+            "Wear one Mantid piece and get two drops from one pest",
+            "Check Garden details at 20 and 21 kills",
+            "Farm as five kills reach ten minutes, then warp",
+            "Compare Keep and Mute for vacuum shots and a hoe level up"
+          ],
+          "judge": [
+            "One stack per kill, capped at 20, each lasts ten minutes",
+            "One warning before the group ends and no stacks after warp",
+            "Quiet vacuum and hoe level up, normal portal audible"
+          ],
+          "features": ["farm-mantid"],
+          "enable": ["garden.hud", "garden.mantid", "garden.quiet"],
+          "optional": true
+        },
+        {
           "id": "arrive",
           "title": "Garden overview",
           "todo": [

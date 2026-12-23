@@ -1392,6 +1392,26 @@ Record a single unit without an amount, remaining lore after partial delivery, a
 refusal chat and the delay before accepted visitors leave tab. Compare offer and sack
 ids against Bazaar names for Enchanted Hay Bale, Mutant Nether Wart and compacted crops.
 
+## Mantid and quiet tools
+
+Both features start off. Turn on `garden.mantid` and wear any one piece with the Mantid reforge.
+Each pest kill adds one estimated stack. The same ledger as Pest Profit groups distinct rewards from
+one pest even if Pest Profit is off. Removing the piece keeps existing stacks. A warp or profile
+change clears them. We assume the newest 20 kills each last ten minutes, pending live confirmation.
+
+Open the Garden card details for **Mantid 14/20 · 5 end in 0:42**. The timer points to the first
+expiry. Its group includes stacks ending up to `group_seconds` later (10 by default, 1–60).
+The row disappears at zero. With `alert` on, a small line warns once in five minutes if at least
+`alert_stacks` (default 5) expire within the next 30 seconds, regardless of display grouping.
+You must still wear Mantid and have broken a crop in the last minute. The optional ping starts off.
+This estimate is separate from Phillip’s vacuum hand-in bonus.
+
+Turn on `garden.quiet` to mute both tool sounds locally in the Garden. Set either to Keep to
+hear it normally. Vacuum shots are filtered only while holding a vacuum and for one second after
+putting it away. Thin allows the first shot and one every three seconds. Hoe level up targets
+only the matching portal pitch. Both sound signatures still need a live check. Use the optional
+**Mantid and tool sounds** Garden playtest step.
+
 ## Vacuum bag (garden.vacuum)
 
 The Vacuum card pairs your vacuum's lore with the Pests widget's Bonus line.

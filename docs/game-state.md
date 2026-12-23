@@ -3618,6 +3618,21 @@ The sidebar crop time comes from examples. The tab examples are constructed from
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
 
+## Mantid and Garden sound inputs
+
+`garden` is both the live mode and the island id. Mantid reuses the OBSERVED
+`chat.garden.pest_loot` (SkyHanni PestApi.kt, chat.pest-death). PestLedger groups different
+items from the same pest within a second of the previous reward. A repeated item starts another
+kill. Armor comes from the four worn slots’ `reforge()`, crop activity from local crop breaks.
+
+UNVERIFIED on the current server, from SkyHanni MantidKillDisplay.kt, PestApi.kt and MuteHoeLevelUp.kt
+
+- One stack per kill, newest 20, independent ten-minute lifetimes and reset on world change.
+- Vacuum shots use `minecraft:entity.wither.shoot`. A held vacuum is evidence of use, not proof
+  of the sound source. Another matching shot nearby can also be suppressed.
+- Hoe level up uses `minecraft:block.portal.travel` within 0.0005 of pitch 94/63. Only individual
+  positional plays are suppressed. Missing playback hooks leave audio unchanged.
+
 ## Garden shops
 
 | Key | Confidence | Source · example |

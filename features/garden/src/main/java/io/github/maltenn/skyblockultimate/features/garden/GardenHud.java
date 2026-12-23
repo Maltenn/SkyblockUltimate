@@ -228,6 +228,14 @@ public final class GardenHud implements Feature {
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
         values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
         GardenStereo.row(values, lines);
+        values.get(Mantid.STACKS).filter(n -> n > 0).ifPresent(n -> {
+            long seconds = values.get(Mantid.NEXT).orElse(0L);
+            long group = values.get(Mantid.COUNT).orElse(0L);
+            if (seconds > 0 && group > 0) {
+                String time = seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
+                lines.add(Ui.row("Mantid", n + "/20 · " + group + (group == 1 ? " ends in " : " end in ") + time));
+            }
+        });
         values.get(Sprays.DETAILS).ifPresent(d -> {
             List<Element> rows = new ArrayList<>();
             values.get(Sprays.SPRAY_MATERIAL).ifPresentOrElse(material -> {

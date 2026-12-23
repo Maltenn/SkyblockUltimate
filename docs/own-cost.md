@@ -470,6 +470,14 @@ Unavailable reads skip both searches. Only changed shapes reach the renderer.
 The budget replay includes all registered features. Recordings lack pixels, so DungeonMapTest
 also checks one decode over 100 ticks with a fixed picture.
 
+### Mantid and Garden tool sounds
+
+Both features are opt-in and Garden-only. Mantid shares the anchored loot pattern, checks up to
+four slots per kill and scans at most 20 deadlines per kill or once a second while occupied.
+A crop break updates one timestamp. The Garden details use published values. Quiet watches two
+sound ids, checks each matching play in constant time and refreshes hook and counter values once
+a second, on changes and after suppression. No world scans or network requests.
+
 ### Quiet fishing sounds
 
 | Feature | Work on change | Idle work |
