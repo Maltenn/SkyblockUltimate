@@ -34,6 +34,7 @@ final class TurnedGrid {
         // Turning can skip a single cell. Those that matter are always there.
         for (var pin : model.pins()) source[place(pin.start(), model.turn())] = pin.start();
         if (model.compass() >= 0) source[place(model.compass(), model.turn())] = model.compass();
+        source[place(model.player(), model.turn())] = model.player();
         return source;
     }
 
