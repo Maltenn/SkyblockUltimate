@@ -90,6 +90,7 @@ fn dev(out: &str, jars: &[String]) -> Result<(), String> {
             default_on: true,
             access: if kind == Kind::Module { Access::SignedIn } else { Access::Public },
             requires: Default::default(),
+            needs: Default::default(),
         });
     }
     let manifest = ContentManifest {

@@ -47,6 +47,20 @@ pub struct Account {
     pub skin_url: Option<String>,
 }
 
+impl Account {
+    /// Whether the game should not be started with this token. It lives about a day, and every time the player
+    /// joins a server it is needed again, so it must outlast an evening, not only the start.
+    pub fn is_stale(&self) -> bool {
+        const EVENING: u64 = 6 * 3600;
+        self.expires_at < now().saturating_add(EVENING)
+    }
+
+    /// The token does not work any more at all.
+    pub fn is_expired(&self) -> bool {
+        self.expires_at <= now()
+    }
+}
+
 impl std::fmt::Debug for Account {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Account")
@@ -81,17 +95,20 @@ pub struct SignInStart {
 pub enum AuthError {
     #[error("Microsoft sign-in is not available yet: {0}")]
     NotApproved(String),
-    #[error("the sign-in answer does not belong to this attempt")]
+    /// Microsoft no longer accepts the saved sign-in: too old, the password changed, or access taken back.
+    #[error("Your sign-in has expired. Sign in again.")]
+    Expired,
+    #[error("That was an older sign-in page. Try again.")]
     StateMismatch,
-    #[error("this Microsoft account has no Xbox profile; create one at xbox.com and try again")]
+    #[error("This Microsoft account has no Xbox profile. Create one at xbox.com, then sign in again.")]
     NoXboxAccount,
-    #[error("Xbox Live is not available in this account's country")]
+    #[error("Xbox Live isn't available in this account's country.")]
     XboxRegion,
-    #[error("this is a child account; an adult must add it to a Microsoft family first")]
+    #[error("This is a child account. A parent must add it to a Microsoft family first.")]
     ChildAccount,
-    #[error("this account does not own Minecraft: Java Edition")]
+    #[error("This account doesn't own Minecraft: Java Edition. Sign in with the one that does.")]
     NoGame,
-    #[error("this account has no Minecraft profile yet; start the official launcher once to create one")]
+    #[error("This account has no Minecraft name yet. Choose one on minecraft.net, then sign in again.")]
     NoProfile,
     #[error("{0}")]
     Invalid(String),
@@ -114,6 +131,50 @@ pub trait SecretStore: Send + Sync {
     fn get(&self, key: &str) -> Option<String>;
     fn set(&self, key: &str, value: &str) -> Result<(), String>;
     fn delete(&self, key: &str) -> Result<(), String>;
+}
+
+/// Windows keeps at most 2560 bytes per entry, stored as UTF-16, and Microsoft sets no limit on how
+/// long a refresh token is. One that is too long goes into several entries; otherwise the player would
+/// have to sign in at every start and nobody would know why.
+const PART: usize = 1000;
+const PARTS: &str = "parts:";
+const MOST_PARTS: usize = 16;
+
+/// Saves a token under `key`, in parts if it is long.
+pub fn save_token(store: &dyn SecretStore, key: &str, token: &str) -> Result<(), String> {
+    if token.len() <= PART {
+        return store.set(key, token);
+    }
+    let chars: Vec<char> = token.chars().collect();
+    let parts: Vec<String> = chars.chunks(PART).map(|c| c.iter().collect()).collect();
+    if parts.len() > MOST_PARTS {
+        return Err("token too long".into());
+    }
+    for (i, part) in parts.iter().enumerate() {
+        store.set(&format!("{key}.{i}"), part)?;
+    }
+    store.set(key, &format!("{PARTS}{}", parts.len()))
+}
+
+/// What [`save_token`] saved; `None` when it is missing or incomplete.
+pub fn load_token(store: &dyn SecretStore, key: &str) -> Option<String> {
+    let value = store.get(key).filter(|v| !v.trim().is_empty())?;
+    match value.strip_prefix(PARTS) {
+        None => Some(value),
+        Some(n) => {
+            let n = n.parse().ok().filter(|n| *n <= MOST_PARTS)?;
+            (0..n).map(|i| store.get(&format!("{key}.{i}"))).collect()
+        }
+    }
+}
+
+pub fn delete_token(store: &dyn SecretStore, key: &str) -> Result<(), String> {
+    for i in 0..MOST_PARTS {
+        if store.get(&format!("{key}.{i}")).is_some() {
+            store.delete(&format!("{key}.{i}"))?;
+        }
+    }
+    store.delete(key)
 }
 
 #[derive(Default)]
@@ -202,7 +263,15 @@ impl MicrosoftAuth {
 
     fn microsoft_token(&self, form: Vec<(&str, &str)>) -> Result<(String, Option<String>), AuthError> {
         let form = form.into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
-        let bytes = self.fetcher.send(&Request::PostForm { url: MS_TOKEN.into(), form })?;
+        let bytes = self.fetcher.send(&Request::PostForm { url: MS_TOKEN.into(), form }).map_err(|e| match &e {
+            // OAuth's two answers for "ask the player again" (the body may be cut, so no JSON here).
+            FetchError::Status { status: 400 | 401, body, .. }
+                if body.contains("\"invalid_grant\"") || body.contains("\"interaction_required\"") =>
+            {
+                AuthError::Expired
+            }
+            _ => AuthError::Fetch(e),
+        })?;
         let v: Value = serde_json::from_slice(&bytes).map_err(|e| AuthError::Invalid(e.to_string()))?;
         let access = v["access_token"].as_str().ok_or_else(|| AuthError::Invalid("no access_token".into()))?;
         Ok((access.to_string(), v["refresh_token"].as_str().map(str::to_string)))
@@ -282,7 +351,8 @@ fn xsts_error(body: &str) -> AuthError {
         Some(2148916233) => AuthError::NoXboxAccount,
         Some(2148916235) => AuthError::XboxRegion,
         Some(2148916236..=2148916238) => AuthError::ChildAccount,
-        _ => AuthError::Invalid(format!("Xbox sign-in refused: {body}")),
+        Some(code) => AuthError::Invalid(format!("Xbox refused the sign-in (code {code}). Try again later.")),
+        None => AuthError::Invalid("Xbox refused the sign-in. Try again later.".into()),
     }
 }
 
@@ -490,5 +560,67 @@ mod tests {
             serde_json::from_str(r#"{"skins":[{"state":"ACTIVE","url":"https://evil.example/x"}]}"#).unwrap();
         assert_eq!(active_skin(&elsewhere), None);
         assert_eq!(active_skin(&serde_json::json!({})), None);
+    }
+
+    #[test]
+    fn only_a_refused_token_means_sign_in_again() {
+        let account = |f: MemoryFetcher| {
+            let ms = MicrosoftAuth::new(Some("cid".into()), "http://localhost/cb", Arc::new(f));
+            let mut a = OfflineAuth.finish(&OfflineAuth.begin().unwrap(), "Player", "").unwrap();
+            a.refresh_token = Some("r0".into());
+            ms.refresh(&a)
+        };
+        let revoked = r#"{"error":"invalid_grant","error_description":"AADSTS70000: The provided value for..."#;
+        assert!(matches!(account(chain().with_status(MS_TOKEN, 400, revoked)), Err(AuthError::Expired)));
+        for (url, status) in [(MS_TOKEN, 429), (MS_TOKEN, 503), (MC_LOGIN, 429), (MC_PROFILE, 429), (XBL_AUTH, 400)] {
+            let e = account(chain().with_status(url, status, "")).unwrap_err();
+            assert!(matches!(&e, AuthError::Fetch(f) if f.status() == Some(status)), "{url} {status}: {e}");
+        }
+        assert!(matches!(account(chain().with(MS_TOKEN, "<html>")), Err(AuthError::Invalid(_))));
+    }
+
+    #[test]
+    fn a_token_must_last_the_evening() {
+        let mut a = OfflineAuth.finish(&OfflineAuth.begin().unwrap(), "Player", "").unwrap();
+        assert!(!a.is_stale() && !a.is_expired(), "offline accounts never expire");
+        a.expires_at = now() + 24 * 3600;
+        assert!(!a.is_stale());
+        a.expires_at = now() + 3600;
+        assert!(a.is_stale() && !a.is_expired());
+        a.expires_at = now() - 1;
+        assert!(a.is_stale() && a.is_expired());
+    }
+
+    /// Refuses what Windows' Credential Manager refuses.
+    struct WindowsLike(MemorySecrets);
+
+    impl SecretStore for WindowsLike {
+        fn get(&self, key: &str) -> Option<String> {
+            self.0.get(key)
+        }
+        fn set(&self, key: &str, value: &str) -> Result<(), String> {
+            if value.encode_utf16().count() * 2 > 2560 { Err("too long".into()) } else { self.0.set(key, value) }
+        }
+        fn delete(&self, key: &str) -> Result<(), String> {
+            self.0.delete(key)
+        }
+    }
+
+    #[test]
+    fn long_tokens_fit_the_windows_keychain() {
+        let store = WindowsLike(MemorySecrets::default());
+        for token in ["short".to_string(), "abcdefghij".repeat(420), "M.C1_".to_string()] {
+            save_token(&store, "k", &token).unwrap();
+            assert_eq!(load_token(&store, "k"), Some(token));
+        }
+        save_token(&store, "k", &"x".repeat(3000)).unwrap();
+        store.delete("k.1").unwrap();
+        assert_eq!(load_token(&store, "k"), None, "a missing part");
+        delete_token(&store, "k").unwrap();
+        assert!(store.0.0.lock().unwrap().is_empty(), "nothing of the token stays behind");
+        for damaged in ["", "  ", "parts:", "parts:x", "parts:999999999999"] {
+            store.set("k", damaged).unwrap();
+            assert_eq!(load_token(&store, "k"), None, "{damaged:?}");
+        }
     }
 }

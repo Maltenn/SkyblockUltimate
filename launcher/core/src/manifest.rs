@@ -8,6 +8,8 @@ use base64::Engine;
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 
+use crate::fetch::Fetcher;
+use crate::files;
 use crate::hash::Expected;
 
 pub const SCHEMA: u32 = 1;
@@ -54,6 +56,10 @@ pub struct ManifestFile {
     /// `{"skyblockultimate": ">=0.2.0, <0.3.0"}`. Checked before anything is written.
     #[serde(default)]
     pub requires: std::collections::BTreeMap<String, String>,
+    /// Optional entries the game does not start without when this one is in, by id (Iris needs Sodium). Any
+    /// version: Modrinth's version names are not semver.
+    #[serde(default)]
+    pub needs: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -95,13 +101,13 @@ impl ManifestFile {
 pub enum ManifestError {
     #[error("no signing key is built in; refusing unsigned content")]
     NoKeys,
-    #[error("signature does not match any built-in key")]
+    #[error("The mod list isn't signed by us, so it was not used. Try again later.")]
     BadSignature,
     #[error("signature file is not valid base64 Ed25519")]
     MalformedSignature,
     #[error("manifest is not valid JSON: {0}")]
     Json(String),
-    #[error("manifest schema {0} is newer than this launcher understands ({SCHEMA}); update the launcher")]
+    #[error("This launcher is too old for the current mods (list {0}, launcher {SCHEMA}); get the newest one")]
     Schema(u32),
     #[error("manifest serial {got} is older than {seen}, already used here (rollback refused)")]
     Rollback { got: u64, seen: u64 },
@@ -163,6 +169,45 @@ impl ContentManifest {
             return Err(ManifestError::Rollback { got: manifest.serial, seen: last_serial });
         }
         Ok(manifest)
+    }
+
+    /// The manifest published at `url` (its signature at `url.sig`). A good one is kept in `cache`, and
+    /// used when the server is down, unreachable or in the middle of a publish: what is installed
+    /// keeps starting. The saved copy goes through the same checks. A manifest too new for this launcher is
+    /// always reported, since only a newer launcher helps.
+    pub fn fetch_or_saved(
+        fetcher: &dyn Fetcher,
+        url: &str,
+        cache: &std::path::Path,
+        keys: &TrustedKeys,
+        last_serial: u64,
+    ) -> Result<Self, String> {
+        let sig_path = files::beside(cache, ".sig");
+        let fetched = (|| {
+            let bytes = fetcher.get(url).map_err(|e| (e.to_string(), false))?;
+            let sig = fetcher.get(&format!("{url}.sig")).map_err(|e| (e.to_string(), false))?;
+            let manifest = Self::verify_and_parse(&bytes, &String::from_utf8_lossy(&sig), keys, last_serial)
+                .map_err(|e| (e.to_string(), matches!(e, ManifestError::Schema(_))))?;
+            Ok((manifest, bytes, sig))
+        })();
+        match fetched {
+            Ok((manifest, bytes, sig)) => {
+                // Best effort: without the copy the next start needs the server.
+                if let Some(dir) = cache.parent()
+                    && std::fs::create_dir_all(dir).is_ok()
+                {
+                    let _ = files::write_atomic(cache, &bytes).and_then(|()| files::write_atomic(&sig_path, &sig));
+                }
+                Ok(manifest)
+            }
+            Err((message, true)) => Err(message),
+            Err((message, false)) => {
+                let saved = std::fs::read(cache).ok().zip(std::fs::read_to_string(&sig_path).ok());
+                saved
+                    .and_then(|(bytes, sig)| Self::verify_and_parse(&bytes, &sig, keys, last_serial).ok())
+                    .ok_or(message)
+            }
+        }
     }
 
     /// Parses and validates without a signature, and allows `file://` URLs. Only for local
@@ -336,5 +381,38 @@ mod tests {
         assert!(safe_file_name("sodium-fabric-0.7.0+mc26.4.jar"));
         assert!(!safe_file_name("CON:.jar"));
         assert!(!safe_file_name("a/b.jar"));
+    }
+
+    #[test]
+    fn the_last_good_manifest_is_used_while_the_server_is_down() {
+        use crate::fetch::MemoryFetcher;
+        const URL: &str = "https://example.invalid/launcher-stable.json";
+        const SIG: &str = "https://example.invalid/launcher-stable.json.sig";
+        let key = SigningKey::from_bytes(&[1; 32]);
+        let keys = TrustedKeys::from_keys(vec![key.verifying_key()]);
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("content").join("launcher-stable.json");
+        let load = |f: &MemoryFetcher, last| ContentManifest::fetch_or_saved(f, URL, &cache, &keys, last);
+        let text = sample();
+
+        let down = MemoryFetcher::new().with_status(URL, 503, "");
+        assert!(load(&down, 0).unwrap_err().contains("busy or down"), "nothing saved yet");
+        let up = MemoryFetcher::new().with(URL, text.as_bytes()).with(SIG, signed(&key, &text));
+        assert_eq!(load(&up, 0).unwrap().serial, 7);
+        assert_eq!(load(&down, 7).unwrap().serial, 7);
+
+        // A publish in progress: the new list is up, its signature not yet.
+        let newer = text.replace("\"serial\":7", "\"serial\":8");
+        let halfway = MemoryFetcher::new().with(URL, newer.as_bytes()).with(SIG, signed(&key, &text));
+        assert_eq!(load(&halfway, 7).unwrap().serial, 7);
+
+        let future = text.replace("\"schema\":1", "\"schema\":2");
+        let future = MemoryFetcher::new().with(URL, future.as_bytes()).with(SIG, signed(&key, &future));
+        assert!(load(&future, 7).unwrap_err().contains("too old"));
+
+        // The copy is trusted no more than a download.
+        assert!(load(&down, 8).is_err(), "no way back to an older set");
+        std::fs::write(&cache, text.replace("0.2.0.jar", "0.2.1.jar")).unwrap();
+        assert!(load(&down, 7).is_err());
     }
 }

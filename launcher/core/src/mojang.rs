@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use serde_json::Value;
 
 use crate::fetch::{FetchError, Fetcher};
+use crate::files;
 use crate::hash::{Expected, sha1_hex};
 use crate::launch::{RuleContext, VersionFile, library_files};
 use crate::targets::Os;
@@ -37,9 +38,9 @@ pub enum MojangError {
     NoRuntime { component: String, platform: String },
     #[error("unexpected answer from Mojang: {0}")]
     Shape(String),
-    #[error("{path}: {message}")]
-    Io { path: PathBuf, message: String },
-    #[error("{path}: checksum does not match")]
+    #[error("{0}")]
+    Io(String),
+    #[error("{path} arrived damaged. Try again.")]
     Mismatch { path: String },
     #[error(transparent)]
     Fetch(#[from] FetchError),
@@ -83,13 +84,17 @@ pub fn game_items(version: &VersionFile, ctx: &RuleContext) -> Result<Vec<Item>,
     Ok(items)
 }
 
+fn is_sha1(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
 /// Asset objects from an asset index file, relative to the shared folder.
 pub fn asset_items(index: &Value) -> Result<Vec<Item>, MojangError> {
     let objects = index["objects"].as_object().ok_or_else(|| shape("objects"))?;
     let mut seen = std::collections::HashSet::new();
     let mut items = Vec::new();
     for o in objects.values() {
-        let hash = o["hash"].as_str().filter(|h| h.len() == 40).ok_or_else(|| shape("object hash"))?;
+        let hash = o["hash"].as_str().filter(|h| is_sha1(h)).ok_or_else(|| shape("object hash"))?;
         if !seen.insert(hash.to_string()) {
             continue;
         }
@@ -136,7 +141,7 @@ pub fn java_items(manifest: &Value) -> Result<Vec<Item>, MojangError> {
         if f["type"] != "file" {
             continue;
         }
-        if path.split('/').any(|p| p == ".." || p.is_empty()) {
+        if !files::stays_inside(path) {
             return Err(shape("unsafe path in runtime"));
         }
         let raw = &f["downloads"]["raw"];
@@ -182,7 +187,7 @@ pub fn download_all(
     progress: &(dyn Fn(usize, usize) + Sync),
 ) -> Result<usize, MojangError> {
     for item in items {
-        if item.path.starts_with('/') || item.path.split(['/', '\\']).any(|p| p == "..") {
+        if !files::stays_inside(&item.path) {
             return Err(shape("unsafe path"));
         }
     }
@@ -223,16 +228,23 @@ fn fetch_one(root: &Path, item: &Item, fetcher: &dyn Fetcher) -> Result<(), Moja
         return Err(MojangError::Mismatch { path: item.path.clone() });
     }
     let path = root.join(&item.path);
-    let io = |e: std::io::Error| MojangError::Io { path: path.clone(), message: e.to_string() };
+    let io = |e: std::io::Error| MojangError::Io(files::explain(&path, &e));
     std::fs::create_dir_all(path.parent().unwrap()).map_err(io)?;
-    let tmp = path.with_extension("part");
-    std::fs::write(&tmp, &bytes).map_err(io)?;
-    #[cfg(unix)]
-    if item.executable {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755)).map_err(io)?;
-    }
-    std::fs::rename(&tmp, &path).map_err(io)
+    // The whole name plus `.part`: `java.exe` and `java.dll` are fetched at the same time.
+    let tmp = files::beside(&path, ".part");
+    let placed = (|| {
+        std::fs::write(&tmp, &bytes)?;
+        #[cfg(unix)]
+        if item.executable {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o755))?;
+        }
+        files::replace(&tmp, &path)
+    })();
+    placed.map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        io(e)
+    })
 }
 
 #[cfg(test)]
@@ -323,5 +335,73 @@ mod tests {
             download_all(dir.path(), &[Item { path: "../x".into(), ..items[1].clone() }], &fetcher, 1, &|_, _| {})
                 .is_err()
         );
+    }
+
+    /// Hands out bodies only once every worker has asked, so that they write at the same moment.
+    struct AllAtOnce(MemoryFetcher, std::sync::Barrier);
+
+    impl Fetcher for AllAtOnce {
+        fn send(&self, request: &crate::fetch::Request) -> Result<Vec<u8>, FetchError> {
+            let body = self.0.send(request);
+            self.1.wait();
+            body
+        }
+    }
+
+    #[test]
+    fn files_that_differ_only_in_their_extension_do_not_mix() {
+        for _ in 0..20 {
+            let dir = tempfile::tempdir().unwrap();
+            // The same size, so that hashing takes equally long and the writes meet.
+            let bodies: Vec<(String, Vec<u8>)> =
+                (0..8u8).map(|n| (format!("bin/java.x{n}"), vec![n; 50_000])).collect();
+            let mut memory = MemoryFetcher::new();
+            let mut items = Vec::new();
+            for (path, body) in &bodies {
+                memory = memory.with(&format!("https://x/{path}"), body.clone());
+                items.push(Item {
+                    url: format!("https://x/{path}"),
+                    path: path.to_string(),
+                    sha1: Some(sha1_hex(body)),
+                    size: Some(body.len() as u64),
+                    executable: true,
+                });
+            }
+            let fetcher = AllAtOnce(memory, std::sync::Barrier::new(8));
+            download_all(dir.path(), &items, &fetcher, 8, &|_, _| {}).unwrap();
+            for (path, body) in &bodies {
+                assert!(std::fs::read(dir.path().join(path)).unwrap() == *body, "{path}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_half_installed_runtime_is_completed_and_repaired() {
+        let dir = tempfile::tempdir().unwrap();
+        let item = |name: &str, body: &str| Item {
+            url: format!("https://x/{name}"),
+            path: format!("bin/{name}"),
+            sha1: Some(sha1_hex(body.as_bytes())),
+            size: Some(body.len() as u64),
+            executable: false,
+        };
+        let items = [item("a", "aaaa"), item("b", "bbbb"), item("c", "cccc")];
+        std::fs::create_dir_all(dir.path().join("bin")).unwrap();
+        std::fs::write(dir.path().join("bin/a"), "aaaa").unwrap();
+        std::fs::write(dir.path().join("bin/b"), "bb").unwrap(); // cut off
+        std::fs::write(dir.path().join("bin/c"), "\0\0\0\0").unwrap(); // emptied by a power cut
+        let fetcher = MemoryFetcher::new().with("https://x/b", "bbbb").with("https://x/c", "cccc");
+        assert_eq!(download_all(dir.path(), &items, &fetcher, 3, &|_, _| {}).unwrap(), 2);
+        assert_eq!(std::fs::read(dir.path().join("bin/c")).unwrap(), b"cccc");
+    }
+
+    #[test]
+    fn hashes_and_paths_that_leave_the_folder_are_refused() {
+        let index = |hash: &str| json!({"objects":{"a":{"hash":hash,"size":1}}});
+        assert!(asset_items(&index("../../../../../../../../../../evil/abcd")).is_err());
+        assert!(asset_items(&index("\u{e9}aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")).is_err());
+        let runtime = |path: &str| json!({"files":{path:{"type":"file","downloads":{"raw":{"url":"https://x"}}}}});
+        assert!(java_items(&runtime("..\\..\\evil.exe")).is_err());
+        assert!(java_items(&runtime("C:/Windows/evil.exe")).is_err());
     }
 }

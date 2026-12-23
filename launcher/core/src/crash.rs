@@ -14,13 +14,28 @@ pub struct Diagnosis {
     pub report: Option<String>,
 }
 
-/// `exit_code` 0 with nothing alarming in the log means a normal quit: `None`.
+/// `exit_code` 0 without a crash report means a normal quit: `None`, whatever the log grumbles about (a mixin
+/// that may fail does, and the game runs on). Only running out of memory is worth a word then too.
 pub fn diagnose(log: &str, crash_report: Option<&str>, exit_code: Option<i32>) -> Option<Diagnosis> {
     let report = after(log, "Crash report saved to:").map(|s| s.trim_start_matches("#@!@#").trim().to_string());
     let mut suspects = Vec::new();
 
     if log.contains("java.lang.OutOfMemoryError") {
         return Some(Diagnosis { summary: "Out of memory. Give the game more memory.".into(), suspects, report });
+    }
+    if exit_code == Some(0) && report.is_none() && crash_report.is_none() {
+        return None;
+    }
+    // Java itself did not come up. The wording is HotSpot's.
+    if log.contains("Could not reserve enough space")
+        || log.contains("There is insufficient memory for the Java Runtime Environment")
+    {
+        let summary = "Not enough free memory on this PC. Close other programs or lower Memory in Settings.".into();
+        return Some(Diagnosis { summary, suspects, report });
+    }
+    if log.contains("Could not create the Java Virtual Machine") {
+        let summary = "Java didn't start. Check the Java arguments in Settings.".into();
+        return Some(Diagnosis { summary, suspects, report });
     }
     if log.contains("Incompatible mods found!") || log.contains("Mod resolution encountered an incompatible mod set") {
         for line in log.lines() {
@@ -139,5 +154,21 @@ mod tests {
     #[test]
     fn unknown_crash_still_says_so() {
         assert_eq!(diagnose("bye", None, Some(3)).unwrap().summary, "Crashed (exit code 3).");
+    }
+
+    #[test]
+    fn a_normal_quit_after_a_harmless_mixin_failure_is_no_crash() {
+        let log = "[main/WARN]: Mixin apply for mod moreculling failed moreculling.mixins.json:X\nStopping!\n";
+        assert_eq!(diagnose(log, None, Some(0)), None);
+        assert!(diagnose(log, None, Some(1)).unwrap().summary.contains("moreculling"));
+    }
+
+    #[test]
+    fn java_that_does_not_start_is_explained() {
+        let args = "Unrecognized VM option 'UseFoo'\nError: Could not create the Java Virtual Machine.\n";
+        assert!(diagnose(args, None, Some(1)).unwrap().summary.contains("Java arguments"));
+        let memory = "Error occurred during initialization of VM\nCould not reserve enough space for 16777216KB object heap\n\
+                      Error: Could not create the Java Virtual Machine.\n";
+        assert!(diagnose(memory, None, Some(1)).unwrap().summary.contains("lower Memory"));
     }
 }

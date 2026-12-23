@@ -236,7 +236,8 @@ pub fn parse_jvm_args(text: &str) -> Result<Vec<String>, String> {
         }
         let lower = a.to_ascii_lowercase();
         let blocked = ["-cp", "-classpath", "--class-path", "-jar", "--module-path", "-p", "-m", "--module"];
-        if blocked.contains(&lower.as_str()) || lower.starts_with("-djava.class.path") {
+        // Also the `--module-path=x` spelling.
+        if blocked.contains(&lower.split('=').next().unwrap_or("")) || lower.starts_with("-djava.class.path") {
             return Err(format!("{a} can't be changed here."));
         }
         if lower.starts_with("-xmx") {
@@ -492,6 +493,7 @@ mod tests {
         assert!(parse_jvm_args("UseG1GC").is_err());
         assert!(parse_jvm_args("-cp evil.jar").is_err());
         assert!(parse_jvm_args("-jar x").is_err());
+        assert!(parse_jvm_args("--class-path=evil.jar").is_err() && parse_jvm_args("--module-path=x").is_err());
         assert!(parse_jvm_args("-Xmx8G").is_err());
         assert!(parse_jvm_args("-Djava.class.path=x").is_err());
         assert!(parse_jvm_args(&"-a ".repeat(41)).is_err());

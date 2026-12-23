@@ -56,6 +56,8 @@ test('libraries a mod requires are added once, optional ones are not', async () 
   assert.equal(cloth.optional, undefined);
   assert.ok(warnings.includes('cloth-config: added, required by moreculling'));
   assert.ok(!('projectId' in cloth) && !('needs' in cloth));
+  assert.deepEqual(manifest.files.find((f) => f.id === 'iris').needs, ['sodium']);
+  assert.equal(manifest.files.find((f) => f.id === 'moreculling').needs, undefined, 'cloth-config is always there');
 });
 
 test('a missing required dependency is an error', async () => {

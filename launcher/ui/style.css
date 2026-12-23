@@ -141,7 +141,7 @@ main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
 .seg .bt[aria-pressed="true"] { --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); color: #fff; text-shadow: 0 .67rem 0 #2d2686; }
 .field { width: auto; margin: 1rem; padding: 5rem 6rem; color: var(--ink); font: 500 6rem/8rem ui-monospace, "Cascadia Mono", Consolas, monospace; outline: none; user-select: text; -webkit-user-select: text; }
 .field.bad { box-shadow: inset 1rem 1rem #070818, inset -1rem -1rem #2b3060, 0 0 0 1rem var(--danger); }
-#jvm-state.bad { color: var(--danger); }
+#jvm-state.bad, #repair-result.bad { color: var(--danger); }
 #settings-dialog .pair .bt { min-height: 20rem; font-size: 7rem; }
 .center { text-align: center; min-height: 8rem; }
 
