@@ -24,6 +24,23 @@ Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
 Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
 hides custom names. Only you see the changes. The real name stays under a rename and
 server menus always show the original item. See [item looks](prices.md#custom-item-looks-itemscustom_look).
+### Text replacements
+
+Use `/sbu replace` on SkyBlock. These rules are private to your Minecraft account.
+
+| After `/sbu replace` | What happens |
+| --- | --- |
+| `add red apple => &aPear` | Match a whole phrase in any case in all five places. |
+| `add --case --anywhere XP => &bExperience&r points` | Match uppercase XP even inside a word. Either flag works alone. |
+| `list` or `list 2` | Show five numbered rules per page and their options. |
+| `where 1 chat,sidebar,tab,tooltip,nametag` | Choose any subset for rule 1. Use `all` to restore all five. |
+| `off 1` or `on 1` | Pause or resume a rule without moving it. |
+| `test red apple` | Preview literal changes by place, showing colour codes for editing. |
+| `remove 1` | Delete a rule. Later rules move up a number. |
+
+Up to 100 rules. Find text is literal, up to 64 UTF-16 units. Replacement text allows
+128, including `&0`–`&f` colours and `&r` to return to the starting style.
+Obfuscation is blocked. See [display protections](everyday.md#text-replacements-everydaytext_replace).
 
 ### Profile viewer
 

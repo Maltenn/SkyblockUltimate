@@ -175,6 +175,7 @@ public final class StandardServices {
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
     private final ChatDisplayRegistry chatDisplay;
+    private final io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
@@ -458,6 +459,9 @@ public final class StandardServices {
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
         services.register(ChatDisplay.class, chatDisplay);
+        textRewrites = new io.github.maltenn.skyblockultimate.core.text.TextRewriteStore(
+                configDir.resolve("text-replacements"), io, problems);
+        services.register(io.github.maltenn.skyblockultimate.api.text.TextRewrites.class, textRewrites);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
@@ -617,6 +621,7 @@ public final class StandardServices {
         trackers.flush();
         pets.flush();
         itemLooks.flush();
+        textRewrites.flush();
         quivers.flush();
         waypoints.flush();
         paths.flush();
@@ -683,6 +688,7 @@ public final class StandardServices {
     }
 
     public ChatDisplayRegistry chatDisplay() { return chatDisplay; }
+    public io.github.maltenn.skyblockultimate.core.text.TextRewriteStore textRewrites() { return textRewrites; }
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }

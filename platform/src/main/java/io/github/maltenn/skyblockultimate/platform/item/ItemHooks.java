@@ -40,6 +40,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
+import io.github.maltenn.skyblockultimate.platform.capture.TextRewriteHook;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -346,12 +349,17 @@ public final class ItemHooks {
     }
 
     private void addTooltip(ItemStack stack, List<Component> lines) {
-        if (tooltips.isEmpty() && ItemLookHook.empty() || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
+        boolean rewrite = TextRewriteHook.enabled(Place.TOOLTIP);
+        if ((!rewrite && tooltips.isEmpty() && ItemLookHook.empty()) || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
             return;
         }
         try {
+            var client = Minecraft.getInstance();
+            var screen = client.gui.screen();
+            rewrite &= screen == null || (screen instanceof AbstractContainerScreen<?> && !(screen instanceof ClientOnlyScreen));
+            List<Component> beforeEdits = null;
             Optional<SkyblockItem> item = bridge.read(stack);
-            boolean shift = Minecraft.getInstance().hasShiftDown();
+            boolean shift = client.hasShiftDown();
             LoreMarks marks = markLines && !markingFailed ? new LoreMarks(recoloured, includeAdded) : null;
             if (item.isPresent()) {
                 var lore = item.get().lore();
@@ -362,6 +370,7 @@ public final class ItemHooks {
                     int start = lore.isEmpty() && dye != null ? lines.size()
                             : LoreSplice.locate(lines, lore, Component::getString);
                     if (start >= 0) {
+                        if (rewrite) beforeEdits = List.copyOf(lines);
                         var originals = List.copyOf(lines.subList(start, start + lore.size()));
                         LoreSplice.apply(lines, start, edits, originals::get, (owned, line) -> {
                             var result = Component.empty();
@@ -387,6 +396,11 @@ public final class ItemHooks {
                         LOG.debug("Skipping lore edit because tooltip text differs from item lore");
                     }
                 }
+            }
+            if (rewrite) {
+                boolean menu = client.player == null || client.player.containerMenu != client.player.inventoryMenu
+                        || (screen instanceof AbstractContainerScreen<?> && !(screen instanceof InventoryScreen));
+                TextRewriteHook.tooltip(lines, beforeEdits, menu);
             }
             boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
             PriceCard price = styled ? item.flatMap(tooltips::priceCard).orElse(null) : null;

@@ -17,6 +17,8 @@
   "sbu.screenshot.copied": "Copied",
   "sbu.screenshot.failed": "Not copied",
   "skyblockultimate.feature.everyday.camera_views.desc": "Skip the front or back view when switching perspective.",
+  "skyblockultimate.feature.everyday.text_replace": "Text replacements",
+  "skyblockultimate.feature.everyday.text_replace.desc": "Change words on your screen with /sbu replace. Each rule can use different places.",
   "skyblockultimate.feature.everyday.chat_markdown": "Chat Markdown",
   "skyblockultimate.feature.everyday.chat_markdown.desc": "Show **bold**, *italic* and ~~strike~~ in player messages. Sending and copying keep the marks.",
   "skyblockultimate.setting.everyday.chat_markdown.underscore": "Italic with _text_",

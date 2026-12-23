@@ -1,5 +1,30 @@
 # Everyday HUD
 
+## Text replacements (`everyday.text_replace`)
+
+On by default on SkyBlock. Nothing changes until you add a rule. Try
+`/sbu replace add red apple => &aPear`. Both “Red Apple!” and “✦red apple” now
+show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
+to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
+
+The first matching position wins, then the longest phrase there, then list order.
+Replacement text is never matched again. The start of a match supplies its colour,
+formatting, hover and click. The next untouched character resumes its own style.
+Rules see streamer aliases. A change that would restore a masked value is discarded.
+Lines that run commands on click are protected, as are local chat feedback, typed text,
+signs, mod screens and cards. Full-message copy, search, recordings and game readers
+keep the original. Copying just the visible wrapped row still copies that row.
+
+Only the displayed sidebar rows, tab names, chat, item tooltips and name tags participate.
+Server menus always keep the item title. Mod tooltip additions, including prices, are
+outside the pass. The current account's rules survive warps and profile changes.
+A damaged file under `config/skyblockultimate/text-replacements/` is set aside
+with a unique `.damaged-` suffix and the list starts empty.
+
+Each active place indexes literals by first code point and remembers 128 lines of
+offsets, without holding click or hover data. Lines over 4,096 UTF-16 units or edits
+exceeding 256 matches or 8,192 output units are left alone. No game pattern is needed.
+
 ## Copy screenshots (`everyday.screenshots`)
 
 Turn on **Copy screenshots** in Settings on SkyBlock. Press your normal screenshot key

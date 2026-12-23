@@ -47,6 +47,26 @@
           "optional": true
         },
         {
+          "id": "text_replace",
+          "title": "Private text replacements",
+          "where": "Hub",
+          "todo": [
+            "Run /sbu replace add Sword => &aBlade",
+            "Hover a sword in inventory and the Auction House",
+            "Warp and check again. Find its n with /sbu replace list",
+            "Use /sbu replace where n chat, then /sbu replace remove n"
+          ],
+          "judge": [
+            "Green Blade in inventory, even after the warp",
+            "Auction titles and mod prices stay unchanged",
+            "Chat only restores the inventory name",
+            "Copying a changed message gives the original"
+          ],
+          "features": ["qol-text-replace"],
+          "enable": ["everyday.text_replace"],
+          "optional": true
+        },
+        {
           "id": "bits_gain",
           "title": "Bits gained and local time",
           "where": "Hub, with a Booster Cookie active",
