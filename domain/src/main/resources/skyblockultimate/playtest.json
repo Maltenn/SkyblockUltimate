@@ -1944,12 +1944,14 @@
             "Settings: Best pets beside the Pets menu, on",
             "Hover a pet below level 100, then hold Shift",
             "Open /pets and look at the Pet leveling card",
-            "Hover a level 100 pet if you have one"
+            "Hover a level 100 pet if you have one",
+            "Settings: Line when a pet levels up, on, from 2; level a pet"
           ],
           "judge": [
             "Shift shows profit and coins per XP, or a no-price line",
             "Card ranks your pets and lists picks",
-            "XP to 100 matches the pet XP line"
+            "XP to 100 matches the pet XP line",
+            "A level is one small line with the pet, level and XP left"
           ],
           "features": [
             "price-pet-leveling"

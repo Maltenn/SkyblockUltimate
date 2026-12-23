@@ -38,6 +38,7 @@ import org.junit.jupiter.api.io.TempDir;
 class PetLevelProfitTest {
     private ReplayHarness game;
     private Settings settings;
+    private Instant now = Instant.EPOCH;
     private final List<Map<String, Object>> triggers = new ArrayList<>();
     private final SkyblockItem whale = pet("BLUE_WHALE", 0);
 
@@ -50,7 +51,7 @@ class PetLevelProfitTest {
 
     @BeforeEach
     void start(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
+        game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
         game.prices().lowestBin("BLUE_WHALE;4", 1e6).lowestBin("BLUE_WHALE;4+100", 46e6)
@@ -262,6 +263,152 @@ class PetLevelProfitTest {
         settings.set(PetLevelProfit.MAXED_TITLE, true);
         chat("Your Golden Dragon leveled up to level 200!");
         assertTrue(game.alerts().contains("title Golden Dragon maxed"));
+    }
+
+    /** Everything the feature said, lines included, as {@code line: text}. */
+    private List<String> told() {
+        String own = "items.pet_leveling ";
+        return game.said().stream().filter(said -> said.startsWith(own))
+                .map(said -> said.substring(own.length())).toList();
+    }
+
+    private void levelLines(long from) {
+        settings.set(PetLevelProfit.LEVELS, true);
+        settings.set(PetLevelProfit.LEVELS_FROM, from);
+    }
+
+    private void see(SkyblockItem... pets) {
+        var slots = new java.util.HashMap<Integer, SkyblockItem>();
+        for (var pet : pets) slots.put(slots.size(), pet);
+        game.kernel().events().post(new InventorySnapshot(slots));
+    }
+
+    private static String left(String type, int level) {
+        var curve = new PetLeveling(type, Rarity.LEGENDARY);
+        return Format.shortNumber(curve.totalFor(curve.cap()) - curve.totalFor(level)) + " XP to " + curve.cap();
+    }
+
+    @Test
+    void levelLinesAreOffAtFirstAndFollowTheirSettings() {
+        see(whale);
+        chat("Your Blue Whale leveled up to level 90!");
+        assertTrue(told().isEmpty());
+        levelLines(90);
+        chat("Your Blue Whale leveled up to level 89!");
+        assertTrue(told().isEmpty());
+        chat("Your Blue Whale leveled up to level 90!");
+        String at = "line: Blue Whale 90 · " + left("BLUE_WHALE", 90);
+        assertEquals(List.of(at), told());
+        chat("Your Blue Whale ✦ leveled up to level 91!");
+        String above = "line: Blue Whale 91 · " + left("BLUE_WHALE", 91);
+        assertEquals(List.of(at, above), told());
+        settings.set(PetLevelProfit.LEVELS_FROM, 95L);
+        chat("Your Blue Whale leveled up to level 92!");
+        settings.set(PetLevelProfit.LEVELS, false);
+        chat("Your Blue Whale leveled up to level 96!");
+        assertEquals(List.of(at, above), told());
+        assertTrue(triggers.isEmpty());
+    }
+
+    @Test
+    void theMaximumIsToldOnceAndNeverAsALevel() {
+        see(whale);
+        levelLines(2);
+        settings.set(PetLevelProfit.MAXED_TITLE, true);
+        chat("Your Blue Whale leveled up to level 100!");
+        chat("Your Blue Whale leveled up to level 100!");
+        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M net, +42.7M over level 1",
+                "title Blue Whale maxed"), game.alerts());
+        chat("Your Mystery leveled up to level 100!");
+        assertEquals(2, game.alerts().size());
+        assertTrue(told().stream().noneMatch(said -> said.startsWith("line")), () -> told().toString());
+    }
+
+    @Test
+    void aMaxedPetLeavesTheSharedLine() {
+        see(whale);
+        levelLines(2);
+        settings.set(PetLevelProfit.MAXED_CHAT, false);
+        chat("Your Blue Whale leveled up to level 99!");
+        chat("Your Blue Whale leveled up to level 100!");
+        chat("Your Squid leveled up to level 19!");
+        assertEquals("line: Squid 19", told().getLast());
+        assertEquals(2, told().size());
+    }
+
+    @Test
+    void hundredIsAnOrdinaryLevelForATwoHundredPet() {
+        see(pet("ROSE_DRAGON", 0));
+        levelLines(100);
+        chat("Your Rose Dragon leveled up to level 100!");
+        now = now.plusSeconds(3);
+        chat("Your Rose Dragon leveled up to level 199!");
+        assertEquals(List.of("line: Rose Dragon 100 · " + left("ROSE_DRAGON", 100),
+                "line: Rose Dragon 199 · " + left("ROSE_DRAGON", 199)), told());
+        game.session().values().publish(ValueKey.of("pet.name", String.class)).set("Golden Dragon Egg");
+        chat("Your Golden Dragon Egg leveled up to level 100!");
+        assertTrue(triggers.isEmpty(), "an egg hatches at 100, it is not maxed");
+        chat("Your Rose Dragon leveled up to level 200!");
+        assertEquals(1, triggers.size());
+    }
+
+    @Test
+    void gainsCloseTogetherShareOneLine() {
+        see(whale, pet("BEE", 0));
+        levelLines(10);
+        chat("Your Blue Whale leveled up to level 40!");
+        chat("Your Bee leveled up to level 12!");
+        chat("Your Squid leveled up to level 9!");
+        now = now.plusSeconds(2);
+        chat("Your Blue Whale leveled up to level 41!");
+        assertEquals("line: Bee 12 · Blue Whale 41", told().getLast());
+        now = now.plusSeconds(2);
+        chat("Your Blue Whale leveled up to level 42!");
+        assertEquals("line: Blue Whale 42 · " + left("BLUE_WHALE", 42), told().getLast());
+        assertEquals(4, told().size());
+    }
+
+    @Test
+    void whatIsLeftNeedsACertainRarity() {
+        var epic = ItemReader.read(ItemReader.parseJson("""
+                {"id":"PET","petInfo":{"type":"BLUE_WHALE","tier":"EPIC","exp":0}}
+                """), "Unrelated", List.of(), 1).orElseThrow();
+        see(whale, epic);
+        levelLines(2);
+        chat("Your Blue Whale leveled up to level 40!");
+        assertEquals("line: Blue Whale 40", told().getLast());
+        var values = game.session().values();
+        values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
+        values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
+        values.publish(ValueKey.of("pet.xp_per_hour", Long.class)).set(1_000_000L);
+        chat("Your Blue Whale leveled up to level 41!");
+        String line = told().getLast();
+        assertTrue(line.startsWith("line: Blue Whale 41 · " + left("BLUE_WHALE", 41) + " · 1d "), line);
+    }
+
+    @Test
+    void warpsProfilesAndQuotesStayQuiet() {
+        chat("You are playing on profile: Pear");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000003");
+        see(whale);
+        levelLines(2);
+        chat("[MVP+] Someone: Your Blue Whale leveled up to level 50!");
+        chat("Party > Someone: Your Blue Whale leveled up to level 50!");
+        assertTrue(told().isEmpty());
+        chat("Your Blue Whale leveled up to level 50!");
+        assertEquals(1, told().size());
+        game.warp("mini2A", "hub", "Pear", "00000000-0000-0000-0000-000000000003");
+        game.ticks(20);
+        assertEquals(1, told().size());
+        chat("Your Blue Whale leveled up to level 51!");
+        assertEquals("line: Blue Whale 51 · " + left("BLUE_WHALE", 51), told().getLast());
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000004");
+        assertEquals(2, told().size());
+        chat("Your Squid leveled up to level 19!");
+        assertEquals("line: Squid 19", told().getLast(), "nothing of the other profile");
+        chat("Your Blue Whale leveled up to level 52!");
+        assertEquals("line: Squid 19 · Blue Whale 52", told().getLast());
     }
 
     @Test

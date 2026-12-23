@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,6 +57,8 @@ public final class PetLevelProfit implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
     public static final Setting<Boolean> MAXED_CHAT = Setting.toggle(ID + ".maxed_chat", true);
     public static final Setting<Boolean> MAXED_TITLE = Setting.toggle(ID + ".maxed_title", false);
+    public static final Setting<Boolean> LEVELS = Setting.toggle(ID + ".levels", false);
+    public static final Setting<Long> LEVELS_FROM = Setting.wholeNumber(ID + ".levels_from", 80, 2, 199);
 
     public static final ValueKey<Long> ACTIVE_GAIN = ValueKey.of(ID + "_active_gain", Long.class);
     public static final ValueKey<Double> ACTIVE_PER_XP = ValueKey.of(ID + "_active_per_xp", Double.class);
@@ -73,6 +76,9 @@ public final class PetLevelProfit implements Feature {
     private static final ValueKey<Long> RATE = ValueKey.of("pet.xp_per_hour", Long.class);
     private static final ValueKey<Double> PERCENT = ValueKey.of("pet.xp_percent", Double.class);
 
+    /** Seconds a level line stays, and how long a gain waits to share it with the next one. */
+    private static final int LINE_SECONDS = 3;
+
     private static final PetPicks CANDIDATES = PetPicks.load();
 
     private Settings settings;
@@ -89,6 +95,9 @@ public final class PetLevelProfit implements Feature {
     private ValuePublisher<Double> bestRate;
     private final PetSeen seen = new PetSeen();
     private final Map<String, Instant> notices = new HashMap<>();
+    private record Gain(String text, Instant until) {}
+    /** Level gains still on screen by pet type, the latest one last. */
+    private final Map<String, Gain> gains = new LinkedHashMap<>();
     private List<Row> picks = List.of();
     private boolean activeFresh;
     private FannPanel fann;
@@ -134,8 +143,10 @@ public final class PetLevelProfit implements Feature {
     private void profile() {
         cache.clear();
         notices.clear();
+        gains.clear();
         // Trackers retain the previous profile while the new ID is still unknown.
-        seen.load(values.get(SkyblockValues.PROFILE_ID).flatMap(id -> tracker.label("seen")).orElse(""));
+        boolean known = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        seen.load(known ? tracker.label("seen").orElse("") : "", known ? tracker.label("mixed").orElse("") : "");
         activeFresh = false;
         refreshActive();
     }
@@ -145,11 +156,16 @@ public final class PetLevelProfit implements Feature {
         for (var item : items) {
             if (item.pet().isPresent()) changed |= seen.remember(item.pet().orElseThrow());
         }
-        if (changed && values.get(SkyblockValues.PROFILE_ID).isPresent()) tracker.setLabel("seen", seen.save());
+        if (changed && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
+            tracker.setLabel("seen", seen.save());
+            tracker.setLabel("mixed", seen.saveMixed());
+        }
     }
 
+    /** The 200-level dragons are called "Golden Dragon Egg" until they hatch, with the same pet type. */
     private static String typeOf(String name) {
-        return name.toUpperCase(Locale.ROOT).replace(' ', '_');
+        String type = name.toUpperCase(Locale.ROOT).replace(' ', '_');
+        return type.endsWith("_DRAGON_EGG") ? type.substring(0, type.length() - "_EGG".length()) : type;
     }
 
     private PetLevelQuote full(String type, Rarity tier, double factor) {
@@ -334,9 +350,14 @@ public final class PetLevelProfit implements Feature {
         String type = typeOf(name);
         boolean active = activeFresh && name.equalsIgnoreCase(values.get(NAME).orElse(""));
         var tier = active ? values.get(TIER).flatMap(Rarity::parse).or(() -> seen.tier(type)) : seen.tier(type);
-        if (!active && tier.isEmpty()) return;
         // Cap depends only on type. Never use the fallback tier for pricing.
-        if (new PetLeveling(type, tier.orElse(Rarity.COMMON)).cap() != level) return;
+        int cap = new PetLeveling(type, tier.orElse(Rarity.COMMON)).cap();
+        if (level < cap) {
+            gained(name, type, level, active);
+            return;
+        }
+        gains.remove(type);
+        if (!active && tier.isEmpty() || level != cap) return;
         Instant now = clock.instant();
         Instant previous = notices.get(type);
         if (previous != null && now.isBefore(previous.plusSeconds(60))) return;
@@ -351,5 +372,30 @@ public final class PetLevelProfit implements Feature {
             alerts.chat(name + " maxed: sells for ~" + amount(net) + " net" + extra);
         }
         if (settings.get(MAXED_TITLE)) alerts.notice("minecraft:bone", name + " maxed", 2);
+    }
+
+    /** One small line for a level below the maximum. Gains close together share it. */
+    private void gained(String name, String type, int level, boolean active) {
+        if (!settings.get(LEVELS) || level < settings.get(LEVELS_FROM)) return;
+        Instant now = clock.instant();
+        gains.values().removeIf(gain -> !now.isBefore(gain.until()));
+        gains.remove(type);
+        gains.put(type, new Gain(name + " " + level, now.plusSeconds(LINE_SECONDS)));
+        String text = gains.values().stream().map(Gain::text).collect(Collectors.joining(" · "));
+        // What is left fits only beside a single pet.
+        alerts.line(gains.size() == 1 ? text + toMax(type, level, active) : text, LINE_SECONDS);
+    }
+
+    /** XP to the maximum, with the time for the active pet; empty while the rarity is not certain. */
+    private String toMax(String type, int level, boolean active) {
+        var activeTier = active ? values.get(TIER).flatMap(Rarity::parse) : Optional.<Rarity>empty();
+        var tier = activeTier.or(() -> seen.onlyTier(type));
+        if (tier.isEmpty()) return "";
+        var curve = new PetLeveling(type, tier.get());
+        long xp = curve.totalFor(curve.cap()) - curve.totalFor(level);
+        String text = " · " + Format.shortNumber(xp) + " XP to " + curve.cap();
+        long rate = active ? values.get(RATE).orElse(0L) : 0;
+        return rate <= 0 ? text : text + " · "
+                + SkyblockCalendar.countdown(Duration.ofSeconds((long) Math.ceil(xp * 3600.0 / rate)));
     }
 }
