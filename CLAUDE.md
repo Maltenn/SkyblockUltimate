@@ -123,6 +123,9 @@ Read the last one before picking up anything the other side started.
 - **Batch #1214 (2026-12-23):** Island NPCs on Stranded (`items.island_npcs`), pet level lines (in `items.pet_leveling`, off by
   default), the Chicken Head egg (in `everyday.cooldowns`) and quiet Fossil Excavator tooltips (in `mining.fossil_solver`, off by default).
 
+- **Shader packs (#1272, 2026-12-23):** tested with Sodium, Iris and one pack ([performance.md](docs/performance.md#shader-packs-iris-1272)); repeat with
+  `-PsbuShaders` ([testing.md](docs/testing.md#with-a-shader-pack)) after touching world marks or Smart skip. Do not default a key to K, R or O: Iris has them.
+
 - **Batch #1230 (2026-12-23):** chosen Pristine sizes (in `mining.gem_profit`), the Archfiend Dice ledger (`everyday.dice_ledger`), Witches Stew
   (`everyday.witch_stew`), Coral's fish (`items.coral_fish`) and `/viewstash` in the command autocomplete. A new HUD card needs an icon in core `CardIcons`.
 
