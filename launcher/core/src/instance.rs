@@ -514,4 +514,25 @@ mod tests {
         assert_eq!(fs::read(game.mods().join("Sodium-1.0.0.jar")).unwrap(), b"s1");
         assert_eq!(game.managed().unwrap().files.keys().collect::<Vec<_>>(), ["Sodium-1.0.0.jar"]);
     }
+
+    /// What an update meets while the game runs in another launcher: Java holds its jars open.
+    #[cfg(windows)]
+    #[test]
+    fn a_jar_the_game_holds_open_stops_the_update_and_goes_next_time() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/sodium-1.1.0.jar", b"s2".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        let next = selection(vec![sel("sodium", "1.1.0", b"s2")]);
+        let held = fs::OpenOptions::new().read(true).share_mode(1).open(game.mods().join("sodium-1.0.0.jar")).unwrap();
+        let error = game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap_err().to_string();
+        assert!(error.contains("sodium-1.0.0.jar is in use"), "{error}");
+        drop(held);
+        game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game), ["sodium-1.1.0.jar"]);
+    }
 }
