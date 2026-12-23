@@ -98,7 +98,8 @@ class BudgetTest {
     /** A full inventory, its slots on screen, Diana's event and the Rift, which the recordings do not hold. */
     @Test
     void noFeatureCostsMoreThanItsBudgetInTheScenes() {
-        Bench.Shares shares = Bench.scenes(folder, 2);
+        // A round is short, so after two the code still runs slow and one busy moment counts. The limits stay as they are.
+        Bench.Shares shares = Bench.scenes(folder, 8);
         for (String work : Budget.SCENES.keySet()) {
             assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
         }

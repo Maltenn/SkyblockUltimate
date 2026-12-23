@@ -83,6 +83,8 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     private BackendHttp http;
     private Consumer<Listings> listings = ignored -> { };
     private boolean lookups;
+    /** The origin the player agreed to send to; a switch set before there was an address is no agreement. */
+    private String agreed = "";
     private int watchers;
     private int ticks;
     private boolean looking;
@@ -141,6 +143,25 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         }
     }
 
+    /** Where requests would go, empty while there is no service. */
+    Optional<String> place() {
+        return address.map(URI::toString);
+    }
+
+    /** What the player agreed to, as {@link #place()} named it. Anything else sends nothing. */
+    void agreed(String origin) {
+        agreed = origin;
+    }
+
+    /** Switched on with a service to talk to, but the player has not yet been asked about that one. */
+    boolean needsConsent() {
+        return session != null && !consent();
+    }
+
+    private boolean consent() {
+        return address.isPresent() && address.get().toString().equals(agreed);
+    }
+
     /** The game is closing. A request under way is dropped, never waited for. */
     void shutdown() {
         stop();
@@ -154,7 +175,7 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         for (Runnable answer = answers.poll(); answer != null; answer = answers.poll()) {
             answer.run();
         }
-        if (session == null || !lookups || watchers == 0 || !onSkyblock || looking || ++ticks % SCAN_TICKS != 0) {
+        if (session == null || !consent() || !lookups || watchers == 0 || !onSkyblock || looking || ++ticks % SCAN_TICKS != 0) {
             return;
         }
         Instant now = clock.instant();
@@ -205,7 +226,7 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     @Override
     public boolean load(String activity) {
         Instant now = clock.instant();
-        if (session == null || loading || !ACTIVITIES.contains(activity) || now.isBefore(nextLoad) || waiting(now)) {
+        if (session == null || !consent() || loading || !ACTIVITIES.contains(activity) || now.isBefore(nextLoad) || waiting(now)) {
             return false;
         }
         loading = true;
@@ -280,12 +301,16 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         if (session == null) {
             return "off";
         }
+        if (!consent()) {
+            return "on, not agreed yet";
+        }
         return last == null ? "on" : "on, last problem: " + last.name().toLowerCase(Locale.ROOT);
     }
 
     /** For a command the player typed: only being off or the server's own request to wait stops it. */
     private <T> void ask(Job<T> job, Consumer<Result<T>> then) {
         Kind blocked = address.isEmpty() ? Kind.NO_ADDRESS : session == null || !session.open ? Kind.OFF
+                : !consent() ? Kind.NOT_AGREED
                 : clock.instant().isBefore(askedToWait) ? Kind.BUSY : null;
         if (blocked != null) {
             then.accept(new Result<>(null, blocked));

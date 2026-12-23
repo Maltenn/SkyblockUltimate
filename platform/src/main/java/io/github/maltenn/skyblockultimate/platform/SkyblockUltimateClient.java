@@ -528,8 +528,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         UpdateCommand.register(notifier, kernel.services().get(Links.class));
         DiagnosticsCommand.register(this);
         PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
-                text -> services.alerts().chat(text), () -> {
-                    kernel.settings().set(OnlineFeatures.SWITCH, false);
+                text -> services.alerts().chat(text), kernel.settings(), () -> {
+                    OnlineFeatures.forget(kernel.settings());
                     kernel.features().refresh();
                 }));
         SelfTest.registerIfRequested(this);

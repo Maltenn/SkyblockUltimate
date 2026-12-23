@@ -44,6 +44,10 @@ Fixed after the fifteenth pass's reports: one unreadable line in the player's sh
 Fixed after the seventeenth pass's reports: a rule from a command or an older file with a very slow pattern can no longer
 freeze the game; it rests and says so.
 
+Eighteenth pass, PR 1236: the online part has no address built in, so on or off it sends nothing. Fixed for the day one is
+added: the switch alone no longer counts as agreement ([backend.md](../../backend.md) section 15). Its speed work in items and
+world changed no result, except shop dimming in Menu focus, which could keep a verdict from before the profile's kind was known.
+
 Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every
 moment gets a sound" (round 12) is about the sound set, which is unchanged; many single alerts are silent by default now.
 
