@@ -148,6 +148,9 @@ public final class RenderLimitHook {
     private static ItemStack lastHand;
     private static boolean heldAxe;
     private static long axeTrailHidden;
+    private static ClientboundLevelParticlesPacket whipPacket;
+    private static long whipHidden;
+    private static boolean whipFailed;
     private static final Set<Block> TREE_BLOCKS = Collections.newSetFromMap(new IdentityHashMap<>());
     private static TreeDebris trees = TreeDebris.NONE;
     private static boolean hideTrees;
@@ -359,6 +362,7 @@ public final class RenderLimitHook {
         }
         try {
             ticks++;
+            if (whipPacket != null) whipPacket = null;
             boolean inGame = !failed && client.level != null && client.player != null && onSkyblock.getAsBoolean();
             hideDeaths = inGame && registry.current().dying().bodies();
             hideClutter = inGame && registry.current().clutter().active();
@@ -797,6 +801,40 @@ public final class RenderLimitHook {
         return (failed ? "failed" : applied ? "applied" : "missing") + ", " + axeTrailHidden + " packets hidden";
     }
 
+    public static String whipTrailStatus() {
+        boolean applied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class)
+                && Applied.class.isAssignableFrom(net.minecraft.client.particle.ParticleEngine.class);
+        return (whipFailed || failed ? "failed" : !applied ? "missing"
+                : registry == null || registry.whipDust() == null ? "off" : "on") + ", " + whipHidden + " hidden";
+    }
+
+    public static long whipHidden() { return whipHidden; }
+
+    /** Vanilla synchronously creates count-zero dust with the packet's options and exact position. */
+    public static void whipTrail(ClientboundLevelParticlesPacket packet) {
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (!client.isSameThread()) return;
+            if (whipPacket != null) whipPacket = null;
+            var dust = registry == null ? null : registry.whipDust();
+            if (dust == null || whipFailed || failed
+                    || packet.particle().getType() != ParticleTypes.DUST || client.player == null
+                    || client.level == null || client.level != renderWorld.get() || !onSkyblock.getAsBoolean()) return;
+            if (dust.hide(packet.count(), packet.xMaxSpeed(), packet.yMaxSpeed(), packet.zMaxSpeed(),
+                    packet.xDist(), packet.yDist(), packet.zDist(), packet.x(), packet.y(), packet.z(),
+                    client.player.distanceToSqr(packet.x(), packet.y(), packet.z()), System.currentTimeMillis())) {
+                whipPacket = packet;
+            }
+        } catch (RuntimeException | LinkageError error) {
+            whipFailed = true;
+            org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Whip trails disabled", error);
+        }
+    }
+
+    public static void endWhip(ClientboundLevelParticlesPacket packet) {
+        if (whipPacket == packet) whipPacket = null;
+    }
+
     private static void clearTrees() {
         TREE_SHAPES.clear();
         TRAIL.clear();
@@ -1161,6 +1199,13 @@ public final class RenderLimitHook {
     }
 
     public static boolean mayCreate(ParticleOptions options, double x, double y, double z) {
+        // ParticleEngineMixin already posted ParticleSeen. Never suppress a neighbour by position alone.
+        var packet = whipPacket;
+        if (packet != null && options == packet.particle() && x == packet.x() && y == packet.y() && z == packet.z()) {
+            whipPacket = null;
+            whipHidden++;
+            return false;
+        }
         Limits now = limits;
         try {
             var focus = now.fishingFocus();

@@ -1111,6 +1111,31 @@ A/B trial, changes to the existing light or strong limits and other area hiders.
 Combat handles [Slayer fight cleanup](combat-fishing.md#slayer-fight-cleanup-combatslayer_cleanup).
 See [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) for Catacombs props, explosions and the optional ending scene.
 
+## Thin whip trails (`performance.whip_trails`)
+
+Off by default on every SkyBlock island. Choose Flaming Flay, Soul Whip or both and a
+radius from 1 to 64 blocks (16 by default, inclusive, measured from your feet).
+This includes your own swings. The packet has no owner and another player can
+swing beside your eyes during the same second as your own weapon use.
+
+The filter keeps the first two points. From the third point on, three successive
+distinct positions for that weapon must fall within 100 ms, with steps of at most
+two blocks in nearly the same direction (about 18 degrees). A bend or a pause can
+leave extra dust visible. An unrelated line with the same signature can still match.
+Sounds, damage and other particle types are untouched.
+
+The signature comes from SkyHanni's `FlamingFlayHider.kt`. Server dust must have zero
+count and speed one on all axes. Spread channels allow 0.00001 rounding error around
+red or yellow for Flay and RGB (59,13,8) or (1,1,1) divided by 255 for Whip.
+The optional packet and particle engine hooks keep both packet and creation observers
+working. Only the matching options instance at that packet's position is filtered
+before engine insertion. Without the hooks dust stays visible. Check **Whip trails**
+in `/sbu diagnostics` for state and cumulative filtered particles.
+
+**UNVERIFIED** on today's server. Use the optional Hub playtest to check both weapons,
+colours, number and spacing of points per swing, and overlapping swings. Ownership
+remains unverified.
+
 ## Stereo Pants (`performance.stereo`)
 
 Off by default across SkyBlock. Turn it on to silence other players' Stereo Pants locally.

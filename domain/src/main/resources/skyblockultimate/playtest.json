@@ -8,6 +8,22 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "fish_flay_effects",
+          "title": "Whip trails",
+          "where": "Hub graveyard with both weapons",
+          "todo": [
+            "Try both weapons on zombies with the filter off and on",
+            "Pick Flay only, then move away from another player swinging"
+          ],
+          "judge": [
+            "Both trails shrink after two points, hits and sounds stay",
+            "Soul Whip returns and distant dust stays visible"
+          ],
+          "features": ["fish-flay-effects"],
+          "enable": ["performance.whip_trails"],
+          "optional": true
+        },
+        {
           "id": "item_slot_facts",
           "title": "Pet and calendar slots",
           "where": "Hub, GUI scale 4",

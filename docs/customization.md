@@ -1383,6 +1383,11 @@ and a Long. `performance.armor_active` means the rule applies here,
 `performance.armor_available` reports the armor layer hook and
 `performance.armor_players` counts loaded players covered last tick, including self when selected.
 
+[Thin whip trails](performance.md#thin-whip-trails-performancewhip_trails) starts off.
+Set `performance.whip_trails.weapon` to `both` (default), `flay` or `whip` and
+`performance.whip_trails.distance` to 1–64 blocks (default 16). Changes reset the
+line history immediately. Includes your own trails. Check `/sbu diagnostics` for the count.
+
 [Stereo Pants](performance.md#stereo-pants-performancestereo) publishes hook health
 `performance.stereo_available` (Boolean) and stopped plays `performance.stereo_muted`
 (session) and `performance.stereo_muted_total` (profile), both Long. Values refresh

@@ -579,6 +579,16 @@ enchantments. A weak stack cache stores hits and misses until the parsed item, e
 language, accepted lore edits or rules change. Repeat hovers compare component identities and
 the vanilla prefix without parsing lore text again. No tick work.
 
+### Whip trails
+
+`performance.whip_trails` owns no watch, timer or line history while off.
+The optional particle hooks check for an active rule and use packet identity.
+No new event, string or collection per packet. Only dust goes through the colour
+and line tests. Two fixed histories hold the last position and direction for
+each weapon. Settings changes and warps discard them. Both observation streams
+run normally. Savings start at engine insertion, after construction. Check
+`/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
+
 ### Quieter mining sounds
 
 Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.
