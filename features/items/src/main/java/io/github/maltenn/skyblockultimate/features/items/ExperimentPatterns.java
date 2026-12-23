@@ -5,9 +5,7 @@ import java.util.List;
 
 final class ExperimentPatterns {
     /** Source: SkyHanni ExperimentationTableApi.kt (inventories); OBSERVED */
-    static final TextPattern TABLE = TextPattern.of("menu.experiment.table",
-            "Experimentation Table",
-            "Experimentation Table");
+    static final TextPattern TABLE = io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.EXPERIMENT_TABLE;
 
     /** Source: SkyHanni ExperimentationTableApi.kt (current-type-and-tier), Skyblocker ChronomatronSolver.java / UltrasequencerSolver.java (High example ours); OBSERVED */
     static final TextPattern ADDON = TextPattern.of("menu.experiment.addon",

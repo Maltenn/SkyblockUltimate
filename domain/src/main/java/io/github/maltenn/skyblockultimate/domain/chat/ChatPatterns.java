@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.NpcSalePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
@@ -218,6 +219,8 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni AuctionOutbidWarning.kt", AuctionPatterns.OUTBID);
         catalog.observed("SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         catalog.observed("SkyHanni ShortenCoins.kt", AuctionPatterns.SOLD);
+        catalog.observed("SkyHanni NpcDayLimitTracker.kt / Skysoft ProfitTrackerItemTracking.kt", NpcSalePatterns.SOLD);
+        catalog.observed("Feesh InventoryItemPickupPublisher.kt", NpcSalePatterns.BUYBACK);
         catalog.unverified(AuctionPatterns.BID_PLACED, TRADE_REQUEST, WARNING);
         catalog.add(SACKS, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)");
     }

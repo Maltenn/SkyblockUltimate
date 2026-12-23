@@ -640,6 +640,20 @@
           ]
         },
         {
+          "id": "npc_limit",
+          "title": "Daily NPC sales",
+          "todo": [
+            "Sell a cheap stack to the Farm Merchant and buy it back",
+            "Hover the buyback slot and reopen the shop after a warp"
+          ],
+          "judge": [
+            "Total follows both chat confirmations and hides at zero",
+            "Check UTC start, clear tooltips and no repeated warning"
+          ],
+          "enable": ["items.npc_limit"],
+          "optional": true
+        },
+        {
           "id": "protect",
           "title": "Item protection",
           "todo": [
@@ -1545,6 +1559,21 @@
           "enable": [
             "items.superpairs"
           ],
+          "optional": true
+        },
+        {
+          "id": "guardian_check",
+          "title": "Guardian reminder",
+          "todo": [
+            "Try the Experimentation Table with a different pet",
+            "Equip Guardian, reopen, then switch back and reopen",
+            "Record table lore after the last experiment"
+          ],
+          "judge": [
+            "Only the other pet gets a quiet hint beside the table",
+            "Item tooltips stay clear. Look for a daily lockout line"
+          ],
+          "enable": ["items.guardian_check", "everyday.pet"],
           "optional": true
         },
         {

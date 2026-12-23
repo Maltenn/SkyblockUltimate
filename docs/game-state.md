@@ -4,6 +4,17 @@ How Skyblock Ultimate turns what Hypixel shows (sidebar, tab list, menus, chat) 
 features use, and how every piece of game text stays correctable without a release. Code: `domain/`
 (readers) and `api/.../api/skyblock/` (what features see). Architecture: section 5.2.
 
+### Daily item checks
+
+- `menu.experiment.table` (OBSERVED, SkyHanni GuardianReminder.kt) matches only
+  `Experimentation Table`. The Guardian check uses the cleaned `pet.name` value.
+- `chat.npc.sold` (OBSERVED, SkyHanni NpcDayLimitTracker.kt and Skysoft
+  ProfitTrackerItemTracking.kt) and `chat.npc.buyback` (OBSERVED, Feesh
+  InventoryItemPickupPublisher.kt) require a whole confirmation including the stack
+  count and coin amount. Both capture `coins` with optional thousands separators.
+  Player quotes, Bazaar trades and auctions have different prefixes. The existing
+  `menu.npc_shop` sell or buyback slot identifies where to show the total.
+
 ## What features get
 
 All through `api`, never by reading Minecraft or raw text:
@@ -1205,6 +1216,8 @@ domain catalogue. The lore keys are local to `everyday.auctions`.
 | --- | --- | --- |
 | `chat.auction.bid_placed` | unverified | no reference · `Bid of 1,000,000 coins placed for Hyperion!` |
 | `chat.auction.outbid` | observed | SkyHanni AuctionOutbidWarning.kt · `[Auction] [MVP++] Alex outbid you by 59,083 coins for Firedust Dagger CLICK` |
+| `chat.npc.sold` | observed | SkyHanni NpcDayLimitTracker.kt and Skysoft ProfitTrackerItemTracking.kt · `You sold Evergreen Chip x64 for 9,600,000 Coins!` |
+| `chat.npc.buyback` | observed | Feesh InventoryItemPickupPublisher.kt · `You bought back Lily Pad x64 for 640 Coins!` |
 | `chat.auction.sold` | observed | SkyHanni ShortenCoins.kt · `[Auction] Alex bought Atmospheric Filter for 2,650,000 coins CLICK` |
 | `chat.auction.collected` | observed | SkyHanni PurseApi.kt · `You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] Alex in an auction!` |
 | `menu.your_bids` | observed | SkyHanni OwnInventoryData.kt · `Your Bids`, `(1/2) Your Bids` |
