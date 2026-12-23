@@ -18,7 +18,7 @@ for the measurements and workloads.
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters · Lotum](#lotum-frogs) | Lotus Atoll (`lotus_atoll`) | Named frogs, line to the last hit or nearest frog, shard counts |
-| [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
+| [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Local critter marks, learned spots, catches |
 | [Shulker colours](#shulker-colours-foragingshulker_colors) (`foraging.shulker_colors`) | Galatea and Torrhus Canyon | Optional vanilla dye per kind |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
@@ -548,7 +548,7 @@ unchanged. There is no reliable attempt count for drop chances or Magic Find odd
 
 Critters is SAFE and on by default. Look for Birries in Galatea ponds and Moonglade Marsh,
 Hideonleaf in the canopy and Hideonsun in Torrhus Canyon. The current guesses are a tadpole,
-a green shulker and a yellow shulker respectively. A matching SkyBlock mob name also works.
+a green shulker and a yellow, orange or brown shulker respectively. A matching SkyBlock mob name also works.
 The [signals](game-state.md#critters-395) still need a recording.
 
 Live outlines and names respect depth. A live critter never gets a beam. The card shows the
@@ -560,12 +560,34 @@ Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` indep
 `range` starts at 32 blocks (8–48). `labels` start on, `alert` and `sound` off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
+### Local species
+
+| Switch | Visible body | Island | Default colour |
+| --- | --- | --- | --- |
+| `shellwise` | Turtle | Galatea (`foraging_2`) | `45C8A6` |
+| `coralot` | Axolotl | Galatea | `FF879D` |
+| `blue_jay` | Blue parrot only | Torrhus Canyon (`foraging_3`) | `56B6FF` |
+
+Each starts on. Use the switch name for colour overrides, rules and saved spots.
+An unreadable parrot colour gives no mark. A conflicting mob name cancels the mark.
+Visible riders, mounts and the end of your own leash are excluded. Other players' leashes
+are unavailable. The first read shows marks quietly. Returning within 30 seconds suppresses
+repeat alerts. Old spots load from either island spelling and unknown rows are skipped individually.
+
+Skyblocker's GalateaGlowAdder and TorrhusCanyonGlowAdder supply the body checks, including
+all three Hideonsun dyes already used by our shulker colours. SkyHanni's ModernIslandExceptions
+identifies Coralot in Moonglade Marsh and treats Torrhus shulkers as Hideonsun. Skysoft's
+SkyBlockMobEntityMatcher calls every Torrhus parrot Blue Jay and every shulker Hideonsun.
+SkyOcean has a Galatea shulker recolour but no matching species finder. SBO's diana.json
+lists Shellwise for its Shell attribute. **UNVERIFIED** whether other turtles, axolotls or
+blue parrots occur here. Check pets and decorations on a live recording.
+
 ### Lotum frogs
 
 On Lotus Atoll, `lotum` starts on. Look for a mint outline around a named frog.
 The usual range and labels apply. Set `color` to `lotum=55D6A0` to use the default mint.
 Roaming Lotums never teach spots, get beams or announce sightings. The spot settings
-below apply only to Birries, Hideonleaf and Hideonsun.
+below apply to all six other local kinds.
 
 With `lotum_line` set to `clicked` (default), left-click a marked Lotum to follow it.
 The last one hit gets a light fill, a depth-tested line and the first distance and arrow
@@ -619,8 +641,8 @@ It makes no sound or alert.
 `critter_seen` fires with `kind`, whole-block `x`, `y`, `z` and `distance`.
 `invisibug_seen` fires once per confirmed trail with the same coordinates and distance.
 `critter_caught` supplies `kind`, `count` and that kind's `session` amount.
-The `foraging_critters` tracker keeps `all` and `caught_<kind>` for Birries, Hideonleaf
-and Hideonsun. Counts require [Shards](#shards-384) to be on. They use the amounts in
+The `foraging_critters` tracker keeps `all` and `caught_<kind>` for all seven kinds.
+Counts require [Shards](#shards-384) to be on. They use the amounts in
 `foraging.shard_gained` and can include multiple shards per catch. No extra chat parser runs.
 
 ### Not verified yet
@@ -635,7 +657,8 @@ in the replay file.
 - **Lotus Atoll needs recording.** Capture the mode, exact tag and height, and whether the
   frog keeps its ID across hops. Film both left and right clicks alongside the recording.
   Capture the shard gain and the exact exhaustion message and where it appears.
-- Check the tadpole type, both shulker colours and any name tags.
+- Check the tadpole type, all four shulker colours and any name tags.
+- Record Shellwise, Coralot and Blue Jay shard lines, plus any lookalikes without tags.
 - Check whether `minecraft:crit` is the only visible Invisibug signal and count sparkles
   per second. Include nearby players fighting to test false marks.
 - Check depth-tested outline readability among leaves and whether Hideonleaf sites repeat.
@@ -644,7 +667,7 @@ in the replay file.
 
 This release learns places locally. There is no pathfinding API or bundled spawn list.
 A curated list could follow in SkyblockUltimate-Data. Separate work covers Mossybit,
-Shellwise, Coralot, Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
+Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
 catch flavour filtering in everyday. See Shulker colours below for optional recolouring.
 There is no glow, through-wall mob highlighting or automation of lassos, nets or hits.
 
@@ -677,8 +700,7 @@ otherwise uses a dye lookup with no allocation, mob scan or chunk rebuild.
 
 **Not verified yet.** Record both live modes and check that Hideonleaf is a green
 shulker entity rather than a display. Note other Galatea shulkers and their colours.
-Confirm Hideonsun dyes before extending the Critters dye check beyond yellow as a
-follow-up. Check magenta against the canopy and try packs with custom shulker textures.
+Confirm all three Hideonsun dyes in Critters. Check magenta against the canopy and try packs with custom shulker textures.
 
 ## Hunting Box (#406)
 

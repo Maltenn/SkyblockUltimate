@@ -34,6 +34,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -302,6 +303,14 @@ public final class EntityCapture {
         }
     }
 
+    static String parrotVariant(java.util.function.Supplier<Parrot.Variant> read) {
+        try {
+            return read.get().getSerializedName();
+        } catch (RuntimeException | LinkageError ignored) {
+            return "";
+        }
+    }
+
     private void captureBody(LivingEntity living, Set<String> types, List<Facts.SeenEntity> seen) {
         try {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
@@ -313,6 +322,7 @@ public final class EntityCapture {
             if (!living.isAlive()) return;
             String variant = living instanceof Shulker shulker
                     ? shulker.getVariant().map(dye -> dye.getSerializedName()).orElse(null) : null;
+            if (living instanceof Parrot parrot) variant = parrotVariant(parrot::getVariant);
             if (living instanceof Player) {
                 variant = "npc";
                 try {

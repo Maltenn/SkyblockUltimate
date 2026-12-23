@@ -487,6 +487,12 @@ public final class MobState implements Mobs {
     }
 
     @Override
+    public boolean hasRider(int bodyId) {
+        for (var ride : rides.values()) if (ride.vehicleId() == bodyId) return true;
+        return false;
+    }
+
+    @Override
     public boolean ridingAvailable() {
         return ridingAvailable;
     }

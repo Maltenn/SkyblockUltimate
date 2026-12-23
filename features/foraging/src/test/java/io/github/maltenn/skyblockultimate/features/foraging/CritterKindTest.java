@@ -13,6 +13,24 @@ class CritterKindTest {
         return new BodySeen(1, "minecraft:" + type, variant, point, Box.around(point, 1, 1));
     }
 
+    @Test void localSpeciesRequireTheRightIslandAndVariant() {
+        for (String island : List.of("galatea", "foraging_2", "torrhus_canyon", "foraging_3")) {
+            boolean galatea = island.equals("galatea") || island.equals("foraging_2");
+            assertEquals(galatea ? Optional.of(SHELLWISE) : Optional.empty(), of(body("turtle", ""), island));
+            assertEquals(galatea ? Optional.of(CORALOT) : Optional.empty(), of(body("axolotl", ""), island));
+            for (String color : List.of("red_blue", "blue", "green", "yellow_blue", "gray", "")) {
+                assertEquals(!galatea && color.equals("blue") ? Optional.of(BLUE_JAY) : Optional.empty(),
+                        of(body("parrot", color), island));
+            }
+            for (String dye : List.of("yellow", "orange", "brown")) {
+                assertEquals(galatea ? Optional.empty() : Optional.of(HIDEONSUN), of(body("shulker", dye), island));
+            }
+        }
+        assertEquals(Optional.of(BLUE_JAY), byName("Blue Jay Shards"));
+        assertEquals(Optional.of(CORALOT), byName("Coralot Shard"));
+        assertEquals(Optional.of(SHELLWISE), byName("Shellwise"));
+    }
+
     @Test void frogsNeedNames() {
         for (String island : List.of("galatea", "foraging_2", "torrhus_canyon", "foraging_3", "lotus_atoll")) {
             assertTrue(of(body("frog", ""), island).isEmpty());
@@ -36,6 +54,7 @@ class CritterKindTest {
         assertEquals(Optional.of(BIRRIES), byName("birries", "foraging_2"));
         assertEquals(Optional.of(BIRRIES), byName("BIRRIES Shards"));
         assertTrue(byName("Birries", "foraging_3").isEmpty());
-        assertEquals(Set.of("minecraft:tadpole", "minecraft:shulker"), typeIds());
+        assertEquals(Set.of("minecraft:tadpole", "minecraft:shulker", "minecraft:turtle",
+                "minecraft:axolotl", "minecraft:parrot"), typeIds());
     }
 }

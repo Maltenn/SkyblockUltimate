@@ -16,6 +16,9 @@ floating leaves in the way > foraging.clean_trees
 agatha shop > foraging.coupons
 best use of starlyn coupons > foraging.coupons
 birries > foraging.critters
+shellwise turtle > foraging.critters
+coralot axolotl > foraging.critters
+blue jay parrot > foraging.critters
 find hideonleaf > foraging.critters
 lotum frog > foraging.critters
 desert temple buttons > foraging.desert_temple

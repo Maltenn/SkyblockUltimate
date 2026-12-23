@@ -279,6 +279,11 @@ public interface Mobs {
         return Optional.empty();
     }
 
+    /** Whether a visible rider sits on this body in the latest read. */
+    default boolean hasRider(int bodyId) {
+        return false;
+    }
+
     /** Whether riding can be read at all. */
     default boolean ridingAvailable() {
         return false;

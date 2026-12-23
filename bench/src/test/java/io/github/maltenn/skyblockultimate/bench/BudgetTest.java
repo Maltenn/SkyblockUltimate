@@ -3,6 +3,11 @@ package io.github.maltenn.skyblockultimate.bench;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.testkit.Recording;
+import java.util.ArrayList;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
@@ -27,6 +32,29 @@ class BudgetTest {
                 """.formatted(i, i, items));
         var shares = Bench.shares(Bench.recordings(Path.of(System.getProperty("sbu.recordings"))), folder, 2,
                 game -> game.kernel().services().get(Settings.class).set(CustomProfit.TRACKERS, lists.toString()));
+    void mixedCritterBodiesStayWithinBudget() {
+        var facts = new ArrayList<TimedFact>();
+        facts.add(new TimedFact(0, new Facts.HypixelHello("PRODUCTION")));
+        var bodies = List.of(
+                new SeenEntity(1, SeenEntity.BODY, "minecraft:tadpole", 2, 64, 0, .5, .3),
+                new SeenEntity(2, SeenEntity.BODY, "minecraft:shulker", 4, 64, 0, 1, 1, "green", 1L),
+                new SeenEntity(3, SeenEntity.BODY, "minecraft:shulker", 6, 64, 0, 1, 1, "orange", 1L),
+                new SeenEntity(4, SeenEntity.BODY, "minecraft:turtle", 8, 64, 0, 1, .5),
+                new SeenEntity(5, SeenEntity.BODY, "minecraft:axolotl", 10, 64, 0, .5, .3),
+                new SeenEntity(6, SeenEntity.BODY, "minecraft:parrot", 12, 64, 0, .5, .9, "blue", 1L),
+                new SeenEntity(7, SeenEntity.BODY, "minecraft:frog", 14, 64, 0, .5, .5),
+                new SeenEntity(8, SeenEntity.NAME_TAG, "Lotum", 14, 66, 0, 0, 0));
+        long tick = 1;
+        for (String mode : List.of("foraging_2", "foraging_3", "lotus_atoll")) {
+            facts.add(new TimedFact(tick++, new Facts.Location("mini1", "SKYBLOCK", null, mode, null)));
+            for (int i = 0; i < 50; i++) {
+                facts.add(new TimedFact(tick, new Facts.Entities("Me", i % 2, 64, 0, bodies)));
+                tick += 4;
+            }
+        }
+        var shares = Bench.shares(List.of(new Recording(facts)), folder, 2);
+        assertTrue(shares.owners().get("fact entities").stream()
+                .anyMatch(cost -> cost.owner().toString().contains("foraging.critters")));
         assertEquals(List.of(), Budget.over(shares));
     }
 

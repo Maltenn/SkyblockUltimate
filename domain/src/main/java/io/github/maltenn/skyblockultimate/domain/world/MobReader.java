@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.world;
 import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.CritterPatterns;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
@@ -137,6 +138,9 @@ public final class MobReader {
         catalog.observed("SkyHanni DungeonHideItems.kt", DungeonTags.SUPERBOOM, DungeonTags.BLESSING,
                 DungeonTags.STONE, DungeonTags.FLESH);
         catalog.unverified(DungeonTags.ORB); // SkyHanni gives only prefixes. Tails need recording.
+        catalog.observed("SkyHanni ShulkerFinder.kt, BirriesHighlighter.kt, ModernIslandExceptions.kt, "
+                + "Skysoft LotumHelper.kt, SkyBlockMobEntityMatcher.kt, Skyblocker en_us.json hunting.moongladeMobs",
+                CritterPatterns.NAME);
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt", NAME);

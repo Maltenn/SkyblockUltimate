@@ -1447,6 +1447,7 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `foraging.critter.name` (Lotum) | observed | Skysoft LotumHelper.kt and Bazaar recording 2026-12-14_09-51-05 | Whole name `Lotum` or `Lotum Shard` with the usual plural support |
 | `foraging.critter.lotum_tag` | observed | Skysoft LotumHelper.kt | Word `Lotum` inside a tag, excluding shard names. Full format unknown. |
 | `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
+| `foraging.critter.name` (local species) | observed | Skyblocker en_us.json hunting.moongladeMobs, SkyHanni ModernIslandExceptions.kt, Skysoft SkyBlockMobEntityMatcher.kt | Shellwise, Coralot and Blue Jay with the shared optional shard suffix |
 | `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
 | `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
 
@@ -1783,6 +1784,7 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
 | Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
 | Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |
+| Orange and brown shulkers, blue parrots in Torrhus Canyon, turtles and axolotls on Galatea | unverified | Skyblocker TorrhusCanyonGlowAdder and GalateaGlowAdder. Check other uses of those bodies. |
 | Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
 | Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
 
