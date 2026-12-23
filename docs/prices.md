@@ -3818,7 +3818,14 @@ title and tooltip can use coloured spans. The muted second line identifies the r
 Price cards, protection, notes, slot locks and recordings still read original stacks.
 No components on inventory stacks change. All server containers, including unrecognised
 shops, show real items from opening through close. This also covers auctions, Bazaar,
-trade and salvage without title matching. No dyes, trims or equipment textures are edited.
+trade and salvage without title matching. Real dyes, trims and equipment textures stay intact.
+
+For worn armor, the local avatar's render state supplies both the armor and head layers.
+The inventory doll uses the same path. Only the player's own stack supplies an override.
+Leather dye and registry trims share a drawing copy. A catalogue head replaces the helmet
+on that copy. The armor colour check still sees the actual dye. Animated pictures cache
+120 samples per cycle and use one wall clock, so a warp cannot restart the animation.
+Version 2 account files also load version 1 names, glints and models.
 
 ## Head icon size (`items.head_size`)
 

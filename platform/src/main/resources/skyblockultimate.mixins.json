@@ -75,6 +75,7 @@
     "StandLayersMixin",
     "RenderTypeAccessor",
     "ItemLookMixin",
+    "AvatarLookMixin",
     "ItemFacesMixin",
     "LevelFacesMixin",
     "BlockViewMixin",

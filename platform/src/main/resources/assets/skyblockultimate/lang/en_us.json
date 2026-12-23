@@ -448,7 +448,7 @@
   "skyblockultimate.setting.dungeons.score.s_alert": "S alert",
   "skyblockultimate.setting.dungeons.stats.pb_alert": "Personal best alert",
   "skyblockultimate.feature.items.custom_look": "Custom item looks",
-  "skyblockultimate.feature.items.custom_look.desc": "Use /sbu look to change a held item's name, glint or model for yourself.",
+  "skyblockultimate.feature.items.custom_look.desc": "Use /sbu look for local names, glint, models, animated dyes, armor trims and helmet textures.",
   "skyblockultimate.feature.items.head_size": "Head icon size",
   "skyblockultimate.feature.items.head_size.desc": "Resize player heads in slots. 100% keeps their normal size.",
   "skyblockultimate.setting.items.head_size.size": "Size (%)",

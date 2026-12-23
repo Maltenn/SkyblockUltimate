@@ -572,7 +572,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks.register();
         ItemLookHook.install(
                 services.itemLooks(), itemHooks.bridge(), items::catalog,
-                () -> session.values().get(DisplayMasks.STREAMER).orElse(false));
+                () -> session.values().get(DisplayMasks.STREAMER).orElse(false),
+                hud.clock()::reducedMotion);
         hud.painter().setSeenSkins(itemHooks.bridge().skins());
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;

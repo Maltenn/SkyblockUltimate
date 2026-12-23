@@ -15,6 +15,11 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -29,7 +34,11 @@ import net.minecraft.world.item.Items;
 /** Only the top-level model resolver and displayed text receive substitutes. */
 public final class ItemLookHook {
     public interface Applied {}
+    public interface AvatarApplied {}
     private static ItemLookHook installed;
+    private ArmorPictures armor;
+    private final BooleanSupplier reducedMotion;
+    private static long chestDraws, headDraws;
     private final ItemLookRegistry looks;
     private final ItemBridge bridge;
     private final Supplier<ItemCatalog> catalog;
@@ -39,20 +48,28 @@ public final class ItemLookHook {
     private static long hand, hotbar, inventory;
 
     private ItemLookHook(ItemLookRegistry looks, ItemBridge bridge, Supplier<ItemCatalog> catalog,
-                         BooleanSupplier streaming) {
+                         BooleanSupplier streaming, BooleanSupplier reducedMotion) {
         this.looks = looks;
+        this.reducedMotion = reducedMotion;
         this.bridge = bridge;
         this.catalog = catalog;
         this.streaming = streaming;
     }
 
     public static void install(ItemLookRegistry looks, ItemBridge bridge, Supplier<ItemCatalog> catalog,
-                               BooleanSupplier streaming) {
+                               BooleanSupplier streaming, BooleanSupplier reducedMotion) {
         if (!Applied.class.isAssignableFrom(ItemModelResolver.class)) return;
-        var hook = new ItemLookHook(looks, bridge, catalog, streaming);
+        var hook = new ItemLookHook(looks, bridge, catalog, streaming, reducedMotion);
         looks.install(Minecraft.getInstance().getUser().getProfileId(),
                 id -> !hook.model(id).isEmpty(), hook::suggest);
         installed = hook;
+        armorCatalog(catalog);
+    }
+
+    public static void armorCatalog(Supplier<ItemCatalog> catalog) {
+        if (installed == null || !AvatarApplied.class.isAssignableFrom(AvatarRenderer.class)) return;
+        installed.armor = new ArmorPictures(installed.bridge, catalog);
+        installed.looks.installArmor(installed.armor);
     }
 
     private ItemStack model(String id) {
@@ -74,7 +91,7 @@ public final class ItemLookHook {
                 .filter(looks::drawable).limit(40).toList();
     }
 
-    static boolean empty() {
+    public static boolean empty() {
         return installed == null || installed.looks.empty();
     }
 
@@ -100,7 +117,7 @@ public final class ItemLookHook {
                     && context != ItemDisplayContext.THIRD_PERSON_LEFT_HAND
                     && context != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND) return stack;
             Look look = installed.lookup(stack);
-            if (look == null || look.model().isEmpty() && look.glint() == Glint.NORMAL) return stack;
+            if (look == null || look.model().isEmpty() && look.glint() == Glint.NORMAL && !look.hasArmor()) return stack;
             ItemStack drawn = installed.draw(stack, look);
             if (drawn != stack) {
                 if (context.firstPerson()) hand++;
@@ -116,6 +133,7 @@ public final class ItemLookHook {
     }
 
     private ItemStack draw(ItemStack stack, Look look) {
+        if (armor != null && look.hasArmor() && look.model().isEmpty()) return armor.draw(stack, look, time());
         var cached = pictures.get(stack);
         var current = catalog.get();
         if (cached != null && cached.look == look && cached.catalog == current
@@ -129,6 +147,53 @@ public final class ItemLookHook {
         if (pictures.size() > 128) pictures.pollFirstEntry();
         return drawn;
     }
+
+    private long time() {
+        return reducedMotion.getAsBoolean() ? 0 : System.currentTimeMillis();
+    }
+
+    /** At the end of extraction, before either armor or skull layer consumes the state. */
+    public static void worn(Avatar player, AvatarRenderState state) {
+        if (installed == null || !installed.looks.armorActive() || player == null
+                || player != Minecraft.getInstance().player) return;
+        try {
+            var hook = installed;
+            long now = hook.time();
+            var head = hook.piece(player, EquipmentSlot.HEAD, state.headEquipment, now);
+            var chest = hook.piece(player, EquipmentSlot.CHEST, state.chestEquipment, now);
+            var legs = hook.piece(player, EquipmentSlot.LEGS, state.legsEquipment, now);
+            var feet = hook.piece(player, EquipmentSlot.FEET, state.feetEquipment, now);
+            if (head != state.headEquipment && head.is(Items.PLAYER_HEAD) && head.has(DataComponents.PROFILE)) {
+                state.headItem.clear();
+                state.wornHeadType = SkullBlock.Types.PLAYER;
+                state.wornHeadProfile = head.get(DataComponents.PROFILE);
+                state.headEquipment = ItemStack.EMPTY;
+                headDraws++;
+            } else {
+                state.headEquipment = head;
+            }
+            if (chest != state.chestEquipment && chest.has(DataComponents.DYED_COLOR)
+                    && chest.has(DataComponents.TRIM)) chestDraws++;
+            state.chestEquipment = chest;
+            state.legsEquipment = legs;
+            state.feetEquipment = feet;
+        } catch (RuntimeException | LinkageError unavailable) {
+            // Leave vanilla extraction intact if equipment or registries are unavailable.
+        }
+    }
+
+    private ItemStack piece(Avatar player, EquipmentSlot slot, ItemStack original, long now) {
+        ItemStack real = player.getItemBySlot(slot);
+        if (real.isEmpty()) return original;
+        Look look = lookup(real);
+        if (look == null || !look.hasArmor()) return original;
+        ItemStack result = armor.draw(real, look, now);
+        if (original.isEmpty() && !result.is(Items.PLAYER_HEAD)) return original;
+        return result;
+    }
+
+    public static long chestDraws() { return chestDraws; }
+    public static long headDraws() { return headDraws; }
 
     public static Component name(ItemStack stack, Component original) {
         if (empty()) return original;

@@ -2474,11 +2474,20 @@
           "todo": [
             "Hold the sword and use /sbu look name &bBlue",
             "Use /sbu look glint on and /sbu look model stick",
+            "Wear UUID leather armor and a helmet",
+            "/sbu look chestplate dye #FF5500 #3366FF 3 bounce",
+            "Repeat for boots. /sbu look chestplate trim gold spire",
+            "/sbu look helmet head BONZO_MASK",
+            "Check the doll, third person, a warp and Reduce motion",
+            "Try helmet head off, helmet undo, then reset each slot",
             "Warp, check inventory and auctions, then /sbu look reset"
           ],
           "judge": [
             "Hand, hotbar and inventory show a shiny stick",
             "Hover shows Blue, the real name and the real price",
+            "Only your armor changes. Trim and head show",
+            "Dyes stay in sync. Reduce motion holds orange",
+            "Menus and armor checks show truth. Undo restores head",
             "Auction House and reset show the original sword"
           ],
           "optional": true,

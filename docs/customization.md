@@ -17,9 +17,22 @@ Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
 | `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f and &r to reset. |
 | `/sbu look glint on`, `off` or `normal` | Force the shine, hide it or follow the real item. |
 | `/sbu look model minecraft:diamond` | Show a vanilla item or a drawable SkyBlock catalogue ID. |
+| `/sbu look dye #55AAFF` | Dye leather armor. |
+| `/sbu look chestplate dye #FF5500 #3366FF #FFFFFF 3 bounce` | Animate the worn chestplate through three colours and back in three seconds. |
+| `/sbu look leggings trim gold spire` | Set material and pattern on trimmable leggings. Tab lists the current registry choices. |
+| `/sbu look helmet head BONZO_MASK` | Display a helmet as a head. Tab lists SkyBlock IDs with textures. |
 | `/sbu look list` | Read the held item's choices. |
 | `/sbu look reset` | Restore the held item's original appearance. |
 | `/sbu look undo` | Reverse the last change this session while holding the same item. |
+
+For a worn item, put `helmet`, `chestplate`, `leggings` or `boots` after `look`, including
+for list, reset and undo. Each item needs a UUID. Use `dye off`, `trim off` or `head off`
+to clear just that choice. A head covers helmet dye and trim until you turn it off.
+A separate model takes priority in hand and in slots.
+
+Use 2 to 6 #RRGGBB colours and 0.1 to 3600 seconds per cycle. The default `loop`
+blends the last colour back to the first. With `bounce` the colours retrace their steps.
+Matching durations stay together through warps. Reduce motion holds the first colour.
 
 Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
 hides custom names. Only you see the changes. The real name stays under a rename and
