@@ -2167,6 +2167,26 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
 
+### Tree gifts
+
+`foraging.tree_gifts` and `foraging.tree_gifts.compact` start on. Session values follow
+the current profile on Galatea and Torrhus Canyon.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.gifts_session` | Long | Gifts with a known share |
+| `foraging.gifts_whole_trees` | Double | Sum of percentages divided by 100 |
+| `foraging.gift_share_average` | Double | Mean percentage per gift |
+| `foraging.gift_whispers_session` | Long | Forest and Desert Whispers from gifts |
+| `foraging.gift_hotf_xp_session` | Long | Heart of the Forest XP from gifts |
+| `foraging.gift_coins_per_hour` | Long | Priced loot per active hour, excluding logs |
+| `foraging.gift_last_bonus` | String | Bonus names from the latest gift, absent without a bonus |
+
+`foraging.tree_gift` fires once per gift with `type` (lowercase with underscores),
+`share` (percentage), `rewards` (announced count, zero if missing), `bonus` (comma-separated
+names or empty) and `value` (known coins at close). Later gains can update Gifts/h without
+firing again. Tree timing and `foraging.tree_felled` remain independent.
+
 ### Starlyn contests and sounds
 
 `foraging.contest` and its `compact` setting start on. The values below follow the current

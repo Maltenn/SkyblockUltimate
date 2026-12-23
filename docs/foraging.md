@@ -262,7 +262,7 @@ Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
 Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
 at a root. Swap one armour piece, open `/hotf`, hover Sweep and hit a Hub oak.
 
-Still open are equipment lore breakdowns, Tree Gift loot and modelling Missile
+Still open are equipment lore breakdowns and modelling Missile
 and Precursor Drone. Thrown-axe previews are in [Throwing Axe](#throwing-axe-foragingthrowing_axe).
 Only the swing-area highlight still needs a client-thread block reader for
 the targeted position and ID plus bounded nearby ID lookups. Filled
@@ -1439,8 +1439,31 @@ and whether Helix drops `HELIX_LOG`. Confirm the 160 ratio for Fig and Mangrove.
 Capture sack names (Fig Log, Oak Log or Oak Wood), delivery to sacks versus inventory
 on Galatea, summary intervals and the row limit before “and N other items”.
 Check action-bar Foraging XP per log in The Park and Galatea and how Tree Gift XP
-appears. Gift logs entering inventory during chopping count today. Check whether
-they do and whether to separate them. Dedicated Tree Gift loot tracking remains open.
+appears. Gift logs entering inventory during chopping stay in Wood. Check their delivery.
+
+## Tree gifts (`foraging.tree_gifts`)
+
+On Galatea and Torrhus Canyon a complete gift becomes one chat line. It shows the tree,
+your percentage, the server's reward count and every bonus drop. Hover for the original
+messages and reward details. Turn off **One line per tree gift** to keep the full chat.
+The mod shows a small line for bonuses below 1% base chance if the summary didn't appear.
+For example, Sweep Booster qualifies on Fig (0.5%) but misses the cutoff on Mangrove (1%).
+
+The tree card adds the bonus to your share and hints at the next threshold. At 10% you
+earn a gift, at 20% you get 50% more, and at 33% you get 100% more. Hold the details key
+on Wood for each tree's gift count, equivalent whole trees (shares added up) and mean share.
+With coin values on, **Gifts/h** uses the Wood price choice and lists unpriced drops separately.
+Rates need 20 seconds of activity. Logs stay in Wood. Gift XP and whispers have separate
+counters so skill XP stays unchanged.
+
+Only a bordered header with your contribution starts a count. A timeout after four seconds
+or a warp saves the confirmed part once. Unrecognized chat, clicks, signed lines and blocks
+over 24 lines stay visible. A chance alone awards nothing. A range needs a matching inventory
+gain or sack row within its maximum. A bonus already in the hover counts once.
+
+**Optional live check.** Cut three trees, hover each summary and compare the drops with
+the sacks. Record the order, blank lines, icons, Helix and Desert Whispers, whether fixed
+amounts are awarded or potential, and whether bonuses repeat in the hover.
 
 ## Clean tree view (`foraging.clean_trees`)
 

@@ -385,7 +385,12 @@ public final class TreeProgress implements Feature {
         var rows = new ArrayList<Element>();
         if (view.done()) {
             rows.add(Ui.chip(reader.get(LAST).map(s -> "Felled in " + s + "s").orElse("Felled"), Tone.SUCCESS));
-            if (!view.compact() && view.contribution() != null) rows.add(Ui.row("Your share", view.contribution() + "%"));
+            if (!view.compact() && view.contribution() != null) {
+                String bonus = reader.get(TreeGifts.BONUS).map(name -> " · " + name).orElse("");
+                rows.add(Ui.row("Your share", view.contribution() + "%" + bonus));
+                String hint = TreeGifts.hint(view.contribution());
+                if (!hint.isEmpty() && reader.get(TreeGifts.SESSION).isPresent()) rows.add(Ui.hint(hint));
+            }
         } else {
             long progress = reader.get(PERCENT).orElse(0L);
             Tone tone = !reader.get(OWN).orElse(false) ? Tone.WARNING

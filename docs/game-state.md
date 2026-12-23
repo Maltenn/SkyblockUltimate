@@ -1387,6 +1387,19 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `foraging.tree.cutters` | observed | Skyblocker TreeBreakProgressHud.java | `Alex`, `3 players`, `1 player` · Adjacent name tag |
 | `foraging.tree.gift` | observed | SkyHanni ForagingTrackerLegacy.kt | `TREE GIFT` with optional surrounding spaces |
 | `foraging.tree.share` | observed | SkyHanni ForagingTrackerLegacy.kt | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree_gift.border` | observed | SkyHanni ForagingTrackerLegacy.kt | 64 separator characters |
+| `foraging.tree_gift.rewards` | observed | SkyHanni ForagingTrackerLegacy.kt | +5 rewards gained! (hover) |
+| `foraging.tree_gift.loot` | observed | SkyHanni ForagingTrackerLegacy.kt | Tender Wood x0-2 |
+| `foraging.tree_gift.chance` | observed | SkyHanni ForagingTrackerLegacy.kt | Signal Enhancer (0.4%) |
+| `foraging.tree_gift.bonus` | observed | SkyHanni ForagingTrackerLegacy.kt | BONUS GIFT |
+| `foraging.tree_gift.drop` | observed | SkyHanni ForagingTrackerLegacy.kt | Chameleon (0.08%) |
+| `foraging.tree_gift.book` | observed | SkyHanni ForagingTrackerLegacy.kt | Enchanted Book (Karma I) |
+| `foraging.tree_gift.phantom` | observed | SkyHanni ForagingTrackerLegacy.kt | A Phanflare fell from the Tree! |
+| `foraging.tree_gift.multiple` | unverified | Skysoft ProfitDropMessages.kt has no captured example | BONUS GIFT (2) |
+| `foraging.tree_gift.variant` | unverified | Skysoft ProfitDropMessages.kt has no captured example | Chance range or trailing count, possibly from a chat mod |
+| `foraging.tree_gift.helix` | unverified | no reference examples | You helped cut 100% of the Helix Tree. |
+| `foraging.tree_gift.desert` | unverified | no reference examples | Desert Whispers x75 |
+| `foraging.tree_gift.rune` | unverified | no reference examples | Rune icon before a name |
 | `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
 
 Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.

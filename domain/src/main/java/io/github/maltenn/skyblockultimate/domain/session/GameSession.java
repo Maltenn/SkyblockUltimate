@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
@@ -164,6 +165,11 @@ public final class GameSession {
                 StarlynPatterns.RECORD, StarlynPatterns.KEEP);
         patterns.observed("SkyHanni ScoreboardPattern.kt agathas-contest / miriasContestPattern", StarlynPatterns.TIMER);
         patterns.observed("SkyHanni TabWidget.kt", StarlynPatterns.WIDGET);
+        patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
+                TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
+                TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);
+        patterns.unverified(TreeGiftPatterns.MULTIPLE, TreeGiftPatterns.VARIANT, TreeGiftPatterns.DESERT,
+                TreeGiftPatterns.HELIX, TreeGiftPatterns.RUNE);
         patterns.observed("SkyHanni DungeonCopilot.kt countdownPattern", DungeonCopilotPatterns.COUNTDOWN);
         patterns.observed("SkyHanni DungeonCopilot.kt is now ready", DungeonCopilotPatterns.READY);
         patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);

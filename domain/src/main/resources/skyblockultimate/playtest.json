@@ -5021,6 +5021,15 @@
           "optional": true
         },
         {
+          "id": "foraging_tree_gifts",
+          "title": "Tree gifts",
+          "where": "Galatea or Torrhus Canyon",
+          "todo": ["Cut three trees, hover each summary and compare with sacks"],
+          "judge": ["Check shares, bonuses and original reward amounts on hover"],
+          "enable": ["foraging.tree_gifts"],
+          "optional": true
+        },
+        {
           "id": "foraging_quiet",
           "title": "Foraging sounds",
           "where": "Galatea, Torrhus Canyon and the Park",
