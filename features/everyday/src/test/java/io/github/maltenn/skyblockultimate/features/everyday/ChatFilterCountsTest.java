@@ -50,6 +50,8 @@ class ChatFilterCountsTest {
         assertFalse(harness.hud().widgets().contains(FILTER));
         settings.set(ChatFilters.HUD, true);
         assertEquals(Show.WHEN_ACTIVE, harness.hud().defaultShow(FILTER));
+        // The switch is off by default and is what adds the card, so turning it on has to show it at once.
+        assertTrue(harness.hud().widget(FILTER).shownByDefault());
         settings.set(ChatFilters.WARPING_ON, true);
         settings.set(ChatFilters.GUILD_EXP_ON, true);
         var seen = new ArrayList<String>();
