@@ -47,7 +47,7 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false);
     public static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "party",
             "party", "guild", "co-op", "all");
-    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", true);
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
@@ -67,6 +67,7 @@ public final class DianaShare implements Feature {
     private final ShareBook book = new ShareBook();
     private final List<Subscription> listeners = new ArrayList<>();
     private FeatureContext context;
+    private DianaHunter hunter;
     private Settings settings;
     private Values values;
     private Mobs mobs;
@@ -98,6 +99,7 @@ public final class DianaShare implements Feature {
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
+        hunter = new DianaHunter(context, this::configure);
         target = context.own(values.publish(TARGET));
         distance = context.own(values.publish(TARGET_DISTANCE));
         received = context.own(values.publish(RECEIVED));
@@ -284,7 +286,7 @@ public final class DianaShare implements Feature {
             }
             return;
         }
-        if (!settings.get(RECEIVE)) return;
+        if (!settings.get(RECEIVE) || !hunter.present()) return;
         long now = clock.millis();
         cleared(book.expire(now));
         cleared(book.received(sender, channel, kind, point, now));

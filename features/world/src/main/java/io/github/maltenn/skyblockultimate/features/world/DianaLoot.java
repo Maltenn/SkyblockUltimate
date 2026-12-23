@@ -86,7 +86,7 @@ public final class DianaLoot implements Feature {
         for (String key : List.of("profit", "per_hour", "per_burrow", "burrows", "coins", "crown_coins",
                 "term_profit", "profile_profit", "last_value"))
             numbers.put(key, context.own(values.publish(ValueKey.of(OUTPUT + key, Long.class))));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_loot")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_loot").hiddenByDefault()
                 .name("Diana loot").placement(Placement.below(Id.of("world.diana_crown"), 4))
                 .happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

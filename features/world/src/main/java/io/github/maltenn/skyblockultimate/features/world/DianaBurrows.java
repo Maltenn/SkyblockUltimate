@@ -57,7 +57,7 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true);
-    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 10, 1, 30);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);

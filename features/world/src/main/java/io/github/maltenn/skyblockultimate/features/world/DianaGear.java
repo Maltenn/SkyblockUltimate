@@ -53,6 +53,7 @@ public final class DianaGear implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private DianaGearBook book;
+    private DianaHunter hunter;
     private boolean identified;
     private ValuePublisher<String> next;
     private ValuePublisher<Long> unknown, missing, mythos, cost;
@@ -66,6 +67,7 @@ public final class DianaGear implements Feature {
 
     @Override public void activate(FeatureContext context) {
         ctx = context;
+        hunter = new DianaHunter(ctx, this::refresh);
         values = ctx.service(Values.class);
         settings = ctx.service(Settings.class);
         clock = ctx.service(InstantSource.class);
@@ -82,8 +84,7 @@ public final class DianaGear implements Feature {
             ctx.own(settings.onChange(setting, ignored -> refresh()));
         }
         ctx.own(ctx.service(Hud.class).add(HudWidget.builder("world.diana_gear")
-                .name("Diana gear").placement(Placement.below(Id.of("world.diana_magic_find"), 4))
-                .takesTurns("world.diana_rates", 10)
+                .name("Diana gear").placement(Placement.below(Id.of("world.diana_rates"), 4))
                 .happening(r -> r.get(CARD).isPresent() && !r.get(HudWidget.EXPANDED).orElse(false))
                 .content(r -> r.get(HudWidget.EXPANDED).orElse(false) ? Element.EMPTY
                         : r.get(CARD).map(DianaGearCard::render).orElse(Element.EMPTY))
@@ -209,7 +210,13 @@ public final class DianaGear implements Feature {
         return values.get(ACTIVE).or(() -> values.get(DianaCreatures.RITUAL)).orElse(false);
     }
 
-    private boolean visible() { return active() || settings.get(ALWAYS); }
+    private boolean visible() { return active() && hunts() || settings.get(ALWAYS); }
+
+    /** Somebody without a Griffin or a spade has no use for Diana advice in every menu. */
+    private boolean hunts() {
+        return hunter.present() || book.get("griffin") != null || book.entries().stream()
+                .anyMatch(e -> e.piece().id().startsWith("GRIFFIN;") || e.piece().id().endsWith("_SPADE"));
+    }
 
     // MenuPanels supplies full item data during layout. Defer all analysis until the next tick.
     private Element contents(MenuContents contents) {

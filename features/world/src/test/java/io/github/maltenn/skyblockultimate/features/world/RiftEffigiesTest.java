@@ -76,6 +76,7 @@ class RiftEffigiesTest {
 
     @Test
     void learnsAndCountsDownOutOfSight() {
+        game.kernel().settings().set(RiftEffigies.SOON_SECONDS, 60L);
         var learned = listen(LEARN);
         var broken = listen(BREAK);
         var back = listen(BACK);

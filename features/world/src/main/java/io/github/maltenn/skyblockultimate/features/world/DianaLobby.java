@@ -33,6 +33,7 @@ public final class DianaLobby implements Feature {
 
     private final Map<String, String> cache = new LinkedHashMap<>();
     private FeatureContext context;
+    private DianaHunter hunter;
     private Settings settings;
     private Values values;
     private Party party;
@@ -67,6 +68,7 @@ public final class DianaLobby implements Feature {
         party = context.service(Party.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
+        hunter = new DianaHunter(context, this::refresh);
         players = output(PLAYERS);
         outside = output(OUTSIDE);
         arrivals = output(NEW);
@@ -97,7 +99,7 @@ public final class DianaLobby implements Feature {
 
     private void refresh() {
         if (!values.get(SkyblockValues.ISLAND).map(Islands::id).filter("hub"::equals).isPresent()
-                || !(settings.get(ALWAYS) || values.get(RITUAL).orElse(false))) {
+                || !(settings.get(ALWAYS) || hunter.present() && values.get(RITUAL).orElse(false))) {
             stop();
             return;
         }

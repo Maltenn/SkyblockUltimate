@@ -89,6 +89,7 @@ public final class DianaRare implements Feature {
     static final ValueKey<Boolean> CONTESTED = ValueKey.of("diana.lootshare_contested", Boolean.class);
     static final Id REACHED = Id.of("diana.lootshare_secured");
     static final Id RESULT = Id.of("diana.lootshare_result");
+    private DianaHunter hunter;
     private final DamageShareBook shares = new DamageShareBook();
     private record Kill(String kind, Estimate estimate, long at) {}
     private final ArrayDeque<Kill> waiting = new ArrayDeque<>();
@@ -130,6 +131,7 @@ public final class DianaRare implements Feature {
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         kind = context.own(values.publish(KIND));
         owner = context.own(values.publish(OWNER));
@@ -368,7 +370,7 @@ public final class DianaRare implements Feature {
         for (Mob mob : visible) {
             Encounter e = book.get(mob.id());
             if (e == null || mob.position().distanceTo(player) > settings.get(RANGE)) continue;
-            if (e.owner() == Owner.OTHER && settings.get(ALERT_OTHER) && alerted.add(mob.id())) {
+            if (e.owner() == Owner.OTHER && settings.get(ALERT_OTHER) && hunter.present() && alerted.add(mob.id())) {
                 alerts.line(e.kind().word + " nearby", 2);
                 if (settings.get(SOUND_OTHER)) alerts.sound(Alerts.Sound.PING);
             }
@@ -378,7 +380,7 @@ public final class DianaRare implements Feature {
     }
 
     private boolean shown(Encounter e) {
-        return e.owner() != Owner.OTHER || settings.get(OTHERS);
+        return e.owner() != Owner.OTHER || settings.get(OTHERS) && hunter.present();
     }
 
     private <T> void set(ValueKey<T> key, ValuePublisher<T> publisher, T value) {
