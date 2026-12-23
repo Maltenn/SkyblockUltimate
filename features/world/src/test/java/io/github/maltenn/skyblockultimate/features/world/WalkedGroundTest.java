@@ -97,11 +97,11 @@ class WalkedGroundTest {
         line("40 70 40");
         assertTrue(lines().size() > 20);
         game.kernel().settings().set(enabled, false);
-        game.ticks(2);
+        game.kernel().features().refresh();
         line("40 70 40");
         assertEquals(1, lines().size());
         game.kernel().settings().set(enabled, true);
-        game.ticks(2);
+        game.kernel().features().refresh();
         assertTrue(paths("").matches("[78]\\d blocks of paths known here"), paths(""));
         assertEquals("Paths on this island forgotten", paths("forget"));
         assertEquals("No paths known here", paths("forget"));

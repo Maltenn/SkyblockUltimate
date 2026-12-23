@@ -132,6 +132,7 @@ final class WalkLearner {
             if (anchor < 0) return;
         }
         note(step.x, step.y, step.z);
+        if (!down && hopped(step.x, step.y, step.z)) return;
         settle(down);
         if (down && anchor >= 0 && count > 0) place(count - 1, true);
     }
@@ -152,16 +153,31 @@ final class WalkLearner {
 
     /** Known ground: passes on to the next place as soon as it is the nearer one, so walking again adds nothing. */
     private boolean along(double x, double y, double z) {
-        double here = graph.distance(anchor, x, y, z);
+        return along(anchor, graph.distance(anchor, x, y, z), x, y, z);
+    }
+
+    private boolean along(int from, double here, double x, double y, double z) {
         for (int s = 0; s < WalkGraph.DEGREE; s++) {
-            int next = graph.link(anchor, s);
+            int next = graph.link(from, s);
             if (next < 0) return false;
             double left = graph.distance(next, x, y, z);
-            if (left >= here || left > BESIDE || Math.abs(graph.y(next) - y) > 1) continue;
+            if (next == anchor || left >= here || left > BESIDE || Math.abs(graph.y(next) - y) > 1) continue;
             if (left > SAME && !footing.walkable(x, y, z, graph.x(next), graph.y(next), graph.z(next))) continue;
             pass(next, x, y, z);
             count = 0;
             return true;
+        }
+        return false;
+    }
+
+    /** A hop can pass over one place and come down at the one after it. */
+    private boolean hopped(double x, double y, double z) {
+        if (along(x, y, z)) return true;
+        double here = graph.distance(anchor, x, y, z);
+        for (int s = 0; s < WalkGraph.DEGREE; s++) {
+            int over = graph.link(anchor, s);
+            if (over < 0) return false;
+            if (graph.distance(over, x, y, z) < here && along(over, here, x, y, z)) return true;
         }
         return false;
     }
