@@ -46,7 +46,7 @@ public final class FossilSolver implements Feature {
     static final Id FOUND = Id.of("mining.fossil_solver_found");
     static final Id LOST = Id.of("mining.fossil_solver_lost");
 
-    static final SlotDecoration BEST = new SlotDecoration(Optional.of("Dig"), 0xFFFFFF, java.util.OptionalInt.of(0xD02F7BFF));
+    static final SlotDecoration BEST = SlotDecoration.highlight(0xD02F7BFF);
     static final SlotDecoration CERTAIN = SlotDecoration.highlight(0xA03ADF86);
     static final SlotDecoration GOOD = SlotDecoration.highlight(0x482F7BFF);
 
