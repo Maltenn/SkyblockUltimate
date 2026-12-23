@@ -233,6 +233,7 @@ public final class GameSession {
         patterns.observed("Skyblocker CrystalsLocationsManager.java and MiningLocationLabel.java, SkyHanni DiscordLocationKey.kt, Skysoft SkyBlockLocationCatalog.kt", HollowsPatterns.AREA);
         patterns.observed("Skyblocker MiningLocationLabel.java (linked messages)", HollowsPatterns.NPC);
         patterns.observed("SkyHanni MobHighlight.kt", HollowsPatterns.CORLEONE);
+        patterns.observed("SkyHanni MiningApi.kt heat.scoreboard", HollowsPatterns.HEAT);
         patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
         patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
         patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
@@ -306,6 +307,11 @@ public final class GameSession {
             @Override
             public List<String> menuTooltip(int slot) {
                 return menus.tooltip(slot);
+            }
+
+            @Override
+            public List<String> struckLore(int slot) {
+                return menus.struckLore(slot);
             }
         });
     }

@@ -1,0 +1,334 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Event;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class CustomProfitTest {
+    private static final String APPLE = "00000000-0000-0000-0000-000000000001";
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private String clipboard;
+    private final List<Map<String, Object>> gains = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.warp("mini1", "mining_3", "Apple", APPLE);
+        game.prices().name("COAL", "Coal").name("ENCHANTED_COAL", "Enchanted Coal").name("ICE", "Ice")
+                .npc("COAL", 2).bazaar("COAL", 8, 6).lowestBin("COAL", 12);
+        game.services().modCommands().installClipboard(() -> clipboard, text -> clipboard = text);
+        game.services().triggers().listen(Id.of("everyday.custom_profit_gain"), gains::add);
+        values = game.session().values();
+        settings = game.kernel().settings();
+        now = now.plusSeconds(4);
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private String run(String input) {
+        var reply = game.services().modCommands().run("profit " + input);
+        assertTrue(reply.done(), input + " " + reply.text());
+        return reply.text();
+    }
+
+    private void reject(String input) {
+        assertFalse(game.services().modCommands().run("profit " + input).done(), input);
+    }
+
+    private void make(String name) {
+        run("new " + name);
+        run("add " + name + " Coal");
+    }
+
+    private void post(Event event) { game.kernel().events().post(event); }
+    private void gain(int count) { post(new ItemGained("COAL", "COAL", "Coal", count)); game.ticks(1); }
+    private void area(String area) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ " + area))));
+    }
+    private void sack(String... lines) {
+        post(new ChatReceived("[Sacks] +1,187 items, -1,280 items. (Last 17s.)", List.of(lines)));
+    }
+    private long items(String id) { return values.get(ValueKey.of("profit." + id + ".items", Long.class)).orElse(-1L); }
+    private double coins(String key) { return values.get(ValueKey.of("profit.mine." + key, Double.class)).orElseThrow(); }
+    private CustomProfit.Panel card() { return values.get(CustomProfit.CARD).orElseThrow(); }
+
+    @Test void liveModeAreasAndCorrectionsAway() {
+        area("Village");
+        make("Mine");
+        run("here Mine");
+        assertTrue(settings.get(CustomProfit.TRACKERS).contains("dwarven_mines"));
+        gain(6);
+        assertEquals(6, items("mine"));
+        area("Bank");
+        post(new ItemLost("COAL", "COAL", "Coal", 2));
+        game.ticks(1);
+        gain(7);
+        assertEquals(4, items("mine"));
+        assertTrue(values.get(CustomProfit.CARD).isEmpty());
+        now = now.plusSeconds(16);
+        sack("+4 Coal (Mining Sack)");
+        assertEquals(8, items("mine"));
+        now = now.plusSeconds(2);
+        sack("+5 Coal (Mining Sack)");
+        assertEquals(8, items("mine"));
+        run("anywhere Mine");
+        gain(1);
+        assertEquals(9, items("mine"));
+    }
+
+    @Test void warpWindowAndProfile() {
+        make("Mine");
+        run("here Mine");
+        gain(3);
+        game.warp("mini2", "hub", "Apple", APPLE);
+        gain(90);
+        sack("+7 Coal (Mining Sack)");
+        assertEquals(10, items("mine"));
+        now = now.plusSeconds(20);
+        gain(4);
+        sack("+2 Coal (Mining Sack)");
+        assertEquals(10, items("mine"));
+        game.warp("mini3", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        sack("+2 Coal (Mining Sack)");
+        assertEquals(0, items("mine"));
+        assertEquals(0, coins("total"));
+    }
+
+    @Test void transfersMenuAndRebound() {
+        make("Mine");
+        post(new InventoryShifted(Map.of("COAL", 50)));
+        assertEquals(0, items("mine"));
+        now = now.plusSeconds(40);
+        gain(6);
+        now = now.plusSeconds(30);
+        post(new ChatReceived("[Sacks] -6 items. (Last 30s.)", List.of("-6 Coal (Mining Sack)")));
+        assertEquals(0, items("mine"));
+        post(new ItemLost("COAL", "COAL", "Coal", 8));
+        gain(8);
+        assertEquals(0, items("mine"));
+        post(new ItemLost("COAL", "COAL", "Coal", 12));
+        game.ticks(1);
+        now = now.plusSeconds(30);
+        sack("+12 Coal (Mining Sack)");
+        assertEquals(0, items("mine"));
+        sack("+5 Coal (Mining Sack)");
+        assertEquals(5, items("mine"));
+    }
+
+    @Test void pickupMovedIntoSackOnceAndWithdrawnElsewhere() {
+        make("Mine");
+        gain(5);
+        post(new ItemLost("COAL", "COAL", "Coal", 5));
+        game.ticks(1);
+        now = now.plusSeconds(30);
+        sack("+5 Coal (Mining Sack)");
+        assertEquals(5, items("mine"));
+        sack("+10 Coal (Mining Sack)", "-10 Coal (Mining Sack)");
+        assertEquals(5, items("mine"));
+        run("here Mine");
+        gain(9);
+        game.warp("mini2", "hub", "Apple", APPLE);
+        now = now.plusSeconds(30);
+        post(new ChatReceived("[Sacks] -9 items. (Last 30s.)", List.of("-9 Coal (Mining Sack)")));
+        assertEquals(5, items("mine"));
+    }
+
+    @Test void cardFollowsLatestGainAndClickThenGoesQuiet() {
+        var id = Id.of("everyday.custom_profit");
+        make("Mine");
+        run("new Cold");
+        run("add Cold Ice");
+        var active = game.hud().widget(id).happening();
+        assertFalse(active.test(values));
+        gain(2);
+        assertEquals("Mine", card().name());
+        now = now.plusSeconds(1);
+        post(new ItemGained("ICE", "ICE", "Ice", 1));
+        game.ticks(1);
+        assertEquals("Cold", card().name());
+        assertTrue(game.hud().click(id));
+        assertEquals("Mine", card().name());
+        assertTrue(active.test(values));
+        now = now.plusSeconds(181);
+        game.ticks(20);
+        assertFalse(active.test(values));
+    }
+
+    @Test void strictSizesAndCodeFields() {
+        String json = """
+                {"id":"mine","name":"Mine","items":{"COAL":"inherit"},"price":"sell","places":{}}
+                """;
+        for (String bad : List.of(json.replace("mine", "a.b"), json.replace("COAL", "bad id"),
+                json.replace("sell", "-5"), json.replace("inherit", "NaN"), json.replace("\"Mine\"", "5"),
+                json.replace("\"places\"", "\"count\":10,\"places\""))) {
+            clipboard = "sbu-profit1:" + Base64.getEncoder().encodeToString(bad.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            reject("paste");
+        }
+        for (int i = 0; i < 10; i++) make("Mine " + i);
+        reject("new Extra");
+        var map = new HashMap<String, String>();
+        for (int i = 0; i < 61; i++) map.put("ITEM_" + i, "sell");
+        assertThrows(IllegalArgumentException.class, () -> new ProfitBook.Spec("a", "A", "default", map, Map.of()));
+    }
+
+    @Test void compactionAndIncompleteRows() {
+        make("Raw");
+        make("Both");
+        run("add Both ENCHANTED_COAL");
+        run("new Product");
+        run("add Product Enchanted Coal");
+        run("new Neither");
+        run("add Neither Ice");
+        gain(100);
+        sack("-25,600 Coal (Mining Sack)", "+160 Enchanted Coal (Mining Sack)",
+                "+25,500 Coal (Mining Sack)", "and 2 other items");
+        assertEquals(25600, items("raw"));
+        assertEquals(160, items("both"));
+        assertEquals(160, items("product"));
+        assertEquals(0, items("neither"));
+        assertTrue(card().partial());
+        run("reset Raw");
+        sack("+5 Coal (Mining Sack)", "damaged");
+        assertEquals(5, items("raw"));
+        assertTrue(card().partial());
+    }
+
+    @Test void personalCompactorBothOrders() {
+        make("Both");
+        make("Raw");
+        run("add Both Enchanted Coal");
+        var loss = new ItemLost("COAL", "COAL", "Coal", 160);
+        var product = new ItemGained("ENCHANTED_COAL", "ENCHANTED_COAL", "Enchanted Coal", 1);
+        for (boolean reverse : List.of(false, true)) {
+            gain(160);
+            post(reverse ? loss : product);
+            post(reverse ? product : loss);
+            game.ticks(1);
+            assertEquals(reverse ? 2 : 1, items("both"));
+            assertEquals(reverse ? 320 : 160, items("raw"));
+        }
+    }
+
+    @Test void priceChangesAndTrigger() {
+        make("Mine");
+        gain(3);
+        assertEquals(Map.of("tracker", "mine", "item", "Coal", "item_id", "COAL", "count", 3L, "value", 18.0), gains.getFirst());
+        for (var source : Map.of("sell", 18, "offer", 24, "bin", 36, "npc", 6, "50", 150).entrySet()) {
+            run("price Mine " + source.getKey());
+            assertEquals(source.getValue().doubleValue(), coins("coins"));
+        }
+        run("price Mine Coal 3.5");
+        assertEquals(10.5, coins("coins"));
+        run("price Mine Coal default");
+        game.prices().valuation(Valuation.NPC);
+        post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertEquals(6, coins("coins"));
+        now = now.plusSeconds(30);
+        game.ticks(20);
+        assertEquals(720, coins("per_hour"));
+        run("reset Mine");
+        assertEquals(6, coins("total"));
+        assertEquals(0, coins("coins"));
+        assertTrue(values.get(CustomProfit.CARD).isEmpty());
+        assertEquals(1, gains.size());
+    }
+
+    @Test void unpricedAndFallback() {
+        make("Mine");
+        run("add Mine Ice");
+        run("price Mine sell");
+        post(new ItemGained("ICE", "ICE", "Ice", 2));
+        game.ticks(1);
+        assertEquals(1, card().missing());
+        assertTrue(card().draw(true).toString().contains("?"));
+        game.prices().lowestBin("ICE", 20);
+        post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertTrue(card().rows().getFirst().fallback());
+        assertEquals(40, coins("coins"));
+    }
+
+    @Test void invalidCommandsAndSuggestions() {
+        make("My mine");
+        for (String input : List.of("", "what", "new", "new my MINE", "new " + "x".repeat(33),
+                "add My mine", "add My mine held", "add My mine Coal", "drop My mine Ice", "drop My mine Coal",
+                "price My mine Ice sell", "price My mine NaN", "price My mine 0", "here My mine extra",
+                "anywhere none", "list extra", "reset", "delete", "copy unknown", "paste", "paste code")) reject(input);
+        var commands = game.services().modCommands();
+        assertTrue(commands.run("profit add My mine Col").text().contains("Coal"));
+        assertTrue(commands.suggest("profit add My").contains("profit add My mine"));
+        assertTrue(commands.suggest("profit add My mine E").isEmpty());
+        assertTrue(commands.suggest("profit add My mine En").contains("profit add My mine Enchanted Coal"));
+        for (int i = 0; i < 30; i++) game.prices().name("ROCK_" + i, "Rock " + i);
+        assertEquals(20, commands.suggest("profit add My mine Ro").size());
+        values.publish(SkyblockValues.HELD_ITEM).set(AbilityLoreTest.item());
+        run("add My mine held");
+        assertTrue(run("list").contains("TEST_WAND"));
+        run("drop My mine TEST_WAND");
+    }
+
+    @Test void shareDeleteAndRetire() {
+        assertTrue(run("new Mine").contains("/sbu hud"));
+        run("add Mine Coal");
+        gain(4);
+        run("copy Mine");
+        assertTrue(clipboard.startsWith("sbu-profit1:"));
+        run("paste");
+        assertEquals(0, items("mine_2"));
+        assertTrue(run("list").contains("Mine 2"));
+        run("add Mine Ice");
+        post(new ItemGained("ICE", "ICE", "Ice", 3));
+        game.ticks(1);
+        run("drop Mine Ice");
+        run("delete Mine");
+        now = now.plusSeconds(11);
+        run("delete Mine");
+        assertEquals(4, items("mine"));
+        run("delete Mine");
+        assertEquals(-1, items("mine"));
+        var deleted = game.kernel().services().get(Trackers.class).tracker(Id.of("custom_profit.mine"));
+        assertEquals(0, deleted.total("COAL"));
+        assertEquals(0, deleted.total("ICE"));
+        assertTrue(deleted.label("removed").isEmpty());
+        make("Mine");
+        assertEquals(0, items("mine_3"));
+        clipboard = clipboard.replace("profit1", "profit2");
+        reject("paste");
+        clipboard = "sbu-profit1:" + "a".repeat(16384);
+        reject("paste");
+        clipboard = "sbu-profit1:!";
+        reject("paste");
+    }
+
+    @Test void emptyAndDamagedSettings() {
+        gain(20);
+        assertTrue(gains.isEmpty());
+        settings.set(CustomProfit.TRACKERS, "{bad");
+        assertTrue(run("list").contains("invalid"));
+        make("Mine");
+        settings.set(CustomProfit.TRACKERS, "[null,{}," + settings.get(CustomProfit.TRACKERS).substring(1));
+        assertTrue(run("list").contains("2 invalid"));
+        gain(3);
+        assertEquals(3, items("mine"));
+        settings.reset(CustomProfit.TRACKERS);
+        gain(5);
+        assertEquals(1, gains.size());
+        assertEquals(-1, items("mine"));
+    }
+}

@@ -5,10 +5,32 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class TooltipRegistryTest {
+    @Test
+    void idlessMenuInsertionsRejectBadIndicesAndCloseWithOwner() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> errors.add(owner));
+        var icon = new MenuItem(5, "minecraft:paper", Optional.empty(), 1, "Event", List.of("Starts in: 44h"));
+        var menu = new Menu("calendar", "Calendar and Events", Optional.empty(), 54, List.of(icon));
+        var line = new TooltipLine("about Fri 9 PM", TooltipLine.GRAY);
+        var bad = registry.addMenu(Id.of("test.bad"), (m, i) -> List.of(new Tooltips.MenuLine(1, line)));
+        var expected = List.of(new Tooltips.MenuLine(0, line));
+        var good = registry.addMenu(Id.of("test.good"), (m, i) -> expected);
+        assertFalse(registry.isEmpty());
+        assertSame(expected, registry.menuLines(menu, icon));
+        assertEquals(List.of(Id.of("test.bad")), errors);
+        good.close();
+        bad.close();
+        assertTrue(registry.isEmpty());
+    }
+
     @Test
     void colouredWritersShareRegistrationOrderAndFailureIsolation() {
         var thread = new ClientThread();

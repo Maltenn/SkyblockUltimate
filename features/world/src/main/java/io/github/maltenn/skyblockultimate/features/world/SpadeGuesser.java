@@ -62,13 +62,19 @@ final class SpadeGuesser {
     }
 
     void use(ItemUsed use) {
-        if (!SpadeCheck.spade(use.item()) || trail != null && trail.doubleClick(use.atMillis())) return;
+        if (trail != null && trail.doubleClick(use.atMillis())) return;
         if (recent == null) recent = new SpadeTrail.Recent();
         trail = new SpadeTrail(use, previous, recent);
         if (watch == null) watch = particles.watchSent(Set.of(BurrowParticles.TREASURE));
     }
 
     boolean watching() { return watch != null || dust != null; }
+    boolean within(Vec3 player, long range) {
+        if (guess == null) return false;
+        if (guess.chain == null) return guess.stop.centre().distanceTo(player) <= range;
+        for (var block : guess.chain.blocks()) if (block.top().distanceTo(player) <= range) return true;
+        return false;
+    }
     boolean near(Burrow b) { return guess != null && guess.stop.centre().distanceTo(b.centre()) <= 3; }
     int radius() { return guess == null ? 0 : guess.radius; }
 

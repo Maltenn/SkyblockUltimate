@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -61,6 +64,74 @@ class CroesusTest {
         harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
         harness.accept(new Facts.MenuContents(1, List.of(items)));
         assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+
+    @Test
+    void onlyTheCrossedOutKeyFinishesAnOpenedRun() {
+        harness.services().setInventory(match -> match.test(PuzzleStatusTest.item(DungeonStock.KEY)));
+        page("Croesus", styled(10, OPEN, "§7Cost: §r§5§mDungeon Chest Key§r x1"),
+                styled(11, OPEN, "§mKismet Feather§r Dungeon Chest Key"),
+                styled(12, OPEN, "§m  §5Dungeon Chest Key"),
+                styled(13, NEW, "§mDungeon Chest Key"));
+        assertEquals(1L, values.get(Croesus.FINISHED_COUNT).orElseThrow());
+        assertTrue(mark(10).orElseThrow().highlight().isPresent());
+        assertTrue(mark(10).orElseThrow().corner().isEmpty());
+        for (int slot : List.of(11, 12)) assertEquals("+1", mark(slot).orElseThrow().corner().orElseThrow());
+        assertTrue(mark(13).orElseThrow().corner().isEmpty());
+        harness.accept(new Facts.MenuClosed(1));
+        assertTrue(values.get(Croesus.FINISHED_COUNT).isEmpty());
+    }
+
+    private static SlotItem styled(int slot, String status, String text) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of("The Catacombs"),
+                List.of(GameText.of(status), new GameText("Dungeon Chest Key", text)));
+    }
+
+    @Test
+    void carriedKeyCannotOverrideExhaustion() {
+        harness.services().setInventory(match -> match.test(PuzzleStatusTest.item(DungeonStock.KEY)));
+        page("Croesus", run(10, "The Catacombs", OPEN), run(11, "The Catacombs", DONE, OPEN));
+        assertEquals("+1", mark(10).orElseThrow().corner().orElseThrow());
+        assertTrue(mark(11).orElseThrow().corner().isEmpty());
+        assertTrue(mark(11).orElseThrow().highlight().isPresent());
+        profile(2);
+        assertTrue(values.get(Croesus.FINISHED_COUNT).isEmpty());
+    }
+
+    @Test
+    void finishedPageAndKeyCorner() {
+        travel("dungeon_hub");
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Dungeon Chest Key",
+                Optional.of(DungeonStock.KEY), 1, true, time.toEpochMilli()))));
+        var opened = run(11, "The Catacombs", OPEN, "Dungeon Chest Key");
+        var done = run(12, "Master Mode The Catacombs", "Floor V", OPEN, DONE, "Contents:", "Reward", "", "FREE");
+        page("(1/2) Croesus", run(10, "The Catacombs", NEW), opened, done, icon(13, DONE));
+        assertEquals(1L, values.get(Croesus.FINISHED_COUNT).orElseThrow());
+        assertTrue(mark(10).orElseThrow().corner().isEmpty());
+        assertEquals("+1", mark(11).orElseThrow().corner().orElseThrow());
+        assertTrue(mark(11).orElseThrow().highlight().isEmpty());
+        assertEquals("M5", mark(12).orElseThrow().text().orElseThrow());
+        assertEquals(0x90000000, mark(12).orElseThrow().highlight().orElseThrow());
+        sacks.clear();
+        harness.kernel().services().get(Settings.class).set(Croesus.FINISHED, "keep");
+        page("Croesus", opened, done);
+        assertTrue(mark(11).orElseThrow().corner().isEmpty());
+        assertTrue(mark(12).orElseThrow().highlight().isEmpty());
+        assertEquals(1L, values.get(Croesus.FINISHED_COUNT).orElseThrow());
+        page("Other", done);
+        assertTrue(mark(12).isEmpty());
+        assertTrue(values.get(Croesus.FINISHED_COUNT).isEmpty());
+    }
+
+    private static SlotItem run(int slot, String name, String... lines) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name),
+                Arrays.stream(lines).map(GameText::of).toList());
+    }
+
+    private Optional<SlotDecoration> mark(int slot) {
+        var menu = harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return harness.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu);
     }
 
     @Test

@@ -14,6 +14,23 @@ public final class MenuItemPatterns {
     public static final TextPattern EXPERIMENT_TABLE = TextPattern.of("menu.experiment.table",
             "Experimentation Table", "Experimentation Table");
 
+    public static final TextPattern PET_ACTIVE = TextPattern.of("menu.pet.active",
+            "Click to despawn!?", "Click to despawn!", "Click to despawn");
+
+    // Skyblocker DateCalculatorTooltip.java and SkyHanni CalendarApi.kt.
+    public static final TextPattern CALENDAR_MONTH = TextPattern.of("menu.calendar_month",
+            "(?<month>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)), Year (?<year>[1-9]\\d{0,5})",
+            "Early Spring, Year 473", "Summer, Year 498", "Late Summer, Year 498", "Early Autumn, Year 498",
+            "Autumn, Year 498", "Late Autumn, Year 498", "Early Winter, Year 498", "Winter, Year 498", "Late Winter, Year 498");
+    public static final TextPattern CALENDAR_DAY = TextPattern.of("menu.calendar.day",
+            "Day (?<day>[1-9]|[12]\\d|3[01])", "Day 1", "Day 2", "Day 3", "Day 31");
+    public static final TextPattern CALENDAR_TIMER = TextPattern.of("menu.calendar.timer",
+            "(?:(?<kind>Starts|Ends) in: |.+ \\()(?=\\d)(?:(?<days>\\d{1,6})d ?)?(?:(?<hours>\\d{1,6})h ?)?"
+                    + "(?:(?<minutes>\\d{1,6})m ?)?(?:(?<seconds>\\d{1,6})s)?(?<close>\\))?",
+            "Starts in: 44h", "Ends in: 23h", "Starts in: 1h 58m 40s", "Starts in: 58m 40s", "Starts in: 40s",
+            "Starts in: 1d 2h 58m 40s", "All day: Traveling Zoo (40h)", "All day: Bonus Fishing Festival (30h)",
+            "12:00 am-11:59 pm: Jacob's Farming Contest (41h)", "12:00 am-12:41 am: 61,711th Dark Auction (30h)");
+
     private MenuItemPatterns() {}
 
     /** Suggestion slots beside the grid of the {@code craft_item} menu. Source: SkyHanni QuickCraftFeatures.kt. */

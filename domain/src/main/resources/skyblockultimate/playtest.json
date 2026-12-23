@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "item_slot_facts",
+          "title": "Pet and calendar slots",
+          "where": "Hub, GUI scale 4",
+          "todo": [
+            "Open Pets, switch pets, search and change pages",
+            "Check a stitched sack, a timer and calendar days 1 and 31"
+          ],
+          "judge": [
+            "One outline moves and both pet labels are readable",
+            "Sack count is correct and an hour estimate stays steady",
+            "Day numbers match stack counts and local starts"
+          ],
+          "features": ["item-slot-facts"],
+          "enable": ["items.slot_text", "items.pet_active", "items.calendar_time"],
+          "optional": true
+        },
+        {
           "id": "fish_air",
           "title": "Low air",
           "where": "Hub pond with room to surface",
@@ -483,6 +500,23 @@
             "everyday.pickup_log",
             "items.sack_changes"
           ]
+        },
+        {
+          "id": "custom_profit",
+          "title": "My profit",
+          "where": "At an ore vein with a Mining Sack",
+          "todo": [
+            "/sbu profit new Ore, then /sbu profit add Ore Coal",
+            "Add My profit in /sbu hud and mine coal for two minutes",
+            "Wait for the sack message and hold the details key"
+          ],
+          "judge": [
+            "Compare the coal count with the change in the sack",
+            "Record a warp, a personal compaction and one Supercraft"
+          ],
+          "features": ["hud-custom-profit"],
+          "enable": ["everyday.custom_profit"],
+          "optional": true
         },
         {
           "id": "drops",
@@ -4751,6 +4785,27 @@
           "optional": true
         },
         {
+          "id": "quiet",
+          "title": "Quieter mining sounds",
+          "where": "Crystal Hollows and a Glacite Mineshaft",
+          "todo": [
+            "At Y 65 or lower, listen at 90 heat, then move up",
+            "Use the detector in Divan, swap away and wait two seconds",
+            "Hide corpses but keep Mineshaft markers enabled",
+            "Find the last corpse with Organ Donor and enter a new shaft"
+          ],
+          "judge": [
+            "The first pant plays and repeats are ten seconds apart",
+            "Readings continue and harp notes return after one second",
+            "Donor stops after the last find and returns next shaft",
+            "Check raw pitch and volume for all three sounds",
+            "Does Organ Donor use only harp notes?"
+          ],
+          "features": ["mine-quiet"],
+          "enable": ["mining.quiet", "mining.metal", "mining.mineshaft_marks"],
+          "optional": true
+        },
+        {
           "id": "tunnels-map",
           "title": "Tunnels map",
           "where": "Glacite Tunnels",
@@ -5756,6 +5811,24 @@
       "minutes": 21,
       "steps": [
         {
+          "id": "mantid",
+          "title": "Mantid and tool sounds",
+          "todo": [
+            "Wear one Mantid piece and get two drops from one pest",
+            "Check Garden details at 20 and 21 kills",
+            "Farm as five kills reach ten minutes, then warp",
+            "Compare Keep and Mute for vacuum shots and a hoe level up"
+          ],
+          "judge": [
+            "One stack per kill, capped at 20, each lasts ten minutes",
+            "One warning before the group ends and no stacks after warp",
+            "Quiet vacuum and hoe level up, normal portal audible"
+          ],
+          "features": ["farm-mantid"],
+          "enable": ["garden.hud", "garden.mantid", "garden.quiet"],
+          "optional": true
+        },
+        {
           "id": "arrive",
           "title": "Garden overview",
           "todo": [
@@ -6532,6 +6605,7 @@
             "Open Croesus (by the spawn)",
             "Open an unclaimed run, hover each chest",
             "Open one chest, then go back to the run",
+            "Optional: record +1 and the lore before and after a key",
             "Hover timed and free chests for expiry units and cost",
             "Press Tab and note the Essence widget lines",
             "Claim a chest with a rare item, record the chat lines"
@@ -8493,6 +8567,7 @@
             "Start three chains from three Start burrows",
             "Dig one step of each chain, in a mixed order",
             "Finish one chain",
+            "Check the spade reminder and time the first working cast",
             "Die to a burrow mob once",
             "Change lobby with chains still running"
           ],

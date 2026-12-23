@@ -361,6 +361,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     @Override
     public void refreshMarks() {
         thread.check("SlotOverlays.refreshMarks");
+        menuSlotCache.clear();
         cache.clear();
         drawn.clear();
     }

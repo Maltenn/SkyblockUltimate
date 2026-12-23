@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -397,6 +398,13 @@ public final class ItemHooks {
                     }
                 }
             }
+            if (screen instanceof AbstractContainerScreenInvoker invoker) {
+                var hovered = invoker.sbu$hoveredSlot();
+                if (hovered != null && !(hovered.slot().container instanceof Inventory)
+                        && hovered.slot().getItem() == stack) {
+                    insertMenuLines(hovered.slot().index, lines);
+                }
+            }
             if (rewrite) {
                 boolean menu = client.player == null || client.player.containerMenu != client.player.inventoryMenu
                         || (screen instanceof AbstractContainerScreen<?> && !(screen instanceof InventoryScreen));
@@ -466,6 +474,16 @@ public final class ItemHooks {
         return Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb()).withInsertion(mark));
     }
 
+    private void insertMenuLines(int slot, List<Component> lines) {
+        var menu = state.menu().orElse(null);
+        if (menu == null || lines.isEmpty()) return;
+        var item = menu.item(slot).orElse(null);
+        if (item == null) return;
+        var extra = tooltips.menuLines(menu, item);
+        if (extra.isEmpty()) return;
+        LoreSplice.insertMenuLines(lines, item.lore(), extra, Component::getString, added -> line(added, null));
+    }
+
     private void drawSlots(Screen screen, GuiGraphicsExtractor graphics) {
         Id before = CostMeter.enter(COST);
         try {
@@ -525,7 +543,7 @@ public final class ItemHooks {
                             .flatMap(slot -> overlays.menuSlotDecoration(slot, menu.get()));
                     if (overlay.isPresent()) {
                         draw(graphics, font, widget, stack, overlay.get());
-                        continue;
+                        if (overlay.get().outline().isEmpty()) continue;
                     }
                 }
                 Optional<SkyblockItem> item = bridge.read(stack);
@@ -576,6 +594,13 @@ public final class ItemHooks {
     private static void draw(GuiGraphicsExtractor graphics, Font font, int x, int y, ItemStack stack,
                              SlotDecoration decoration) {
         int count = stack.getCount();
+        if (decoration.outline().isPresent()) {
+            int color = decoration.outline().getAsInt();
+            graphics.fill(x - 1, y - 1, x + 17, y, color);
+            graphics.fill(x - 1, y + 16, x + 17, y + 17, color);
+            graphics.fill(x - 1, y, x, y + 16, color);
+            graphics.fill(x + 16, y, x + 17, y + 16, color);
+        }
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
         }

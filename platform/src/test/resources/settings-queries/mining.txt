@@ -86,3 +86,7 @@ glacite tunnels map > mining.tunnels_map
 way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass
 gemstone locations crystal hollows > mining.hollows_veins
+mute mining sounds > mining.quiet
+wolf panting > mining.quiet
+mute metal detector > mining.quiet
+organ donor pings > mining.quiet

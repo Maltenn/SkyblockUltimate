@@ -18,5 +18,8 @@ public final class HollowsPatterns {
             "\\[NPC] (?<npc>Golden Dragon|Odawa|Xalx): .+",
             "[NPC] Golden Dragon: ...", "[NPC] Odawa: ...", "[NPC] Xalx: ...");
     public static final TextPattern CORLEONE = TextPattern.of("mob.mining.corleone", "Boss Corleone", "Boss Corleone");
-    public static final List<TextPattern> ALL = List.of(AREA, NPC, CORLEONE);
+    public static final TextPattern HEAT = TextPattern.of("sidebar.mining.heat",
+            "\\s*Heat:\\s*(?<heat>IMMUNE|[0-9]+)\\s*♨?\\s*",
+            "Heat: IMMUNE", "Heat: 14♨", "Heat: 0♨", "Heat: 90");
+    public static final List<TextPattern> ALL = List.of(AREA, NPC, CORLEONE, HEAT);
 }

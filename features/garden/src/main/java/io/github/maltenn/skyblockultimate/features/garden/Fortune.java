@@ -41,7 +41,7 @@ public final class Fortune implements Feature {
     private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
     private static final ValueKey<Double> COST = ValueKey.of("garden.plot_next_cost", Double.class);
     private static final ValueKey<Long> COMPOST = ValueKey.of("garden.plot_next_compost", Long.class);
-    private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(SkyblockValues.ARMOR_HELMET,
+    static final List<ValueKey<SkyblockItem>> ARMOR = List.of(SkyblockValues.ARMOR_HELMET,
             SkyblockValues.ARMOR_CHESTPLATE, SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS);
     private static final Id CHANGED = Id.of(ID + "_changed");
     private static final Id CUT = Id.of(ID + "_penalty");

@@ -17,8 +17,19 @@ import java.util.OptionalInt;
  */
 @Experimental
 public record SlotDecoration(Optional<String> text, int textRgb, OptionalInt highlight,
-                             Optional<String> corner, int cornerRgb) {
+                             Optional<String> corner, int cornerRgb, OptionalInt outline) {
+    public SlotDecoration(Optional<String> text, int textRgb, OptionalInt highlight,
+                          Optional<String> corner, int cornerRgb) {
+        this(text, textRgb, highlight, corner, cornerRgb, OptionalInt.empty());
+    }
+
+    /** An independent border that leaves item text and counts visible. */
+    public static SlotDecoration outline(int argb) {
+        return new SlotDecoration(Optional.empty(), 0, OptionalInt.empty(), Optional.empty(), 0, OptionalInt.of(argb));
+    }
+
     public SlotDecoration {
+        Objects.requireNonNull(outline);
         Objects.requireNonNull(text, "text");
         Objects.requireNonNull(highlight, "highlight");
         Objects.requireNonNull(corner, "corner");
@@ -34,12 +45,12 @@ public record SlotDecoration(Optional<String> text, int textRgb, OptionalInt hig
     }
 
     public SlotDecoration withCorner(String corner, int rgb) {
-        return new SlotDecoration(text, textRgb, highlight, Optional.of(corner), rgb);
+        return new SlotDecoration(text, textRgb, highlight, Optional.of(corner), rgb, outline);
     }
 
     /** Whether the second corner is all there is. */
     public boolean cornerOnly() {
-        return corner.isPresent() && text.isEmpty() && highlight.isEmpty();
+        return corner.isPresent() && text.isEmpty() && highlight.isEmpty() && outline.isEmpty();
     }
 
     public static SlotDecoration text(String text, int rgb) {

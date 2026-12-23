@@ -4167,3 +4167,20 @@ tracker JSON took 1.98 ms median and 14.16 ms at the 95th percentile in one load
 two-worker build measured 0.80 ms median and 1.53 ms at the 95th percentile. The tracker
 normally produces the JSON later after changes settle. This is a synthetic client-thread
 measurement, not live frame timing.
+
+## Pet gear, Pocket Sacks and calendar times
+
+The top left of a pet shows its held item. ES means Exp Share, TB Tier Boost, LC Lucky Clover,
+TX Textbook, MR Minos Relic, DS Dwarf Turtle Shelmet, CP Crochet Tiger Plushie, AR Antique
+Remedies and GB Green Bandana. Other items take initials from the price catalogue or, while
+it loads, the item ID. The level sits at bottom right. On a stack the count keeps that corner
+and the level takes priority over gear. A green 1, 2 or 3 on a sack counts Pocket Sack upgrades.
+Zero, fractional and out-of-range counts stay blank.
+
+The equipped pet has a thin outline that leaves both labels visible. The outline follows menu
+changes, including a new selection, search results and paged menus. Ambiguous matches stay blank.
+
+Hover a calendar event to see a grey local time under its countdown. An hour estimate reads
+"about Fri 9 PM" in a US locale. A more precise timer can show minutes. A matching scheduled
+event uses its exact boundary when consistent with the countdown. Month days show their local
+start under the day name. Opening the calendar provides a fresh time reference.

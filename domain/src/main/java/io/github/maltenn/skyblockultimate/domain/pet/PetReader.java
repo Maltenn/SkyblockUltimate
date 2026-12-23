@@ -51,7 +51,7 @@ public final class PetReader {
     private static final TextPattern NONE = TextPattern.of("tab.pet.none",
             "(?:None|No (?:active )?[Pp]et(?: equipped| summoned| selected)?[.!]?)", "None", "No pet selected", "No pet summoned!");
     /** The summoned pet's lore in the Pets menu. Source: SBO PetReader.kt, Skyblocker PetCache.java; OBSERVED */
-    private static final TextPattern ACTIVE = TextPattern.of("menu.pet.active", "Click to despawn!?", "Click to despawn!", "Click to despawn");
+    private static final TextPattern ACTIVE = io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.PET_ACTIVE;
     /** Source: SkyHanni PetStoragePatterns.kt, Skyblocker ItemUtilsTest.java; OBSERVED */
     private static final TextPattern ITEM = TextPattern.of("pet.item", "(?:Equip: .+ )?Held Item: (?<item>.+)",
             "Held Item: Poignant Lucky Clover", "Equip: [Lvl 200] Rose Dragon Held Item: Poignant Lucky Clover",

@@ -1692,6 +1692,52 @@ real drops. Check for false entries after reconciliation, sack delays against `S
 lobby reloads against `WARMUP_MS`, 26.4 equipment reads on Hypixel and hover name
 resolution through `idForName`.
 
+## My profit
+
+Use `/sbu profit new Gems`, then `/sbu profit add Gems Coal` or `/sbu profit add Gems held`.
+The first item saves the draft. Names may include spaces and run to 32 characters. Keep up to
+10 lists with 1–60 price keys each. Type two letters of an item name for up to 20 suggestions.
+Add **My profit** in `/sbu hud`. It starts hidden, follows the most recent gain in a matching
+list and goes quiet after three minutes. Click to cycle lists with results. Hold the details
+key for counts, values, active time and unpriced items.
+
+| After `/sbu profit` | Effect |
+| --- | --- |
+| `list` | Show names, widget ids, price choices, items and any skipped settings |
+| `add Gems <name or id>`, `drop Gems <item>` | Edit the list. Use delete for its last item |
+| `here Gems`, `anywhere Gems` | Add this island and current area, or remove all place limits |
+| `price Gems offer`, `price Gems Coal 12.5` | Revalue all counts, for the list or one item |
+| `reset Gems` | Start a fresh session on this profile and keep lifetime counts |
+| `copy Gems`, `paste` | Copy a local `sbu-profit1:` Base64 JSON code or import under a free name. Limit 16 KiB, configuration only, never executed or sent |
+| `delete Gems` | Repeat within ten seconds. Clears this profile's totals and retires the id |
+
+All values are **before tax**. `sell` uses instant Bazaar sell, `offer` the lowest sell offer,
+`bin` lowest BIN, `npc` NPC sell, and a positive number fixes coins per item. `default` follows
+profile valuation (NPC on Ironman). A missing source falls back to that valuation with a
+`~` on the item. A `?` and the unpriced count identify omissions from the sum.
+
+`everyday.custom_profit.trackers` is a strict JSON list. For example, this tracks two items
+on all of the Dwarven Mines and in one Hub area. Live mode `mining_3` maps to `dwarven_mines`.
+The command also keeps deleted ids as `{"retired":"gems"}` entries. Leave those in place.
+
+```json
+[{"id":"ore","name":"Ore","price":"default","items":{"COAL":"inherit","DIAMOND":"offer"},"places":{"dwarven_mines":[],"hub":["Coal Mine"]}}]
+```
+
+Inventory gains count where they happen. Transfers, withdrawals and quick drop/re-pick pairs
+can correct them elsewhere. Menu buys never contribute. A delayed sack report uses its own
+time window, including time before travel. Unreadable or abbreviated reports mark the session
+**at least**. If you list the compacted product, raw counts consumed in the conversion come
+out of the session, down to zero. With only raw listed, you keep the raw gains.
+
+**Follow-up for the manager.** Add a settings editor, purse gains (mob coins and bounties),
+manual costs and count edits, Today and other periods, direct Hunting Box deposits, chat-only
+drops and Supercraft reconciliation. A Supercraft into sacks may currently count as a gain.
+
+**Live checks pending.** Track one ore, mine for two minutes and compare after the sack message.
+Record a warp, a personal compactor and one Supercraft. Check the delay across travel, whether
+loss and product arrive on the same tick and whether Supercraft appears in sack reports.
+
 ## Griffin pet check (#400)
 
 `everyday.griffin_check` is on by default in the Hub. Legendary is the default target because

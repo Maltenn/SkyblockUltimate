@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.PuzzleStatus.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -25,6 +26,7 @@ class PuzzleStatusTest {
     private final List<Map<String, Object>> solves = new ArrayList<>();
     private final List<Map<String, Object>> losses = new ArrayList<>();
     private final List<Map<String, Object>> clears = new ArrayList<>();
+    private final List<Map<String, Object>> drafts = new ArrayList<>();
 
     @BeforeEach
     void start(@TempDir Path folder) {
@@ -35,6 +37,7 @@ class PuzzleStatusTest {
         triggers.listen(Id.of("dungeon.puzzle_solved"), solves::add);
         triggers.listen(Id.of("dungeon.puzzle_lost"), losses::add);
         triggers.listen(Id.of("dungeon.puzzles_cleared"), clears::add);
+        triggers.listen(Id.of("dungeons.draft_available"), drafts::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
     }
@@ -56,6 +59,82 @@ class PuzzleStatusTest {
 
     private String card() {
         return values.get(CARD).orElseThrow().toString();
+    }
+
+    @Test
+    void draftOnlyForNewLossesAndInventoryWins() {
+        elapsed(12);
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(stock(3, true, System.currentTimeMillis()));
+        assertEquals(3L, values.get(DRAFTS).orElseThrow());
+        String fail = PuzzlePatterns.LOST.examples().getFirst();
+        game.accept(DungeonsTest.chat("Party > Bob: " + fail));
+        assertTrue(drafts.isEmpty());
+        game.accept(DungeonsTest.chat(fail));
+        game.accept(DungeonsTest.chat(fail));
+        assertEquals(List.of(Map.of("puzzle", "Tic Tac Toe", "player", "Webhead1104", "where", "sacks")), drafts);
+        assertTrue(game.alerts().stream().anyMatch(s -> s.contains("Tic Tac Toe failed · Architect's First Draft in your sacks (3)")));
+        game.kernel().events().post(new InventorySnapshot(Map.of(1, item(DungeonStock.DRAFT))));
+        assertEquals(1L, values.get(DRAFTS).orElseThrow());
+        game.accept(DungeonsTest.chat(PuzzlePatterns.QUIZ_LOST.examples().getFirst()));
+        assertEquals(2, drafts.size());
+        assertEquals(Map.of("puzzle", "Quiz", "player", "Player1", "where", "inventory"), drafts.getLast());
+        assertTrue(game.alerts().stream().anyMatch(s -> s.endsWith("Quiz failed · Architect's First Draft in your inventory")));
+        sacks.clear();
+        game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
+        assertTrue(values.get(DRAFTS).isEmpty());
+        game.accept(DungeonsTest.chat(fail));
+        assertEquals(2, drafts.size());
+    }
+
+    static SkyblockItem item(String id) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    private static SackStock stock(long count, boolean exact, long time) {
+        return new SackStock(List.of(new SackStock.Entry("Architect's First Draft",
+                Optional.of(DungeonStock.DRAFT), count, exact, time)));
+    }
+
+    @Test
+    void uncertainStockAndEmptyInventoryStayQuiet() {
+        var sacks = values.publish(SackStock.STOCK);
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        long now = System.currentTimeMillis();
+        for (var reading : List.of(stock(3, false, now), stock(2, true, -1),
+                stock(2, true, now - DungeonStock.MAX_AGE - 1))) {
+            sacks.set(reading);
+            assertTrue(values.get(DRAFTS).isEmpty());
+        }
+        game.accept(DungeonsTest.chat(PuzzlePatterns.LOST.examples().getFirst()));
+        sacks.set(stock(0, true, now));
+        assertEquals(0L, values.get(DRAFTS).orElseThrow());
+        game.accept(DungeonsTest.chat(PuzzlePatterns.QUIZ_LOST.examples().getFirst()));
+        assertTrue(drafts.isEmpty());
+    }
+
+    @Test
+    void noDraftForHistoryBossOrDisabledSetting() {
+        game.services().setInventory(match -> match.test(item(DungeonStock.DRAFT)));
+        elapsed(20);
+        tab("Quiz: [✖] (Bob)", "Tic Tac Toe: [✦]");
+        game.accept(DungeonsTest.chat(PuzzlePatterns.QUIZ_LOST.examples().getFirst()));
+        assertTrue(drafts.isEmpty());
+        game.accept(DungeonsTest.chat(SplitCues.ENTRY.examples().getFirst()));
+        game.accept(DungeonsTest.chat(PuzzlePatterns.LOST.examples().getFirst()));
+        assertTrue(drafts.isEmpty());
+        game.warp("m77CK", "dungeon", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        tab("Quiz: [✖] (Bob)", "Tic Tac Toe: [✖]");
+        assertTrue(drafts.isEmpty());
+        elapsed(30);
+        elapsed(1);
+        settings.set(DRAFT, false);
+        game.accept(DungeonsTest.chat(PuzzlePatterns.LOST.examples().getFirst()));
+        assertTrue(drafts.isEmpty());
+        settings.set(DRAFT, true);
+        game.accept(DungeonsTest.chat(PuzzlePatterns.QUIZ_LOST.examples().getFirst()));
+        assertEquals("inventory", drafts.getFirst().get("where"));
     }
 
     @Test

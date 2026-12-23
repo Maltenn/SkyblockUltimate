@@ -221,6 +221,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
+| [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
@@ -425,6 +426,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `both`, default `secrets`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
+| [Finished runs](dungeons.md#croesus-dungeonscroesus-216) | `dungeon.croesus_finished` counts exhausted Catacombs runs on the current Croesus page and clears on close | `dungeons.croesus.finished` defaults to `dim`, or choose `keep` |
+| [Architect's First Draft](dungeons.md#puzzle-status-dungeonspuzzle_status) | `dungeon.drafts_owned` gives the known count at the preferred location (inventory first, then sacks). `dungeons.draft_available` carries `puzzle`, `player`, `where` (`inventory` or `sacks`) | `dungeons.puzzle_status.draft` defaults on |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
 | [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room, and the rare room once you enter it | `dungeons.rare_room.enabled`, `.alert`, `.rooms`, `.share` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
@@ -1742,6 +1745,14 @@ Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
 `pet.max_level` (`name`, `level`, `previous`).
 
+Use `/sbu profit list` to find the id for `/sbu widget add Mine {profit.gems.coins:short}`.
+For each saved list, `profit.<id>.coins`, `.per_hour`, `.items` and `.total` give session
+coins before tax, coins per active hour, session item count and lifetime coins on this profile.
+Unpriced items contribute to counts only. Deleting the list withdraws its values.
+The local `everyday.custom_profit_gain` trigger supplies `tracker` (id), `item`, `item_id`,
+`count` and `value` (coins or `?`). A later transfer can correct a gain. For an optional notice,
+try `/sbu rule add gems trigger everyday.custom_profit_gain if tracker == "gems" do chat "{count} × {item} worth {value}"`.
+
 Pickup rules can listen for `pickup.item`, `pickup.lost` (with `removed` on) and
 `pickup.valuable` (one gain reaching a positive `alert_value`). Use `item_id`, `item`,
 signed `count` and `value`, or `source` (`inventory` or `sacks`). For a Recombobulator
@@ -1852,6 +1863,7 @@ Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `min
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from` and `step`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
 `diana.route_warp_suggested` (`warp`, `kind`, `saving`, `distance`) fires once per stop and warp with two or more stops. The first route after activation or a server or island change stays silent.
 Diana chains supply `diana.chain_dug` (`index`, `length`, `active`, Boolean `started`), `diana.chain_finished` (`length`, `minutes` since first seen, `active`) and `diana.chain_failed` (`reason` of `death` or `expired`, `index`, `length`, `active`).
+`world.diana_spade_due` fires once with the [spade reminder](combat-fishing.md#spade-reminder). Its `length` is 4 or 8 when shown in chat and omitted for a counterless completion. `diana.spade_due` is true from that line until the next cast, dig or session reset.
 Diana guesses supply `diana.burrow_guessed` (`x`, `y`, `z`, `exact`, `radius`, `distance`, `points`, `source`, `candidate` starting at 1) and `diana.guess_cleared` (`x`, `y`, `z`, `reason` of `found`, `dug`, `disproven`, `invalid`, `replaced` or `expired`). Resets are silent.
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
 Under `world.diana_rare.`, `lootshare` and `lootshare_alert` default on. `lootshare_percent` sets the target percentage of maximum health (1.0, range 0.1–10, SBO and Skysoft, unverified).
@@ -2311,6 +2323,18 @@ while the profile is unknown. A saved observation fires `items.island_chest_save
 numeric `used` and `free` slot counts and boolean `double`. The experimental
 `IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
 There is no HUD card or alert.
+## Garden tool values
+
+[Mantid and quiet tools](garden.md#mantid-and-quiet-tools) start off. `garden.mantid_stacks`
+counts active stacks. `garden.mantid_next_seconds` (rounded up) and `garden.mantid_next_count`
+describe the earliest group and clear at zero stacks. `garden.mantid_ending` supplies `count`
+ending within 30 seconds and `stacks` in total. It follows the farming, armor, threshold and
+five-minute checks even if the built-in line is switched off.
+
+`garden.quiet_available` reports hook health. `garden.quiet_active` means at least one filter
+currently applies. `garden.quiet_muted` and `garden.quiet_muted_total` count suppressed plays
+for this session and across sessions on this profile.
+
 ## Garden income
 
 Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
@@ -2338,3 +2362,14 @@ Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smolde
 ### Party outlines
 
 `combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.
+
+### Pet slots and local calendar times
+
+All four controls start on. In Slot text, open More for Held pet item
+(`items.slot_text.pet_item`) and Pocket Sacks (`items.slot_text.pocket_sacks`).
+Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
+(`items.calendar_time`) uses the computer's time zone and regional clock format.
+These controls add no HUD cards, alerts or input actions.
+### Quieter mining sounds
+
+Enable `mining.quiet` for `mining.heat` (zero for IMMUNE, absent without the line), `mining.quiet_available` (playback support) and `mining.quiet_active` (a filter is armed). `mining.muted` counts suppressed plays this session and `mining.muted_total` keeps the profile total. `mining.mineshaft_corpses_left` now reports zero on confirmed completion and disappears when the count is unknown.

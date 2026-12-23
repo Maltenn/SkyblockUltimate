@@ -43,4 +43,9 @@ public interface SkyblockState {
     default List<String> menuTooltip(int slot) {
         return List.of();
     }
+
+    /** Plain text of crossed-out spans in this slot's lore, in order. Empty if styles are unavailable. */
+    default List<String> struckLore(int slot) {
+        return List.of();
+    }
 }
