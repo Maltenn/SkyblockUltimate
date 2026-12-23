@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.social.PlayerEntry;
 import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
@@ -73,19 +75,19 @@ public final class SocialPlayersHook {
         return 0;
     }
 
-    public static boolean join(PlayerInfo info) {
+    /** True when the game must not add a row itself. An ordinary join keeps the list and its scroll position. */
+    public static boolean join(PlayerInfo info, Collection<PlayerEntry> rows) {
         try {
             if (!enabled()) return false;
-            var client = Minecraft.getInstance();
-            var connection = client.getConnection();
-            var id = info.getProfile().id();
-            if (!(client.gui.screen() instanceof SocialInteractionsScreen screen) || connection == null
-                    || connection.getPlayerInfo(id) == null) return false;
-            // Tab filler can arrive in bursts. Avoid rebuilding every row for a discarded join.
-            if (!excluded(Set.of(id)).isEmpty()) return true;
-            // 26.4 inserts into the connection before notifying the screen. Re-evaluate aliases
-            // as a group, including when a real player replaces a previously seen alias.
-            screen.refreshLists();
+            var profiles = profiles();
+            var shown = rows.stream().map(PlayerEntry::playerId).toList();
+            var result = profiles == null ? SocialProfiles.Join.ADD : SocialProfiles.join(shown,
+                    info.getProfile().id(), profiles.names(), profiles.protectedId());
+            if (result == SocialProfiles.Join.ADD) return false;
+            if (result == SocialProfiles.Join.REBUILD) {
+                if (!(Minecraft.getInstance().gui.screen() instanceof SocialInteractionsScreen screen)) return false;
+                screen.refreshLists();
+            }
             return true;
         } catch (RuntimeException | LinkageError failure) {
             registry.report(false);
@@ -94,13 +96,21 @@ public final class SocialPlayersHook {
     }
 
     private static Set<UUID> excluded(Collection<UUID> ids) {
+        var profiles = profiles();
+        return profiles == null ? Set.of() : SocialProfiles.excluded(ids, profiles.names(), profiles.protectedId());
+    }
+
+    private record Profiles(Function<UUID, String> names, Predicate<UUID> protectedId) {}
+
+    /** Null without a server. */
+    private static Profiles profiles() {
         var client = Minecraft.getInstance();
         var connection = client.getConnection();
-        if (connection == null) return Set.of();
+        if (connection == null) return null;
         var reports = client.getReportingContext();
         var signed = SocialInteractionsPlayerList.collectProfilesFromChatLog(reports.chatLog());
         var seen = connection.getSeenPlayers();
-        return SocialProfiles.excluded(ids, id -> {
+        return new Profiles(id -> {
             var info = connection.getPlayerInfo(id);
             if (info == null) info = seen.get(id);
             return info == null ? null : info.getProfile().name();
