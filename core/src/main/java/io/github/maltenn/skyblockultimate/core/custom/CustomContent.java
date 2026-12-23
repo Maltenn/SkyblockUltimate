@@ -34,11 +34,12 @@ import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -70,9 +71,10 @@ public final class CustomContent {
     public static final int MAX_LINES = 20;
     public static final int MAX_CHAT_LINE = 1_000;
     public static final int SAVE_DELAY_TICKS = 20;
+    static final int RETRY_TICKS = 600;
     private static final Id OWNER = Id.of("core.custom");
     private static final Pattern WIDGET_ID = Pattern.compile("[a-z0-9_]{1,32}");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().serializeNulls().create();
 
     /**
      * A custom HUD widget. Its HUD id is {@code custom.<id>}, so it keeps its place when the player gives it
@@ -259,6 +261,12 @@ public final class CustomContent {
     private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
+    private int retryTicks;
+    private int revision;
+    /** What the file holds as far as we know. Anything else in it is kept beside it before we write. */
+    private volatile byte[] known;
+    private volatile String saveFailure = "";
+    private volatile String notice = "";
 
     /** One entry of the file: {@code key} is null when it could not be read. */
     private static final class Stored {
@@ -274,6 +282,10 @@ public final class CustomContent {
             this.known = known;
         }
 
+        /** Of these fields the first one found counts, so a changed one must not leave another behind. */
+        private static final List<Set<String>> ONE_OF = List.of(Set.of("chatContains", "chatMatches", "trigger"),
+                Set.of("sound", "sound_choice"));
+
         /** The entry with only the fields changed that differ from what was read. */
         JsonElement write(JsonObject now) {
             if (raw == null) return now;
@@ -285,6 +297,9 @@ public final class CustomContent {
                 if (Objects.equals(known.get(name), now.get(name))) continue;
                 if (now.has(name)) out.add(name, now.get(name));
                 else out.remove(name);
+                for (Set<String> group : ONE_OF) {
+                    if (group.contains(name)) group.stream().filter(other -> !now.has(other)).forEach(out::remove);
+                }
             }
             return out;
         }
@@ -300,7 +315,7 @@ public final class CustomContent {
         this.file = Objects.requireNonNull(file);
         Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
-        saves = new SaveSlot(io, e -> problems.accept("Custom widgets and rules could not be saved: " + e));
+        saves = new SaveSlot(io, this::saveFailed, this::write);
     }
 
     /** Starts listening for chat and triggers and shows the widgets. Call once at startup. */
@@ -450,6 +465,10 @@ public final class CustomContent {
         rules.clear();
         rules.putAll(next);
         ruleEntries.stream().filter(e -> before.equals(e.key)).forEach(e -> e.key = rule.name());
+        // The last entry with a name counts when the file is read, so an unused one goes to the front.
+        List<Stored> unused = ruleEntries.stream().filter(e -> e.key == null && rule.name().equals(nameOf(e.raw))).toList();
+        ruleEntries.removeAll(unused);
+        ruleEntries.addAll(0, unused);
         Instant last = lastFired.remove(before);
         if (last != null) lastFired.put(rule.name(), last);
         changed();
@@ -479,8 +498,19 @@ public final class CustomContent {
 
     /** How many entries of the file could not be read. They stay in it as they are. */
     public int unreadable() {
-        return (int) java.util.stream.Stream.concat(widgetEntries.stream(), ruleEntries.stream())
-                .filter(e -> e.key == null).count();
+        return (int) (java.util.stream.Stream.concat(widgetEntries.stream(), ruleEntries.stream())
+                .filter(e -> e.key == null).count()
+                + java.util.stream.Stream.of("widgets", "rules").filter(name -> odd(root, name)).count());
+    }
+
+    /** Goes up with every change, so a screen knows when somebody else made one. */
+    public int revision() {
+        return revision;
+    }
+
+    /** What the player should know about the file in one short line, or empty. */
+    public String notice() {
+        return saveFailure.isEmpty() ? notice : "Could not save yet, trying again";
     }
 
     private Function<String, Object> lookup(Map<String, Object> fields) {
@@ -619,6 +649,7 @@ public final class CustomContent {
     private void changed() {
         dirty = true;
         quietTicks = 0;
+        revision++;
     }
 
     /** Call once per client tick. Starts a save when changes have settled. */
@@ -628,6 +659,41 @@ public final class CustomContent {
             dirty = false;
             saves.later(file, json.getBytes(UTF_8));
         }
+        if (!saveFailure.isEmpty() && ++retryTicks >= RETRY_TICKS) {
+            retryTicks = 0;
+            saves.retry();
+        }
+    }
+
+    private void saveFailed(Exception e) {
+        // Tried again and again: once is enough in the log.
+        if (!e.toString().equals(saveFailure)) problems.accept("Custom widgets and rules could not be saved: " + e);
+        saveFailure = e.toString();
+    }
+
+    /** On the writing thread. A file that is not the one we read or wrote last is kept beside ours. */
+    private void write(Path to, byte[] content) throws IOException {
+        byte[] there;
+        try {
+            there = Files.readAllBytes(to);
+        } catch (NoSuchFileException none) {
+            there = null;
+        }
+        if (there != null && !Arrays.equals(there, known) && !Arrays.equals(there, content)) {
+            setAside("changed", "custom.json was changed outside the game");
+        }
+        AtomicFiles.write(to, content);
+        known = content;
+        saveFailure = "";
+    }
+
+    /** Renames the file, so neither the next save nor its backup copy can replace what it holds. */
+    private void setAside(String why, String what) throws IOException {
+        Path to = file.resolveSibling("custom." + why + ".json");
+        for (int i = 2; Files.exists(to); i++) to = file.resolveSibling("custom." + why + "-" + i + ".json");
+        Files.move(file, to);
+        notice = "Kept a copy: " + to.getFileName();
+        problems.accept(what + ". That version is kept as " + to.getFileName());
     }
 
     /** Saves pending changes now. For shutdown. */
@@ -643,21 +709,37 @@ public final class CustomContent {
     /** Loads the file, if there is one. Entries that are not valid are skipped and reported. */
     public void load() {
         thread.check("CustomContent.load");
+        byte[] main = null;
         try {
-            Optional<byte[]> bytes = AtomicFiles.read(file, CustomContent::isReadable);
-            if (bytes.isEmpty()) {
-                if (Files.exists(file)) {
-                    // The next save writes a new file, so the damaged one stays beside it.
-                    Files.copy(file, file.resolveSibling("custom.damaged.json"), StandardCopyOption.REPLACE_EXISTING);
-                    problems.accept("custom.json could not be read; custom widgets and rules are empty. "
-                            + "It is kept as custom.damaged.json");
-                }
-                return;
-            }
-            loadJson(new String(bytes.get(), UTF_8));
+            main = Files.readAllBytes(file);
+        } catch (NoSuchFileException none) {
+            // A first start, or a crash while a damaged file was replaced. Then there is a backup.
         } catch (IOException e) {
+            // Perhaps another program holds it. It is still there, and kept before we ever write.
             problems.accept("custom.json could not be read: " + e);
         }
+        if (main != null && isReadable(main)) {
+            String text = new String(main, UTF_8);
+            loadJson(text);
+            // With comments, a field twice or broken letters a save would lose something: a copy is kept then.
+            known = plain(GSON.toJson(root)).equals(plain(text)) ? main : null;
+            return;
+        }
+        try {
+            if (main != null) setAside("damaged", "custom.json could not be read");
+        } catch (IOException e) {
+            problems.accept("custom.json could not be read or renamed: " + e);
+        }
+        try {
+            Optional<byte[]> backup = AtomicFiles.read(AtomicFiles.backupOf(file), CustomContent::isReadable);
+            if (backup.isPresent()) loadJson(new String(backup.get(), UTF_8));
+        } catch (IOException e) {
+            problems.accept("custom.json.bak could not be read: " + e);
+        }
+    }
+
+    private static String plain(String json) {
+        return json.replaceAll("\\s+", "");
     }
 
     static boolean isReadable(byte[] bytes) {
@@ -702,6 +784,14 @@ public final class CustomContent {
         entries.stream().filter(e -> key.equals(e.key)).forEach(e -> e.key = null);
     }
 
+    private static String nameOf(JsonElement raw) {
+        try {
+            return raw.getAsJsonObject().get("name").getAsString();
+        } catch (RuntimeException unknown) {
+            return null;
+        }
+    }
+
     static CustomWidget widgetFrom(JsonObject o) {
         List<Template> lines = new ArrayList<>();
         for (JsonElement line : array(o, "lines")) {
@@ -740,8 +830,11 @@ public final class CustomContent {
     }
 
     private static void put(JsonObject out, String name, List<Stored> entries, Function<String, JsonObject> now) {
-        if (entries.isEmpty() && out.has(name) && !out.get(name).isJsonArray()) return;
+        boolean odd = odd(out, name);
+        if (entries.isEmpty() && odd) return;
         JsonArray all = new JsonArray();
+        // Something other than a list stays, as an entry that cannot be read.
+        if (odd) all.add(out.get(name));
         for (Stored entry : entries) {
             all.add(entry.key == null ? entry.raw : entry.write(now.apply(entry.key)));
         }
@@ -785,6 +878,10 @@ public final class CustomContent {
             o.addProperty("cooldown", rule.cooldownSeconds());
         }
         return o;
+    }
+
+    private static boolean odd(JsonObject o, String name) {
+        return o.has(name) && !o.get(name).isJsonArray() && !o.get(name).isJsonNull();
     }
 
     private static JsonArray array(JsonObject o, String name) {

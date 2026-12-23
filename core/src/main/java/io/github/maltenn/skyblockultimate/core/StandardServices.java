@@ -154,6 +154,7 @@ import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Objects;
 import java.util.concurrent.Executor;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -676,14 +677,22 @@ public final class StandardServices {
 
     /** Saves everything pending, on the calling thread. For shutdown. */
     public void flush() {
-        trackers.flush();
-        pets.flush();
-        itemLooks.flush();
-        textRewrites.flush();
-        quivers.flush();
-        waypoints.flush();
-        paths.flush();
-        custom.flush();
+        flushAll(List.of(trackers::flush, pets::flush, itemLooks::flush, textRewrites::flush, quivers::flush,
+                waypoints::flush, paths::flush, custom::flush));
+    }
+
+    /** One that fails must not cost the player the data of the others. */
+    static void flushAll(List<Runnable> stores) {
+        RuntimeException failed = null;
+        for (Runnable store : stores) {
+            try {
+                store.run();
+            } catch (RuntimeException e) {
+                if (failed == null) failed = e;
+                else failed.addSuppressed(e);
+            }
+        }
+        if (failed != null) throw failed;
     }
 
     public TriggerRegistry triggers() {
