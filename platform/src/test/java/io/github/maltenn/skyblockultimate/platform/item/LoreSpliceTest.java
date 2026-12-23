@@ -22,6 +22,16 @@ class LoreSpliceTest {
                 "RARE", "Efficiency V"), lines);
     }
 
+    /** The game's styled lore is Lists.transform: each read builds new, equal lines (the first version compared identity). */
+    @Test
+    void loreThatIsRebuiltOnEveryReadIsStillFound() {
+        var lore = com.google.common.collect.Lists.transform(List.of("Efficiency 5", "RARE"), line -> new String(line));
+        var lines = new ArrayList<>(List.of("Book", "Efficiency V"));
+        lines.addAll(lore);
+        LoreSplice.removeVanilla(lines, lore, List.of("Efficiency V"));
+        assertEquals(List.of("Book", "Efficiency 5", "RARE"), lines);
+    }
+
     @Test
     void missingOrInterruptedServerLoreKeepsVanilla() {
         var lore = List.of(new String("Efficiency V"), "RARE");
