@@ -21,6 +21,7 @@ abstract class CulledNameMixin {
                     + "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"))
     private EntityRenderState sbu$name(LevelExtractor extractor, Entity entity, float partialTick,
                                        Operation<EntityRenderState> extract) {
+        NameTagTextHook.extracting();
         EntityRenderState state = extract.call(extractor, entity, partialTick);
         NameTagTextHook.culled(entity, state);
         return state;

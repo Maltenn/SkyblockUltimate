@@ -48,7 +48,7 @@ final class RoomMarkCommand implements ModCommands.Command {
         String lower = typed.toLowerCase(Locale.ROOT);
         if (lower.startsWith("set ")) {
             String before = typed.substring(0, typed.lastIndexOf(' ') + 1);
-            var used = Set.of(before.strip().toLowerCase(Locale.ROOT).split(" "));
+            var used = List.of(before.strip().toLowerCase(Locale.ROOT).split(" "));
             return LOOKS.stream().filter(w -> !used.contains(w)).map(w -> before + w).toList();
         }
         if (lower.startsWith("pack ")) return PACK_WORDS.stream().flatMap(w -> Stream.concat(Stream.of("pack " + w),

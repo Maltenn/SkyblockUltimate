@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.*;
 import java.util.*;
@@ -109,5 +111,43 @@ class MarksPageTest {
         click(page.children().getLast());
         assertNull(page.entry());
         assertTrue(draw().stream().anyMatch(s -> s.contains("Add one")));
+    }
+
+    @Test
+    void typingAfterAnotherMarkIsChosenGoesToThatMark() {
+        ((TextField) page.control("label")).requestFocus();
+        root.typed('x');
+        click(row(3));
+        assertEquals("b", page.entry().id());
+        root.typed('y');
+        assertEquals(List.of("a label ax", "b label by"), calls);
+        root.key(new KeyEvent(Key.DOWN, 0));
+        root.typed('z');
+        assertEquals("c label cz", calls.getLast());
+    }
+
+    @Test
+    void aChangeThatMovesAnotherFieldShowsThere() {
+        var now = new String[] {"k0", "k0"};
+        var linked = new MarksPage(new MarkList() {
+            public String title() { return "Altar"; }
+            public String hint() { return ""; }
+            public List<Entry> entries() {
+                return List.of(new Entry("a", "a", "", "", true, -1, List.of(
+                        new Field("kind", "Kind", Type.CHOICE, now[0], options(2)),
+                        new Field("shape", "Marker", Type.CHOICE, now[1], options(3)))));
+            }
+            public void set(String id, String field, String value) {
+                if (field.equals("kind")) now[0] = value;
+                now[1] = field.equals("kind") ? "k2" : value;
+            }
+            public void remove(String id) { }
+        });
+        var kind = linked.control("kind");
+        ((Segmented) kind).choose(1);
+        assertSame(kind, linked.control("kind"), "the control in use stays");
+        assertEquals("k2", ((Segmented) linked.control("shape")).value());
+        ((Segmented) linked.control("shape")).choose(0);
+        assertEquals("k0", now[1]);
     }
 }

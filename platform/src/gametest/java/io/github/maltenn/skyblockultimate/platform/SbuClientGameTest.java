@@ -3565,6 +3565,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         && stand.getCustomName().getString().equals("SbuSample"));
                 // What Entity Culling hands over for a mob behind a wall.
                 state.nameTag = stand.getDisplayName();
+                io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.extracting();
                 io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.culled(stand, state);
                 check("replacement on the name of a mob behind a wall", state.nameTag.getString().equals("Local"));
             } finally {

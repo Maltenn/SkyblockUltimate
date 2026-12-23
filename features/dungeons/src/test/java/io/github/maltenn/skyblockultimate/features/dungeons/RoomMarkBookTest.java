@@ -130,4 +130,39 @@ class RoomMarkBookTest {
         assertTrue(book.take("Altar", "trapped_chest", P.add(1, 0, 0), taken));
         assertFalse(book.take("Altar", "chest", P.add(0, 1, 0), new HashSet<>()));
     }
+
+    @Test void aPlacedMarkOnALearnedSecretOfItsKindSurvivesSaving() {
+        book.learn("Altar", "chest", P, taken, true);
+        book.place("Altar", P, "Behind the wall", "chest");
+        assertEquals(2, book.all().size());
+        var copy = new RoomMarkBook();
+        copy.load(book.save());
+        assertEquals(book.all(), copy.all());
+    }
+
+    @Test void aFullBookKeepsItsPackStates() {
+        book.use("Route");
+        for (String room : RoomMarkBook.ROOMS.stream().limit(25).toList())
+            for (int x = 0; x < 24; x++) book.place(room, new Vec3(x, 0, 0), "");
+        book.show("Route", false);
+        var copy = new RoomMarkBook();
+        copy.load(book.save());
+        assertEquals(600, copy.all().size());
+        assertFalse(copy.on("Route"));
+        assertEquals("Route", copy.current());
+    }
+
+    @Test void aPackImportedAgainAfterItWasClearedShows() {
+        var theirs = List.of(new RoomMark("Altar", "mark", 1, 0, 0, "", 0, "imported", RoomMarkLook.PLAIN, "Route"));
+        book.merge(theirs, true);
+        book.show("Route", false);
+        assertEquals(1, book.clear(null, "imported"));
+        book.merge(theirs, true);
+        assertTrue(book.on("Route"));
+    }
+
+    @Test void theirMineIsNeverASecondMine() {
+        book.merge(List.of(new RoomMark("Altar", "mark", 1, 0, 0, "", 0, "imported", RoomMarkLook.PLAIN, "mine")), true);
+        assertEquals(Map.of("Imported", 1), book.packs());
+    }
 }

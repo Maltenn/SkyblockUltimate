@@ -102,6 +102,7 @@ public final class MenuExtras {
     private ItemStack tipStack = ItemStack.EMPTY;
 
     private final MenuButtonsHost buttons;
+    private final TakenPress presses = new TakenPress();
 
     public MenuExtras(MenuSearchState search, MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
@@ -123,13 +124,12 @@ public final class MenuExtras {
             // The practice terminals are only the board: no search box and no tabs to hit by mistake.
             if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof ClientOnlyScreen)) {
                 search.menuOpen();
-                ScreenMouseEvents.allowMouseClick(screen).register(buttons::allowClick);
+                ScreenMouseEvents.allowMouseClick(screen).register(this::allowPress);
+                ScreenMouseEvents.allowMouseRelease(screen).register((current, event) -> presses.release(event.button()));
                 // 26.4 drains deferred tooltips before afterExtract. Keep every menu extra under them.
                 ScreenEvents.afterForeground(screen).register(this::draw);
                 ScreenKeyboardEvents.allowKeyPress(screen).register(this::allowKey);
                 ScreenKeyboardEvents.allowCharType(screen).register(this::allowChar);
-                ScreenMouseEvents.allowMouseClick(screen).register(this::allowClick);
-                ScreenMouseEvents.allowMouseClick(screen).register(this::allowPanelClick);
             }
         });
     }
@@ -202,6 +202,11 @@ public final class MenuExtras {
             return true;
         }
         return false; // typed from the key press (allowKey), so a character event must not add it twice
+    }
+
+    private boolean allowPress(Screen screen, MouseButtonEvent event) {
+        return presses.press(event.button(),
+                buttons.allowClick(screen, event) && allowClick(screen, event) && allowPanelClick(screen, event));
     }
 
     private boolean allowClick(Screen screen, MouseButtonEvent event) {
@@ -429,7 +434,10 @@ public final class MenuExtras {
         var part = panels.partAt((float) event.x() - panel.x(), (float) event.y() - panel.y());
         var local = part.flatMap(PanelPart::local);
         if (player == null || !player.containerMenu.getCarried().isEmpty()) {
-            return local.isEmpty(); // never drop a carried stack by pressing a local control
+            // Beside the menu a click throws the carried stack on the ground, so a card never lets one through.
+            var frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
+            return part.filter(p -> p.click().isPresent() || p.local().isPresent()).isEmpty()
+                    && frame != null && frame.contains((float) event.x(), (float) event.y());
         }
         if (local.isPresent()) {
             if (io.github.maltenn.skyblockultimate.platform.ui.MouseButtons.toolkit(event) == 0) {

@@ -777,7 +777,8 @@ recording. Older inventory deposited through a menu is matched against the next 
 
 The first purse and inventory snapshots and first sack summary after a warp establish baselines.
 Mushrooms and seeds use net sack changes and inventory gains, converting enchanted items to
-160 plain units. Overlapping quantities in the same sack interval count once. Mixed intervals
+160 plain units. Sack gains are rated over the 30 seconds before the last summary, whatever its length.
+Overlapping quantities in the same sack interval count once. Mixed intervals
 across tool or Cow changes are skipped. Loot lines identify excluded pest and Fever items.
 The last split is kept per profile and crop with its price source for future comparisons.
 See [customization](customization.md#garden-income) for switches and values.

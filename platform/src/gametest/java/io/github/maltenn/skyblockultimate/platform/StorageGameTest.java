@@ -93,6 +93,7 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         sent.clear();
         press("backpack 11", "sbu-storage-page-tip-" + gui);
         check.accept("a page button sends one command " + sent + at, sent.equals(List.of("backpack 11")));
+        carrying(at, sent);
 
         search("aotv sharp 7");
         context.waitTicks(4);
@@ -111,6 +112,27 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         check.accept("the Storage menu shows results" + at, clear());
         search("");
         close();
+    }
+
+    /** Beside a menu a click throws the stack on the cursor: a press on one of our own parts must not. */
+    private void carrying(String at, List<String> sent) {
+        context.waitTicks(20);
+        slot(9, InputConstants.MOUSE_BUTTON_LEFT);
+        int held = carried();
+        check.accept("a stack is on the cursor (" + held + ")" + at, held > 0);
+        sent.clear();
+        press("backpack 11", "sbu-storage-carrying-" + at.substring(at.length() - 1));
+        check.accept("a page button keeps the stack on the cursor" + at, carried() == held && sent.isEmpty());
+        context.computeOnClient(c -> mod.menuExtras().searchBox()).ifPresent(this::point);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+        check.accept("the search box keeps the stack on the cursor" + at, carried() == held);
+        slot(9, InputConstants.MOUSE_BUTTON_LEFT);
+        check.accept("the stack goes back into its slot" + at, carried() == 0);
+    }
+
+    private int carried() {
+        return context.computeOnClient(c -> c.player.containerMenu.getCarried().getCount());
     }
 
     private Rect bounds() {

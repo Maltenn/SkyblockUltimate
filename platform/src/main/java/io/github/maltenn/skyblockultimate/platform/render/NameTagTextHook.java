@@ -14,8 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import org.slf4j.LoggerFactory;
 
 public final class NameTagTextHook {
@@ -26,8 +26,8 @@ public final class NameTagTextHook {
     private static NameTagCache<Component> cache;
     private static NameTagCache<Component> playerCache;
     private static boolean failed;
-    private static int lastMob;
-    private static Component lastTag;
+    /** Our hook in the mob's renderer has seen the name of the mob being prepared. */
+    private static boolean seen;
 
     private NameTagTextHook() {}
 
@@ -50,17 +50,23 @@ public final class NameTagTextHook {
 
     /** What is drawn for a mob's name: our own version of it, and the very same object while nothing changes. */
     public static Component replace(Entity entity, Component original) {
+        seen = true;
         Component tag = UnseenWork.tag(entity, original);
-        Component replacement = UnseenWork.rewritten(tag, draw(entity, tag));
-        lastMob = entity.getId();
-        lastTag = replacement;
-        return replacement;
+        return UnseenWork.rewritten(tag, draw(entity, tag));
     }
 
-    /** For a name that did not come from the mob's renderer, as when another mod draws nothing but the name. */
+    /** Before anyone prepares the next mob. */
+    public static void extracting() {
+        seen = false;
+    }
+
+    /**
+     * For a name that did not come from the mob's renderer, as when another mod draws nothing but the name. A name
+     * that did is left alone, even when another mod changed it after us: ours must not go on twice. The renderer of
+     * item frames has a name of its own and never asks us.
+     */
     public static void culled(Entity entity, EntityRenderState state) {
-        if (state == null || state.nameTag == null || !(entity instanceof LivingEntity)
-                || lastTag == state.nameTag && lastMob == entity.getId()) return;
+        if (seen || state == null || state.nameTag == null || entity instanceof ItemFrame) return;
         try {
             state.nameTag = replace(entity, state.nameTag);
         } catch (RuntimeException | LinkageError e) {

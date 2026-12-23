@@ -210,6 +210,11 @@ public final class MenuTypes {
         return false;
     }
 
+    /** A vanilla chest, Ender Chest or Backpack by its built-in titles: its slots are the player's own items. */
+    public static boolean isStorage(String title) {
+        return STORAGE.stream().anyMatch(type -> type.pattern().compiled().matcher(title.strip()).matches());
+    }
+
     private MenuTypes() {
     }
 

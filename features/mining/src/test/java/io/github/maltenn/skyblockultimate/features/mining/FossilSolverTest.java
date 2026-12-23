@@ -251,4 +251,20 @@ class FossilSolverTest {
         assertEquals(Optional.empty(), FossilBoard.read(new io.github.maltenn.skyblockultimate.api.skyblock.Menu(
                 "unknown", "Fossil Excavator", Optional.empty(), 54, List.of())));
     }
+
+    @Test
+    void theLastTileIsNeverALostDig() {
+        open("Fossil Excavator");
+        long last = Long.lowestOneBit(place);
+        show(place & ~last, 3);
+        assertEquals(1, marked(FossilSolver.BEST).size());
+        // The tile is out, its progress line one dig behind.
+        var items = new ArrayList<SlotItem>();
+        var behind = tiles(place, tusk.tiles(), place & ~last, 2);
+        var after = tiles(place, tusk.tiles(), place, 2);
+        for (int i = 0; i < 54; i++) items.add(new SlotItem(i, after.get(i).itemId(), null, 1, after.get(i).name(), behind.get(i).lore()));
+        show(items);
+        nothing();
+        assertEquals(List.of(), lost);
+    }
 }

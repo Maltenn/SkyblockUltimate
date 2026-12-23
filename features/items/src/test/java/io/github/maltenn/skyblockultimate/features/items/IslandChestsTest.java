@@ -300,7 +300,10 @@ class IslandChestsTest {
         }
         assertEquals(256, chests().size());
         assertFalse(chests().stream().anyMatch(c -> c.includes(A.add(256, 0, 0))));
-        assertTrue(find("diamond").contains("limit"));
+        String answer = find("diamond");
+        assertTrue(answer.contains("limit"));
+        assertEquals(16, answer.lines().filter(line -> line.startsWith("Chest ") && line.contains(" blocks away")).count());
+        assertTrue(answer.startsWith("Total 256\n") && answer.contains("\n+240 more chests"), answer);
         assertFalse(find("diamond").contains("limit"));
         assertEquals(16, marks());
         assertTrue(game.services().worldShapes().shapes().stream().filter(Shape.Outline.class::isInstance)

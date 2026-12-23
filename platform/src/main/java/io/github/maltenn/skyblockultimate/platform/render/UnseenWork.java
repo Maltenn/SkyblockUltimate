@@ -331,9 +331,15 @@ public final class UnseenWork {
     /** The placed letters of a line of text in the world, those of the frame before when it is the same line. */
     public static Font.PreparedText letters(Font font, FormattedCharSequence line, float x, float y, int color,
             boolean shadow, int background, Supplier<Font.PreparedText> place) {
-        // The fonts' own plain white glyph is made anew whenever they are loaded again.
-        return LETTERS.letters(line, font, ((FontAccessor) font).sbu$provider().effect(),
-                new SteadyText.Look(x, y, color, shadow, background), place);
+        Object glyphs;
+        try {
+            // The fonts' own plain white glyph is made anew whenever they are loaded again.
+            glyphs = ((FontAccessor) font).sbu$provider().effect();
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return place.get();
+        }
+        return LETTERS.letters(line, font, glyphs, new SteadyText.Look(x, y, color, shadow, background), place);
     }
 
     /** Not for scrambled text, which changes every frame, nor for player heads, whose skin may still be loading. */

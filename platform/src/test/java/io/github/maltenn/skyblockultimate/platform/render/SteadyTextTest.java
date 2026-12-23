@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -73,5 +74,14 @@ class SteadyTextTest {
         text.frame();
         Object kept = letters("name", LOOK);
         assertNotSame(kept, letters("name", FONT, new Object(), LOOK));
+    }
+
+    @Test
+    void aFadingLineDoesNotPileUpItsOldLooks() {
+        for (int frame = 0; frame < 500; frame++) {
+            letters("fading", new SteadyText.Look(-10, 0, frame, false, 0));
+            text.frame();
+        }
+        assertTrue(text.size() <= SteadyText.LOOKS, "kept " + text.size());
     }
 }

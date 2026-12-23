@@ -401,4 +401,10 @@ class RoomMarksTest {
         opened.show("Route", true);
         assertEquals(saved, settings.get(RoomMarks.SAVED), "an editor left open over a warp writes nothing");
     }
+
+    @Test void suggestionsSurviveARepeatedWord() {
+        var commands = game.services().modCommands();
+        assertTrue(commands.suggest("room set red red ").contains("room set red red box"));
+        assertTrue(commands.suggest("room set   ").contains("room set   box"));
+    }
 }

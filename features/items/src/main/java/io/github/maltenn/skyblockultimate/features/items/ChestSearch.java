@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Locale;
 
 final class ChestSearch {
+    /** Marks in the world and chests in the answer. Every line more pushes older chat away. */
+    private static final int MOST = 16;
     private static final int BLUE = 0xff55bbff;
     private final String[] words;
     private final long now;
@@ -59,7 +61,7 @@ final class ChestSearch {
         }
         if (feet != null) hits.sort(Comparator.comparingDouble(h -> h.chest().center().distanceTo(feet)));
         var lines = new StringBuilder();
-        for (Hit hit : hits) {
+        for (Hit hit : hits.subList(0, Math.min(MOST, hits.size()))) {
             Chest chest = hit.chest();
             Vec3 p = chest.min();
             lines.append("\nChest ");
@@ -67,6 +69,7 @@ final class ChestSearch {
             else lines.append(Math.round(chest.center().distanceTo(feet))).append(" blocks away");
             lines.append(" · ").append(hit.count()).append(" · ").append(age(chest.seenMillis()));
         }
+        if (hits.size() > MOST) lines.append("\n+").append(hits.size() - MOST).append(" more chests");
         for (var page : pages) {
             long count = page.entries().stream().filter(e -> matches(e.priceKey(), e.name())).mapToLong(e -> e.count()).sum();
             if (count <= 0) continue;
@@ -76,6 +79,6 @@ final class ChestSearch {
         }
         String text = total == 0 ? "No match in " + chests.size() + " chests, " + pages.size() + " storage pages."
                 : "Total " + total + lines;
-        return new Result(text, feet == null ? List.of() : hits.stream().limit(16).toList());
+        return new Result(text, feet == null ? List.of() : hits.stream().limit(MOST).toList());
     }
 }

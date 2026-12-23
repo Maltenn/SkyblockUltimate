@@ -16,7 +16,8 @@ import java.util.Map;
  * opening by charges, and off that list the tile that wins the most right away, step by step.
  */
 final class FossilPlan {
-    enum State { DIG, LOST, UNKNOWN }
+    /** {@code DONE}: every tile of it is out, whatever the progress line still says. */
+    enum State { DIG, LOST, DONE, UNKNOWN }
 
     /** @param chance how likely it is this fossil, 0 to 1 */
     record Odds(String name, double chance) {}
@@ -84,6 +85,9 @@ final class FossilPlan {
                 chance[tile] += fossils.get(f).weight() * n / total;
             }
             if (covered == places) certain |= 1L << tile;
+        }
+        if (found > 0 && java.util.Arrays.stream(chance).allMatch(c -> c == 0)) {
+            return new Plan(State.DONE, List.copyOf(odds), -1, 0, 0, 0, places, 1, 0);
         }
         int best;
         double finish;

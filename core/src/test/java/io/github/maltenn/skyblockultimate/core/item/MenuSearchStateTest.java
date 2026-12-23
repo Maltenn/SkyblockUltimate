@@ -37,4 +37,20 @@ class MenuSearchStateTest {
         state.menuClosed(30_000_000_000L, 10);
         assertTrue(state.text().isEmpty());
     }
+
+    @Test
+    void shownWordsWaitForTheirMenuEvenWhenNoneAreKept() {
+        MenuSearchState state = new MenuSearchState();
+        state.show("aotv");
+        state.menuClosed(0, 0);
+        state.menuClosed(1_000_000_000L, 0);
+        assertEquals("aotv", state.text(), "the page is still on its way");
+        state.menuOpen();
+        state.menuClosed(2_000_000_000L, 0);
+        assertTrue(state.text().isEmpty());
+        state.show("aotv");
+        state.menuClosed(10_000_000_000L, 0);
+        state.menuClosed(15_000_000_000L, 0);
+        assertTrue(state.text().isEmpty(), "no menu came");
+    }
 }
