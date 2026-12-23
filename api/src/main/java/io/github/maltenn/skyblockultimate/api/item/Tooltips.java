@@ -16,6 +16,22 @@ import java.util.Optional;
  */
 @Experimental
 public interface Tooltips {
+    /** Localized vanilla name without its numeral, including stored book enchantments. */
+    @Experimental
+    record VanillaEnchant(String name, int level, boolean singleLevel) { }
+
+    @Experimental
+    @FunctionalInterface
+    interface EnchantRule {
+        /** Return entries duplicated in the visible lore. Cached until the stack or rules change. */
+        java.util.Set<VanillaEnchant> hide(List<String> lore, List<VanillaEnchant> vanilla);
+    }
+
+    @Experimental
+    default Subscription filterEnchantments(Id owner, EnchantRule rule) {
+        return () -> { };
+    }
+
     /** Registers a lore writer only for stacks carrying a dye colour. */
     @Experimental
     default Subscription rewriteColored(Id owner, ColorRewriter rewriter) {
