@@ -15,6 +15,11 @@ import java.util.function.Supplier;
 /** Follows daily catalog replacements without a second download. */
 public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements ItemUpgrades {
     @Override
+    public List<UpgradeCost> salvages(String id) {
+        return catalog.get().salvages.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());
+    }
+
+    @Override
     public OptionalInt defaultColor(String id) {
         return catalog.get().appearance(id).map(ItemAppearance::dyeColor).orElseGet(OptionalInt::empty);
     }

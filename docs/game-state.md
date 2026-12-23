@@ -3668,6 +3668,21 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
 
+## Kuudra chest salvage
+
+On `kuudra` (`kuudras_hollow`), use the stack ID and stars from `upgrade_level`
+or legacy `dungeon_item_level`. On `crimson_isle`, Vesuvius rewards use the
+existing chest patterns and price name lookup. `menu.combat.kuudra_profit.star_token`
+is OBSERVED in Odin Vesuvius.kt (gold §6 ✪ counts one, light purple §d ✪ counts
+two). Colour retention in plain lore is UNVERIFIED. Uncoloured stars alone give no estimate.
+
+`ItemUpgrades.salvages` reads Hypixel's base returns. Only ESSENCE rows for
+CRIMSON count. Without catalogue returns, Odin's UNVERIFIED base armor estimates
+for 0–7 stars are 120, 138, 158, 182, 210, 240, 272 and 308. Salvage bonuses
+and starred catalogue yields remain UNVERIFIED. Direct drops use pet history
+and `foraging.attr_table` → `SHARD_LAVA_LEECH` (Skysoft pets.json and
+attribute_shards.json, Crimson and Essence of Crimson).
+
 ## Faction quests
 
 | Key | Confidence | Source and examples |

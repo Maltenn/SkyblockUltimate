@@ -7479,6 +7479,9 @@
             "Open the Free Chest, then the Paid Chest",
             "Claim the Paid Chest",
             "Open Vesuvius and a run with unclaimed chests",
+            "Optional Salvage Items preview. Never confirm salvage.",
+            "Note essence for clean armor, starred armor and Molten",
+            "Include Kuudra pet and Lava Leech shard levels",
             "Try a Paid Chest without its key if you can"
           ],
           "judge": [
