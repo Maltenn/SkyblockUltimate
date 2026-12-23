@@ -582,7 +582,25 @@ and line tests. Two fixed histories hold the last position and direction for
 each weapon. Settings changes and warps discard them. Both observation streams
 run normally. Savings start at engine insertion, after construction. Check
 `/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
+### Hide duplicate enchants
+
+`items.enchant_duplicates` runs only during item tooltips. Skip absent lore and hidden or empty
+enchantments. A weak stack cache stores hits and misses until the parsed item, enchantments,
+language, accepted lore edits or rules change. Repeat hovers compare component identities and
+the vanilla prefix without parsing lore text again. No tick work.
 
 ### Quieter mining sounds
 
 Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.
+
+### Clear shortbows
+
+`items.shortbow_overlay` has no timer, event or tick. The hook does nothing for a stack without a running cooldown. During one, it is a lookup per drawn stack without allocation. Lore is read once per item snapshot, and again only when the stack or the rules change.
+
+### Harp lane numbers
+
+`items.harp` compares the menu's known type and returns one of seven prebuilt marks: constant time
+per slot, no stack reading and no new objects per frame. `Tooltips.hideMenu` runs only for the slot
+under the pointer, through the optional slot tooltip hook that already existed, and reads the
+item's registry path before any tooltip is built. Without the hook tooltips stay visible;
+`/sbu diagnostics` shows it as Menu tooltip filters.

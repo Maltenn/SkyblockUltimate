@@ -66,6 +66,7 @@ class EverydayPatternsTest {
                 io.github.maltenn.skyblockultimate.api.item.AbilityLore.class,
                 ExtraStatPatterns.class, FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class, SpookyPatterns.class,
                 FrozenTreasurePatterns.class, GiftPatterns.class,
+                io.github.maltenn.skyblockultimate.api.skyblock.FruitBowlPatterns.class,
                 WinterPatterns.class, SeasonLockedPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,

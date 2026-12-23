@@ -128,6 +128,7 @@ public final class UnseenWork {
     private static long parts;
     private static int partsPerFrame;
     private static boolean buildsAllParts;
+    private static boolean buildsAllNames;
     private static int facesPerFrame;
     private static int blocksPerFrame;
 
@@ -182,6 +183,15 @@ public final class UnseenWork {
     /** For the game test: builds models whole, so that everything else can be compared by itself. */
     public static void buildAllParts(boolean all) {
         buildsAllParts = all;
+    }
+
+    /** For the game test: names as they were built before their letters were kept, to compare that step by itself. */
+    public static void buildAllNames(boolean all) {
+        buildsAllNames = all;
+    }
+
+    static boolean buildsAllNames() {
+        return buildsAllNames;
     }
 
     /** Once per client tick. */
@@ -325,7 +335,7 @@ public final class UnseenWork {
     }
 
     public static boolean keepsLetters() {
-        return on;
+        return on && !buildsAllNames;
     }
 
     /** The placed letters of a line of text in the world, those of the frame before when it is the same line. */

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -29,6 +30,20 @@ class ItemOverlaysTest {
 
     ItemOverlaysTest() {
         thread.bindToCurrentThread();
+    }
+
+    @Test void menuFiltersFailOpenAndRespectSlotBoundsAndRemoval() {
+        var tips = new TooltipRegistry(thread, (owner, during, e) -> errors.add(during));
+        var menu = new io.github.maltenn.skyblockultimate.api.skyblock.Menu(
+                "test", "Test", Optional.empty(), 54, List.of());
+        tips.hideMenu(Id.of("bad"), (m, slot, path) -> { throw new AssertionError(); });
+        var filter = tips.hideMenu(Id.of("good"), (m, slot, path) -> true);
+        assertFalse(tips.hideMenuTooltip(menu, 54, "paper"));
+        assertTrue(errors.isEmpty());
+        assertTrue(tips.hideMenuTooltip(menu, 53, "paper"));
+        filter.close();
+        assertFalse(tips.hideMenuTooltip(menu, 53, "paper"));
+        assertEquals(List.of("menu tooltip filter"), errors);
     }
 
     private static SkyblockItem item(String id) {

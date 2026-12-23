@@ -68,7 +68,9 @@ Since 2026-12-23 the letters of unchanged names are kept too. In the same crowd 
 per frame from 786 to 109 KB alone, and from 990 to 307 KB next to the other mods (815 KB before this). The vertices stay the same.
 
 In the "busy hub" of all crowds at once (`-PsbuCrowd=fps-busy`), next to the other mods on the cloud machine, Smart skip draws 14 %
-more frames (14 of 15 pairs); before the letters it was 13 %, so in a mixed scene the letters alone are a small step, within the noise.
+more frames (14 of 15 pairs); before the letters it was 13 %, so there the letters alone are lost in the noise of drawing in
+software. On a real PC they
+[seem to matter much more](#the-busy-hub-on-the-pc).
 
 Vertices built per frame for the other kinds:
 
@@ -124,7 +126,7 @@ Next to Sodium 0.9.4, Lithium 0.27.0, Entity Culling 1.12.3, ImmediatelyFast 1.1
 
 So with those mods the gain is small, and this run shows **no FPS gain**: every scene already sits near the
 500 frames of the empty world. The players even drew fewer frames with Smart skip on. [That is the window](#what-the-window-does);
-at the frame rates people play at the gain is 1 to 6 %.
+below it Smart skip is ahead.
 
 ### Frames without the window
 
@@ -155,8 +157,8 @@ heavier ones more.
 
 ### What the window does
 
-`-PsbuCrowd=window` (about 12 minutes; `=window-80` or `=window-busy` for one scene) checks whether that matters to a player.
-It shows the 80 players, and a "busy hub" of all crowds at once, off and on in pairs again:
+`-PsbuCrowd=window` (about 20 minutes; `=window-stands`, `=window-80` or `=window-busy` for one scene) checks whether that matters to a player.
+It shows the 560 stands, the 80 players, and a "busy hub" of all crowds at once, off and on in pairs again:
 
 - **with work added to every frame**, 0.1 to 8 ms, as a fuller world costs. If a scene shows *more* frames when each takes a
   little longer, the window sets the pace and not Smart skip;
@@ -188,8 +190,46 @@ frame the longer the wait. Why (Windows, driver or window library) is not known;
 frame limit. The loss only shows where the screen gets four to eight times the frames it can display. Stepping
 aside there would mean doing needless work on purpose to please the wait.
 
-**What a player gets next to those mods is small:** about 0.1 ms per frame, so 6 % at 500 frames a second, 3 % at 250 and 1 % at 110. Without
-those mods it is more (first table above).
+**One curve for all scenes.** A later run (commit b722c511,
+[all numbers](https://github.com/Maltenn/SkyblockUltimate/issues/123#issuecomment-7985447967)) shows the same without any added work.
+What the window shows depends on how fast the frames are ready, whichever scene it is and whether Smart skip is on or off:
+
+| Scene | Only drawn | Shown |
+| --- | --- | --- |
+| busy hub, off | 524 | 514 |
+| busy hub, on | 654 | 632 |
+| 560 stands, off | 945 | 895 |
+| 80 players, off | 1230 | 599 |
+| 80 players, on | 1331 | 547 |
+| **560 stands, on** | 1671 | 494 |
+| 120 mobs, off | 1723 | 488 |
+| 120 mobs, on | 1863 | 489 |
+| empty world | 8981 | 502 |
+
+So the 560 stands alone fall from 895 to 494 in the window because their frames are ready 77 % sooner, and land where the mobs
+are *without* Smart skip. Up to about 950 drawn frames the window shows nearly all of them, and there less work means more frames: the busy
+hub holds the same 560 stands and gains 23 % in the window. The stands alone with work added or a frame limit
+are not measured on the PC yet (`=window-stands`).
+
+### The busy hub on the PC
+
+Same PC and five mods, two commits on the same day:
+
+| Commit | Off | On | Change |
+| --- | --- | --- | --- |
+| 14b1b00c, shown | 512 | 543 | +5.7 % |
+| b722c511, shown | 514 | 632 | +23.5 % (15 of 15 pairs) |
+| b722c511, only drawn | 524 | 654 | +23.7 % (15 of 15 pairs) |
+
+The scene and the frames without Smart skip are the same; only the frames with it became faster, so the gain is from the code in between.
+The one change to Smart skip in between is keeping the letters of names, and giving names behind walls the same treatment (#1156). The
+memory asked for per frame fits: Smart skip saves 9 % of it with that change switched off, 26 % with it (4.2 MB down to 3.1 MB). Neither half
+does it alone. The times on the cloud machine swing too much to confirm the share, so **that this is the whole cause is likely, not proven**;
+`-PsbuCrowd=names` compares exactly this on the PC.
+
+**What a player gets next to those mods** depends on the names around. In the busy hub it is 0.38 ms per frame: 24 % at 520 frames a
+second, about 10 % at 250 and 4 % at 100 (the last two are calculated). With players alone it is 0.06 to 0.1 ms, so 6 % at 500 and 1 % at 110.
+The test crowd is kind to it: its names never change, while in the game a mob's name changes with every hit. A real Hub is still to be measured.
 
 ### Stray dots
 

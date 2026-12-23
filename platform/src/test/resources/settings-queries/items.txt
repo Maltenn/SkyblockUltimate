@@ -69,6 +69,7 @@ dungeon item quality > items.dungeon_quality
 50/50 > items.dungeon_quality
 what can i salvage > items.dungeon_salvage
 junk dungeon drops > items.dungeon_salvage
+duplicate enchants > items.enchant_duplicates
 enchant colors > items.enchant_lore
 shorter enchantment list > items.enchant_lore
 rainbow enchants > items.enchant_lore
@@ -232,3 +233,11 @@ piggy bank repair > items.piggy_bank
 last clicked minion > items.minion_helper
 minion outline color > items.minion_helper
 minion mark duration > items.minion_helper
+city project materials > items.city_project
+city project prices > items.city_project
+contribution reminder > items.city_project
+brewing stand progress > items.slot_text
+shortbow cooldown overlay > items.shortbow_overlay
+white flash on terminator > items.shortbow_overlay
+melody harp numbers > items.harp
+hide note tooltips > items.harp

@@ -141,11 +141,22 @@ feature's tints and letters still show.
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
 of text and bars, caching the first answer per stack snapshot and surface for up to 20 ticks.
 
+### Harp lane numbers
+
+`items.harp` uses seven fixed slot guides in a 54-slot Harp song. Numbers stay on
+buttons 37 through 43 even when stacks change or disappear. The Melody chooser,
+falling notes and player inventory get no numbers. No input, restart or timing aid.
+Optional `items.harp.quiet` hides tips on wool and quartz blocks in the seven
+play columns and coloured terracotta on the button row. Other items keep their tips.
+**UNVERIFIED** live layout and materials. The Hymn to the Joy recording confirms
+the title and size only. Check the optional Harp step in The Park.
+
 ## Features (`features/items`)
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | [Item details](#item-details-itemsdetails) | Age, compact drill parts, Midas bonus, pet candy and egg progress | `details.*` |
+| [Hide duplicate enchants](#hide-duplicate-enchants) | Keep the lore copy when both name and level match | `enchant_duplicates.enabled` |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | On Shift: a small star after rewritten lines, and the features that did it | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
@@ -249,6 +260,19 @@ Recordings omit stack components. Check live which pieces send a colour, whether
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
 advanced tooltips enabled.
+
+## Hide duplicate enchants
+
+On by default for real SkyBlock items, including enchanted books. A vanilla Efficiency V
+disappears when the visible lore lists Efficiency 5, even beside other enchantments.
+Silk Touch matches Silk Touch I because Minecraft supplies level 1 even when it omits the numeral.
+A different level, a translated name that differs from the lore, or a mention in a sentence
+leaves the vanilla line alone. Works with enchantment layout on or off.
+
+The experimental `Tooltips.filterEnchantments` rule receives displayed lore and localized
+vanilla names with numeric levels. The Fabric callback checks for the actual styled lore
+before removing any vanilla component above it. Lore edits and menu inserts still count from
+the first server line. Check Duplicate enchants in `/sbu status` if the callback is unavailable.
 
 ## Enchantment lore (#345)
 
@@ -2594,6 +2618,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Edition number | Up to 9999 and never rounded, gold below 1000 |
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
+| Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
 ### Settings
@@ -2601,8 +2626,8 @@ apply only to the menu's own slots and can cover an item label there.
 Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `kuudra_key`,
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
-`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`
-and `bingo_rank`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -2616,6 +2641,21 @@ enchantments apart. A new enchantment gets a name by the rule and could clash un
 
 Dungeon item quality (`items.dungeon_quality`), HotM, HotF and crop milestones have their labels in
 their own features. The manager owns the Prices and items comparison summary.
+
+### Brewing Stand
+
+`items.slot_text.brewing` (on by default) works only in the menu titled exactly `Brewing Stand`, on SkyBlock.
+While the stand brews, the progress slot (21) carries the time left, and a panel beside the menu, at most
+120 pixels wide, names the ingredient (slot 13) and the right bottle (slot 42). Long names wrap between
+words. A name with " or " is the instruction of an idle stand: then nothing shows. Potions keep their own
+level label (`potion_level`).
+
+The title, the three slots and the " or " rule come from SkyHanni `BrewingStandOverlay.kt`, which draws the
+full names over the slots. Skyblocker, SBO, SkyOcean and Skysoft have nothing for this menu (Skysoft only
+lists vanilla brewing recipes). No reference and no recording shows the progress slot's text while brewing, so
+the time forms (`menu.slot_label.brew_time`) are UNVERIFIED. If the time is not recognised, the slot stays
+clean and the panel shows the slot's own name instead. A total such as `Brewing Time: 20s` is not read as time
+left. Nothing announces the end of a brew. Playtest step `brewing`; `/sbu guide` lists the menu too.
 
 ### Not verified yet
 
@@ -4014,6 +4054,20 @@ cell. Tooltips, HUD cards, worn heads and dropped items keep their own sizes.
 Check **Head icon size** in `/sbu diagnostics` or `items.head_size_available` after displaying
 items on both surfaces. A missing draw hook leaves that surface vanilla.
 
+## Clear shortbows (`items.shortbow_overlay`)
+
+On by default, no settings. A shortbow shoots at once, but the game still draws its white cooldown
+shade over it after every shot. This removes that shade in the hotbar and in every menu. It is on because
+it takes away only a flicker that tells you nothing: no card, no alert, no sound.
+
+A shortbow is a bow (`BOW` or `DUNGEON BOW` in the last lore line) with the whole line
+`Shortbow: Instantly shoots!`. Ordinary bows, Ender Pearls and all other items keep the shade. So do bow
+icons without a SkyBlock id. Our own bars, seconds and marks (`items.cooldown_slots`) are drawn
+separately and stay.
+
+Features say which items through the experimental `api.render.CooldownShades`. Check **Cooldown shade** in
+`/sbu diagnostics` after an item was drawn. If the hook is missing or fails, the game shades as usual.
+
 ## Smooth swap (`items.smooth_swap`)
 
 Off by default. Shift-click a stack or swap it with a hotbar key in your survival inventory,
@@ -4262,3 +4316,29 @@ Hover a calendar event to see a grey local time under its countdown. An hour est
 "about Fri 9 PM" in a US locale. A more precise timer can show minutes. A matching scheduled
 event uses its exact boundary when consistent with the countdown. Month days show their local
 start under the day name. Opening the calendar provides a fresh time reference.
+
+## City Project (items.city_project)
+
+Open an active project at Elizabeth in the Hub Community Center. A check marks each
+component with a contribution action. The side panel combines matching materials across
+open components, leaves out Bits and subtracts your inventory and exact sack counts once.
+One quiet row counts fully supplied materials. Completed projects and empty menus stay quiet.
+
+**Material prices** uses instant buy by default. Buy order uses the current Bazaar bid
+estimate, as in Minion Helper. Lowest BIN uses the cheapest listing. Each price covers
+the missing quantity. A missing quote leaves the total unknown. Approximate, unread or
+stale sacks give an upper bound and no exact total. Open the sack again to refresh it.
+The age limit comes from Sack contents (24 hours by default).
+
+Click **+ Shopping list** to add identified shortages with exact counts as local goals.
+Goals include held units because the list subtracts them itself. Existing goals stay
+unchanged and the button hides if the new goals would exceed 12 slots. No server action.
+
+**Contribution reminder** starts on. A known timer reaching zero qualifies for one quiet
+line under the ready rule. The earliest observed cooldown follows the profile across warps
+and restarts. An already expired save stays silent. A live expiry waits out dungeons,
+Kuudra and detected boss fights. Under an hour the estimate includes one extra minute
+for rounding. “Soon!” means about five seconds.
+
+The first lore line in slot 4 identifies the menu. Its variable title and exact component
+cost wording still need a recording. Use the optional City Project step in the Hub playtest.

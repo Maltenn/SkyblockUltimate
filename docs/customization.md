@@ -180,6 +180,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
+| [Clear shortbows](prices.md#clear-shortbows-itemsshortbow_overlay) | No white cooldown shade on shortbows | `items.shortbow_overlay` (on by default), no settings, values or triggers |
 | [Vanilla HUD fixes](performance.md#vanilla-hud-fixes-performancehud_fixes) | Crosshair and vanilla hearts in any world | `performance.hud_fixes` (off by default) with `center`, `back`, `steady` and `compact` |
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
 | [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
@@ -234,6 +235,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | `items.held_age_days` | Long | Calendar days since acquisition when the date is available and enabled |
 | `items.held_egg_blocks` | Long | Recorded blocks walked with the held Prehistoric Egg, including zero |
 | `items.held_egg_to_next` | Long | Blocks to the next listed step, absent after the last one |
+| [Hide duplicate enchants](prices.md#hide-duplicate-enchants) | Hide vanilla copies with the same name and level in lore, on by default | `items.enchant_duplicates.enabled` |
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
 | [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | `wardrobe.sets` | Long | Known non-empty unlocked armor sets |
@@ -384,6 +386,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Museum](prices.md#museum-itemsmuseum) | Long values under `items.museum_` are `donated`, `total`, `xp`, `xp_total`, `special`, `milestone` and known `missing`. Double values are `percent` and positive donated `value`. `cheapest` is text. Unknown values stay absent. | `items.museum.` settings include `tooltip`, `tooltip_special`, `panel`, `panel_rows`, `sort`, `owned_first`, `hide_soulbound` |
 | Museum triggers | `items.museum_donated` supplies `id`, `name`, `xp`, `category`. `items.museum_category_complete` supplies `category`. | Require a prior missing or incomplete reading on this island |
+| [City Project](prices.md#city-project-itemscity_project) | Missing materials, prices, slot checks and one ready line | `items.city_project.enabled`, `.price`, `.reminder` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Buy list](prices.md#shopping-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
@@ -470,7 +473,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
-| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
+| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.quiet_outside`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.hide_brood_tags` (off, keeps nearest health), `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Fishing hotspots](combat-fishing.md#fishing-hotspots-fishinghotspots) | Bonus labels, measured rings, bobber position and radar estimates | `fishing.hotspots.enabled`, `.hide_particles`, `.markers`, `.ring`, `.card`, `.radar`, `.learn`, `.gone_line`, `.spawn_line`, `.wanted` |
@@ -799,6 +802,8 @@ with `item`, `item_id`, `price`, `typical`, `percent` (negative saving), `page`,
 
 Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_ready`, `items.superpairs_powerup` and `items.superpairs_finished`.
 Experiment rules can use `items.experiment_claimed`, `items.experiment_rare_seen`, `items.experiment_dry_ended`, `items.experiment_valuable` and `items.experiment_bonus_charge`.
+City Project widgets and rules can read `items.city_project_missing` (total units short while the menu is open, zero when supplied, absent when uncertain) and `items.city_project_seconds` (seconds left on this profile's earliest known future contribution, absent after expiry).
+
 Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the known fields `next_rank`, `to_next` and `multiplier`. See [Fame rank](prices.md#fame-rank-874-itemsfame) for widget values.
 
 | Buy list under `items.shopping_list_` | Meaning |
@@ -1708,7 +1713,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 26 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 27 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1735,7 +1740,9 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
 | [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
+| [Fruit Bowl](everyday.md#fruit-bowl-everydayfruit_bowl) | Missing profile names while held, a tick on players already asked. `everyday.fruit_bowl_left` counts the names, absent without a bowl in the hand or when complete | `everyday.fruit_bowl` · `mark` (on) |
 | Contest and Nucleus | Hover a claim, crystal, run or component summary for the originals | `everyday.chat_compact` · `contest`, `nucleus` (on) |
+| Blazetekk radio | Hide or route signal lines. The first line after a change to weak or lost stays in chat. Rules read `chat_filter.hidden_radio` | `everyday.chat_filter` · `radio` (off, outside quiet), `route_radio` |
 | Detector and spade | Hide or route separately. Rules read `chat_filter.hidden_metal` and `chat_filter.hidden_spade` | `everyday.chat_filter` · `metal`, `spade` (off), `route_metal`, `route_spade` |
 | Reward summaries | Full originals always available on hover | `everyday.chat_compact` · `chests`, `rabbits`, `experiments` (on) |
 | Mining notices | Hide or route chest notices and Breaking Power warnings independently | `everyday.chat_filter` · `chest_notices`, `tool_warnings` (both off, outside quiet), `route_chest_notices`, `route_tool_warnings` |
@@ -2402,6 +2409,10 @@ Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
 
+Brewing Stand (`items.slot_text.brewing`, on) shows the time left on the progress slot and a narrow
+panel with the ingredient and the right bottle, only while the stand brews. See
+[Brewing Stand](prices.md#brewing-stand).
+
 ### Piggy Bank and opened minions
 
 `items.piggy_bank.enabled` starts on for one delayed repair line. Under `items.minion_helper`,
@@ -2412,3 +2423,9 @@ It is absent when no marks remain.
 ### Quieter mining sounds
 
 Enable `mining.quiet` for `mining.heat` (zero for IMMUNE, absent without the line), `mining.quiet_available` (playback support) and `mining.quiet_active` (a filter is armed). `mining.muted` counts suppressed plays this session and `mining.muted_total` keeps the profile total. `mining.mineshaft_corpses_left` now reports zero on confirmed completion and disappears when the count is unknown.
+
+### Harp lane numbers
+
+`items.harp` (on) numbers Melody's seven buttons during a song. `items.harp.quiet`
+(Hide note tooltips, off) keeps notes and buttons from showing tooltips. Song
+information and your inventory keep theirs. No values, triggers or keys.

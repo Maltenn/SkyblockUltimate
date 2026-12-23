@@ -73,6 +73,7 @@ final class CrowdGameTest {
         if (part.isEmpty() || part.startsWith("fps")) fps(part.startsWith("fps-") ? part.substring(4) : "");
         if (part.startsWith("window")) windows(part.startsWith("window-") ? part.substring(7) : "");
         if (part.equals("edges")) edges();
+        if (part.equals("names")) hub("", this::names);
         if (part.equals("profile")) hub("", scene -> profile());
         if (part.isEmpty() || part.equals("kinds") || part.equals("pictures")) kindPictures();
     }
@@ -114,22 +115,23 @@ final class CrowdGameTest {
         context.runOnClient(c -> {
             if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
         });
-        String stands = "560 armor stands";
-        if (stands.contains(only)) {
-            clear();
-            world.getServer().runOnServer(server -> spawn(server.overworld()));
-            frames(stands);
-        }
+        stands(only, this::frames);
         kinds(only, this::frames);
         hub(only, this::frames);
         context.runOnClient(c -> c.gui.hud.toggle());
     }
 
-    /** The window's own share, with the players alone and with everything a busy Hub has at once. */
+    private void stands(String only, Consumer<String> look) {
+        clear();
+        kind("560 armor stands", only, look, () -> world.getServer().runOnServer(server -> spawn(server.overworld())));
+    }
+
+    /** The window's own share, with the stands and the players alone and with everything a busy Hub has at once. */
     private void windows(String only) {
         context.runOnClient(c -> {
             if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
         });
+        stands(only, this::window);
         clear();
         kind("80 players", only, this::window, () -> context.runOnClient(c -> CrowdKinds.players(c.level, 80)));
         context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
@@ -283,14 +285,29 @@ final class CrowdGameTest {
      * every "on" is compared with the "off" next to it, so that a slow drift hits both alike.
      */
     private void frames(String scene) {
+        frames(scene, this::switchTo);
+    }
+
+    /** What keeping the letters of names is worth by itself: Smart skip is on throughout. */
+    private void names(String scene) {
+        smartSkip(true);
+        for (boolean kept : new boolean[] {false, true}) {
+            context.runOnClient(c -> UnseenWork.buildAllNames(!kept));
+            measure(scene + (kept ? ", names kept" : ", names built again"));
+        }
+        frames(scene + ", names kept", kept -> UnseenWork.buildAllNames(!kept));
+        UnseenWork.buildAllNames(false);
+    }
+
+    private void frames(String scene, Consumer<Boolean> change) {
         context.waitTicks(40);
-        var drawn = pairs(new CrowdFrames.Way(false));
+        var drawn = pairs(new CrowdFrames.Way(false), change);
         String what = "CROWD FPS " + scene + ", only drawn: ";
         report.accept(what + "frames per second " + compared(drawn, CrowdFrames.Result::perSecond));
         report.accept(what + "processor us per frame " + compared(drawn, CrowdFrames.Result::processor));
         report.accept(what + "graphics card us per frame " + compared(drawn, CrowdFrames.Result::card));
         report.accept("CROWD FPS " + scene + ", shown in the window: frames per second "
-                + compared(pairs(new CrowdFrames.Way(true)), CrowdFrames.Result::perSecond));
+                + compared(pairs(new CrowdFrames.Way(true), change), CrowdFrames.Result::perSecond));
     }
 
     /**
@@ -312,18 +329,18 @@ final class CrowdGameTest {
     }
 
     private void window(String what, CrowdFrames.Way way) {
-        var results = pairs(way);
+        var results = pairs(way, this::switchTo);
         report.accept("CROWD WINDOW " + what + ": frames per second " + compared(results, CrowdFrames.Result::perSecond));
         report.accept("CROWD WINDOW " + what + ": us in the window's calls "
                 + compared(results, CrowdFrames.Result::window));
         report.accept("CROWD WINDOW " + what + ": slowest hundredth, us " + compared(results, CrowdFrames.Result::slow));
     }
 
-    private CrowdFrames.Result[][] pairs(CrowdFrames.Way way) {
+    private CrowdFrames.Result[][] pairs(CrowdFrames.Way way, Consumer<Boolean> change) {
         var results = new CrowdFrames.Result[2][ROUNDS];
         for (int turn = 0; turn < 2 * ROUNDS; turn++) {
             int on = (turn + 1) / 2 % 2;
-            context.runOnClient(c -> switchTo(on == 1));
+            context.runOnClient(c -> change.accept(on == 1));
             context.waitTicks(4);
             results[on][turn / 2] = context.computeOnClient(client -> {
                 try {

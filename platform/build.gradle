@@ -239,6 +239,7 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     // name, such as `=fps-80` or `=fps-busy`. `=profile`: the busy hub for a minute, for `-PsbuJfr`.
     // `=edges`: only single-pixel lines at the edges of models, in 80 views (not in a full run).
     // `=window`: what the window does to the frame rate with work added or a frame limit (not in a full run).
+    // `=names`: what keeping the letters of names is worth by itself, in the busy hub (not in a full run).
     if (project.hasProperty('sbuCrowd')) {
         vmArg '-Dsbu.gametest.crowd=true'
         vmArg "-Dsbu.gametest.crowd.part=${project.property('sbuCrowd')}"

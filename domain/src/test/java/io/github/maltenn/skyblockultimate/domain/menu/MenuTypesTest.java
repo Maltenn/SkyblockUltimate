@@ -59,6 +59,12 @@ class MenuTypesTest {
     }
 
     @Test
+    void brewingStandByItsWholeTitle() {
+        assertEquals("brewing_stand", recognise("Brewing Stand").orElseThrow().type());
+        assertTrue(recognise("Brewing Stand Recipe").isEmpty());
+    }
+
+    @Test
     void lift() {
         assertEquals("lift", recognise("Lift").orElseThrow().type());
     }

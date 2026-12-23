@@ -361,10 +361,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             priceHistory(context, world, mod);
             new PracticeGameTest(context, world, mod, this::check).run();
             new ProfileGameTest(context, mod, this::check).run();
+            new CityProjectGameTest(context, world, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
             new InventoryTidyGameTest(context, world, mod, this::check).run();
             new ItemLookGameTest(context, world, mod, this::check).run();
             new HeadSizeGameTest(context, world, mod, this::check).run();
+            new ShortbowOverlayGameTest(context, world, mod, this::check).run();
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new StorageGameTest(context, world, mod, this::check).run();
@@ -724,6 +726,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new ShortbowOverlayGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).chatMarks(true);
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();
@@ -2390,6 +2393,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     }));
             double[] empty = slotCentre(context, 12, false);
             double[] sword = slotCentre(context, 13, false);
+            var filtered = new java.util.concurrent.atomic.AtomicBoolean();
+            var filter = context.computeOnClient(c -> mod.services().tooltips().hideMenu(Id.of("test.filter"),
+                    (openMenu, slot, path) -> {
+                        if (slot != 13 || !path.equals("iron_sword")) return false;
+                        filtered.set(true);
+                        return true;
+                    }));
+            try {
+                context.getInput().setCursorPos(sword[0], sword[1]);
+                context.waitTicks(5);
+                context.runOnClient(c -> TooltipStyle.forget());
+                context.waitTicks(3);
+                check("slot tooltip filter sees the hovered sword", filtered.get());
+                check("a filtered slot shows no tooltip",
+                        context.computeOnClient(c -> TooltipStyle.lastShown(60_000) == null));
+            } finally {
+                context.runOnClient(c -> filter.close());
+            }
+            context.waitTicks(3);
+            check("the tooltip returns without the filter",
+                    context.computeOnClient(c -> TooltipStyle.lastShown(60_000) != null));
             context.getInput().setCursorPos(empty[0], empty[1]);
             context.waitTicks(3);
             context.getInput().pressKey(InputConstants.KEY_F6);

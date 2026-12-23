@@ -8,6 +8,23 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "city_project",
+          "title": "City Project",
+          "where": "Elizabeth during an active project",
+          "todo": [
+            "Read a sack, record the title and costs",
+            "Hover, add to list, give once and warp"
+          ],
+          "judge": [
+            "Ready slots marked and tooltip clear",
+            "Stock counted once, Bits excluded",
+            "One ready line, quiet when complete"
+          ],
+          "features": ["hud-city-project"],
+          "enable": ["items.city_project", "items.sack_contents", "items.shopping_list"],
+          "optional": true
+        },
+        {
           "id": "fish_flay_effects",
           "title": "Whip trails",
           "where": "Hub graveyard with both weapons",
@@ -55,6 +72,22 @@
           ],
           "features": ["hud-extra-stats"],
           "enable": ["fishing.air", "everyday.extra_stats"],
+          "optional": true
+        },
+        {
+          "id": "fruit_bowl",
+          "title": "Fruit Bowl",
+          "where": "A busy Hub with an unfinished Fruit Bowl",
+          "todo": [
+            "Hold the bowl and use it on a few players, one of them twice",
+            "Put it away, take it out again, then change hubs"
+          ],
+          "judge": [
+            "Card names match the lore and leave with the bowl",
+            "Asked players have a small tick, also after the hub change"
+          ],
+          "features": ["qol-fruit-bowl"],
+          "enable": ["everyday.fruit_bowl"],
           "optional": true
         },
         {
@@ -2214,6 +2247,25 @@
           "optional": true
         },
         {
+          "id": "brewing",
+          "title": "Brewing Stand labels",
+          "where": "Your island, a Brewing Stand",
+          "todo": [
+            "Open an idle Brewing Stand, hover the middle progress slot",
+            "Start a brew and hover the progress slot while it runs",
+            "Keep the menu open until the brew ends"
+          ],
+          "judge": [
+            "Nothing extra shows while the stand is idle",
+            "The time on the progress slot matches its tooltip",
+            "The small panel names the ingredient and the right bottle",
+            "Everything goes away when the brew ends"
+          ],
+          "features": ["item-brewing-labels"],
+          "enable": ["items.slot_text"],
+          "optional": true
+        },
+        {
           "id": "profile_icons",
           "title": "Profile icons in chat",
           "where": "Hub (busy lobby)",
@@ -2704,6 +2756,23 @@
           "optional": true,
           "features": ["item-smooth-swap"],
           "enable": ["items.smooth_swap"]
+        },
+        {
+          "id": "shortbow_overlay",
+          "title": "Clear shortbows",
+          "where": "Hub with a shortbow, an ordinary bow and Ender Pearls",
+          "todo": [
+            "Shoot the shortbow a few times and watch the hotbar",
+            "Shoot again and open the inventory at once",
+            "Throw an Ender Pearl"
+          ],
+          "judge": [
+            "No white shade on the shortbow",
+            "The ordinary bow and the pearls still show theirs"
+          ],
+          "optional": true,
+          "features": ["item-shortbow-overlay"],
+          "enable": ["items.shortbow_overlay"]
         },
         {
           "id": "custom_look",
@@ -3295,6 +3364,7 @@
             "Note awakening line order vs arrival",
             "Brood title at 50% and 20%; brood count right",
             "Note Arachne and Brood tags: level and health",
+            "Toggle Hide Brood name tags. Nearest HP stays",
             "Fight time matches; recap shows damage",
             "Venom lines count; note any other venom text",
             "Over 10 min only: bored line text"
@@ -3305,6 +3375,29 @@
           "enable": [
             "combat.arachne",
             "combat.area_bosses"
+          ],
+          "optional": true
+        },
+        {
+          "id": "arachne_chat",
+          "title": "Quiet Arachne chat",
+          "where": "Spider's Den, outside Arachne's Sanctuary",
+          "todo": [
+            "Turn on Hide her chat elsewhere",
+            "Stay outside while others fight Arachne",
+            "Walk into the Sanctuary for the next fight"
+          ],
+          "judge": [
+            "Outside: no Callings, Crystals, speech or result",
+            "Only the bar that opens the result shows",
+            "Inside: every line shows",
+            "Note the 1/4 to 3/4 lines and the final blow line"
+          ],
+          "features": [
+            "chat-arachne"
+          ],
+          "enable": [
+            "combat.arachne"
           ],
           "optional": true
         },
@@ -4222,6 +4315,7 @@
             "Only cheap or listed books are red; their level still shows",
             "The tooltip says why and the price matches the Bazaar",
             "First line like Corruption I (lore.fishing.book_enchant)",
+            "Matching enchants show once, different levels both stay",
             "Kept and locked books are never red"
           ],
           "features": [
@@ -5342,6 +5436,22 @@
             "foraging.sweep",
             "foraging.clean_trees"
           ]
+        },
+        {
+          "id": "harp-lanes",
+          "title": "Harp lane numbers",
+          "where": "The Park",
+          "optional": true,
+          "todo": [
+            "Turn on Hide note tooltips and start a song at Melody",
+            "Hover notes, buttons, song info and your inventory"
+          ],
+          "judge": [
+            "Numbers 1 to 7 stay on the buttons in slots 37 to 43",
+            "Only notes and buttons lose tips. Check the chooser too"
+          ],
+          "features": ["item-harp-lanes"],
+          "enable": ["items.harp"]
         },
         {
           "id": "frog-mask",

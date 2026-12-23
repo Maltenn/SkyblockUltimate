@@ -31,6 +31,41 @@ public final class TooltipRegistry implements Tooltips {
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
 
+    private record Filter(Id owner, EnchantRule rule) { }
+    private final List<Filter> filters = new ArrayList<>();
+    private long filterRevision;
+
+    @Override
+    public Subscription filterEnchantments(Id owner, EnchantRule rule) {
+        thread.check("Tooltips.filterEnchantments");
+        Filter filter = new Filter(Objects.requireNonNull(owner), Objects.requireNonNull(rule));
+        filters.add(filter);
+        filterRevision++;
+        return () -> {
+            if (filters.remove(filter)) filterRevision++;
+        };
+    }
+
+    public long enchantRevision() {
+        return filters.isEmpty() ? 0 : filterRevision;
+    }
+
+    public java.util.Set<VanillaEnchant> hiddenEnchantments(List<String> lore, List<VanillaEnchant> vanilla) {
+        thread.check("Tooltips.hiddenEnchantments");
+        var hidden = new java.util.HashSet<VanillaEnchant>();
+        for (Filter filter : List.copyOf(filters)) {
+            Id before = CostMeter.enter(filter.owner());
+            try {
+                hidden.addAll(filter.rule().hide(lore, vanilla));
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(filter.owner())) errors.report(filter.owner(), "vanilla enchantments", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return hidden;
+    }
+
     private record Writer(Id owner, boolean needsColor, ColorRewriter rewriter) { }
 
     private final List<Writer> writers = new ArrayList<>();
@@ -110,6 +145,33 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     private record MenuEntry(Id owner, MenuProvider provider) {}
+    private record FilterEntry(Id owner, MenuFilter filter) {}
+    private final List<FilterEntry> menuFilters = new ArrayList<>();
+
+    @Override
+    public Subscription hideMenu(Id owner, MenuFilter filter) {
+        thread.check("Tooltips.hideMenu");
+        var entry = new FilterEntry(Objects.requireNonNull(owner), Objects.requireNonNull(filter));
+        menuFilters.add(entry);
+        return () -> menuFilters.remove(entry);
+    }
+
+    public boolean hideMenuTooltip(Menu menu, int slot, String itemPath) {
+        if (slot < 0 || slot >= menu.slots()) return false;
+        for (int i = 0; i < menuFilters.size(); i++) {
+            var entry = menuFilters.get(i);
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                if (entry.filter().hide(menu, slot, itemPath)) return true;
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner())) errors.report(entry.owner(), "menu tooltip filter", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return false;
+    }
+
     private final List<MenuEntry> menuProviders = new ArrayList<>();
 
     @Override
@@ -264,6 +326,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
+        return filters.isEmpty() && menuProviders.isEmpty() && providers.isEmpty() && writers.isEmpty() && priced.isEmpty();
     }
 }

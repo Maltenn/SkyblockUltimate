@@ -43,6 +43,7 @@ import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
 import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
+import io.github.maltenn.skyblockultimate.api.render.CooldownShades;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
@@ -70,6 +71,7 @@ import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -232,6 +234,7 @@ public final class StandardServices {
     public ItemLookRegistry itemLooks() { return itemLooks; }
 
     private final HeadSizeRegistry headSizes;
+    private final CooldownShadeRegistry cooldownShades;
     private final WaypointStore waypoints;
     private final WalkedPathBook paths;
 
@@ -568,6 +571,7 @@ public final class StandardServices {
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         headSizes = new HeadSizeRegistry(kernel.clientThread());
+        cooldownShades = new CooldownShadeRegistry(kernel.clientThread(), errors);
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
@@ -593,6 +597,7 @@ public final class StandardServices {
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
         services.register(HeadSizes.class, headSizes);
+        services.register(CooldownShades.class, cooldownShades);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -831,6 +836,10 @@ public final class StandardServices {
 
     public HeadSizeRegistry headSizes() {
         return headSizes;
+    }
+
+    public CooldownShadeRegistry cooldownShades() {
+        return cooldownShades;
     }
 
     public WorldShapeRegistry worldShapes() {

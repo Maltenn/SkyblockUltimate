@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.guide;
 
+import static io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns.*;
+
 import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -123,6 +125,10 @@ public final class RecordingGuide {
                 return false;
             }
             case Facts.MenuContents contents -> {
+                if (contents.items().stream().anyMatch(slot -> slot.slot() == 4 && !slot.lore().isEmpty()
+                        && catalog.compiled(PROJECT).matcher(clean(slot.lore().getFirst())).matches())) {
+                    return project(contents, ticked);
+                }
                 if (factory < 0 || factory != contents.containerId()) return false;
                 prefix = "lore.chocolate_factory.";
                 for (var slot : contents.items()) {
@@ -165,6 +171,53 @@ public final class RecordingGuide {
             }
         }
         return any;
+    }
+
+    private boolean project(Facts.MenuContents contents, Consumer<Item> ticked) {
+        boolean found = mark(PROJECT, ticked);
+        for (var slot : contents.items()) {
+            boolean open = catalog.compiled(OPEN).matcher(clean(slot.name())).matches();
+            if (open) found |= mark(OPEN, ticked);
+            if (slot.lore().isEmpty()) continue;
+            String last = clean(slot.lore().getLast());
+            if (catalog.compiled(READY).matcher(last).matches()) found |= mark(READY, ticked);
+            if (catalog.compiled(COMPLETE).matcher(last).matches()) found |= mark(COMPLETE, ticked);
+            boolean costs = false;
+            for (var line : slot.lore()) {
+                String text = clean(line);
+                var again = catalog.compiled(AGAIN).matcher(text);
+                if (again.matches()) {
+                    found |= mark(AGAIN, ticked);
+                    String time = again.group("time");
+                    if (catalog.compiled(SOON).matcher(time).matches()) found |= mark(SOON, ticked);
+                    if (!time.isBlank() && catalog.compiled(TIME).matcher(time).matches()) found |= mark(TIME, ticked);
+                }
+                if (!open) continue;
+                var header = catalog.compiled(HEADER).matcher(text);
+                if (header.matches()) {
+                    found |= mark(HEADER, ticked);
+                    text = header.group("inline");
+                    costs = text == null;
+                    if (costs) continue;
+                } else if (!costs) continue;
+                if (text.isBlank()) costs = false;
+                var material = catalog.compiled(COST).matcher(text);
+                if (material.matches()) {
+                    found |= mark(COST, ticked);
+                    if (catalog.compiled(BITS).matcher(material.group("name")).matches()) found |= mark(BITS, ticked);
+                }
+            }
+        }
+        return found;
+    }
+
+    private boolean mark(TextPattern pattern, Consumer<Item> ticked) {
+        Item item = items.get(pattern.key());
+        if (item == null || item.done()) return false;
+        var done = new Item(item.key(), item.area(), item.hint(), item.optional(), true);
+        items.put(item.key(), done);
+        ticked.accept(done);
+        return true;
     }
 
     private static String clean(GameText text) {

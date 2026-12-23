@@ -79,6 +79,10 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      under `G:\sbu-manager\wt\`) that has run for more than 45 minutes, or whose Gradle run already
      ended, is stuck: stop that process by its id and say so in the run log. Never stop any other
      Minecraft. Workers do not run the game test themselves (codex-worker.ps1 preamble, 2026-12-22).
+     **On GitHub's runner** (when it may not open here): push a `throwaway/gametest-<run>` branch with a temporary
+     workflow, set up as in [visual-test.md](visual-test.md): EGL packages, `SDL_VIDEO_FORCE_EGL=1`, `+extension GLX`.
+     Without them Minecraft finds no window, waits on an error box forever and tests nothing: the 2026-12-23 03:02 run
+     lost an hour that way. Look at the log's first minutes, and stop the run on "Failed to create backend OpenGL".
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
      `BudgetTest` in it fails when a feature costs too much time or memory; make the feature cheaper

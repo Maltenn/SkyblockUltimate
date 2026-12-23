@@ -56,11 +56,13 @@ class CombatPatternsTest {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni MobHighlight.kt and ArachneMinisNametagHider.kt", ArachnePatterns.FAMILY);
         catalog.observed("SkyHanni ArachneKillTimer.kt", ArachnePatterns.START);
-        catalog.observed("SkyHanni ArachneChatMessageHider.kt", ArachnePatterns.AWAKENING, ArachnePatterns.VENOM);
-        catalog.unverified(ArachnePatterns.BORED);
+        catalog.observed("SkyHanni ArachneChatMessageHider.kt", ArachnePatterns.AWAKENING, ArachnePatterns.VENOM,
+                ArachnePatterns.BAR);
+        catalog.unverified(ArachnePatterns.BORED, ArachnePatterns.FINAL_BLOW);
         assertEquals(ArachnePatterns.ALL.size(), catalog.entries().size());
         for (var entry : catalog.entries()) {
-            assertEquals(entry.declared() == ArachnePatterns.BORED ? Confidence.UNVERIFIED : Confidence.OBSERVED,
+            assertEquals(entry.declared() == ArachnePatterns.BORED
+                    || entry.declared() == ArachnePatterns.FINAL_BLOW ? Confidence.UNVERIFIED : Confidence.OBSERVED,
                     entry.confidence());
         }
         for (String name : new String[]{"Broodmother", "Tarantula Broodfather", "Conjoined Brood", "Arachne Keeper"}) {
@@ -100,6 +102,7 @@ class CombatPatternsTest {
                 AreaBosses.CALLING,
                 ArachnePatterns.FAMILY, ArachnePatterns.START, ArachnePatterns.AWAKENING,
                 ArachnePatterns.VENOM, ArachnePatterns.BORED,
+                ArachnePatterns.BAR, ArachnePatterns.FINAL_BLOW,
                 AreaBosses.CRYSTAL,
                 AreaBosses.BOSS,
                 AreaBosses.DEAD,

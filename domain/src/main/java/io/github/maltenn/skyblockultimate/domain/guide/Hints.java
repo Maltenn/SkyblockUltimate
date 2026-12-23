@@ -39,6 +39,7 @@ final class Hints {
             hint("menu.museum", "Hub", "Talk to the Curator at the Museum in the Hub, then open Your Museum"),
             hint("menu.enchant_item", "Your island", "Right-click an Enchanting Table"),
             hint("menu.anvil", "Your island", "Right-click an Anvil"),
+            hint("menu.brewing_stand", "Your island", "Open a Brewing Stand, start a brew and keep it open until it ends"),
             optional("menu.croesus", "Dungeon Hub", "Talk to Croesus in the Dungeon Hub (needs a finished dungeon run)"),
             hint("menu.party_finder", "Dungeon Hub", "Open the Party Finder board in the Dungeon Hub"),
             optional("menu.contacts", "Menus", "Use your Abiphone item to open the device menu"),
@@ -55,6 +56,9 @@ final class Hints {
     }
 
     static Hint of(String key, List<String> examples) {
+        if (key.startsWith("fame.projects.")) {
+            return new Hint("Hub", "Open an active City Project at Elizabeth in the Community Center", true);
+        }
         Hint hint = HINTS.get(key);
         if (hint != null) {
             return hint;
