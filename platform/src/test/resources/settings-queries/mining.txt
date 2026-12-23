@@ -52,7 +52,7 @@ mining overlay > mining.hud
 coleweight > mining.weight
 mining weight > mining.weight
 dark monolith > mining.monolith
-rock pet egg > mining.monolith
+dragon egg in dwarven mines > mining.monolith
 fossil muncher request > mining.fossil_muncher
 which fossil does the muncher want > mining.fossil_muncher
 nucleus bundle profit > mining.nucleus_profit
