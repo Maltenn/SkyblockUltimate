@@ -27,6 +27,15 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
 0. **Lock.** If `manager.lock` exists and is younger than 3 hours, a run is still going: append
    "skipped, locked" to `runs.log` and stop. Otherwise write the lock (time and session) and
    delete it at the end, whatever happens.
+   **Quiet window.** Another thread sometimes needs the PC quiet for an FPS measurement. The window is in
+   `G:\sbu-manager\quiet-window.json` (`from`, `until`, `for`, local time); no file, or `until` in the past,
+   means no window. Read it at the start and again before every worker, Gradle build and game test:
+   - In the last 45 minutes before `from`, start only what will be done by `from` (a worker takes up to
+     25 minutes, the batch gate with the game test about as long). Leave the rest for the run after it, and
+     end the run before `from`. Work that is already running is never cut off.
+   - A run that starts inside the window appends "skipped, quiet window" to `runs.log` and stops before
+     taking the lock. A run still going when it begins starts nothing until `until`.
+   - The first run after `until` works as normal. The measuring thread may delete the file to end it early.
 1. **Pull.** `git -C G:\SkyblockUltimate pull --rebase` on main. Read `docs/parity.md`.
 2. **Harvest finished workers** (`workers.ps1`; state `finished`, `failed` or `dead`). For each:
    - Read `result.md` and the diff (`git diff origin/main...codex/<id>`).
