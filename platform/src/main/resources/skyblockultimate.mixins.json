@@ -100,6 +100,7 @@
     "CameraViewMixin",
     "ShulkerLookMixin",
     "DropSizeMixin",
+    "HeldItemMixin",
     "DropSizeStateMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",

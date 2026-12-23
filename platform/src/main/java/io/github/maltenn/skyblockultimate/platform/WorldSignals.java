@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.world.SoundQuietRegistry;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
@@ -178,6 +179,7 @@ public final class WorldSignals implements Particles {
     }
 
     private InteractionResult use(Player player, InteractionHand hand, boolean block) {
+        if (!block && player.level().isClientSide()) HeldItemHook.use(player, hand, items);
         try {
             if (!useFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
                     && kernel.events().hasSubscribers(ItemUsed.class)) {

@@ -2246,6 +2246,25 @@
           "enable": ["items.gui_scale"]
         },
         {
+          "id": "held_item",
+          "title": "Held item",
+          "where": "Private island and Dwarven Mines",
+          "todo": [
+            "Hold a tool and try the position and size limits",
+            "Turn on both swing switches and use a right-click ability",
+            "Mine with different swing speeds",
+            "Check a map, empty hands, third person and a warp"
+          ],
+          "judge": [
+            "The tool starts smaller and stays visible",
+            "Abilities swing once and mining effects keep motion steady",
+            "Timing, maps, empty hands and third person stay normal"
+          ],
+          "optional": true,
+          "features": ["qol-animations"],
+          "enable": ["performance.held_item"]
+        },
+        {
           "id": "drop_size",
           "title": "Dropped item size",
           "where": "Private island, then any dungeon or slayer",
