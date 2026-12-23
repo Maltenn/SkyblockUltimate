@@ -29,8 +29,10 @@ public final class MenuTypes {
     }
 
     // Storage is a separate allowlist. Ordinary chests must stay unknown to SkyBlock menu features.
+    static final Type CHEST = observed("storage_chest", "SkyHanni PageScrolling.kt; InventoryUtils.kt isInNormalChest",
+            "(?:Large )?Chest", "Chest", "Large Chest");
     private static final List<Type> STORAGE = List.of(
-            observed("storage_chest", "SkyHanni PageScrolling.kt", "(?:Large )?Chest", "Chest", "Large Chest"),
+            CHEST,
             observed("ender_chest", "SkyHanni StorageApi.kt", "Ender Chest(?: \\(\\d+/\\d+\\))?",
                     "Ender Chest", "Ender Chest (1/9)", "Ender Chest (4/5)"),
             observed("backpack", "SkyHanni StorageApi.kt", ".+ Backpack \\(Slot #\\d+\\)",
@@ -38,6 +40,7 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            observed("enchanted_clock", "SkyHanni EnchantedClockHelper.kt", "Enchanted Time Clock", "Enchanted Time Clock"),
             observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",

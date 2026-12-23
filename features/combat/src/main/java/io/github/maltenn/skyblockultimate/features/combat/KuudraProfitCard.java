@@ -58,13 +58,28 @@ final class KuudraProfitCard {
         ledger.claim(KeyTier.INFERNAL, 1_200_000, 0);
         var chest = new KuudraChest.Chest("Paid", KeyTier.INFERNAL, List.of(), KeyTier.INFERNAL, false, false, false);
         return hud(new Result(chest, List.of(), List.of(), 3_600_000L, 2_400_000L,
-                "your shop", 1_200_000L, false), ledger, ledger.perHour(600));
+                "your shop", 1_200_000L, false, null, false), ledger, ledger.perHour(600));
     }
 
     static SlotDecoration mark(Result result, long best) {
         String text = result.complete() ? amount(result.net()) + (result.npc() ? " NPC" : "") : "?";
         return new SlotDecoration(Optional.of(text), 0xffffff,
                 result.best(best) ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
+    }
+
+    private static void drop(List<Element> rows, KuudraChestValue.Line line) {
+        var salvage = line.salvage();
+        if (salvage == null) {
+            rows.add(Ui.row(line.name(), amount(line.coins())));
+            return;
+        }
+        String value = line.coins() > 0 ? "sell " + amount(line.coins()) : "";
+        if (salvage.coins() == null || salvage.coins() > line.coins()) {
+            if (!value.isEmpty()) value += " · ";
+            value += "salvage " + (salvage.estimate() ? "~" : "") + (salvage.coins() == null
+                    ? salvage.essence() + " essence" : amount(salvage.coins()));
+        }
+        rows.add(Ui.row(line.name(), value));
     }
 
     static Element panel(List<Result> results, Result open, long best) {
@@ -75,10 +90,15 @@ final class KuudraProfitCard {
             String status = chest.opened() ? " · opened" : chest.blocked() ? " · blocked" : "";
             String summary = !result.complete() ? "?" : !chest.paid() ? amount(result.net())
                     : signed(result.net()) + (result.cost() > 0 ? " after key" : "")
-                    + (result.net() < 0 ? " · skip" : "");
+                    + (result.net() >= 0 ? "" : result.salvageNet() != null && result.salvageNet() > 0
+                            ? " · only if salvaged" : " · skip");
             Tone tone = !result.complete() ? Tone.WARNING : result.net() < 0 ? Tone.DANGER
                     : result.best(best) ? Tone.SUCCESS : Tone.NEUTRAL;
             rows.add(Ui.row(chest.kind() + status, summary, tone));
+            if (result.salvageNet() != null && result.salvageNet() != 0)
+                rows.add(Ui.row("With salvage", (result.estimated() ? "~" : "") + signed(result.salvageNet())));
+            if (open == null)
+                for (var line : result.lines()) if (line.salvage() != null) drop(rows, line);
             hints(rows, result);
             if (open == null) key(rows, result);
         }
@@ -87,7 +107,7 @@ final class KuudraProfitCard {
             if (diff != 0) rows.add(Ui.row("Difference", amount(diff)));
         }
         if (open != null) {
-            for (var line : open.lines()) rows.add(Ui.row(line.name(), amount(line.coins())));
+            for (var line : open.lines()) drop(rows, line);
             key(rows, open);
             if (open.complete() && open.net() != 0) rows.add(Ui.row("Net", signed(open.net())));
         }

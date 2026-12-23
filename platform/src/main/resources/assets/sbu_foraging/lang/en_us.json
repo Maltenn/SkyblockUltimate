@@ -1,4 +1,10 @@
 {
+  "skyblockultimate.feature.foraging.tree_gifts": "Tree gifts",
+  "skyblockultimate.feature.foraging.tree_gifts.desc": "Track your share, loot and bonus drops from each tree. See gift value in Wood details.",
+  "skyblockultimate.feature.foraging.tree_gifts.words": "tree gift, bonus gift, rewards, forest whispers, share, loot, fig, mangrove, helix",
+  "skyblockultimate.setting.foraging.tree_gifts.compact": "One line per tree gift",
+  "skyblockultimate.setting.foraging.tree_gifts.compact.desc": "Hover for the original messages and reward details.",
+  "skyblockultimate.setting.foraging.tree_gifts.compact.words": "compact chat, shorten rewards, combine bonus drops",
   "skyblockultimate.feature.foraging.attributes": "Attribute levels",
   "skyblockultimate.feature.foraging.attributes.desc": "Your attribute levels and the cheapest next ones to buy.",
   "skyblockultimate.feature.foraging.attributes.words": "shards, syphon, attribute menu, max attributes, hunting, cheapest upgrade",

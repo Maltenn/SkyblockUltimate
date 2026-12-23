@@ -45,6 +45,17 @@ public final class FarmingRate implements Feature {
     public static final ValueKey<Long> PER_SECOND_TENTHS = ValueKey.of("garden.crops_per_second", Long.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("garden.crops_per_hour", Long.class);
     public static final ValueKey<Long> COINS_PER_HOUR = ValueKey.of("garden.coins_per_hour", Long.class);
+    public static final ValueKey<Long> INCOME = ValueKey.of("garden.income_per_hour", Long.class);
+    public static final ValueKey<Long> INCOME_BOUNTIFUL = ValueKey.of("garden.income_bountiful", Long.class);
+    public static final ValueKey<Long> INCOME_MOOSHROOM = ValueKey.of("garden.income_mooshroom", Long.class);
+    public static final ValueKey<Long> INCOME_SEEDS = ValueKey.of("garden.income_seeds", Long.class);
+    public static final ValueKey<Long> INCOME_RARE = ValueKey.of("garden.income_rare_crops", Long.class);
+    public static final ValueKey<Boolean> ESTIMATED = ValueKey.of("garden.income_estimated", Boolean.class);
+    static final ValueKey<FarmIncome.Split> SPLIT = ValueKey.of("garden.income_split", FarmIncome.Split.class);
+    public static final Setting<Boolean> BOUNTIFUL = Setting.toggle("garden.farming.bountiful", true);
+    public static final Setting<Boolean> MOOSHROOM = Setting.toggle("garden.farming.mooshroom", true);
+    public static final Setting<Boolean> SEEDS = Setting.toggle("garden.farming.seeds", true);
+    public static final Setting<Boolean> RARE_CROPS = Setting.toggle("garden.farming.rare_crops", true);
     /** The crop's icon, a vanilla item id ({@code wheat}), for the card's symbol (round 5). */
     public static final ValueKey<String> CROP_ICON = ValueKey.of("garden.crop_icon", String.class);
     /** The price source the profit counts at now: a value of {@link #PRICE_SOURCE}. */
@@ -97,6 +108,7 @@ public final class FarmingRate implements Feature {
     private Optional<Crop> crop = Optional.empty();
     private Instant lastChange;
     private String tool;
+    private FarmIncome income = new FarmIncome(new java.util.HashMap<>());
 
     private void reset() {
         samples.clear();
@@ -126,6 +138,8 @@ public final class FarmingRate implements Feature {
         var left = context.own(values.publish(LEFT));
         var best = context.own(values.publish(BEST));
         milestones.profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
+        var readings = new IncomeReadings(context);
+        income = readings.open();
 
         Runnable publish = () -> {
             Instant now = clock.instant();
@@ -135,7 +149,7 @@ public final class FarmingRate implements Feature {
             } else {
                 best.set(hint);
             }
-            boolean active = lastChange != null && Duration.between(lastChange, now).compareTo(IDLE) <= 0;
+            boolean active = lastChange != null && Duration.between(lastChange, now).compareTo(IDLE) < 0;
             double rate = active ? rate(now) : 0;
             long hourly = Math.round(rate * 3600);
             crop.filter(c -> active).flatMap(c -> milestones.progress(c.name())).ifPresentOrElse(p -> {
@@ -159,6 +173,7 @@ public final class FarmingRate implements Feature {
                 perSecond.clear();
                 perHour.clear();
                 coins.clear();
+                readings.clear();
                 return;
             }
             String chosen = settings.get(PRICE_SOURCE);
@@ -167,14 +182,19 @@ public final class FarmingRate implements Feature {
             perSecond.set(Math.round(rate * 10));
             perHour.set(hourly);
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
+            long primary = price.isPresent() ? Math.round(rate * 3600 * price.getAsDouble()) : -1;
             if (price.isPresent()) {
-                coins.set(Math.round(rate * 3600 * price.getAsDouble()));
+                coins.set(primary);
             } else {
                 coins.clear();
             }
+            readings.publish(now.toEpochMilli(), samples.getFirst().at().toEpochMilli(), rate * 3600,
+                    primary, crop.get().name(), chosen, Duration.between(lastChange, now).toMillis() < 1000 && tool != null);
         };
+        readings.listen(context, publish);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             reset();
+            income = readings.open();
             milestones.profile(id.isPresent());
             publish.run();
         }));
@@ -224,9 +244,11 @@ public final class FarmingRate implements Feature {
         Optional<Number> counter = held.flatMap(i -> i.number(key));
         if (next.isEmpty() || counter.isEmpty()) {
             tool = null;
+            income.reforge(false, now.toEpochMilli());
             return 0; // switching away keeps the rate until it goes idle
         }
         SkyblockItem item = held.orElseThrow();
+        income.reforge(item.reforge().filter("bountiful"::equals).isPresent(), now.toEpochMilli());
         String identity = item.uuid().orElse(item.id()) + ":" + key;
         if (!next.equals(crop) || !identity.equals(tool)) {
             reset();
@@ -241,7 +263,10 @@ public final class FarmingRate implements Feature {
             lastChange = null;
             samples.clear(); // another tool of the same crop
         }
-        if (!samples.isEmpty()) {
+        if (samples.isEmpty()) {
+            income.tool(next.orElseThrow().name(), now.toEpochMilli());
+        } else {
+            income.harvest(samples.getLast().at().toEpochMilli(), now.toEpochMilli());
             lastChange = now;
         }
         long delta = samples.isEmpty() ? 0 : value - samples.peekLast().counter();

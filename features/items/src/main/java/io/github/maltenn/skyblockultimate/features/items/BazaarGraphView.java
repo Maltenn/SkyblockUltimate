@@ -50,8 +50,9 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         }
     }
 
-    /** Every window's chart fits this. A wider card finds no room beside a menu with tabs at GUI scale 4. */
-    private static final int CHART_WIDTH = 144;
+    /** Every window's chart fits this. Beside a menu with tabs at GUI scale 4 a card has 131 pixels inside,
+     *  and a panel leaves out a chart that is wider. */
+    private static final int CHART_WIDTH = 120;
     private static final int MOST_COLUMNS = 36;
 
     record Chart(double first, double last, double low, double high, int points, boolean gaps, double[] columns,

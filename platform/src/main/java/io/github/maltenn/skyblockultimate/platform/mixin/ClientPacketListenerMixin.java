@@ -53,7 +53,7 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
         CaptureHooks.border(false, packet.getWarningDelay(), -1);
     }
 
-    @Inject(method = {"handleSetScore", "handleResetScore", "handleSetDisplayObjective", "handleSetPlayerTeamPacket"},
+    @Inject(method = {"handleSetScore", "handleResetScore", "handleAddObjective", "handleSetDisplayObjective", "handleSetPlayerTeamPacket"},
             at = @At("TAIL"))
     private void sbu$scoreboardChanged(CallbackInfo ci) {
         CaptureHooks.scoreboardChanged();
@@ -67,6 +67,12 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     @Inject(method = "handleTabListCustomisation", at = @At("TAIL"))
     private void sbu$tabHeaderAndFooter(ClientboundTabListPacket packet, CallbackInfo ci) {
         CaptureHooks.tabHeaderAndFooter(packet.header(), packet.footer());
+    }
+
+    @Inject(method = "handleContainerContent", at = @At("TAIL"))
+    private void sbu$fullContents(net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket packet,
+                                  CallbackInfo ci) {
+        CaptureHooks.fullContainer(packet.containerId());
     }
 
     @Inject(method = {"handleContainerContent", "handleContainerSetSlot"}, at = @At("TAIL"))

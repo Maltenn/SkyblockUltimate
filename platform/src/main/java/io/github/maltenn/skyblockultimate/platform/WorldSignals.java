@@ -24,7 +24,11 @@ import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.BlockState;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
@@ -162,8 +166,11 @@ public final class WorldSignals implements Particles {
                         blockHand = hand;
                         if (!second) {
                             var pos = hit.getBlockPos();
-                            String id = blockId(level.getBlockState(pos));
-                            kernel.events().post(new BlockUsed(id, corner(pos), System.currentTimeMillis()));
+                            var state = level.getBlockState(pos);
+                            var other = state.getBlock() instanceof ChestBlock
+                                    ? otherHalf(pos, state.getValue(ChestBlock.FACING), state.getValue(ChestBlock.TYPE))
+                                    : Optional.<Vec3>empty();
+                            kernel.events().post(new BlockUsed(blockId(state), corner(pos), System.currentTimeMillis(), other));
                         }
                     }
                 } catch (RuntimeException | LinkageError error) {
@@ -265,6 +272,14 @@ public final class WorldSignals implements Particles {
     public static boolean watchingBlocks() {
         return current != null && !current.changesFailed && Minecraft.getInstance().isSameThread()
                 && !current.blocks.isEmpty() && current.active.getAsBoolean();
+    }
+
+    static Optional<Vec3> otherHalf(BlockPos pos, Direction facing, ChestType type) {
+        return switch (type) {
+            case SINGLE -> Optional.empty();
+            case LEFT -> Optional.of(corner(pos.relative(facing.getClockWise())));
+            case RIGHT -> Optional.of(corner(pos.relative(facing.getCounterClockWise())));
+        };
     }
 
     private static Vec3 corner(BlockPos pos) {

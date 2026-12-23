@@ -4,6 +4,23 @@ What milestone A built (docs/roadmap.md), how players use it, and how features p
 Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardServices`,
 `domain/actionbar`, `api/time`, and the first feature module `features/everyday`.
 
+## Enchanted Clock rules
+
+`everyday.enchanted_clock` has `card`, `alert`, `sound` and switches named for the
+activities below. Sound starts off. The layout hides the card by default.
+
+| Value | Meaning |
+| --- | --- |
+| `everyday.clock_ready` | Number of enabled known activities ready, absent before any reading |
+| `everyday.clock_next` | Name of the next charging activity with a time |
+| `everyday.clock_next_at`, `everyday.clock_next_left` | Unix time and remaining time in seconds, absent without a next charge |
+| `everyday.clock_<id>_left` | Seconds remaining, zero for ready, absent for disabled, problem or unknown |
+
+The IDs are `minions`, `chocolate_factory`, `forge`, `aging`, `pet_training` (Fann),
+`pet_sitter` (Kat) and `greenhouse`. The triggers `everyday.clock_used` and
+`everyday.clock_ready` provide the activity name as `boost`. Use the remaining
+seconds in a rule for repeat reminders.
+
 ## For players
 
 Everything here prints only to your own screen; nothing is sent to the server.
@@ -178,7 +195,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
-| [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
+| [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `salvage`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `number`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -897,6 +914,10 @@ and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
 `combat.kuudra_profit_per_hour` (after two claims or ten minutes) and `combat.kuudra_profit_total`.
 Rules can use `combat.kuudra_chest_value` (tier, kind, value, key_cost, profit, complete)
 and `combat.kuudra_run_profit` (tier, profit, session, runs). Unknown amounts are omitted.
+Set `combat.kuudra_profit.salvage` to `compare` (default) or `off`. An improvement
+publishes `combat.kuudra_profit_salvage_net` and `combat.kuudra_profit_salvage_gain`
+and adds `salvage_profit` to the chest trigger only. Direct essence uses the larger
+of `extra_essence_percent` and the enabled Lava Leech level (up to 10%).
 
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
@@ -2149,6 +2170,26 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
 
+### Tree gifts
+
+`foraging.tree_gifts` and `foraging.tree_gifts.compact` start on. Session values follow
+the current profile on Galatea and Torrhus Canyon.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.gifts_session` | Long | Gifts with a known share |
+| `foraging.gifts_whole_trees` | Double | Sum of percentages divided by 100 |
+| `foraging.gift_share_average` | Double | Mean percentage per gift |
+| `foraging.gift_whispers_session` | Long | Forest and Desert Whispers from gifts |
+| `foraging.gift_hotf_xp_session` | Long | Heart of the Forest XP from gifts |
+| `foraging.gift_coins_per_hour` | Long | Priced loot per active hour, excluding logs |
+| `foraging.gift_last_bonus` | String | Bonus names from the latest gift, absent without a bonus |
+
+`foraging.tree_gift` fires once per gift with `type` (lowercase with underscores),
+`share` (percentage), `rewards` (announced count, zero if missing), `bonus` (comma-separated
+names or empty) and `value` (known coins at close). Later gains can update Gifts/h without
+firing again. Tree timing and `foraging.tree_felled` remain independent.
+
 ### Starlyn contests and sounds
 
 `foraging.contest` and its `compact` setting start on. The values below follow the current
@@ -2223,3 +2264,29 @@ session picks. The guide uses the profile valuation and Craft cost purchase sett
 
 `diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
 within a session. The first reading after a warp or profile switch stays silent.
+
+## Island chest search
+
+`items.island_chests` adds `/sbu find <words>`, `/sbu find clear` for marks and
+`/sbu find forget all` for this profile's saved island chests. `items.island_chests.stale_days`
+defaults to 7 and dims only the age. `items.island_chests_known` counts remembered chests
+(a double counts once) and `items.island_chests_free` sums their empty slots. Both clear
+while the profile is unknown. A saved observation fires `items.island_chest_saved` with
+numeric `used` and `free` slot counts and boolean `double`. The experimental
+`IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
+There is no HUD card or alert.
+## Garden income
+
+Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
+`garden.coins_per_hour` still means the primary crop alone. Four optional parts default on.
+
+| Setting | Coins per hour |
+| --- | --- |
+| `garden.farming.bountiful` | `garden.income_bountiful` |
+| `garden.farming.mooshroom` | `garden.income_mooshroom` |
+| `garden.farming.seeds` | `garden.income_seeds` |
+| `garden.farming.rare_crops` | `garden.income_rare_crops` |
+
+`garden.income_estimated` is true if any contributing part uses a fallback rate.
+All six income values clear after 20 seconds without farming. No new alert or trigger.
+See [what counts](garden.md#farming-income) for limits and unpriced items.

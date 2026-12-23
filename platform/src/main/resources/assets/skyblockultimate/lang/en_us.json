@@ -856,6 +856,8 @@
   "skyblockultimate.setting.items.stonks.sound": "No-bid sound",
   "skyblockultimate.feature.items.slot_text": "Slot labels",
   "skyblockultimate.feature.items.slot_text.desc": "Shows stars, levels and tiers on item slots.",
+  "skyblockultimate.feature.items.island_chests": "Island chests",
+  "skyblockultimate.feature.items.island_chests.desc": "Remember chests you open at home. Search chests and storage with /sbu find.",
   "skyblockultimate.feature.items.storage_preview": "Storage previews",
   "skyblockultimate.feature.items.storage_preview.desc": "Previews saved Backpack and Ender Chest contents.",
   "skyblockultimate.feature.items.trade_value": "Trade value",

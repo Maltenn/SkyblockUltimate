@@ -1,0 +1,169 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static io.github.maltenn.skyblockultimate.features.garden.FarmingRate.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
+import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class IncomeReadingsTest {
+    private static final String PROFILE = "12345678-1234-1234-1234-123456789ab1";
+    private ReplayHarness game;
+    private Values values;
+    private ValuePublisher<SkyblockItem> held;
+    private Instant now = Instant.EPOCH;
+    private Tracker tracker;
+
+    @BeforeEach void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> f.id().equals(Id.of("garden.farming"))).toList()));
+        values = game.session().values();
+        tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("garden.income"));
+        held = values.publish(SkyblockValues.HELD_ITEM);
+        game.prices().npc("WHEAT", 2).bazaar("WHEAT", 5, 3).npc("SEEDS", 1).name("SEEDS", "Seeds")
+                .npc("RED_MUSHROOM", 4).name("RED_MUSHROOM", "Red Mushroom").npc("BROWN_MUSHROOM", 6)
+                .npc("CROPIE", 100).name("CROPIE", "Cropie").name("KNOT", "Cane Knot").npc("KNOT", 10);
+        game.warp("mini1", "garden", "Apple", PROFILE);
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void hoe(String uuid, int count, String reforge) {
+        held.set(ItemReader.read(ItemReader.parseJson("{\"id\":\"THEORETICAL_HOE_WHEAT_3\",\"uuid\":\""
+                + uuid + "\",\"modifier\":\"" + reforge + "\",\"mined_crops\":" + count + "}"),
+                "Hoe", List.of(), 1).orElseThrow());
+    }
+
+    private void farm(int second) {
+        now = Instant.ofEpochSecond(second);
+        hoe("a", second * 10, "bountiful");
+    }
+
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+
+    private void sack() {
+        game.accept(new Facts.Chat(GameText.of("[Sacks] +6 items. (Last 10s.)"), false,
+                List.of("+2 Red Mushroom (Agronomy Sack)\n+4 Seeds (Agronomy Sack)")));
+    }
+
+    @Test void combinedMeasuredTotalAndPriceSwitchKeepTheOriginalCounter() {
+        farm(0);
+        sack();
+        game.kernel().events().post(PetReading.identity("Mooshroom Cow", 100, false));
+        farm(5);
+        game.kernel().events().post(new PurseChanged(0, 5));
+        game.kernel().events().post(new ItemGained("RED_MUSHROOM", "RED_MUSHROOM", "Red Mushroom", 2));
+        farm(10);
+        game.kernel().events().post(new PurseChanged(5, 12));
+        sack();
+        chat("RARE CROP! Cropie (+97)");
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+        assertEquals(4320, values.get(INCOME_BOUNTIFUL).orElseThrow());
+        assertEquals(2880, values.get(INCOME_MOOSHROOM).orElseThrow());
+        assertEquals(1440, values.get(INCOME_SEEDS).orElseThrow());
+        assertEquals(36_000, values.get(INCOME_RARE).orElseThrow());
+        assertEquals(152_640, values.get(INCOME).orElseThrow());
+        assertFalse(values.get(ESTIMATED).orElseThrow());
+        assertFalse(GardenHud.content(values).toString().contains("Bountiful"));
+        values.publish(HudWidget.HOVERED).set(true);
+        assertTrue(GardenHud.content(values).toString().contains("Bountiful"));
+        game.kernel().settings().set(PRICE_SOURCE, "npc");
+        assertEquals(72_000, values.get(COINS_PER_HOUR).orElseThrow());
+        assertEquals(116_640, values.get(INCOME).orElseThrow());
+        assertEquals(4320, values.get(INCOME_BOUNTIFUL).orElseThrow());
+        for (var option : List.of(BOUNTIFUL, MOOSHROOM, SEEDS, RARE_CROPS)) game.kernel().settings().set(option, false);
+        assertEquals(72_000, values.get(INCOME).orElseThrow());
+    }
+
+    @Test void pestMoneyDonationsAndFeverStayOutButPestLinkedRareCropsCount() {
+        farm(0);
+        farm(9);
+        game.kernel().events().post(new PurseChanged(0, 10));
+        farm(10);
+        chat(PestLootPatterns.LOOT.examples().getFirst());
+        game.kernel().events().post(new PurseChanged(10, 2010));
+        chat("RARE CROP! Cropie (+97) (automatically donated)");
+        chat(PestLootPatterns.RARE.examples().getFirst());
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        chat("RARE CROP! Cane Knot (+137.6)");
+        chat("VERY RARE CROP! Burrowing Spores");
+        assertEquals(3600, values.get(INCOME_RARE).orElseThrow());
+        assertEquals(7200, values.get(INCOME_BOUNTIFUL).orElseThrow());
+        assertEquals(List.of("Burrowing Spores"), values.get(SPLIT).orElseThrow().missing());
+        values.publish(HudWidget.EXPANDED).set(true);
+        var text = GardenHud.content(values).toString();
+        assertTrue(text.contains("est.") && text.contains("Burrowing Spores") && text.contains("Unpriced"));
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+    }
+
+    @Test void noCropQuoteStillShowsOnlyTheKnownBonus() {
+        held.set(ToolCheckTest.tool("MELON_DICER", 10));
+        now = now.plusSeconds(1);
+        held.set(ToolCheckTest.tool("MELON_DICER", 20));
+        assertTrue(values.get(COINS_PER_HOUR).isEmpty());
+        assertTrue(values.get(INCOME).isEmpty());
+        chat("RARE CROP! Cropie (+97)");
+        assertEquals(360_000, values.get(INCOME).orElseThrow());
+        assertEquals(List.of("Melon"), values.get(SPLIT).orElseThrow().missing());
+        assertEquals(values.get(SPLIT), IncomeReadings.last(tracker, "Melon", "insta_sell"));
+        assertTrue(values.get(COINS_PER_HOUR).isEmpty());
+    }
+
+    @Test void reforgeAndToolChangesIdleWarpAndProfile() {
+        farm(0);
+        farm(10);
+        hoe("a", 100, "blessed");
+        assertEquals(0, values.get(INCOME_BOUNTIFUL).orElseThrow());
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+        hoe("b", 200, "bountiful");
+        assertTrue(values.get(INCOME).isEmpty());
+        now = now.plusSeconds(1);
+        hoe("b", 210, "bountiful");
+        assertEquals(7200, values.get(INCOME_BOUNTIFUL).orElseThrow());
+        now = now.plusSeconds(20);
+        game.ticks(20);
+        for (var key : List.of(INCOME, COINS_PER_HOUR, ESTIMATED, INCOME_BOUNTIFUL, INCOME_SEEDS,
+                INCOME_MOOSHROOM, INCOME_RARE, SPLIT)) assertTrue(values.get(key).isEmpty());
+        game.warp("mini2", "garden", "Apple", PROFILE);
+        assertTrue(values.get(INCOME).isEmpty());
+        assertEquals(7200, IncomeReadings.last(tracker, "Wheat", "insta_sell").orElseThrow().bountiful().coins());
+        assertTrue(IncomeReadings.last(tracker, "Carrot", "insta_sell").isEmpty());
+        farm(32);
+        farm(42);
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, ToolCheckTest.tool("SEEDS", 100))));
+        sack();
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 10,000"))));
+        game.ticks(20);
+        assertTrue(values.get(SPLIT).orElseThrow().seeds().estimated());
+        assertTrue(values.get(SPLIT).orElseThrow().bountiful().estimated());
+        chat("Profile ID: 12345678-1234-1234-1234-123456789ab2");
+        assertTrue(values.get(INCOME).isEmpty());
+        assertTrue(IncomeReadings.last(tracker, "Wheat", "insta_sell").isEmpty());
+        tracker.setLabel("wheat", "npc 1 bad 3 4 5");
+        assertTrue(IncomeReadings.last(tracker, "Wheat", "npc").isEmpty());
+    }
+}

@@ -14,6 +14,24 @@ features use, and how every piece of game text stays correctable without a relea
   count and coin amount. Both capture `coins` with optional thousands separators.
   Player quotes, Bazaar trades and auctions have different prefixes. The existing
   `menu.npc_shop` sell or buyback slot identifies where to show the total.
+## Enchanted Clock
+
+These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock`).
+
+| Key | Confidence | Plain text |
+| --- | --- | --- |
+| `menu.enchanted_clock` | observed | Enchanted Time Clock |
+| `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
+| `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |
+| `chat.enchanted_clock.used` | observed | TIME WARP! You have successfully warped time for your …! (Chocolate Factory, minions, forges, aging items, training pets, pets being taken care of by Kat) |
+| `menu.enchanted_clock.activity` | unverified | Candidate labels for the seven activities |
+
+Read each changed status item regardless of slot. The item itself is Enchanted Clock
+(`ENCHANTED_TIME_CLOCK`). Skysoft's item list gives the one-hour skip, 48-hour
+cooldown and seven activities including Greenhouse. Menu labels
+(`menu.enchanted_clock.activity`) are UNVERIFIED, with no reference for the actual buttons.
+Record the labels and slots, any shared statuses, full PROBLEM lore, and the chat
+confirmation including Greenhouse if available. Unrecognized endings do nothing.
 
 ## What features get
 
@@ -242,6 +260,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
+| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -1368,6 +1387,19 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `foraging.tree.cutters` | observed | Skyblocker TreeBreakProgressHud.java | `Alex`, `3 players`, `1 player` · Adjacent name tag |
 | `foraging.tree.gift` | observed | SkyHanni ForagingTrackerLegacy.kt | `TREE GIFT` with optional surrounding spaces |
 | `foraging.tree.share` | observed | SkyHanni ForagingTrackerLegacy.kt | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree_gift.border` | observed | SkyHanni ForagingTrackerLegacy.kt | 64 separator characters |
+| `foraging.tree_gift.rewards` | observed | SkyHanni ForagingTrackerLegacy.kt | +5 rewards gained! (hover) |
+| `foraging.tree_gift.loot` | observed | SkyHanni ForagingTrackerLegacy.kt | Tender Wood x0-2 |
+| `foraging.tree_gift.chance` | observed | SkyHanni ForagingTrackerLegacy.kt | Signal Enhancer (0.4%) |
+| `foraging.tree_gift.bonus` | observed | SkyHanni ForagingTrackerLegacy.kt | BONUS GIFT |
+| `foraging.tree_gift.drop` | observed | SkyHanni ForagingTrackerLegacy.kt | Chameleon (0.08%) |
+| `foraging.tree_gift.book` | observed | SkyHanni ForagingTrackerLegacy.kt | Enchanted Book (Karma I) |
+| `foraging.tree_gift.phantom` | observed | SkyHanni ForagingTrackerLegacy.kt | A Phanflare fell from the Tree! |
+| `foraging.tree_gift.multiple` | unverified | Skysoft ProfitDropMessages.kt has no captured example | BONUS GIFT (2) |
+| `foraging.tree_gift.variant` | unverified | Skysoft ProfitDropMessages.kt has no captured example | Chance range or trailing count, possibly from a chat mod |
+| `foraging.tree_gift.helix` | unverified | no reference examples | You helped cut 100% of the Helix Tree. |
+| `foraging.tree_gift.desert` | unverified | no reference examples | Desert Whispers x75 |
+| `foraging.tree_gift.rune` | unverified | no reference examples | Rune icon before a name |
 | `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
 
 Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.
@@ -3651,6 +3683,21 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
 
+## Kuudra chest salvage
+
+On `kuudra` (`kuudras_hollow`), use the stack ID and stars from `upgrade_level`
+or legacy `dungeon_item_level`. On `crimson_isle`, Vesuvius rewards use the
+existing chest patterns and price name lookup. `menu.combat.kuudra_profit.star_token`
+is OBSERVED in Odin Vesuvius.kt (gold §6 ✪ counts one, light purple §d ✪ counts
+two). Colour retention in plain lore is UNVERIFIED. Uncoloured stars alone give no estimate.
+
+`ItemUpgrades.salvages` reads Hypixel's base returns. Only ESSENCE rows for
+CRIMSON count. Without catalogue returns, Odin's UNVERIFIED base armor estimates
+for 0–7 stars are 120, 138, 158, 182, 210, 240, 272 and 308. Salvage bonuses
+and starred catalogue yields remain UNVERIFIED. Direct drops use pet history
+and `foraging.attr_table` → `SHARD_LAVA_LEECH` (Skysoft pets.json and
+attribute_shards.json, Crimson and Essence of Crimson).
+
 ## Faction quests
 
 | Key | Confidence | Source and examples |
@@ -3952,3 +3999,24 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
 | `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
 | `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
+
+## Private island chest observations
+
+`skyblock.guest` is absent until a nonblank sidebar title arrives for this world.
+SkyHanni checks for the suffix GUEST in HypixelLocationApi.kt. A Guests tab widget says
+nothing about the viewer. Only `dynamic` (`private_island` via `Islands.id`) and a false
+guest flag permit reads, checks or marks. Co-op members are expected to qualify. Verify
+this and the full guest title with the optional island chest playtest.
+
+`BlockUsed.otherHalf` follows chest type and facing. The next menu within three seconds
+must have type `storage_chest` and 27 or 54 slots matching that state. Ordinary chests
+remain outside the SkyBlock menu allowlist (`Menu.known()` is false). Both chest and
+trapped chest blocks qualify with Chest or Large Chest. A separate Trapped Chest title
+is unverified and excluded. The existing unverified Minion Chest matcher invalidates
+an overlapping entry. The platform ignores initial blank chest slots until a full
+container update or a populated snapshot, then checks for a final move on close.
+
+Breaking either half invalidates the whole entry. Once per second at home, request only
+unchecked remembered positions within 40 blocks. Missing reads leave the record alone.
+Checks stop after a complete read and resume on approach or after a warp. Replacement
+by another chest while away cannot be distinguished without opening it.

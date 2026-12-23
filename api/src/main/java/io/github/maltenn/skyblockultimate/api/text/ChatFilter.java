@@ -108,7 +108,24 @@ public interface ChatFilter {
 
     /** An empty layout leaves original order and visibility intact. */
     record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
-                    List<Insert> inserts, List<Range> layout, List<Inline> inline, List<String> block) {
+                    List<Insert> inserts, List<Range> layout, List<Inline> inline, List<String> block,
+                    Optional<Runnable> onHoverCompact) {
+        public static final int MAX_HOVER_LINES = 24;
+
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                        List<Insert> inserts, List<Range> layout, List<Inline> inline, List<String> block) {
+            this(hide, replacement, spans, hover, inserts, layout, inline, block, Optional.empty());
+        }
+
+        /** Opt into longer blocks and carrying ShowText details into the summary hover.
+         * The client calls displayed only after successfully replacing the original rows. */
+        public static Decision compact(List<String> lines, String summary, Runnable displayed) {
+            if (lines.size() < 2 || lines.size() > MAX_HOVER_LINES || summary.isBlank())
+                throw new IllegalArgumentException();
+            return new Decision(false, Optional.of(summary), List.of(), Optional.empty(),
+                    List.of(), List.of(), List.of(), lines, Optional.of(displayed));
+        }
+
         public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
                         List<Insert> inserts, List<Range> layout, List<Inline> inline) {
             this(hide, replacement, spans, hover, inserts, layout, inline, List.of());

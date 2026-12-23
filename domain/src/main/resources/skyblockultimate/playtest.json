@@ -25,6 +25,23 @@
           "optional": true
         },
         {
+          "id": "enchanted_clock",
+          "title": "Enchanted Clock",
+          "where": "With an Enchanted Clock and one charge used",
+          "todo": [
+            "Record the chat line and open Enchanted Time Clock",
+            "Record names, slots, statuses and any PROBLEM lore",
+            "Include Greenhouse if owned. Check for shared buttons"
+          ],
+          "judge": [
+            "Local times beside the clock leave tooltips clear",
+            "First Ready is quiet. Problem never counts as ready"
+          ],
+          "features": ["hud-clock-boost"],
+          "enable": ["everyday.enchanted_clock"],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",
@@ -701,6 +718,24 @@
             "items.protection",
             "items.protect_use"
           ]
+        },
+        {
+          "id": "island_chests",
+          "title": "Find items at home",
+          "where": "Private island",
+          "todo": [
+            "Open a single and a double. Move a diamond and close fast",
+            "Run /sbu find diamond, break one chest and search again",
+            "Visit a friend and open a chest"
+          ],
+          "judge": [
+            "Last move counted. Marks fit both halves and clear on break",
+            "Record guest, co-op, minion and trapped chest titles",
+            "No guest chest saved or marked"
+          ],
+          "features": ["item-island-chests"],
+          "enable": ["items.island_chests"],
+          "optional": true
         },
         {
           "id": "storage",
@@ -5039,6 +5074,15 @@
           "optional": true
         },
         {
+          "id": "foraging_tree_gifts",
+          "title": "Tree gifts",
+          "where": "Galatea or Torrhus Canyon",
+          "todo": ["Cut three trees, hover each summary and compare with sacks"],
+          "judge": ["Check shares, bonuses and original reward amounts on hover"],
+          "enable": ["foraging.tree_gifts"],
+          "optional": true
+        },
+        {
           "id": "foraging_quiet",
           "title": "Foraging sounds",
           "where": "Galatea, Torrhus Canyon and the Park",
@@ -5941,6 +5985,22 @@
             "garden.pests",
             "garden.farming"
           ],
+          "optional": true
+        },
+        {
+          "id": "farm_income_sources",
+          "title": "Wheat income",
+          "where": "Garden, with a Bountiful Wheat hoe and Mooshroom Cow",
+          "todo": [
+            "Note purse and sack counts, then farm Wheat for five minutes",
+            "Compare the open card with purse and sack gains times 12"
+          ],
+          "judge": [
+            "Do purse steps follow blocks or counter gains?",
+            "Check seeds, both mushrooms, rare crops and the est. marks"
+          ],
+          "features": ["farm-income-sources"],
+          "enable": ["garden.farming", "garden.hud", "garden.bps"],
           "optional": true
         },
         {
@@ -7499,6 +7559,9 @@
             "Open the Free Chest, then the Paid Chest",
             "Claim the Paid Chest",
             "Open Vesuvius and a run with unclaimed chests",
+            "Optional Salvage Items preview. Never confirm salvage.",
+            "Note essence for clean armor, starred armor and Molten",
+            "Include Kuudra pet and Lava Leech shard levels",
             "Try a Paid Chest without its key if you can"
           ],
           "judge": [

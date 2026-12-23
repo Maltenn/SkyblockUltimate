@@ -10,7 +10,7 @@ import java.util.*;
 final class KuudraChest {
     private KuudraChest() {}
 
-    record Drop(String name, long count, SkyblockItem stack, String essence, String shard) {}
+    record Drop(String name, long count, SkyblockItem stack, String essence, String shard, int stars) {}
     record Chest(String kind, KeyTier tier, List<Drop> drops, KeyTier key, boolean free,
                  boolean opened, boolean blocked) {
         Chest {
@@ -30,7 +30,29 @@ final class KuudraChest {
     }
 
     private static Drop drop(String raw, SkyblockItem stack, int count) {
-        String name = raw.replace("✪", "").strip();
+        int stars = 0;
+        String name = raw.strip();
+        if (raw.indexOf('✪') >= 0 || raw.indexOf('§') >= 0) {
+            var tokens = STAR_TOKEN.compiled().matcher(raw);
+            int weight = -1;
+            while (tokens.find()) {
+                if (raw.charAt(tokens.start()) == '§') {
+                    char code = Character.toLowerCase(raw.charAt(tokens.start() + 1));
+                    weight = switch (code) {
+                        case '6' -> 1;
+                        case 'd' -> 2;
+                        case 'k', 'l', 'm', 'n', 'o' -> weight;
+                        default -> -1;
+                    };
+                } else if (weight < 0) {
+                    stars = -1;
+                    break;
+                } else stars += weight * (tokens.end() - tokens.start());
+            }
+            name = tokens.replaceAll("").strip();
+            if (name.indexOf('✪') >= 0) stars = -1;
+        }
+        if (stack != null && stack.stars() != 0) stars = stack.stars();
         var parts = DROP.compiled().matcher(name);
         long amount = count;
         if (parts.matches()) {
@@ -49,7 +71,7 @@ final class KuudraChest {
         var essence = ESSENCE.compiled().matcher(name);
         var shard = SHARD.compiled().matcher(name);
         return new Drop(name, amount, stack, essence.matches() ? essence.group("type") : null,
-                shard.matches() ? shard.group("name") : null);
+                shard.matches() ? shard.group("name") : null, stars);
     }
 
     static Chest lore(String kind, KeyTier run, List<String> lines) {
@@ -120,7 +142,7 @@ final class KuudraChest {
             }
             for (var missing : absent) {
                 if (drops.size() == button.drops.size()) break;
-                drops.add(new Drop(missing.name, -1, null, missing.essence, missing.shard));
+                drops.add(new Drop(missing.name, -1, null, missing.essence, missing.shard, missing.stars));
             }
         }
         return new Chest(button.kind, button.tier, drops, button.key, button.free, button.opened, button.blocked);

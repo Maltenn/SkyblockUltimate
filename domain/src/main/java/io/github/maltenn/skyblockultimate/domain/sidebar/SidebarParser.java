@@ -27,6 +27,10 @@ public final class SidebarParser {
         this.catalog = Objects.requireNonNull(catalog);
     }
 
+    boolean guestTitle(String title) {
+        return matches(SidebarPatterns.GUEST_TITLE, title) != null;
+    }
+
     boolean plainTitle(String title) {
         return matches(SidebarPatterns.PLAIN_TITLE, title) != null;
     }
