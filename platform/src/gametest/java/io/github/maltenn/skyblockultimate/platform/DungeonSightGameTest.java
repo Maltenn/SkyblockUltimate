@@ -161,6 +161,11 @@ final class DungeonSightGameTest {
 
     private void livid() {
         context.runOnClient(c -> sidebar());
+        // Only the ceiling of Livid's own room is believed, so stand below it.
+        var home = context.computeOnClient(c -> c.player.position());
+        String move = "execute as @a at @s run tp @s ";
+        world.getServer().runCommand(move + "5.5 ~ 39.5 0 5");
+        context.waitTicks(40);
         chat("[BOSS] Livid: Welcome, you've arrived right on time. I am Livid, the Master of Shadows.");
         add(1_200_011, new UUID(0x2000L, 21), "Hockey Livid", 7, 3, false);
         add(1_200_012, new UUID(0x2000L, 22), "Scream Livid", 7, 1, false);
@@ -169,8 +174,7 @@ final class DungeonSightGameTest {
         context.waitTicks(20);
         SbuClientGameTest.frameShot(context, "sbu-livid-before");
         check.accept("before the ceiling speaks everyone is drawn", drawn().equals(List.of(true, true, true, true)));
-        var above = context.computeOnClient(c -> c.player.blockPosition().offset(0, 12, 4));
-        String set = "setblock " + above.getX() + " " + above.getY() + " " + above.getZ() + " minecraft:";
+        String set = "setblock 6 109 43 minecraft:";
         world.getServer().runCommand(set + "blue_wool");
         context.waitTicks(20);
         check.accept("only the real Livid and the party member stay " + drawn(),
@@ -181,6 +185,8 @@ final class DungeonSightGameTest {
         check.accept("they are back after the kill", !drawn().contains(false));
         world.getServer().runCommand(set + "air");
         clear();
+        world.getServer().runCommand(move + home.x + " ~ " + home.z + " 0 5");
+        context.waitTicks(40);
     }
 
     private List<Boolean> drawn() {

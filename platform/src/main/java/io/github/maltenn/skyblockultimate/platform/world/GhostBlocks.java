@@ -42,6 +42,11 @@ final class GhostBlocks {
 
     private final Map<Shape.Ghost, Mesh> meshes = new IdentityHashMap<>();
 
+    /** Nothing to preview: a kept mesh would keep the world it was built in, even after a warp. */
+    void forget() {
+        if (!meshes.isEmpty()) meshes.clear();
+    }
+
     /** Whether the ghosts have a texture to draw. */
     boolean submit(Shape.Ghost ghost, Vec3 camera, PoseStack pose, SubmitNodeCollector collector) {
         var cells = mesh(ghost).cells();

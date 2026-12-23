@@ -293,9 +293,9 @@ public final class LividFinder implements Feature {
 
     private void change(BlockChanged event) {
         if (watch == null || done || !changes.available()) return;
-        long before = signal.changes();
+        long before = signal.changes(), proven = signal.proven();
         signal.offer(event, seen, event.atMillis());
-        if (signal.changes() != before) decide(event.atMillis());
+        if (signal.changes() != before || signal.proven() != proven) decide(event.atMillis());
         else if (signal.colour() == null) redraw(false);
     }
 
@@ -324,7 +324,7 @@ public final class LividFinder implements Feature {
         }
         marks.update(view);
         boolean conceal = selected != null && settings.get(HIDE_WRONG) && renderer.propsAvailable();
-        boolean tagRule = hide(conceal ? named.wrong(pick, signal.colour(), signal.changes()) : Set.of());
+        boolean tagRule = hide(conceal ? named.wrong(pick, signal.colour(), signal.proven()) : Set.of());
         // Span colours remain readable independently of body colours. Only the tag decision
         // may use a provisional dye. Never publish a body match from it.
         State tagState = tagsOnly && pick.state() != State.HELD ? State.FOUND : pick.state();
