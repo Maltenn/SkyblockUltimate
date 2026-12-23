@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -25,7 +26,6 @@ import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -225,8 +225,6 @@ final class FishingProfit {
     }
 
     static String compact(long coins) {
-        if (coins < 1_000) return Long.toString(coins);
-        if (coins < 1_000_000) return String.format(Locale.ROOT, "%.1fk", coins / 1e3);
-        return String.format(Locale.ROOT, "%.1fM", coins / 1e6);
+        return ShortNumber.of(coins);
     }
 }

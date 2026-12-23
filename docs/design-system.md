@@ -633,3 +633,7 @@ on Hypixel itself.
 - Give realistic preview values so the editor shows a filled card.
 - Default placement: general widgets stack in the left column (`Placement.below` the previous);
   island widgets share the slot under the sidebar, since only one island shows at a time.
+
+**Short numbers** come from `api.text.ShortNumber`: `999`, `1.2k`, `52k`, `4.5B`, one decimal at most, halves up,
+no trailing zero, and `1M` instead of `1000k`. Do not write another formatter, except where a number must round
+one way only (what is left in a bottle, a boss's health bar).

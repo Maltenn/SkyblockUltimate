@@ -1,11 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
-import java.util.Locale;
 
 final class GiftCard {
     private GiftCard() {}
@@ -47,8 +47,6 @@ final class GiftCard {
     }
 
     private static String compact(long n) {
-        if (n < 1000) return Long.toString(n);
-        return n < 1_000_000 ? String.format(Locale.ROOT, "%.1fk", n / 1000d)
-                : String.format(Locale.ROOT, "%.1fM", n / 1_000_000d);
+        return ShortNumber.of(n);
     }
 }

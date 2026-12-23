@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -493,9 +494,7 @@ public final class Hotf implements Feature {
     }
 
     private static String compact(long n) {
-        if (n < 1000) return Long.toString(n);
-        return String.format(Locale.ROOT, "%.1f", n >= 1_000_000 ? n / 1e6 : n / 1e3)
-                .replace(".0", "") + (n >= 1_000_000 ? "M" : "k");
+        return ShortNumber.of(n);
     }
 
     private Element panel(Menu menu) {

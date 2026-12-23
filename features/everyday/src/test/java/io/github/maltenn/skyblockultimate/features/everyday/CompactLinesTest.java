@@ -29,7 +29,7 @@ class CompactLinesTest {
 
     @Test
     void onlyChangesTheAmountAtOrAboveThreshold() {
-        var expected = List.of("2.6M", "650k", "50k", "250.3k", "8.6M");
+        var expected = List.of("2.7M", "650k", "50k", "250.3k", "8.6M");
         for (int i = 0; i < expected.size(); i++) {
             var key = CompactPatterns.COINS.get(i);
             String line = key.examples().getFirst();

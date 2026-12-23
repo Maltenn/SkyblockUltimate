@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -22,10 +23,7 @@ record HoppityCollectionCard(Element compact, Element details) {
     }
 
     private static String amount(long value) {
-        if (value >= 1_000_000_000) return String.format(Locale.ROOT, "%.1fB", value / 1e9);
-        if (value >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", value / 1e6);
-        if (value >= 1_000) return String.format(Locale.ROOT, "%.1fk", value / 1e3);
-        return Long.toString(value);
+        return ShortNumber.of(value);
     }
 
     private static String totals(HuntStats.Year year) {

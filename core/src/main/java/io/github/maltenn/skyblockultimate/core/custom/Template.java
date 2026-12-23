@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -162,24 +163,7 @@ public final class Template {
 
     /** 999, 1.2k, 12.3k, 1.2M, 4.5B; negative numbers keep their sign. */
     public static String shortNumber(double value) {
-        double abs = Math.abs(value);
-        String sign = value < 0 ? "-" : "";
-        if (abs < 1_000) {
-            return sign + decimals(abs, "0.#");
-        }
-        String[] units = {"k", "M", "B", "T"};
-        double scaled = abs;
-        int unit = -1;
-        while (scaled >= 1_000 && unit < units.length - 1) {
-            scaled /= 1_000;
-            unit++;
-        }
-        // 999.95k rounds to 1000.0k: move to the next unit instead.
-        if (scaled >= 999.95 && unit < units.length - 1) {
-            scaled /= 1_000;
-            unit++;
-        }
-        return sign + decimals(scaled, "0.#") + units[unit];
+        return ShortNumber.of(value);
     }
 
     private static String decimals(double value, String pattern) {

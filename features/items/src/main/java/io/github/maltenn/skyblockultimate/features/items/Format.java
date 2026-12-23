@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
@@ -17,22 +18,7 @@ final class Format {
 
     /** 999, 1.2k, 12.3k, 1.2M, 4.5B; negative numbers keep their sign. */
     static String shortNumber(double value) {
-        double abs = Math.abs(value);
-        String sign = value < 0 ? "-" : "";
-        if (abs < 1_000) {
-            return sign + one(abs);
-        }
-        double scaled = abs;
-        int unit = -1;
-        while (scaled >= 1_000 && unit < UNITS.length - 1) {
-            scaled /= 1_000;
-            unit++;
-        }
-        if (scaled >= 999.95 && unit < UNITS.length - 1) {
-            scaled /= 1_000;
-            unit++;
-        }
-        return sign + one(scaled) + UNITS[unit];
+        return ShortNumber.of(value);
     }
 
     /** Coins: one decimal below 1,000 (170.5), otherwise short (1.2M). */

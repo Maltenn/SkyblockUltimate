@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -456,11 +457,7 @@ public final class DianaRare implements Feature {
     }
 
     private static String compact(long number) {
-        if (number < 1000) return Long.toString(number);
-        long unit = number >= 1_000_000_000 ? 1_000_000_000 : number >= 1_000_000 ? 1_000_000 : 1000;
-        long tenths = Math.round(number * 10.0 / unit);
-        String suffix = unit == 1000 ? "k" : unit == 1_000_000 ? "M" : "B";
-        return tenths / 10 + (tenths % 10 == 0 ? "" : "." + tenths % 10) + suffix;
+        return ShortNumber.of(number);
     }
 
     // Only structural changes replace the widget. Health, distance and totals are reactive values.

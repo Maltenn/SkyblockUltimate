@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.text.ShortNumber;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
@@ -16,11 +17,7 @@ record KuudraRecordCard(int tier, KuudraRecordBook.Stats stats) {
     }
 
     private static String coins(Long value) {
-        if (value == null) return "–";
-        double size = Math.abs(value.doubleValue());
-        if (size < 1000) return value.toString();
-        return size < 1e6 ? String.format(Locale.ROOT, "%.1fk", value / 1e3)
-                : String.format(Locale.ROOT, "%.1fM", value / 1e6);
+        return value == null ? "–" : ShortNumber.of(value.longValue());
     }
 
     Element render(boolean expanded) {
