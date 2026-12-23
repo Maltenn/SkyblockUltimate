@@ -22,6 +22,9 @@ public final class SkyblockValues {
     /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */
     public static final ValueKey<String> ENVIRONMENT = ValueKey.of("skyblock.environment", String.class);
 
+    /** Absent until the current world's sidebar title is known. */
+    public static final ValueKey<Boolean> GUEST = ValueKey.of("skyblock.guest", Boolean.class);
+
     /** The island id from the Hypixel Mod API, such as {@code hub} or {@code garden}. */
     public static final ValueKey<String> ISLAND = ValueKey.of("skyblock.island", String.class);
 

@@ -41,6 +41,9 @@ public final class SidebarState {
         ParsedSidebar read = parser.parse(fact);
         read.sidebar().unparsed().forEach(line -> unparsed.add("sidebar", line));
 
+        String title = read.sidebar().title().strip();
+        if (title.isEmpty()) values.clear(SkyblockValues.GUEST);
+        else values.set(SkyblockValues.GUEST, parser.guestTitle(title));
         values.setIfPresent(SkyblockValues.BITS, read.bits());
         values.setIfPresent(SkyblockValues.SERVER, read.server());
         values.setIfPresent(SkyblockValues.DATE, read.date());
@@ -104,6 +107,7 @@ public final class SidebarState {
 
     /** Area and objective are per island: forget them when the island changes; keep currencies. */
     public void changeIsland() {
+        values.clear(SkyblockValues.GUEST);
         lastArea = null;
         values.clear(SkyblockValues.AREA);
         values.clear(SkyblockValues.OBJECTIVE);

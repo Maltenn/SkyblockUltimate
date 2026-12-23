@@ -101,7 +101,7 @@ public final class GameCapture {
             if (screen instanceof ClientOnlyScreen) return;
             if (screen instanceof AbstractContainerScreen<?> container) {
                 menuOpened(client, container);
-                ScreenEvents.remove(screen).register(removed -> menuClosed(container));
+                ScreenEvents.remove(screen).register(removed -> menuClosed(client, container));
             }
         });
     }
@@ -145,11 +145,7 @@ public final class GameCapture {
             if (client.gui.screen() instanceof AbstractContainerScreen<?> container
                     && !(container instanceof ClientOnlyScreen)
                     && container.getMenu().containerId == openMenuId) {
-                Facts.MenuContents contents = readMenu(client, container);
-                if (!contents.equals(lastMenuContents)) {
-                    lastMenuContents = contents;
-                    queue.offer(contents);
-                }
+                captureContents(client, container);
             }
         }
     }
@@ -207,6 +203,7 @@ public final class GameCapture {
             return; // Re-initialised after a window resize; still the same menu.
         }
         openMenuId = id;
+        CaptureHooks.fullContainer = -1;
         lastMenuContents = null;
         int containerSlots = (int) screen.getMenu().slots.stream()
                 .filter(slot -> !isPlayerInventory(client, slot))
@@ -215,11 +212,26 @@ public final class GameCapture {
         CaptureHooks.menuChanged = true;
     }
 
-    private void menuClosed(AbstractContainerScreen<?> screen) {
+    private void captureContents(Minecraft client, AbstractContainerScreen<?> screen) {
+        Facts.MenuContents contents = readMenu(client, screen);
+        // The client builds blank slots before the first full server update.
+        if (screen.getMenu() instanceof net.minecraft.world.inventory.ChestMenu && contents.items().isEmpty()
+                && lastMenuContents == null && CaptureHooks.fullContainer != openMenuId) return;
+        if (!contents.equals(lastMenuContents)) {
+            lastMenuContents = contents;
+            queue.offer(contents);
+        }
+    }
+
+    private void menuClosed(Minecraft client, AbstractContainerScreen<?> screen) {
         if (screen instanceof ClientOnlyScreen) return;
         int id = screen.getMenu().containerId;
         if (id != openMenuId) {
             return;
+        }
+        // Include a local move followed by Escape in the same tick.
+        if (client.player != null && screen.getMenu() instanceof net.minecraft.world.inventory.ChestMenu) {
+            captureContents(client, screen);
         }
         openMenuId = -1;
         lastMenuContents = null;

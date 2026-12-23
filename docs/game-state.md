@@ -242,6 +242,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
+| `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
@@ -3950,3 +3951,24 @@ The domain catalogue has no feature registration hook for remote corrections.
 | `chat.tia.relay_8` | observed | SkyHanni Relay.kt, dungeon hub statue |
 | `chat.tia.relay_9` | observed | SkyHanni Relay.kt, Auction House |
 | `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |
+
+## Private island chest observations
+
+`skyblock.guest` is absent until a nonblank sidebar title arrives for this world.
+SkyHanni checks for the suffix GUEST in HypixelLocationApi.kt. A Guests tab widget says
+nothing about the viewer. Only `dynamic` (`private_island` via `Islands.id`) and a false
+guest flag permit reads, checks or marks. Co-op members are expected to qualify. Verify
+this and the full guest title with the optional island chest playtest.
+
+`BlockUsed.otherHalf` follows chest type and facing. The next menu within three seconds
+must have type `storage_chest` and 27 or 54 slots matching that state. Ordinary chests
+remain outside the SkyBlock menu allowlist (`Menu.known()` is false). Both chest and
+trapped chest blocks qualify with Chest or Large Chest. A separate Trapped Chest title
+is unverified and excluded. The existing unverified Minion Chest matcher invalidates
+an overlapping entry. The platform ignores initial blank chest slots until a full
+container update or a populated snapshot, then checks for a final move on close.
+
+Breaking either half invalidates the whole entry. Once per second at home, request only
+unchecked remembered positions within 40 blocks. Missing reads leave the record alone.
+Checks stop after a complete read and resume on approach or after a warp. Replacement
+by another chest while away cannot be distinguished without opening it.

@@ -4073,3 +4073,33 @@ pattern is active pending evidence. Check panel placement against long tooltips.
 
 **Not done yet.** Buying, wiki and price keys, dye recolouring, search, salvage
 and NPC sale protection, armor display slots, Appraisal and other players' Museums.
+
+## Island chests
+
+Open a chest on your private island and close it to remember what you saw. Try
+`/sbu find diamond -enchanted`. All words must appear in the item name or id, in any
+order and case. A leading minus excludes a word. The total covers saved island chests
+and the Ender Chest and Backpack pages available from Storage previews. It is a sum of
+last observations. Moving an item between containers can leave two sightings until you
+reopen both. These observations never enter net worth.
+
+At home the nearest 16 matches get outlines and distance labels for 60 seconds. Opening
+a match removes its mark. Elsewhere the list gives island coordinates. Old sightings
+stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
+to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+
+The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
+It discards the oldest sightings first and mentions the limit once on the next search.
+Each record contains the lower corner, extension axis, free slots, timestamp and totals
+by id and name. Size follows from the axis. No slot layout, lore or item UUID is retained.
+Only a close, observed removal, explicit reset or acknowledgement changes saved history.
+
+In ChestBookTest a deliberately full double with 54 distinct ids, 64 per stack and
+96-character names including a star took 9,523 bytes including the header. 55 of those
+fit in 523,657 bytes. This is a long-name stress case, not a server maximum. On Windows
+with JDK 25, replacing one record at capacity, setting the label and producing the shared
+tracker JSON took 1.98 ms median and 14.16 ms at the 95th percentile in one loaded build
+(5 warmups, 21 samples, other tracker data empty, disk executor excluded). The passing
+two-worker build measured 0.80 ms median and 1.53 ms at the 95th percentile. The tracker
+normally produces the JSON later after changes settle. This is a synthetic client-thread
+measurement, not live frame timing.

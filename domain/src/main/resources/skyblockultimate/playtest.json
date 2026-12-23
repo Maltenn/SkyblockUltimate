@@ -703,6 +703,24 @@
           ]
         },
         {
+          "id": "island_chests",
+          "title": "Find items at home",
+          "where": "Private island",
+          "todo": [
+            "Open a single and a double. Move a diamond and close fast",
+            "Run /sbu find diamond, break one chest and search again",
+            "Visit a friend and open a chest"
+          ],
+          "judge": [
+            "Last move counted. Marks fit both halves and clear on break",
+            "Record guest, co-op, minion and trapped chest titles",
+            "No guest chest saved or marked"
+          ],
+          "features": ["item-island-chests"],
+          "enable": ["items.island_chests"],
+          "optional": true
+        },
+        {
           "id": "storage",
           "title": "Storage and sacks",
           "where": "Anywhere",

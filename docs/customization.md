@@ -2220,3 +2220,14 @@ session picks. The guide uses the profile valuation and Craft cost purchase sett
 
 `diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
 within a session. The first reading after a warp or profile switch stays silent.
+
+## Island chest search
+
+`items.island_chests` adds `/sbu find <words>`, `/sbu find clear` for marks and
+`/sbu find forget all` for this profile's saved island chests. `items.island_chests.stale_days`
+defaults to 7 and dims only the age. `items.island_chests_known` counts remembered chests
+(a double counts once) and `items.island_chests_free` sums their empty slots. Both clear
+while the profile is unknown. A saved observation fires `items.island_chest_saved` with
+numeric `used` and `free` slot counts and boolean `double`. The experimental
+`IslandChestStock.STOCK` publishes the contents separately from `StorageStock.STOCK`.
+There is no HUD card or alert.
