@@ -167,7 +167,7 @@
   "skyblockultimate.setting.garden.harvest_feast.anywhere": "Show it outside the Garden too",
   "skyblockultimate.feature.garden.hud.words": "garden overlay, farm hud, garden info, sunflower card, all in one garden card",
   "skyblockultimate.feature.garden.lane_alerts": "Lane end reminder",
-  "skyblockultimate.feature.garden.lane_alerts.desc": "Marks the end of your lane and says when to turn around.",
+  "skyblockultimate.feature.garden.lane_alerts.desc": "Marks the end of your lane. Can also remind you to turn around.",
   "skyblockultimate.feature.garden.lane_alerts.words": "turn around, switch lane, row end, end of row, afk farming, change direction",
   "skyblockultimate.setting.garden.lane_alerts.seconds_before": "Remind me before the end, seconds",
   "skyblockultimate.setting.garden.lane_alerts.line": "Small line when the end is near",

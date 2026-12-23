@@ -2789,8 +2789,8 @@ Belt and reforge checks and a per-species editor remain open. Diana hatch links 
 
 ### Sea creature fights (#449, `fishing.fights`)
 
-**Fights** sits below Rare and starts on for every rarity across SkyBlock except Dungeons and
-Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
+**Fights** starts hidden: add it in the HUD editor, below Rare. It covers every rarity across SkyBlock except
+Dungeons and Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
 Your most recently damaged creature gets the meter. Before any hit, the nearest of yours gets
 it. Other players' creatures appear last with an “other” label if enabled. The card hides when
 there are no rows and no kills this session. All feedback is local. Nothing is sent or clicked.
@@ -2817,7 +2817,7 @@ Under `fishing.fights.`, `rows` limits each list separately (4, range 1–8). `o
 and affects only the card. `min_rarity` starts at `common` and uses Rare's rarity filter,
 including its always-rare entries. `forget_minutes` sets the estimated lifetime (6, range 1–15).
 `line` shows your result for two seconds. `record_alert` shows a title and plays a level-up
-sound for a faster time after at least three earlier clean kills of that species. Both start on.
+sound for a faster time after at least three earlier clean kills of that species. Both start off.
 
 #### Values and triggers
 
@@ -2850,7 +2850,7 @@ labels and Rare boxes remain separate.
 
 ### Lootshare range (#465, `fishing.lootshare`)
 
-On by default (SAFE). The Lootshare card below Fights shows the nearest damaged creature
+On by default (SAFE) with its ring and leaving line. The Lootshare card starts hidden. Added in the HUD editor it shows the nearest damaged creature
 someone else caught, then the nearest other catch, then yours. Read the distance in blocks
 beside its name, the margin, health percent when known and the distance meter. Your own
 catch says “yours” because its loot does not depend on assisting. With several bodies the
@@ -2879,8 +2879,8 @@ Under `fishing.lootshare.` the `radius` starts at 30 blocks (5–64). `min_rarit
 keeps reading without a rod. `forget_minutes` sets the detector lifetime (6, 1–15), while
 distance samples expire after ten seconds unseen. `confirm_seconds` allows 5 seconds (1–15).
 
-`ring`, `edge_label`, `hud`, `left_alert`, `missed_alert` and `call_alert` start on.
-`sound` starts off. `rings` selects 1–3 circles of 48 lines each (default 1).
+`ring`, `edge_label`, `hud`, `left_alert` and `call_alert` start on.
+`missed_alert` and `sound` start off. `rings` selects 1–3 circles of 48 lines each (default 1).
 `color_inside`, `color_edge` and `color_outside` accept RRGGBB or AARRGGBB. Empty uses green,
 amber within three blocks of the edge and translucent pale blue. Own catches use half-alpha green.
 
@@ -2998,10 +2998,10 @@ for your oldest creature. A ≥ hint flags ages measured from the first snapshot
 
 All keys start with `fishing.barn_timer.` and apply immediately.
 
-- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (2, range 1–20),
+- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (5, range 1–20),
   the card stays through the cycle and for up to 60 seconds after clearing. A new pile must
   qualify again. `always` follows fishing activity and `off` hides only the card.
-- `time_alert` warns once at `alert_seconds` (240, range 30–900). Turn the switch off to mute it.
+- `time_alert` warns once at `alert_seconds` (240, range 30–900) if the pile reached `show_from`. Turn the switch off to mute it.
 - `own_cap` (10, range 1–50) sets the meter. `learn_cap` uses your current positive count
   when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
   gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
@@ -3009,7 +3009,7 @@ All keys start with `fishing.barn_timer.` and apply immediately.
   its warning. `total_alert` starts off. Both cap defaults are community estimates.
 - `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
   `despawn_warn_seconds` (30, range 5–120) remaining.
-- All other switches start on. `title` shows two-second titles with a two-second minimum gap.
+- `near_cap_alert` and `despawn_alert` start off. All other switches start on. `title` shows two-second titles with a two-second minimum gap.
   Other warnings use three-second local lines. `sound` adds a warning sound except at one below cap.
 
 #### Values and triggers
@@ -3056,7 +3056,7 @@ disappearing and whether area weapons end every track within the three-second gr
 `fishing.bite` alerts once per cast. The old tracker title preference is ignored.
 Under `fishing.bite.` the settings are
 
-- `title` (on) shows `title_text` for one second. Text is trimmed to 24 characters and
+- `title` (off) shows `title_text` for one second. Text is trimmed to 24 characters and
   blank text uses the default `!!!`.
 - `sound` defaults to `ping`. Choices also include `level_up`, `bell`, `rare`, `warning`
   and `none`. Set `lava_sound` separately or leave it on `same`.
@@ -3090,12 +3090,12 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
 - Values under `fishing.` are `bait_type` (display name), `bait_left`, `bait_is_low`,
   `bait_casts_per_minute`, `bait_minutes_left` and `bait_bag_left` (last known bag count).
 - `fishing.bait_low` carries type, left and minutes (-1 before pace is known). It fires once per
-  type at 64 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
+  type at 16 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
   thresholds to rearm. Adjust `fishing.bait.warn_at` and `fishing.bait.warn_minutes`.
 - Low and empty only fire while your bobber is out, never for just holding a rod.
 - `fishing.bait_empty` fires once until bait returns. `fishing.bait_changed` carries from and to.
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
-  `no_bait_alert`, `change_alert` and `mismatch_alert`, all on by default. Rules still receive events.
+  `no_bait_alert` and `mismatch_alert` (on) and `change_alert` (off). Rules still receive events.
 - Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
   Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line and Spooky Bait
   uses the scheduled festival. Missing sidebar data can cause a false warning.
@@ -3144,7 +3144,7 @@ Double counts doubled catches. Trophy fish stay separate.
 - Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
-  catch consumes the announcement. `first_alert` defaults on for a new species title and
+  catch consumes the announcement. `first_alert` (off) adds a new species title and
   level-up sound. The rare alerts retain their own title and sound controls.
 - `/sbu tracker reset sea_creature_species` clears this session. Profile counts, collection
   and droughts survive. Stable `species.<key>` counters support session, total and active
@@ -3263,8 +3263,8 @@ records the sync time, and the first change fires a sync event.
 
 #### Settings
 
-Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `new_tier_alert`, `item_fallback` and
-`menu_panel` default on. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
+Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback` and
+`menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
 `(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
@@ -6704,7 +6704,7 @@ All keys start with `fishing.totem.`.
 | `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
 | `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
 | `warn_sound` | on | Play a warning sound with the expiry title. |
-| `range_warning` | on | Show “Outside your totem” after two seconds outside. Re-entry rearms it with a 30-second cooldown between titles. |
+| `range_warning` | on | Show “Outside your totem” after two seconds outside. It is a small line above the action bar. Re-entry rearms it with a 30-second cooldown. |
 
 ### Values and triggers
 
@@ -6818,7 +6818,7 @@ All keys start with `fishing.golden_fish.` and apply immediately.
 | `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
 | `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
 | `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
-| `recast_limit_seconds`, `recast_warn_seconds` | 180, 20 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
 | `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
 | `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
 | `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
@@ -6883,7 +6883,7 @@ lowest BIN, falling back to the one-day average. Missing prices add zero and inc
 
 Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
 `session` and also accepts `profile`. `alert_outstanding` and `alert_dye` default on
-for a title and sound. `streak_alert` (0–50, default 3) alerts at the chosen length.
+for a title and sound. `streak_alert` (0–50, default 0) alerts at the chosen length.
 `dry_alert` (0–100000, default 0) fires a rule once per spell and highlights Dry
 at the threshold. Zero disables either threshold. For example, set `dry_alert` to
 300 and use the dry trigger for a reminder after 300 reels without treasure.
@@ -6950,11 +6950,11 @@ The check runs on known islands including Private Island, except `dungeon`, `dun
 
 ### Settings and rules
 
-Under `fishing.ready_check.`, `enabled`, `bait_sack`, `bait`, `armor`, `rod_liquid`,
-`wrong_tool` and `chat` default on. Set `armor_pieces` to 1–4 (default 3).
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `rod_liquid`,
+`wrong_tool` and `chat` default on, `bait` and `armor` off. Set `armor_pieces` to 1–4 (default 3).
 `armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
 blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
-`sound` accepts warning (default), ping, bell or none.
+`sound` accepts warning, ping, bell or none (default).
 
 - `fishing.ready` and `fishing.ready_issues` hold the last setup result and comma-separated
   issue ids (empty when ready). Both are absent until a check this session.
@@ -7035,13 +7035,13 @@ a charged bottle. A thin bar tracks the same percentage. Hover for the exact cou
 for example `Charge 18,500 / 50,000 · 37%`. An explicit percentage wins over the ratio.
 With only a count the slot shows e.g. `18.5k` and the bar stays hidden.
 
-Under `fishing.charge_bottle`, `enabled`, `slot`, `bar`, `tooltip`, `full_alert` and
-`reminder` default on. A drop in empty bottles and a rise in full bottles of the same
+Under `fishing.charge_bottle`, `enabled`, `slot`, `bar`, `tooltip` and `full_alert`
+default on, `reminder` off. A drop in empty bottles and a rise in full bottles of the same
 kind fires `fishing.bottle_charged` with `kind` and gives a title and level-up sound.
 The trigger works with the alert muted. UUIDs must match when available on both sides.
 The first inventory, a pickup alone and a profile switch never trigger a charge.
 
-Every ten seconds, if `fishing.active` is true and only full bottles are carried, a
+With `reminder` on, every ten seconds, if `fishing.active` is true and only full bottles are carried, a
 chat reminder can fire with `fishing.bottle_full_reminder` and comma-separated `kinds`.
 `reminder_minutes` sets the minimum interval (10 by default, 1 to 60).
 `fishing.bottle_percent` and `fishing.bottle_kind` describe the highest known charge
@@ -7087,7 +7087,7 @@ Check `hook`, `line` and `sinker` compounds, the case of each `part` ID and whet
 ## Junk books (#616, `fishing.junk_books`)
 
 On by default everywhere in SkyBlock. Red marks books on your list or worth less than
-20,000 coins each. A combined book qualifies if every enchant is listed or the sum of
+1,000 coins each. A combined book qualifies if every enchant is listed or the sum of
 all enchant prices is below the limit. One unknown price rules out the price check.
 Prices use Bazaar instant sell, then lowest BIN, then NPC. A locked book or any
 enchant on your keep list always protects the whole book. Nothing is sold or dropped.
@@ -7227,8 +7227,8 @@ numbers are integers and unset bests read zero. The end line closes the run, wit
 for Foxy or Perkpocalypse. A timeout shows only local chat during play and is silent
 when restored after a restart.
 
-Under `fishing.records.`, `enabled`, `hud`, `alert`, `sound`, `chat` (record streak
-endings) and `festival_summary` default on. The first improvement per run can show
+Under `fishing.records.`, `enabled`, `hud`, `sound` and `festival_summary` default on,
+`alert` and `chat` (record streak endings) off. The first improvement per run can show
 a title and sound if the previous best reaches `min_alert` (default 3, range 0–50).
 Every improvement saves its date immediately. Hover over the streak message for the
 previous best and date, or over the festival summary for both bests and dates.
@@ -7362,8 +7362,8 @@ of the trophy hint when both boundaries are known.
 
 Under `fishing.volcano.`, `hud` defaults on. Set `show` to `always` for every reading.
 The default `auto` shows it while fishing in lava, for one minute after a change,
-during an eruption and while the window is waiting or open. `change_alert`, `gusher`
-and `gusher_alert` default on. Both local alerts last three seconds. `sound` adds a
+during an eruption and while the window is waiting or open. `gusher` defaults on,
+`change_alert` and `gusher_alert` off. Both local alerts last three seconds. `sound` adds a
 ping and defaults off.
 
 Rules can read `fishing.volcano_status`, `fishing.volcano_seconds`, `fishing.volcano_since_known`,
@@ -7545,8 +7545,8 @@ ring fished within 30 seconds disappears immediately. Server or island changes
 clear live state. Fishing watches end 60 seconds after the last sighting of your
 bobber unless you still hold a rod.
 
-Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card`, `closed_line` and
-`learn` start on. Learning saves each confirmed centre once on this PC per profile,
+Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card` and
+`learn` start on, `closed_line` off. Learning saves each confirmed centre once on this PC per profile,
 network and island, merging nearby sightings and keeping up to 64 places.
 `seen_spots` starts off. Enable it for grey history labels within 64 blocks,
 omitted within 15 blocks of a live wormhole.

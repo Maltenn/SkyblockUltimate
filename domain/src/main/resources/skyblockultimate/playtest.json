@@ -3317,7 +3317,7 @@
           "title": "Ready to fish check",
           "todo": [
             "Open /baitsack and turn Use Baits From Sacks off",
-            "Take off your fishing armor and cast",
+            "Turn on fishing.ready_check.armor", "Take off your fishing armor and cast",
             "Turn the sack back on, put the armor on, cast again",
             "Cast a Grappling Hook into the water and wait"
           ],
@@ -3653,7 +3653,7 @@
           "title": "Fishing records",
           "where": "Any fishing spot; a Fishing Festival for the shark part",
           "todo": [
-            "Fish until a Double Hook and a treasure or junk catch",
+            "Add Fishing records in /sbu hud", "Fish until a Double Hook and a treasure or junk catch",
             "Reel once without a bite",
             "At a Fishing Festival, catch sharks and stay until it ends"
           ],
@@ -3806,7 +3806,7 @@
           "judge": [
             "The ring sits on the edge of the particles",
             "Card says In only with the bobber inside",
-            "One small line when yours closes",
+            "The ring goes away when yours closes",
             "No ring where there is no wormhole",
             "Nothing is announced after the warp"
           ],
@@ -5169,12 +5169,12 @@
             "Press Tab: read visitors, pests",
             "Open Configure Plots",
             "Hover a plot ready to unlock",
-            "Compare a blocked plot"
+            "Compare a blocked plot", "Bind and press Show or hide plot borders"
           ],
           "judge": [
             "Garden card = tab visitors",
             "Next contest crops are right",
-            "Plot borders and numbers show",
+            "The plot borders key shows your plot",
             "Inventory plot map is right, a click teleports"
           ],
           "features": [
@@ -5198,7 +5198,7 @@
           "title": "Farm a crop",
           "todo": [
             "Go to a plot with a crop",
-            "Farm it for two minutes",
+            "Add Farming weight in /sbu hud", "Farm it for two minutes",
             "Then hold a wrong tool a moment",
             "Open Crop Milestones",
             "Add Crop Milestones to /tab, farm, read the widget"
@@ -5532,13 +5532,13 @@
           "title": "Lane-end reminders",
           "where": "Your Garden, a farm with several lanes",
           "todo": [
-            "Farm two lanes there and back",
+            "Turn on garden.lane_alerts.line", "Farm two lanes there and back",
             "Farm a third lane to its end",
             "Rewarp at the end of the last lane",
             "Farm a second farm of the same crop"
           ],
           "judge": [
-            "One line and sound shortly before the end",
+            "One line shortly before the end",
             "It names the right way to walk next",
             "No reminder while learning or paused",
             "Marker sits at the lane end",
@@ -5650,7 +5650,7 @@
           "todo": [
             "Farm with a Crop Fever tool until a fever starts",
             "Watch the panel until the fever ends",
-            "Open Ted's Harvest Feast menu if the event runs",
+            "Add Harvest Feast in /sbu hud, open Ted's menu if it runs",
             "Open its All Crops menu"
           ],
           "judge": [
@@ -5699,7 +5699,7 @@
           "id": "rare_crops",
           "title": "Rare crop drops",
           "todo": [
-            "Farm in farming armor until a RARE CROP line",
+            "Add Rare crops in /sbu hud", "Farm in farming armor until a RARE CROP line",
             "Relog and look at the card again"
           ],
           "judge": [
@@ -5774,7 +5774,7 @@
             "Hover Farming Stats, then click it",
             "Hover Wheat Fortune, then click it",
             "In /widget, show Farming Fortune and crop fortune",
-            "Farm 20 seconds, hold Left Alt",
+            "Add Fortune in /sbu hud, farm 20 seconds, hold Left Alt",
             "Open Desk, Crop Upgrades; then Anita",
             "Open the Pest Handbook infestation page"
           ],
