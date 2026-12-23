@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -153,6 +155,16 @@ class GoldenFishTest {
         assertEquals("idle", get("state"));
         assertTrue(values.get(GoldenFish.SECONDS).isEmpty());
         assertEquals(Element.EMPTY, GoldenFish.content(values));
+    }
+
+    @Test
+    void cardTurnsYellowBeforeTheClockIsLostWithoutTheWarningLine() {
+        cast("lava");
+        advance(159);
+        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "0:21", Tone.NEUTRAL).toString()));
+        advance(1);
+        assertTrue(GoldenFish.content(values).toString().contains(Ui.row("Cast within", "0:20", Tone.WARNING).toString()));
+        assertEquals(List.of(), lines);
     }
 
     @Test

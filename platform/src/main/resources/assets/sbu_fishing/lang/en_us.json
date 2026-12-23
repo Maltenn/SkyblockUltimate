@@ -28,6 +28,7 @@
   "skyblockultimate.feature.fishing.barn_timer.words": "sea creature cap, too many alive, mob cap, despawn, kill timer, stacking",
   "skyblockultimate.setting.fishing.barn_timer.show": "Show card",
   "skyblockultimate.setting.fishing.barn_timer.show_from": "Show from this many creatures",
+  "skyblockultimate.setting.fishing.barn_timer.show_from.desc": "The reminder to kill the pile waits for this many too.",
   "skyblockultimate.setting.fishing.barn_timer.alert_seconds": "Remind me after, seconds",
   "skyblockultimate.setting.fishing.barn_timer.time_alert": "Remind me to kill the pile",
   "skyblockultimate.setting.fishing.barn_timer.own_cap": "My creature limit",

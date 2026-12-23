@@ -220,7 +220,7 @@
   "skyblockultimate.feature.garden.pest_profit.desc": "What your pest kills earn: loot, coins and rare drops.",
   "skyblockultimate.feature.garden.pest_profit.words": "pest drops, pest loot, pest tracker, vinyl, coins from pests",
   "skyblockultimate.setting.garden.pest_profit.chat": "Pest loot messages",
-  "skyblockultimate.setting.garden.pest_profit.alert_value": "Big message for drops above, coins",
+  "skyblockultimate.setting.garden.pest_profit.alert_value": "Big message above, coins (0 = off)",
   "skyblockultimate.setting.garden.pest_profit.coins": "Count coins from pests",
   "skyblockultimate.setting.garden.pest_profit.coins_cap": "Largest coin drop to count",
   "skyblockultimate.setting.garden.pest_profit.bits_value": "Worth of one Bit, coins",

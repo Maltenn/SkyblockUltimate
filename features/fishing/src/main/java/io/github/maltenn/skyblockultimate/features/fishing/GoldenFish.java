@@ -44,6 +44,8 @@ public final class GoldenFish implements Feature {
     public static final Setting<Long> BAIT_STEP_SECONDS = Setting.wholeNumber(PREFIX + "bait_step_seconds", 30, 0, 120);
     public static final Setting<Long> RECAST_LIMIT_SECONDS = Setting.wholeNumber(PREFIX + "recast_limit_seconds", 180, 30, 600);
     public static final Setting<Long> RECAST_WARN_SECONDS = Setting.wholeNumber(PREFIX + "recast_warn_seconds", 0, 0, 120);
+    /** The card turns yellow this early even when the warning line is off. */
+    private static final long CARD_WARN_SECONDS = 20;
     public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(PREFIX + "despawn_seconds", 60, 10, 300);
     public static final Setting<Long> DESPAWN_WARN_SECONDS = Setting.wholeNumber(PREFIX + "despawn_warn_seconds", 10, 0, 60);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle(PREFIX + "spawn_alert", true);
@@ -420,7 +422,7 @@ public final class GoldenFish implements Feature {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
             value = Ui.value("waited " + format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
-                    : c.left <= c.warn ? Tone.WARNING : Tone.NEUTRAL;
+                    : c.left <= Math.max(c.warn, CARD_WARN_SECONDS) ? Tone.WARNING : Tone.NEUTRAL;
             rows.add(Ui.row("Cast within", format(c.left), urgency));
             if (c.issue.equals("water")) rows.add(Ui.hint("Last cast in water, it does not count"));
             if (c.phase == State.WAITING) {
