@@ -67,6 +67,19 @@ class DropSightTest {
     }
 
     @Test
+    void walkingPastADropDoesNotMakeItsOutlineFlicker() {
+        // Sprinting covers 0.28 blocks a tick, so three ticks leave the corridor checked at the start.
+        for (int tick = 0; tick < 24; tick++) {
+            sight.tick();
+            for (int frame = 0; frame < 3; frame++) {
+                var item = drop(4);
+                sight.finish(new Vec3(0.28 * tick, 0, 0), 24, 40, e -> true);
+                assertNotEquals(0, item.outlineColor, "tick " + tick);
+            }
+        }
+    }
+
+    @Test
     void rangeIncludesBoundaryAndSkipsFurtherChecks() {
         sight.tick();
         var outside = drop(129);

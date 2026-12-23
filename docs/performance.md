@@ -843,7 +843,8 @@ lore cache described under dropped item size.
 
 Only items in the vanilla render pass qualify. The client checks a corridor
 of loaded air from the camera to the drop. Moving outside that corridor or
-changing a block along it withdraws the outline immediately. Grass, water,
+changing a block along it withdraws the outline immediately. After movement
+the line is checked again on the next tick. Grass, water,
 tight corners and fast movement can hide a valid outline. A blocked sight
 line can take up to 24 ticks to retry, longer in a crowd. The server's own
 glow can still show through walls. No entity flags or packets change.

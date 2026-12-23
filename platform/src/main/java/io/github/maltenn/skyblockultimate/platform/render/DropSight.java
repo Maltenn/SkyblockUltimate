@@ -29,6 +29,7 @@ final class DropSight {
         Vec3 to;
         boolean clear;
         long next;
+        long checked;
         long seen;
 
         Entry(int id) { this.id = id; }
@@ -127,12 +128,17 @@ final class DropSight {
             if (e.distance > range * range) break;
             if (state.outlineColor != 0 || state.isInvisible) continue;
             double y = state.y + 0.125;
-            if (generation >= e.next) {
+            // Walking leaves the corridor before the next check is due. Look again at the next tick, or
+            // the outline blinks.
+            boolean left = e.clear && generation > e.checked && !(e.inside(e.from, camera.x, camera.y, camera.z)
+                    && e.inside(e.to, state.x, y, state.z));
+            if (generation >= e.next || left) {
                 if (remaining == 0) continue;
                 remaining--;
                 e.from = camera;
                 e.to = new Vec3(state.x, y, state.z);
                 e.clear = visible.test(e);
+                e.checked = generation;
                 e.next = generation + (e.clear ? 3 : 24);
             }
             if (e.clear && e.inside(e.from, camera.x, camera.y, camera.z)
