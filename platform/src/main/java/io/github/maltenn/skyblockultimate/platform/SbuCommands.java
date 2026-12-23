@@ -187,7 +187,7 @@ final class SbuCommands {
                     return 1;
                 }).then(ClientCommands.literal("held").executes(ctx -> {
                     if (mod.kernel().features().state(Id.of("everyday.hud_layer")) != FeatureState.ACTIVE) {
-                        return reply(ctx, "HUD cards on a key is off. Turn it on: /sbu settings hud cards");
+                        return reply(ctx, "Cards on a key is off. Turn it on: /sbu settings cards on a key");
                     }
                     mod.services().hudLayer().command();
                     return 1;

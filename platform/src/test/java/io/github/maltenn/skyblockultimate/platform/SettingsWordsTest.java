@@ -242,4 +242,28 @@ class SettingsWordsTest {
         assertTrue(problems.isEmpty(), () -> problems.size() + " problems (docs/settings-search.md):\n"
                 + String.join("\n", problems));
     }
+
+    /** {@code I18n.get} without values turns every "%" into "Format error": such texts go through {@code Words}. */
+    @Test
+    void aPercentSignIsNoFormatError() throws IOException {
+        List<String> problems = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(Path.of("src/main/java"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String code = Files.readString(file);
+                for (int at = code.indexOf("I18n.get("); at >= 0; at = code.indexOf("I18n.get(", at + 1)) {
+                    int depth = 1;
+                    boolean values = false;
+                    for (int i = at + 9; depth > 0; i++) {
+                        char c = code.charAt(i);
+                        depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+                        values |= depth == 1 && c == ',';
+                    }
+                    if (!values) {
+                        problems.add(file.getFileName().toString());
+                    }
+                }
+            }
+        }
+        assertTrue(problems.isEmpty(), () -> "use Words.of(key): " + problems);
+    }
 }

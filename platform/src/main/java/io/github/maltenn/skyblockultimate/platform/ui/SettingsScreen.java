@@ -25,7 +25,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +77,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         CardSwitches settings = new CardSwitches(kernel.settings(), host.runtime(), host::save);
         SettingsCatalog catalog = new SettingsCatalog(modules, (key, fallback) -> {
             String full = "skyblockultimate." + key;
-            String text = I18n.get(full);
+            String text = Words.of(full);
             return text.equals(full) ? fallback : text;
         }, settings::options);
         this.page = new SettingsPage(catalog, settings, () -> kernel.features().refresh(), query, memory);

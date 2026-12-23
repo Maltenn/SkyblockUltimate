@@ -6,7 +6,6 @@ import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.resources.language.I18n;
 
 /**
  * Bridges the toolkit's accessibility description of a component ({@link Role}, label, value) to
@@ -23,7 +22,7 @@ public final class Narration {
         append(out, roleName(component.role()));
         append(out, translate(component.valueText()));
         if (!component.enabled()) {
-            append(out, I18n.get("skyblockultimate.narration.disabled"));
+            append(out, Words.of("skyblockultimate.narration.disabled"));
         }
         return out.toString();
     }
@@ -44,12 +43,12 @@ public final class Narration {
     static String roleName(Role role) {
         return switch (role) {
             case GROUP, LABEL -> "";
-            default -> I18n.get("skyblockultimate.narration.role." + role.name().toLowerCase(java.util.Locale.ROOT));
+            default -> Words.of("skyblockultimate.narration.role." + role.name().toLowerCase(java.util.Locale.ROOT));
         };
     }
 
     private static String translate(String keyOrText) {
-        return keyOrText == null || keyOrText.isEmpty() ? "" : I18n.get(keyOrText);
+        return keyOrText == null || keyOrText.isEmpty() ? "" : Words.of(keyOrText);
     }
 
     private static void append(StringBuilder out, String part) {

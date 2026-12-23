@@ -153,3 +153,5 @@ jerrys workshop > everyday.winter
 reindrake > everyday.winter
 zoom > everyday.zoom
 optifine zoom > everyday.zoom
+too many things on screen > everyday.hud_layer
+cards on a key > everyday.hud_layer

@@ -301,7 +301,7 @@
   "skyblockultimate.setting.items.george.levelled": "Compare trained pets too",
   "skyblockultimate.feature.items.gui_scale": "Menu and tooltip size",
   "skyblockultimate.feature.items.gui_scale.desc": "Makes chests, the inventory and tooltips bigger or smaller than the rest.",
-  "skyblockultimate.feature.items.gui_scale.words": "gui scale zoom small large bigger smaller resize container",
+  "skyblockultimate.feature.items.gui_scale.words": "gui scale zoom small large bigger smaller resize container bigger text small text",
   "skyblockultimate.setting.items.gui_scale.menu": "Menu size (1 = normal)",
   "skyblockultimate.setting.items.gui_scale.menus": "Sizes of single menus",
   "skyblockultimate.setting.items.gui_scale.menus.desc": "Easier with /sbu guiscale last 1.25 after closing a menu.",

@@ -1147,13 +1147,12 @@ public final class SettingsPage {
         }
         boolean[] hit = new boolean[text.length()];
         String folded = text.toLowerCase(Locale.ROOT);
-        for (String word : query.toLowerCase(Locale.ROOT).split("\\s+")) {
-            if (word.isEmpty()) {
-                continue;
-            }
+        for (String word : SettingsSearch.telling(query)) {
             int at = folded.indexOf(word);
             while (at >= 0) {
-                for (int i = at; i < at + word.length() && i < hit.length; i++) {
+                // One or two letters only count at the start of a word.
+                boolean start = at == 0 || !Character.isLetterOrDigit(folded.charAt(at - 1));
+                for (int i = at; (start || word.length() > 2) && i < at + word.length() && i < hit.length; i++) {
                     hit[i] = true;
                 }
                 at = folded.indexOf(word, at + word.length());

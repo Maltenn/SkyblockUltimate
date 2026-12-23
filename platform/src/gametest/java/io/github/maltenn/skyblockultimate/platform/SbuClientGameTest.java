@@ -159,6 +159,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             notesOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.first")) {
+            firstOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.slots")) {
             slotsOnly(context, mod);
             return;
@@ -641,6 +645,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         write();
+    }
+
+    /** {@code -PsbuFirst}: only a new player's first hours, in every look. */
+    private void firstOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new FirstHoursGameTest(context, world, mod, this::check).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     /** {@code -PsbuNotes}: only the in-game notes. */

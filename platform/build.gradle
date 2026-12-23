@@ -225,6 +225,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSlots')) {
         vmArg '-Dsbu.gametest.slots=true'
     }
+    // `-PsbuFirst`: only a new player's first hours, everything at its default (docs/settings-search.md).
+    if (project.hasProperty('sbuFirst')) {
+        vmArg '-Dsbu.gametest.first=true'
+    }
     // `-PsbuNotes`: only the in-game notes (docs/guides/notes.md).
     if (project.hasProperty('sbuNotes')) {
         vmArg '-Dsbu.gametest.notes=true'

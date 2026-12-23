@@ -205,3 +205,4 @@ compare armor sets > items.wardrobe
 wardorbe > items.wardrobe
 wiki key > items.wiki
 open wiki page of item > items.wiki
+bigger text > items.gui_scale

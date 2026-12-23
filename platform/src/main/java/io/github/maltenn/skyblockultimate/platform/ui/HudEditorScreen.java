@@ -102,7 +102,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         chrome.setFeatureOn(this::featureOn);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
-            String value = I18n.get(full);
+            String value = Words.of(full);
             return value.equals(full) ? null : value;
         });
     }
@@ -146,7 +146,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 settings.set(HINT_SEEN, true);
                 statusMs = HINT_MS;
                 hinting = true;
-                say(I18n.get("skyblockultimate.hud_editor.hint"));
+                say(Words.of("skyblockultimate.hud_editor.hint"));
             }
         }
     }
@@ -491,7 +491,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                     return false;
                 }
                 minecraft.keyboardHandler.setClipboard(LayoutCodec.toShareString(host.layout()));
-                say(I18n.get("skyblockultimate.hud_editor.copied"));
+                say(Words.of("skyblockultimate.hud_editor.copied"));
             }
             case 'v' -> {
                 if (!ctrl) {
@@ -530,7 +530,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         try {
             loaded = LayoutCodec.fromShareString(text == null ? "" : text.strip());
         } catch (RuntimeException e) {
-            say(I18n.get("skyblockultimate.hud_editor.paste_failed"));
+            say(Words.of("skyblockultimate.hud_editor.paste_failed"));
             return;
         }
         editor.cancelDrag(); // a card held by the mouse would write its old place over the pasted one
@@ -690,11 +690,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         public String name(Id widget) {
             String key = delegate.name(widget);
             if (net.minecraft.locale.Language.getInstance().has(key) || !key.startsWith("hud.")) {
-                return I18n.get(key);
+                return Words.of(key);
             }
             // No name of its own: its feature's, else the id in plain words.
             String feature = "skyblockultimate.feature." + widget;
-            return net.minecraft.locale.Language.getInstance().has(feature) ? I18n.get(feature)
+            return net.minecraft.locale.Language.getInstance().has(feature) ? Words.of(feature)
                     : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
         }
 

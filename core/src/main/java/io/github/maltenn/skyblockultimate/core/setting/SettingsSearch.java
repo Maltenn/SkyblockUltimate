@@ -65,14 +65,15 @@ final class SettingsSearch {
     }
 
     /** The query's words, without filler ("how do I turn off") unless it is all there is. */
-    List<Term> terms(String query) {
+    static List<String> telling(String query) {
         List<String> words = split(query);
-        boolean onlyFiller = FILLER.containsAll(words);
+        return FILLER.containsAll(words) ? words : words.stream().filter(w -> !FILLER.contains(w)).toList();
+    }
+
+    /** {@link #telling The query's words} with everything that means the same. */
+    List<Term> terms(String query) {
         List<Term> out = new ArrayList<>();
-        for (String word : words) {
-            if (!onlyFiller && FILLER.contains(word)) {
-                continue;
-            }
+        for (String word : telling(query)) {
             Set<String> forms = new LinkedHashSet<>();
             forms.add(stem(word));
             same.getOrDefault(stem(word), Set.of()).forEach(w -> forms.add(stem(w)));
