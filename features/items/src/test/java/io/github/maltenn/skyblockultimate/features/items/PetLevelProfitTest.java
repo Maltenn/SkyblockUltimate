@@ -44,7 +44,7 @@ class PetLevelProfitTest {
 
     private static SkyblockItem pet(String type, int exp) {
         String json = """
-                {"id":"PET","petInfo":{"type":"%s","tier":"LEGENDARY","exp":%d}}
+                {"id":"PET","petInfo":{"type":"%s","tier":"LEGENDARY","exp":%s}}
                 """.formatted(type, exp);
         return ItemReader.read(ItemReader.parseJson(json), "Unrelated", List.of(), 1).orElseThrow();
     }

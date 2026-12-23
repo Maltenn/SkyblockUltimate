@@ -173,6 +173,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSmallWindow')) {
         programArgs '--width', '854', '--height', '480'
         vmArg '-Dsbu.gametest.small=true'
+    } else if (project.hasProperty('sbuWindow')) {
+        // `-PsbuWindow=3440x1440`: any other window size, for `-PsbuCritique` (docs/testing.md).
+        def size = project.property('sbuWindow').toString().split('x')
+        programArgs '--width', size[0], '--height', size[1]
     } else {
         programArgs '--width', '1920', '--height', '1080'
     }
@@ -180,6 +184,14 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     // the small window (GUI scale 2).
     if (project.hasProperty('sbuCritique')) {
         vmArg "-Dsbu.gametest.critique=${project.property('sbuCritique')}"
+    }
+    // `-PsbuEverything`: every feature switched on and every card on the HUD, for `-PsbuCritique`.
+    if (project.hasProperty('sbuEverything')) {
+        vmArg '-Dsbu.gametest.everything=true'
+    }
+    // `-PsbuLanguage=ja_jp`: Minecraft in another language, with any of the other options.
+    if (project.hasProperty('sbuLanguage')) {
+        vmArg "-Dsbu.gametest.language=${project.property('sbuLanguage')}"
     }
     // `-PsbuJfr`: record what the client thread does to build/gametest.jfr (docs/own-cost.md).
     if (project.hasProperty('sbuJfr')) {

@@ -4,6 +4,7 @@ import dev.architectury.event.EventResult;
 import io.github.maltenn.skyblockultimate.api.item.Recipe;
 import io.github.maltenn.skyblockultimate.api.item.RecipeKind;
 import io.github.maltenn.skyblockultimate.api.item.RecipeStack;
+import io.github.maltenn.skyblockultimate.platform.RecipeAccess;
 import io.github.maltenn.skyblockultimate.platform.compat.RecipeStacks;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,7 @@ import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.client.registry.display.DisplayRegistry;
 import me.shedaniel.rei.api.client.registry.display.DynamicDisplayGenerator;
+import me.shedaniel.rei.api.client.registry.screen.ExclusionZones;
 import me.shedaniel.rei.api.client.view.ViewSearchBuilder;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.display.Display;
@@ -25,6 +27,7 @@ import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.entry.EntryStack;
 import me.shedaniel.rei.api.common.util.EntryStacks;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +45,13 @@ public final class SbuReiPlugin implements REIClientPlugin {
         for (var kind : RecipeKind.values()) registry.registerDisplayGenerator(id(kind), new Generator(kind));
         registry.registerVisibilityPredicate((category, display) -> display instanceof Page page
                 && !RecipeStacks.has(page.recipe().kind()) ? EventResult.interruptFalse() : EventResult.pass());
+    }
+
+    @Override
+    public void registerExclusionZones(ExclusionZones zones) {
+        zones.register(AbstractContainerScreen.class, screen -> RecipeAccess.around(screen).stream().map(r ->
+                new Rectangle((int) r.x(), (int) r.y(), (int) Math.ceil(r.width()) + 1, (int) Math.ceil(r.height()) + 1))
+                .toList());
     }
 
     private static CategoryIdentifier<Page> id(RecipeKind kind) {

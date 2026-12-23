@@ -238,7 +238,7 @@ public final class ReadyCheck implements Feature {
         var liquid = values.get(BOBBER_LIQUID);
         if (!settings.get(WRONG_TOOL) || liquid.isEmpty() || held.isEmpty()
                 || !held.get().id().equals(id) || session.toolWarned(id)) return;
-        warn("Not a rod", "Not a rod", Issue.WRONG_TOOL.label.formatted(held.get().name()), Issue.WRONG_TOOL.fix);
+        warn("Not a rod", "Not a rod", String.format(Locale.ROOT, Issue.WRONG_TOOL.label, held.get().name()), Issue.WRONG_TOOL.fix);
         triggers.fire(Id.of("fishing.wrong_tool"), Map.of("item", id, "liquid", liquid.get()));
     }
 
@@ -265,11 +265,11 @@ public final class ReadyCheck implements Feature {
         })).toList();
         if (fresh.isEmpty()) return;
         String labels = fresh.stream().map(issue -> switch (issue) {
-            case ARMOR -> issue.label.formatted(armor.fishing());
+            case ARMOR -> String.format(Locale.ROOT, issue.label, armor.fishing());
             case BAIT_SACK -> issue.label + (left.orElse(0L) > 0 ? " · inventory bait only" : "");
             default -> issue.label;
         }).collect(Collectors.joining(" · "));
-        String fixes = fresh.stream().map(issue -> issue == Issue.ARMOR ? issue.fix.formatted(minimum) : issue.fix)
+        String fixes = fresh.stream().map(issue -> issue == Issue.ARMOR ? String.format(Locale.ROOT, issue.fix, minimum) : issue.fix)
                 .collect(Collectors.joining("\n"));
         warn("Not ready", "Not ready to fish", labels, fixes);
         triggers.fire(Id.of("fishing.not_ready"), Map.of("issues", ids(fresh), "island", island,

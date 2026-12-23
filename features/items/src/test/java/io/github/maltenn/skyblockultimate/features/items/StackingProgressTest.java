@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class StackingProgressTest {
     static SkyblockItem tool(String uuid, String enchant, int level, String field, long count) {
         return item("""
-                {"id":"DIVAN_DRILL","uuid":"%s","enchantments":{"%s":%d},"%s":%d}
+                {"id":"DIVAN_DRILL","uuid":"%s","enchantments":{"%s":%s},"%s":%s}
                 """.formatted(uuid, enchant, level, field, count));
     }
 

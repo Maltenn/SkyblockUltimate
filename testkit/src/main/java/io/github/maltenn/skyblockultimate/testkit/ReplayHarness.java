@@ -275,6 +275,14 @@ public final class ReplayHarness {
         return List.copyOf(errors);
     }
 
+    /** Drops what {@link #alerts()}, {@link #said()} and {@link #hovers()} hold, so hours of play measure the game alone. */
+    public void forgetWhatWasSaid() {
+        alerts.clear();
+        said.clear();
+        hovers.clear();
+        profileFrom = 0;
+    }
+
     /** Shows the cards that are off until the player adds them in the HUD editor too. */
     public void showEveryCard() {
         hud().setEveryCard(true);

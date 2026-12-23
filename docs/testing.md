@@ -41,3 +41,20 @@ the tab list of a run that is over. "It fails otherwise" is not a reason.
 
 The check has tests of its own (`AfterEveryTestTest`): a feature that repeats itself or trusts its save
 must fail.
+
+## Long sessions, old saves and unusual setups
+
+Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/stress-test.md).
+
+- **What grows:** `LongSessionTest` plays half an hour with every feature on in each build: no feature may fail, and the
+  second half may not keep more memory than the first. `./gradlew :bench:longSession -Phours=8` plays longer and
+  prints memory, tick time and file sizes per hour, and the classes that grew most.
+- **Digits:** `String.formatted(...)` and `String.format` without a `Locale` write other digits on some computers
+  (Arabic, for one), and a decimal comma on others. The build stops on both (`checkFormats`); use `Locale.ROOT`.
+  `./gradlew test -PtestLocale=ar-EG` runs the tests as on such a computer; also worth it with `tr-TR`.
+- **Every screen, elsewhere:** `:platform:runClientGameTest -PsbuCritique=<GUI scale>` takes these too:
+  `-PsbuWindow=3440x1440` (any size), `-PsbuEverything` (every feature on, every card on the HUD) and
+  `-PsbuLanguage=de_de`. It fails when a feature failed; look at the pictures for the rest.
+- **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
+  them. Cards beside a menu are handed to JEI and REI (`MenuExtras.around`), so their item lists keep off; a new kind of
+  card beside menus belongs in that list.

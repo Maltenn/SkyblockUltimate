@@ -40,12 +40,21 @@ public final class RecordingGuide {
     private int factory = -1;
     private final Map<Id, Item> items = new LinkedHashMap<>();
     private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
+    private final Set<Id> before;
+    private int read;
 
     public RecordingGuide(PatternCatalog catalog, Collection<Id> alreadySeen) {
         this.catalog = catalog;
-        Set<Id> seen = Set.copyOf(alreadySeen);
+        this.before = Set.copyOf(alreadySeen);
+        read();
+    }
+
+    /** Adds what joined the catalogue since: commands and features bring their patterns after the guide is made. */
+    private void read() {
+        if (read == catalog.entries().size()) return;
+        read = catalog.entries().size();
         for (PatternCatalog.Entry entry : catalog.entries()) {
-            if (entry.confidence() == Confidence.VERIFIED) {
+            if (entry.confidence() == Confidence.VERIFIED || items.containsKey(entry.declared().key())) {
                 continue;
             }
             Id key = entry.declared().key();
@@ -57,17 +66,19 @@ public final class RecordingGuide {
             }
             patterns.put(key, entry.declared());
             Hints.Hint hint = Hints.of(key.value(), entry.declared().examples());
-            items.put(key, new Item(key, hint.area(), hint.text(), hint.optional(), seen.contains(key)));
+            items.put(key, new Item(key, hint.area(), hint.text(), hint.optional(), before.contains(key)));
         }
     }
 
     /** Every item, in catalogue order. */
     public List<Item> items() {
+        read();
         return List.copyOf(items.values());
     }
 
     /** Items still to capture, required ones first. */
     public List<Item> remaining() {
+        read();
         List<Item> out = new ArrayList<>();
         items.values().stream().filter(i -> !i.done() && !i.optional()).forEach(out::add);
         items.values().stream().filter(i -> !i.done() && i.optional()).forEach(out::add);
@@ -76,10 +87,12 @@ public final class RecordingGuide {
 
     /** Keys ticked off so far, to save between sessions. */
     public List<Id> seen() {
+        read();
         return items.values().stream().filter(Item::done).map(Item::key).toList();
     }
 
     public int total() {
+        read();
         return items.size();
     }
 
@@ -95,6 +108,7 @@ public final class RecordingGuide {
      * @return true if anything was ticked off
      */
     public boolean accept(Fact fact, Consumer<Item> ticked) {
+        read();
         List<String> texts = new ArrayList<>();
         String prefix;
         switch (fact) {

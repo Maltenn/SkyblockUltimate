@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
@@ -32,6 +33,15 @@ class RecordingGuideTest {
                     ? Confidence.UNVERIFIED : e.confidence();
             catalog.add(e.declared(), confidence, e.source());
         }
+    }
+
+    @Test
+    void patternsThatComeLaterJoinTheList() {
+        RecordingGuide guide = new RecordingGuide(catalog, List.of(Id.of("chat.late_seen")));
+        int first = guide.total();
+        catalog.unverified(TextPattern.of("chat.late", "Late", "Late"), TextPattern.of("chat.late_seen", "Seen", "Seen"));
+        assertEquals(first + 2, guide.total());
+        assertEquals(List.of(Id.of("chat.late_seen")), guide.seen());
     }
 
     @Test

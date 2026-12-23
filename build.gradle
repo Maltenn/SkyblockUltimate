@@ -24,5 +24,31 @@ subprojects {
         testLogging.exceptionFormat = 'full' // a failure's message belongs in the build log, CI keeps nothing else
         // testkit's AfterEveryTest: every replay test also gets a warp and a damaged save (docs/testing.md).
         systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+        // `-PtestLocale=ar-EG`: the tests on a computer set to another language (docs/testing.md).
+        if (project.hasProperty('testLocale')) {
+            def locale = Locale.forLanguageTag(project.property('testLocale') as String)
+            systemProperty 'user.language', locale.language
+            systemProperty 'user.country', locale.country
+        }
     }
+
+    // Without a Locale, numbers come out in the digits of the player's computer (٤ instead of 4).
+    def formatted = tasks.register('checkFormats') {
+        def sources = fileTree('src/main/java') { include '**/*.java' }
+        inputs.files(sources)
+        doLast {
+            def bad = []
+            sources.each { file ->
+                file.readLines('UTF-8').eachWithIndex { line, i ->
+                    if (line =~ /\.formatted\((?!\))|String\.format\((?!(java\.util\.)?Locale\.)/) {
+                        bad << "${file}:${i + 1}: ${line.strip()}"
+                    }
+                }
+            }
+            if (bad) {
+                throw new GradleException('Use String.format(Locale.ROOT, ...):\n' + bad.join('\n'))
+            }
+        }
+    }
+    tasks.named('check') { dependsOn formatted }
 }
