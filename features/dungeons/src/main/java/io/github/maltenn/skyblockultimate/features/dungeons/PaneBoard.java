@@ -40,10 +40,12 @@ final class PaneBoard {
         }
     }
 
+    private static final TitleMatch TITLE = new TitleMatch(PanesPatterns.TITLE);
+
     private PaneBoard() {}
 
     static boolean matches(Menu menu) {
-        return PanesPatterns.TITLE.compiled().matcher(menu.title()).matches();
+        return TITLE.test(menu.title());
     }
 
     static Optional<Board> read(Menu menu) {

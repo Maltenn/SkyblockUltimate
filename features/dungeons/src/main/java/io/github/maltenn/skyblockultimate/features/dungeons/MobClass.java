@@ -21,11 +21,13 @@ final class MobClass {
         if (MobKinds.FEL.compiled().matcher(name).matches()) return Kind.FEL;
         return Kind.NONE;
     });
-    private final TextMemo<Boolean> stars = new TextMemo<>(line -> MobKinds.STARRED.compiled().matcher(line).matches());
+    private LineMatcher starred = new LineMatcher(MobKinds.STARRED);
+    private final TextMemo<Boolean> stars = new TextMemo<>(line -> starred.matches(line));
 
     void begin() {
         names.begin(MobKinds.MINIBOSS.compiled(), MobKinds.FEL.compiled());
         stars.begin(MobKinds.STARRED.compiled());
+        starred = new LineMatcher(MobKinds.STARRED);
     }
 
     Kind read(Mob mob, Rules rules) {

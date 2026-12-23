@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -135,7 +136,11 @@ public final class BlazeDaggers implements Feature {
                         ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
     }
 
-    private static Shield select(List<Mob> mobs) {
+    /** What one line of a tag says; no need means immune. */
+    private final TextMemo<Shield> lines = new TextMemo<>(BlazeDaggers::line);
+
+    private Shield select(List<Mob> mobs) {
+        lines.begin(IMMUNE.compiled(), SHIELD.compiled());
         Shield nearest = null;
         for (Mob mob : mobs) {
             if (mob.spawnedBy().isPresent() && !mob.ownedByPlayer()) {
@@ -155,20 +160,31 @@ public final class BlazeDaggers implements Feature {
         return nearest;
     }
 
-    private static Shield read(List<String> lines) {
+    private Shield read(List<String> tag) {
         Shield result = null;
-        for (String line : lines) {
-            if (IMMUNE.compiled().matcher(line).find()) {
-                return new Shield(null, null);
+        for (String line : tag) {
+            Shield shield = lines.get(line);
+            if (shield != null && shield.need() == null) {
+                return shield;
             }
-            Matcher match = SHIELD.compiled().matcher(line);
-            if (result == null && match.find()) {
-                String digits = match.group("hits");
-                Long count = digits == null || digits.length() > 18 ? null : Long.valueOf(digits);
-                result = new Shield(Attunement.valueOf(match.group("attunement")), count);
+            if (result == null) {
+                result = shield;
             }
         }
         return result;
+    }
+
+    private static Shield line(String line) {
+        if (IMMUNE.compiled().matcher(line).find()) {
+            return new Shield(null, null);
+        }
+        Matcher match = SHIELD.compiled().matcher(line);
+        if (!match.find()) {
+            return null;
+        }
+        String digits = match.group("hits");
+        Long count = digits == null || digits.length() > 18 ? null : Long.valueOf(digits);
+        return new Shield(Attunement.valueOf(match.group("attunement")), count);
     }
 
     /** Check modes only on the tier we will name. Prefer an already matching copy on ties. */

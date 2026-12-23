@@ -161,8 +161,8 @@ public final class KuudraKeys implements Feature {
 
     private void tab() {
         for (var widget : state.tabList().widgets()) {
-            var header = KuudraKeyPatterns.HEADER.compiled().matcher(widget.header());
-            if (!header.matches()) continue;
+            var header = LineMatcher.once(KuudraKeyPatterns.HEADER, widget.header());
+            if (header == null) continue;
             book.widget(KeyFaction.fromName(header.group("faction")), KuudraKeyPatterns.reputation(widget.lines()));
             save();
             refresh();
@@ -174,6 +174,8 @@ public final class KuudraKeys implements Feature {
 
     private void menu(Optional<Menu> menu) {
         var reading = menu.flatMap(KeyShop::read).orElse(null);
+        // Nothing in the book or the panel follows from a menu that is not the shop.
+        if (reading == null && book.source() != KeyBook.Source.SHOP) return;
         var changes = book.learn(reading);
         changes.forEach((tier, old) -> triggers.fire(Id.of("combat.kuudra_key_price"),
                 Map.of("tier", tier.number, "coins", reading.offers().get(tier).coins(), "previous", old)));
@@ -197,8 +199,10 @@ public final class KuudraKeys implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         var counts = new HashMap<String, Long>();
-        for (var item : snapshot.slots().values())
-            counts.merge(item.id(), (long) item.count(), Long::sum);
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item != null && KeyBook.STOCK.contains(item.id())) counts.merge(item.id(), (long) item.count(), Long::sum);
+        }
         if (counts.equals(inventory)) return;
         inventory = counts;
         refresh();

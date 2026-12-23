@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.regex.Pattern;
 
 /** Plain-text menu patterns. A live recording is still needed for both NPCs. */
 final class CroesusLore {
@@ -68,38 +69,59 @@ final class CroesusLore {
         }
     }
 
+    /** The expressions a reading depends on, to notice a remote correction. */
+    static List<Pattern> expressions() {
+        return List.of(DONE.compiled(), OPENED.compiled(), UNOPENED.compiled(), MASTER.compiled(), FLOOR.compiled(),
+                TIER.compiled(), EXPIRY.compiled(), UNIT.compiled());
+    }
+
     static Optional<Run> run(String name, List<String> lore) {
-        Status status = null;
-        boolean master = MASTER.compiled().matcher(name).matches();
-        int floor = 0;
-        int tier = 0;
-        long seconds = -1;
-        for (String raw : lore) {
-            String line = raw.strip();
-            if (DONE.compiled().matcher(line).matches()) status = Status.DONE;
-            if (status != Status.DONE && OPENED.compiled().matcher(line).matches()) status = Status.OPENED;
-            if (status == null && UNOPENED.compiled().matcher(line).matches()) status = Status.UNOPENED;
-            master |= MASTER.compiled().matcher(line).matches();
-            var level = FLOOR.compiled().matcher(line);
-            if (level.matches()) floor = FLOORS.indexOf(level.group(1));
-            var difficulty = TIER.compiled().matcher(line);
-            if (difficulty.matches()) tier = TIERS.indexOf(difficulty.group(1));
-            var expiry = EXPIRY.compiled().matcher(line);
-            if (expiry.matches()) {
-                seconds = 0;
-                var unit = UNIT.compiled().matcher(expiry.group(1));
-                while (unit.find()) {
-                    seconds += Long.parseLong(unit.group(1)) * switch (unit.group(2)) {
-                        case "d" -> 86400;
-                        case "h" -> 3600;
-                        case "m" -> 60;
-                        default -> 1;
-                    };
+        return new Reader().run(name, lore);
+    }
+
+    /** One matcher per expression for a whole page. Make a new one for each page. */
+    static final class Reader {
+        private final LineMatcher done = new LineMatcher(DONE);
+        private final LineMatcher opened = new LineMatcher(OPENED);
+        private final LineMatcher unopened = new LineMatcher(UNOPENED);
+        private final LineMatcher masters = new LineMatcher(MASTER);
+        private final LineMatcher floors = new LineMatcher(FLOOR);
+        private final LineMatcher tiers = new LineMatcher(TIER);
+        private final LineMatcher expiries = new LineMatcher(EXPIRY);
+
+        Optional<Run> run(String name, List<String> lore) {
+            Status status = null;
+            boolean master = masters.matches(name);
+            int floor = 0;
+            int tier = 0;
+            long seconds = -1;
+            for (String raw : lore) {
+                String line = raw.strip();
+                if (done.matches(line)) status = Status.DONE;
+                if (status != Status.DONE && opened.matches(line)) status = Status.OPENED;
+                if (status == null && unopened.matches(line)) status = Status.UNOPENED;
+                master |= masters.matches(line);
+                var level = floors.of(line);
+                if (level != null) floor = FLOORS.indexOf(level.group(1));
+                var difficulty = tiers.of(line);
+                if (difficulty != null) tier = TIERS.indexOf(difficulty.group(1));
+                var expiry = expiries.of(line);
+                if (expiry != null) {
+                    seconds = 0;
+                    var unit = UNIT.compiled().matcher(expiry.group(1));
+                    while (unit.find()) {
+                        seconds += Long.parseLong(unit.group(1)) * switch (unit.group(2)) {
+                            case "d" -> 86400;
+                            case "h" -> 3600;
+                            case "m" -> 60;
+                            default -> 1;
+                        };
+                    }
                 }
             }
+            String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
+            return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
         }
-        String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
-        return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
     }
 
     record Profit(long coins, boolean complete, boolean npc) {

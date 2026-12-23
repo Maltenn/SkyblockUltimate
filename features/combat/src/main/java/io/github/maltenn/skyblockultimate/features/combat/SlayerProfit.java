@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Net income and delayed settlement for the shared slayer tracker. */
@@ -118,6 +119,8 @@ public final class SlayerProfit implements Feature {
 
     private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
     private Kept kept;
+    /** What the texts by tier were last written from. */
+    private List<Tier> written;
     private Values values;
     private Prices prices;
     private Settings settings;
@@ -157,6 +160,7 @@ public final class SlayerProfit implements Feature {
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
         ChatPatterns chat = context.service(ChatPatterns.class);
+        written = null;
         lastDrop = context.own(values.publish(LAST_DROP));
         session = context.own(values.publish(PROFIT_SESSION));
         perHour = context.own(values.publish(PROFIT_PER_HOUR));
@@ -414,10 +418,10 @@ public final class SlayerProfit implements Feature {
         var tiers = keys.stream().map(k -> new Tier(k, tracker.session("profit_" + k),
                 Math.round(tracker.session("bosses_" + k)))).sorted(Comparator.comparingDouble(Tier::net).reversed())
                 .toList();
-        byTier.set(tiers.stream().map(Tier::row).collect(Collectors.joining(" · ")));
-        tiers.stream().filter(t -> t.bosses >= 3).max(Comparator.comparingDouble(Tier::rate))
-                .ifPresentOrElse(t -> bestTier.set(SlayerLoot.label(t.key) + " · " + compact(Math.round(t.rate()))
-                        + "/boss"), bestTier::clear);
+        if (!tiers.equals(written)) {
+            written = tiers;
+            write(tiers);
+        }
         long kills = tiers.stream().mapToLong(Tier::bosses).sum();
         long seconds = values.get(SlayerTracker.AVERAGE).orElse(0L);
         if (kills > 0) {
@@ -432,6 +436,13 @@ public final class SlayerProfit implements Feature {
         }
     }
 
+    private void write(List<Tier> tiers) {
+        byTier.set(tiers.stream().map(Tier::row).collect(Collectors.joining(" · ")));
+        tiers.stream().filter(t -> t.bosses >= 3).max(Comparator.comparingDouble(Tier::rate))
+                .ifPresentOrElse(t -> bestTier.set(SlayerLoot.label(t.key) + " · " + compact(Math.round(t.rate()))
+                        + "/boss"), bestTier::clear);
+    }
+
     static String compact(long amount) {
         return (amount < 0 ? "-" : "") + SlayerTracker.shortNumber(Math.abs(amount));
     }
@@ -439,6 +450,11 @@ public final class SlayerProfit implements Feature {
     static String signed(long amount) {
         return (amount >= 0 ? "+" : "") + compact(amount);
     }
+
+    // Parts of our own summary row, "+4.1M (10) 410k/boss".
+    private static final Pattern BOSS_COUNT = Pattern.compile("^[^(]*\\((\\d+)\\).*$");
+    private static final Pattern COUNT_BETWEEN = Pattern.compile(" \\(\\d+\\) ?");
+    private static final Pattern LAST_DOT = Pattern.compile(" · $");
 
     static Element content(ValueReader values) {
         String summary = values.get(PROFIT_BY_TIER).orElse("");
@@ -452,8 +468,8 @@ public final class SlayerProfit implements Feature {
             if (split > 0) {
                 String amounts = row.substring(split + 1);
                 // "+4.1M (10) 410k/boss": the count goes to the boss it belongs to, "Revenant V ×10".
-                String count = amounts.replaceFirst("^[^(]*\\((\\d+)\\).*$", " ×$1");
-                String worth = amounts.replaceFirst(" \\(\\d+\\) ?", " · ").replaceFirst(" · $", "");
+                String count = BOSS_COUNT.matcher(amounts).replaceFirst(" ×$1");
+                String worth = LAST_DOT.matcher(COUNT_BETWEEN.matcher(amounts).replaceFirst(" · ")).replaceFirst("");
                 rows.add(Ui.row(row.substring(0, split) + (count.equals(amounts) ? "" : count), prefix + worth,
                         amounts.startsWith("-") ? Tone.DANGER : Tone.SUCCESS));
             }

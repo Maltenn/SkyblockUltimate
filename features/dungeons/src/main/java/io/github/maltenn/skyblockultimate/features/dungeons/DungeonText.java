@@ -11,6 +11,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Reads the sidebar and all tab lines, including widget headers. */
 final class DungeonText {
@@ -56,8 +57,26 @@ final class DungeonText {
     private DungeonText() {
     }
 
+    // Some forty features read the same snapshot, so its lines and its first facts are worked out once. Each holder is
+    // one immutable record and holds only the last snapshot.
+    private record Side(Sidebar of, List<String> lines) {}
+    private record Tab(TabList of, List<String> lines) {}
+    private record Head(List<String> lines, Pattern floors, Pattern times, String floor, OptionalLong seconds) {}
+    private static Side lastSide;
+    private static Tab lastTab;
+    private static Head lastHead;
+
     /** Every tab line, widget headers included, stripped. */
     static List<String> lines(TabList tab) {
+        Tab known = lastTab;
+        if (known == null || known.of != tab) {
+            known = new Tab(tab, List.copyOf(read(tab)));
+            lastTab = known;
+        }
+        return known.lines;
+    }
+
+    private static List<String> read(TabList tab) {
         List<String> out = new ArrayList<>();
         tab.players().forEach(p -> out.add(p.strip()));
         for (TabWidget w : tab.widgets()) {
@@ -69,6 +88,28 @@ final class DungeonText {
     }
 
     static List<String> lines(Sidebar sidebar) {
+        Side known = lastSide;
+        if (known == null || known.of != sidebar) {
+            known = new Side(sidebar, List.copyOf(read(sidebar)));
+            lastSide = known;
+        }
+        return known.lines;
+    }
+
+    /** Floor and time of these sidebar lines, with the expressions in force now. */
+    private static Head head(List<String> sidebar) {
+        Pattern floors = FLOOR.compiled();
+        Pattern times = TIME.compiled();
+        Head known = lastHead;
+        if (known == null || known.lines != sidebar || known.floors != floors || known.times != times) {
+            known = new Head(sidebar, floors, times, find(sidebar, FLOOR).map(m -> m.group("floor")).orElse(null),
+                    seconds(find(sidebar, TIME)));
+            lastHead = known;
+        }
+        return known;
+    }
+
+    private static List<String> read(Sidebar sidebar) {
         var lines = sidebar.lines();
         List<String> stripped = null;
         for (int i = 0; i < lines.size(); i++) {
@@ -97,11 +138,11 @@ final class DungeonText {
     }
 
     static Optional<String> floor(List<String> sidebar) {
-        return find(sidebar, FLOOR).map(m -> m.group("floor"));
+        return Optional.ofNullable(head(sidebar).floor);
     }
 
     static OptionalLong seconds(List<String> sidebar) {
-        return seconds(find(sidebar, TIME));
+        return head(sidebar).seconds;
     }
 
     static OptionalLong seconds(Optional<Matcher> m) {

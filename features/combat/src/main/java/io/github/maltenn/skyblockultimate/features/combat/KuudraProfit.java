@@ -235,8 +235,8 @@ public final class KuudraProfit implements Feature {
         announced.clear();
         if (next == null) return;
         boolean rewards = next.type().equals("kuudra_rewards");
-        var title = CHEST_TITLE.compiled().matcher(next.title().strip());
-        if (!rewards && !title.matches()) return;
+        var title = LineMatcher.once(CHEST_TITLE, next.title().strip());
+        if (!rewards && title == null) return;
         readBook();
         menu = next;
         for (int i = 0; i < patterns.length; i++) patterns[i] = ALL.get(i).compiled();

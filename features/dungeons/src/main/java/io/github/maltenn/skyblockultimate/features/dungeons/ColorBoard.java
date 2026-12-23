@@ -8,9 +8,12 @@ import java.util.Optional;
 final class ColorBoard {
     record Board(String colour, List<Integer> targets, List<Integer> done, List<Integer> others, int unknown) {}
 
+    private static final TitleMatch TITLE = new TitleMatch(ColorPatterns.SELECT);
+
     private ColorBoard() {}
 
     static Optional<Board> read(Menu menu) {
+        if (!TITLE.test(menu.title())) return Optional.empty();
         var title = ColorPatterns.SELECT.compiled().matcher(menu.title());
         if (!title.matches()) return Optional.empty();
         var colour = DyeColours.fromTitle(TerminalMenu.clean(title.group("colour")));

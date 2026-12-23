@@ -56,8 +56,8 @@ final class KuudraChestValue {
         if (drop.shard() != null) return "SHARD_" + id(drop.shard());
         if (matches(TEETH, drop.name())) return "KUUDRA_TEETH";
         if (matches(PEARL, drop.name())) return "HEAVY_PEARL";
-        var book = BOOK.compiled().matcher(drop.name());
-        if (!book.matches()) return ITEMS.get(drop.name());
+        var book = LineMatcher.once(BOOK, drop.name());
+        if (book == null) return ITEMS.get(drop.name());
         var level = BestiaryNumber.tier(book.group("level"));
         String name = book.group("name");
         return level.isEmpty() ? null : "ENCHANTMENT_" + BOOKS.getOrDefault(name, id(name)) + "_" + level.getAsInt();

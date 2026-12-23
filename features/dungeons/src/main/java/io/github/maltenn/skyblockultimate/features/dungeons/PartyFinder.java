@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @RegisterFeature(id = "dungeons.party_finder")
 public final class PartyFinder implements Feature {
@@ -50,7 +52,13 @@ public final class PartyFinder implements Feature {
     private final Map<DungeonClass, ValuePublisher<Long>> levels = new EnumMap<>(DungeonClass.class);
     private final Map<Integer, PartyListing> listings = new HashMap<>();
     private final Map<Integer, SlotDecoration> marks = new HashMap<>();
+    /** Made when first hovered, then kept: a hover asks again every frame. */
     private final Map<Integer, Element> panels = new HashMap<>();
+    private final Map<Integer, PartyVerdict> verdicts = new HashMap<>();
+    /** A slot's icon as last read. The page comes back whole for every repaint. */
+    private record Icon(String name, List<String> lore, Optional<PartyListing> listing) {}
+    private final Map<Integer, Icon> icons = new HashMap<>();
+    private List<Pattern> basis = List.of();
     private Set<String> previous;
     private Menu menu;
     private TabList lastTab;
@@ -113,11 +121,27 @@ public final class PartyFinder implements Feature {
         var slots = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, current) ->
                 current.equals(menu) ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty());
         var hover = context.service(MenuPanels.class).addHover(context.featureId(), (current, item, shift) ->
-                current.equals(menu) ? panels.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+                current.equals(menu) ? panel(item.slot()) : Element.EMPTY);
         views = () -> {
             slots.close();
             hover.close();
         };
+    }
+
+    private Element panel(int slot) {
+        var verdict = verdicts.get(slot);
+        if (verdict == null || !settings.get(PANEL)) return Element.EMPTY;
+        return panels.computeIfAbsent(slot, key ->
+                PartyFinderPanel.render(listings.get(key), verdict, own, settings));
+    }
+
+    private Optional<PartyListing> listing(MenuItem item, PartyFinderLore.Reader reader) {
+        Icon known = icons.get(item.slot());
+        if (known == null || !known.name.equals(item.name()) || !known.lore.equals(item.lore())) {
+            known = new Icon(item.name(), item.lore(), reader.parse(item.name(), item.lore()));
+            icons.put(item.slot(), known);
+        }
+        return known.listing;
     }
 
     private String island() {
@@ -150,6 +174,8 @@ public final class PartyFinder implements Feature {
         listings.clear();
         marks.clear();
         panels.clear();
+        verdicts.clear();
+        if (menu == null) icons.clear();
         open.set(menu != null);
         if (menu == null || menu.items().isEmpty()) {
             previous = null;
@@ -164,8 +190,12 @@ public final class PartyFinder implements Feature {
         }
         String self = party.localName().orElse("");
         boolean learned = false;
+        var live = PartyFinderLore.expressions();
+        if (!live.equals(basis)) icons.clear();
+        basis = live;
+        var reader = new PartyFinderLore.Reader();
         for (var item : menu.items()) {
-            var parsed = PartyFinderLore.parse(item.name(), item.lore());
+            var parsed = listing(item, reader);
             if (parsed.isEmpty()) continue;
             var listing = parsed.get();
             listings.put(item.slot(), listing);
@@ -183,12 +213,13 @@ public final class PartyFinder implements Feature {
     private void render(boolean refresh) {
         marks.clear();
         panels.clear();
+        verdicts.clear();
         Set<String> current = new HashSet<>();
         for (var entry : listings.entrySet()) {
             var listing = entry.getValue();
             var verdict = PartyVerdict.assess(listing, own);
             int slot = entry.getKey();
-            if (settings.get(PANEL)) panels.put(slot, PartyFinderPanel.render(listing, verdict, own, settings));
+            verdicts.put(slot, verdict);
             boolean dim = verdict.status() == PartyVerdict.Status.BLOCKED && settings.get(DIM);
             var tint = settings.get(TINT) ? OptionalInt.of(dim ? 0x773B131B : verdict.status().tint)
                     : OptionalInt.empty();

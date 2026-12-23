@@ -8,10 +8,12 @@ import java.util.Optional;
 final class SameColorBoard {
     record Board(Map<Integer, Integer> steps, int unknown) {}
 
+    private static final TitleMatch TITLE = new TitleMatch(ColorPatterns.SAME);
+
     private SameColorBoard() {}
 
     static Optional<Board> read(Menu menu) {
-        if (!ColorPatterns.SAME.compiled().matcher(menu.title()).matches()) return Optional.empty();
+        if (!TITLE.test(menu.title())) return Optional.empty();
         var steps = new HashMap<Integer, Integer>();
         int unknown = 0;
         for (var item : TerminalMenu.inner(menu)) {

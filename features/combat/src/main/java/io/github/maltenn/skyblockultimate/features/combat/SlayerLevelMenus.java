@@ -32,23 +32,29 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
                     + "|(?:Riftstalker )?Bloodfiend|Atoned Horror|Conjoined Brood",
             "Revenant Horror", "Atoned Horror", "Conjoined Brood", "Bloodfiend");
     /** Source: no reference; UNVERIFIED */
-    static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_level_progress",
+    static final TextPattern PROGRESS = TextPattern.anchored("menu.combat.slayer_level_progress", " Slayer XP to LVL ",
             SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d): (?<xp>" + SlayerLevel.NUMBER
                     + ")\\s*/\\s*(?<goal>" + SlayerLevel.NUMBER + ")", "Zombie Slayer XP to LVL 8: 276,544/400,000");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern MAX = TextPattern.of("menu.combat.slayer_level_maxed",
             ".*LVL MAXED OUT.*|.*Max level reached.*", "LVL MAXED OUT!", "Max level reached");
     /** Source: no reference; UNVERIFIED */
-    static final TextPattern REWARD = TextPattern.of("menu.combat.slayer_tier_reward",
+    static final TextPattern REWARD = TextPattern.anchored("menu.combat.slayer_tier_reward", "Reward: ",
             "Reward: (?<xp>" + SlayerLevel.NUMBER + ") " + SlayerLevel.WORD + " Slayer XP.*",
             "Reward: 500 Zombie Slayer XP + Boss drops");
     /** Source: no reference; UNVERIFIED */
-    static final TextPattern LEVEL = TextPattern.of("menu.combat.slayer_line_level",
+    static final TextPattern LEVEL = TextPattern.anchored("menu.combat.slayer_line_level", " Slayer: LVL ",
             SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 7");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
             "(?i)(?:Requires .*|Locked!?|Slay .+!)", "Requires Combat Level XXV!", "LOCKED");
 
+    private final TitleMatch title = new TitleMatch(TITLE);
+    private final LineMatcher progress = new LineMatcher(PROGRESS);
+    private final LineMatcher max = new LineMatcher(MAX);
+    private final LineMatcher reward = new LineMatcher(REWARD);
+    private final LineMatcher level = new LineMatcher(LEVEL);
+    private final LineMatcher lock = new LineMatcher(LOCK);
     private final SlayerLevel feature;
     private final Settings settings;
     private final SkyblockState game;
@@ -77,15 +83,15 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
     }
 
     private SlayerLevels boss(Menu menu) {
-        return TITLE.compiled().matcher(menu.title()).matches() ? SlayerLevels.fromBoss(menu.title()) : null;
+        return title.test(menu.title()) ? SlayerLevels.fromBoss(menu.title()) : null;
     }
 
     void read(Menu menu) {
         if (menu.type().equals("slayer")) {
             for (MenuItem item : menu.items()) {
                 for (String lore : item.lore()) {
-                    var match = LEVEL.compiled().matcher(lore.strip());
-                    if (!match.matches()) continue;
+                    var match = level.match(lore.strip());
+                    if (match == null) continue;
                     var line = SlayerLevels.fromWord(match.group("word"));
                     if (line != null) feature.levelOnly(line, Integer.parseInt(match.group("level")), false);
                 }
@@ -94,29 +100,29 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         }
         var line = boss(menu);
         if (line == null) return;
-        SlayerLevelState progress = null;
+        SlayerLevelState read = null;
         for (MenuItem item : menu.items()) {
             Tier tier = Tier.parse(item.name());
             if (tier != null && tier.line() == line) {
                 readTier(tier, item);
-            } else if (RewardPatterns.BUTTON.compiled().matcher(item.name()).matches()) {
+            } else if (LineMatcher.once(RewardPatterns.BUTTON, item.name()) != null) {
                 for (String lore : item.lore()) {
                     String text = lore.strip();
-                    if (MAX.compiled().matcher(text).matches()) {
-                        progress = new SlayerLevelState(line.maxLevel(), -1, -1, true, "menu");
+                    if (max.matches(text)) {
+                        read = new SlayerLevelState(line.maxLevel(), -1, -1, true, "menu");
                     }
-                    var match = PROGRESS.compiled().matcher(text);
-                    if (!match.matches() || !line.word.equals(match.group("word"))) continue;
+                    var match = progress.match(text);
+                    if (match == null || !line.word.equals(match.group("word"))) continue;
                     int next = Integer.parseInt(match.group("next"));
                     long xp = number(match, "xp");
                     long goal = number(match, "goal");
                     if (next > 0 && next <= line.maxLevel() && goal > 0 && xp <= goal) {
-                        progress = new SlayerLevelState(next - 1, line.menuXp(next, xp, goal), goal - xp, false, "menu");
+                        read = new SlayerLevelState(next - 1, line.menuXp(next, xp, goal), goal - xp, false, "menu");
                     }
                 }
             }
         }
-        if (progress != null) feature.update(line, progress);
+        if (read != null) feature.update(line, read);
         feature.opened(line);
     }
 
@@ -128,9 +134,9 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
         locked.remove(tier);
         for (String lore : item.lore()) {
             String text = lore.strip();
-            if (LOCK.compiled().matcher(text).matches()) locked.add(tier);
-            var reward = REWARD.compiled().matcher(text);
-            if (reward.matches() && tier.line().word.equals(reward.group("word"))) {
+            if (lock.matches(text)) locked.add(tier);
+            var reward = this.reward.match(text);
+            if (reward != null && tier.line().word.equals(reward.group("word"))) {
                 long xp = number(reward, "xp");
                 if (xp == tier.base()) rewards.remove(tier);
                 else if (xp > 0) rewards.put(tier, xp);

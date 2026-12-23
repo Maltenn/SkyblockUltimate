@@ -73,10 +73,26 @@ final class NpcAskBook {
         return open.values().removeIf(a -> now - a.askedMillis() > hours * 3_600_000L);
     }
 
+    private static long held(Ask ask, InventorySnapshot inventory) {
+        long held = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = inventory.slots().get(slot);
+            if (item != null && ask.matches(item.id(), item.name())) held += item.count();
+        }
+        return held;
+    }
+
+    /** Whether these stacks hold another amount of anything asked for than {@code rows} say. */
+    static boolean moved(List<Status> rows, InventorySnapshot inventory) {
+        for (Status row : rows) {
+            if (held(row.ask(), inventory) != row.held()) return true;
+        }
+        return false;
+    }
+
     List<Status> status(InventorySnapshot inventory, Optional<SackStock> stock, Prices prices, boolean cost) {
         return open.values().stream().map(a -> {
-            long held = inventory.slots().values().stream().filter(i -> a.matches(i.id(), i.name()))
-                    .mapToLong(i -> i.count()).sum();
+            long held = held(a, inventory);
             var sacks = stock.flatMap(s -> a.itemId().flatMap(s::forItem).or(() -> s.forName(a.itemName())));
             Optional<Double> price = Optional.empty();
             if (cost && held == 0 && sacks.map(SackStock.Entry::amount).orElse(0L) == 0

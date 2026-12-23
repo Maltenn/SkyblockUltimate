@@ -92,10 +92,16 @@ public final class KuudraPoison implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
-        counts = new HashMap<>();
-        for (SkyblockItem item : snapshot.slots().values()) {
-            if (PoisonCheck.IDS.contains(item.id())) counts.merge(item.id(), (long) item.count(), Long::sum);
+        Map<String, Long> next = Map.of();
+        for (int slot = 0; slot < 36; slot++) {
+            SkyblockItem item = snapshot.slots().get(slot);
+            if (item == null || !PoisonCheck.IDS.contains(item.id())) continue;
+            if (next.isEmpty()) next = new HashMap<>();
+            next.merge(item.id(), (long) item.count(), Long::sum);
         }
+        // Everything else a check reads asks for its own refresh.
+        if (!awaitingSnapshot && next.equals(counts)) return;
+        counts = next;
         boolean arrival = awaitingSnapshot;
         awaitingSnapshot = false;
         refresh(arrival);

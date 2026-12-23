@@ -114,7 +114,7 @@ public final class CrimsonNpcs implements Feature {
         context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
         context.on(InventorySnapshot.class, next -> {
             inventory = next;
-            if (!book.empty()) refresh();
+            if (!book.empty() && NpcAskBook.moved(rows, next)) refresh();
         });
         context.on(ItemLost.class, this::lost);
         context.on(PricesUpdated.class, ignored -> {
@@ -195,8 +195,8 @@ public final class CrimsonNpcs implements Feature {
     }
 
     private void tab(TabWidget widget) {
-        var match = CrimsonNpcPatterns.FACTION.compiled().matcher(widget.header());
-        if (match.matches() && book.faction(match.group("faction").toLowerCase(Locale.ROOT))) save();
+        var match = LineMatcher.once(CrimsonNpcPatterns.FACTION, widget.header());
+        if (match != null && book.faction(match.group("faction").toLowerCase(Locale.ROOT))) save();
     }
 
     private void hear(NpcAsk who, String flower, boolean phone) {

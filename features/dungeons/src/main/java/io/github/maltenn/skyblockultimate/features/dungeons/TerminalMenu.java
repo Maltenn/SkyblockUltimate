@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
 
 final class TerminalMenu {
     enum Kind { STARTS_WITH }
@@ -51,6 +52,13 @@ final class TerminalMenu {
     }
 
     static String clean(String name) {
-        return PREFIX.compiled().matcher(name).replaceFirst("");
+        return clean(name, PREFIX.compiled().matcher(""));
+    }
+
+    /** For a page of names: {@code prefix} is one matcher of {@link #PREFIX} for all of them. */
+    static String clean(String name, Matcher prefix) {
+        if (!prefix.reset(name).find() || prefix.end() == prefix.start()) return name;
+        return prefix.start() == 0 ? name.substring(prefix.end())
+                : name.substring(0, prefix.start()) + name.substring(prefix.end());
     }
 }

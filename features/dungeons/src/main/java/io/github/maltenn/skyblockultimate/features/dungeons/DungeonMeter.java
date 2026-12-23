@@ -33,6 +33,7 @@ import java.util.Set;
 // The meter menus can open anywhere. Only the hub and dungeon supply run events.
 @RegisterFeature(id = "dungeons.rng_meter")
 public final class DungeonMeter implements Feature {
+    private static final TitleMatch TITLE_MATCH = new TitleMatch(MeterPatterns.TITLE);
     public static final ValueKey<String> FLOOR = ValueKey.of("dungeon.rng.floor", String.class);
     public static final ValueKey<String> DROP = ValueKey.of("dungeon.rng.drop", String.class);
     public static final ValueKey<Double> PERCENT = ValueKey.of("dungeon.rng.percent", Double.class);
@@ -194,6 +195,7 @@ public final class DungeonMeter implements Feature {
             show(current);
         }
         if (menu == null || menu.items().isEmpty()) return;
+        if (!TITLE_MATCH.test(menu.title())) return;
         var title = MeterPatterns.TITLE.compiled().matcher(menu.title());
         if (!title.matches()) return;
         boolean overview = MeterPatterns.OVERVIEW.compiled().matcher(menu.title()).matches();

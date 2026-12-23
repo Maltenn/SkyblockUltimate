@@ -33,73 +33,73 @@ final class BestiaryPatterns {
             "Blobfish XIV");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern VARIANT = TextPattern.of("menu.combat.bestiary_variant",
+    static final TextPattern VARIANT = TextPattern.anchored("menu.combat.bestiary_variant", "[Lv",
             "\\[Lv[0-9]+\\] (?<name>.+)",
             "[Lv40] Endermite",
             "[Lv37] Endermite",
             "[Lv50] Nest Enderman");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern NEXT = TextPattern.of("menu.combat.bestiary_next",
+    static final TextPattern NEXT = TextPattern.anchored("menu.combat.bestiary_next", "Progress to Tier ",
             "Progress to Tier (?<tier>" + T + "): " + P,
             "Progress to Tier 14: 26%",
             "Progress to Tier XV: 57.1%");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern OVERALL = TextPattern.of("menu.combat.bestiary_overall",
+    static final TextPattern OVERALL = TextPattern.anchored("menu.combat.bestiary_overall", "Overall Progress: ",
             "Overall Progress: (?<percent>" + P + ")(?<max> \\(MAX!\\))?",
             "Overall Progress: 55.2%",
             "Overall Progress: 100% (MAX!)");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern FRACTION = TextPattern.of("menu.combat.bestiary_fraction",
+    static final TextPattern FRACTION = TextPattern.anchored("menu.combat.bestiary_fraction", "/",
             "(?<current>" + N + ")/(?<needed>" + N + ")",
             "9/10",
             "6/6");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern KILLS = TextPattern.of("menu.combat.bestiary_kills",
+    static final TextPattern KILLS = TextPattern.anchored("menu.combat.bestiary_kills", "Kills: ",
             "Kills: (?<kills>" + N + ")",
             "Kills: 1,234",
             "Kills: 9,876,543");
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern LOCKED = TextPattern.of("menu.combat.bestiary_locked",
+    static final TextPattern LOCKED = TextPattern.anchored("menu.combat.bestiary_locked", "You haven't unlocked",
             "You haven't unlocked this Family yet!",
             "You haven't unlocked this Family yet!");
 
     // SkyHanni matches "Families Found.*" and reads the count from the progress bar line below,
     // so the value on this line is optional.
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
-    static final TextPattern FAMILIES = TextPattern.of("menu.combat.bestiary_families",
+    static final TextPattern FAMILIES = TextPattern.anchored("menu.combat.bestiary_families", "Families ",
             "Families (?<kind>Found|Completed):?(?: (?:(?<count>" + N + "/" + N + ")(?: \\(?" + P + "\\)?)?|" + P + "))?",
             "Families Found 9/10",
             "Families Completed 6/10",
             "Families Completed: 100%");
 
     /** Source: SkyHanni BestiaryData.kt; OBSERVED */
-    static final TextPattern HIDDEN = TextPattern.of("menu.combat.bestiary_hidden",
+    static final TextPattern HIDDEN = TextPattern.anchored("menu.combat.bestiary_hidden", "HIDDEN",
             "Overall Progress: HIDDEN",
             "Overall Progress: HIDDEN");
 
     /** Source: SkyHanni BestiaryAchievement.kt; OBSERVED */
-    static final TextPattern MILESTONE = TextPattern.of("menu.combat.bestiary_milestone",
+    static final TextPattern MILESTONE = TextPattern.anchored("menu.combat.bestiary_milestone", "Bestiary Milestone ",
             "Bestiary Milestone (?<milestone>" + T + ")",
             "Bestiary Milestone CCCXX",
             "Bestiary Milestone 320");
 
     /** Source: SBO BestiaryReader.kt; OBSERVED */
-    static final TextPattern CAP = TextPattern.of("menu.combat.bestiary_cap",
+    static final TextPattern CAP = TextPattern.anchored("menu.combat.bestiary_cap", "Capped at Tier ",
             ".*?Capped at Tier (?<tier>" + T + ")\\b.*",
             "Capped at Tier 20");
 
     /** Source: SBO BestiaryReader.kt; OBSERVED */
-    static final TextPattern MAGIC_FIND = TextPattern.of("menu.combat.bestiary_magic_find",
+    static final TextPattern MAGIC_FIND = TextPattern.anchored("menu.combat.bestiary_magic_find", "Magic Find",
             "\\+(?<amount>" + N + ") +\\S +Magic Find",
             "+54 ★ Magic Find");
 
     /** Source: SkyHanni GhostTracker.kt; OBSERVED */
-    static final TextPattern TAB = TextPattern.of("tab.combat.bestiary_family",
+    static final TextPattern TAB = TextPattern.anchored("tab.combat.bestiary_family", ": ",
             "\\s*(?<name>[^:]+?) (?<tier>" + T + "): (?:(?<kills>" + N + ")/(?<next>" + N + ")|(?<max>MAX))",
             " Ghost 21: 29,614/40,000",
             " Ghost 15: 12,449/12,500",

@@ -334,7 +334,7 @@ public final class Ghosts implements Feature {
     }
 
     private static String number(long n) {
-        return String.format(Locale.ROOT, "%,d", n);
+        return SlayerTracker.grouped(n);
     }
 
     private static String hourly(double rate, boolean coins) {

@@ -206,9 +206,9 @@ public final class Teammates implements Feature {
             }
             if (mine == null) myClass.clear();
             else myClass.set(mine.id);
-            String absent = book.missingClasses().stream().map(c -> c.id).collect(Collectors.joining(","));
+            var absent = book.missingClasses();
             if (absent.isEmpty()) missing.clear();
-            else missing.set(absent);
+            else missing.set(absent.stream().map(c -> c.id).collect(Collectors.joining(",")));
             if (settings.get(HUD)) card.set(TeamCard.snapshot(mates, book, run.started(), settings, clock.millis()));
             else card.clear();
         }

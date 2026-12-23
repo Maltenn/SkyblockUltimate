@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.*;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class KeyBook {
     enum Source { UNKNOWN, SAVED, TAB, SHOP }
@@ -27,6 +29,11 @@ final class KeyBook {
             return (stock.approximate ? "~" : "") + count + (stock.sacksUnknown ? "? " : " ");
         }
     }
+
+    /** The items a plan counts. */
+    static final Set<String> STOCK = Stream.of(Arrays.stream(KeyTier.values()).map(tier -> tier.id),
+            Arrays.stream(KeyFaction.values()).map(faction -> faction.id), Stream.of(KeyTier.STAR))
+            .flatMap(ids -> ids).collect(Collectors.toUnmodifiableSet());
 
     private final Map<KeyFaction, Long> reps = new EnumMap<>(KeyFaction.class);
     private final Map<KeyFaction, Map<KeyTier, KeyShop.Offer>> shops = new EnumMap<>(KeyFaction.class);

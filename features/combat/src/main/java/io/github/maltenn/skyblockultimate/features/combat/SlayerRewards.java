@@ -104,6 +104,7 @@ public final class SlayerRewards implements Feature {
     private Pattern titlePattern;
     private SlayerLevels rewardLine;
     private SlayerLevels bossLine;
+    private final LineMatcher claim = new LineMatcher(RewardPatterns.CLAIMABLE);
     private int tint;
 
     @Override
@@ -258,19 +259,20 @@ public final class SlayerRewards implements Feature {
         return rewardLine;
     }
 
-    private static boolean claimable(MenuItem item) {
-        return item.lore().stream().anyMatch(RewardPatterns.CLAIMABLE.compiled().asMatchPredicate());
+    private boolean claimable(MenuItem item) {
+        for (String line : item.lore()) if (claim.matches(line)) return true;
+        return false;
     }
 
     private static boolean leveling(MenuItem item) {
-        return RewardPatterns.BUTTON.compiled().matcher(item.name()).matches();
+        return LineMatcher.once(RewardPatterns.BUTTON, item.name()) != null;
     }
 
     private void read(Menu menu) {
         if (menu.items().isEmpty()) return;
         var line = rewardsLine(menu);
         if (line != null) {
-            int count = (int) menu.items().stream().filter(SlayerRewards::claimable).count();
+            int count = (int) menu.items().stream().filter(this::claimable).count();
             if (!identified) exact.add(line);
             changed(book.menu(line, count));
             return;
