@@ -358,4 +358,92 @@ class ListPageTest {
         assertEquals("minecraft:map", ListPage.item("map"));
         assertEquals("ASPECT_OF_THE_END", ListPage.item("ASPECT_OF_THE_END"));
     }
+
+    /** Two finished fields, and an entry that hides another by taking its name. */
+    private static final class Pairs implements EditList {
+        final Map<String, String> first = new TreeMap<>(Map.of("a", "1", "b", "1", "c", "1", "d", "1"));
+        final Map<String, String> second = new HashMap<>();
+        String hidden = "";
+
+        public String title() { return "Pairs"; }
+        public String hint() { return ""; }
+        public List<Entry> entries() {
+            return first.keySet().stream().filter(n -> !n.equals(hidden)).map(n -> new Entry(n, n, "", true, List.of(
+                    new Field("first", "First", Type.LINE, first.get(n)),
+                    new Field("second", "Second", Type.LINE, second.getOrDefault(n, ""))))).toList();
+        }
+        public void set(String id, String field, String value) {
+            if (value.contains("x")) throw new IllegalArgumentException("no x");
+            if (value.equals("hide b")) hidden = "b";
+            (field.equals("first") ? first : second).put(id, value);
+        }
+        public void remove(String id) { first.remove(id); }
+        public List<Field> blank() { return List.of(new Field("name", "Name", Type.LINE, "")); }
+    }
+
+    @Test
+    void aRefusedFieldDoesNotKeepTheOthersFromBeingSaved() {
+        var list = new Pairs();
+        show(list);
+        click(page.control("first"));
+        type("x");
+        click(page.control("second"));
+        assertEquals("Not saved: no x", page.message());
+        type("kept");
+        page.finish();
+        assertEquals("kept", list.second.get("a"));
+        assertEquals("1", list.first.get("a"));
+        assertEquals("Not saved: no x", page.message());
+    }
+
+    @Test
+    void refusedTextIsNotLostWithoutAWord() {
+        var list = new Pairs();
+        show(list);
+        page.select(3);
+        click(page.control("first"));
+        type("x");
+        key(Key.DOWN, 0);
+        assertEquals("1x", ((TextField) page.control("first")).state().text(), "no entry below: still here");
+        assertEquals("Not saved: no x", page.message());
+        type("y");
+        assertTrue(root.key(new KeyEvent(Key.ESCAPE, 0)), "the reason shows first");
+        assertEquals("Not saved: no x", page.message());
+        assertFalse(root.key(new KeyEvent(Key.ESCAPE, 0)), "and the next one closes");
+        click(page.children().get(1));
+        assertTrue(page.adding());
+        assertEquals("Not saved: no x", page.message());
+    }
+
+    @Test
+    void theEntryClickedIsTheOneShownWhenFinishingHidesAnother() {
+        var list = new Pairs();
+        show(list);
+        click(page.control("first"));
+        ((TextField) page.control("first")).setText("hide b");
+        click(row(2));
+        assertEquals("b", list.hidden);
+        assertEquals("c", page.entry().id());
+    }
+
+    @Test
+    void newPressedAgainKeepsWhatIsTyped() {
+        numbers();
+        click(page.children().get(1));
+        type("four");
+        click(page.children().get(1));
+        assertEquals("four", ((TextField) page.control("name")).state().text());
+        assertSame(page.control("name"), root.focused());
+    }
+
+    @Test
+    void theKeyboardStaysOnAHeading() {
+        tabTo("Two");
+        key(Key.SPACE, 0);
+        assertFalse(two);
+        assertSame(row(2), root.focused());
+        key(Key.TAB, 0);
+        assertNotSame(row(0), root.focused(), "Tab goes on from here");
+        assertInstanceOf(TextField.class, root.focused());
+    }
 }
