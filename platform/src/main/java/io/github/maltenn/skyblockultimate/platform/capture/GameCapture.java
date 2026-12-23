@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
 import java.util.ArrayList;
@@ -229,13 +230,18 @@ public final class GameCapture {
         if (id != openMenuId) {
             return;
         }
-        // Include a local move followed by Escape in the same tick.
-        if (client.player != null && screen.getMenu() instanceof net.minecraft.world.inventory.ChestMenu) {
+        // Include a local move followed by Escape in the same tick. Only in storage: a clicked button of a
+        // SkyBlock menu also leaves its slot on this side until the server puts it back, or closes the menu.
+        if (client.player != null && ownItems(screen.getTitle())) {
             captureContents(client, screen);
         }
         openMenuId = -1;
         lastMenuContents = null;
         queue.offer(new Facts.MenuClosed(id));
+    }
+
+    static boolean ownItems(Component title) {
+        return MenuTypes.isStorage(GameTexts.of(title).plain());
     }
 
     private static Facts.MenuContents readMenu(Minecraft client, AbstractContainerScreen<?> screen) {
