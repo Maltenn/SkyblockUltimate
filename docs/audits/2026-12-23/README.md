@@ -27,6 +27,8 @@
 | [Critters, Hoppity extras, Piggy Bank, minions](r13-1185-items.md) | PR 1185 |
 | [Storage pages, wardrobe on your character](r14-1187.md) | PR 1187 |
 | [Chat summaries, Agaricus timer, whip trails, replanting cost](r14-1192.md) | PR 1192 |
+| [Arachne chatter, Brood tags, radio lines, Fruit Bowl](r15-1205-combat-everyday.md) | PR 1205 |
+| [City Project, Brewing Stand, duplicate enchantments, shortbows, Harp](r15-1205-items.md) | PR 1205 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
