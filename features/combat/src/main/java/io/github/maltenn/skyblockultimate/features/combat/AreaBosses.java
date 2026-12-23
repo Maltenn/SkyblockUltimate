@@ -99,13 +99,19 @@ public final class AreaBosses implements Feature {
     /** Source: SkyHanni DragonFeatures.kt; OBSERVED */
     static final TextPattern DOWN = TextPattern.anchored("chat.combat.dragon_down", "DRAGON DOWN!",
             "\\s*(?:STRONG|WISE|OLD|PROTECTOR|UNSTABLE|YOUNG|SUPERIOR) DRAGON DOWN!\\s*", "STRONG DRAGON DOWN!", "                      PROTECTOR DRAGON DOWN!", "                           OLD DRAGON DOWN!");
-    private static final String SUMMONER = "\\s*(?:[☬☄☠] )?" + PLAYER + " placed an? Arachne";
-    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    private static final String SUMMONER = "\\s*(?:[☬☄☠] )?(?:\\[[^\\]]{1,16}] )*(?<player>\\w{1,22}) placed an? Arachne";
+    /**
+     * Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED. Theirs accepts any count, but its only
+     * example is 4/4: the lines for 1/4 to 3/4 are ours. Only {@link #awakens} lines summon her.
+     */
     static final TextPattern CALLING = TextPattern.anchored("chat.combat.arachne_calling", "placed",
-            "(?i)" + SUMMONER + "'s Calling! (?:\\(4/4\\) )?Something is awakening!(?: \\(4/4\\))?\\s*",
+            "(?i)" + SUMMONER + "'s Calling!(?=(?:.*\\((?<count>[1-4])/4\\))?)"
+                    + "(?: \\([1-4]/4\\)(?: Something is awakening!)?| Something is awakening!(?: \\([1-4]/4\\))?)\\s*",
             "☄ littlegremlins placed an Arachne's Calling! Something is awakening! (4/4)",
             "☄ littlegremlins placed an arachne's calling! something is awakening! (4/4)",
-            "Alex placed an Arachne's Calling! Something is awakening!");
+            "Alex placed an Arachne's Calling! Something is awakening!",
+            "☄ littlegremlins placed an Arachne's Calling! Something is awakening! (1/4)",
+            "☄ littlegremlins placed an Arachne's Calling! (3/4)");
     /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
     static final TextPattern CRYSTAL = TextPattern.anchored("chat.combat.arachne_crystal", "placed",
             "(?i)" + SUMMONER + " Crystal! Something is awakening!\\s*", "☄ SultanHakeem placed an Arachne Crystal! Something is awakening!",
@@ -119,6 +125,12 @@ public final class AreaBosses implements Feature {
     /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
     static final TextPattern DEAD = TextPattern.anchored("chat.combat.arachne_down", "ARACHNE DOWN!",
             "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!", "                              ARACHNE DOWN!");
+
+    /** Four Callings summon her. The first three only count up. */
+    static boolean awakens(TextMatch calling) {
+        String count = calling.group("count");
+        return count == null || count.equals("4");
+    }
 
     private static final Told TOLD = new Told(Duration.ofMinutes(5));
     private Told.News news;
@@ -169,7 +181,7 @@ public final class AreaBosses implements Feature {
         listen(context, "combat_3", EGG, (match, now) -> clock.eyes(8));
         listen(context, "combat_3", SPAWN, (match, now) -> clock.dragonSpawn(match.group("kind"), now, false));
         listen(context, "combat_3", DOWN, (match, now) -> clock.dragonDown(now));
-        listen(context, "combat_1", CALLING, (match, now) -> clock.summon(false, now));
+        listen(context, "combat_1", CALLING, (match, now) -> awakens(match) ? clock.summon(false, now) : null);
         listen(context, "combat_1", CRYSTAL, (match, now) -> clock.summon(true, now));
         listen(context, "combat_1", BOSS, (match, now) -> clock.arachneSpawn(now));
         listen(context, "combat_1", DEAD, (match, now) -> clock.arachneDown(now));

@@ -45,6 +45,7 @@ public final class Accessories implements Feature {
     private Tracker tracker;
     private Triggers triggers;
     private String profile;
+    private ValuePublisher<KeptItems> kept;
     private AccessoryBook book = new AccessoryBook();
     private AccessoryAdvice advice;
     private MenuContents last;
@@ -70,6 +71,7 @@ public final class Accessories implements Feature {
         clock = ctx.service(InstantSource.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         triggers = ctx.service(Triggers.class);
+        kept = ctx.own(values.publish(KeptItems.ACCESSORIES));
         missing = ctx.own(values.publish(ValueKey.of("accessory.missing", Long.class)));
         upgradable = ctx.own(values.publish(ValueKey.of("accessory.upgradable", Long.class)));
         duplicates = ctx.own(values.publish(ValueKey.of("accessory.duplicates", Long.class)));
@@ -194,6 +196,8 @@ public final class Accessories implements Feature {
         var old = advice;
         bazaar = prices.bazaarUpdated();
         bin = prices.lowestBinUpdated();
+        if (profile == null || book.pages.isEmpty()) kept.clear();
+        else kept.set(KeptItems.of(book));
         advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
                 settings.get(SellMethod.TAX_PERCENT));
         if (advice == null) {

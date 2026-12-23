@@ -45,7 +45,7 @@ import java.util.Optional;
 public final class Todos implements Feature {
     private static final String ID = "everyday.todos";
     private static final String DEFAULT_ZONE = "America/New_York";
-    public static final Setting<String> TASKS = Setting.text(ID + ".tasks", "");
+    public static final Setting<String> TASKS = Setting.text(ID + ".tasks", "").main();
     public static final Setting<String> ZONE = Setting.text(ID + ".zone", DEFAULT_ZONE);
     public static final Setting<Boolean> SHOW_DONE = Setting.toggle(ID + ".show_done", true);
     public static final Setting<Long> MAX_ROWS = Setting.wholeNumber(ID + ".max_rows", 8, 1, 20);

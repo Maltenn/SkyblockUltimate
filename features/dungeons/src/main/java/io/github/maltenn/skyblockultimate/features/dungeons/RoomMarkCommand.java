@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
@@ -26,14 +27,14 @@ final class RoomMarkCommand implements ModCommands.Command {
     private final ClipboardText clipboard;
     private final InstantSource time;
     private final Runnable save;
-    private final MarkEditor editor;
-    private final Function<String, MarkList> list;
+    private final ListEditor editor;
+    private final Function<String, EditList> list;
     private List<RoomMark> preview;
     private long expires, repeatUntil;
     private String repeat;
 
     RoomMarkCommand(RoomMarkBook book, Supplier<RoomInfo> current, PlayerPosition player, ClipboardText clipboard,
-                    InstantSource time, Runnable save, MarkEditor editor, Function<String, MarkList> list) {
+                    InstantSource time, Runnable save, ListEditor editor, Function<String, EditList> list) {
         this.book = book;
         this.current = current;
         this.player = player;

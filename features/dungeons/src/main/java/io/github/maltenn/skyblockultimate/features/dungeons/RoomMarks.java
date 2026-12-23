@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
@@ -82,7 +83,7 @@ public final class RoomMarks implements Feature {
             refresh();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "room",
-                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save, context.service(MarkEditor.class), this::list)));
+                new RoomMarkCommand(book, () -> room, player, context.service(ClipboardText.class), time, this::save, context.service(ListEditor.class), this::list)));
         context.own(() -> live = false);
         context.own(this::release);
         for (var setting : List.of(PLACED, SECRETS, LEARN, HIDE_TAKEN, LABELS, RANGE))
@@ -137,7 +138,7 @@ public final class RoomMarks implements Feature {
                 && item.number("ethermerge").orElse(0).intValue() == 1;
     }
 
-    private MarkList list(String name) {
+    private EditList list(String name) {
         return new RoomMarkList(book, name, this::save, () -> settings.get(SECRETS),
                 shown -> settings.set(SECRETS, shown), () -> live);
     }

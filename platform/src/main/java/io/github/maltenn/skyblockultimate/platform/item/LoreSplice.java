@@ -30,6 +30,35 @@ final class LoreSplice {
         return -1;
     }
 
+    /** Project accepted edits without display-only suffixes. Never count a removed description. */
+    static List<String> visible(List<String> lore, List<OwnedEdit> edits) {
+        if (edits.isEmpty()) return lore;
+        var projected = new java.util.ArrayList<>(lore);
+        for (var owned : edits.reversed()) {
+            var edit = owned.edit();
+            projected.subList(edit.from(), edit.to()).clear();
+            projected.addAll(edit.from(), edit.lines().stream()
+                    .map(line -> line.original() < 0 ? line.plain() : lore.get(line.original())).toList());
+        }
+        return List.copyOf(projected);
+    }
+
+    /**
+     * Removes the hidden lines above the lore. The whole lore must follow the title unbroken. Compare by value:
+     * ItemLore.styledLines() is a lazy view that builds new components on every read, so identity never matches.
+     */
+    static <T> void removeVanilla(List<T> lines, List<T> styled, List<T> hide) {
+        if (hide.isEmpty() || styled.isEmpty()) return;
+        var lore = List.copyOf(styled);
+        for (int start = 1; start <= lines.size() - lore.size(); start++) {
+            if (!lines.subList(start, start + lore.size()).equals(lore)) continue;
+            for (int i = start - 1; i > 0; i--) {
+                if (hide.contains(lines.get(i))) lines.remove(i);
+            }
+            return;
+        }
+    }
+
     /** Work backwards so earlier indices still refer to the original tooltip. */
     static <T> void insertMenuLines(List<T> lines, List<String> lore, List<MenuLine> extra,
                                     Function<T, String> plain, Function<TooltipLine, T> build) {

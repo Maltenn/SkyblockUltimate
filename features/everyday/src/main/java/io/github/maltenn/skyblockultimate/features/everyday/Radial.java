@@ -19,7 +19,7 @@ import java.util.Map;
 /** SAFE. Only a deliberate physical selection can send one gated command. */
 @RegisterFeature(id = "everyday.radial", enabledByDefault = true)
 public final class Radial implements Feature, RadialMenus.Provider {
-    public static final Setting<String> SLICES = Setting.text("everyday.radial.slices", "");
+    public static final Setting<String> SLICES = Setting.text("everyday.radial.slices", "").main();
     public static final Setting<Boolean> CLICK = Setting.toggle("everyday.radial.click_select", true);
     public static final ValueKey<Long> COUNT = ValueKey.of("everyday.radial_count", Long.class);
     private List<MenuButton> shown = List.of();

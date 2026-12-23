@@ -80,6 +80,95 @@ class ArachneTest {
 
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
 
+    private boolean hidden(int id, String text) {
+        var spans = List.of(new NameTagText.Span(text.substring(0, 3), 0x5555ff, true),
+                new NameTagText.Span(text.substring(3), 0xffaa00, false));
+        return game.services().nameTagText().edit(new NameTagText.Tag(id, text, spans))
+                .map(NameTagText.Edit::hidden).orElse(false);
+    }
+
+    @Test
+    void broodTagsFollowTheNearestWithoutChangingTheFight() {
+        String brood = "[Lv100] ☠ Arachne's Brood 1,500/2k❤";
+        String hurt = "[Lv100] ☠ Arachne's Brood 1.2k/2k";
+        String[] names = {BOSS, brood, brood, "Arachne's Keeper 5k❤",
+                "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤",
+                "Broodmother 4k❤", "Arachne's Broodling 12❤", "[Lvl 100] Alex's Arachne's Brood",
+                "ArachneBrood", "Arachne's Brood 9❤"};
+        read(names);
+        var registry = game.services().nameTagText();
+        int baseline = registry.size();
+        var outlines = shapes().stream().filter(Shape.Outline.class::isInstance).toList();
+        assertFalse(settings.get(HIDE_BROOD_TAGS));
+        assertFalse(hidden(6, brood));
+        settings.set(HIDE_BROOD_TAGS, true);
+        assertEquals(baseline + 1, registry.size());
+        for (int i = 0; i < names.length; i++) {
+            assertEquals(i == 2 || i == 10, hidden(2 * (i + 1), names[i]), names[i]);
+        }
+        assertFalse(hidden(6, "Arachne's Keeper 5k❤"));
+        names[2] = hurt;
+        read(names);
+        assertTrue(hidden(6, hurt));
+        assertEquals(3L, values.get(BROOD_LEFT).orElseThrow());
+        assertEquals(outlines, shapes().stream().filter(Shape.Outline.class::isInstance).toList());
+        assertTrue(shapes().stream().anyMatch(shape -> shape instanceof Shape.Bar bar
+                && bar.position().x() == -276 && bar.fill() == 0.6));
+        assertTrue(outlines.contains(new Shape.Outline(Box.around(new Vec3(-276, 51, -179), 1, 1),
+                0xffffaa00, false, false)));
+        settings.set(HIDE_BROOD_TAGS, false);
+        assertFalse(hidden(6, hurt));
+        assertEquals(baseline, registry.size());
+        settings.set(HIDE_BROOD_TAGS, true);
+        assertTrue(hidden(6, hurt));
+        long version = registry.version();
+        names[1] = "Spider 9❤";
+        read(names);
+        assertTrue(registry.version() > version);
+        assertFalse(hidden(6, hurt));
+        assertTrue(hidden(22, names[10]));
+        chat(DOWN);
+        assertFalse(hidden(22, names[10]));
+        assertEquals(baseline, registry.size());
+    }
+
+    @Test
+    void identicalBroodLabelsOnStepsKeepTheNearestEvenWhenReadLast() {
+        String brood = "Arachne's Brood 12❤";
+        chat(START);
+        settings.set(HIDE_BROOD_TAGS, true);
+        game.accept(new Facts.Entities("Me", 0, 51, 0, List.of(
+                new SeenEntity(1, SeenEntity.MOB, null, 4, 52, 0, 1, 1),
+                new SeenEntity(2, SeenEntity.NAME_TAG, brood, 4, 53.5, 0, .5, 1.975),
+                new SeenEntity(3, SeenEntity.MOB, null, 3, 51, 0, 1, 1),
+                new SeenEntity(4, SeenEntity.NAME_TAG, brood, 3, 52.5, 0, .5, 1.975),
+                new SeenEntity(5, SeenEntity.PLAYER, "ArachneBrood", 6, 51, 0, 1, 1.8),
+                new SeenEntity(6, SeenEntity.NAME_TAG, "[Lvl 100] Alex's Arachne's Brood", 6, 53, 0, .5, 1.975))));
+        assertTrue(hidden(2, brood));
+        assertFalse(hidden(4, brood));
+        assertFalse(hidden(6, "[Lvl 100] Alex's Arachne's Brood"));
+    }
+
+    @Test
+    void broodTagsRequireAFightAndResetOnWarpAndIslandExit() {
+        String brood = "Arachne's Brood 12❤";
+        settings.set(HIDE_BROOD_TAGS, true);
+        read(brood, brood);
+        assertFalse(hidden(4, brood));
+        chat(START);
+        read(brood, brood);
+        assertTrue(hidden(4, brood));
+        game.warp("mini1A", "combat_1", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        assertFalse(hidden(4, brood));
+        chat(START);
+        read(brood, brood);
+        assertTrue(hidden(4, brood));
+        location("hub");
+        assertFalse(hidden(4, brood));
+        read(brood, brood, BOSS);
+        assertFalse(hidden(4, brood));
+    }
+
     @Test
     void crystalToRecap() {
         chat(CRYSTAL);

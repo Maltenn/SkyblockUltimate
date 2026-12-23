@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
+import io.github.maltenn.skyblockultimate.platform.item.CooldownShadeHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
@@ -196,6 +197,7 @@ final class DiagnosticsGather {
         detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
         detail(result, "Tooltip scroll", TooltipScrollHost::status);
         detail(result, "Hotbar marks", () -> ItemHooks.markStatus());
+        detail(result, "Cooldown shade", CooldownShadeHook::status);
         detail(result, "Rectangle batches", () -> io.github.maltenn.skyblockultimate.platform.ui.QuadBatch.status());
         read("vanilla HUD", () -> {
             var hud = mod.hud().vanilla();

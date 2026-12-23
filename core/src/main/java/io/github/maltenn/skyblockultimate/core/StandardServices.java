@@ -19,7 +19,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
-import io.github.maltenn.skyblockultimate.api.world.MarkEditor;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
@@ -43,6 +43,7 @@ import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
 import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
+import io.github.maltenn.skyblockultimate.api.render.CooldownShades;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
@@ -70,6 +71,7 @@ import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
 import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
 import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CooldownShadeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -195,7 +197,7 @@ public final class StandardServices {
     private final ShareRegistry shareOffers;
     private final PromptRegistry promptKeys;
     private final ModCommandRegistry modCommands;
-    private MarkEditor markEditor;
+    private ListEditor listEditor;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final MenuSearchState menuSearch = new MenuSearchState();
@@ -232,6 +234,7 @@ public final class StandardServices {
     public ItemLookRegistry itemLooks() { return itemLooks; }
 
     private final HeadSizeRegistry headSizes;
+    private final CooldownShadeRegistry cooldownShades;
     private final WaypointStore waypoints;
     private final WalkedPathBook paths;
 
@@ -522,9 +525,9 @@ public final class StandardServices {
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
-        services.register(MarkEditor.class, list -> {
-            kernel.clientThread().check("MarkEditor.open");
-            return markEditor != null && markEditor.open(list);
+        services.register(ListEditor.class, list -> {
+            kernel.clientThread().check("ListEditor.open");
+            return listEditor != null && listEditor.open(list);
         });
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
@@ -568,6 +571,7 @@ public final class StandardServices {
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         headSizes = new HeadSizeRegistry(kernel.clientThread());
+        cooldownShades = new CooldownShadeRegistry(kernel.clientThread(), errors);
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
@@ -593,6 +597,7 @@ public final class StandardServices {
         services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
         services.register(HeadSizes.class, headSizes);
+        services.register(CooldownShades.class, cooldownShades);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -722,7 +727,7 @@ public final class StandardServices {
     public ModCommandRegistry modCommands() { return modCommands; }
 
     /** The screen for saved marks, which only the game window has. */
-    public void installMarkEditor(MarkEditor editor) { markEditor = editor; }
+    public void installListEditor(ListEditor editor) { listEditor = editor; }
 
     public void registerPrices(Kernel kernel, Prices prices) {
         kernel.services().register(Prices.class, prices);
@@ -831,6 +836,10 @@ public final class StandardServices {
 
     public HeadSizeRegistry headSizes() {
         return headSizes;
+    }
+
+    public CooldownShadeRegistry cooldownShades() {
+        return cooldownShades;
     }
 
     public WorldShapeRegistry worldShapes() {

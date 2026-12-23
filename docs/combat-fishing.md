@@ -948,14 +948,41 @@ position if they arrive within 15 seconds, otherwise it prints just the timing r
 A bored message shows Despawned and saves nothing. In the Burrow or near Keepers the card
 also works alone, showing their count, nearest distance and any credited session kills.
 
+#### Quiet chat outside the Sanctuary (`quiet_outside`, off by default)
+
+Elsewhere in the Spider's Den this hides other players' Callings (any count) and Crystals, every
+`[BOSS] Arachne:` line and her result. In Arachne's Sanctuary, or while the area is unknown,
+everything shows. Hidden lines still reach timers, records and rules.
+
+The result starts at ARACHNE DOWN!. From there only blank lines, damagers, the final blow and the
+closing bar are hidden. The first line that is anything else ends it and shows, and so does all that
+follows, so a slayer or another boss's summary is never swallowed. It also ends at the closing bar,
+after 2 seconds, on entering the Sanctuary, and on a server, island or profile change.
+
+- **The bar above ARACHNE DOWN! stays.** It arrives first, looks like every other bar and cannot be
+  taken back once shown.
+- Always shown: your own Calling or Crystal, your place among the damagers, your final blow, Your
+  Damage and any loot, with the blank line or closing bar right after them. Until your name is
+  known, every placement, damager and final blow shows.
+- If her result has no closing bar and another summary starts within 2 seconds, that summary's first
+  bar is taken for hers. Its text always shows.
+- Only the fourth Calling starts the countdown. Counts 1/4 to 3/4 are read for hiding alone.
+
 #### Settings
 
 All keys use `combat.arachne.`. The defaults enable `hud`, `altar_label`, `particle_refine`,
 `learn`, `phase_alert`, `keepers`, `outline_arachne`, `outline_brood` and `outline_keepers`.
 Set `dust_threshold` from 1 to 200 (20) and `range` from 8 to 96 blocks (48). Nearest targets
 come first, capped at 30 shapes. ARGB defaults are `arachne_color` FFFF5555, `brood_color`
-FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `recap`, `venom_alert` and `compact_venom`
-start off. **Only enabling `through_walls` shows mobs, tracer or altar label behind walls.**
+FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `recap`, `venom_alert`, `compact_venom`
+and `quiet_outside` start off. **Only enabling `through_walls` shows mobs, tracer or altar label behind walls.**
+
+`hide_brood_tags` starts off. During a fight it keeps the nearest Arachne's Brood name and health
+visible and hides the other Brood names in range. Arachne, Keepers, counts and outlines stay
+unchanged. Switching it off, ending the fight or warping restores the tags. The shared mob reader
+handles level, icons and health before the exact family match. The Brood name is OBSERVED in
+SkyHanni's ArachneMinisNametagHider.kt. The full live Brood tag (level, symbols and health)
+remains **UNVERIFIED** pending a recording.
 
 #### Values and triggers
 
@@ -977,10 +1004,11 @@ Keeper and Brood tag formats, split thresholds and counts, damage and damager li
 three venom sources and the wiki-only bored wording. ParticleSeen lacks speed, so the dust
 threshold needs calibration. Live MobDied currently supplies false for recent hits. Keeper
 kills and their trigger require positive attribution and will stay inactive until it does.
+No reference reads the final blow line, and the wording of the 1/4 to 3/4 Calling lines is ours.
 
 #### Not done yet
 
-Brood name-tag hiding, chat hiding outside the Sanctuary, Keeper fragment counting, loot
+Brood name-tag hiding, Keeper fragment counting, loot
 tracking, party sharing and aligning BossClock's separate 20/40 second estimates with the
 learned countdown remain follow-ups.
 
@@ -3725,6 +3753,7 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 | Command | Effect |
 | --- | --- |
 | `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag edit` | Open the [editor](ui-toolkit.md#editor-for-the-players-own-lists) to add, change and delete tags, also **Edit** at **Your tags** in the settings |
 | `/sbu tag Friend` | Look up one tag |
 | `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
 | `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
@@ -3732,8 +3761,8 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 | `/sbu tag * off` | Remove all tags |
 
 The local `entries` setting holds up to 100 tags. Notes allow 24 characters without § codes.
-New tags default to yellow. The command reserves `list`, so you cannot tag a player named
-`list`. Exact names ignore case until a real player is seen. The saved UUID then takes
+New tags default to yellow. The command reserves `list`, so tag a player of that name
+in the editor. Exact names ignore case until a real player is seen. The saved UUID then takes
 priority, follows renames silently and prevents another account inheriting a nameplate tag.
 
 - `highlight` defaults on. Outlines use each tag’s colour and never draw through walls.

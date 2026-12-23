@@ -25,7 +25,7 @@ import java.util.WeakHashMap;
 public final class WarpAlias implements Feature, CommandAliases.Provider {
     private static final String ROOT = "everyday.warp_alias.";
     public static final Setting<Boolean> BUILT_IN = Setting.toggle(ROOT + "built_in", true);
-    public static final Setting<String> CUSTOM = Setting.text(ROOT + "custom", "");
+    public static final Setting<String> CUSTOM = Setting.text(ROOT + "custom", "").main();
     public static final Setting<String> OFF = Setting.text(ROOT + "off", "");
     public static final Setting<Boolean> HINT = Setting.toggle(ROOT + "hint", true);
 

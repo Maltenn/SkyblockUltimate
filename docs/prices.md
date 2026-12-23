@@ -141,11 +141,22 @@ feature's tints and letters still show.
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
 of text and bars, caching the first answer per stack snapshot and surface for up to 20 ticks.
 
+### Harp lane numbers
+
+`items.harp` uses seven fixed slot guides in a 54-slot Harp song. Numbers stay on
+buttons 37 through 43 even when stacks change or disappear. The Melody chooser,
+falling notes and player inventory get no numbers. No input, restart or timing aid.
+Optional `items.harp.quiet` hides tips on wool and quartz blocks in the seven
+play columns and coloured terracotta on the button row. Other items keep their tips.
+**UNVERIFIED** live layout and materials. The Hymn to the Joy recording confirms
+the title and size only. Check the optional Harp step in The Park.
+
 ## Features (`features/items`)
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | [Item details](#item-details-itemsdetails) | Age, compact drill parts, Midas bonus, pet candy and egg progress | `details.*` |
+| [Hide duplicate enchants](#hide-duplicate-enchants) | Keep the lore copy when both name and level match | `enchant_duplicates.enabled` |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | On Shift: a small star after rewritten lines, and the features that did it | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
@@ -180,7 +191,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
-| [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus or with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
+| [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -249,6 +260,19 @@ Recordings omit stack components. Check live which pieces send a colour, whether
 send `dye_item` and the new or previous colour, and how animated dyes update. Check for
 normal event colours missing from the lists and a duplicate vanilla colour line with
 advanced tooltips enabled.
+
+## Hide duplicate enchants
+
+On by default for real SkyBlock items, including enchanted books. A vanilla Efficiency V
+disappears when the visible lore lists Efficiency 5, even beside other enchantments.
+Silk Touch matches Silk Touch I because Minecraft supplies level 1 even when it omits the numeral.
+A different level, a translated name that differs from the lore, or a mention in a sentence
+leaves the vanilla line alone. Works with enchantment layout on or off.
+
+The experimental `Tooltips.filterEnchantments` rule receives displayed lore and localized
+vanilla names with numeric levels. The Fabric callback checks for the actual styled lore
+before removing any vanilla component above it. Lore edits and menu inserts still count from
+the first server line. Check Duplicate enchants in `/sbu status` if the callback is unavailable.
 
 ## Enchantment lore (#345)
 
@@ -1945,8 +1969,7 @@ without a new title. Check tooltip clearance and head, pet and enchanted item ic
 2, 3 and auto on 1920 × 1080 and in a narrow window.
 
 The first three values and `items.storage_stock` leave Rift Storage out. Searching the pages is
-[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, sacks, vaults, island chests and page-arrow
-previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
+[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, vaults and page-arrow previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
 enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
 
 ## Storage search (#946)
@@ -1974,6 +1997,34 @@ words in the search box, so the item is outlined there. Names in your storage ar
 Three pages stand side by side at 480 x 270 (GUI scale 4 at 1920 x 1080), five at scale 2, and all 27 are in view
 at scale 1. Keys: type to search, Tab, Down or Enter goes to the first match, Tab to the next page, arrows from slot to slot, Enter opens the page, Shift+Tab goes back to the box and the
 button, Page Up and Down scroll, Escape closes. The narrator reads the page, the slot and the item.
+
+**Every other place (#1188).** With words, the view also searches what else the mod remembers and shows each place
+that has a match as its own section of lines above the pages (six at first, "more" opens the rest). Without words
+nothing changes.
+
+| Section | Where the contents come from | A press |
+| --- | --- | --- |
+| With you | the inventory, worn armor and the last read of `/equipment` | equipment: `/equipment`; the rest: nothing |
+| Sacks | Sack contents, with the sack's name; a count that is not sure shows as `~` | `/sacks` |
+| Wardrobe | Wardrobe, by page and set; the worn set is counted under With you when that is known | `/wd <page>` |
+| Accessory Bag | the Accessory helper, by page | `/accessories` |
+| Island chests | Island chests, at home and away; guest islands are never read | at home: closes the view and outlines that chest, as `/sbu find` does; away: nothing |
+
+Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
+for the rest, "age unknown" for a wardrobe or bag page saved before ages were kept. The top line has the total over all places.
+An item with its own id (gear and accessories) that was seen in two places counts once, at the latest sighting. Stacks have no
+id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
+is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
+
+Not searched, because the contents are not remembered today: Personal Vault, minions, Forge slots and the Hunting Box.
+Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
+name and id of an item, so an enchantment does not find a book in a chest.
+
+Accessory Bag pages nobody has looked at stand at the end, like unopened storage pages, since the item could be there.
+
+Cost: a key press over 27 full pages, 256 chests and 600 sack items takes 2 to 3 ms (`StoragePlacesTest`). Only the lines in
+view are drawn: a frame with every place on screen takes 0.1 ms at GUI scale 4 and about 1 ms at scale 1 (software
+renderer, `StorageGameTest`).
 
 **List** (the button beside the search box, remembered as `items.storage.grid`) shows the results merged over pages
 instead, with the count and age for each place, or the inside of one page (right click). There a left click opens the
@@ -2568,6 +2619,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Edition number | Up to 9999 and never rounded, gold below 1000 |
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
+| Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
 ### Settings
@@ -2575,8 +2627,8 @@ apply only to the menu's own slots and can cover an item label there.
 Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `kuudra_key`,
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
-`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`
-and `bingo_rank`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -2590,6 +2642,21 @@ enchantments apart. A new enchantment gets a name by the rule and could clash un
 
 Dungeon item quality (`items.dungeon_quality`), HotM, HotF and crop milestones have their labels in
 their own features. The manager owns the Prices and items comparison summary.
+
+### Brewing Stand
+
+`items.slot_text.brewing` (on by default) works only in the menu titled exactly `Brewing Stand`, on SkyBlock.
+While the stand brews, the progress slot (21) carries the time left, and a panel beside the menu, at most
+120 pixels wide, names the ingredient (slot 13) and the right bottle (slot 42). Long names wrap between
+words. A name with " or " is the instruction of an idle stand: then nothing shows. Potions keep their own
+level label (`potion_level`).
+
+The title, the three slots and the " or " rule come from SkyHanni `BrewingStandOverlay.kt`, which draws the
+full names over the slots. Skyblocker, SBO, SkyOcean and Skysoft have nothing for this menu (Skysoft only
+lists vanilla brewing recipes). No reference and no recording shows the progress slot's text while brewing, so
+the time forms (`menu.slot_label.brew_time`) are UNVERIFIED. If the time is not recognised, the slot stays
+clean and the panel shows the slot's own name instead. A total such as `Brewing Time: 20s` is not read as time
+left. Nothing announces the end of a brew. Playtest step `brewing`; `/sbu guide` lists the menu too.
 
 ### Not verified yet
 
@@ -3988,6 +4055,20 @@ cell. Tooltips, HUD cards, worn heads and dropped items keep their own sizes.
 Check **Head icon size** in `/sbu diagnostics` or `items.head_size_available` after displaying
 items on both surfaces. A missing draw hook leaves that surface vanilla.
 
+## Clear shortbows (`items.shortbow_overlay`)
+
+On by default, no settings. A shortbow shoots at once, but the game still draws its white cooldown
+shade over it after every shot. This removes that shade in the hotbar and in every menu. It is on because
+it takes away only a flicker that tells you nothing: no card, no alert, no sound.
+
+A shortbow is a bow (`BOW` or `DUNGEON BOW` in the last lore line) with the whole line
+`Shortbow: Instantly shoots!`. Ordinary bows, Ender Pearls and all other items keep the shade. So do bow
+icons without a SkyBlock id. Our own bars, seconds and marks (`items.cooldown_slots`) are drawn
+separately and stay.
+
+Features say which items through the experimental `api.render.CooldownShades`. Check **Cooldown shade** in
+`/sbu diagnostics` after an item was drawn. If the hook is missing or fails, the game shades as usual.
+
 ## Smooth swap (`items.smooth_swap`)
 
 Off by default. Shift-click a stack or swap it with a hotbar key in your survival inventory,
@@ -4202,6 +4283,7 @@ a match removes its mark. The answer lists the same 16 chests and how many more 
 Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
 to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+[`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
 The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
 It discards the oldest sightings first and mentions the limit once on the next search.
@@ -4235,3 +4317,29 @@ Hover a calendar event to see a grey local time under its countdown. An hour est
 "about Fri 9 PM" in a US locale. A more precise timer can show minutes. A matching scheduled
 event uses its exact boundary when consistent with the countdown. Month days show their local
 start under the day name. Opening the calendar provides a fresh time reference.
+
+## City Project (items.city_project)
+
+Open an active project at Elizabeth in the Hub Community Center. A check marks each
+component with a contribution action. The side panel combines matching materials across
+open components, leaves out Bits and subtracts your inventory and exact sack counts once.
+One quiet row counts fully supplied materials. Completed projects and empty menus stay quiet.
+
+**Material prices** uses instant buy by default. Buy order uses the current Bazaar bid
+estimate, as in Minion Helper. Lowest BIN uses the cheapest listing. Each price covers
+the missing quantity. A missing quote leaves the total unknown. Approximate, unread or
+stale sacks give an upper bound and no exact total. Open the sack again to refresh it.
+The age limit comes from Sack contents (24 hours by default).
+
+Click **+ Shopping list** to add identified shortages with exact counts as local goals.
+Goals include held units because the list subtracts them itself. Existing goals stay
+unchanged and the button hides if the new goals would exceed 12 slots. No server action.
+
+**Contribution reminder** starts on. A known timer reaching zero qualifies for one quiet
+line under the ready rule. The earliest observed cooldown follows the profile across warps
+and restarts. An already expired save stays silent. A live expiry waits out dungeons,
+Kuudra and detected boss fights. Under an hour the estimate includes one extra minute
+for rounding. “Soon!” means about five seconds.
+
+The first lore line in slot 4 identifies the menu. Its variable title and exact component
+cost wording still need a recording. Use the optional City Project step in the Hub playtest.

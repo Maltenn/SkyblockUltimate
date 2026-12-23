@@ -54,6 +54,10 @@ abstract class SlotWidgetMixin implements ContainerStyle.Applied, ItemHooks.Menu
 
     @Inject(method = "extractTooltipForNextRenderPass", at = @At("HEAD"), cancellable = true)
     private void sbu$hiddenTooltip(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (ItemHooks.hideTooltip((SlotWidget) (Object) this)) {
+            ci.cancel();
+            return;
+        }
         if (ContainerStyle.hidden((SlotWidget) (Object) this)) {
             ci.cancel();
         }

@@ -31,6 +31,7 @@ On by default on SkyBlock. Nothing changes until you add a rule. Try
 `/sbu replace add red apple => &aPear`. Both “Red Apple!” and “✦red apple” now
 show a green Pear. “Red apples” stays as written. Use `/sbu replace where 1 chat,tooltip`
 to limit the first rule to those two places. See the [command guide](customization.md#text-replacements).
+`/sbu replace edit` opens the same rules in the [editor](ui-toolkit.md#editor-for-the-players-own-lists): add, change, order, switch off and delete.
 
 The first matching position wins, then the longest phrase there, then list order.
 Replacement text is never matched again. The start of a match supplies its colour,
@@ -1202,6 +1203,7 @@ Existing settings carry over. Changes apply to the next line.
 | `metal` | Metal Detector finds except Scavenged tools, plus the immediately following pickup prompt within one second (never routed, it names nothing) | Crystal Hollows | No |
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
+| `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1209,6 +1211,12 @@ disables both dungeon filters. Teammate deaths stay visible during a run. Ads ch
 the message after a public player name, ignoring case and matching whole words such as
 `selling`, `carry` and `/visit`. Ordinary conversation can contain those words too.
 Party, guild, officer, co-op and private messages bypass the ads filter.
+
+`radio` hides repeats and every "signal is strong" line. When a known state changes to weak
+or lost, that first line stays in chat, whatever its destination, because the bonus is halved
+or gone. The first line after a start or a warp is only the baseline and is hidden: other
+players are nearby there, so it is not news about your old signal. A radio that is
+already weak or lost on arrival is not reported. The state is also read while the switch is off.
 
 Hidden chat still feeds features (including pet tracking) and rules. There is no extra
 trigger per hide because chat rules already see the original line. For one-off cases use
@@ -1236,7 +1244,7 @@ drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 26 switches has a matching
+Under `/sbu settings chat`, each of the 27 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1331,6 +1339,21 @@ Showing ×N on an earlier, non-adjacent line or in vanilla chat needs a chat
 history API. The proposed follow-up is **Chat: counted merge for non-adjacent repeats**.
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
+
+## Fruit Bowl (`everyday.fruit_bowl`)
+
+Hold a Fruit Bowl to see how many profile names it still needs and which ones. Long lists end in
+"+4"; the HUD details key shows the rest. The card shares the mayor card's place and leaves when the
+bowl is put away or complete, or when its lore cannot be read.
+
+A small tick follows the name plate of players you already asked, so you do not click them twice
+(`everyday.fruit_bowl.mark`, on). Only the game's own name plate changes, only while the bowl is in the
+hand, and nobody else gets a mark. The last 300 players are kept per profile with the name they gave.
+A new bowl that needs that name again drops the tick, so you can ask them again. A
+[player tag](combat-fishing.md#player-tags-combatplayer_tags) on the same player wins over the tick.
+
+Finishing the bowl shows one line. Found names and duplicates say nothing, the game does that in chat.
+Nothing is clicked, sent or searched for you, and player names stay in the tracker file on your PC.
 
 ## Stash reminders and Hub Selector
 
@@ -2449,6 +2472,10 @@ The current menu updates on menu changes and its tab ignores clicks. Tabs wrap i
 the slots. If they do not fit, they move to the right, then the left. Side panels move around the
 rail and vanilla draws item tooltips last.
 
+`/sbu nav edit`, or **Edit** at **My own buttons** in the settings, opens the buttons in the [editor](ui-toolkit.md#editor-for-the-players-own-lists):
+name, command, icon with its picture, second click, islands and order. Buttons past `max_buttons` stand dimmed there.
+Commands with arguments work in the editor.
+
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
 `hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` auto
 (also below, right or left), and `buttons` empty for defaults. Turning off marking leaves the current
@@ -2460,7 +2487,7 @@ Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <co
 `confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
 and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
-or `warp <destination>` here. For other arguments use the JSON setting.
+or `warp <destination>` here. For other arguments use the editor.
 `/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
 `/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
 with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
@@ -2477,7 +2504,7 @@ backpack, an `/ahs` search (`Auctions: "..."`), Bazaar, `/wardrobe` (Wardrobe (1
 `/accessories` (Accessory Bag or Your Bags?) and `/sacks` (Sack of Sacks?). Check the largest GUI
 scale and whether warping from an open menu closes it.
 
-**Not done yet.** Drag-and-drop editor, icon search, Command keys' `when` conditions, per-profile sets,
+**Not done yet.** Drag and drop, icon search, Command keys' `when` conditions, per-profile sets,
 custom heads and radial menus. Search and panels retain their existing functions.
 
 ## To-do list (#627, `everyday.todos`)
@@ -2486,6 +2513,10 @@ Keep up to 50 tasks on one card anywhere on Hypixel. The header counts completed
 this island. Open tasks come first. Hover for the command to tick one off. Definitions are
 shared across profiles. Progress follows the SkyBlock profile ID through renames. SAFE and
 entirely local, with no server sends.
+
+`/sbu todo edit`, or **Edit** at **Saved tasks** in the settings, opens the tasks in the
+[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, reset, times, chat text or event that ticks it, islands and order.
+Progress stays while you rename or move a task. Deleting it, or changing how it resets, starts over.
 
 Try `/sbu todo template dungeons` to track five runs per day. For a manual reminder, run
 `/sbu todo add minions Collect minions`, then `/sbu todo reset minions hours 12`.
@@ -2762,6 +2793,10 @@ in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server respons
 | Backwater Bayou | `bayou`, `backwater` |
 
 ### Commands and settings
+
+`/sbu alias edit`, or **Edit** at **My own commands** in the settings, opens your own commands and the
+ready-made ones in the [editor](ui-toolkit.md#editor-for-the-players-own-lists). Add, rename or delete your own, and switch any of them off.
+The heading switches all ready-made ones.
 
 Use `/sbu alias` or `/sbu alias list` to see personal entries first, disabled names and
 server conflicts. Try `/sbu alias add zz warp garden`, then `/zz`. Up to 64 personal
@@ -3089,6 +3124,9 @@ Current destinations and commands missing a value such as `{skyblock.island}` ar
 - Blank text restores Island (`/is`, hidden at home), Hub (`/hub`), Garden (`/warp garden`),
   Storage (`/storage`), Pets (`/pets`), Wardrobe (`/wardrobe`), Sacks (`/sacks`) and Bazaar (`/bz`).
 
+`/sbu radial edit`, or **Edit** at **My own shortcuts** in the settings, opens the wheel in the
+[editor](ui-toolkit.md#editor-for-the-players-own-lists): name, command, icon with its picture, islands and order.
+
 Use `/sbu radial list` to see ids and skipped entries. With eight slots full, free one first.
 
 ```
@@ -3120,7 +3158,7 @@ chip positions once per opening or resize.
 
 ### Not done yet
 
-- Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag-and-drop editing.
+- Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag and drop.
 
 ## Held HUD layer (`everyday.hud_layer`)
 

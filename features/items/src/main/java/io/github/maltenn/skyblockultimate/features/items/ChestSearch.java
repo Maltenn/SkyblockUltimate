@@ -12,7 +12,7 @@ import java.util.Locale;
 
 final class ChestSearch {
     /** Marks in the world and chests in the answer. Every line more pushes older chat away. */
-    private static final int MOST = 16;
+    static final int MOST = 16;
     private static final int BLUE = 0xff55bbff;
     private final String[] words;
     private final long now;

@@ -146,6 +146,7 @@ stopwatch > everyday.timers
 countdown > everyday.timers
 to do list > everyday.todos
 daily reminder > everyday.todos
+edit to do list > everyday.todos
 short warp > everyday.warp_alias
 /crypt > everyday.warp_alias
 rain > everyday.weather
@@ -177,3 +178,8 @@ hide metal detector finds > everyday.chat_filter
 hide spade messages > everyday.chat_filter
 where detector finds go > everyday.chat_filter
 where spade messages go > everyday.chat_filter
+hide radio messages > everyday.chat_filter
+blazetekk radio spam > everyday.chat_filter
+where radio messages go > everyday.chat_filter
+fruit bowl missing names > everyday.fruit_bowl
+which profile names am i missing > everyday.fruit_bowl

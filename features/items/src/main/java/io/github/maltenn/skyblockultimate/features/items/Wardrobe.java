@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import java.util.*;
 
@@ -60,6 +61,8 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private ValuePublisher<Long> sets, value, worn;
     private ValuePublisher<String> label;
     private ValuePublisher<Boolean> mixed;
+    private ValuePublisher<KeptItems> kept;
+    private InstantSource clock;
     private String profile;
     private Integer previous;
     private WardrobeBook book = new WardrobeBook();
@@ -82,6 +85,8 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         SEEN.open(context);
         upgrades = ItemValue.upgrades(context);
         controls = context.service(MenuButtons.class);
+        clock = context.service(InstantSource.class);
+        kept = context.own(values.publish(KeptItems.WARDROBE));
         sets = context.own(values.publish(SETS));
         value = context.own(values.publish(VALUE));
         worn = context.own(values.publish(WORN));
@@ -137,6 +142,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private void identify(String id) {
         if (id.equals(profile)) return;
         var stored = WardrobeBook.load(tracker.label("wardrobe_pieces").orElse(""));
+        stored.loadSeen(tracker.label("wardrobe_seen").orElse(""));
         if (profile == null) stored.merge(book);
         else {
             current = lastRead = null;
@@ -149,7 +155,14 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     }
 
     private void save() {
-        if (profile != null) tracker.setLabel("wardrobe_pieces", book.save());
+        if (profile == null) return;
+        tracker.setLabel("wardrobe_pieces", book.save());
+        tracker.setLabel("wardrobe_seen", book.saveSeen());
+    }
+
+    private void keep() {
+        if (profile == null) kept.clear();
+        else kept.set(KeptItems.of(book));
     }
 
     private void invalidate() {
@@ -161,6 +174,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private void changed() {
         invalidate();
         save();
+        keep();
         long count = book.known(ARMOR).stream().filter(WardrobeBook.StoredSet::usable).count();
         if (count == 0) sets.clear();
         else sets.set(count);
@@ -211,7 +225,12 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         hoverRegistration = panels.addHover(Id.of(ID), this::hover);
         current = menu;
         kind = next;
-        if (menu.equals(lastRead)) return;
+        book.seen(kind, SetBook.page(menu), clock.millis());
+        if (menu.equals(lastRead)) {
+            save();
+            keep();
+            return;
+        }
         lastRead = menu;
         priced = null;
         reads++;

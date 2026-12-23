@@ -15,9 +15,17 @@ public record SackStock(List<Entry> entries) {
         entries = List.copyOf(entries);
     }
 
-    /** Exact includes reliably tracked deltas. readMillis is the sack read time in epoch ms, or -1. */
+    /**
+     * Exact includes reliably tracked deltas. readMillis is the sack read time in epoch ms, or -1.
+     *
+     * @param sack the name of the sack it lies in, empty when it is not known
+     */
     @Experimental
-    public record Entry(String name, Optional<String> itemId, long amount, boolean exact, long readMillis) {}
+    public record Entry(String name, Optional<String> itemId, long amount, boolean exact, long readMillis, String sack) {
+        public Entry(String name, Optional<String> itemId, long amount, boolean exact, long readMillis) {
+            this(name, itemId, amount, exact, readMillis, "");
+        }
+    }
 
     /** Looks up a SkyBlock id ignoring case. */
     public Optional<Entry> forItem(String itemId) {

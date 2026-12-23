@@ -41,6 +41,11 @@ class AccessoryBookTest {
         assertEquals(book.pages, AccessoryBook.restore(tracker).pages);
         assertEquals(2, AccessoryBook.restore(tracker).readAt);
         assertTrue(AccessoryBook.restore(new Labels()).pages.isEmpty());
+        assertEquals(List.of(2000L), KeptItems.of(AccessoryBook.restore(tracker)).items().stream()
+                .map(KeptItems.Item::seenMillis).toList(), "each page has its own age");
+        tracker.removeLabel("page_times");
+        assertEquals(-1, KeptItems.of(AccessoryBook.restore(tracker)).items().getFirst().seenMillis(),
+                "saved by an earlier version: unknown, not fresh");
         tracker.setLabel("page.1", "bad");
         assertEquals(Map.of(2, two), AccessoryBook.restore(tracker).pages);
         book.put(new Page(List.of(), List.of(), slots, 2, 2, "Rarity"), 3);

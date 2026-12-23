@@ -145,14 +145,18 @@ public final class UiRoot {
         if (focused == component) {
             return;
         }
-        if (focused != null) {
-            focused.focused = false;
+        Component before = focused;
+        if (before != null) {
+            before.focused = false;
         }
         focused = component;
         if (component != null) {
             component.focused = true;
         }
         markPaint();
+        if (before != null) {
+            before.onBlur();
+        }
     }
 
     // ---- popup layer ----------------------------------------------------------------------------
