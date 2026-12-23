@@ -1,6 +1,6 @@
 # How to work through the Crimson Isle: factions, reputation and Kuudra
 
-> **Topic:** Crimson Isle factions, reputation and Kuudra · **Area file:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md) (older on minibosses, Vanquishers and Kuudra damage, see open questions) · Related guides: [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [slayers.md](slayers.md) (Blaze), [fishing.md](fishing.md) (lava and trophy fish), [skyblock-level.md](skyblock-level.md), [making-money.md](making-money.md)
+> **Topic:** Crimson Isle factions, reputation and Kuudra · **Area file:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md) (brought in line 2026-12-23) · Related guides: [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md), [slayers.md](slayers.md) (Blaze), [fishing.md](fishing.md) (lava and trophy fish), [skyblock-level.md](skyblock-level.md), [making-money.md](making-money.md)
 > **Checked:** 2026-12-22 · **Current as of:** patch 0.27.3 (2026-11-17: Vanquishers drop 2 Nether Stars) and the 2026-12-07 patch (two new miniboss books). The 0.28 notes (2026-12-08) and the 2026-12-15 patch change nothing here except the Magma Cube Pet. The big ones before that: **0.27.2** (2026-10-06, essence from minibosses, Vanquisher pity) and **0.26.1** (2026-07-22, easier minibosses and Kuudra mobs).
 > **Sources:**
 > - Patch notes (Minecraft Wiki mirrors): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), [2026-12-15](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15), [2026-12-07](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_7/0), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17) (cut off in the Accessory Bag section), [0.27.2](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6), [0.26.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/July_22/Main), [0.23.6](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/November_4), 0.20.9 ([Minecraft Wiki](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/December_3), [Fandom](https://hypixel-skyblock.fandom.com/wiki/Changelog/2024/December_3)).
@@ -89,7 +89,7 @@ also completes a quest for a lower one.
 | Pomtair: 1 Enchanted Bone Meal | -569.5 120 -775.5 | 50 | every day |
 | Kaus: win a daily duel | -596 113 -640 | 25 a day | 7 days in a row of stronger fights |
 | Suus: return Turd's Toy | -615.5 115 -706.5 | 40 | every 2 days (own page) or 5 (Factions page) |
-| Sirih: 1 Sulphur while in pig form | -699.5 131 -887.5 | 10 | every 24 hours (own page) or 2 days (Factions page) |
+| Sirih: 1 Sulphur while in pig form | -699.5 131 -887.5 | 10 | every 24 hours (own page on both wikis) or 2 days (Factions page) |
 | Baar's gold quest | -638 123 -791 | 250 | once (shared with Alchemage) |
 
 - **Turd's Toy** drops from Magma Cube Riders (10%). A call from Suus on the Abiphone can name another mob.
@@ -313,6 +313,7 @@ chests, about 4% per piece.
 1. **Respawn times:** Bladesoul 5 minutes on its own page, 2 on the island page. Magma Boss every 2 minutes on
    all servers on its own page, 5 after a kill on the island page. A recording settles it.
 2. **Suus and Sirih cooldowns:** their own pages (2 days, 24 hours) differ from the Factions page (5 days, 2 days).
+   For Sirih, Fandom's own page also says 24 hours (read 2026-12-23, undated copy), so 24 hours is the better guess.
 3. **Old loot threshold:** the 0.26.1 notes say it went from 500,000 to 250,000, the boss pages from 1,000,000.
    The new value is the same.
 4. **Daily Kuudra reputation:** one tier per day or each tier once? Not stated.
@@ -324,9 +325,7 @@ chests, about 4% per piece.
    teeth and 5,000,000 coins for one later step, tier unknown.
 9. **Kuudra's HP per tier and exact paid-chest guarantees:** on neither wiki; the loot tables are marked "not
    confirmed". The tentacle chance differs between the Kuudra and Kuudra Tentacle pages.
-10. **For the organizer:** the area file still has the 1,000,000 damage threshold, Magma Boss 200M with a split every
-    40M, exponential Glares, instant-kill Gravity Orbs, 3 Nether Stars and Dropships at 100% of max HP.
-    [making-money.md](making-money.md) counts an Infernal Key at 3M coins; with the required 12,000 reputation it
-    is 2.4M.
+10. **Area file and key price:** settled 2026-12-23. The area file now has the 0.26.1 to 0.27.3 miniboss, Vanquisher and
+    Dropship numbers, and [making-money.md](making-money.md) the 2.4M Infernal Key.
 11. **Not read:** the video's transcript, Fandom's Factions page, the History of the Crimson Isle and Kuudra pages on
     the Minecraft Wiki, Dojo rank points per test.

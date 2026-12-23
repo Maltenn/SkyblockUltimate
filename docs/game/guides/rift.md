@@ -1,17 +1,17 @@
 # How to finish the Rift: every Timecharm and all 52 Enigma Souls
 
-> **Topic:** the 8 Rift Timecharms and the 52 Enigma Souls, in unlock order · **Area file:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md) (Rift part; older on the necklace and on Porhtal's prices, see open questions) · Related guides: [slayers.md](slayers.md) (Vampire), [skyblock-level.md](skyblock-level.md), [accessories.md](accessories.md)
-> **Checked:** 2026-12-23 · **Current as of:** patch 0.27.3 (2026-11-17: Rift Necklace, Coven Seals, Celadon Dye). The 0.28 notes (2026-12-08) only confirm that the Leggings of the Pack can still go to the Rift. The souls and charms themselves last changed with the Mountaintop in **0.21** (2024-12-10) and **0.21.1** (2025-01-21).
+> **Topic:** the 8 Rift Timecharms and the 52 Enigma Souls, in unlock order · **Area file:** [crimson-kuudra-rift.md](../crimson-kuudra-rift.md) (Rift part, corrected 2026-12-23) · Related guides: [slayers.md](slayers.md) (Vampire), [skyblock-level.md](skyblock-level.md), [accessories.md](accessories.md)
+> **Checked:** 2026-12-23 · **Current as of:** patch 2026-12-15 (Eleanor's Slippers fix); before that 0.27.3 (2026-11-17: Rift Necklace, Coven Seals, Celadon Dye). The 0.28 notes (2026-12-08) only confirm that the Leggings of the Pack can still go to the Rift, but that patch rebuilt the Deep Caverns, where Eleanor I's puzzle is done. The souls and charms themselves last changed with the Mountaintop in **0.21** (2024-12-10) and **0.21.1** (2025-01-21).
 > **Sources:**
 > - Patch notes (Minecraft Wiki mirrors): [0.28](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), [0.27.3](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/November_17), [0.21.1](https://hypixelskyblock.minecraft.wiki/w/Changelog/2025/January_21), [0.21](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/December_10), [0.20.6](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/September_17). The 2026-10-15 index page does not hold its own notes; its necklace change is dated from the item page.
 > - Minecraft Wiki (stored copies from October to December 2026 read with WebFetch; revision ids not readable, long pages cut at 100k to 120k characters):
 >   [Enigma Souls](https://hypixelskyblock.minecraft.wiki/w/Enigma_Souls), [Timecharm](https://hypixelskyblock.minecraft.wiki/w/Timecharm), [The Rift](https://hypixelskyblock.minecraft.wiki/w/The_Rift), [Rift Time](https://hypixelskyblock.minecraft.wiki/w/Rift_Time), [Rift Necklace](https://hypixelskyblock.minecraft.wiki/w/Rift_Necklace), [Enigma Cloak](https://hypixelskyblock.minecraft.wiki/w/Enigma_Cloak), [Porhtal](https://hypixelskyblock.minecraft.wiki/w/Porhtal);
 >   charms [Supreme](https://hypixelskyblock.minecraft.wiki/w/Supreme_Timecharm), [Chicken N Egg](https://hypixelskyblock.minecraft.wiki/w/Chicken_N_Egg_Timecharm), [SkyBlock Citizen](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Citizen_Timecharm), [Living](https://hypixelskyblock.minecraft.wiki/w/Living_Timecharm), [Globulate](https://hypixelskyblock.minecraft.wiki/w/Globulate_Timecharm), [Vampiric](https://hypixelskyblock.minecraft.wiki/w/Vampiric_Timecharm), [Celestial](https://hypixelskyblock.minecraft.wiki/w/Celestial_Timecharm);
 >   zones [Wyld Woods](https://hypixelskyblock.minecraft.wiki/w/Wyld_Woods), [West Village](https://hypixelskyblock.minecraft.wiki/w/West_Village), [Infested House](https://hypixelskyblock.minecraft.wiki/w/Infested_House), [Mirrorverse](https://hypixelskyblock.minecraft.wiki/w/Mirrorverse), [Great Beanstalk](https://hypixelskyblock.minecraft.wiki/w/Great_Beanstalk), [Village Plaza](https://hypixelskyblock.minecraft.wiki/w/Village_Plaza), [Barry HQ](https://hypixelskyblock.minecraft.wiki/w/Barry_HQ), [Living Cave](https://hypixelskyblock.minecraft.wiki/w/Living_Cave), [Photon Pathway](https://hypixelskyblock.minecraft.wiki/w/Photon_Pathway), [Stillgore Château](https://hypixelskyblock.minecraft.wiki/w/Stillgore_Ch%C3%A2teau), [The Mountaintop](https://hypixelskyblock.minecraft.wiki/w/The_Mountaintop), [Cerebral Citadel](https://hypixelskyblock.minecraft.wiki/w/Cerebral_Citadel);
->   NPCs [Elise](https://hypixelskyblock.minecraft.wiki/w/Elise_(Rift)), [Dr. Edwin](https://hypixelskyblock.minecraft.wiki/w/Dr._Edwin), [Argofay Bugshopper](https://hypixelskyblock.minecraft.wiki/w/Argofay_Bugshopper), [Shania](https://hypixelskyblock.minecraft.wiki/w/Shania_(Rift)), [Cowboy Nick](https://hypixelskyblock.minecraft.wiki/w/Cowboy_Nick), [Violetta](https://hypixelskyblock.minecraft.wiki/w/Violetta), [Soma](https://hypixelskyblock.minecraft.wiki/w/Soma), [Frankie](https://hypixelskyblock.minecraft.wiki/w/Frankie), [Stain](https://hypixelskyblock.minecraft.wiki/w/Stain), [Dust](https://hypixelskyblock.minecraft.wiki/w/Dust), [Harriette](https://hypixelskyblock.minecraft.wiki/w/Harriette), [Ubik Von Neumann](https://hypixelskyblock.minecraft.wiki/w/Ubik_Von_Neumann), [Ikrus](https://hypixelskyblock.minecraft.wiki/w/Ikrus), [Obo](https://hypixelskyblock.minecraft.wiki/w/Obo), [Doorholder](https://hypixelskyblock.minecraft.wiki/w/Argofay_Doorholder), [Eleanor V](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_V), [VII](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_VII), [IX](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_IX), [X](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_X);
->   items and mobs [Lil' Pad](https://hypixelskyblock.minecraft.wiki/w/Lil%27_Pad), [Deadgehog](https://hypixelskyblock.minecraft.wiki/w/Deadgehog), [Leech Supreme](https://hypixelskyblock.minecraft.wiki/w/Leech_Supreme), [Bottled Odonata](https://hypixelskyblock.minecraft.wiki/w/Bottled_Odonata), [Larva Silk](https://hypixelskyblock.minecraft.wiki/w/Larva_Silk), [Berberis Blowgun](https://hypixelskyblock.minecraft.wiki/w/Berberis_Blowgun), [Wilted Berberis](https://hypixelskyblock.minecraft.wiki/w/Wilted_Berberis), [Metaphoric Egg](https://hypixelskyblock.minecraft.wiki/w/Metaphoric_Egg), [Horsezooka](https://hypixelskyblock.minecraft.wiki/w/Horsezooka), [Muted Bark](https://hypixelskyblock.minecraft.wiki/w/Muted_Bark), [Self-Recursive Pickaxe](https://hypixelskyblock.minecraft.wiki/w/Self-Recursive_Pickaxe), [Nullified Metal](https://hypixelskyblock.minecraft.wiki/w/Nullified_Metal), [Living Metal](https://hypixelskyblock.minecraft.wiki/w/Living_Metal), [Bacte](https://hypixelskyblock.minecraft.wiki/w/Bacte), [Rift Boat](https://hypixelskyblock.minecraft.wiki/w/Rift_Boat), [Bloodbadge](https://hypixelskyblock.minecraft.wiki/w/Bloodbadge), [Coven Seal](https://hypixelskyblock.minecraft.wiki/w/Coven_Seal), [Anti-Sentient Pickaxe](https://hypixelskyblock.minecraft.wiki/w/Anti-Sentient_Pickaxe), [Youngite](https://hypixelskyblock.minecraft.wiki/w/Youngite), [Time Gun](https://hypixelskyblock.minecraft.wiki/w/Time_Gun), [Puff Crux](https://hypixelskyblock.minecraft.wiki/w/Puff_Crux), [Shen's Ringalia](https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Ringalia), [Sun Gecko](https://hypixelskyblock.minecraft.wiki/w/Sun_Gecko).
+>   NPCs [Elise](https://hypixelskyblock.minecraft.wiki/w/Elise_(Rift)), [Dr. Edwin](https://hypixelskyblock.minecraft.wiki/w/Dr._Edwin), [Argofay Bugshopper](https://hypixelskyblock.minecraft.wiki/w/Argofay_Bugshopper), [Shania](https://hypixelskyblock.minecraft.wiki/w/Shania_(Rift)), [Cowboy Nick](https://hypixelskyblock.minecraft.wiki/w/Cowboy_Nick), [Violetta](https://hypixelskyblock.minecraft.wiki/w/Violetta), [Soma](https://hypixelskyblock.minecraft.wiki/w/Soma), [Frankie](https://hypixelskyblock.minecraft.wiki/w/Frankie), [Stain](https://hypixelskyblock.minecraft.wiki/w/Stain), [Dust](https://hypixelskyblock.minecraft.wiki/w/Dust), [Harriette](https://hypixelskyblock.minecraft.wiki/w/Harriette), [Ubik Von Neumann](https://hypixelskyblock.minecraft.wiki/w/Ubik_Von_Neumann), [Ikrus](https://hypixelskyblock.minecraft.wiki/w/Ikrus), [Obo](https://hypixelskyblock.minecraft.wiki/w/Obo), [Doorholder](https://hypixelskyblock.minecraft.wiki/w/Argofay_Doorholder), [Eleanor I](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_I), [V](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_V), [VII](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_VII), [IX](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_IX), [X](https://hypixelskyblock.minecraft.wiki/w/Madame_Eleanor_Q._Goldsworth_X);
+>   items and mobs [Lil' Pad](https://hypixelskyblock.minecraft.wiki/w/Lil%27_Pad), [Deadgehog](https://hypixelskyblock.minecraft.wiki/w/Deadgehog), [Leech Supreme](https://hypixelskyblock.minecraft.wiki/w/Leech_Supreme), [Bottled Odonata](https://hypixelskyblock.minecraft.wiki/w/Bottled_Odonata), [Larva Silk](https://hypixelskyblock.minecraft.wiki/w/Larva_Silk), [Berberis Blowgun](https://hypixelskyblock.minecraft.wiki/w/Berberis_Blowgun), [Wilted Berberis](https://hypixelskyblock.minecraft.wiki/w/Wilted_Berberis), [Metaphoric Egg](https://hypixelskyblock.minecraft.wiki/w/Metaphoric_Egg), [Horsezooka](https://hypixelskyblock.minecraft.wiki/w/Horsezooka), [Muted Bark](https://hypixelskyblock.minecraft.wiki/w/Muted_Bark), [Self-Recursive Pickaxe](https://hypixelskyblock.minecraft.wiki/w/Self-Recursive_Pickaxe), [Nullified Metal](https://hypixelskyblock.minecraft.wiki/w/Nullified_Metal), [Living Metal](https://hypixelskyblock.minecraft.wiki/w/Living_Metal), [Bacte](https://hypixelskyblock.minecraft.wiki/w/Bacte), [Rift Boat](https://hypixelskyblock.minecraft.wiki/w/Rift_Boat), [Bloodbadge](https://hypixelskyblock.minecraft.wiki/w/Bloodbadge), [Coven Seal](https://hypixelskyblock.minecraft.wiki/w/Coven_Seal), [Anti-Sentient Pickaxe](https://hypixelskyblock.minecraft.wiki/w/Anti-Sentient_Pickaxe), [Youngite](https://hypixelskyblock.minecraft.wiki/w/Youngite), [Time Gun](https://hypixelskyblock.minecraft.wiki/w/Time_Gun), [Puff Crux](https://hypixelskyblock.minecraft.wiki/w/Puff_Crux), [Shen's Ringalia](https://hypixelskyblock.minecraft.wiki/w/Shen%27s_Ringalia), [Sun Gecko](https://hypixelskyblock.minecraft.wiki/w/Sun_Gecko), [Disinfestor Gloves](https://hypixelskyblock.minecraft.wiki/w/Disinfestor_Gloves).
 > - Written guides, for order only: [Skyblockopedia Rift guide](https://skyblockopedia.com/guides/rift-guide.html) (header says December 2026), [Beginners Guide to The Rift](https://hypixel.net/threads/beginners-guide-to-the-rift.5400154/) (forum, 2023, last edited 2025-04-27).
-> - Not reached: Fandom (both the soul list and the Timecharms page failed) and YouTube (four guides found, none would load; listed under open question 12). Lines marked *(ours)* are our own sums or advice.
+> - Fandom: only [Mirrorverse](https://hypixel-skyblock.fandom.com/wiki/Mirrorverse) (organizer, 2026-12-23, undated copy); the soul list and the Timecharms page failed. Not reached: YouTube (four guides found, none would load; listed under open question 12). Lines marked *(ours)* are our own sums or advice.
 
 ## The short version
 
@@ -58,7 +58,7 @@ cannot be bought from other players. *Craft* means the normal crafting grid.
 | # | Timecharm | What it takes | Where from | Opens |
 | --- | --- | --- | --- | --- |
 | 1 | Supreme | Craft: 4 Leech Supreme Fragment, 4 Bottled Odonata, 24 Deadgehog Spine, 32 Lil' Pad | Wyld Woods, Black Lagoon | Rift Gallery, West Village, Dreadfarm, Mirrorverse |
-| 2 | Mirrored (*mrahcemiT esrevrorriM*) | 10 Shadow Crux + 10,000 Motes (Motes disputed) | Dr. Emmett, Mirrorverse | Half of the Village Plaza gate |
+| 2 | Mirrored (*mrahcemiT esrevrorriM*) | 10 Shadow Crux + 10,000 Motes | Dr. Emmett, Mirrorverse | Half of the Village Plaza gate |
 | 3 | Chicken N Egg | Craft: 1 Proto-Chicken, 8 Metaphoric Egg, 1 Agaricus Cap Bunch, 1 Caducous Stem Bunch, 2 Wilted Berberis Bunch | Dreadfarm | The other half |
 | 4 | SkyBlock Citizen | 16 Scribe Crux + Barry's Montgray Pen | Old Election Box, Barry HQ | Living Cave |
 | 5 | Living | Craft: 160 Living Metal + 20 Frosty Crux | Living Cave | Colosseum |
@@ -164,7 +164,7 @@ rooted tentacles, and only Globowls break those. Everyone gets 8 fragments and 6
 
    | Eleanor | At | Armor (full set) | Pet (Legendary or better) | Do this |
    | --- | --- | --- | --- | --- |
-   | I (Mining) | not read | not read | not read | not read |
+   | I (Mining) | -0.5 114 35.5 | Heat, Flamebreaker, Sorrow or Divan | Armadillo, Mithril Golem, Scatha, Silverfish or Snail | Any drill in hand, in front of the lift in Slimehill (Deep Caverns, about -30 41 -428), sneak twice within a second |
    | V (Farming) | 5.5 150 22.5 | Cropie, Squash, Fermento or Helianthus | Elephant or Mooshroom Cow | Hold a crop's special hoe in the Barn's carrot field (134 81 -282 to 121 88 -291) and say "Eleanor is the best!" |
    | VII (Foraging) | 8 179 38 | Golden, Gold Hunter, Divan or Diver's | Ocelot | Mine the logs at -463 127 -83 and -472 127 -83 on the Jungle Island |
    | IX (Fishing) | 37.5 129 41.5 | A sea set such as Sponge, Shark Scale, Diver's, Abyssal or Thunder | Flying Fish or Ammonite | Rod in hand, splash yourself with a potion in the Dwarven Mines cave by -121 205 -60 |
@@ -172,6 +172,8 @@ rooted tentacles, and only Globowls break those. Everyone gets 8 fragments and 6
 
 2. **Shen's Ringalia** from Eleanor X once all are done: 25,000 Motes, 64 Puff Crux, 20 Youngite, 20 Timite, 20 Obsolite and
    Disinfestor Gloves.
+   - **The gloves** come from Neuroscientist Kat (Infested House) for 12 Shadow Crux, once 4 Flies, 4 Spiders and 4
+     Silverfish are in the Vermin Bin (Turbomax Vacuum Cleaner).
    - Puffs drop a crux only 1 time in 10; chaining several before the kill raises it.
    - Youngite needs the Anti-Sentient Pickaxe (24,999 Motes, Chipper McPickaxe). 32 more Youngite and the Blowgun make the
      **Time Gun**, which ages the ore: Youngite, 2 seconds, Timite, 2 seconds, Obsolite.
@@ -315,7 +317,8 @@ Spine, 10 Scribe Crux, 32 Splatter Crux and 25 Sun Gecko Essence.
 | 2025-01-21 | 0.21.1 | Shen's Ringalia also needs Disinfestor Gloves; Chrono Pickaxe mines Living Metal; Rift mining and farming give skill XP; Puff loot share 100% to 10% |
 | 2026-10-15 | patch | Outside necklace rarity follows your charms; no Magic Find, +4 True Defense (per the item page) |
 | 2026-11-17 | 0.27.3 | The necklace change is in the main notes, Mythic at 8 of 8; Bloodfiend V drops 64 Coven Seals (was 64 to 128); Celadon Dye from Leech Supreme, Bacte 10 times likelier |
-| 2026-12-08 | 0.28 | No change to charms or souls |
+| 2026-12-08 | 0.28 | No change to charms or souls. The Deep Caverns rework broke Eleanor I's puzzle |
+| 2026-12-15 | patch | Eleanor's Slippers can be earned again |
 
 ## For the mod
 
@@ -333,8 +336,10 @@ Spine, 10 Scribe Crux, 32 Splatter Crux and 25 Sun Gecko Essence.
 
 ## Open questions
 
-1. **Mirrorverse minimum:** 3:00 on both wiki pages, 3:30 in our area file and on Skyblockopedia.
-2. **Mirrored Timecharm:** 10,000 Motes on the Timecharm page and Skyblockopedia; the Mirrorverse page lists only the 10 Shadow Crux.
+1. **Mirrorverse minimum:** 3:00 on both Minecraft Wiki pages; 3:30 on Fandom's Mirrorverse page (read 2026-12-23,
+   undated copy), in our area file and on Skyblockopedia. Plan for 3:30 until a recording settles it.
+2. **Mirrored Timecharm:** settled 2026-12-23. [Dr. Emmett's](https://hypixelskyblock.minecraft.wiki/w/Dr._Emmett) shop table has 10 Shadow Crux + 10,000 Motes, like the
+   Timecharm page; the Mirrorverse page just leaves the Motes out.
 3. **Plaza Fleespook start:** the wiki has -65 76 **95**, which is not in the Plaza. Probably -95.
 4. **Zone minimums:** is the time only needed or also taken away? "At least X remaining" on zone pages, "cost" on Porhtal's.
 5. **The 7th Sin:** +30 on the Mountaintop page, +70 on Porhtal's. Only 70 adds up to the 280 total.
@@ -342,12 +347,14 @@ Spine, 10 Scribe Crux, 32 Splatter Crux and 25 Sun Gecko Essence.
    old line.
 7. **Vampire Slayer unlock** (open in [slayers.md](slayers.md)): its Maddox stands behind the Globulate gate and the Rift Boat, so
    that is needed in practice whatever the Sven level.
-8. **Not read:** Eleanor I, the six Walk of Fame rooms, where Disinfestor Gloves come from, the Dreadfarm page, how many buttons there are.
+8. **Eleanor I's spot:** her own page puts it at the lift; the [Eleanor's Slippers](https://hypixelskyblock.minecraft.wiki/w/Eleanor%27s_Slippers) page still has the old Slimehill
+   (32 64 27 to 52 75 3), from before the 0.28 rework. The Lift Operator is at -28.5 41 -427.5, so the lift fits.
+   **Not read:** the six Walk of Fame rooms, the Dreadfarm page, how many buttons there are.
    Also the exact Ikrus path: the page only says 40 or 50 last.
 9. **SkyBlock XP for souls:** no page gives any for a soul itself. The Rift Guide lists them, and its objectives give XP. A
    recording of the guide settles it.
-10. **For the organizer:** the area file still has the necklace's outside Magic Find (gone since October 2026), fixed Porhtal prices,
-    "20 Living Metal" (it is 160) and a soul list without the Mountaintop. Its Rift Boat steps match.
+10. **Area file:** settled 2026-12-23. Its necklace stats, Porhtal prices, Living Metal amount and soul list now follow
+    this guide.
 11. **Licence of the coordinates:** the Minecraft Wiki is CC BY-NC-SA, Fandom CC BY-SA. #397 names Fandom as the source for
     the shipped file, so these are for the guide, not to paste into the mod.
 12. **Videos to check when a browser is available:** "Complete Rift Guide [2025] 8/8 Timecharms"

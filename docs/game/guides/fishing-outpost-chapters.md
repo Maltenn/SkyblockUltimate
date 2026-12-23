@@ -160,7 +160,8 @@ another 47 tasks in 7 chapters (Researcher Betty); see [fishing.md](fishing.md).
 
 1. **Angler Angus's place:** the Fishing Outpost page has 88 68 49, his own page 125.5 70 -67.5. The first
    may be missing a minus sign (88 68 -49 would be inside the outpost); the second may be from before
-   0.28.
+   0.28. Re-read 2026-12-23: still 88 68 49, while every other NPC there has z between -31 and -63, so a
+   missing minus sign is the likely answer.
 2. **Fishing V for the Ship:** Baha, Ship and Quests pages still ask for it. The 0.28 notes only name the
    chapters. It hardly matters, because the Sea Archer task takes you past 1,175 XP.
 3. **Does the engine still have to be fished up?** The engine's page says both "completing all chapters" and
@@ -171,7 +172,6 @@ another 47 tasks in 7 chapters (Researcher Betty); see [fishing.md](fishing.md).
 6. **Taming I at Kat:** listed on Kat's page; not checked on a fresh profile.
 7. **Buying the sword early:** does a Diamond Sword bought before Chapter II count? Unknown, so buy it after
    the chapter opens if you want to be safe (50 coins).
-8. **Fairy soul:** the Fishing Outpost page has a soul at 92 58 -38 (basement of Gavin's hut) where our
-   [fairy-souls.md](fairy-souls.md) lists 106 64 -62 (under a lily pad). The rebuilt outpost may have
-   moved it; both lists have three souls there. For the organizer.
+8. **Fairy soul:** settled 2026-12-23. The wiki's Hub list now also has 92 58 -38 (basement of Gavin's hut,
+   entrance near 105 61 -49), and [fairy-souls.md](fairy-souls.md) is corrected.
 9. **Not read:** Fandom, any video, the Chapters page's History, Rusty's exact unlock rule.
