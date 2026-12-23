@@ -73,8 +73,8 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 48 | cost2-world | Second own-cost review of features/world | #1232 | done: PR #1236 |
 | 49 | cost2-combat | Second own-cost review of features/combat, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-combat.md, one per run at most two) | open one | next |
 | 50 | cost2-dungeons | Second own-cost review of features/dungeons, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-dungeons.md, one per run at most two) | open one | next |
-| 51 | cost2-garden | Second own-cost review of features/garden, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-garden.md, one per run at most two) | open one | next |
-| 52 | cost2-mining | Second own-cost review of features/mining, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-mining.md, one per run at most two) | open one | next |
+| 51 | cost2-garden | Second own-cost review of features/garden | #1244 | claude |
+| 52 | cost2-mining | Second own-cost review of features/mining | #1245 | claude |
 | 53 | cost2-fishing | Second own-cost review of features/fishing | #1240 | done: PR #1241 |
 | 54 | cost2-foraging | Second own-cost review of features/foraging, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-foraging.md, one per run at most two) | open one | next |
 | 55 | cost2-performance | Second own-cost review of features/performance, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-performance.md, one per run at most two) | open one | next |
