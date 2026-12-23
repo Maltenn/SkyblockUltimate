@@ -2471,6 +2471,24 @@
           "enable": ["items.gui_scale"]
         },
         {
+          "id": "hud_fixes",
+          "title": "Vanilla HUD fixes",
+          "where": "Hub and a lobby with vanilla hearts",
+          "todo": [
+            "Swing at odd window widths with the crosshair cooldown",
+            "Enable back view. Try both views, F3 and F1",
+            "Check low hearts, regeneration and absorption"
+          ],
+          "judge": [
+            "Sharp, aligned cooldown. Only back view gains a crosshair",
+            "Still hearts blink on hits. Gold count, no extra rows",
+            "F3, F1 and SkyBlock health stay unchanged"
+          ],
+          "optional": true,
+          "features": ["qol-hud-fixes"],
+          "enable": ["performance.hud_fixes"]
+        },
+        {
           "id": "held_item",
           "title": "Held item",
           "where": "Private island and Dwarven Mines",

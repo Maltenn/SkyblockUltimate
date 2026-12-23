@@ -98,6 +98,7 @@ import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
+import io.github.maltenn.skyblockultimate.platform.render.HudFixHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
@@ -607,6 +608,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
+        HudFixHook.install(services.hudFixes());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         TeleportHook.install(services.cameraGlides(), itemHooks.bridge(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());

@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
+import io.github.maltenn.skyblockultimate.api.render.HudFixes;
 import io.github.maltenn.skyblockultimate.api.render.Screenshots;
 import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
@@ -48,6 +49,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
+import io.github.maltenn.skyblockultimate.core.render.HudFixRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenshotRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
@@ -195,6 +197,7 @@ public final class StandardServices {
     private final CameraLockRegistry cameraInput;
     private final BlockLookRegistry blockLooks;
     private final CameraViewRegistry cameraViews;
+    private final HudFixRegistry hudFixes;
     private final ScreenshotRegistry screenshots;
     private final CameraGlideRegistry cameraGlides;
     private final ZoomRegistry cameraZoom;
@@ -498,6 +501,7 @@ public final class StandardServices {
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraViews = new CameraViewRegistry(kernel.clientThread());
+        hudFixes = new HudFixRegistry(kernel.clientThread());
         screenshots = new ScreenshotRegistry(kernel.clientThread());
         cameraGlides = new CameraGlideRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
@@ -520,6 +524,7 @@ public final class StandardServices {
         services.register(CameraInput.class, cameraInput);
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraViews.class, cameraViews);
+        services.register(HudFixes.class, hudFixes);
         services.register(Screenshots.class, screenshots);
         services.register(CameraGlides.class, cameraGlides);
         services.register(CameraZoom.class, cameraZoom);
@@ -708,6 +713,7 @@ public final class StandardServices {
     public BlockLookRegistry blockLooks() { return blockLooks; }
 
     public CameraViewRegistry cameraViews() { return cameraViews; }
+    public HudFixRegistry hudFixes() { return hudFixes; }
     public ScreenshotRegistry screenshots() { return screenshots; }
     public CameraGlideRegistry cameraGlides() { return cameraGlides; }
 
