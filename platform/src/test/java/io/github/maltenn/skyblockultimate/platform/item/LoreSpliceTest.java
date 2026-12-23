@@ -24,6 +24,16 @@ class LoreSpliceTest {
     }
 
     @Test
+    void menuLinesFindTheirPlaceInUncleanedLore() {
+        // Glyphs, hard spaces and trailing blanks are gone from menu lore but not from the tooltip.
+        var lines = new ArrayList<>(List.of("Event", "Starts in: 44h", "        ", "gain 1\ue021 Sea\u00a0Creature Chance"));
+        LoreSplice.insertMenuLines(lines, List.of("Starts in: 44h", "", "gain 1 Sea Creature Chance"),
+                List.of(new Tooltips.MenuLine(0, new TooltipLine("Start", TooltipLine.GRAY))), s -> s, TooltipLine::text);
+        assertEquals("Start", lines.get(2));
+        assertEquals(5, lines.size());
+    }
+
+    @Test
     void exactMatchAfterTitleAndReverseSplice() {
         var lines = new ArrayList<>(List.of("a", "a", "b", "c", "tail"));
         var lore = List.of("a", "b", "c");

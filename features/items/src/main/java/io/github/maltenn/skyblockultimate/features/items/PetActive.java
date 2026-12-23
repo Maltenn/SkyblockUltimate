@@ -28,6 +28,7 @@ public final class PetActive implements Feature {
     private UUID owned;
     private Menu page;
     private int selected = -1;
+    private boolean profileKnown;
 
     @Override
     public void activate(FeatureContext context) {
@@ -35,6 +36,7 @@ public final class PetActive implements Feature {
         page = null;
         Values values = context.service(Values.class);
         SlotOverlays overlays = context.service(SlotOverlays.class);
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
         context.on(PetReading.class, reading -> {
             // An equip message can also switch between twins with the same published values.
             if (reading.dismissed() || reading.equals(PetReading.identity(reading.name(), reading.level(), false))) {
@@ -47,7 +49,11 @@ public final class PetActive implements Feature {
             page = change.menu().filter(m -> m.type().equals("pets")).orElse(null);
             if (page != null) selected = select(page, current(values));
         });
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+        context.own(values.observe(SkyblockValues.PROFILE_ID, next -> {
+            // After a warp the id arrives last. An open page is already this profile's.
+            boolean switched = profileKnown;
+            profileKnown = next.isPresent();
+            if (!switched) return;
             owned = null;
             page = null;
             overlays.refreshMarks();
@@ -89,8 +95,9 @@ public final class PetActive implements Feature {
             equipped = item;
         }
         if (equipped != null) {
+            // The button names the slot, also when a twin sits beside it and the server sent no uuid.
             owned = equipped.pet().map(PetIdentity::uuid).orElse(null);
-            fallback = name(equipped);
+            return equipped.slot();
         }
         if (owned == null && (fallback == null || fallback.level() <= 0 || fallback.tier().isBlank())) return -1;
         int match = -1;
