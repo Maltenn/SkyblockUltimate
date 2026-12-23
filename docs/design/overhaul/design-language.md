@@ -153,7 +153,7 @@ number (`+1.2k`, `−3`).
 
 | Token | ARGB | Use |
 | --- | --- | --- |
-| `hud_background` | `0xEB111328` (92 %, the default) | HUD cards and closed-chat backing. The opacity slider runs 30–100 % (round 11) and fades the border with it |
+| `hud_background` | `0xEB111328` (92 %, the default) | HUD cards and closed-chat backing. The opacity slider runs 30–100 % (round 11) and fades the border with it. Beside an open menu cards are solid at every setting, like the menu, so the scoreboard does not shine through |
 | `hud_border` | `0xFF2C3260` | Base of the 1 gp edge on HUD cards and the hotbar, so cards stay apart over dark caves. The glass tint (white 12 % → 2 %, 4.5.3) lies over it: 2.3 : 1 against a cave at the top, 1.7 at the bottom, where the card alone is 1.04 : 1. *Round 2 art pass: was `#343A68`, which made the frame the loudest part of the card* |
 | `hud_label` *(new)* | `0xFFB8BDE6` | HUD labels, units and card titles. Quieter than `text_secondary`, so values lead without a second weight |
 | `bar_track` | `0xFF22264A` | Empty part of a meter |

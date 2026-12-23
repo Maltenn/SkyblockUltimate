@@ -39,7 +39,7 @@ final class WardrobePanel {
                     parts.add(piece.empty() ? Ui.hint("–") : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
                 }
                 parts.add(Element.flex(Ui.value(shorten(set.label(), 15), tone)));
-                if (settings.get(Wardrobe.VALUES)) parts.add(Ui.value(total(set), tone));
+                if (settings.get(Wardrobe.VALUES) && set.total() > 0) parts.add(Ui.value(total(set), tone));
             } else parts.add(Ui.hint(set.state() == State.LOCKED ? "Locked" : "Empty"));
             var row = Element.row(Ui.ROW_GAP, parts.toArray(Element[]::new));
             shown.put(row, set);
@@ -54,7 +54,7 @@ final class WardrobePanel {
     }
 
     private static String total(StoredSet set) {
-        return set.total() <= 0 ? "+" : Format.coins(set.total()) + (set.complete() ? "" : "+");
+        return Format.coins(set.total()) + (set.complete() ? "" : "+");
     }
 
     /** The words every piece's name starts with ("Hot Crimson"), or empty when the pieces are of different sets. */
@@ -88,7 +88,7 @@ final class WardrobePanel {
                 lines.add(Ui.hint("–"));
                 continue;
             }
-            String value = !values ? "" : piece.value().isEmpty() ? "+" : Format.coins(piece.value().getAsDouble());
+            String value = !values ? "" : piece.value().isEmpty() ? "?" : Format.coins(piece.value().getAsDouble());
             if (!family.isEmpty()) {
                 lines.add(Ui.row(own(piece, family), value));
             } else {
@@ -111,9 +111,9 @@ final class WardrobePanel {
         } else for (var piece : set.pieces()) {
             if (piece.empty()) rows.add(Ui.hint("–"));
             else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? shorten(piece.name(), 15) : own(piece, family),
-                    !values ? "" : piece.value().isEmpty() ? "+" : Format.coins(piece.value().getAsDouble())));
+                    !values ? "" : piece.value().isEmpty() ? "?" : Format.coins(piece.value().getAsDouble())));
         }
-        if (values) rows.add(Ui.row("Total", total(set)));
+        if (values && set.total() > 0) rows.add(Ui.row("Total", total(set)));
         if (settings.get(Wardrobe.STATS)) {
             var stats = WardrobeStats.sum(set.pieces());
             var against = equipped.filter(s -> s.number() != set.number() && s.usable());

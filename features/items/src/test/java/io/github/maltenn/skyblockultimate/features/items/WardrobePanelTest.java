@@ -34,7 +34,9 @@ class WardrobePanelTest extends WardrobeSession {
         var selector = first.item(36).orElseThrow();
         var card = feature.hover(first, selector, false);
         assertEquals(card, feature.hover(first, first.item(27).orElseThrow(), false));
-        assertTrue(card.toString().contains("+"));
+        // Nothing here has a price: say so per piece, and no total.
+        assertTrue(card.toString().contains("text=?"));
+        assertFalse(card.toString().contains("Total"));
         assertFalse(card.toString().contains("Sea Creature Chance"));
         assertTrue(feature.hover(first, selector, true).toString().contains("Sea Creature Chance"));
         assertEquals(Element.EMPTY, feature.hover(first, first.item(53).orElseThrow(), true));
@@ -49,5 +51,6 @@ class WardrobePanelTest extends WardrobeSession {
         open(first);
         feature.panel(contents(first));
         assertEquals(100L, values.get(Wardrobe.VALUE).orElseThrow());
+        assertTrue(feature.hover(first, first.item(2).orElseThrow(), false).toString().contains("Total"));
     }
 }

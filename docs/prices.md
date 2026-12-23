@@ -384,7 +384,8 @@ slot numbers, tint, HUD, completions and menu triggers.
 Hover a dye or piece to compare the column with the equipped set. The card lists piece prices,
 total, Health, Defense, Strength, Crit Damage, Intelligence and two more stats by magnitude.
 Hold Shift for all stats. Signed lore values already include bonuses. NPC valuation applies on
-Ironman, Stranded and Bingo. A trailing + means a partial estimate. A lone + means no quote.
+Ironman, Stranded and Bingo. A trailing + means a partial estimate. A piece
+without a quote shows ?, and a set without any shows no total.
 Revisit other pages to refresh stored prices.
 
 The card shows your own character in the armor (#1161, `model`, on): your skin and skin layers, leather
