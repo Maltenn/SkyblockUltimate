@@ -88,7 +88,8 @@ public final class MenuFocus implements Feature {
         }
 
         @Override public long version() {
-            return prices.catalogVersion();
+            // An NPC shop is judged differently once the profile turns out to be Ironman, some seconds after a warp.
+            return prices.catalogVersion() * 8 + prices.valuation().ordinal();
         }
 
         @Override public OptionalDouble npc(String id) {

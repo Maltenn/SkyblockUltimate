@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.net;
 
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -13,6 +14,7 @@ import net.minecraft.client.Minecraft;
 public final class OnlineHost {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private final BackendClient backend;
+    private PrivacyDesk desk;
 
     public OnlineHost(String version, Consumer<String> log) {
         backend = new BackendClient(BackendAddress.current(),
@@ -26,11 +28,16 @@ public final class OnlineHost {
         return backend;
     }
 
-    public PrivacyDesk privacy(Path folder, Consumer<String> say, Runnable switchOff) {
-        return new PrivacyDesk(backend, folder, InstantSource.system(), say, switchOff);
+    public PrivacyDesk privacy(Path folder, Consumer<String> say, Settings settings, Runnable switchOff) {
+        desk = new PrivacyDesk(backend, folder, InstantSource.system(), say,
+                place -> settings.set(OnlineFeatures.AGREED, place), switchOff);
+        return desk;
     }
 
     public void tick(Minecraft client, boolean onSkyblock) {
+        if (desk != null && onSkyblock && client.player != null) {
+            desk.remind();
+        }
         backend.tick(onSkyblock, () -> inView(client));
     }
 

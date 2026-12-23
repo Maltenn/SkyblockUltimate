@@ -66,7 +66,7 @@ class BackendClientTest {
     void start() throws IOException {
         fake = new FakeBackend(clock);
         client = client(Optional.of(fake.address()), Duration.ofSeconds(5));
-        desk = new PrivacyDesk(client, dir, clock, said::add, () -> on.close());
+        desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> on.close());
     }
 
     @AfterEach
@@ -84,6 +84,7 @@ class BackendClientTest {
     private void switchOn() {
         on = client.start(loaded::add);
         client.lookups(true);
+        client.place().ifPresent(client::agreed);
     }
 
     /** Ticks as the game would, at a stopped clock, until it is so. */
@@ -146,6 +147,28 @@ class BackendClientTest {
     }
 
     @Test
+    void switchedOnWithoutAgreeingItSaysWhatWouldBeSentAndSendsNothing() {
+        on = client.start(loaded::add);
+        client.lookups(true);
+        client.agreed("https://another.example/");
+        everythingAtOnce();
+        assertTrue(said.contains(Kind.NOT_AGREED.text), said::toString);
+        assertEquals("on, not agreed yet", client.status());
+        said.clear();
+        desk.remind();
+        desk.remind();
+        assertEquals(3, said.size(), "once: " + said);
+        assertTrue(said.getFirst().contains(fake.address().toString()) && said.getFirst().contains("account id"),
+                said::toString);
+        assertEquals(List.of(), fake.lines());
+        assertEquals(0, fake.joins.get());
+        desk.agree();
+        assertEquals("on", client.status());
+        lookAround();
+        until(() -> fake.lines().contains(LOOKUP));
+    }
+
+    @Test
     void withoutAnAddressNothingIsEverConnected() {
         var touched = new CopyOnWriteArrayList<String>();
         client = new BackendClient(BackendAddress.current(), uri -> {
@@ -155,7 +178,7 @@ class BackendClientTest {
             touched.add("account read");
             throw new AssertionError();
         }, (id, token, server) -> touched.add("joined")), clock, log::add);
-        desk = new PrivacyDesk(client, dir, clock, said::add, () -> { });
+        desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> { });
         switchOn();
         everythingAtOnce();
         assertEquals("no address", client.status(), "nothing is deployed, so none is built in");
@@ -195,6 +218,9 @@ class BackendClientTest {
 
         kernel.settings().set(OnlineFeatures.SWITCH, true);
         kernel.features().refresh();
+        assertEquals("on, not agreed yet", client.status());
+        assertFalse(client.load("diana"));
+        kernel.settings().set(OnlineFeatures.AGREED, fake.address().toString());
         assertEquals("on", client.status());
         fake.answer("GET /v1/party/diana/listings", 200, "{\"listings\":[]}");
         assertTrue(client.load("diana"));
@@ -376,7 +402,7 @@ class BackendClientTest {
     void backsOffWhenTheServerIsAwayAndTheGameNeverWaits() {
         client.shutdown();
         client = client(Optional.of(fake.address()), Duration.ofMillis(300));
-        desk = new PrivacyDesk(client, dir, clock, said::add, () -> on.close());
+        desk = new PrivacyDesk(client, dir, clock, said::add, client::agreed, () -> on.close());
         switchOn();
         client.watch();
         inView = List.of(OTHER);

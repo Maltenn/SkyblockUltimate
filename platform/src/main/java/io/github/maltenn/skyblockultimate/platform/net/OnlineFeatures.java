@@ -24,7 +24,19 @@ public final class OnlineFeatures {
     public static final Setting<Boolean> SWITCH = Setting.toggle("online.account.enabled", false);
     public static final Setting<Boolean> COSMETICS = Setting.toggle("online.account.cosmetics", true);
 
+    /**
+     * The address the player agreed to with {@code /sbu privacy agree}. Not on the settings screen. Without it the
+     * switch alone sends nothing, so one switched on early does not start sending the day a service opens.
+     */
+    static final Setting<String> AGREED = Setting.text("online.account.agreed", "");
+
     private OnlineFeatures() {
+    }
+
+    /** After an account was deleted: off, and a new account needs a new agreement. */
+    public static void forget(Settings settings) {
+        settings.set(AGREED, "");
+        settings.set(SWITCH, false);
     }
 
     public static ModuleDescriptor module(Supplier<BackendClient> backend) {
@@ -33,6 +45,8 @@ public final class OnlineFeatures {
             var settings = context.service(Settings.class);
             var listings = context.own(context.service(Values.class).publish(PartyFinder.LISTINGS));
             context.own(client.start(listings::set));
+            client.agreed(settings.get(AGREED));
+            context.own(settings.onChange(AGREED, client::agreed));
             client.lookups(settings.get(COSMETICS));
             context.own(settings.onChange(COSMETICS, client::lookups));
         };

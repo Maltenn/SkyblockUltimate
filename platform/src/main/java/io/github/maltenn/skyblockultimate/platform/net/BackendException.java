@@ -9,6 +9,7 @@ final class BackendException extends Exception {
 
     enum Kind {
         OFF("Online features are off."),
+        NOT_AGREED("Nothing sent. /sbu privacy says what is sent and how to agree."),
         NO_ADDRESS("There is no online service yet."),
         STOPPED("Online features were switched off before the answer came."),
         AWAY("The online service does not answer. Try again later."),
