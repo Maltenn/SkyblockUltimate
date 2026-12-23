@@ -645,6 +645,8 @@
   "skyblockultimate.feature.items.storage": "Storage search",
   "skyblockultimate.feature.items.storage.desc": "Finds an item on every backpack and Ender Chest page. Anywhere with /sbu storage.",
   "skyblockultimate.feature.items.storage.words": "find where is my item backpack bp ender chest echest ec vault overlay browser page buttons tabs rift storage /storage search all bags",
+  "skyblockultimate.setting.items.storage.grid": "Every page at once",
+  "skyblockultimate.setting.items.storage.grid.desc": "What /sbu storage opens with. Off: a list. Its button switches too.",
   "skyblockultimate.setting.items.storage.panel": "Show what it finds",
   "skyblockultimate.setting.items.storage.panel.desc": "While the search box over a storage menu holds words.",
   "skyblockultimate.setting.items.storage.buttons": "Page buttons",

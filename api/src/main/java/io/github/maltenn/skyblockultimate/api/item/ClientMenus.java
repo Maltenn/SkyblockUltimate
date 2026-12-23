@@ -42,6 +42,10 @@ public interface ClientMenus {
         default Optional<String> searchText() { return Optional.empty(); }
         /** The player changed the box's text. */
         default void search(String text) {}
+        /** Shown in place of the chest while present, with the same search, clicks and commands. */
+        default Optional<ItemPages> pages() { return Optional.empty(); }
+        /** The tooltip of an item on one of the {@link #pages}, asked when it is pointed at. */
+        default Optional<ItemTip> tip(int page, int place) { return Optional.empty(); }
         /** Called once when the screen is dismissed or replaced. */
         void closed();
     }

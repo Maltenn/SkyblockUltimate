@@ -381,6 +381,11 @@ public final class MinecraftPainter implements Painter {
 
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
+        int other = itemId.indexOf('|');
+        if (other >= 0) {
+            ItemStack known = lookup(itemId.substring(0, other));
+            return known.isEmpty() ? lookup(itemId.substring(other + 1)) : known;
+        }
         if (itemId.startsWith(PET)) {
             Optional<String> skin = skins.skin(itemId);
             return skin.isPresent()

@@ -27,7 +27,10 @@ public interface Painter {
         text(text, x, y, TextStyle.of(scale, bold), argb, shadow);
     }
 
-    /** Draws an item icon of the given size. Unknown ids draw a placeholder. */
+    /**
+     * Draws an item icon of the given size. Unknown ids draw a placeholder, unless another id follows after
+     * a bar: {@code SOME_NEW_SWORD|minecraft:iron_sword}.
+     */
     void item(String itemId, float x, float y, float size);
 
     /** Limits drawing to a rectangle until the matching {@link #popClip()}. Clips nest by intersection. */

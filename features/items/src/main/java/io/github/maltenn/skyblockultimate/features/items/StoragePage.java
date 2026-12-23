@@ -41,8 +41,16 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
             return new Slot(index, itemId, skyblockId, count, name, soulbound, details, tip);
         }
 
-        /** What to draw it with: pets share the id {@code PET}, their price key tells which one it is. */
+        /**
+         * What to draw it with: pets share the id {@code PET}, their price key tells which one it is. The
+         * plain item follows, for one the item list does not know.
+         */
         String icon() {
+            String known = known();
+            return known.equals(itemId) ? known : known + "|" + itemId;
+        }
+
+        private String known() {
             return details.map(Details::priceKey).filter(key -> skyblockId.filter("PET"::equals).isPresent()
                             && key.indexOf(';') > 0).map(key -> "PET:" + key.substring(0, key.indexOf(';')))
                     .or(this::skyblockId).orElse(itemId);
