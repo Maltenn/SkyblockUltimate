@@ -43,14 +43,15 @@ final class LoreSplice {
         return List.copyOf(projected);
     }
 
-    /** ItemLore emits its styled objects directly. Equal text alone cannot prove the lore is present. */
+    /**
+     * Removes the hidden lines above the lore. The whole lore must follow the title unbroken. Compare by value:
+     * ItemLore.styledLines() is a lazy view that builds new components on every read, so identity never matches.
+     */
     static <T> void removeVanilla(List<T> lines, List<T> styled, List<T> hide) {
         if (hide.isEmpty() || styled.isEmpty()) return;
-        for (int start = 1; start <= lines.size() - styled.size(); start++) {
-            if (lines.get(start) != styled.getFirst()) continue;
-            for (int i = 1; i < styled.size(); i++) {
-                if (lines.get(start + i) != styled.get(i)) return;
-            }
+        var lore = List.copyOf(styled);
+        for (int start = 1; start <= lines.size() - lore.size(); start++) {
+            if (!lines.subList(start, start + lore.size()).equals(lore)) continue;
             for (int i = start - 1; i > 0; i--) {
                 if (hide.contains(lines.get(i))) lines.remove(i);
             }
