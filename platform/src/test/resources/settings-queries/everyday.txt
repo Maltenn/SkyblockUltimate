@@ -58,6 +58,7 @@ why am i lagging > everyday.connection
 lag > everyday.connection
 ability cooldown > everyday.cooldowns
 when can i use my ability again > everyday.cooldowns
+chicken head egg timer > everyday.cooldowns
 legion > everyday.distance_enchants
 bobbin time > everyday.distance_enchants
 god potion > everyday.effects

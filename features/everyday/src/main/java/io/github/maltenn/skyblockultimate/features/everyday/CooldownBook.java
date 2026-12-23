@@ -52,6 +52,13 @@ final class CooldownBook {
         return entry;
     }
 
+    /** The server just reported a use, so a new cycle starts even if ours still runs. Teaches nothing. */
+    Entry confirm(String ability, String itemId, double seconds, long now) {
+        Entry entry = new Entry(ability, itemId, now, now + Math.round(seconds * 1000));
+        timers.put(ability, new Cycle(entry, 0, Source.SERVER, key(ability)));
+        return entry;
+    }
+
     Entry correct(String ability, double secondsLeft, long now) {
         return correct(ability, "", secondsLeft, now);
     }

@@ -1454,7 +1454,10 @@ longer do it, and the marks go away. Nothing shows before `Start Excavator` or a
 marks only, every click is yours.
 
 **Settings** under `mining.fossil_solver.`: `panel` (on) for the card, `shade` (off) for a faint tint on other
-tiles at least three quarters as likely as the marked one.
+tiles at least three quarters as likely as the marked one. `hide_dirt` (off) removes the tooltip of undug tiles
+during a dig, `hide_tiles` (off) that of every tile: dirt, fossil and empty. The card then also shows the progress,
+so nothing the tooltip told is lost. With the card off, or while it says `No known fossil fits`, the tooltips stay,
+because only they tell the charges then. The start screen, the finished board and your own inventory keep theirs.
 
 **What it knows.** Six fossils can lie in the ground in 204 ways: Tusk (8 tiles), Webbed (10), Clubbed (11),
 Spine (12), Footprint (13) and Ugly (16). Shapes and allowed turns are data from Skyblocker 6.12.0-beta.3
@@ -1503,6 +1506,8 @@ Under `mining.fossil_solver_` use `slot` (0 to 53), `chance` and `finish` in per
 
 - Record a whole dig: pane colours, the order of the slot and lore updates, and whether progress counts up per tile.
 - Check whether the menu reopens between digs and what it shows after the last charge.
+- Check which panes empty tiles use. `hide_tiles` covers every colour of stained glass pane.
+- In a window too small for any card beside the menu, the tooltips hide although the card has no room.
 - Count which fossils turn up, to replace the equal odds.
 
 

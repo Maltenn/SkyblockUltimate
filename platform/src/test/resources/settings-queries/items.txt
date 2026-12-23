@@ -131,6 +131,7 @@ sharing changes in chat > items.exp_share
 pet leveling profit > items.pet_leveling
 best pet to level for money > items.pet_leveling
 fann > items.pet_leveling
+line when a pet levels up > items.pet_leveling
 pet xp to 100 > items.pet_xp
 how much xp does my pet need > items.pet_xp
 best power stone > items.power_stones
@@ -241,3 +242,5 @@ shortbow cooldown overlay > items.shortbow_overlay
 white flash on terminator > items.shortbow_overlay
 melody harp numbers > items.harp
 hide note tooltips > items.harp
+stranded npcs > items.island_npcs
+place npc on island > items.island_npcs

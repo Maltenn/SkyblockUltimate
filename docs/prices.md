@@ -167,7 +167,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
-| `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
+| `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
@@ -1087,7 +1087,23 @@ by coins per skill XP. Only Picks applies pet XP factors such as Reindeer's 2×.
 
 Under `items.pet_leveling.`, `enabled`, `tooltip` (its lines wait for Shift), `picks` and `maxed_chat`
 default on. `panel` defaults off: Menu value has that side of the Pets menu. Each section shows up to `rows` (6 by default, 1–12). `maxed_title` defaults off.
+`levels` (off) adds the line below for levels from `levels_from` (80 by default, 2–199).
 This is a SAFE, display-only SkyBlock feature.
+
+### Level lines
+
+Hypixel already prints each level in chat. With `levels` on, a level from `levels_from` up is also one
+small line above the action bar for three seconds, which adds what the chat line leaves out:
+`Blue Whale 90 · 13.7M XP to 100 · 4h 34m`.
+
+- **XP left** counts from the start of the new level, so it may be slightly high after a big gain. It
+  needs a certain rarity: the active pet's, or that of a pet seen in one rarity only (inventory or Pets).
+  A type seen in two rarities, also after a Kat upgrade, shows no XP unless it is the active pet.
+- **Time** appears for the active pet once its XP rate is measured.
+- **Several gains** within three seconds (Exp Share, fast leveling) share the line, newest last and one
+  entry per pet type: `Bee 12 · Blue Whale 41`. XP left returns when one pet is alone on it.
+- **The maximum** never gets this line. It stays with `maxed_chat` and `maxed_title`. Golden, Jade and Rose
+  Dragons end at 200, so their 100 is an ordinary level, also under the name "Golden Dragon Egg".
 
 ### Values and triggers
 
@@ -1098,13 +1114,15 @@ This is a SAFE, display-only SkyBlock feature.
   `net` and `gain`. Unknown tier is empty and unknown amounts are zero. The local chat line
   shows net proceeds when known and gain over level 1 when available. The plain level-up line
   must name the active pet or a type seen in inventory or Pets. Active rarity takes priority,
-  then the highest-level copy seen. Up to 200 tiers persist per profile in the `seen` label.
+  then the highest-level copy seen. Up to 200 tiers persist per profile in the `seen` label, and
+  the types seen in more than one rarity in `mixed`.
 
 ### Not verified yet
 
 Use `/sbu record` for a level-up and one reaching 100. Check plain text, a skinned pet's ✦
 and other mods' rewrites. Record /pets to check slot `petInfo` for `exp` and `tier` and check
-the card beside tooltips. After the data release, verify Picks' `+100` keys against level 100
+the card beside tooltips. Check the wording for an unhatched dragon (with or without "Egg") and
+for pets leveled by Exp Share. After the data release, verify Picks' `+100` keys against level 100
 Auction House listings.
 
 ### Not done yet
@@ -4342,3 +4360,22 @@ for rounding. “Soon!” means about five seconds.
 
 The first lore line in slot 4 identifies the menu. Its variable title and exact component
 cost wording still need a recording. Use the optional City Project step in the Hub playtest.
+
+## Island NPCs (items.island_npcs)
+
+On a Stranded profile, the **Island NPCs** menu tints each NPC you can still place green and adds a
+**+**. One small line beside the menu says how many are left ("3 NPCs to place"). Marks and count
+follow the menu, so an NPC you place loses its mark at once. With none left, nothing shows.
+
+An NPC counts as placeable when its last line is `Click to set the location of this NPC!` or
+`location!`, and as placed when any line gives its `Location: [x, y, z]`, negative numbers included.
+
+Any other profile mode in the sidebar (Ironman, Bingo) keeps the menu plain. The last mode seen is
+remembered for the profile through warps, until the game closes. A normal profile has no mode line,
+which looks the same as a line not read yet. In that case the exact menu title and lore decide,
+because the only known reader of this menu uses it on Stranded profiles.
+
+The feature and **Count beside the menu** start on: both appear only in this one menu, only while
+there is something to do, and without a sound or banner. The lore wording comes from SkyHanni's
+patterns, which have no example strings, so it needs a recording from a Stranded profile. Use the
+optional Island NPCs step of the playtest.

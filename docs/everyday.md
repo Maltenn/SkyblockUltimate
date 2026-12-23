@@ -1133,6 +1133,15 @@ cannot distinguish cooldown from time spent waiting. Dungeon observations use se
 or Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
 Leaving SkyBlock drops running timers.
 
+**Chicken Head.** `You laid an egg!` starts an `Egg` row of five seconds (the hat's lore) with
+item `CHICKEN_HEAD`, the same values and the same triggers. It counts only while the head is
+worn (`skyblock.armor_helmet`). Until the helmet has been read, for a moment after joining, the
+line starts and hides nothing. Every egg line is proof of a new egg, so one that comes early
+starts the timer over. A warp starts nothing and drops a running egg timer.
+Five seconds is above `min_seconds` (1), so the row shows, and below `alert_min_seconds` (10), so
+title and sound skip eggs even when they are on: an alert every five seconds is noise. Lower
+`alert_min_seconds` to 5 to hear them, or use a rule on `cooldowns.ready`, which always fires.
+
 Rules read `cooldowns.active` (Long count), `cooldowns.next_name` (String, empty when idle)
 and `cooldowns.next_seconds_left` (Double, zero when idle). `cooldowns.state` is the immutable
 `api.item.AbilityCooldowns.COOLDOWNS` snapshot, updated on start, correction and expiry.
@@ -1152,6 +1161,7 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
 | `max_rows` | 5 | Visible rows (1–10) |
 | `include_pickaxe` | true | Include the mining timer when available |
 | `click_detection` | true | Estimate no-mana uses from clicks |
+| `hide_egg_chat` | false | Hide `You laid an egg!` while the Chicken Head is worn |
 | `learned` | empty | Hidden `name=seconds;...` observations |
 
 ### Unverified
@@ -1163,6 +1173,7 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
   and `No more charges, next one in 1.5s!`.
 - Identify no-mana items and test refused clicks, which can still start a speculative timer.
 - Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
+- Check that a second egg is possible exactly five seconds after the first.
 - Follow up separately on Ragnarok casting and cancellation phases.
 
 [Ability cooldowns on slots](prices.md#ability-cooldowns-on-slots-365) uses the same timers for item bars, menu text, tooltips and held values.
