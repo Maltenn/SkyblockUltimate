@@ -208,11 +208,30 @@ final class SlotLabelPatterns {
             "item.slot_label.toolkit", "Part of a Toolkit!",
             ".*Part of a Toolkit!.*", "Part of a Toolkit!", "Part of a Toolkit! ");
 
+    /**
+     * Source: SkyHanni BrewingStandOverlay.kt (a name holding " or " is the instruction of an idle stand);
+     * OBSERVED. SkyHanni gives no full name, so the examples are made up.
+     */
+    static final TextPattern BREW_IDLE = TextPattern.anchored(
+            "menu.slot_label.brew_idle", " or ", ".* or .*",
+            "Place a potion or ingredient", "Add bottles or an ingredient to start");
+    /**
+     * Source: no reference; UNVERIFIED. SkyHanni BrewingStandOverlay.kt draws the progress slot's name without
+     * reading it. Only a time that is clearly what is left: a total ("Brewing Time: 20s") must not match.
+     */
+    static final TextPattern BREW_TIME = TextPattern.of(
+            "menu.slot_label.brew_time",
+            "(?i)(?:Brewing[ .:(]*|(?:Time )?(?:Left|Remaining): )?"
+                    + "(?:(?:(?<minutes>[0-9]{1,2})m )?(?<seconds>[0-9]{1,2})(?:[.][0-9])? ?s(?:econds?)?"
+                    + "|(?<clock>[0-9]{1,2}):(?<rest>[0-5][0-9]))\\)?(?: (?:left|remaining))?[.!]?",
+            "12s", "Brewing... 12s", "Time Left: 1m 5s", "Time Remaining: 0:12", "8.5s remaining", "12 seconds left");
+
     static final List<TextPattern> ALL = List.of(
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
             VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_KILLS, BESTIARY_COMPLETE, UPGRADE_MENU,
             UPGRADE_TIER, TUNING_STAT, TUNING_UNASSIGNED, GUIDE, GUIDE_MARK, STONE_LEARNED,
             UPGRADE_STATE, DUNGEON_MENU, CLASS_LEVEL, CATACOMBS, LEVEL_SUFFIX,
             BAZAAR_BOOK, CHIP_MENU, CHIP_LEVEL, ESSENCE_MENU, ESSENCE_OWNED, CHOOSE_PET, PET_LEVEL,
-            PET_EXCEPTION, BINGO_CARD, BINGO_DONE, BINGO_RANK, TOOLKIT);
+            PET_EXCEPTION, BINGO_CARD, BINGO_DONE, BINGO_RANK, TOOLKIT,
+            BREW_IDLE, BREW_TIME);
 }

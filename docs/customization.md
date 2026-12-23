@@ -2405,6 +2405,10 @@ Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
 
+Brewing Stand (`items.slot_text.brewing`, on) shows the time left on the progress slot and a narrow
+panel with the ingredient and the right bottle, only while the stand brews. See
+[Brewing Stand](prices.md#brewing-stand).
+
 ### Piggy Bank and opened minions
 
 `items.piggy_bank.enabled` starts on for one delayed repair line. Under `items.minion_helper`,

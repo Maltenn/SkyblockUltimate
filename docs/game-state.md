@@ -575,6 +575,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fairy_souls` | verified | testkit recordings/live · `Fairy Souls Guide` |
 | `menu.enchant_item` | verified | testkit recordings/live · `Enchant Item` |
 | `menu.anvil` | verified | testkit recordings/live · `Anvil` |
+| `menu.brewing_stand` | observed | SkyHanni BrewingStandOverlay.kt · `Brewing Stand` |
 | `menu.npc_shop` | observed | Skyblocker ItemProtection.java · Container button or lore, e.g. `Sell Item`, `Sell Inventory`, `Click to buyback!` |
 | `menu.sell_all` | observed | Skyblocker ItemProtection.java · `Sell Inventory`, `Sell All` |
 | `menu.salvage` | observed | SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java · `Salvage Items` |
@@ -2419,6 +2420,8 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.bingo_done` | observed | `GOAL REACHED` · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `menu.slot_label.bingo_rank` | observed | `You were the 3rd to` (rank made up) · SkyHanni ItemDisplayOverlayFeatures.kt |
 | `item.slot_label.toolkit` | observed | `Part of a Toolkit!` · Skyblocker HuntingToolkitIndicatorAdder.java |
+| `menu.slot_label.brew_idle` | observed | any name with ` or ` (the examples are made up) · SkyHanni BrewingStandOverlay.kt |
+| `menu.slot_label.brew_time` | unverified | no reference · `12s`, `Brewing... 12s`, `Time Left: 1m 5s`. Playtest `brewing`. |
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |

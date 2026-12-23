@@ -2567,6 +2567,7 @@ apply only to the menu's own slots and can cover an item label there.
 | Edition number | Up to 9999 and never rounded, gold below 1000 |
 | Enchanted book, top left | The enchantment in up to three letters, ultimates in pink: `Sha`, `FS`, `Wse`. Single-enchant books and Bazaar books |
 | Hunting Toolkit tool, top left | Red ❒ when the lore says the tool is part of a toolkit |
+| Brewing Stand | Time left in aqua on the progress slot, for example `12s` or `1:05`, only while it brews |
 | Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
 
 ### Settings
@@ -2574,8 +2575,8 @@ apply only to the menu's own slots and can cover an item label there.
 Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `kuudra_key`,
 `dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
 Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
-`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`
-and `bingo_rank`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
+`community_upgrades`, `dungeon_levels`, `chip_level`, `essence_shop`, `essence_owned`, `autopet_level`,
+`bingo_rank` and `brewing`. More item switches: `dungeon_head`, `edition`, `book_name` and `toolkit`. Bazaar books
 share `book_level` and `book_name`. Only `community_upgrades`
 defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
 Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
@@ -2589,6 +2590,21 @@ enchantments apart. A new enchantment gets a name by the rule and could clash un
 
 Dungeon item quality (`items.dungeon_quality`), HotM, HotF and crop milestones have their labels in
 their own features. The manager owns the Prices and items comparison summary.
+
+### Brewing Stand
+
+`items.slot_text.brewing` (on by default) works only in the menu titled exactly `Brewing Stand`, on SkyBlock.
+While the stand brews, the progress slot (21) carries the time left, and a panel beside the menu, at most
+120 pixels wide, names the ingredient (slot 13) and the right bottle (slot 42). Long names wrap between
+words. A name with " or " is the instruction of an idle stand: then nothing shows. Potions keep their own
+level label (`potion_level`).
+
+The title, the three slots and the " or " rule come from SkyHanni `BrewingStandOverlay.kt`, which draws the
+full names over the slots. Skyblocker, SBO, SkyOcean and Skysoft have nothing for this menu (Skysoft only
+lists vanilla brewing recipes). No reference and no recording shows the progress slot's text while brewing, so
+the time forms (`menu.slot_label.brew_time`) are UNVERIFIED. If the time is not recognised, the slot stays
+clean and the panel shows the slot's own name instead. A total such as `Brewing Time: 20s` is not read as time
+left. Nothing announces the end of a brew. Playtest step `brewing`; `/sbu guide` lists the menu too.
 
 ### Not verified yet
 

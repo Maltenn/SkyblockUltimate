@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.Optional;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import java.util.Map;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -20,6 +22,7 @@ import java.util.regex.Matcher;
  * A short number on item slots in menus (roadmap M2, items 2): dungeon stars, pet level, the level
  * of a single-enchantment book, minion tier, potion level and the year of a New Year Cake. Each kind
  * has its own switch. The top left corner names a single-enchantment book and marks Hunting Toolkit tools.
+ * A Brewing Stand at work also gets a narrow panel with the names that do not fit a slot.
  */
 @RegisterFeature(id = "items.slot_text")
 public final class SlotText implements Feature {
@@ -61,6 +64,7 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> BINGO_PLACE = Setting.toggle("items.slot_text.bingo_rank", true).more();
     public static final Setting<Boolean> BOOK_NAME = Setting.toggle("items.slot_text.book_name", true);
     public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true).more();
+    public static final Setting<Boolean> BREWING = Setting.toggle("items.slot_text.brewing", true).more();
 
     static final int GOLD = 0xFFAA00;
     static final int RED = 0xFF5555;
@@ -88,6 +92,10 @@ public final class SlotText implements Feature {
         var labels = context.own(new SlotLabelRegistration(() -> overlays.addMenuSlots(context.featureId(),
                 (slot, menu) -> SlotLabels.menu(slot, menu, settings))));
         labels.watch(context, settings);
+        MenuPanels panels = context.service(MenuPanels.class);
+        context.own(panels.add(context.featureId(), contents -> settings.get(BREWING)
+                ? contents.menu().map(BrewingStand::panel).orElse(Element.EMPTY) : Element.EMPTY));
+        context.own(settings.onChange(BREWING, ignored -> panels.refresh()));
     }
 
     static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings) {

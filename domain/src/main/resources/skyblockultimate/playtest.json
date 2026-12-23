@@ -2231,6 +2231,25 @@
           "optional": true
         },
         {
+          "id": "brewing",
+          "title": "Brewing Stand labels",
+          "where": "Your island, a Brewing Stand",
+          "todo": [
+            "Open an idle Brewing Stand, hover the middle progress slot",
+            "Start a brew and hover the progress slot while it runs",
+            "Keep the menu open until the brew ends"
+          ],
+          "judge": [
+            "Nothing extra shows while the stand is idle",
+            "The time on the progress slot matches its tooltip",
+            "The small panel names the ingredient and the right bottle",
+            "Everything goes away when the brew ends"
+          ],
+          "features": ["item-brewing-labels"],
+          "enable": ["items.slot_text"],
+          "optional": true
+        },
+        {
           "id": "profile_icons",
           "title": "Profile icons in chat",
           "where": "Hub (busy lobby)",

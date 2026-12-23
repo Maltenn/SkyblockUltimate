@@ -151,6 +151,8 @@ public final class MenuTypes {
             verified("enchant_item", "Enchant Item", "Enchant Item"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("anvil", "Anvil", "Anvil"),
+            /* Source: SkyHanni BrewingStandOverlay.kt; OBSERVED */
+            observed("brewing_stand", "SkyHanni BrewingStandOverlay.kt", "Brewing Stand", "Brewing Stand"),
             /* Source: SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java; OBSERVED (pattern in GuardMenus) */
             new Type("salvage", GuardMenus.SALVAGE, Confidence.OBSERVED, "SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java"),
             /* Source: SkyHanni TradeValue.kt; OBSERVED (pattern in GuardMenus) */
