@@ -1653,6 +1653,10 @@ Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+
+Set `world.ordered_route.height_weight` (0–10, default 1) to scale vertical travel in
+`/sbu route optimize <name>`. Walking still uses `ignore_height`. To make a smaller
+check route in the original order, use `/sbu route structure <name> <stops>`.
 Races publish `world.race_name`, `world.race_millis`, `world.race_stop`, `world.race_stops`, `world.race_delta_millis`, `world.race_best_millis`, `world.descent_layer`, `world.descent_area` and `world.races_card`. Triggers are `world.race_started`, `world.race_finished`, `world.race_ended`, `world.race_learned` and `world.descent_done`.
 Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 

@@ -6065,8 +6065,24 @@ the latest ten reaches, available after three.
 | `/sbu route restart` | Forget this walk and begin again |
 | `/sbu route reverse`, `loop` | Switch the settings of the same name |
 | `/sbu route auto` | Back to the nearest route |
+| `/sbu route optimize <name>` | Try a shorter loop from the same first numbered stop. Shows both lengths and blocks saved. No improvement leaves the list alone |
+| `/sbu route structure <name> <stops>` | Average consecutive groups into a check route. Choose at least two stops and fewer than the original count |
 
 `/sbu key set 1 sbu route next` makes a skip key. A name that is not on this island changes nothing.
+
+Both tools leave the original and your selection alone. Tab completes names with spaces.
+To follow a route whose name starts with a command word, use `/sbu route use optimize`
+or `/sbu route use structure`. Copies add **short** or **check**, then a number if needed.
+Names are shortened to fit 32 characters including the stop number. Even a lone numbered
+waypoint reserves its group name. A copy that would exceed 2,048 saved points on this
+island is refused in full.
+
+Optimize compares straight lines including the return leg, even with walking loops off.
+It tries nearest neighbours, keeps the better starting order, then reverses sections to
+shorten the loop. It checks up to 160,000 pairs and reports the limit if it finds no gain.
+This is an estimate without terrain or obstacles. Colours and marks move with each stop.
+Structure splits the whole route into groups differing by at most one stop and rounds
+their average coordinates to blocks. Each group keeps its first stop's colour and mark.
 
 ### Settings
 
@@ -6078,6 +6094,7 @@ Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
 | `start` | `nearest` | Start at the nearest stop or `first` in the walking direction when no progress is saved |
 | `radius` | 3 | Arrival distance in blocks (1–16) |
 | `ignore_height` | off | Measure horizontally |
+| `height_weight` | 1 | Optimize only. Multiply vertical distances by 0–10 before measuring each leg. Use 0 for horizontal distance or 2.5 to favour flatter paths |
 | `catch_up` | 3 | Extra stops to check (0–10) |
 | `resync` | on | Recover after moving farther along or back |
 | `loop`, `reverse` | on, off | Wrap at the end or finish, and choose descending order |

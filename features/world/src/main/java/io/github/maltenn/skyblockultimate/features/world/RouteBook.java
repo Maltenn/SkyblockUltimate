@@ -24,15 +24,18 @@ final class RouteBook {
         return key.startsWith("race ") || key.equals("deep caverns descent");
     }
 
-    private static String fold(String name) {
-        return name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    private static final Pattern SPACE = Pattern.compile("\\s+");
+    private static final Pattern TRAILING = Pattern.compile("[\\s#:]+$");
+
+    static String fold(String name) {
+        return SPACE.matcher(name.strip()).replaceAll(" ").toLowerCase(Locale.ROOT);
     }
 
     static Optional<Parsed> parse(String text) {
         var match = NUMBERED.matcher(text.strip());
         if (!match.matches()) return Optional.empty();
         int number = Integer.parseInt(match.group(2));
-        String name = match.group(1) == null ? "" : match.group(1).replaceFirst("[\\s#:]+$", "");
+        String name = match.group(1) == null ? "" : TRAILING.matcher(match.group(1)).replaceFirst("");
         return number == 0 ? Optional.empty()
                 : Optional.of(new Parsed(fold(name), name.isEmpty() ? "Route" : name, number));
     }
