@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.combat.BestiaryPattern
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -13,6 +14,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, OptionalInt milestone,
                     boolean progressHidden, List<String> variants, Map<Integer, String> slots) {
@@ -25,6 +27,51 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
     }
 
     static Optional<BestiaryPage> read(Menu menu, long now) {
+        return new Reader().read(menu, now);
+    }
+
+    /**
+     * Reads pages and remembers what each item said, since a page repaints with one count changed and is opened again
+     * with none. Client thread only.
+     */
+    static final class Reader {
+        private static final int LIMIT = 128;
+
+        /** One item's meaning under a category; {@code family} still has the time of its first read. */
+        private record Kept(List<String> lore, String category, boolean variants, Lore read, Optional<Family> family) {}
+
+        private final Map<String, Kept> kept = new HashMap<>();
+        private final LoreMatchers patterns = new LoreMatchers();
+        private Pattern[] inForce = {};
+
+        Optional<BestiaryPage> read(Menu menu, long now) {
+            if (!LoreMatchers.unchanged(inForce)) {
+                inForce = LoreMatchers.inForce();
+                kept.clear();
+            }
+            if (kept.size() > LIMIT) kept.clear();
+            return page(menu, now, this);
+        }
+
+        private Kept item(MenuItem item, String category, boolean variants, long now) {
+            Kept known = kept.get(item.name());
+            if (known != null && known.variants == variants && known.category.equals(category)
+                    && known.lore.equals(item.lore())) return known;
+            var lore = new Lore();
+            lore.read(item.lore(), patterns);
+            Optional<Family> family = Optional.empty();
+            try {
+                if (!lore.area) family = lore.family(item.name(), variants ? "" : category, now, patterns);
+            } catch (ArithmeticException | IllegalArgumentException ignored) {
+                // Without its family the item still tells what kind of page this is.
+            }
+            known = new Kept(item.lore(), category, variants, lore, family);
+            kept.put(item.name(), known);
+            return known;
+        }
+    }
+
+    private static Optional<BestiaryPage> page(Menu menu, long now, Reader reader) {
         String title = menu.title().strip();
         var match = TITLE.compiled().matcher(title);
         boolean named = match.matches();
@@ -32,7 +79,7 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         boolean evidence = named && "Bestiary".equals(match.group("parent"));
         String category = named && match.group("category") != null ? match.group("category") : "";
         if (menu.items().isEmpty() && !evidence) return Optional.empty();
-        var patterns = new LoreMatchers();
+        var patterns = reader.patterns;
         var variantNames = new LinkedHashSet<String>();
         for (MenuItem item : menu.items()) {
             var variant = patterns.variant.match(item.name());
@@ -51,8 +98,8 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 continue;
             }
             try {
-                var lore = new Lore();
-                lore.read(item.lore(), patterns);
+                var read = reader.item(item, category, variants, now);
+                var lore = read.read;
                 evidence |= lore.evidence;
                 hidden |= lore.hidden;
                 if (lore.area) {
@@ -60,10 +107,10 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 } else {
                     if (variants && item.slot() != 4) continue;
                     if (!variants && item.slot() == 4 && !category.isEmpty() && !lore.evidence) continue;
-                    lore.family(item.name(), variants ? "" : category, now, patterns).ifPresent(family -> {
-                        families.add(family);
-                        slots.put(item.slot(), family.key());
-                    });
+                    if (read.family.isEmpty()) continue;
+                    var family = read.family.get();
+                    families.add(family.readAt() == now ? family : family.readAt(now));
+                    slots.put(item.slot(), family.key());
                 }
             } catch (ArithmeticException | IllegalArgumentException ignored) {
                 // A malformed amount or numeral cannot invalidate the other slots.
@@ -76,7 +123,6 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 List.copyOf(variantNames), Map.copyOf(slots)));
     }
 
-    // One set per menu read. A new page picks up pattern overrides and retains no previous lore.
     private static final class LoreMatchers {
         final LineMatcher variant = new LineMatcher(VARIANT);
         final LineMatcher milestone = new LineMatcher(MILESTONE);
@@ -90,6 +136,19 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         final LineMatcher bonus = new LineMatcher(MAGIC_FIND);
         final LineMatcher locked = new LineMatcher(LOCKED);
         final LineMatcher hidden = new LineMatcher(HIDDEN);
+        private static final List<TextPattern> USED = List.of(VARIANT, MILESTONE, FAMILY, FRACTION, FAMILIES, NEXT,
+                OVERALL, KILLS, CAP, MAGIC_FIND, LOCKED, HIDDEN);
+
+        static Pattern[] inForce() {
+            return USED.stream().map(TextPattern::compiled).toArray(Pattern[]::new);
+        }
+
+        /** Whether these are still the expressions in force, or a correction arrived. */
+        static boolean unchanged(Pattern[] before) {
+            if (before.length != USED.size()) return false;
+            for (int i = 0; i < before.length; i++) if (before[i] != USED.get(i).compiled()) return false;
+            return true;
+        }
     }
 
     private static final class Lore {

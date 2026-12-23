@@ -220,4 +220,41 @@ class KuudraKeysTest {
         assertTrue(missing.isEmpty());
         assertTrue(values.get(LINE).isEmpty());
     }
+
+    /** A purse change that changes nothing shown is skipped, so what follows must still use the newest purse. */
+    @Test
+    void everyPurseChangeThatShowsArrives() {
+        var purse = values.publish(SkyblockValues.PURSE);
+        purse.set(50_000_000L);
+        settings.set(TARGET, "basic");
+        snapshot(KeyTier.STAR, KeyTier.STAR, KeyFaction.BARBARIAN.id, KeyFaction.BARBARIAN.id, KeyFaction.BARBARIAN.id);
+        shop("154,000");
+        assertEquals(1L, values.get(AFFORDABLE).orElseThrow());
+        assertFalse(panel().contains("coins"), this::panel);
+        // The shop lists every tier, also those that are not the chosen one.
+        settings.set(TARGET, "hot");
+        purse.set(100_000L);
+        assertTrue(panel().contains("-54k coins"), this::panel);
+        purse.set(99_000L);
+        assertTrue(panel().contains("-55k coins"), this::panel);
+        settings.set(TARGET, "basic");
+        game.accept(new Facts.MenuClosed(1));
+        purse.set(900_000L);
+        assertEquals(1L, values.get(AFFORDABLE).orElseThrow());
+        int before = ready.size();
+        purse.set(153_999L);
+        assertEquals(0L, values.get(AFFORDABLE).orElseThrow());
+        assertEquals("1 coins", values.get(MISSING).orElseThrow());
+        purse.set(153_000L);
+        assertEquals("1k coins", values.get(MISSING).orElseThrow());
+        assertTrue(values.get(CARD).orElseThrow().toString().contains("-1k"));
+        purse.set(154_000L);
+        assertEquals(1L, values.get(AFFORDABLE).orElseThrow());
+        assertEquals(before + 1, ready.size());
+        purse.set(153_000L);
+        settings.set(TARGET, "hot");
+        assertTrue(values.get(MISSING).orElseThrow().contains("247k coins"), () -> values.get(MISSING).orElseThrow());
+        purse.clear();
+        assertTrue(values.get(MISSING).orElseThrow().contains("Purse unknown"));
+    }
 }

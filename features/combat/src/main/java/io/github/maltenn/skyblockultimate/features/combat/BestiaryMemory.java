@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -9,7 +10,11 @@ import java.util.OptionalLong;
 
 final class BestiaryMemory {
     private final Tracker tracker;
+    /** How much older than the last look the saved time may be. It only tells after how many days a count is old. */
+    static final long SAVED_WITHIN = 3_600_000;
+
     private final Map<String, Family> entries = new LinkedHashMap<>();
+    private final Map<String, Family> saved = new HashMap<>();
     private OptionalInt milestone;
 
     BestiaryMemory(Tracker tracker) {
@@ -19,12 +24,15 @@ final class BestiaryMemory {
 
     void reload() {
         entries.clear();
+        saved.clear();
         milestone = BestiaryNumber.tier(tracker.label("milestone").orElse(""));
         for (String key : tracker.label("index").orElse("").split(";")) {
             if (!key.matches("[a-z0-9_]+")) continue;
             tracker.label("family." + key).ifPresent(label -> {
                 try {
-                    entries.put(key, decode(key, label));
+                    Family family = decode(key, label);
+                    entries.put(key, family);
+                    saved.put(key, family);
                 } catch (IllegalArgumentException ignored) {
                     tracker.removeLabel("family." + key);
                 }
@@ -76,10 +84,19 @@ final class BestiaryMemory {
         }
         if (!f.equals(old)) {
             entries.put(f.key(), f);
-            tracker.setLabel("family." + f.key(), encode(f));
+            save(f);
             if (old == null) tracker.setLabel("index", String.join(";", entries.keySet()));
         }
         return f;
+    }
+
+    /** Every look at a page reads all its mobs again. Writes one down only when more than the time changed. */
+    private void save(Family f) {
+        Family before = saved.get(f.key());
+        if (before != null && f.readAt() >= before.readAt() && f.readAt() - before.readAt() < SAVED_WITHIN
+                && before.kills() == f.kills() && before.readAt(f.readAt()).equals(f)) return;
+        saved.put(f.key(), f);
+        tracker.setLabel("family." + f.key(), encode(f));
     }
 
     static String encode(Family f) {

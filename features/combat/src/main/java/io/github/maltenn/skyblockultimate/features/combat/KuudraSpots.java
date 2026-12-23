@@ -186,6 +186,7 @@ public final class KuudraSpots implements Feature {
     }
 
     private void save() {
+        if (!book.takeChanged()) return;
         String text = book.encode();
         if (text.equals(saved)) return;
         saved = text;
@@ -196,11 +197,11 @@ public final class KuudraSpots implements Feature {
     private void scan() {
         if (!here()) return;
         if (hauling) {
-            int before = book.all().size();
+            int before = book.size();
             book.learn(mobs.nameTags());
             mobs.player().ifPresent(book::visit);
             save();
-            for (int n = before + 1; n <= book.all().size(); n++) {
+            for (int n = before + 1; n <= book.size(); n++) {
                 triggers.fire(Id.of("combat.kuudra_spot_learned"), Map.of("known", (long) n));
             }
         }
@@ -225,10 +226,19 @@ public final class KuudraSpots implements Feature {
         if (candidates.isEmpty()) candidates = book.all();
         boolean facing = look != null && settings.get(TARGET).equals("look");
         long min = settings.get(MIN_DISTANCE);
-        return candidates.stream().filter(p -> feet.distanceTo(top(p)) >= min)
-                .min(Comparator.comparingDouble(p -> facing
-                        ? Math.abs(wrap(PearlArc.bearing(feet, top(p)) - look.yaw()))
-                        : feet.distanceTo(top(p)))).orElse(null);
+        Vec3 best = null;
+        double least = 0;
+        for (var point : candidates) {
+            var top = top(point);
+            double range = feet.distanceTo(top);
+            if (range < min) continue;
+            double measure = facing ? Math.abs(wrap(PearlArc.bearing(feet, top) - look.yaw())) : range;
+            if (best == null || measure < least) {
+                best = point;
+                least = measure;
+            }
+        }
+        return best;
     }
 
     private void solve(Vec3 eye, Vec3 block) {
@@ -264,7 +274,7 @@ public final class KuudraSpots implements Feature {
             origin = target = null;
             primary = secondary = null;
         }
-        update(KNOWN, known, active ? (long) book.all().size() : null);
+        update(known, active ? (long) book.size() : null);
         Double range = chosen == null ? null : tenth(feet.distanceTo(top(chosen)));
         Double needed = primary == null ? null : corrected(primary);
         Long duration = primary == null ? null : Math.round(primary.ticks() / 2);
@@ -273,27 +283,26 @@ public final class KuudraSpots implements Feature {
         boolean ready = look != null && primary != null
                 && Math.max(Math.abs(turn), Math.abs(error)) <= settings.get(TOLERANCE_DEGREES);
         if (ready && !values.get(ALIGNED).orElse(false) && settings.get(ALIGNED_SOUND)) alerts.sound(Alerts.Sound.PING);
-        update(DISTANCE, distance, range);
-        update(PITCH, pitch, needed);
-        update(FLIGHT, flight, duration);
-        update(ALIGNED, aligned, chosen == null ? null : ready);
+        update(distance, range);
+        update(pitch, needed);
+        update(flight, duration);
+        update(aligned, chosen == null ? null : ready);
 
         long now = clock.millis();
         if (!allowed || pending != null && now >= pending.end + 1000) pending = null;
         long left = pending == null ? 0 : Math.max(0, (pending.end - now + 99) / 100);
-        update(LANDING, landing, left > 0 ? left : null);
+        update(landing, left > 0 ? left : null);
         PearlCard display = null;
         if (settings.get(HUD)) {
             if (pending != null) display = PearlCard.landing(pending.distance, left, missText());
             else if (range != null) display = PearlCard.guide(range, needed, duration, look, error, turn, ready,
                     primary == null ? 0 : primary.yaw());
         }
-        update(CARD, card, display);
+        update(card, display);
         draw(feet, showSafe);
     }
 
-    private <T> void update(ValueKey<T> key, ValuePublisher<T> publisher, T value) {
-        if (Objects.equals(values.get(key).orElse(null), value)) return;
+    private static <T> void update(ValuePublisher<T> publisher, T value) {
         if (value == null) publisher.clear();
         else publisher.set(value);
     }
@@ -326,9 +335,14 @@ public final class KuudraSpots implements Feature {
     }
 
     private void draw(Vec3 feet, boolean showSafe) {
-        var nearby = showSafe && feet != null
-                ? safe.stream().filter(s -> feet.distanceTo(s.block()) <= 60).toList()
-                : List.<SafeSpots.Spot>of();
+        List<SafeSpots.Spot> nearby = List.of();
+        if (showSafe && feet != null) {
+            for (var spot : safe) {
+                if (feet.distanceTo(spot.block()) > 60) continue;
+                if (nearby.isEmpty()) nearby = new ArrayList<>();
+                nearby.add(spot);
+            }
+        }
         var state = new Drawing(target, origin, nearby);
         if (state.equals(drawn)) return;
         drawn = state;

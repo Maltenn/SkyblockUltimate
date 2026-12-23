@@ -24,6 +24,10 @@ record Family(String key, String name, String area, OptionalInt tier, long kills
         return key.toString();
     }
 
+    Family readAt(long time) {
+        return new Family(key, name, area, tier, kills, exact, nextAt, maxAt, cap, magicFind, complete, locked, time);
+    }
+
     OptionalLong leftToNext() {
         return left(nextAt);
     }
@@ -32,9 +36,23 @@ record Family(String key, String name, String area, OptionalInt tier, long kills
         return left(maxAt);
     }
 
+    /** {@link #leftToNext}, or -1 when it is not known. For work over all families. */
+    long toNext() {
+        return to(nextAt);
+    }
+
+    /** {@link #leftToMax}, or -1 when it is not known. */
+    long toMax() {
+        return to(maxAt);
+    }
+
     private OptionalLong left(OptionalLong target) {
-        if (complete || kills < 0 || target.isEmpty()) return OptionalLong.empty();
-        return OptionalLong.of(Math.max(0, target.getAsLong() - kills));
+        long left = to(target);
+        return left < 0 ? OptionalLong.empty() : OptionalLong.of(left);
+    }
+
+    private long to(OptionalLong target) {
+        return complete || kills < 0 || target.isEmpty() ? -1 : Math.max(0, target.getAsLong() - kills);
     }
 
     OptionalDouble nextShare() {

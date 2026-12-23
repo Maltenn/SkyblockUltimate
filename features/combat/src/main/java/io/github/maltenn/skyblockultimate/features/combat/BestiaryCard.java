@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -17,7 +16,7 @@ record BestiaryCard(Family family, OptionalDouble rate) {
             OptionalInt.empty(), OptionalLong.empty(), false, false, 0), OptionalDouble.of(820));
 
     static String number(long n) {
-        return String.format(Locale.ROOT, "%,d", n);
+        return SlayerTracker.grouped(n);
     }
 
     static String eta(long left, double rate) {

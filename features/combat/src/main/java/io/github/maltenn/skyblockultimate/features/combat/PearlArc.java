@@ -11,7 +11,6 @@ final class PearlArc {
     enum Arc { HIGH, LOW }
     record Throw(double yaw, double pitch, double ticks, Vec3 direction) {}
     record Landing(Vec3 point, double ticks) {}
-    private record Crossing(double height, double ticks) {}
 
     private PearlArc() {}
 
@@ -36,36 +35,36 @@ final class PearlArc {
         double left = 0, right = bound;
         for (int i = 0; i < 26; i++) {
             double a = (2 * left + right) / 3, b = (left + 2 * right) / 3;
-            if (cross(range, a).height < cross(range, b).height) left = a;
+            if (cross(range, a, false) < cross(range, b, false)) left = a;
             else right = b;
         }
         double peak = (left + right) / 2;
-        if (cross(range, peak).height < rise) return Optional.empty();
+        if (cross(range, peak, false) < rise) return Optional.empty();
         double inside = peak, outside = arc == Arc.HIGH ? bound : -bound;
         for (int i = 0; i < 38; i++) {
             double mid = (inside + outside) / 2;
-            if (cross(range, mid).height >= rise) inside = mid;
+            if (cross(range, mid, false) >= rise) inside = mid;
             else outside = mid;
         }
-        var hit = cross(range, inside);
-        if (Math.abs(hit.height - rise) > .02) return Optional.empty();
+        if (Math.abs(cross(range, inside, false) - rise) > .02) return Optional.empty();
         double yaw = bearing(eye, target), pitch = -Math.toDegrees(inside);
-        return Optional.of(new Throw(yaw, pitch, hit.ticks, direction(yaw, pitch)));
+        return Optional.of(new Throw(yaw, pitch, cross(range, inside, true), direction(yaw, pitch)));
     }
 
-    private static Crossing cross(double range, double angle) {
+    /** The height above the start when the throw has come {@code range} far, or how many ticks that takes. */
+    private static double cross(double range, double angle, boolean ticks) {
         double x = 0, y = 0, vx = SPEED * Math.cos(angle), vy = SPEED * Math.sin(angle);
         for (int tick = 0; tick < LIMIT; tick++) {
             if (x + vx >= range) {
                 double fraction = (range - x) / vx;
-                return new Crossing(y + fraction * vy, tick + fraction);
+                return ticks ? tick + fraction : y + fraction * vy;
             }
             x += vx;
             y += vy;
             vx *= DRAG;
             vy = vy * DRAG - GRAVITY;
         }
-        return new Crossing(Double.NEGATIVE_INFINITY, LIMIT);
+        return ticks ? LIMIT : Double.NEGATIVE_INFINITY;
     }
 
     static Optional<Landing> land(Vec3 eye, Vec3 direction, double height) {

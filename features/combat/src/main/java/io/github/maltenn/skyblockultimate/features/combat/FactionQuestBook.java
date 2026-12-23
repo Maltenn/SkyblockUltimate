@@ -15,28 +15,37 @@ final class FactionQuestBook {
     final Map<String, FactionQuest> quests = new LinkedHashMap<>();
     private final Set<String> confirmedAmounts = new HashSet<>();
     private final Set<String> unchecked = new HashSet<>();
+    private final LineMatcher quest = new LineMatcher(FactionQuestPatterns.QUEST);
     KeyFaction faction;
     long today;
 
     Long rep() { return reputation.get(faction); }
-    long best() { return reputation.values().stream().mapToLong(Long::longValue).max().orElse(0); }
+    long best() {
+        long best = Long.MIN_VALUE;
+        for (long rep : reputation.values()) best = Math.max(best, rep);
+        return reputation.isEmpty() ? 0 : best;
+    }
     String side() { return faction == KeyFaction.MAGE ? "Mage" : "Barbarian"; }
 
     List<KeyTier> remaining() {
         long high = best();
-        return Arrays.stream(KeyTier.values()).filter(t -> t.gate <= high && !runs.contains(t)).toList();
+        var left = new ArrayList<KeyTier>(5);
+        for (var tier : KeyTier.values()) if (tier.gate <= high && !runs.contains(tier)) left.add(tier);
+        return left;
     }
 
     long count(FactionQuest.State state) {
-        return quests.values().stream().filter(q -> q.state() == state).count();
+        long count = 0;
+        for (var quest : quests.values()) if (quest.state() == state) count++;
+        return count;
     }
 
     boolean tab(List<String> lines, Consumer<String> unknown) {
         var next = new LinkedHashMap<String, FactionQuest>();
         var open = new HashSet<String>();
         for (String line : lines) {
-            var match = FactionQuestPatterns.QUEST.compiled().matcher(line);
-            if (!match.matches()) continue;
+            var match = quest.match(line);
+            if (match == null) continue;
             String name = match.group("name");
             String amount = match.group("amount");
             var category = FactionQuest.classify(name, amount != null);
@@ -150,12 +159,15 @@ final class FactionQuestBook {
 
     // Enum tokens and numbers only, except the final field of a quest row (the plain tab name).
     String encode() {
-        var out = new StringJoiner("\n").add("v1 " + today + " " + faction);
-        reputation.forEach((side, value) -> out.add("rep " + side + " " + value));
-        runs.forEach(t -> out.add("run " + t));
-        kills.forEach(b -> out.add("kill " + b));
-        quests.forEach((name, q) -> out.add("quest " + q.category() + " " + q.amount() + " " + q.progress()
-                + " " + q.state() + " " + confirmedAmounts.contains(name) + " " + name));
+        var out = new StringBuilder(384).append("v1 ").append(today).append(' ').append(faction);
+        reputation.forEach((side, value) -> out.append("\nrep ").append(side).append(' ').append(value.longValue()));
+        for (var tier : runs) out.append("\nrun ").append(tier);
+        for (var boss : kills) out.append("\nkill ").append(boss);
+        for (var q : quests.values()) {
+            out.append("\nquest ").append(q.category()).append(' ').append(q.amount()).append(' ').append(q.progress())
+                    .append(' ').append(q.state()).append(' ').append(confirmedAmounts.contains(q.name()))
+                    .append(' ').append(q.name());
+        }
         return out.toString();
     }
 

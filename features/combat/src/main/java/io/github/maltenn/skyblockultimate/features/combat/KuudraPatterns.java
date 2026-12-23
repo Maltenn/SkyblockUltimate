@@ -12,6 +12,13 @@ final class KuudraPatterns {
         return OPEN.compiled().matcher(text).matches() ? Drop.OPEN : Drop.OTHER;
     }
 
+    /** Remembers {@link #drop} per tag, and reads new ones with one matcher per expression. */
+    static TagMemo<Drop> drops() {
+        var done = new LineMatcher(DONE);
+        var open = new LineMatcher(OPEN);
+        return new TagMemo<>(text -> done.matches(text) ? Drop.FILLED : open.matches(text) ? Drop.OPEN : Drop.OTHER);
+    }
+
     /** Source: SkyHanni KuudraApi.kt (scoreboard.tier), Odin KuudraUtils.kt (tierRegex); OBSERVED */
     static final TextPattern TIER = TextPattern.of("sidebar.combat.kuudra_tier",
             ".*\\(T(?<tier>[1-5])\\).*", "Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T2)");

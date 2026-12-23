@@ -1,41 +1,67 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 
 final class SpotBook {
-    private final TextMemo<KuudraPatterns.Drop> drops = new TextMemo<>(KuudraPatterns::drop);
+    private final TagMemo<KuudraPatterns.Drop> drops = KuudraPatterns.drops();
     private static final int CAP = 12;
     private final Map<Vec3, Integer> misses = new LinkedHashMap<>();
     private final Set<Vec3> filled = new HashSet<>(), confirmed = new HashSet<>(), visited = new HashSet<>();
+    /** Whether {@link #encode} may answer something else than last time. */
+    private boolean changed = true;
+
+    int size() { return misses.size(); }
+
+    /** True once after a change, so an unchanged book is not written out with every mob update. */
+    boolean takeChanged() {
+        boolean was = changed;
+        changed = false;
+        return was;
+    }
 
     List<Vec3> all() { return List.copyOf(misses.keySet()); }
     List<Vec3> open() { return misses.keySet().stream().filter(p -> !filled.contains(p)).toList(); }
 
     void visit(Vec3 player) {
-        for (var point : misses.keySet()) if (point.distanceTo(player) <= 40) visited.add(point);
+        for (var point : misses.keySet()) if (point.distanceTo(player) <= 40 && visited.add(point)) changed = true;
     }
 
     void learn(List<NameTag> tags) {
         drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
-        for (var tag : tags) {
+        for (int i = 0; i < tags.size(); i++) {
+            var tag = tags.get(i);
             var drop = drops.get(tag.text());
             if (drop == KuudraPatterns.Drop.OTHER) continue;
             var pos = tag.position();
             var rounded = new Vec3(Math.round(pos.x()), Math.round(pos.y()), Math.round(pos.z()));
-            var point = misses.keySet().stream().filter(p -> p.distanceTo(rounded) <= 2)
-                    .min(Comparator.comparingDouble(rounded::distanceTo)).orElse(rounded);
+            var point = known(rounded);
             if (misses.size() == CAP && !misses.containsKey(point)) continue;
-            misses.put(point, 0);
-            confirmed.add(point);
+            Integer missed = misses.put(point, 0);
+            if (missed == null || missed != 0) changed = true;
+            if (confirmed.add(point)) changed = true;
             if (drop == KuudraPatterns.Drop.FILLED) filled.add(point);
             else filled.remove(point);
         }
     }
 
+    /** The nearest known spot within two blocks, or the place itself. */
+    private Vec3 known(Vec3 place) {
+        Vec3 nearest = place;
+        double least = Double.POSITIVE_INFINITY;
+        for (var point : misses.keySet()) {
+            double distance = point.distanceTo(place);
+            if (distance <= 2 && distance < least) {
+                nearest = point;
+                least = distance;
+            }
+        }
+        return nearest;
+    }
+
     void newRun() {
+        changed = true;
         for (var point : visited) {
             if (!confirmed.contains(point) && misses.merge(point, 1, Integer::sum) >= 3) misses.remove(point);
         }

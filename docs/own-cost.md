@@ -497,6 +497,25 @@ on the machine, so no time gain is claimed.
 | Ghosts, frame after a change | 9,216 B | 5,049 B | Grouped numbers without `String.format` |
 | Slayer tracker / Fight time / Slayer level, sidebar | 4,942 / 3,208 / 3,072 B | 3,854 / 2,120 / 1,984 B | `Slayer Quest` before the expression |
 
+### Kuudra, Crimson Isle and Bestiary (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, from a local made-up scene that is not in the repository: every combat feature and card on,
+200 counted events after 100 of warmup. Kuudra has 30 mobs with tags (four of them losing health), three crates, six supply
+tags and a full inventory while the player walks. The Isle has 16 tab lines with five quests. A purse was charged to its
+observers. With `-XX:TieredStopAtLevel=1` the gains are as large or larger.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Kuudra supplies, mob update while hauling / building / boss | 4,828 / 3,066 / 1,080 B | 1,769 / 48 / 48 B | The snapshot is made again only after a change, a tag that stays costs nothing (`TagMemo`), colours without an expression. New shapes are handed over only when they differ, so the world's list is not made again either |
+| Kuudra pearl, mob update while hauling / with a pearl in hand | 4,860 / 8,716 B | 624 / 2,022 B | `TagMemo`; the learned spots are written out only after a change; the throw is worked out in plain numbers |
+| Runic and Corrupted mobs, 30 plain mobs / six special ones | 4,108 / 13,249 B | 1,447 / 6,217 B | One look settles a plain mob. Only the others are read, once, after the whole snapshot is learned |
+| Faction quests, reputation / quest change in the tab list | 21,293 / 26,789 B | 7,113 / 11,203 B | The card keeps its lists until a quest, a run or a kill changes them, and numbers go without `String.format` |
+| Kuudra keys, purse change on the Isle / in Kuudra, short of coins | 6,989 / 7,624 B | 3,484 / 5,048 B | The five tiers share stock and prices. The card is still made again, since it shows the missing coins |
+| The same with coins for every key | 6,416 / 6,073 B | 120 / 120 B | Compare first: most purse changes leave every key as affordable as it was |
+| Kuudra keys, prices / reputation | 6,864 / 8,681 B | 2,208 / 4,324 B | Equal plans end the update |
+| Bestiary, page of 36 mobs opened again / repainted with one new count | 120,546 / 114,685 B | 27,647 / 27,774 B | An item that says the same is not read again, the ranking keeps only the rows it shows, and a mob is saved when more than the time of the look changed (the time alone once an hour) |
+| Bestiary, the same page with 36 new counts | 103,021 B | 86,463 B | Every item has to be read. About 2 KB per mob, most of it the texts of its numbers |
+
 ### Garden results
 
 Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.

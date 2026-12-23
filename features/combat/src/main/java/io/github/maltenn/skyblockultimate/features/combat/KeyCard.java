@@ -9,13 +9,26 @@ final class KeyCard {
     private KeyCard() {}
 
     static String compact(double value) {
+        // Coins are whole nearly always, and the general way costs half a kilobyte.
+        if (value >= 0 && value < 1e15 && value == Math.rint(value)) {
+            long whole = (long) value;
+            if (whole < 1_000) return Long.toString(whole);
+            return hundredths(Math.ceilDiv(whole, whole >= 1_000_000 ? 10_000 : 10)) + (whole >= 1_000_000 ? "M" : "k");
+        }
         int scale = value >= 1_000_000 ? 6 : value >= 1_000 ? 3 : 0;
         return BigDecimal.valueOf(value).movePointLeft(scale).setScale(2, RoundingMode.CEILING)
                 .stripTrailingZeros().toPlainString() + (scale == 6 ? "M" : scale == 3 ? "k" : "");
     }
 
+    private static String hundredths(long n) {
+        long rest = n % 100;
+        String whole = Long.toString(n / 100);
+        if (rest == 0) return whole;
+        return whole + (rest < 10 ? ".0" : ".") + (rest % 10 == 0 ? rest / 10 : rest);
+    }
+
     private static String rep(KeyBook.Plan p) {
-        return String.format(Locale.US, "%,d/%,d", p.tier().gate - p.repShort(), p.tier().gate);
+        return SlayerTracker.grouped(p.tier().gate - p.repShort()) + "/" + SlayerTracker.grouped(p.tier().gate);
     }
 
     private static String material(KeyBook.Plan p) {
