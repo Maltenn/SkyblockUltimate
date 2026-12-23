@@ -18,6 +18,7 @@
 | [Storage browser and menu search](tenth-1149-storage.md) | PR 1149, items |
 | [Fossils, Hollows map, room marks, the shared mark editor](tenth-1149-mining-marks.md) | PR 1149, mining and dungeons |
 | [Kept letters, names behind walls](tenth-1158.md) | PR 1158 |
+| [Menu panels, island chests, clock, salvage, farm income, tree gifts](tenth-1150.md) | PR 1150 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session); the Island Beacon says "no power" once; the spread map works before

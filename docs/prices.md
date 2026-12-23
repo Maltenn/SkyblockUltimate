@@ -4125,7 +4125,8 @@ last observations. Moving an item between containers can leave two sightings unt
 reopen both. These observations never enter net worth.
 
 At home the nearest 16 matches get outlines and distance labels for 60 seconds. Opening
-a match removes its mark. Elsewhere the list gives island coordinates. Old sightings
+a match removes its mark. The answer lists the same 16 chests and how many more match.
+Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
 to remove marks or `/sbu find forget all` to erase this profile's island chest history.
 

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -118,6 +119,35 @@ class IncomeReadingsTest {
         var text = GardenHud.content(values).toString();
         assertTrue(text.contains("est.") && text.contains("Burrowing Spores") && text.contains("Unpriced"));
         assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+    }
+
+    @Test void theCowIsKnownWhenTheTabNamedItBeforeTheProfileOrDaysAgo() {
+        now = Instant.ofEpochSecond(100);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        game.kernel().events().post(PetReading.identity("Mooshroom Cow", 100, false));
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + PROFILE);
+        farm(110);
+        farm(120);
+        game.kernel().events().post(new ItemGained("RED_MUSHROOM", "RED_MUSHROOM", "Red Mushroom", 2));
+        farm(121);
+        assertTrue(values.get(INCOME_MOOSHROOM).orElseThrow() > 0);
+
+        game.kernel().services().get(PetHistory.class).remember(PROFILE, PetReading.identity("Mooshroom Cow", 100, false));
+        game.warp("mini3", "garden", "Apple", PROFILE);
+        farm(130);
+        farm(140);
+        game.kernel().events().post(new ItemGained("RED_MUSHROOM", "RED_MUSHROOM", "Red Mushroom", 2));
+        farm(141);
+        assertTrue(values.get(INCOME_MOOSHROOM).orElseThrow() > 0);
+        game.kernel().events().post(PetReading.identity("Elephant", 100, false));
+        assertEquals(0, values.get(INCOME_MOOSHROOM).orElseThrow());
+        chat("Profile ID: " + PROFILE.replace("ab1", "ab2"));
+        farm(150);
+        farm(160);
+        assertEquals(0, values.get(INCOME_MOOSHROOM).orElseThrow());
     }
 
     @Test void noCropQuoteStillShowsOnlyTheKnownBonus() {

@@ -126,6 +126,31 @@ class FarmIncomeTest {
         assertEquals(new FarmIncome.Part(115_920, false), quote().seeds());
     }
 
+    @Test void sackSummariesOfAnyLengthGiveTheSameSteadyRate() {
+        for (int every : new int[] {5_000, 17_000, 29_900, 30_050}) {
+            var steady = new FarmIncome(new HashMap<>());
+            steady.tool("Wheat", 0);
+            int next = every, summaries = 0;
+            for (long now = 1000; now <= 200_000; now += 50) {
+                steady.harvest(now - 50, now);
+                if (now >= next) {
+                    steady.sack(Map.of(FarmIncome.Drop.SEED, every / 100L), Math.round(every / 1000f), now);
+                    next += every;
+                    summaries++;
+                }
+                // The first summary is the baseline.
+                if (summaries < 2) continue;
+                var seeds = steady.quote(now, now - 30_000, 36_000, 0, "Wheat", 4, prices, "npc",
+                        new FarmIncome.Options(true, true, true, true)).seeds();
+                String when = "every " + every + " ms at " + now;
+                assertFalse(seeds.estimated(), when);
+                // Ten seeds a second at two coins, less the unread time before the first summary.
+                assertTrue(seeds.coins() <= 73_000, when + ": " + seeds);
+                if (summaries > 8 || summaries > 3 && every > 10_000) assertTrue(seeds.coins() >= 71_000, when + ": " + seeds);
+            }
+        }
+    }
+
     @Test void rareRateUsesActiveTimeForThatCropAndRepricesMissingItems() {
         farm("Carrot");
         income.rare("Cropie", 10_000);

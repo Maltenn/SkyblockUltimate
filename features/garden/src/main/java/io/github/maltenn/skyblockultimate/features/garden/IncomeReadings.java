@@ -9,7 +9,9 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -44,7 +46,10 @@ final class IncomeReadings {
     private final ValuePublisher<Long> rare;
     private final ValuePublisher<Boolean> estimated;
     private final ValuePublisher<FarmIncome.Split> split;
+    private final PetHistory history;
     private FarmIncome income;
+    private String profile;
+    private PetReading pet;
 
     IncomeReadings(FeatureContext context) {
         prices = context.service(Prices.class);
@@ -52,6 +57,7 @@ final class IncomeReadings {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         state = context.service(SkyblockState.class);
+        history = context.service(PetHistory.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden.income"));
         total = context.own(values.publish(FarmingRate.INCOME));
         bonus = context.own(values.publish(FarmingRate.INCOME_BOUNTIFUL));
@@ -65,6 +71,13 @@ final class IncomeReadings {
 
     FarmIncome open() {
         income = new FarmIncome(HARVESTS.of(values));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> {
+            if (profile != null && !profile.equals(id)) pet = null;
+            profile = id;
+        });
+        // The tab names the pet when its lines change, often before the profile is known and maybe not again.
+        if (pet == null) Profiles.key(values).flatMap(history::last).ifPresent(p -> income.pet(p, clock.millis()));
+        else income.pet(pet, clock.millis());
         return income;
     }
 
@@ -72,8 +85,12 @@ final class IncomeReadings {
         for (var option : List.of(FarmingRate.BOUNTIFUL, FarmingRate.MOOSHROOM, FarmingRate.SEEDS, FarmingRate.RARE_CROPS)) {
             context.own(settings.onChange(option, ignored -> publish.run()));
         }
-        context.on(PetReading.class, pet -> {
-            income.pet(pet, clock.millis());
+        context.on(PetReading.class, reading -> {
+            // A late farewell to the pet before does not dismiss the one that followed it.
+            if (pet == null || !reading.dismissed() || reading.name().isEmpty() || reading.name().equals(pet.name())) {
+                pet = reading;
+            }
+            income.pet(reading, clock.millis());
             publish.run();
         });
         context.on(PurseChanged.class, p -> income.purse(p.difference(), state.menu().isPresent()
