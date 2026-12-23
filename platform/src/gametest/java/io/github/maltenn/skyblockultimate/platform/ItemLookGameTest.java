@@ -162,6 +162,7 @@ record ItemLookGameTest(ClientGameTestContext context, TestSingleplayerContext w
                     ItemLookHook.chestDraws() > beforeChest && ItemLookHook.headDraws() > beforeHead));
             check.accept("Avatar looks leave both real stacks and a second player intact", context.computeOnClient(c -> {
                 var other = new RemotePlayer(c.level, new GameProfile(UUID.randomUUID(), "LookOther"));
+                other.setId(-1123); // the renderer refuses an entity without one
                 other.setItemSlot(EquipmentSlot.HEAD, helmet.copy());
                 other.setItemSlot(EquipmentSlot.CHEST, chest.copy());
                 var renderer = c.getEntityRenderDispatcher();
