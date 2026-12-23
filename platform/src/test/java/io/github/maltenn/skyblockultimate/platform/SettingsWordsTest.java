@@ -46,12 +46,18 @@ class SettingsWordsTest {
     /** How far down the results a feature may be and still count as found. */
     private static final int IN_REACH = 3;
 
-    /** Areas whose settings are checked for switches that are missing from the screen. Add an area once it is clean. */
-    private static final Set<String> ALL_LISTED = Set.of("everyday", "performance", "social");
+    /** Areas whose settings are checked for switches that are missing from the screen. */
+    private static final Set<String> ALL_LISTED = Set.of("everyday", "performance", "social", "items",
+            "garden", "fishing", "foraging", "combat", "dungeons", "world", "mining");
     /** Not switches: what these features remember between sessions. */
     private static final Set<String> STORED = Set.of("everyday.cooldowns.learned", "everyday.profile.sheets",
             "everyday.tab_widgets.seen", "everyday.tab_widgets.retired", "everyday.tab_widgets.lines",
-            "everyday.weather.learned");
+            "everyday.weather.learned", "foraging.critters.spots_data", "foraging.safari.spots_data", "items.fame.state", "combat.rescue.learned", "combat.rescue.profiles", "combat.trevor.zones",
+            "world.areas.learned", "world.enigma_souls.learned", "world.mirror_routes.learned",
+            "world.rift_berberis.learned", "world.rift_dance.learned", "world.rift_effigies.learned",
+            "world.rift_kloon.done", "world.rift_kloon.learned", "world.rift_timite.learned",
+            "world.warp_suggest.learned", "dungeons.term_practice.practice_times", "mining.ability.learned",
+            "mining.commission_route.learned", "mining.forge.saved", "mining.mineshaft_marks.state");
 
     private static final List<ModuleDescriptor> MODULES = modules();
     private static final Map<String, String> TEXT = new HashMap<>();

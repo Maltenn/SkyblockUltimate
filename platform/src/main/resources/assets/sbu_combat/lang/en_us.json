@@ -493,7 +493,7 @@
   "skyblockultimate.setting.combat.melon.without_melon": "Warn even without a melon",
   "skyblockultimate.setting.combat.melon.repeat_seconds": "Repeat every, seconds",
   "skyblockultimate.setting.combat.melon.repeat_seconds.desc": "0 warns once.",
-  "skyblockultimate.feature.combat.mob_highlight.words": "custom esp glow find entity choose own list zealot ghost",
+  "skyblockultimate.feature.combat.mob_highlight.words": "custom esp glow find entity choose own list zealot ghost mobs by name",
   "skyblockultimate.setting.combat.mob_highlight.names": "Mobs to outline",
   "skyblockultimate.setting.combat.mob_highlight.names.desc": "Part of a name, separated by commas. In quotes: the whole name.",
   "skyblockultimate.feature.combat.mob_types": "Mob type names",
@@ -802,5 +802,5 @@
   "skyblockultimate.setting.combat.void_laser.estimate": "Estimate it from the boss's health",
   "skyblockultimate.setting.combat.void_laser.laser_at": "Lasers at boss health",
   "skyblockultimate.setting.combat.void_laser.laser_at.desc": "Fractions such as 5/6, separated by commas.",
-  "skyblockultimate.feature.combat.zealots.words": "special zealot eye drop rate counter bruiser grind enderman since"
+  "skyblockultimate.feature.combat.zealots.words": "special zealot eye drop rate counter bruiser grind enderman since summoning eye"
 }

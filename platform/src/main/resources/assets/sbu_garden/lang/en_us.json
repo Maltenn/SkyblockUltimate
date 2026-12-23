@@ -17,7 +17,7 @@
   "skyblockultimate.setting.garden.bps.best_seconds": "Best speed measured over, seconds",
   "skyblockultimate.setting.garden.bps.low_alert": "Warn below, blocks per second (0 = off)",
   "skyblockultimate.setting.garden.bps.low_title": "Warn with a big message",
-  "skyblockultimate.feature.garden.composter.words": "organic matter, fuel, compost, composter timer, composter empty, composter stopped",
+  "skyblockultimate.feature.garden.composter.words": "organic matter, fuel, compost, composter timer, composter empty, composter stopped composter ran out",
   "skyblockultimate.setting.garden.composter.stop_alert": "Tell me when it stops",
   "skyblockultimate.feature.garden.composter_cost.words": "cheapest organic matter, cheapest fuel, box of seeds, oil barrel, compost profit, what to put in",
   "skyblockultimate.setting.garden.composter_cost.input_price": "Buy fuel and matter by",

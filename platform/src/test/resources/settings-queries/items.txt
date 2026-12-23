@@ -52,7 +52,7 @@ personal compactor > items.compactor
 personal deletor contents > items.compactor
 booster cookie time left > items.cookie_bits
 cookie buff timer > items.cookie_bits
-bits > items.cookie_bits
+bits > everyday.bits
 cooldown on hotbar > items.cooldown_slots
 ability cooldown item > items.cooldown_slots
 item cooldown bar > items.cooldown_slots

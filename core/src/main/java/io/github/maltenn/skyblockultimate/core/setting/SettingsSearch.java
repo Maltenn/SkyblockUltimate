@@ -13,13 +13,14 @@ import java.util.Set;
  * Finds settings by the words a player would use (docs/settings-search.md): names first, then the
  * search words kept with them, ids, choices and descriptions. Words that mean the same (hp and
  * health) find each other, endings and small typos do not matter, and filler ("how do I turn off")
- * is dropped when the whole question finds nothing.
+ * is dropped.
  */
 final class SettingsSearch {
-    private static final Set<String> FILLER = Set.of("a", "an", "the", "to", "of", "my", "for", "in", "on", "off", "and",
-            "or", "how", "do", "i", "is", "it", "me", "when", "where", "what", "with", "turn", "disable", "enable", "hide",
-            "show", "stop", "make", "remove", "change", "set", "get", "rid", "setting", "settings", "option", "options",
-            "mod", "sbu", "feature");
+    private static final Set<String> FILLER = Set.of(("a an the to of my for in on off and or how do does did i im is are am be "
+            + "it its me we you they when where what which who why with there this that these have has had from by at as "
+            + "turn disable enable hide show stop make making remove change set get got getting rid keep keeps saying "
+            + "say says tell can cant dont not no too many much long so all every setting settings option options mod sbu "
+            + "feature while screen way next into").split(" "));
     private static final int NAME = 10;
     private static final int WORDS = 8;
     private static final int ID = 4;
@@ -28,13 +29,13 @@ final class SettingsSearch {
     /** The least {@link #score} of a word in a name, a search word or an id. */
     static final int STRONG = 4 * ID;
 
-    /** How freely words are compared. */
+    /** How freely words are compared; filler only counts when there is nothing else. */
     enum Mode {
         /** Every word must be found. */
         ALL,
-        /** Every word that is not filler must be found. */
-        NO_FILLER,
-        /** Every word that is not filler, and it may have a typo. */
+        /** One word of three or more may be missing. */
+        BUT_ONE,
+        /** Every word, and it may have a typo. */
         TYPOS,
         /** One word is enough, spelled right. */
         ANY
@@ -63,11 +64,13 @@ final class SettingsSearch {
         }
     }
 
-    /** The query's words in this mode; empty when nothing is left to look for. */
-    List<Term> terms(String query, Mode mode) {
+    /** The query's words, without filler ("how do I turn off") unless it is all there is. */
+    List<Term> terms(String query) {
+        List<String> words = split(query);
+        boolean onlyFiller = FILLER.containsAll(words);
         List<Term> out = new ArrayList<>();
-        for (String word : split(query)) {
-            if (mode != Mode.ALL && FILLER.contains(word)) {
+        for (String word : words) {
+            if (!onlyFiller && FILLER.contains(word)) {
                 continue;
             }
             Set<String> forms = new LinkedHashSet<>();
@@ -88,7 +91,31 @@ final class SettingsSearch {
             score = Math.max(score, field(text.choices(), form, CHOICE, false));
             score = Math.max(score, field(text.line(), form, TEXT, false));
             // The player's own word beats one that only means the same.
-            best = Math.max(best, score * 4 - (i > 0 && score > 0 ? score : 0));
+            best = Math.max(best, score * 4 - (i > 0 ? score * 3 / 2 : 0));
+        }
+        return best;
+    }
+
+    /**
+     * The longest run of the query's words, filler included, that stands in the name or the search words: 0 or at
+     * least 2. "Boss bar" is one thing, and "what room am I in" says more than "room".
+     */
+    static int phrase(Text text, List<String> query) {
+        int run = Math.max(run(text.name(), query), run(text.words(), query));
+        return run < 2 ? 0 : run;
+    }
+
+    private static int run(List<String> words, List<String> query) {
+        int best = 0;
+        for (int i = 0; i < words.size(); i++) {
+            for (int j = 0; j < query.size() - best; j++) {
+                int n = 0;
+                while (i + n < words.size() && j + n < query.size()
+                        && stem(words.get(i + n)).equals(stem(query.get(j + n)))) {
+                    n++;
+                }
+                best = Math.max(best, n);
+            }
         }
         return best;
     }
@@ -103,7 +130,7 @@ final class SettingsSearch {
                 best = Math.max(best, Math.max(1, weight * 3 / 4));
             } else if (form.length() >= 3 && weight > TEXT && word.contains(form)) {
                 best = Math.max(best, Math.max(1, weight / 2));
-            } else if (typos && close(word, form)) {
+            } else if (typos && (close(word, form) || close(stem(word), form))) {
                 best = Math.max(best, Math.max(1, weight / 2));
             }
         }

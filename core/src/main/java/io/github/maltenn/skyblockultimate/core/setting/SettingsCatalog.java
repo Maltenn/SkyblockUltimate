@@ -130,8 +130,9 @@ public final class SettingsCatalog {
             }
             return out;
         }
+        List<SettingsSearch.Term> terms = search.terms(query);
         for (SettingsSearch.Mode mode : SettingsSearch.Mode.values()) {
-            List<Row> out = find(search.terms(query, mode), mode);
+            List<Row> out = find(SettingsSearch.split(query), terms, mode);
             if (!out.isEmpty()) {
                 return out;
             }
@@ -139,12 +140,17 @@ public final class SettingsCatalog {
         return List.of();
     }
 
-    private List<Row> find(List<SettingsSearch.Term> terms, SettingsSearch.Mode mode) {
+    private List<Row> find(List<String> query, List<SettingsSearch.Term> terms, SettingsSearch.Mode mode) {
         if (terms.isEmpty()) {
             return List.of();
         }
         boolean typos = mode == SettingsSearch.Mode.TYPOS;
-        boolean any = mode == SettingsSearch.Mode.ANY;
+        int missing = switch (mode) {
+            case ALL, TYPOS -> 0;
+            case BUT_ONE -> terms.size() < 3 ? 0 : 1;
+            case ANY -> terms.size() - 1;
+        };
+        double[] weights = weights(terms, typos);
         List<FoundGroup> found = new ArrayList<>();
         for (Group group : groups) {
             List<Found> features = new ArrayList<>();
@@ -153,7 +159,8 @@ public final class SettingsCatalog {
                 for (int i = 0; i < own.length; i++) {
                     own[i] = SettingsSearch.score(fg.feature().text(), terms.get(i), typos);
                 }
-                int best = total(own, any);
+                int best = total(own, weights, missing);
+                best += best * SettingsSearch.phrase(fg.feature().text(), query) / 4;
                 boolean named = best > 0;
                 List<Row> options = new ArrayList<>();
                 for (Item option : fg.options()) {
@@ -167,10 +174,10 @@ public final class SettingsCatalog {
                             itself = true;
                         }
                     }
-                    int score = itself ? total(both, any) : 0;
+                    int score = itself ? total(both, weights, missing) : 0;
                     if (score > 0) {
                         options.add(option.row());
-                        best = Math.max(best, score * 9 / 10);
+                        best = Math.max(best, score * 8 / 10);
                     }
                 }
                 if (best > 0) {
@@ -182,6 +189,11 @@ public final class SettingsCatalog {
                 found.add(new FoundGroup(group.section().row(), features, features.getFirst().score()));
             }
         }
+        // Far weaker matches than the best one only push it out of sight.
+        int least = found.stream().mapToInt(FoundGroup::score).max().orElse(0) * WEAK / 100;
+        found.replaceAll(g -> new FoundGroup(g.section(), g.features().stream().filter(f -> f.score() >= least).toList(),
+                g.score()));
+        found.removeIf(g -> g.features().isEmpty());
         found.sort(java.util.Comparator.comparingInt((FoundGroup g) -> -g.score()));
         boolean few = found.stream().mapToInt(g -> g.features().size()).sum() <= FEW;
         List<Row> out = new ArrayList<>();
@@ -199,16 +211,39 @@ public final class SettingsCatalog {
         return out;
     }
 
-    private static int total(int[] scores, boolean any) {
-        int sum = 0;
-        for (int score : scores) {
-            if (score == 0 && !any) {
-                return 0;
+    /** Matches under this share of the best one's score, in percent, are left out. */
+    private static final int WEAK = 40;
+
+    /** How much each word tells: one that fits few features says more than one that fits a hundred. */
+    private double[] weights(List<SettingsSearch.Term> terms, boolean typos) {
+        double[] out = new double[terms.size()];
+        for (int i = 0; i < out.length; i++) {
+            int all = 0;
+            int fits = 0;
+            for (Group group : groups) {
+                for (FeatureGroup fg : group.features()) {
+                    all++;
+                    fits += SettingsSearch.score(fg.feature().text(), terms.get(i), typos) > 0 ? 1 : 0;
+                }
             }
-            // One word alone must be a name or search word, not any word of a description.
-            sum += any && score < SettingsSearch.STRONG ? 0 : score;
+            out[i] = 1 + Math.log((1.0 + all) / (1 + fits));
         }
-        return sum;
+        return out;
+    }
+
+    /** The sum of a row's scores, or 0 when more than {@code missing} words are not found. */
+    private static int total(int[] scores, double[] weights, int missing) {
+        double sum = 0;
+        int lost = 0;
+        for (int i = 0; i < scores.length; i++) {
+            // With words missing, the others must be names or search words, not any word of a description.
+            if (scores[i] == 0 || missing > 0 && scores[i] < SettingsSearch.STRONG) {
+                lost++;
+            } else {
+                sum += scores[i] * weights[i];
+            }
+        }
+        return lost > missing ? 0 : (int) Math.round(sum * 10);
     }
 
     private List<Row> optionsOf(Row featureRow) {

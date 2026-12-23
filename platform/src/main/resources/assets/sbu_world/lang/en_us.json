@@ -29,7 +29,7 @@
   "skyblockultimate.setting.world.chat_coords.notify": "Line when a marker appears",
   "skyblockultimate.feature.world.coord_share": "Share my coordinates",
   "skyblockultimate.feature.world.coord_share.desc": "Press the Share key or type !here to put your spot in chat. You send it yourself.",
-  "skyblockultimate.feature.world.coord_share.words": "send location sendcoords party position xyz where am i waypoint",
+  "skyblockultimate.feature.world.coord_share.words": "send location sendcoords party position xyz where am i waypoint share coords with party",
   "skyblockultimate.setting.world.coord_share.here_token": "Text that becomes your spot",
   "skyblockultimate.setting.world.coord_share.waypoint_token": "Text that becomes a waypoint's spot",
   "skyblockultimate.setting.world.coord_share.area_note": "Add the area name",
@@ -557,6 +557,6 @@
   "skyblockultimate.setting.world.waypoint_style.diana": "Diana markers only",
   "skyblockultimate.setting.world.waypoint_style.shared": "Shared coordinates only",
   "skyblockultimate.setting.world.waypoint_style.helpers": "Souls, effigies and clues only",
-  "skyblockultimate.feature.world.waypoints.words": "marker beacon saved location point poi coordinates add colour",
+  "skyblockultimate.feature.world.waypoints.words": "marker beacon saved location point poi coordinates add colour waypoint beams",
   "skyblockultimate.setting.world.waypoints.beams": "Light beams"
 }
