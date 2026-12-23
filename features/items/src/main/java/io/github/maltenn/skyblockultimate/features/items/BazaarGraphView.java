@@ -95,8 +95,9 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         }
 
         void append(List<Element> rows, String window, boolean volume, Map<Element, ItemTip> tips) {
-            rows.add(Ui.flat(Span.of(window + " · " + Format.coins(first) + " → " + Format.coins(last)
-                    + " · " + signed(), tone().text())));
+            // The change comes first: a narrow panel cuts the end.
+            rows.add(Ui.flat(Span.of(window + " · " + signed() + " · " + Format.coins(first) + " → "
+                    + Format.coins(last), tone().text())));
             rows.add(plot(tips));
             rows.add(Ui.row("High", Format.coins(high)));
             rows.add(Ui.row("Low", Format.coins(low)));
