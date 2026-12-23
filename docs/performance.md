@@ -100,6 +100,22 @@ speeds. For the stands it swings more than the crowd costs; two short runs befor
 same scene. On a slower PC the work decides more of the frame rate, but that has not been measured.
 The entity tick of the 560 stands fell from 541 to 89 µs.
 
+Next to Sodium 0.9.4, Lithium 0.27.0, Entity Culling 1.12.3, ImmediatelyFast 1.18.0 and More Culling 1.10.0-beta.1
+(same PC and evening):
+
+| | Work off, µs | Work on, µs | Work | FPS off | FPS on |
+| --- | --- | --- | --- | --- | --- |
+| 560 armor stands | 1657 (1164 to 2338) | 1490 (940 to 1766) | -10 % | 590 (419 to 841) | 604 (551 to 727) |
+| 80 players in armor, holding swords | 977 (911 to 1055) | 870 (846 to 949) | -11 % | 608 (526 to 694) | 531 (501 to 590) |
+| 120 mobs | 737 (704 to 1166) | 687 (664 to 770) | -7 % | 498 (483 to 809) | 487 (480 to 527) |
+| 100 item frames | 654 (634 to 668) | 635 (614 to 644) | -3 % | 481 (479 to 487) | 481 (480 to 483) |
+| 300 head blocks | 217 (210 to 223) | 218 (213 to 222) | same | 499 (498 to 500) | 500 (497 to 501) |
+| 300 head blocks and 100 signs | 254 (245 to 255) | 254 (246 to 258) | same | 498 (497 to 501) | 499 (497 to 502) |
+
+So with those mods the gain is small, and there is **no FPS gain** in this test: every scene already sits near the
+500 frames of the empty world. The players even drew fewer frames with Smart skip on, although the work fell; that is
+most likely the same jump in the wait, but it has not been proven.
+
 ### Stray dots
 
 A model built from fewer sides differs from the whole one by single dots on its edges: at most 9 of the
@@ -108,6 +124,11 @@ A model built from fewer sides differs from the whole one by single dots on its 
 - where a see-through part's edge lies exactly on a pixel's centre, the game reads the neighbouring area of the
   skin and draws one wrong dot, for example a skin-coloured dot floating above the hat; now it is gone;
 - on the outline of a box its near and far side are equally far away, and the far one sometimes wins a pixel.
+
+**Not only dots (2026-12-22, open):** on the PC above, next to the five mods, one picture of the stands failed this test: a
+column one pixel wide and 86 high on the outline of a worn head close to the camera had the brown of the near side
+instead of the far side (31, 23, 11 instead of 26, 19, 10). It is the second cause along a whole edge, and hard to see by eye.
+Without the other mods every picture passed.
 
 The picture test fails on more than twenty dots or on two that touch; with models built whole, the pictures must
 be the same to the pixel.
