@@ -96,4 +96,18 @@ class SmolderingTest {
             assertTrue(values.get(ActiveEffects.SMOLDERING).isEmpty());
         }
     }
+
+    @Test
+    void noneRunningStaysKnownAcrossAWarp() {
+        chat("You ate a Re-heated Gummy Polar Bear!");
+        advance(1800);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1800L, values.get(ActiveEffects.SMOLDERING).orElseThrow());
+        advance(1801);
+        assertEquals(0L, values.get(ActiveEffects.SMOLDERING).orElseThrow());
+        for (int i = 0; i < 2; i++) {
+            game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+            assertEquals(0L, values.get(ActiveEffects.SMOLDERING).orElseThrow());
+        }
+    }
 }
