@@ -8223,6 +8223,26 @@
           ]
         },
         {
+          "id": "agaricus",
+          "title": "Agaricus Cap timer",
+          "where": "Dreadfarm, Rift",
+          "optional": true,
+          "todo": [
+            "Hold the Wand of Farming as caps regrow",
+            "Aim at a brown cap, then look away",
+            "Compare with watching one until red",
+            "Repeat for three full regrowth cycles"
+          ],
+          "judge": [
+            "Do caps turn red while you look away?",
+            "Harvest appears only on red",
+            "Compare time left with actual growth"
+          ],
+          "enable": [
+            "world.rift_agaricus"
+          ]
+        },
+        {
           "id": "berberis",
           "title": "Wilted Berberis",
           "where": "Dreadfarm, Rift",

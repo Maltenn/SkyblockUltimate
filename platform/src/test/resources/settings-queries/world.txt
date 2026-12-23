@@ -62,6 +62,8 @@ dungeon hub race > world.races
 giant mushroom race checkpoints > world.races
 bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte
+agaricus cap > world.rift_agaricus
+rift mushroom timer > world.rift_agaricus
 berberis solver > world.rift_berberis
 wilted berberis farming > world.rift_berberis
 blobbercyst > world.rift_blobbercysts

@@ -348,6 +348,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail`, `.hide_title`, `.hide_players` |
 | [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.hide_players`, `.color_target`, `.color_ahead` |
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
+| [Agaricus Cap timer](combat-fishing.md#agaricus-cap-timer-worldrift_agaricus) | Mushroom timers and an optional sound on red | `world.rift_agaricus.enabled`, `.ping` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
@@ -1399,6 +1400,10 @@ Try `/sbu widget add Icons {performance.status_icons_shown}`.
 and `world.kloon_visor` (Boolean). With the visor, `world.kloon_left` counts remaining
 terminals (Long). A known destination adds `world.kloon_next` (String) and
 `world.kloon_next_distance` (Double, metres).
+
+Agaricus Cap supplies `rift.agaricus_ready` (Long, number of red caps while tracking)
+and `rift.agaricus_next_seconds` (Long, earliest positive estimate rounded up, absent
+while learning or when no countdown remains).
 
 Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gathered`
 (positive Long), `world.berberis_per_hour` (measured Double), `world.berberis_target`

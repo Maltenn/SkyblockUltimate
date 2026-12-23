@@ -4764,6 +4764,26 @@ After Marc completes all eight, the manager can transcribe the checked
 Only our captures or attributed wiki transcriptions (`WIKI`) belong there. Other
 Kloon dialogue, Okron glyphs, Gunther's race and a position command are outside this feature.
 
+## Agaricus Cap timer (world.rift_agaricus)
+
+In Dreadfarm or West Village, aim the Wand of Farming at a brown mushroom. The
+last 12 distinct caps keep their own marks when you look away. Walls hide the
+labels. Switching tools leaves existing marks visible for three seconds. Leaving
+both areas or warping clears them.
+
+A cap shows elapsed time from the observed start of brown, or from first aim
+if it was already brown. After three full cycles the timer estimates time left
+using the median of the last nine recorded durations on this profile. Learning
+requires the server changes into brown and from brown to red, with a wand look
+in between. A late first sighting alone cannot teach a duration. If the estimate
+runs out, elapsed time returns until the block actually changes.
+
+Only red earns **Harvest** and the optional ping (off by default). The label
+disappears when red goes away. SkyHanni's RiftAgaricusCap.kt and RiftApi.kt
+identify the blocks, areas and wand. The [Rift guide](game/guides/rift.md)
+says to harvest on red. Growth duration and whether sustained aim is necessary
+remain **UNVERIFIED**. The optional Agaricus playtest compares both cases.
+
 ## Wilted Berberis (world.rift_berberis)
 
 In Dreadfarm, hold the Wand of Farming to start. Marks survive a tool swap for
