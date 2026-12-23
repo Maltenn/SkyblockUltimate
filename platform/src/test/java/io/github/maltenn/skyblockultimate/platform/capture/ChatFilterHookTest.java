@@ -49,6 +49,16 @@ class ChatFilterHookTest {
     }
 
     @Test
+    void boldKeepsServerIconsInTheServersFont() {
+        // Hypixel's private-use icons exist only in the default font, through its resource pack.
+        var decision = Decision.inline(List.of(new Inline(0, 7, 2, Effect.BOLD)));
+        var parts = ChatFilterHook.decorate(Component.literal("**x\uE010界**"), "**x\uE010界**", decision, true).getSiblings();
+        assertEquals(List.of("x", "\uE010", "界"), parts.stream().map(Component::getString).toList());
+        assertEquals(FontDescription.DEFAULT, parts.get(1).getStyle().getFont());
+        assertNotEquals(FontDescription.DEFAULT, parts.get(2).getStyle().getFont());
+    }
+
+    @Test
     void inlineCombinesWithLegacyColourAndEventsButSkipsClickableDelimiters() {
         var action = Style.EMPTY.withClickEvent(new ClickEvent.SuggestCommand("/party "))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));
