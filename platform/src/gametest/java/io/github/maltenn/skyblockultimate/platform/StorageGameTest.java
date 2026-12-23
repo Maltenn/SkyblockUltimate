@@ -177,7 +177,8 @@ record StorageGameTest(ClientGameTestContext context, TestSingleplayerContext wo
         context.takeScreenshot("sbu-storage-typed-tip-" + gui);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(4);
-        check.accept("a click opens the page with one command " + sent + at, sent.equals(List.of("enderchest 1")));
+        // Ender Chest 8 is a full page with two of them; the others have one.
+        check.accept("a click opens the page with the most by one command " + sent + at, sent.equals(List.of("enderchest 8")));
         check.accept("the screen closes and keeps the words" + at, context.computeOnClient(c -> c.gui.screen() == null
                 && mod.services().menuSearch().text().equals("aotv sharp 7")));
         search("");

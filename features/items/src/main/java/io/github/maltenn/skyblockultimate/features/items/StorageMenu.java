@@ -176,11 +176,13 @@ final class StorageMenu implements ClientMenus.Model {
     private void show(int position, Group group) {
         var places = new TreeMap<PageId, Long>();
         for (var hit : group.hits) places.merge(hit.page(), (long) hit.slot().count(), Long::sum);
-        PageId most = places.firstKey();
-        for (var place : places.entrySet()) if (place.getValue() > places.get(most)) most = place.getKey();
+        // The page with the most of it first: that is the one a left click opens.
+        var order = places.entrySet().stream().sorted(Map.Entry.<PageId, Long>comparingByValue().reversed()).toList();
+        PageId most = order.getFirst().getKey();
         var lore = new ArrayList<String>();
-        places.entrySet().stream().limit(PLACES).forEach(place -> lore.add("§b" + place.getKey().label()
-                + (group.count > 1 ? " §f×" + place.getValue() : "") + " §8" + age(place.getKey())));
+        // The closing bracket keeps each place on its own line: the item card joins lines that look wrapped.
+        order.stream().limit(PLACES).forEach(place -> lore.add("§b" + place.getKey().label()
+                + (group.count > 1 ? " §f×" + place.getValue() : "") + " §8(" + age(place.getKey()) + ")"));
         if (places.size() > PLACES) lore.add("§8+" + (places.size() - PLACES) + " more");
         if (group.worth > 0) lore.add("§7Worth §6" + Format.coins(group.worth));
         lore.add("");

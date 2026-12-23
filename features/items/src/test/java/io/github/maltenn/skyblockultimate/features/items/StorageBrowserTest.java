@@ -302,7 +302,7 @@ class StorageBrowserTest {
         screen.search("diamond");
         has(slot(0).name(), "Diamond", "×129");
         assertEquals(64, slot(0).count());
-        has(slot(0).lore().toString(), "Ender Chest 2 §f×64", "Backpack 4 §f×64", "Rift Storage 1 §f×1", "5m ago",
+        has(slot(0).lore().toString(), "Ender Chest 2 §f×64", "Backpack 4 §f×64", "Rift Storage 1 §f×1", "(5m ago)",
                 "Left click: open Ender Chest 2");
         assertEquals("enderchest 2", screen.command(0).orElseThrow().command());
         screen.sent(0);

@@ -178,8 +178,9 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
-| `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
+| `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
+| [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus or with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -1867,10 +1868,11 @@ Open a page once, then hover its icon in `/storage`. A themed card beside the me
 the last known grid, stack counts, free slots and age. An unseen page prompts you to open it.
 The item's own tooltip stays enabled. The feature only reads menus and never clicks or sends commands.
 
-Once the profile ID is known, the feature watches every change while a page is open. Each changed
-page updates one local tracker label (`ender.<n>` or `backpack.<n>`) without waiting for the menu
-to close. An unchanged visit refreshes the age in memory only. After a restart the age reflects the
-last saved change. The tracker flushes on shutdown, but a crash before its ten-second delayed write
+Once the profile ID is known, every change is read while a page is open. Each changed page updates
+one local tracker label (`ender.<n>`, `backpack.<n>` or `rift.<n>`) without waiting for the menu
+to close. The label `visits` holds when each page was last open (to the minute), so an unchanged visit
+counts too, also after a restart, and it holds the pages Storage lists that were never opened.
+The tracker flushes on shutdown, but a crash before its ten-second delayed write
 can lose recent changes. A pane in Storage clears the corresponding removed backpack or locked page.
 
 Base value uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
@@ -1890,7 +1892,7 @@ hover rebuild, within a second.
 on this profile. `items.storage_stock` lists every opened page with its items for other features
 (experimental `api.item.StorageStock`; net worth reads it). `items.storage_base_value` sums their base values and refreshes when prices change.
 All of them clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
-once with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and the boolean `full`.
+once with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and the boolean `full`.
 
 ### Not verified yet
 
@@ -1901,10 +1903,48 @@ titles including single-page chests and skinned backpacks, navigation slots 0–
 without a new title. Check tooltip clearance and head, pet and enchanted item icons at GUI scales
 2, 3 and auto on 1920 × 1080 and in a narrow window.
 
-Outside this release are the unified storage browser and cross-page search (`item-storage`),
-inventory backpack item previews, Rift Storage, sacks, vaults, island chests and page-arrow
+The first three values and `items.storage_stock` leave Rift Storage out. Searching the pages is
+[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, sacks, vaults, island chests and page-arrow
 previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
 enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
+
+## Storage search (#946)
+
+`items.storage` finds an item on every Backpack, Ender Chest and Rift Storage page you have opened on this
+profile. It is on by default and shows nothing outside the storage menus.
+
+**Beside the menu.** With words in the search box (Ctrl+F) over Storage, an Ender Chest page, a backpack or
+Rift Storage, a card lists how many items were found and on how many pages, then each page with its age and its
+items. Pages where the item itself is meant come before pages that only mention the words in lore. A press on a
+line opens that page. An age past `items.storage_preview.stale_hours` is amber. "Never opened" counts pages the
+Storage menu lists that nobody has looked into, so "Not found" is never more certain than it can be.
+
+**Page buttons.** Without words, an open page shows a number for each other known page, placed as in the Storage
+menu: amber means full, pale means never opened. The Storage menu itself gets no buttons, since its icons are
+the buttons.
+
+**`/sbu storage [words]`** shows the same from anywhere: all pages, results merged over pages with the count and
+age for each place, or the inside of one page (right click). A left click opens the page with the most of it and
+leaves the words in the search box, so the item is outlined there. Names in your storage are suggested.
+
+One press sends one command, `/enderchest <n>` or `/backpack <n>`, through the shared sender. No menu slot is ever
+clicked. Rift Storage has no known command and the Rift allows none of the others: there a left click looks inside
+the remembered page instead. The words are those of the search box: see `items.search` above.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `items.storage.panel` | on | What the search box finds, beside the menu |
+| `items.storage.buttons` | on | Page buttons beside an open page |
+| `items.storage.rows` | 8 (4 to 16) | Lines of pages and items at most |
+
+**One memory.** `StorageStore` holds the pages for the previews, this search and Museum's owned items. Either
+feature fills it alone. It stays through warps, so 27 pages are not read from the file on every island. Pages now
+keep the whole tooltip in its colours (at most 80 lines or 6,000 letters an item), deflated: 45 enchanted swords take
+under 8 KB. Pages saved by earlier versions still load. Until such a page is opened again its lore is unknown, and the
+card says "names only".
+
+Not verified yet: Rift Storage's page size and titles on the live server (`menu.storage.rift_page`, optional
+playtest step `storage-search`).
 
 ## Menu panels (`MenuPanels` service)
 
