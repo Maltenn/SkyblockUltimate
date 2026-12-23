@@ -62,7 +62,8 @@ final class WardrobePanel {
         String[] common = null;
         for (var piece : pieces) {
             if (piece.empty()) continue;
-            String[] words = piece.name().split(" ");
+            int stars = piece.name().indexOf(" ✪");
+            String[] words = (stars < 0 ? piece.name() : piece.name().substring(0, stars)).split(" ");
             if (common == null) {
                 common = Arrays.copyOf(words, words.length - 1); // the last word is the piece's own
                 continue;

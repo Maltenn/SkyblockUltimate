@@ -49,6 +49,35 @@ class WardrobeModelTest extends WardrobeSession {
         assertEquals(card(5, false), card(5, false), "an unchanged set must not be prepared again");
     }
 
+    /** On a page turn the frames until the next tick have the old menu with an empty or already new chest. */
+    @Test void aPageTurnKeepsTheLooksAndPricesOfThePageBefore() {
+        looks();
+        game.prices().npc("GEAR_5_1", 100);
+        var first = page(1, 3);
+        open(first);
+        feature.panel(contents(first));
+        var before = card(5, false);
+        assertTrue(before.toString().contains("100"), before.toString());
+        game.services().setWornLooks(new WornLooks() {
+            @Override public boolean available() { return true; }
+        });
+        for (var early : List.of(List.<io.github.maltenn.skyblockultimate.api.item.SkyblockItem>of(), contents(page(2, 3)).items())) {
+            var panel = feature.panel(new io.github.maltenn.skyblockultimate.api.item.MenuContents(Optional.of(first), early));
+            assertTrue(panel.toString().contains("Armor sets"), "the list stays");
+            assertEquals(before, card(5, false));
+        }
+    }
+
+    @Test void theStarsOfALonePieceAreNotItsName() {
+        for (String stars : List.of("", " ✪✪✪✪✪", " ✪✪✪✪✪➎")) {
+            var alone = List.of(WardrobeBook.Piece.EMPTY, piece("Ancient Necron's Chestplate" + stars),
+                    WardrobeBook.Piece.EMPTY, WardrobeBook.Piece.EMPTY);
+            assertEquals("Ancient Necron's", WardrobePanel.family(alone));
+            assertTrue(WardrobePanel.hover(new WardrobeBook.StoredSet(1, 1, SetBook.State.READY, alone), Optional.empty(), false,
+                    game.kernel().settings(), List.of()).toString().contains("text=Chestplate,"));
+        }
+    }
+
     @Test void iconsWithoutAModel() {
         var first = page(1, 3);
         open(first);
