@@ -138,6 +138,21 @@ final class ClientPosition implements PlayerPosition {
         }
     }
 
+    private boolean waterFailed;
+
+    @Override
+    public boolean inWater() {
+        if (waterFailed) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return player != null && player.isInWater();
+        } catch (RuntimeException | LinkageError e) {
+            waterFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Water read disabled", e);
+            return false;
+        }
+    }
+
     @Override
     public OptionalDouble walkSpeed() {
         if (failed) return OptionalDouble.empty();

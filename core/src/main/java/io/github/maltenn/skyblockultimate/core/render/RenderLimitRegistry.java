@@ -54,6 +54,30 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     public WhipDust whipDust() { return whipDust; }
 
+    private final List<Unridden> unriddenRules = new ArrayList<>();
+    private List<Unridden> unridden = List.of();
+
+    @Override
+    public Subscription hideUnridden(Unridden rule) {
+        thread.check("RenderLimits.hideUnridden");
+        unriddenRules.add(Objects.requireNonNull(rule));
+        unridden = List.copyOf(unriddenRules);
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                unriddenRules.remove(rule);
+                unridden = List.copyOf(unriddenRules);
+            }
+        };
+    }
+
+    /** Every open rule. An entity is hidden when any of them matches. */
+    public List<Unridden> unridden() { return unridden; }
+
     private final Set<Object> unseen = new HashSet<>();
     private boolean unseenAvailable;
     private int unseenEntities;

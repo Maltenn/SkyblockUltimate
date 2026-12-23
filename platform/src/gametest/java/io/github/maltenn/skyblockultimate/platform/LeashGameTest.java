@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 
-/** What the client itself knows: who holds a leash (the Lasso card) and whether fog closes the view (Trevor). */
+/** What the client itself knows: a leash (Lasso card), fog over the view (Trevor) and water around the body. */
 final class LeashGameTest {
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -54,9 +54,20 @@ final class LeashGameTest {
             context.waitTicks(30);
             check.accept("no blindness and no leash afterwards", !blinded()
                     && context.computeOnClient(c -> mod.session().mobs().leashed().isEmpty()));
+            check.accept("dry ground is not water", !inWater());
+            world.getServer().runCommand("execute at @p run setblock ~ ~ ~ minecraft:water");
+            context.waitTicks(10);
+            check.accept("standing in water is seen", inWater());
+            world.getServer().runCommand("execute at @p run fill ~-6 ~-2 ~-6 ~6 ~2 ~6 minecraft:air replace minecraft:water");
+            context.waitTicks(10);
+            check.accept("no water once it is gone", !inWater());
         } finally {
             context.runOnClient(c -> need.close());
         }
+    }
+
+    private boolean inWater() {
+        return context.computeOnClient(c -> mod.kernel().services().get(PlayerPosition.class).inWater());
     }
 
     private boolean blinded() {

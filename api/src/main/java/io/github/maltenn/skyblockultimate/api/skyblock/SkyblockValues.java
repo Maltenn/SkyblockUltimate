@@ -31,6 +31,9 @@ public final class SkyblockValues {
     /** Measured by fishing.air. LOW_AIR is absent when the feature is off, false between warnings. */
     public static final ValueKey<Long> AIR_SECONDS = ValueKey.of("fishing.air_seconds", Long.class);
     public static final ValueKey<Boolean> LOW_AIR = ValueKey.of("fishing.low_air", Boolean.class);
+    /** Whether the player's body is in water, on every SkyBlock island. Absent when everyday.in_water is off. */
+    @Experimental
+    public static final ValueKey<Boolean> IN_WATER = ValueKey.of("player.in_water", Boolean.class);
 
     // From the sidebar.
 
