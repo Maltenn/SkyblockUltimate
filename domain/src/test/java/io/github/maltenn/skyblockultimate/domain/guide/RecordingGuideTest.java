@@ -45,6 +45,15 @@ class RecordingGuideTest {
     }
 
     @Test
+    void ticksOfPatternsThatComeLaterAreSavedAndReset() {
+        RecordingGuide guide = new RecordingGuide(catalog, List.of(Id.of("chat.late_seen")));
+        assertTrue(guide.seen().contains(Id.of("chat.late_seen")), "saved before its pattern joined");
+        guide.reset();
+        catalog.unverified(TextPattern.of("chat.late_seen", "Seen", "Seen"));
+        assertTrue(guide.seen().isEmpty(), "a reset forgets it too");
+    }
+
+    @Test
     void listsEveryPatternNotYetVerifiedWithAHint() {
         RecordingGuide guide = new RecordingGuide(catalog, List.of());
         long unverified = catalog.entries().stream().filter(e -> e.confidence() != Confidence.VERIFIED
