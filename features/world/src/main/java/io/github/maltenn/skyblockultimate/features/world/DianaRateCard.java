@@ -13,7 +13,14 @@ record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, S
         }
     }
 
-    static DianaRateCard preview() {
+    /** The same card for every restart of the feature; working the odds out is not free. */
+    private static final class Preview {
+        static final DianaRateCard CARD = sample();
+    }
+
+    static DianaRateCard preview() { return Preview.CARD; }
+
+    private static DianaRateCard sample() {
         var sample = new DianaRateInputs(30, "menu", 0, 15, 312, "last drop", Rarity.MYTHIC, "");
         return new DianaRateCard(sample, DianaRateMath.calculate(sample.griffin(), sample.tracking(), sample.mf()),
                 Map.of(), " 2h ago");

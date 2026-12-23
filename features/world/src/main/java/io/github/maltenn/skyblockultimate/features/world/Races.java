@@ -351,10 +351,7 @@ public final class Races implements Feature {
     }
 
     private int color(Setting<String> setting) {
-        String hex = settings.get(setting).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = setting.defaultValue();
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
+        return HexColor.parse(settings.get(setting), setting.defaultValue());
     }
 
     private void follow(Vec3 center) {

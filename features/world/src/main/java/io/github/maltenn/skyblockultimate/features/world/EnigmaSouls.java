@@ -319,7 +319,7 @@ public final class EnigmaSouls implements Feature {
 
     private static int color(String text) {
         String hex = text.strip();
-        if (!hex.matches("(?i)[a-f0-9]{6}(?:[a-f0-9]{2})?")) return PURPLE;
+        if (!HexColor.valid(hex)) return PURPLE;
         return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 

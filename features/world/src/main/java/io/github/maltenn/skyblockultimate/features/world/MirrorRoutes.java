@@ -223,10 +223,7 @@ public final class MirrorRoutes implements Feature {
     }
 
     private int color(Setting<String> key) {
-        String hex = settings.get(key).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = key.defaultValue();
-        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
+        return HexColor.parse(settings.get(key), key.defaultValue());
     }
 
     private RouteWalker.Rules rules() {

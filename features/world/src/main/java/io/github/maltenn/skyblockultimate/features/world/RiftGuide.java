@@ -243,7 +243,7 @@ public final class RiftGuide implements Feature {
 
     private static int color(String text) {
         String hex = text.strip();
-        if (!hex.matches("(?i)[a-f0-9]{6}(?:[a-f0-9]{2})?")) return 0x50BB9AF7;
+        if (!HexColor.valid(hex)) return 0x50BB9AF7;
         return Integer.parseUnsignedInt(hex.length() == 6 ? "50" + hex : hex, 16);
     }
 

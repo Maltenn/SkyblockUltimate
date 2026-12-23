@@ -30,8 +30,8 @@ final class DianaRatePatterns {
     static final List<TextPattern> ALL = List.of(MENU_MF, MENU_TRACKING, TAB_MF, TAB_TRACKING);
 
     static OptionalDouble read(TextPattern pattern, String line) {
-        var match = pattern.compiled().matcher(line);
-        if (!match.matches()) return OptionalDouble.empty();
+        var match = LineMatch.of(pattern, line);
+        if (match == null) return OptionalDouble.empty();
         double value = Double.parseDouble(match.group("value").replace(",", ""));
         return Double.isFinite(value) ? OptionalDouble.of(value) : OptionalDouble.empty();
     }

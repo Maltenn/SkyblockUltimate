@@ -173,4 +173,50 @@ class DianaGearTest {
         panel = draw(menu);
         assertTrue(panel.contains("stale"), panel);
     }
+
+    private void carry(SkyblockItem item) {
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, item)));
+    }
+
+    private static Menu hovering(String name) {
+        return new Menu("storage", "Chest", Optional.empty(), 27,
+                List.of(new MenuItem(0, "minecraft:stone", Optional.empty(), 1, name, List.of())));
+    }
+
+    private String hoverCard(String name) {
+        var menu = hovering(name);
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        panels.hover(menu, menu.items().getFirst(), false, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(180, 80);
+        panels.hoverDrawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test void aCarriedItemIsReadAgainWhenItChanges() {
+        values.publish(ACTIVE).set(true);
+        carry(DianaGearReadTest.item("MYTHOS_CLOAK", "CLOAK", "Magic Find: +2"));
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("+2"));
+        carry(DianaGearReadTest.item("MYTHOS_CLOAK", "CLOAK", "Magic Find: +2"));
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("+2"));
+        carry(DianaGearReadTest.item("MYTHOS_CLOAK", "CLOAK", "Magic Find: +7"));
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("+7"));
+        carry(DianaGearReadTest.item("DIRT", ""));
+        assertFalse(hoverCard("MYTHOS_CLOAK").contains("+7"));
+        // The item from before comes back to the same slot.
+        carry(DianaGearReadTest.item("MYTHOS_CLOAK", "CLOAK", "Magic Find: +7"));
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("+7"));
+        warp("hub", 2);
+        assertFalse(hoverCard("MYTHOS_CLOAK").contains("+7"));
+    }
+
+    @Test void cardsBuiltLateShowTheLatestValues() {
+        values.publish(ACTIVE).set(true);
+        carry(DianaGearReadTest.item("MYTHOS_CLOAK", "CLOAK", "Magic Find: +2"));
+        var power = values.publish(ValueKey.of("accessory.magical_power", Long.class));
+        power.set(900L);
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("900"));
+        power.set(950L);
+        assertTrue(hoverCard("MYTHOS_CLOAK").contains("950"));
+    }
 }

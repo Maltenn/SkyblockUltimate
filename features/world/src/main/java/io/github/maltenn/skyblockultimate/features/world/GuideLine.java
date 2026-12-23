@@ -128,10 +128,7 @@ public final class GuideLine implements Feature {
     }
 
     private void restyle() {
-        String hex = settings.get(COLOR).strip();
-        if (hex.startsWith("#")) hex = hex.substring(1);
-        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = COLOR.defaultValue();
-        int color = Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
+        int color = HexColor.parse(settings.get(COLOR), COLOR.defaultValue());
         style = new GuideLineShapes(color, settings.get(WALLS), settings.get(BEAM));
         drawnHeight = Double.NaN;
         if (track != null) player.feet().ifPresent(this::draw);

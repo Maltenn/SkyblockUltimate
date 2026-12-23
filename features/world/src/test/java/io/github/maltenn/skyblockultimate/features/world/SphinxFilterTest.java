@@ -16,7 +16,7 @@ class SphinxFilterTest {
     @Test
     void decoratesOnlyTheMatchingOption(@TempDir Path folder) {
         var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH);
-        var filter = new SphinxFilter(game.kernel().services().get(SkyblockState.class), () -> Instant.EPOCH);
+        var filter = new SphinxFilter(() -> Instant.EPOCH);
         var lines = List.of("Question", "Which of these is NOT a type of Gemstone?", "A) Ruby");
         String correct = "   B) Prismite  ";
         for (var line : lines) assertTrue(filter.decide(line).keeps());

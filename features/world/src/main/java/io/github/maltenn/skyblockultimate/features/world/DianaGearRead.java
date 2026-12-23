@@ -34,7 +34,7 @@ final class DianaGearRead {
     }
 
     static boolean panel(Menu menu) {
-        return equipment(menu) || menu.type().equals("pets") || TITLE.compiled().matcher(menu.title()).matches();
+        return equipment(menu) || menu.type().equals("pets") || LineMatch.of(TITLE, menu.title()) != null;
     }
 
     static String slot(SkyblockItem item) {
@@ -57,32 +57,36 @@ final class DianaGearRead {
         var pet = item.pet().filter(p -> p.type().equals("GRIFFIN")).orElse(null);
         String id = pet != null ? "GRIFFIN;" + pet.tier().ordinal()
                 : DianaCrownReading.crown(item) ? "CROWN_OF_AVARICE" : item.id();
-        String joined = String.join(" ", item.lore().stream().map(String::strip).toList());
-        var bonus = FIND.compiled().matcher(joined);
-        Double mf = bonus.matches() ? number(bonus.group("amount")) : null;
-        var burrow = BURROW.compiled().matcher(joined);
-        Double tracking = burrow.matches() ? number(burrow.group("amount")) : null;
+        var text = new StringJoiner(" ");
+        for (String line : item.lore()) text.add(line.strip());
+        String joined = text.toString();
+        var bonus = LineMatch.of(FIND, joined);
+        Double mf = bonus != null ? number(bonus.group("amount")) : null;
+        var burrow = LineMatch.of(BURROW, joined);
+        Double tracking = burrow != null ? number(burrow.group("amount")) : null;
+        boolean avarice = DianaCrownReading.crown(item);
         int tiers = -1;
         for (String line : item.lore()) {
-            var tier = TIERS.compiled().matcher(line);
-            if (tier.matches()) tiers = integer(tier.group(1));
-            var total = DianaCrownPatterns.MAGIC_FIND.compiled().matcher(line);
-            if ((tiers >= 0 || DianaCrownReading.crown(item)) && total.matches()) {
+            var tier = LineMatch.of(TIERS, line);
+            if (tier != null) tiers = integer(tier.group(1));
+            var total = tiers >= 0 || avarice ? LineMatch.of(DianaCrownPatterns.MAGIC_FIND, line) : null;
+            if (total != null) {
                 mf = number(total.group("mf"));
                 break;
             }
-            var m = DianaRatePatterns.read(DianaRatePatterns.TAB_MF, line.replace(": +", ": "));
+            String plain = line.replace(": +", ": ");
+            var m = DianaRatePatterns.read(DianaRatePatterns.TAB_MF, plain);
             if (mf == null && m.isPresent() && !id.endsWith("DAEDALUS_AXE")) mf = m.getAsDouble();
-            var t = DianaRatePatterns.read(DianaRatePatterns.TAB_TRACKING, line.replace(": +", ": "));
+            var t = DianaRatePatterns.read(DianaRatePatterns.TAB_TRACKING, plain);
             if (t.isEmpty()) t = DianaRatePatterns.read(DianaRatePatterns.MENU_TRACKING, line);
             if (tracking == null && t.isPresent()) tracking = t.getAsDouble();
         }
         var crown = DianaCrownReading.read(item);
         if (crown.isPresent() && crown.get().magicFind().isPresent()) mf = crown.get().magicFind().getAsDouble();
-        var set = SET.compiled().matcher(joined);
-        int setPieces = set.matches() ? integer(set.group(1)) : -1;
-        var chain = CHAIN.compiled().matcher(joined);
-        int length = chain.matches() ? integer(chain.group(1)) : -1;
+        var set = LineMatch.of(SET, joined);
+        int setPieces = set != null ? integer(set.group(1)) : -1;
+        var chain = LineMatch.of(CHAIN, joined);
+        int length = chain != null ? integer(chain.group(1)) : -1;
         if (length < 0 && SpadeCheck.spade(item) && item.reforge().filter("erudite"::equalsIgnoreCase).isPresent()) {
             Double base = DianaGearTable.amount(id, "chain");
             // Negative lengths distinguish estimates from a measured chain length.
@@ -107,10 +111,19 @@ final class DianaGearRead {
                 ? item.name() + "/" + item.lore().getFirst() : item.name();
     }
 
+    private static boolean ticked(String line) {
+        int start = 0;
+        while (start < line.length() && Character.isWhitespace(line.charAt(start))) start++;
+        return start < line.length() && "✔✓✖✗".indexOf(line.charAt(start)) >= 0;
+    }
+
     static Map<String, Double> facts(Menu menu) {
         var facts = new LinkedHashMap<String, Double>();
-        var title = TITLE.compiled().matcher(menu.title());
-        String prefix = title.matches() ? title.group(1) + "/" : null;
+        var title = LineMatch.of(TITLE, menu.title());
+        // Only "(3/3)" gives a perk a level. A corrected expression may write that differently.
+        var perks = PERK.compiled();
+        boolean builtIn = perks.pattern().equals(PERK.regex());
+        String prefix = title != null ? title.group(1) + "/" : null;
         for (var item : menu.items()) {
             for (String line : item.lore()) {
                 if (prefix != null) {
@@ -121,9 +134,8 @@ final class DianaGearRead {
                         facts.put(prefix + name, number(value.group("amount")));
                     } else if (part.matches()) facts.put(prefix + part.group("name"), number(part.group("amount")));
                 }
-                String stripped = line.stripLeading();
-                if (stripped.isEmpty() || "✔✓✖✗".indexOf(stripped.charAt(0)) < 0) continue;
-                var perk = PERK.compiled().matcher(line);
+                if (!ticked(line) || builtIn && line.indexOf('(') < 0) continue;
+                var perk = perks.matcher(line);
                 if (perk.matches() && perk.group(3) != null)
                     facts.put("perk/" + perk.group(2), (double) integer(perk.group(3)));
             }

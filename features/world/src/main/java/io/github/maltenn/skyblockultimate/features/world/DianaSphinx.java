@@ -71,7 +71,7 @@ public final class DianaSphinx implements Feature {
         right = output(RIGHT);
         wrong = output(WRONG);
         card = output(SphinxCard.CARD);
-        filter = new SphinxFilter(context.service(SkyblockState.class), clock);
+        filter = new SphinxFilter(clock);
         context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
         context.own(context.service(Hud.class).add(SphinxCard.widget()));
         context.own(() -> enabled(false));

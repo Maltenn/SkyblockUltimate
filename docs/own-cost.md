@@ -286,6 +286,38 @@ In the standalone all-feature replay, the only world owner listed in both runs w
 from 188 to 36 bytes per busy line. The replay reports worst times for the whole
 workload only. The party-line probe above includes dispatch and uses a different mix.
 
+### World results, second review (Windows, JDK 25, 2026-12-23)
+
+The recordings hold no Diana event, so a local probe added one: every world feature on, in the Hub with a
+spade in hand and a Griffin out, items with 17 lore lines, 300 warm-up rounds and 100 measured. The warp rows
+switch on one feature at a time and take the same warp with none on away from it. The last three rows are the
+expanded owner report of `:bench:run`. Allocated bytes repeated between runs. Times moved with other builds on
+the machine by up to three times, so none are given.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Creatures card, each second | 16,366 B | 6,120 B | Manticore and King Minos have no Griffin rank, and reading none threw two exceptions a second. Keep the count rows until the next dig |
+| Diana gear, inventory update | 50,208 B | 544 B | Keep the reading of a slot while its item is equal |
+| Diana gear, switch between spade and blade | 61,992 B | 16,318 B | Build the panel and the item cards when a menu asks for them, skip expressions on lore without their literal |
+| Diana gear, crown gains coins (crown included) | 66,733 B | 21,219 B | same |
+| Diana gear, price update | 37,058 B | 5,416 B | same |
+| Diana history, price update | 46,447 B | 9,244 B | Keep the names of 200 years of entries and the value keys |
+| Hoppity eggs, warp | 133,664 B | 27,960 B | Read the bundled spots once, and yours once per warp instead of per profile and island fact |
+| Diana history, warp | 131,704 B | 20,160 B | as for a price update |
+| Diana burrows, warp to the Hub | 126,792 B | 37,128 B | Make the route planner's tables at the first route of two stops |
+| Sphinx, warp to the Hub | 91,912 B | 15,248 B | Take each expression from its pattern. Asking the catalogue threw an exception per answer |
+| Diana gear, warp | 69,296 B | 39,960 B | One save and one plan per load |
+| Diana creatures, warp to the Hub | 56,987 B | 38,256 B | Prepare the bundled names once |
+| Diana loot, warp to the Hub | 51,940 B | 29,783 B | same |
+| Ordered route, warp | 36,445 B | 16,192 B | Compile the colour expression once (`HexColor`) |
+| Refused warp, each chat line | 183 B | 22 B | A literal in front of the expression |
+| Diana gear, menu contents | 3,249 B | 1,636 B | Look at a menu's perks only on ticked lines with a level |
+| Hoppity eggs, tab list | 1,069 B | 103 B | as for a warp |
+
+Two lessons: `Rarity.parse` and `SkyblockState.compiled` throw inside when they know nothing, which costs far
+more than the answer, so ask only with something to read. And a warp builds every feature again: large arrays and
+bundled data do not belong in a field that is filled at construction.
+
 ### Screen results
 
 ### Combat results (Windows, JDK 25, 2026-12-21)

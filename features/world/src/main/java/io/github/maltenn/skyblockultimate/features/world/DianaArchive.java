@@ -18,20 +18,48 @@ record DianaArchive(List<DianaEvent> events, boolean historical, long minimumMil
         return Map.copyOf(keys);
     }
 
+    /** The names of one term's entries. Two hundred years are asked for on every warp and price update. */
+    private record YearKeys(String prefix, String all, String loot) {
+        static YearKeys of(int year) {
+            String prefix = StreakBook.prefix(year);
+            return new YearKeys(prefix, prefix + "all", prefix + "loot");
+        }
+    }
+
+    /** Newest first, as far back as events are looked for. */
+    private record Years(int newest, List<YearKeys> keys) {
+        private static volatile Years last = new Years(0, List.of());
+
+        static Years upTo(int newest) {
+            Years known = last;
+            if (known.newest == newest) return known;
+            var keys = new ArrayList<YearKeys>();
+            for (int year = newest; year >= 1 && year >= newest - 200; year--) keys.add(YearKeys.of(year));
+            return last = new Years(newest, List.copyOf(keys));
+        }
+    }
+
     record Reader(Function<String, Optional<String>> label, ToLongFunction<String> total,
                   Function<String, OptionalDouble> price, boolean crown) {
         DianaArchive read(Instant now, boolean historical, long minutes) {
             int current = MythTerm.termYear(now);
             var events = new ArrayList<DianaEvent>();
-            for (int year = current; year >= 1 && year >= current - 200; year--)
-                event(year, year == current).ifPresent(events::add);
+            var keys = Years.upTo(current).keys();
+            for (int i = 0; i < keys.size(); i++) {
+                var event = event(keys.get(i), current - i, i == 0);
+                if (event.isPresent()) events.add(event.get());
+            }
             return new DianaArchive(List.copyOf(events), historical, minutes * 60_000);
         }
 
         Optional<DianaEvent> event(int year, boolean running) {
-            String key = StreakBook.prefix(year);
-            long creatures = Math.max(0, total.applyAsLong(key + "all"));
-            var text = label.apply(key + "loot");
+            return event(YearKeys.of(year), year, running);
+        }
+
+        private Optional<DianaEvent> event(YearKeys keys, int year, boolean running) {
+            String key = keys.prefix;
+            long creatures = Math.max(0, total.applyAsLong(keys.all));
+            var text = label.apply(keys.loot);
             if (text.isEmpty() && creatures == 0) return Optional.empty();
             var book = text.map(DianaLootBook::decode).orElseGet(DianaLootBook::new);
             // Only accept complete labels written by the v1 encoder (including the last count).
