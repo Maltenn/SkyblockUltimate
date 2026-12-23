@@ -151,6 +151,8 @@ public final class RenderLimitHook {
     private static ClientboundLevelParticlesPacket whipPacket;
     private static long whipHidden;
     private static boolean whipFailed;
+    private static final IntOpenHashSet UNRIDDEN = new IntOpenHashSet();
+    private static boolean unriddenFailed;
     private static final Set<Block> TREE_BLOCKS = Collections.newSetFromMap(new IdentityHashMap<>());
     private static TreeDebris trees = TreeDebris.NONE;
     private static boolean hideTrees;
@@ -405,6 +407,7 @@ public final class RenderLimitHook {
                 stale = rule;
                 hideStale = rule.active();
             }
+            scanUnridden(client, inGame);
             if (ticks % EVERY != 0) return;
             if ((rule.tags() || rule.models()) && staleAvailable()) scanStale(client, rule);
             registry.reportStale(staleAvailable(), staleHidden, staleNow);
@@ -539,6 +542,7 @@ public final class RenderLimitHook {
             if (hideClutter && skipEffect(entity)) return false;
             if (hideDeaths && hideDying(entity)) return false;
             if (hideStale && skipStale(entity)) return false;
+            if (!UNRIDDEN.isEmpty() && skipUnridden(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;
@@ -809,6 +813,59 @@ public final class RenderLimitHook {
     }
 
     public static long whipHidden() { return whipHidden; }
+
+    public static String unriddenStatus() {
+        return (unriddenFailed || failed ? "failed" : !entityHookApplied() ? "missing"
+                : registry == null || registry.unridden().isEmpty() ? "off" : "on") + ", " + UNRIDDEN.size() + " hidden";
+    }
+
+    /** Once a tick, and only while a rule is open: picks the entities, so a frame needs one id lookup. */
+    private static void scanUnridden(Minecraft client, boolean inGame) {
+        if (!UNRIDDEN.isEmpty()) UNRIDDEN.clear();
+        if (!inGame || unriddenFailed || registry.unridden().isEmpty() || client.player.isDeadOrDying()) return;
+        try {
+            for (var rule : registry.unridden()) {
+                double reach = rule.distance();
+                for (Entity entity : client.level.getEntities(client.player,
+                        client.player.getBoundingBox().inflate(reach))) {
+                    if (entity.distanceToSqr(client.player) <= reach * reach && !ridden(entity)
+                            && rule.types().contains(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())))) {
+                        UNRIDDEN.add(entity.getId());
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            failUnridden(e);
+        }
+    }
+
+    /** Between ticks a swap, a rider, a death or another world brings the entity back in the next frame. */
+    private static boolean skipUnridden(Entity entity) {
+        if (!UNRIDDEN.contains(entity.getId())) return false;
+        try {
+            var player = Minecraft.getInstance().player;
+            return !registry.unridden().isEmpty() && entity.level() == renderWorld.get()
+                    && player != null && !player.isDeadOrDying() && !ridden(entity);
+        } catch (RuntimeException | LinkageError e) {
+            failUnridden(e);
+            return false;
+        }
+    }
+
+    /** Labels are often armor stands sitting on the animal: they are nobody. */
+    private static boolean ridden(Entity entity) {
+        if (!entity.isVehicle()) return false;
+        for (Entity rider : entity.getIndirectPassengers()) {
+            if (rider instanceof LivingEntity && !(rider instanceof ArmorStand)) return true;
+        }
+        return false;
+    }
+
+    private static void failUnridden(Throwable error) {
+        unriddenFailed = true;
+        UNRIDDEN.clear();
+        LOG.warn("Hiding unridden animals disabled", error);
+    }
 
     /** Vanilla synchronously creates count-zero dust with the packet's options and exact position. */
     public static void whipTrail(ClientboundLevelParticlesPacket packet) {

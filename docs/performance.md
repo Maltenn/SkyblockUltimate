@@ -1198,6 +1198,27 @@ in `/sbu diagnostics` for state and cumulative filtered particles.
 colours, number and spacing of points per swing, and overlapping swings. Ownership
 remains unverified.
 
+## Horsezooka (`performance.horsezooka`)
+
+Off by default, Rift only. While the Horsezooka is in your main hand, horses within
+`performance.horsezooka.distance` blocks (default 16, 4 to 48) that nobody rides are not
+drawn, so you see what you aim at. Rendering only: the horses are still there, can still be hit
+and still stop a shot. It adds no card, alert or value.
+
+- A horse carrying a player or mob stays. An armor stand sitting on it, as labels do, does not count.
+- Only `minecraft:horse` is hidden, not donkeys, mules or undead horses. A label that is its own
+  armor stand stays.
+- Everything is back in the next frame after a swap, a drop, a death or a warp.
+
+The feature opens the experimental `RenderLimits.hideUnridden` rule only while the item is held.
+The client then picks the horses once a tick and each frame looks up ids. If the entity hook
+is missing or fails, horses are drawn as usual. **Unridden animals** in `/sbu diagnostics`
+shows the state and how many are hidden now.
+
+The item id and the horse type come from SkyHanni's `RiftHorsezookaHider.kt`. **Not verified
+live:** whether the fired horses should be hidden too, and whether names stay floating. Use the
+optional Rift playtest step `horsezooka`.
+
 ## Stereo Pants (`performance.stereo`)
 
 Off by default across SkyBlock. Turn it on to silence other players' Stereo Pants locally.

@@ -587,6 +587,12 @@ and line tests. Two fixed histories hold the last position and direction for
 each weapon. Settings changes and warps discard them. Both observation streams
 run normally. Savings start at engine insertion, after construction. Check
 `/sbu diagnostics` for filtered dust. Live FPS impact unmeasured.
+
+### Horsezooka
+
+No tick or frame work without the item in hand: the held item value opens and closes the rule. While
+open, one box query around the player per tick, then an id lookup per drawn entity.
+
 ### Hide duplicate enchants
 
 `items.enchant_duplicates` runs only during item tooltips. Skip absent lore and hidden or empty

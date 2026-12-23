@@ -8557,6 +8557,25 @@
           "enable": ["world.rift_orbs"]
         },
         {
+          "id": "horsezooka",
+          "title": "Horsezooka",
+          "where": "The Rift, beside horses",
+          "optional": true,
+          "todo": [
+            "Hold the Horsezooka near horses, then fire it",
+            "Swap to another item and back",
+            "Look at someone riding, if anyone is"
+          ],
+          "judge": [
+            "Near horses vanish, far ones stay",
+            "Horses are back at once after a swap",
+            "Note if fired horses show or a name stays floating",
+            "A ridden horse stays"
+          ],
+          "features": ["rift-horsezooka"],
+          "enable": ["performance.horsezooka"]
+        },
+        {
           "id": "ubik",
           "title": "Ubik's Cube",
           "where": "Mountaintop, Rift",
