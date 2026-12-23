@@ -856,6 +856,22 @@
           "optional": true
         },
         {
+          "id": "in_water",
+          "title": "In water",
+          "where": "Your island, on a Stranded profile",
+          "todo": [
+            "Add the In water card in the HUD editor",
+            "Step into water, step out, then warp and do it again"
+          ],
+          "judge": [
+            "The chip is there only while you are in water",
+            "It covers nothing beside the hotbar"
+          ],
+          "features": ["hud-in-water"],
+          "enable": ["everyday.in_water"],
+          "optional": true
+        },
+        {
           "id": "island_chests",
           "title": "Find items at home",
           "where": "Private island",

@@ -334,6 +334,11 @@ public final class StandardServices {
             }
 
             @Override
+            public boolean inWater() {
+                return available() && position.inWater();
+            }
+
+            @Override
             public boolean sneaking() {
                 return available() && position.sneaking();
             }

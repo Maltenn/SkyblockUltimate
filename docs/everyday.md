@@ -1413,6 +1413,19 @@ Not verified live: all text comes from SkyHanni's StewHelper.kt. Open questions 
 with missing ingredients, several ingredients on one stew, and whether the menu has pages (each page would
 count alone). The optional Witches Stew playtest step names what to record.
 
+## In water (`everyday.in_water`)
+
+A small "In water" chip left of the hotbar for Stranded profiles, there only while your body is in water,
+swimming or standing. It starts hidden: add it in `/sbu hud`. Nothing shows when you are dry, and other
+profile types never see it. The profile type comes from the sidebar and is kept across warps.
+
+Widgets and rules can use [`player.in_water`](customization.md#built-in-widgets-move-them-with-sbu-hud) on every
+SkyBlock island and every profile type. A boat keeps you dry. The game client answers this itself: no game text and no
+request to the server. [Low air](combat-fishing.md#low-air) is about breath with the head under water, so it
+says nothing while you stand in a pond.
+
+Not verified yet: the chip on a live Stranded profile (playtest step `in_water`).
+
 ## Stash reminders and Hub Selector
 
 Under Compact chat, turn on **Fold complete stash reminders** to see a line like

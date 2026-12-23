@@ -270,6 +270,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Fire Sale](everyday.md#fire-sale-everydayfire_sale) | Last tab countdown and stock across islands, optional watched items | `everyday.fire_sale.enabled` |
+| [In water](everyday.md#in-water-everydayin_water) | Chip while in water on a Stranded profile. Hidden by default | `everyday.in_water.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
@@ -867,6 +868,10 @@ measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carri
 once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats uses the
 estimate when available unless `everyday.extra_stats.measured_air` is off. Its fixed
 warning and `extra_stats.low_air` trigger only run when Low air is disabled.
+
+[In water](everyday.md#in-water-everydayin_water) publishes `player.in_water` (boolean) on every SkyBlock island and
+profile type while `everyday.in_water.enabled` is on. It changes when you step in or out. Use it as a condition,
+for example `/sbu rule add wet chat "RARE DROP" if player.in_water do title "{message}"`.
 
 Fishing values include `fishing.bobber_tenths` (elapsed), `fishing.bobber_liquid`,
 `fishing.bite_countdown_tenths` (remaining), `fishing.bite` (boolean),
