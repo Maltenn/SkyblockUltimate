@@ -214,9 +214,9 @@ Hot Potato lore: item-name suffix unknown; the stat lines show `(+N)` in yellow 
 | Commands | `/pets`, `/petsmenu`, `/petmenu`, `/viewpetsmenu`; SkyBlock Menu button |
 | NPC house | Pet Care in the Hub village: Bea (Bee pets), Zog (pet items), Kat (rarity), George (sell pets, raises Taming cap), Fann (training) |
 
-**XP gain** (summoned pet, per skill XP gained, multipliers stack multiplicatively):
+**XP gain** (summoned pet, per skill XP gained; the x factors multiply):
 
-| Source | Multiplier |
+| Source | Effect |
 | --- | --- |
 | Taming level | +1 to +60 Pet Growth |
 | Diana pet XP perk | +25 Pet Growth (x1.35 before 0.28) |
@@ -230,7 +230,7 @@ Hot Potato lore: item-name suffix unknown; the stat lines show `(+N)` in yellow 
 
 Carpentry, Taming, Dungeoneering, Runecrafting and Social XP never give pet XP. Since patch 0.28 (2026-12-08) each point of Pet Growth is +1% pet XP; how the sources add up is not confirmed (see [guides/pets.md](guides/pets.md), open question 1), so the old "10.206x" total no longer holds. Wisdom stats boost pet XP gain from that skill.
 
-**Exp Share:** 1 slot by default, 2 more while Diana's "Sharing is Caring" perk is active. Share percent: 0.2 percent per Taming level (up to 12 percent), Exp Share item +15 percent, +10 percent from Sharing is Caring and +10 percent from the Why Not More attribute, total 37 percent. The shared XP still applies the 0.33 wrong-skill factor and the 1.5 fishing/mining factor; only works while a pet is summoned.
+**Exp Share:** 1 slot by default, 2 more while Diana's "Sharing is Caring" perk is active. Share percent: 0.2 percent per Taming level (up to 12 percent), Exp Share item +15 percent, +10 percent from Sharing is Caring and +10 percent from the Why Not More attribute, total 47 percent. The shared XP still applies the 0.33 wrong-skill factor and the 1.5 fishing/mining factor; only works while a pet is summoned.
 
 **Pet food / candy:** feed with right-click on the pet in hand. Max 10 candies per pet (hidden from the tooltip for Legendary and above since 0.19.3, still in NBT).
 
@@ -261,7 +261,7 @@ The first-pass candy values (Great 100k, Superb 500k, Ultimate 1M) were wrong.
 
 | Group | Items |
 | --- | --- |
-| XP boosts | All Skills Exp Boost +10 percent (Common) / Super-Boost +20 percent; skill-specific Combat/Farming/Foraging/Fishing/Mining Exp Boost +20/+30/+40/+50 percent by rarity |
+| XP boosts | since 0.28 as Pet Growth: All Skills Exp Boost +10 / Super-Boost +20; Combat/Farming/Foraging/Mining boosts +15/+30/+45/+60 by rarity, for that skill only; Cretan Urn +30, Hephaestus Urn +60 |
 | Stats | Big Teeth +5 crit chance, Bigger Teeth +10; Iron Claws/Gold Claws +40/+50 percent crit stats; Sharpened Claws +15 crit damage, Serrated Claws +25; Hardened Scales +25 defense, Reinforced Scales +40; Spooky Cupcake +30 strength +20 speed; Lucky Clover +7 MF; Yellow Bandana +30 Farming Fortune; Quick Claw (Legendary) +1 mining speed and fortune per 2 pet levels; Dwarf Turtle Shelmet +10 true defense and knockback immunity (Hephaestus +20); Crochet Tiger Plushie +35 attack speed (Hephaestus Plushie +50); Washed-up Souvenir +5 SCC (Hephaestus Souvenir +10); Edible Seaweed +10 fishing speed; Burnt Texts (see wiki) |
 | Others | Tier Boost, Exp Share, Textbook, Minos Relic, Antique Remedies, Reaper Gem, Bubblegum etc. exist on the page (not all values read) |
 
