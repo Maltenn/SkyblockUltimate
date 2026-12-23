@@ -58,6 +58,7 @@ public interface Sounds {
 
     /** For short listening windows where the server chooses the sound id. Close promptly. */
     default Subscription watchAll() { return () -> {}; }
+
     /** During synchronous SoundHeard delivery only, suppress this exact positional play locally. */
     @Experimental
     default void quietCurrent(SoundHeard play) {}

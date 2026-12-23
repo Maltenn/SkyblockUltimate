@@ -380,6 +380,9 @@ public final class StandardServices {
             @Override
             public Subscription watchAll() {
                 return sounds == null ? () -> {} : sounds.watchAll();
+            }
+
+            @Override
             public void quietCurrent(SoundHeard play) {
                 if (sounds != null) sounds.quietCurrent(play);
             }

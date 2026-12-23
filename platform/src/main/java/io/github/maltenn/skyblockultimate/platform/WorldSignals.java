@@ -438,8 +438,7 @@ public final class WorldSignals implements Particles {
         if (hook == null || hook.soundFailed || !Minecraft.getInstance().isSameThread()
                 || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return false;
         String id = sound.getIdentifier().toString();
-        if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return;
-        if (!hook.notes.containsKey(id)) return false;
+        if (!hook.notes.containsKey(id) && !hook.notes.containsKey("*")) return false;
         if (hook.pitch == null) {
             var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
             hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
@@ -453,9 +452,6 @@ public final class WorldSignals implements Particles {
         WorldSignals hook = current;
         if (hook != null && !hook.soundFailed && Minecraft.getInstance().isSameThread()
                 && (hook.notes.containsKey(id) || hook.notes.containsKey("*")) && hook.active.getAsBoolean()) {
-            hook.kernel.events().post(new SoundHeard(id, pitch, volume, new Vec3(x, y, z),
-                    relative, System.currentTimeMillis()));
-                && hook.notes.containsKey(id) && hook.active.getAsBoolean()) {
             // A listener may itself play a cue. Restore the outer decision even on failure.
             SoundHeard outer = hook.playing;
             boolean previous = hook.suppressed;
