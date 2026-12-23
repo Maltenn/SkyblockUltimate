@@ -25,6 +25,7 @@ sends nothing and only runs on SkyBlock. No settings beyond the switch.
 | Preparing and submitting a stand | invisible to you, nothing worn or held, not glowing or burning, and no name or its name is farther away than the game draws it (64 blocks, or the distance the server set for that stand) | drawn as usual |
 | Posing a stand for its armor layers | invisible and nothing worn, so only its name shows | all layers run; a layer added by another mod always does |
 | Measuring a name tag's width | the tag looks the same as last frame (kept for at most a second) | measured again |
+| Looking up and placing the letters of a name tag or sign line | the very same line, drawn the same way, as last frame (kept for at most a second, and never past a font change) | placed again; scrambled text and player heads in text always are |
 | Building the faces of an item that point away from the camera | items in the world, drawn from one side only (the graphics card throws these faces away) | your own hand, menus, mirrored items and faces seen nearly edge-on are built whole |
 | Parts of a model whose texture is fully see-through: unused hat, jacket, sleeve and trouser layers of skins, empty parts of armor and mob textures, the hat of a plain head | entity textures and skins whose picture the game loaded normally, drawn by a shader that drops see-through pixels | textures changed after loading or larger than 512 pixels a side, glints, sliding textures and block-breaking overlays are built whole |
 | The sides of a model's box that face away from the camera; the near sides cover them | boxes with six sides and not one see-through pixel, on players, mobs, armor and heads in the world | built whole when the camera is inside or closer than 0.3 blocks (farther with a very wide field of view, where the game cuts off more of what is near), for half-visible players, in menus, for translucent models with improved transparency, and when another mod changed the box |
@@ -40,7 +41,8 @@ size squared.
 `./gradlew :platform:runClientGameTest -PsbuCrowd` (needs a display) builds made-up
 crowds, measures them with and without, and compares screenshots from seven places.
 `-PsbuCrowd=stands`, `=kinds`, `=pictures` or `=fps` runs one part, `-PsbuMods=<folder>` loads other mods too. Next to that,
-`=fps-80` or `=fps-mobs` draws whole frames of the matching scenes only, and `=edges` (not in the full run) looks for
+`=fps-80`, `=fps-mobs` or `=fps-busy` draws whole frames of the matching scenes only, `=profile` draws the busy hub for a minute
+with Smart skip on (for a profile with `-PsbuJfr`), and `=edges` (not in the full run) looks for
 lines on the edges of models in 80 views.
 Cloud machine, 2026-12-22, median of 200 rounds. **The times are noisy (the same work has taken twice as
 long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the
@@ -61,6 +63,12 @@ models into vertices. **Build costs the most**, and the first version of this pa
 | Entity tick | 1259 µs | 192 µs | 258 µs | 222 µs |
 
 So over all three steps a frame of this crowd costs about a fifth to a quarter less.
+
+Since 2026-12-23 the letters of unchanged names are kept too. In the same crowd that takes the memory the build step asks for
+per frame from 786 to 109 KB alone, and from 990 to 307 KB next to the other mods (815 KB before this). The vertices stay the same.
+
+In the "busy hub" of all crowds at once (`-PsbuCrowd=fps-busy`), next to the other mods on the cloud machine, Smart skip draws 14 %
+more frames (14 of 15 pairs); before the letters it was 13 %, so in a mixed scene the letters alone are a small step, within the noise.
 
 Vertices built per frame for the other kinds:
 
@@ -114,9 +122,9 @@ Next to Sodium 0.9.4, Lithium 0.27.0, Entity Culling 1.12.3, ImmediatelyFast 1.1
 | 300 head blocks | 217 (210 to 223) | 218 (213 to 222) | same | 499 (498 to 500) | 500 (497 to 501) |
 | 300 head blocks and 100 signs | 254 (245 to 255) | 254 (246 to 258) | same | 498 (497 to 501) | 499 (497 to 502) |
 
-So with those mods the gain is small, and there is **no FPS gain** in this test: every scene already sits near the
-500 frames of the empty world. The players even drew fewer frames with Smart skip on, although the work fell; that is
-most likely the same jump in the wait: 1.64 ms per frame became 1.88 ms although the work in it fell from 0.98 to 0.87 ms.
+So with those mods the gain is small, and this run shows **no FPS gain**: every scene already sits near the
+500 frames of the empty world. The players even drew fewer frames with Smart skip on. [That is the window](#what-the-window-does);
+at the frame rates people play at the gain is 1 to 6 %.
 
 ### Frames without the window
 
@@ -154,8 +162,34 @@ It shows the 80 players, and a "busy hub" of all crowds at once, off and on in p
   little longer, the window sets the pace and not Smart skip;
 - **with the frame limit** at 240 and 120.
 
-It also gives the time spent in the window's calls and the slowest hundredth of the frames. On the cloud machine "on" showed 8 to
-16 % more frames in all 15 cases. **PC run pending** (#123); it decides whether Smart skip has to step aside anywhere.
+It also gives the time spent in the window's calls and the slowest hundredth of the frames.
+
+Marc's PC next to the five mods (2026-12-23, commit 14b1b00c, 120 Hz screen,
+[all numbers](https://github.com/Maltenn/SkyblockUltimate/issues/123#issuecomment-7980356143)), middle values of 15 pairs; a second run of the
+players gave the same pattern:
+
+| Work added | 80 players, off | On | Change | In the window's calls, off and on | Busy hub, off | On | Change |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| none | 574 | 537 | -5 % | 820, 1016 µs | 512 | 543 | +5.7 % |
+| 0.1 ms | 660 | 559 | -16 % | 553, 846 µs | | | |
+| 0.2 ms | 920 | 771 | -15 % | 91, 301 µs | | | |
+| 0.4 ms | 819 | 872 | +6 % | 28, 27 µs | | | |
+| 1 ms | 550 | 568 | +3 % | 29, 30 µs | | | |
+| 2 ms | 353 | 362 | +2.4 % | 31, 31 µs | 254 | 263 | +3.7 % |
+| 4 ms | 206 | 209 | +1.4 % | 35, 34 µs | 167 | 172 | +2.5 % |
+| 8 ms | 113 | 114 | +0.9 % | 38, 37 µs | | | |
+| limit 240, limit 120 | 235, 119 | 235, 119 | same | 43 to 44 µs | 235, 119 | 235, 119 | same |
+
+**The loss is not Smart skip's.** With it switched off, making every frame 0.2 ms *slower* raised the same scene from 574 to
+920 frames. Once frames are ready faster than about 900 to 1000 a second, handing them over starts to wait, and the lighter the
+frame the longer the wait. Why (Windows, driver or window library) is not known; the run used the plain Vulkan way, not DXGI.
+
+**Smart skip stays on as it is.** From about 900 frames a second down it won at every step in both scenes, and it is never behind at a
+frame limit. The loss only shows where the screen gets four to eight times the frames it can display. Stepping
+aside there would mean doing needless work on purpose to please the wait.
+
+**What a player gets next to those mods is small:** about 0.1 ms per frame, so 6 % at 500 frames a second, 3 % at 250 and 1 % at 110. Without
+those mods it is more (first table above).
 
 ### Stray dots
 
@@ -176,7 +210,17 @@ the vertices saved stay the same within two percent.
 The picture test fails on more than twenty dots or on two that touch; with models built whole, the pictures must
 be the same to the pixel.
 
+### Names behind walls
+
+Entity Culling, which our launcher installs, draws nothing but the name of a mob behind a wall, and takes that name from the mob
+itself. Until 2026-12-23 such names missed everything we do to them: compact damage numbers, player tags, text replacements
+and hidden names came and went as a mob stepped behind a wall, and Smart skip's savings were lost. They now go the
+same way as all others (`CulledNameMixin`).
+
 ### What is left
+
+A profile of the busy hub next to the other mods (2026-12-23, share of the frame on the client thread): placing and writing letters 10 %,
+models 9 %, preparing item frames 6 % (but almost a third of all memory asked for), our and the game's HUD 5 %. No single large piece is left.
 
 Players in armor are now the largest part: armor textures have holes, so their boxes keep all sides. Item frames
 cost about 9 KB each per frame to prepare, but keeping that between frames would show old states of clocks,
