@@ -58,6 +58,7 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
             }
             long buys = trade.available() ? owned.orElse(0) / trade.coupons() : 0;
             long need = owned.isPresent() ? Math.max(0, trade.coupons() - owned.getAsLong()) : 0;
+            if (need > 0) details.add("Coupons missing · " + need);
             boolean slow = market && buys > 0 && prices.bazaarBook(key)
                     .map(book -> buys > capacity(book, offer) / item.count()).orElse(false);
             var rate = missing.isEmpty() ? OptionalDouble.of(proceeds / trade.coupons()) : OptionalDouble.empty();

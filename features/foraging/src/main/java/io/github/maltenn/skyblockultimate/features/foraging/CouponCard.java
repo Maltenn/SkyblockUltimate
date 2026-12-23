@@ -29,7 +29,7 @@ final class CouponCard {
             auction |= row.auction();
             double rate = row.rate().getAsDouble();
             Tone tone = rate <= 0 ? Tone.DANGER : row == best && rate >= sell.orElse(0) ? Tone.SUCCESS : Tone.NEUTRAL;
-            String quantity = row.buys() > 0 ? " · x" + row.buys() : row.need() > 0 ? " · need " + row.need() : "";
+            String quantity = row.buys() > 0 ? " · x" + row.buys() : "";
             String mark = row == affordable && row != best ? " · best now" : "";
             rows.add(Ui.row(row.name(), each(rate) + quantity + mark + (row.slow() ? " · slow" : ""), tone));
             parts.put(rows.getLast(), tip(row));

@@ -86,7 +86,10 @@ class CouponsTest {
         assertTrue(values.get(AFFORDABLE).isEmpty());
         assertEquals(9875, values.get(RATE).orElseThrow());
         inventory();
-        assertTrue(draw(shop).contains("need 15"));
+        assertFalse(draw(shop).contains("need 15"));
+        assertTrue(java.util.stream.IntStream.range(0, 150)
+                .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
+                .flatMap(part -> part.tip().stream()).anyMatch(tip -> tip.lore().contains("Coupons missing · 15")));
         try (var sacks = values.publish(SackStock.STOCK)) {
             for (boolean exact : List.of(false, true)) {
                 sacks.set(new SackStock(List.of(new SackStock.Entry("Coupon", Optional.of("AGATHA_COUPON"), 75, exact, 1))));

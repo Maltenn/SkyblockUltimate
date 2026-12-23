@@ -1547,8 +1547,8 @@ with the panel off. Verify the mark and tooltip clearance in both shops.
 
 The header counts the matching coupons in your last inventory snapshot plus exact sack stock.
 Until an inventory reading arrives the balance and affordability stay unknown. **x2** means
-enough coupons for two purchases on an entry with a purchase prompt. **Need 15** means you
-are 15 coupons short. Check other ingredients, coins, limits and unlocks yourself.
+enough coupons for two purchases on an entry with a purchase prompt. Hover a row to see how
+many coupons are missing, so the card stays narrow enough for GUI scale 4. Check other ingredients, coins, limits and unlocks yourself.
 
 The reader takes the last Cost block through the next blank or trade prompt. A missing prompt
 or a can't-afford message still allows comparison. Prize-only offers are omitted. A broken
