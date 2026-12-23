@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-28 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
+29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
 
 ## Answer now
 
@@ -156,6 +156,16 @@ One choice to confirm: in Classic, extra tooltip lines (craft cost, pet leveling
 **Recommended:** Yes to 1, 2, 3 and the Classic tooltips; leave 4 to 6 as they are until you have played with them.
 
 ---
+
+### 7. May a manager run download Bobby for one test?
+
+*Marc · 1 min*
+
+Bobby keeps far terrain loaded. The test (`diana-bobby`) checks that Diana guesses still work beside it, on a local test server, never Hypixel. It needs a file that is not on your PC.
+
+**The file:** `bobby-5.2.18+mc26.4.jar`, 0.9 MB, from [its Modrinth page](https://modrinth.com/mod/bobby). It stays in `G:\sbu-manager\compat-bobby`, out of the repo, the launcher and your own game.
+
+**Recommended:** Yes. Or put the file in that folder yourself. The next manager run then does the test.
 
 ## Before the closed beta
 
