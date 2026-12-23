@@ -65,7 +65,7 @@ public final class MenuValue implements Feature {
     }
 
     static Element panel(MenuContents contents, Prices prices, Settings settings, ItemUpgrades upgrades) {
-        if (!settings.get(EVERY_MENU) && !isStorage(contents.menu())) {
+        if (!settings.get(EVERY_MENU) && (!isStorage(contents.menu()) || hasItsOwnCard(contents.menu(), settings))) {
             return Element.EMPTY;
         }
         List<Line> lines = lines(contents.items(), prices, upgrades);
@@ -88,6 +88,20 @@ public final class MenuValue implements Feature {
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
         return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+    }
+
+    /** One card per menu: the bag, wardrobe and minion cards know more than a sum of prices. */
+    private static boolean hasItsOwnCard(Optional<Menu> menu, Settings settings) {
+        return switch (menu.map(Menu::type).orElse("")) {
+            case "accessory_bag" -> on(settings, "items.accessories", Accessories.PANEL);
+            case "wardrobe" -> on(settings, "items.wardrobe", Wardrobe.PANEL);
+            case "minion" -> on(settings, "items.minion_storage", MinionStorage.PANEL);
+            default -> false;
+        };
+    }
+
+    private static boolean on(Settings settings, String feature, Setting<Boolean> panel) {
+        return settings.get(Setting.toggle(feature + ".enabled", true)) && settings.get(panel);
     }
 
     static boolean isStorage(Optional<Menu> menu) {

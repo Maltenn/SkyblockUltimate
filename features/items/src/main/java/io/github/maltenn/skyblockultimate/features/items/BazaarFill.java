@@ -49,7 +49,6 @@ public final class BazaarFill implements Feature {
     private static final String ID = "items.bazaar_fill";
     private static final Id WATCH = Id.of("items.bazaar_watch");
     private static final Setting<Boolean> ORDERS = Setting.toggle("items.bazaar_watch.enabled", true);
-    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 4, 1, 8);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> ALERT_LIKELY_FILLED = Setting.toggle(ID + ".alert_likely_filled", false);
@@ -118,7 +117,7 @@ public final class BazaarFill implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load(id.orElse(null))));
         load(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         context.own(settings.onChange(ORDERS, ignored -> load(profile)));
-        for (var setting : List.of(HUD, ROWS, TOOLTIP, ALERT_LIKELY_FILLED, SOUND, FRESH_SECONDS,
+        for (var setting : List.of(ROWS, TOOLTIP, ALERT_LIKELY_FILLED, SOUND, FRESH_SECONDS,
                 RATE_LOW_PERCENT, RATE_HIGH_PERCENT, DEPTH_MAX_HOURS))
             context.own(settings.onChange(setting, ignored -> compute(false)));
         var chat = context.service(ChatPatterns.class);
@@ -272,10 +271,7 @@ public final class BazaarFill implements Feature {
     }
 
     private void display(FillCard next) {
-        if (!settings.get(HUD)) {
-            shown = null;
-            card.clear();
-        } else if (!next.equals(shown)) {
+        if (!next.equals(shown)) {
             shown = next;
             card.set(next);
         }

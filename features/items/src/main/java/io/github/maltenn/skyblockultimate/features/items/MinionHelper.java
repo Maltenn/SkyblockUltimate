@@ -52,12 +52,12 @@ import java.util.function.Function;
 @RegisterFeature(id = "items.minion_helper")
 public final class MinionHelper implements Feature {
     private static final String PREFIX = "items.minion_helper.";
-    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", false);
     public static final Setting<Boolean> CRAFTED_LABELS = Setting.toggle(PREFIX + "crafted_labels", true);
     public static final Setting<Boolean> CHEAPEST = Setting.toggle(PREFIX + "cheapest", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "insta_buy", "insta_buy", "buy_order", "bin");
-    public static final Setting<Boolean> SACKS = Setting.toggle(PREFIX + "sacks", true);
+    public static final Setting<Boolean> SACKS = Setting.toggle(PREFIX + "sacks", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> STATUS_ALERT = Setting.toggle(PREFIX + "status_alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
@@ -384,8 +384,9 @@ public final class MinionHelper implements Feature {
         var example = new MinionStatus.Entry("Snow Minion", 11, 1, "BLOCKED");
         return HudWidget.builder("items.minion_helper").name("Minions")
                 .placement(Placement.below(Id.of("items.sack_contents"), 4))
-                .show(Show.ALWAYS).activity(PLACED, SLOTS, ATTENTION)
-                .happening(v -> v.get(InfernoMinion.RECENT).orElse(false))
+                .show(Show.WHEN_ACTIVE).activity(PLACED, SLOTS, ATTENTION)
+                .happening(v -> v.get(InfernoMinion.RECENT).orElse(false)
+                        || v.get(VISIBLE).orElse(false) && v.get(ATTENTION).orElse(0L) > 0)
                 .content(v -> {
                     if (v.get(InfernoMinion.RECENT).orElse(false)) {
                         return v.get(InfernoMinion.CARD).orElse(Element.EMPTY);

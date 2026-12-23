@@ -47,7 +47,7 @@ public final class DarkAuction implements Feature {
     public static final Setting<Boolean> CHAT_ITEM = Setting.toggle(ID + ".chat_item", true);
     public static final Setting<Boolean> SHOW_USUAL = Setting.toggle(ID + ".usual", true);
     public static final Setting<Boolean> SHOW_VALUE = Setting.toggle(ID + ".value", true);
-    public static final Setting<Boolean> WIN_LINE = Setting.toggle(ID + ".win_line", true);
+    public static final Setting<Boolean> WIN_LINE = Setting.toggle(ID + ".win_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> RESET_HISTORY = Setting.toggle(ID + ".reset_history", false);
 

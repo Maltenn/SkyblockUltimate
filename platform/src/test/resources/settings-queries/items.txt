@@ -1,0 +1,207 @@
+# words a player types > feature id
+accessory bag missing talismans > items.accessories
+what accessories should i buy next > items.accessories
+cheapest magical power > items.accessories
+talisman upgrades > items.accessories
+best deals on ah > items.ah_browser
+ah sniper > items.ah_browser
+hide auctions from a seller > items.ah_browser
+is this auction overpriced > items.ah_compare
+overpay warning > items.ah_compare
+why are auction items red and green > items.ah_compare
+ah search history > items.ah_search
+recent searches > items.ah_search
+auction search suggestions > items.ah_search
+what price should i list my item for > items.ah_undercut
+undercut lowest bin > items.ah_undercut
+auction fee > items.ah_undercut
+combine books anvil > items.anvil
+which books can i combine > items.anvil
+exotic armor > items.armor_color
+hex code of my dyed armor > items.armor_color
+fairy armor colour > items.armor_color
+how long until my buy order fills > items.bazaar_fill
+order queue > items.bazaar_fill
+bazaar flipping profit > items.bazaar_flip
+bz flip tracker > items.bazaar_flip
+bazaar price graph > items.bazaar_graph
+order book > items.bazaar_graph
+bz chart > items.bazaar_graph
+open item in bazaar hotkey > items.bazaar_key
+f8 > items.bazaar_key
+bazaar daily limit > items.bazaar_limit
+15 billion limit > items.bazaar_limit
+highlight outbid orders > items.bazaar_orders
+why are my bazaar orders green > items.bazaar_orders
+how many can i afford > items.bazaar_quantity
+bazaar max buy amount > items.bazaar_quantity
+cancelled order price > items.bazaar_reorder
+relist bazaar order > items.bazaar_reorder
+buy order filled notification > items.bazaar_watch
+stop outbid messages > items.bazaar_watch
+undercut alert bazaar > items.bazaar_watch
+best chocolate factory upgrade > items.chocolate_factory
+cf upgrade > items.chocolate_factory
+which rabbit should i upgrade > items.chocolate_factory
+what to buy in chocolate shop > items.chocolate_shop
+coins per chocolate > items.chocolate_shop
+chronomatron solver > items.chronomatron
+chronomatron helper > items.chronomatron
+experiment color order > items.chronomatron
+personal compactor > items.compactor
+personal deletor contents > items.compactor
+booster cookie time left > items.cookie_bits
+cookie buff timer > items.cookie_bits
+bits > items.cookie_bits
+cooldown on hotbar > items.cooldown_slots
+ability cooldown item > items.cooldown_slots
+item cooldown bar > items.cooldown_slots
+cost to craft > items.craft_cost
+is it cheaper to craft > items.craft_cost
+craft flipping > items.craft_cost
+dark auction prices > items.dark_auction
+sirius > items.dark_auction
+how old is my item > items.details
+item creation date > items.details
+midas price paid > items.details
+pet candy used > items.details
+dungeon item quality > items.dungeon_quality
+50/50 > items.dungeon_quality
+what can i salvage > items.dungeon_salvage
+junk dungeon drops > items.dungeon_salvage
+enchant colors > items.enchant_lore
+shorter enchantment list > items.enchant_lore
+rainbow enchants > items.enchant_lore
+hide enchant descriptions > items.enchant_lore
+show my belt and cloak > items.equipment
+necklace gloves in inventory > items.equipment
+essence cost for next star > items.essence
+how much essence to max > items.essence
+essence shop > items.essence
+bottle of jyrre time > items.evolving
+compact champion progress > items.evolving
+hecatomb runs left > items.evolving
+experimentation table profit > items.experiment_profit
+superpairs profit > items.experiment_profit
+fame rank > items.fame
+how much fame to next rank > items.fame
+drill fuel bar > items.fuel_bar
+low fuel warning > items.fuel_bar
+pickonimbus durability > items.fuel_bar
+george pet price > items.george
+sell pet to george or ah > items.george
+make tooltips bigger > items.gui_scale
+menu too small > items.gui_scale
+gui scale for chests > items.gui_scale
+bigger head icons > items.head_size
+skull size > items.head_size
+golden rabbit sound > items.hoppity_rabbits
+stray rabbit alert > items.hoppity_rabbits
+rabbit hitman > items.hoppity_rabbits
+inferno minion fuel cost > items.inferno_minion
+inferno minion profit > items.inferno_minion
+hide recipe book > items.inventory_tidy
+remove green book button > items.inventory_tidy
+wardrobe numbers > items.loadouts
+which loadout am i wearing > items.loadouts
+why are items dark in my inventory > items.menu_focus
+grey out items i cant sell > items.menu_focus
+hide not clickable items > items.menu_focus
+chest value > items.menu_value
+how much is my backpack worth > items.menu_value
+total value of ender chest > items.menu_value
+cheapest minion to craft > items.minion_helper
+next minion slot > items.minion_helper
+minion upgrade cost > items.minion_helper
+when is my minion full > items.minion_storage
+minion coins per hour > items.minion_storage
+minion xp > items.minion_storage
+what is the star in tooltips > items.modified_mark
+which mod changed this line > items.modified_mark
+museum missing items > items.museum
+what can i donate > items.museum
+npc shop profit > items.npc_shop
+npc flipping > items.npc_shop
+pet leveling profit > items.pet_leveling
+best pet to level for money > items.pet_leveling
+fann > items.pet_leveling
+pet xp to 100 > items.pet_xp
+how much xp does my pet need > items.pet_xp
+best power stone > items.power_stones
+compare powers maxwell > items.power_stones
+price history > items.price_history
+coflnet > items.price_history
+lowest bin in tooltip > items.price_tooltips
+show item prices > items.price_tooltips
+npc sell price > items.price_tooltips
+bazaar price on items > items.price_tooltips
+stop me from eating my booster cookie > items.protect_use
+confirm before using god potion > items.protect_use
+stop dropping my sword > items.protection
+prevent selling to npc > items.protection
+protect item > items.protection
+stop accidental crafting > items.quick_craft
+quick craft click twice > items.quick_craft
+circles behind items > items.rarity_background
+item rarity color > items.rarity_background
+recipe search > items.recipe_book
+where do i get this item > items.recipe_book
+mob drops > items.recipe_book
+rei recipes > items.recipes
+jei > items.recipes
+best reforge > items.reforge
+reforge stones > items.reforge
+what reforge should i use > items.reforge
+shorten sacks chat message > items.sack_changes
+sack message spam > items.sack_changes
+whats in my sacks > items.sack_contents
+sack full alert > items.sack_contents
+gfs autocomplete > items.sack_contents
+track sack item on screen > items.sack_pins
+sack goal > items.sack_pins
+notify when item goes into sack > items.sack_watch
+sack alert for certain items > items.sack_watch
+search bar in inventory > items.search
+ctrl f > items.search
+find item in chest > items.search
+sell to npc or bazaar > items.sell_method
+insta sell or sell offer > items.sell_method
+shopping list > items.shopping_list
+materials i still need > items.shopping_list
+lock hotbar slot > items.slot_lock
+slot locking > items.slot_lock
+favourite slot so i cant drop it > items.slot_lock
+numbers on items > items.slot_text
+pet level on icon > items.slot_text
+minion tier number > items.slot_text
+stars on item icon > items.slot_text
+item move animation > items.smooth_swap
+stonks auction > items.stonks
+stock of stonks > items.stonks
+backpack preview > items.storage_preview
+see inside ender chest > items.storage_preview
+how many can i supercraft > items.supercraft_max
+max craft amount > items.supercraft_max
+craft goal materials > items.supercraft_presets
+crafting plan > items.supercraft_presets
+superpairs helper > items.superpairs
+remember superpairs cards > items.superpairs
+scroll tooltip > items.tooltip_scroll
+tooltip goes off screen > items.tooltip_scroll
+trade scam warning > items.trade_value
+is this trade fair > items.trade_value
+tuning points > items.tuning
+maxwell stats tuning > items.tuning
+ultrasequencer solver > items.ultrasequencer
+ultrasequencer numbers > items.ultrasequencer
+missing hot potato books > items.upgrade_audit
+is my sword recombobulated > items.upgrade_audit
+estimated item value > items.value
+what is my hyperion worth > items.value
+builders wand > items.wand_preview
+wand preview blocks > items.wand_preview
+wardrobe overview > items.wardrobe
+compare armor sets > items.wardrobe
+wardorbe > items.wardrobe
+wiki key > items.wiki
+open wiki page of item > items.wiki

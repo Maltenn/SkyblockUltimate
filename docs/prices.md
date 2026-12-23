@@ -147,7 +147,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | --- | --- | --- |
 | [Item details](#item-details-itemsdetails) | Age, compact drill parts, Midas bonus, pet candy and egg progress | `details.*` |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
-| [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
+| [Changed-line marks](#changed-line-marks) | On Shift: a small star after rewritten lines, and the features that did it | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
@@ -175,9 +175,9 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
-| `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
-| [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
@@ -189,12 +189,12 @@ product's SkyBlock id.
 
 ## Changed-line marks
 
-`items.modified_mark` is on by default. A muted `*` follows new wording in the edited
-range. Blank lines and untouched originals stay unmarked, even when moved. Turn on
+`items.modified_mark` is on by default and speaks only while Shift is held. A muted `*` then follows
+new wording in the edited range. Blank lines and untouched originals stay unmarked, even when moved. Turn on
 `recoloured` to include replacement lines whose words match a line in that range.
 Classic tooltips also mark appended lines. Styled tooltips separate them in the tray.
 
-Hold Shift for the last tray row. It names up to three features in display order,
+The last tray row names up to three features in display order,
 then shows how many more contributed. Hold Ctrl too when an estimated price breakdown
 hides the tray. Turn off `added` to omit features that only appended lines, or
 `note` to hide the whole row. Both settings default to on.
@@ -203,7 +203,7 @@ hides the tray. Turn off `added` to omit features that only appended lines, or
 
 On by default. Each setting below uses the `items.details.` prefix.
 
-- `obtained` defaults to `shift` in the card. Classic always shows detail lines.
+- `obtained` defaults to `shift`, in the styled card and in Classic: detail lines wait for Shift in both.
   Choose `always` for both or `off` to hide it. Epoch milliseconds use the system zone.
   Legacy AM/PM dates are month first and 24-hour dates day first. Both retain the written date.
   Age uses calendar units. Dates before 2019 or beyond tomorrow are hidden.
@@ -341,8 +341,8 @@ first number, restoring a profile and the first reading of each menu after a swi
 
 ### Settings
 
-Under `items.loadouts`, `numbers`, `highlight_equipped`, `panel`, `complete` and `hud` default
-to on. `panel_rows` defaults to 12 (4–27), with a count for omitted rows. Set
+Under `items.loadouts`, `numbers`, `highlight_equipped`, `panel` and `complete` default to on. The
+Loadout card starts hidden: add it in the HUD editor. `panel_rows` defaults to 12 (4–27), with a count for omitted rows. Set
 `favourites.armor`, `favourites.equipment` and `favourites.loadouts` to comma-separated
 absolute numbers such as `1,4,12`. They start empty. Invalid entries are ignored.
 
@@ -542,8 +542,9 @@ name and positive discount when available. View and confirmation add `items.ah_c
 
 Under `items.ah_compare.`, `slots`, `percent_text`, `tooltip`, `panel`, `classic`, `pets`,
 `upgrades` and `own` default on. `cheap_percent` defaults to 15 (5–90), `over_percent`
-to 25 (5–500) and `max_age_hours` to 2 (1–48). `alert` shows a local title once per
-purchase stage by default. `sound` adds a ping and defaults off.
+to 25 (5–500) and `max_age_hours` to 2 (1–48). `alert` shows a local title once at
+Confirm Purchase by default; the listing before it only gets its colour and card, and the trigger
+still fires for both. `sound` adds a ping and defaults off.
 
 ### Not verified yet
 
@@ -652,11 +653,11 @@ device sync, Forge or other search sign, or special auction menu such as Ironman
 
 ### Settings
 
-Safe and on by default in SkyBlock. Under `items.ah_search.`, all switches default on.
+Safe and on by default in SkyBlock. Under `items.ah_search.`, all switches except `panel` default on.
 `sign` enables hints, `prefill` offers the first entry on an empty sign, and `shorthand`
 controls stars, pet levels and quoting. `names` learns up to 3,000 item names from
 menus and inventory in memory. `prices` shows lowest BIN, `commands` offers chat
-completions and `panel` shows the card. `panel_rows` defaults to 6 (1–9).
+completions and `panel` (off: Auction deals has that side) shows the card. `panel_rows` defaults to 6 (1–9).
 `history` defaults to 8 (0–20, zero stops recording). `saved` and `recent` start empty.
 `choices` shows the card beside the sign, `choice_rows` (8, 3–12) sets its length, `bazaar` and `museum`
 switch those signs. Their searches are in `recent_bazaar` and `recent_museum`.
@@ -807,7 +808,8 @@ Sides are `buy` and `sell`. Rules receive new beaten episodes even when the loca
 ### Settings
 
 Under `items.bazaar_watch.` the feature, `hud`, `panel` and `tooltip` start on.
-`rows` defaults to 4 (1–8). `alert_filled`, `alert_outbid` and `remind_on_join` start on.
+`rows` defaults to 4 (1–8). The card appears while something waits to be claimed and for a minute after
+an alert. `alert_outbid` and `remind_on_join` start on, `alert_filled` off because Hypixel says it in chat.
 The reminder gives the number ready on the profile. `outbid_cooldown` defaults to 10
 minutes (0–240). `alert_stale` starts off and `stale_hours` defaults to 24 (1–168).
 `expire_warn_hours` defaults to 12 (0–72, zero disables). `sound` adds a ping and starts off.
@@ -886,8 +888,8 @@ once per change except into or out of Read.
 
 ### Settings
 
-Under `items.bazaar_fill.`, the feature, `hud` and `tooltip` start on. `rows` defaults to
-4 (1–8). Hiding the HUD keeps tooltips, values and triggers. `alert_likely_filled` and
+Under `items.bazaar_fill.`, the feature and `tooltip` start on. The card starts hidden: add it in the
+HUD editor. `rows` defaults to 4 (1–8). `alert_likely_filled` and
 `sound` start off because Orders already announces confirmed fills. The optional local
 line and ping fire at most once per order, including across restarts.
 `fresh_seconds` defaults to 60 (10–600), `rate_low_percent` to 50 (10–100),
@@ -965,6 +967,7 @@ menus, so this list reflects the inventory at opening and may still include the 
 
 ### Settings
 
+Without Shift the tooltip keeps quiet about the price; the panel beside George shows it.
 All keys start with `items.george.`. The feature, `tooltip`, `panel`, `extras` and
 `levelled` start on. Hiding the panel keeps learning active. Turn off `extras` to hide
 the warnings or `levelled` to show only George's price for trained pets. Turn on
@@ -1023,8 +1026,8 @@ by coins per skill XP. Only Picks applies pet XP factors such as Reindeer's 2×.
 
 ### Settings
 
-Under `items.pet_leveling.`, `enabled`, `tooltip`, `panel`, `picks` and `maxed_chat` default
-on. Each section shows up to `rows` (6 by default, 1–12). `maxed_title` defaults off.
+Under `items.pet_leveling.`, `enabled`, `tooltip` (its lines wait for Shift), `picks` and `maxed_chat`
+default on. `panel` defaults off: Menu value has that side of the Pets menu. Each section shows up to `rows` (6 by default, 1–12). `maxed_title` defaults off.
 This is a SAFE, display-only SkyBlock feature.
 
 ### Values and triggers
@@ -1104,7 +1107,7 @@ stat slots and uses the menu's unassigned count, but cannot detect auto-assignme
 ### Settings
 
 `items.tuning.enabled` and its four options `panel`, `hover`, `highlight_template` and
-`button_text` default on. Control alerts with `everyday.magical_power.unassigned_alert`.
+`button_text` default on. In Maxwell's Thaumaturgy menu the card steps aside for Power Stones. Control alerts with `everyday.magical_power.unassigned_alert`.
 
 ### Values and triggers
 
@@ -1460,8 +1463,8 @@ Returning after a timer expired or a target was reached produces no catch-up ale
 
 ### Settings
 
-Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `panel`, `hitman_line`
-and `milestone_line` default on. Choose `off`, `golden` or `all` (default) for `stray_alert`.
+Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `hitman_line`
+and `milestone_line` default on. `panel` defaults off: Factory upgrades has that side of `/cf`. Choose `off`, `golden` or `all` (default) for `stray_alert`.
 `stray_sound` defaults to `ping` and `golden_sound` to `rare`. Both accept `ping`, `level_up`,
 `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` or `none`, with optional volume and pitch.
 The HUD card starts hidden. When enabled it appears during the hunt with eggs waiting
@@ -1523,13 +1526,13 @@ Reopen after spending elsewhere to refresh the separate factory wallet.
 
 ### Settings
 
-Under `items.chocolate_factory.`, `enabled`, `panel`, `slot_marks`, `tooltip`,
-`rank_tower` and `notify` default on. Choose `rows` (5, range 1–10), `tower_hours`
+Under `items.chocolate_factory.`, `enabled`, `panel`, `slot_marks`, `tooltip` and
+`rank_tower` default on, `notify` off. Choose `rows` (5, range 1–10), `tower_hours`
 (8, range 4–8, use 7 with Einstein) and `estimate_minutes` (60, range 0–240).
 After that limit, affordability and timers disappear until the next reading.
 The per-profile HUD starts hidden. Enable it to see what to buy and save for when
-something is affordable, prestige is ready or storage is nearly full. A newly affordable
-best upgrade gets one quiet line outside the factory. No clicks or commands are sent.
+something is affordable, prestige is ready or storage is nearly full. With `notify` on, a newly
+affordable best upgrade gets one quiet line outside the factory. No clicks or commands are sent.
 
 ### Values and triggers
 
@@ -1795,7 +1798,7 @@ recording. No other item had a reliable remaining uses or charges ratio.
 
 `items.held_fuel` (Long) and `items.held_fuel_percent` (Double, 0–100) clear when unknown.
 Below `items.fuel_bar.warn_percent` (default 10, zero disables), the first low reading per tool
-shows a title, plays a warning and fires `items.low_fuel` with `item`, `remaining` and `percent`.
+shows a title, plays a ping and fires `items.low_fuel` with `item`, `remaining` and `percent`.
 Holding the tool above the threshold re-arms it. Tools without UUIDs share warning state by item ID.
 
 ## Ability cooldowns on slots (#365)
@@ -2514,7 +2517,9 @@ All advice is local. The helper never clicks or sends a command.
 
 ### Settings
 
-Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest`, `sacks` and `hud` start on.
+Under `items.minion_helper.`, the feature, `crafted_labels`, `cheapest`, `sacks` and `hud` start on.
+`panel` (the next tier beside an open minion) starts off: Minion storage has that side. The card appears
+on your own island while a minion needs attention.
 `sacks` counts what your sacks hold.
 `cheapest_rows` defaults to 5 (1–12). `price` defaults to `insta_buy` for instant Bazaar buys.
 `buy_order` estimates an order using the instant-sell price. Both fall back to lowest BIN.
@@ -2779,7 +2784,7 @@ rare and time. The reward hover includes the Guardian hint when the active pet i
 ### Controls and rules
 
 Under `items.experiment_profit`, enabled by default and display only (SAFE), use
-`panel`, `hover`, `claim_summary`, `addon_summary` (off by default), `rare_alert`,
+`panel` (off by default: the solver cards have that side), `hover`, `claim_summary`, `addon_summary` (off by default), `rare_alert`,
 `price`, `count_bottles_bought`, `count_bottles_used`, `count_serum`,
 `bits_as_coins` (0–10,000) and `alert_value` (0 disables the valuable trigger).
 Price changes update the preview. Recorded loot retains the claim price.
@@ -3284,8 +3289,8 @@ Trades made elsewhere or while tracking was off are missing. The tracker saves e
 separately and holds trades in memory until the profile ID arrives.
 
 Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
-the panel and `panel_from` sets its minimum share (10%, range 0–100). **For the Bazaar playtest,
-set `panel_from` to 0** to see cheap trades. Turn on `hud` (off by default) for a minute
+the panel and `panel_from` sets its minimum share (50%, range 0–100). **For the Bazaar playtest,
+set `panel_from` to 0** to see cheap trades. Add its card in the HUD editor for a minute
 countdown after the first trade. Hold the details key for the breakdown.
 
 `limit_billions` defaults to 15 (1–1000). `warn_percent` defaults to 80 (0 disables the early
@@ -3337,7 +3342,7 @@ win unrecorded.
 
 ### Settings
 
-`enabled`, `hud`, `chat_item`, `usual`, `value` and `win_line` start on. The grey item
+`enabled`, `hud`, `chat_item`, `usual` and `value` start on. `win_line` starts off. The grey item
 suffix preserves chat styles and clicks. Compact chat's optional `coins` replacement
 takes precedence over the suffix. The card still names the item. `sound` adds a ping
 to the win line and starts off. `reset_history` clears profile history and win totals,
@@ -3408,7 +3413,8 @@ combining smaller absolute results in Other.
 
 ### Settings
 
-The feature, `hud`, `panel`, `instant_sales` and `sale_line` start on. The HUD appears while
+The feature, `instant_sales` and `sale_line` start on. `panel` starts off: the price graph has that
+side. The HUD card starts hidden; added in the HUD editor, it appears while
 invested or for ten minutes after a booked sale. Hold details for the order and stock split.
 The shared HUD folds longer cards. The Bazaar panel shows the full breakdown, including up to
 `rows` items by absolute session profit (default 3, range 0–8).
@@ -3719,7 +3725,7 @@ A different rank alone invalidates the total.
 | `tooltip` | on | Append hover lines |
 | `ladder` | on | Show later ranks with Shift |
 | `track_spending` | on | Estimate progress from purchases |
-| `rank_up_line` | on | Show one three-second line on rank-up chat |
+| `rank_up_line` | off | Show one three-second line on rank-up chat (Hypixel announces it too) |
 | `state` | hidden | Save readings and profile factors when changed |
 
 Widgets can read `items.fame_` followed by `rank`, `total`, `estimated`, `next_rank`,
@@ -3926,8 +3932,8 @@ confirmation from viewed menus. The optional Hub playtest covers both viewers se
 
 ## Craft cost (#932, `items.craft_cost`)
 
-On by default anywhere on SkyBlock. Hover for the cheapest complete recipe per output,
-scaled to the stack when `items.price_tooltips.stack` is on. Shift shows quantities, routes,
+On by default anywhere on SkyBlock. Hold Shift for the cheapest complete recipe per output,
+scaled to the stack when `items.price_tooltips.stack` is on, with quantities, routes,
 Forge time and requirements. “Rough” means an alternative could not be priced. An unknown
 ingredient never counts as free. If every recipe is incomplete, the line disappears.
 

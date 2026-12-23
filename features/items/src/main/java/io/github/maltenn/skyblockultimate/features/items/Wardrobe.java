@@ -25,13 +25,13 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27);
     public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true);
-    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true);
+    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more();
     public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
-    public static final Setting<Boolean> STATS = Setting.toggle(ID + ".stats", true);
+    public static final Setting<Boolean> STATS = Setting.toggle(ID + ".stats", true).more();
     public static final Setting<Boolean> VALUES = Setting.toggle(ID + ".values", true);
     public static final Setting<Boolean> PAGE_BUTTONS = Setting.toggle(ID + ".page_buttons", true);
-    public static final Setting<Boolean> WORN_CHECK = Setting.toggle(ID + ".worn_check", true);
+    public static final Setting<Boolean> WORN_CHECK = Setting.toggle(ID + ".worn_check", true).more();
 
     public static final ValueKey<Long> SETS = ValueKey.of("wardrobe.sets", Long.class);
     public static final ValueKey<Long> VALUE = ValueKey.of("wardrobe.value", Long.class);

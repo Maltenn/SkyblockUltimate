@@ -12,8 +12,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 @RegisterFeature(id = "items.tooltip_scroll", where = Where.ALWAYS)
 public final class TooltipScrolling implements Feature {
     private static final String PREFIX = "items.tooltip_scroll.";
-    static final Setting<Long> STEP = Setting.wholeNumber(PREFIX + "step", 20, 5, 60);
-    static final Setting<Boolean> IN_CHAT = Setting.toggle(PREFIX + "in_chat", true);
+    public static final Setting<Long> STEP = Setting.wholeNumber(PREFIX + "step", 20, 5, 60);
+    public static final Setting<Boolean> IN_CHAT = Setting.toggle(PREFIX + "in_chat", true);
     private Subscription active;
 
     @Override

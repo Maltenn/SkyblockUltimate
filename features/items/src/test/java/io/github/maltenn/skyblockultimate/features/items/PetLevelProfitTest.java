@@ -124,6 +124,7 @@ class PetLevelProfitTest {
 
     @Test
     void ranksPageAndPicksSeparately() {
+        settings.set(PetLevelProfit.PANEL, true);
         assertTrue(panel("pets", pet("BEE", 0)).contains("Picks"));
         game.prices().lowestBin("REINDEER;4", 1e6).lowestBin("REINDEER;4+100", 30e6)
                 .lowestBin("BEE;4", 1e6).lowestBin("BEE;4+100", 2e6);
@@ -203,6 +204,7 @@ class PetLevelProfitTest {
 
     @Test
     void fannSettingsFreeMaxAndIncompleteOffer() {
+        settings.set(PetLevelProfit.PANEL, true);
         var light = FannOfferTest.training("Light", whale);
         settings.set(PetLevelProfit.FANN_COMPARE, false);
         draw(light);

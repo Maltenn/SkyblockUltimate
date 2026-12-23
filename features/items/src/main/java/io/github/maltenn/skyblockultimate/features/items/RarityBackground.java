@@ -16,17 +16,17 @@ public final class RarityBackground implements Feature {
     private static final String PREFIX = "items.rarity_background.";
     public static final Setting<String> SHAPE = Setting.choice(PREFIX + "shape", "circle",
             "square", "circle", "outline", "floor");
-    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100);
+    public static final Setting<Long> OPACITY = Setting.wholeNumber(PREFIX + "opacity", 45, 10, 100).main();
     public static final Setting<String> MIN_RARITY = Setting.choice(PREFIX + "min_rarity", "uncommon",
             "common", "uncommon", "rare", "epic", "legendary", "mythic");
     public static final Setting<String> COLORS = Setting.choice(PREFIX + "colors", "theme", "theme", "game");
     public static final Setting<Boolean> MENUS = Setting.toggle(PREFIX + "menus", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(PREFIX + "inventory", true);
     public static final Setting<Boolean> HOTBAR = Setting.toggle(PREFIX + "hotbar", true);
-    public static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true);
-    public static final Setting<Boolean> RECOMB_MARK = Setting.toggle(PREFIX + "recomb_mark", true);
+    public static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true).more();
+    public static final Setting<Boolean> RECOMB_MARK = Setting.toggle(PREFIX + "recomb_mark", true).more();
     // The platform knows which slots already have the menu look.
-    public static final Setting<Boolean> OVER_MENU_LOOK = Setting.toggle(PREFIX + "over_menu_look", false);
+    public static final Setting<Boolean> OVER_MENU_LOOK = Setting.toggle(PREFIX + "over_menu_look", false).more();
 
     @Override
     public void activate(FeatureContext context) {

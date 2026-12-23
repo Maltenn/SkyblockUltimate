@@ -23,10 +23,10 @@ import java.util.*;
 @RegisterFeature(id = "items.anvil")
 public final class AnvilHelper implements Feature {
     private static final int GREEN = 0x8056DF94, AMBER = 0x80FFAC42;
-    static final Setting<Boolean> TINT = Setting.toggle("items.anvil.tint", true);
-    static final Setting<Boolean> TOOLTIP = Setting.toggle("items.anvil.tooltip", true);
-    static final Setting<Boolean> PANEL = Setting.toggle("items.anvil.panel", true);
-    static final Setting<Boolean> VALUE = Setting.toggle("items.anvil.value", true);
+    public static final Setting<Boolean> TINT = Setting.toggle("items.anvil.tint", true);
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.anvil.tooltip", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle("items.anvil.panel", true);
+    public static final Setting<Boolean> VALUE = Setting.toggle("items.anvil.value", true);
 
     static final ValueKey<String> LEFT = ValueKey.of("items.anvil_left", String.class);
     static final ValueKey<String> RIGHT = ValueKey.of("items.anvil_right", String.class);

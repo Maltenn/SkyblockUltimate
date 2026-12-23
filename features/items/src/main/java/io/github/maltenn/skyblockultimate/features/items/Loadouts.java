@@ -56,7 +56,6 @@ public final class Loadouts implements Feature, CompletionSource {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27);
     public static final Setting<Boolean> COMPLETE = Setting.toggle(ID + ".complete", true);
-    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> FAV_ARMOR = Setting.text(ID + ".favourites.armor", "");
     public static final Setting<String> FAV_EQUIPMENT = Setting.text(ID + ".favourites.equipment", "");
     public static final Setting<String> FAV_LOADOUTS = Setting.text(ID + ".favourites.loadouts", "");
@@ -71,7 +70,6 @@ public final class Loadouts implements Feature, CompletionSource {
     public static final ValueKey<String> LOADOUT_LABEL = ValueKey.of("loadout.label", String.class);
     public static final ValueKey<String> LOADOUT_PET = ValueKey.of("loadout.pet", String.class);
     public static final ValueKey<Long> LOADOUT_KNOWN = ValueKey.of("loadout.known", Long.class);
-    private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + "_show", Boolean.class);
 
     private ValuePublisher<Long> armorSlot, armorPage, armorKnown, equipmentSlot, loadoutSlot, loadoutKnown;
     private ValuePublisher<String> armorLabel, equipmentLabel, loadoutLabel, loadoutPet;
@@ -98,9 +96,6 @@ public final class Loadouts implements Feature, CompletionSource {
         loadoutLabel = context.own(values.publish(LOADOUT_LABEL));
         loadoutPet = context.own(values.publish(LOADOUT_PET));
         loadoutKnown = context.own(values.publish(LOADOUT_KNOWN));
-        var show = context.own(values.publish(SHOW));
-        show.set(settings.get(HUD));
-        context.own(settings.onChange(HUD, show::set));
         context.own(settings.onChange(FAV_ARMOR, input -> book.favourites(ARMOR, input)));
         context.own(settings.onChange(FAV_EQUIPMENT, input -> book.favourites(EQUIPMENT, input)));
         context.own(settings.onChange(FAV_LOADOUTS, input -> book.favourites(LOADOUTS, input)));
@@ -122,7 +117,7 @@ public final class Loadouts implements Feature, CompletionSource {
         context.service(SkyblockState.class).menu().ifPresent(this::read);
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), this::decorate));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Loadout")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Loadout").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.sack_changes"), 4))
                 .show(Show.WHEN_ACTIVE).activity(WARDROBE_SLOT, LOADOUT_SLOT).content(Loadouts::content)
                 .preview(WARDROBE_SLOT, 3L).preview(WARDROBE_LABEL, "Necron")
@@ -290,7 +285,6 @@ public final class Loadouts implements Feature, CompletionSource {
     }
 
     static Element content(ValueReader values) {
-        if (!values.get(SHOW).orElse(true)) return Element.EMPTY;
         var armor = values.get(WARDROBE_SLOT);
         var loadout = values.get(LOADOUT_SLOT);
         if (armor.isEmpty() && loadout.isEmpty()) return Element.EMPTY;

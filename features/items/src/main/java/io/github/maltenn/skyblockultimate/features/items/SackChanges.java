@@ -36,12 +36,12 @@ import java.util.regex.Pattern;
 @RegisterFeature(id = "items.sack_changes")
 public final class SackChanges implements Feature {
     private static final String ID = "items.sack_changes";
-    static final Setting<String> CHAT = Setting.choice(ID + ".chat", "compact", "compact", "value", "hide", "off");
-    static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
-    static final Setting<Long> MIN_VALUE = Setting.wholeNumber(ID + ".min_value", 0, 0, 1_000_000_000);
-    static final Setting<Long> MERGE_SECONDS = Setting.wholeNumber(ID + ".merge_seconds", 0, 0, 300);
-    static final Setting<Long> WINDOW_MINUTES = Setting.wholeNumber(ID + ".window_minutes", 10, 1, 60);
-    static final Setting<Long> HUD_ROWS = Setting.wholeNumber(ID + ".hud_rows", 4, 0, 8);
+    public static final Setting<String> CHAT = Setting.choice(ID + ".chat", "compact", "compact", "value", "hide", "off");
+    public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
+    public static final Setting<Long> MIN_VALUE = Setting.wholeNumber(ID + ".min_value", 0, 0, 1_000_000_000);
+    public static final Setting<Long> MERGE_SECONDS = Setting.wholeNumber(ID + ".merge_seconds", 0, 0, 300);
+    public static final Setting<Long> WINDOW_MINUTES = Setting.wholeNumber(ID + ".window_minutes", 10, 1, 60);
+    public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(ID + ".hud_rows", 4, 0, 8);
 
     static final ValueKey<Double> LAST_NET = ValueKey.of("sacks.last_net", Double.class);
     static final ValueKey<String> LAST_CHANGE = ValueKey.of("sacks.last_change", String.class);

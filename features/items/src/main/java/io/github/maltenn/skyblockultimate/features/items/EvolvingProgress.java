@@ -25,12 +25,12 @@ import java.util.*;
 @RegisterFeature(id = "items.evolving")
 public final class EvolvingProgress implements Feature {
     private static final String PREFIX = "items.evolving.";
-    static final Setting<Boolean> SLOT = Setting.toggle(PREFIX + "slot", true);
-    static final Setting<Boolean> BAR = Setting.toggle(PREFIX + "bar", true);
-    static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
-    static final Setting<Boolean> STACKING = Setting.toggle(PREFIX + "stacking", true);
-    static final Setting<Boolean> READY_ALERT = Setting.toggle(PREFIX + "ready_alert", true);
-    static final Setting<Long> RATE_MINUTES = Setting.wholeNumber(PREFIX + "rate_minutes", 15, 2, 120);
+    public static final Setting<Boolean> SLOT = Setting.toggle(PREFIX + "slot", true);
+    public static final Setting<Boolean> BAR = Setting.toggle(PREFIX + "bar", true);
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
+    public static final Setting<Boolean> STACKING = Setting.toggle(PREFIX + "stacking", true);
+    public static final Setting<Boolean> READY_ALERT = Setting.toggle(PREFIX + "ready_alert", true);
+    public static final Setting<Long> RATE_MINUTES = Setting.wholeNumber(PREFIX + "rate_minutes", 15, 2, 120);
 
     static final ValueKey<String> HELD_STACKING_ENCHANT = ValueKey.of("items.held_stacking_enchant", String.class);
     static final ValueKey<Long> HELD_STACKING_COUNT = ValueKey.of("items.held_stacking_count", Long.class);
@@ -281,7 +281,7 @@ public final class EvolvingProgress implements Feature {
         triggers.fire(Id.of("items.evolving_ready"), Map.of("item", p.id(), "held", p.held()));
         if (settings.get(READY_ALERT)) {
             alerts.notice("minecraft:nether_star", p.name() + " ready", 2);
-            alerts.sound(Alerts.Sound.LEVEL_UP);
+            alerts.sound(Alerts.Sound.PING);
         }
     }
 }

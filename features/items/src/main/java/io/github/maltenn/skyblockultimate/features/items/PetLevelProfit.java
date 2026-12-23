@@ -49,10 +49,10 @@ import java.util.stream.Collectors;
 public final class PetLevelProfit implements Feature {
     private static final String ID = "items.pet_leveling";
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
-    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
+    public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true).more();
     public static final Setting<Boolean> FANN = Setting.toggle(ID + ".fann", true);
-    public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true);
+    public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true).more();
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
     public static final Setting<Boolean> MAXED_CHAT = Setting.toggle(ID + ".maxed_chat", true);
     public static final Setting<Boolean> MAXED_TITLE = Setting.toggle(ID + ".maxed_title", false);
@@ -264,7 +264,7 @@ public final class PetLevelProfit implements Feature {
         var last = cache.get(key);
         var updated = prices.lowestBinUpdated();
         if (last == null || last.exp() != pet.exp() || !last.updated().equals(updated)) {
-            last = new Cached(pet.exp(), updated, lines(pet, shift));
+            last = new Cached(pet.exp(), updated, lines(pet, shift).stream().map(TooltipLine::asDetail).toList());
             cache.put(key, last);
         }
         return last.lines();

@@ -347,7 +347,7 @@ public final class ItemHooks {
         try {
             Optional<SkyblockItem> item = bridge.read(stack);
             boolean shift = Minecraft.getInstance().hasShiftDown();
-            LoreMarks marks = markLines && !markingFailed ? new LoreMarks(recoloured, includeAdded) : null;
+            LoreMarks marks = shift && markLines && !markingFailed ? new LoreMarks(recoloured, includeAdded) : null;
             if (item.isPresent()) {
                 var lore = item.get().lore();
                 var dye = stack.get(DataComponents.DYED_COLOR);
@@ -390,7 +390,7 @@ public final class ItemHooks {
                     : styled ? tooltips.ownedLinesBesideCard(item.get(), shift) : tooltips.ownedLines(item.get(), shift);
             for (var owned : additions) {
                 var line = owned.line();
-                if (styled && !shift && line.detail()) continue;
+                if (!shift && line.detail()) continue;
                 var component = line(line, styled ? TooltipStyle.TRAY : null);
                 lines.add(component);
                 if (marks != null && !markingFailed) {
@@ -401,7 +401,7 @@ public final class ItemHooks {
                     }
                 }
             }
-            if (marks != null && !markingFailed && shift && showNote) {
+            if (marks != null && !markingFailed && showNote) {
                 try {
                     boolean hidden = price != null && price.estimate() && !Minecraft.getInstance().hasControlDown();
                     String note = marks.note(shift, showNote, hidden, this::featureName);

@@ -192,10 +192,7 @@ class BazaarFillTest {
 
     @Test void switchesAndChat() {
         read(0);
-        game.kernel().settings().set(HUD, false);
-        assertSame(Element.EMPTY, content(values));
         assertTrue(row().contains("Read"));
-        game.kernel().settings().set(HUD, true);
         profile(2);
         assertTrue(values.get(TEXT).isEmpty());
         assertEquals(0L, values.get(ESTIMATED).orElseThrow());

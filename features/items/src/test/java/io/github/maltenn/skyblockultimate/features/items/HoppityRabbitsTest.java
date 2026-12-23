@@ -99,6 +99,7 @@ class HoppityRabbitsTest {
 
     @Test
     void oneSoundPerAppearanceAndSessionReset() {
+        game.kernel().settings().set(PANEL, true);
         var seen = listen("stray_seen");
         var catches = listen("stray_caught");
         factory(pane);
@@ -184,6 +185,7 @@ class HoppityRabbitsTest {
 
     @Test
     void recordingAndClaimBurst() {
+        game.kernel().settings().set(PANEL, true);
         var claims = listen("hitman_claimed");
         factory(new MenuItem(51, "minecraft:bow", Optional.empty(), 1, "Rabbit Hitman",
                 List.of("Available eggs: 15", "Purchased slots: 15/28")),

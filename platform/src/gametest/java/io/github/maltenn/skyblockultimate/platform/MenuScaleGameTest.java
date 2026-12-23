@@ -34,6 +34,7 @@ import net.minecraft.world.item.component.ItemLore;
 /** Exercises real screen input. Fabric calls the before listeners only after all allow checks pass. */
 final class MenuScaleGameTest {
     private static final Setting<Boolean> ENABLED = Setting.toggle("items.tooltip_scroll.enabled", true);
+    private static final Setting<Boolean> SCALE = Setting.toggle("items.gui_scale.enabled", true);
     private static final Setting<Long> STEP = Setting.wholeNumber("items.tooltip_scroll.step", 20, 5, 60);
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -55,7 +56,7 @@ final class MenuScaleGameTest {
         int original = context.computeOnClient(client -> client.options.guiScale().get());
         var restore = new ArrayList<Runnable>();
         context.runOnClient(client -> {
-            for (Setting<?> key : List.of(GuiScale.ENABLED, GuiScale.MENU, GuiScale.MENUS, GuiScale.TOOLTIP,
+            for (Setting<?> key : List.of(SCALE, GuiScale.MENU, GuiScale.MENUS, GuiScale.TOOLTIP,
                     GuiScale.WHERE, GuiScale.FIT, GuiScale.MIN, GuiScale.PIXELS, ENABLED, Appearance.LOOK)) {
                 restore.add(restore(key));
             }
@@ -173,7 +174,7 @@ final class MenuScaleGameTest {
             var settings = mod.kernel().settings();
             settings.set(Appearance.LOOK, "classic");
             settings.set(ENABLED, true);
-            settings.set(GuiScale.ENABLED, enabled);
+            settings.set(SCALE, enabled);
             settings.set(GuiScale.MENU, menu);
             settings.set(GuiScale.MENUS, overrides);
             settings.set(GuiScale.TOOLTIP, tooltip);
