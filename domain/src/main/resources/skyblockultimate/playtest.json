@@ -6250,6 +6250,23 @@
           "optional": true
         },
         {
+          "id": "farm_replant_cost",
+          "title": "Replanting cost",
+          "where": "Garden, with and without Replenish",
+          "todo": [
+            "Break 100 mature Carrots with each tool",
+            "Compare counter gains with sack plus inventory gains",
+            "Expand Profit/h, then repeat with Wheat and watch Seeds"
+          ],
+          "judge": [
+            "One extra Carrot on the counter per replanted block?",
+            "Cost only with Replenish and never on measured Seeds"
+          ],
+          "features": ["farm-replant-cost"],
+          "enable": ["garden.farming", "garden.hud", "garden.bps"],
+          "optional": true
+        },
+        {
           "id": "garden_shops",
           "title": "Garden shops",
           "where": "Your Garden: the Desk, Anita and Phillip",

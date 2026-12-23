@@ -2359,7 +2359,7 @@ for this session and across sessions on this profile.
 ## Garden income
 
 Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
-`garden.coins_per_hour` still means the primary crop alone. Four optional parts default on.
+`garden.coins_per_hour` is the primary crop alone after planting. Four optional parts default on.
 
 | Setting | Coins per hour |
 | --- | --- |
@@ -2368,8 +2368,10 @@ Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
 | `garden.farming.seeds` | `garden.income_seeds` |
 | `garden.farming.rare_crops` | `garden.income_rare_crops` |
 
-`garden.income_estimated` is true if any contributing part uses a fallback rate.
-All six income values clear after 20 seconds without farming. No new alert or trigger.
+`garden.income_replanting` is the positive cost per hour already deducted from the crop
+or estimated Wheat seeds. It is zero when no deduction applies. Avoid subtracting it again.
+`garden.income_estimated` is true for a planting deduction or another estimated part.
+All income values clear after 20 seconds without farming. No new alert or trigger.
 See [what counts](garden.md#farming-income) for limits and unpriced items.
 
 ### Gummy reminder

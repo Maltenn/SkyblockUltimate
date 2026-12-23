@@ -152,10 +152,13 @@ public final class GardenHud implements Feature {
         });
         if (expanded && crop.isPresent()) values.get(FarmingRate.SPLIT).ifPresent(split -> {
             List<Element> rows = new ArrayList<>();
-            income(rows, crop.get(), split.crop());
+            // Show gross alongside the negative row so the visible lines add up to the net total.
+            boolean wheat = crop.get().equals("Wheat");
+            income(rows, crop.get(), wheat ? split.crop() : beforePlanting(split.crop(), split.replanting()));
             income(rows, "Bountiful", split.bountiful());
             income(rows, "Mooshroom Cow", split.mooshroom());
-            income(rows, "Seeds", split.seeds());
+            income(rows, "Seeds", wheat ? beforePlanting(split.seeds(), split.replanting()) : split.seeds());
+            if (split.replanting() > 0) rows.add(Ui.row("Replanting", "-" + compact(split.replanting()) + "/h"));
             income(rows, "Rare crops", split.rare());
             for (String item : split.missing()) rows.add(Ui.row(item, "Unpriced", Tone.WARNING));
             if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
@@ -218,6 +221,10 @@ public final class GardenHud implements Feature {
             return Element.EMPTY;
         }
         return Ui.card(Element.EMPTY, lines);
+    }
+
+    private static FarmIncome.Part beforePlanting(FarmIncome.Part part, long cost) {
+        return cost > 0 ? new FarmIncome.Part(part.coins() + cost, true) : part;
     }
 
     private static void income(List<Element> rows, String name, FarmIncome.Part part) {

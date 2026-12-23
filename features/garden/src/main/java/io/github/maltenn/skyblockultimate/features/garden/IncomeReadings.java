@@ -40,6 +40,7 @@ final class IncomeReadings {
     private final SkyblockState state;
     private final Tracker tracker;
     private final ValuePublisher<Long> total;
+    private final ValuePublisher<Long> replanting;
     private final ValuePublisher<Long> bonus;
     private final ValuePublisher<Long> mushrooms;
     private final ValuePublisher<Long> seeds;
@@ -60,6 +61,7 @@ final class IncomeReadings {
         history = context.service(PetHistory.class);
         tracker = context.service(Trackers.class).tracker(Id.of("garden.income"));
         total = context.own(values.publish(FarmingRate.INCOME));
+        replanting = context.own(values.publish(FarmingRate.REPLANTING));
         bonus = context.own(values.publish(FarmingRate.INCOME_BOUNTIFUL));
         mushrooms = context.own(values.publish(FarmingRate.INCOME_MOOSHROOM));
         seeds = context.own(values.publish(FarmingRate.INCOME_SEEDS));
@@ -140,6 +142,7 @@ final class IncomeReadings {
 
     void clear() {
         total.clear();
+        replanting.clear();
         bonus.clear();
         mushrooms.clear();
         seeds.clear();
@@ -148,12 +151,14 @@ final class IncomeReadings {
         split.clear();
     }
 
-    void publish(long now, long first, double hourly, long primary, String crop, String source, boolean harvesting) {
+    FarmIncome.Split publish(long now, long first, double hourly, double unitPrice, String crop, String source,
+                             boolean harvesting) {
         double bps = values.get(BlocksPerSecond.CROP).orElse(crop).equals(crop)
                 ? values.get(BlocksPerSecond.BPS).orElse(0.0) : 0;
         var options = new FarmIncome.Options(settings.get(FarmingRate.BOUNTIFUL), settings.get(FarmingRate.MOOSHROOM),
                 settings.get(FarmingRate.SEEDS), settings.get(FarmingRate.RARE_CROPS));
-        var result = income.quote(now, first, hourly, primary, crop, bps, prices, source, options);
+        var result = income.quote(now, first, hourly, unitPrice, crop, bps, prices, source, options);
+        replanting.set(result.replanting());
         if (result.total() > 0) total.set(result.total());
         else total.clear();
         bonus.set(result.bountiful().coins());
@@ -166,8 +171,9 @@ final class IncomeReadings {
             // Keep the last working pace, never the tail as the card fades out.
             tracker.setLabel(CropBlocks.key(crop), source + " " + encode(result.crop()) + " " + encode(result.bountiful())
                     + " " + encode(result.mooshroom()) + " " + encode(result.seeds()) + " " + encode(result.rare())
-                    + "\n" + String.join("\n", result.missing()));
+                    + " " + result.replanting() + "\n" + String.join("\n", result.missing()));
         }
+        return result;
     }
 
     private static long encode(FarmIncome.Part part) {
@@ -178,14 +184,16 @@ final class IncomeReadings {
         var lines = tracker.label(CropBlocks.key(crop)).orElse("").lines().toList();
         if (lines.isEmpty()) return Optional.empty();
         String[] fields = lines.getFirst().split(" ");
-        if (fields.length != 6 || !fields[0].equals(source)) return Optional.empty();
+        if ((fields.length != 6 && fields.length != 7) || !fields[0].equals(source)) return Optional.empty();
+        long cost = fields.length == 6 ? 0 : SavedNumbers.whole(fields[6]).orElse(-1L);
+        if (cost < 0) return Optional.empty();
         var parts = new FarmIncome.Part[5];
         for (int i = 0; i < parts.length; i++) {
             Long coins = SavedNumbers.whole(fields[i + 1]).orElse(null);
             if (coins == null || coins == Long.MIN_VALUE) return Optional.empty();
             parts[i] = new FarmIncome.Part(Math.abs(coins), coins < 0);
         }
-        return Optional.of(new FarmIncome.Split(parts[0], parts[1], parts[2], parts[3], parts[4],
+        return Optional.of(new FarmIncome.Split(parts[0], parts[1], parts[2], parts[3], parts[4], cost,
                 lines.subList(1, lines.size())));
     }
 }
