@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * A list the player keeps as one screen: the entries left, the chosen one's fields right. What can be
@@ -209,11 +210,11 @@ public class ListPage extends Component {
     private Control control(Field field) {
         var dots = new ArrayList<Dot>();
         Component main = switch (field.type()) {
-            case TEXT -> new TextField(field.name(), typed(field.value()), text -> change(field.id(), text));
+            case TEXT -> new Named(field, text -> change(field.id(), text));
             case LINE -> new Finished(field);
             case SWITCH -> new Toggle(field.name(), field.value().equals("true"),
                     on -> change(field.id(), Boolean.toString(on)), true);
-            case ICON -> new TextField(field.name(), typed(field.value()), text -> change(field.id(), item(text)));
+            case ICON -> new Named(field, text -> change(field.id(), item(text)));
             case PERCENT -> new Slider(field.name(), FAINTEST, 100, 5, percent(field.value()),
                     value -> change(field.id(), Long.toString(Math.round(value)))).showValue();
             case CHOICE -> {
@@ -221,7 +222,7 @@ public class ListPage extends Component {
                 java.util.function.Function<String, String> names = value -> field.options().get(values.indexOf(value)).name();
                 yield values.size() <= STRIP
                         ? new Segmented(field.name(), values, names, field.value(), value -> change(field.id(), value))
-                        : new Dropdown(field.name(), values, names, field.value(), value -> change(field.id(), value));
+                        : new Dropdown(field.name(), values, names, field.value(), value -> change(field.id(), value), true);
             }
             case COLOR -> {
                 var hex = new TextField(field.name(), typed(field.value()), text -> {
@@ -241,12 +242,27 @@ public class ListPage extends Component {
         return id.matches("[a-z0-9_.-]+") ? "minecraft:" + id : id;
     }
 
+    /** A text field that shows a hint while it is empty and keeps its name for narration. */
+    private static class Named extends TextField {
+        private final String name;
+
+        Named(Field field, Consumer<String> onChange) {
+            super(field.hint(), typed(field.value()), onChange);
+            name = field.name();
+        }
+
+        @Override
+        public String label() {
+            return name;
+        }
+    }
+
     /** Text that counts when Enter is pressed or the focus moves on. */
-    private final class Finished extends TextField {
+    private final class Finished extends Named {
         private final String id;
 
         Finished(Field field) {
-            super(field.name(), typed(field.value()), text -> {
+            super(field, text -> {
                 if (draft != null) draft.put(field.id(), text);
                 say("", false);
             });

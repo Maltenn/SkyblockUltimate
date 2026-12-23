@@ -66,7 +66,7 @@ final class ReplaceList implements EditList {
     }
 
     @Override public List<Field> blank() {
-        return List.of(new Field("find", "Find", Type.LINE, ""), new Field("replace", "Show", Type.LINE, ""));
+        return List.of(new Field("find", "Find", Type.LINE, "", "Superior Dragon"), new Field("replace", "Show", Type.LINE, "", "&6SUP"));
     }
 
     @Override public String add(Map<String, String> values) {

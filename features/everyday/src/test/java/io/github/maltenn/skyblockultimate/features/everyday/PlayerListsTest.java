@@ -163,7 +163,7 @@ class PlayerListsTest {
         assertEquals("true", value(list, id, "confirm"), "the player's own choice stays");
         refused(list, id, "command", "hub; is", "plain command");
         refused(list, id, "icon", "minecraft:Bad Icon", "item");
-        refused(list, id, "label", "", "Label");
+        refused(list, id, "label", "", "name");
         list.set(id, "only", "hub, garden");
         assertEquals("garden hub", value(list, id, "only"));
         list.remove(id);

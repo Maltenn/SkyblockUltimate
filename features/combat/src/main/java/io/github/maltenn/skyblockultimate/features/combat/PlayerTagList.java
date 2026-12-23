@@ -56,7 +56,7 @@ public final class PlayerTagList implements EditList {
     }
 
     @Override public List<Field> blank() {
-        return List.of(new Field("name", "Player", Type.LINE, ""), new Field("note", "Note", Type.TEXT, ""),
+        return List.of(new Field("name", "Player", Type.LINE, "", "Their name"), new Field("note", "Note", Type.TEXT, "", "Up to 24 characters"),
                 new Field("colour", "Colour", Type.CHOICE, PlayerTagColours.DEFAULT, COLOURS));
     }
 

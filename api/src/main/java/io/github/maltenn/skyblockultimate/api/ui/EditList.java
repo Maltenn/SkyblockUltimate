@@ -117,19 +117,29 @@ public interface EditList {
     @Experimental
     record Option(String value, String name) {}
 
+    /** @param hint what an empty text field shows, such as an example or what empty means */
     @Experimental
-    record Field(String id, String name, Type type, String value, List<Option> options) {
+    record Field(String id, String name, Type type, String value, List<Option> options, String hint) {
         public Field {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(name, "name");
             Objects.requireNonNull(type, "type");
             Objects.requireNonNull(value, "value");
+            Objects.requireNonNull(hint, "hint");
             options = List.copyOf(options);
             if (type == Type.CHOICE && options.isEmpty()) throw new IllegalArgumentException("A choice needs options");
         }
 
         public Field(String id, String name, Type type, String value) {
-            this(id, name, type, value, List.of());
+            this(id, name, type, value, List.of(), "");
+        }
+
+        public Field(String id, String name, Type type, String value, String hint) {
+            this(id, name, type, value, List.of(), hint);
+        }
+
+        public Field(String id, String name, Type type, String value, List<Option> options) {
+            this(id, name, type, value, options, "");
         }
 
         public static Field onOff(String id, String name, boolean on) {

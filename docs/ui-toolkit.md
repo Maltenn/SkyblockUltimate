@@ -202,6 +202,9 @@ or feature match keeps everything under it). `core.setting.SettingsPage` is the 
   the screen; a cut menu scrolls with the wheel and follows the arrow keys.
 - Reopening restores the last area, open feature and scroll position (`SettingsPage.Memory`).
 
+A setting that holds a list of the player's own (the to-do list, short commands, menu shortcuts, the
+wheel, player tags) shows **Edit** in place of its raw text. It opens the list editor below and comes back here.
+
 The platform `SettingsScreen` only forwards input and draws the backdrop: the game's menu blur at
 the player's setting with `scrim` over it (`scrim_opaque` when blur is off), 4 % grain, and two
 aurora glows (blue and violet) drifting on 23 s and 31 s Lissajous paths in the margin on the
@@ -218,6 +221,37 @@ wide layouts. The client game test does the same through the real mouse
 Not built yet: the quiet Preview row on screens narrower than 640 gp, a persistent `danger` line
 when saving fails, the knob stretch while a switch is pressed, the caret blink, the hover glow,
 keyboard help, a colour picker, a keybind field and a multi-line text area.
+
+### Editor for the player's own lists
+
+One screen (`core.ui.page.ListPage`, platform `ListScreen`) edits every list the player keeps. A feature
+describes its list as an `api.ui.EditList` (experimental) and opens it with the `ListEditor` service.
+The page keeps nothing: after each call it reads the entries again. Parsing, limits and storage stay with the feature.
+
+| Opened by | List | Add | Order | On or off |
+| --- | --- | --- | --- | --- |
+| `/sbu todo edit` | `TodoList` | yes | yes | no |
+| `/sbu alias edit` | `AliasList` | yes | no | yes |
+| `/sbu nav edit` | `NavList` | yes | yes | no |
+| `/sbu radial edit` | `RadialList` | yes | yes | no |
+| `/sbu tag edit` | `PlayerTagList` | yes | no | no |
+| `/sbu replace edit` | `ReplaceList` | yes | yes | yes |
+| `/sbu room edit`, `/sbu waypoint edit` | marks | in the world | no | by pack |
+
+- **Fields.** Up to seven per entry: `TEXT` (each key counts), `LINE` (counts with Enter or on leaving the
+  field, for values that do harm half typed, such as a count), `CHOICE`, `SWITCH`, `ICON` (an item id with its
+  picture beside it), `COLOR` and `PERCENT`. A field's hint shows while it is empty.
+- **Wrong input.** The list throws `IllegalArgumentException` with one short line and changes nothing. The page
+  shows it under the name; typed text stays to be corrected.
+- **Adding.** `blank()` says what to ask for, `add` returns the new id. An empty list opens on that form.
+- **Moving.** `ordered()` brings the Up and Down buttons.
+- **Deleting** takes two presses: the button asks "Sure?" and forgets it when the focus moves on.
+- **Keyboard.** Up and Down choose an entry, Tab walks the controls, Ctrl+Up and Ctrl+Down move the entry, Enter
+  adds or finishes, Escape leaves a new entry and then the screen.
+- Nothing in it can send a command.
+
+Tests: `ListPageTest`, `PlayerListsTest`, `PlayerTagListTest`, and `ListsGameTest` in the `-PsbuSlots` run
+(pictures `sbu-lists-*` at GUI scale 2 and 4).
 
 ## Placement model
 

@@ -120,7 +120,7 @@ public final class AliasList implements EditList {
     @Override public void show(String group, boolean shown) { settings.set(WarpAlias.BUILT_IN, shown); }
 
     @Override public List<Field> blank() {
-        return List.of(new Field("name", "Short", Type.LINE, ""), new Field("target", "Sends", Type.LINE, ""));
+        return List.of(new Field("name", "Short", Type.LINE, "", "cry"), new Field("target", "Sends", Type.LINE, "", "warp crypt"));
     }
 
     @Override public String add(Map<String, String> values) {

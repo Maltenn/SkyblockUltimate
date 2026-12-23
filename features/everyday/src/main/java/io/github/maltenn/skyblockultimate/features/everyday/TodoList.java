@@ -39,9 +39,9 @@ public final class TodoList implements EditList {
             fields.add(new Field("hours", "After hours", Type.LINE, "" + t.hours()));
         }
         fields.add(new Field("count", "Times", Type.LINE, "" + t.count()));
-        fields.add(new Field("chat", "Chat text", Type.LINE, t.chat()));
-        fields.add(new Field("on", "Event", Type.LINE, t.trigger() + (t.field().isEmpty() ? "" : " " + t.field() + "=" + t.value())));
-        fields.add(new Field("only", "Only on", Type.LINE, String.join(" ", t.islands())));
+        fields.add(new Field("chat", "Chat text", Type.LINE, t.chat(), "Words in chat that tick it"));
+        fields.add(new Field("on", "Event", Type.LINE, t.trigger() + (t.field().isEmpty() ? "" : " " + t.field() + "=" + t.value()), "dungeon.run_finished floor=F7"));
+        fields.add(new Field("only", "Only on", Type.LINE, String.join(" ", t.islands()), "Every island"));
         return new Entry(t.id(), t.label(), when, true, fields);
     }
 
@@ -71,7 +71,7 @@ public final class TodoList implements EditList {
         save(book);
     }
 
-    @Override public List<Field> blank() { return List.of(new Field("label", "Task", Type.TEXT, "")); }
+    @Override public List<Field> blank() { return List.of(new Field("label", "Task", Type.TEXT, "", "Collect minions")); }
 
     @Override public String add(Map<String, String> values) {
         var book = book();

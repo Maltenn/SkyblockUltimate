@@ -36,8 +36,8 @@ public final class NavList implements EditList {
                         new Field("command", "Command", Type.LINE, b.command()),
                         new Field("icon", "Icon", Type.ICON, b.icon()),
                         Field.onOff("confirm", "Click twice", b.confirm()),
-                        new Field("only", "Only on", Type.LINE, words(b.islands())),
-                        new Field("hide", "Not on", Type.LINE, words(b.hideIslands()))))).toList();
+                        new Field("only", "Only on", Type.LINE, words(b.islands()), "Every island"),
+                        new Field("hide", "Not on", Type.LINE, words(b.hideIslands()), "No island")))).toList();
     }
 
     private static String words(Set<String> names) { return String.join(" ", names.stream().sorted().toList()); }
@@ -51,6 +51,7 @@ public final class NavList implements EditList {
         var b = book.buttons().stream().filter(x -> x.id().equals(id)).findFirst().orElse(null);
         if (b == null) return;
         String text = value.strip();
+        if (field.equals("label") && text.isEmpty()) throw new IllegalArgumentException("it needs a name");
         if (field.equals("command")) {
             var made = NavCommand.button(id, b.label(), b.icon(), text);
             // A command that becomes a warp starts with the second click, as a new button does.
@@ -73,13 +74,14 @@ public final class NavList implements EditList {
     }
 
     @Override public List<Field> blank() {
-        return List.of(new Field("label", "Name", Type.TEXT, ""), new Field("command", "Command", Type.LINE, ""),
+        return List.of(new Field("label", "Name", Type.TEXT, "", "Forge"), new Field("command", "Command", Type.LINE, "", "warp forge"),
                 new Field("icon", "Icon", Type.ICON, "minecraft:compass"));
     }
 
     @Override public String add(Map<String, String> values) {
         var book = book();
         String label = values.get("label").strip();
+        if (label.isEmpty()) throw new IllegalArgumentException("it needs a name");
         String id = ListIds.free(label, "tab", 64, taken -> book.buttons().stream().anyMatch(b -> b.id().equals(taken)));
         book.add(NavCommand.button(id, label, values.get("icon"), values.get("command").strip()));
         save(book);

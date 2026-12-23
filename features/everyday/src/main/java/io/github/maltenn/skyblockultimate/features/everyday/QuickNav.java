@@ -31,7 +31,7 @@ import java.util.function.BiConsumer;
 @RegisterFeature(id = "everyday.quicknav")
 public final class QuickNav implements Feature, MenuButtons.Provider {
     private static final String ROOT = "everyday.quicknav.";
-    public static final Setting<String> BUTTONS = Setting.text(ROOT + "buttons", "");
+    public static final Setting<String> BUTTONS = Setting.text(ROOT + "buttons", "").main();
     public static final Setting<Boolean> CONFIRM = Setting.toggle(ROOT + "confirm_warps", true);
     public static final Setting<Boolean> HIDE = Setting.toggle(ROOT + "hide_current_island", true);
     public static final Setting<Boolean> MARK = Setting.toggle(ROOT + "mark_current", true);

@@ -3725,6 +3725,7 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 | Command | Effect |
 | --- | --- |
 | `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag edit` | Open the [editor](ui-toolkit.md#editor-for-the-players-own-lists) to add, change and delete tags, also **Edit** at **Your tags** in the settings |
 | `/sbu tag Friend` | Look up one tag |
 | `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
 | `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
@@ -3732,8 +3733,8 @@ The feature never changes the entity, rewrites chat or tab text, or sends anythi
 | `/sbu tag * off` | Remove all tags |
 
 The local `entries` setting holds up to 100 tags. Notes allow 24 characters without § codes.
-New tags default to yellow. The command reserves `list`, so you cannot tag a player named
-`list`. Exact names ignore case until a real player is seen. The saved UUID then takes
+New tags default to yellow. The command reserves `list`, so tag a player of that name
+in the editor. Exact names ignore case until a real player is seen. The saved UUID then takes
 priority, follows renames silently and prevents another account inheriting a nameplate tag.
 
 - `highlight` defaults on. Outlines use each tag’s colour and never draw through walls.

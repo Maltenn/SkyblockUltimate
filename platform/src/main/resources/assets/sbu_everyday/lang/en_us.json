@@ -662,7 +662,7 @@
   "skyblockultimate.setting.everyday.timers.c.finish": "Timer C: finish now",
   "skyblockultimate.setting.everyday.timers.c.reset": "Timer C: reset now",
   "skyblockultimate.feature.everyday.todos": "To-do list",
-  "skyblockultimate.feature.everyday.todos.desc": "Your own tasks on a card, with daily resets. Add one with /sbu todo.",
+  "skyblockultimate.feature.everyday.todos.desc": "Your own tasks on a card, with daily resets. Edit it with /sbu todo edit.",
   "skyblockultimate.feature.everyday.todos.words": "todo checklist daily tasks reminder list notes goals chores",
   "skyblockultimate.setting.everyday.todos.tasks": "Saved tasks",
   "skyblockultimate.setting.everyday.todos.tasks.desc": "Edit opens the list, as /sbu todo edit does.",

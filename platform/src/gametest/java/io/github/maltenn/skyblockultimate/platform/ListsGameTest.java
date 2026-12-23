@@ -117,6 +117,7 @@ final class ListsGameTest {
     private void refusal() {
         open("radial");
         context.runOnClient(c -> page().select(1));
+        context.waitTicks(3);
         tab("Name");
         type(InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE);
         check.accept("wrong input says why", client(() -> page().message().startsWith("Not saved: ")));

@@ -2380,7 +2380,8 @@ public final class SettingsPage {
         }
 
         private boolean changed() {
-            if (featureRow || model.setting() == null) {
+            // No reset mark on a list: one click would throw the whole of it away.
+            if (featureRow || model.setting() == null || isList.test(model.setting().id().value())) {
                 return false;
             }
             return !Objects.equals(settings.get(model.setting()), model.setting().defaultValue());
