@@ -1710,7 +1710,7 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 26 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 27 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
@@ -1738,6 +1738,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Stash reminders](everyday.md#stash-reminders-and-hub-selector) | Complete reminders and inventory overflow have separate switches | `everyday.chat_compact` · `stash` (off), `stash_repeats` (hide repeats, on), `stash_min` (0), `stash_added` (off) |
 | [Hub occupancy](everyday.md#stash-reminders-and-hub-selector) | Player count, current hub and tints at inclusive occupancy limits | `everyday.hub_selector` · `quiet` (20%), `busy` (90%) |
 | Contest and Nucleus | Hover a claim, crystal, run or component summary for the originals | `everyday.chat_compact` · `contest`, `nucleus` (on) |
+| Blazetekk radio | Hide or route signal lines. The first line after a change to weak or lost stays in chat. Rules read `chat_filter.hidden_radio` | `everyday.chat_filter` · `radio` (off, outside quiet), `route_radio` |
 | Detector and spade | Hide or route separately. Rules read `chat_filter.hidden_metal` and `chat_filter.hidden_spade` | `everyday.chat_filter` · `metal`, `spade` (off), `route_metal`, `route_spade` |
 | Reward summaries | Full originals always available on hover | `everyday.chat_compact` · `chests`, `rabbits`, `experiments` (on) |
 | Mining notices | Hide or route chest notices and Breaking Power warnings independently | `everyday.chat_filter` · `chest_notices`, `tool_warnings` (both off, outside quiet), `route_chest_notices`, `route_tool_warnings` |

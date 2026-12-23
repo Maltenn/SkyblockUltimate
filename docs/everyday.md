@@ -1202,6 +1202,7 @@ Existing settings carry over. Changes apply to the next line.
 | `metal` | Metal Detector finds except Scavenged tools, plus the immediately following pickup prompt within one second | Crystal Hollows | No |
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
+| `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1209,6 +1210,12 @@ disables both dungeon filters. Teammate deaths stay visible during a run. Ads ch
 the message after a public player name, ignoring case and matching whole words such as
 `selling`, `carry` and `/visit`. Ordinary conversation can contain those words too.
 Party, guild, officer, co-op and private messages bypass the ads filter.
+
+`radio` hides repeats and every "signal is strong" line. When a known state changes to weak
+or lost, that first line stays in chat, whatever its destination, because the bonus is halved
+or gone. The first line after a start or a warp is only the baseline and is hidden: other
+players are nearby there, so it is not news about your old signal. A radio that is
+already weak or lost on arrival is not reported. The state is also read while the switch is off.
 
 Hidden chat still feeds features (including pet tracking) and rules. There is no extra
 trigger per hide because chat rules already see the original line. For one-off cases use
@@ -1236,7 +1243,7 @@ drop list that could hide valuable loot.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 26 switches has a matching
+Under `/sbu settings chat`, each of the 27 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.

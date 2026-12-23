@@ -177,3 +177,6 @@ hide metal detector finds > everyday.chat_filter
 hide spade messages > everyday.chat_filter
 where detector finds go > everyday.chat_filter
 where spade messages go > everyday.chat_filter
+hide radio messages > everyday.chat_filter
+blazetekk radio spam > everyday.chat_filter
+where radio messages go > everyday.chat_filter
