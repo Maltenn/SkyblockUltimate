@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
@@ -47,5 +49,18 @@ class TabSectionsTest {
         assertEquals("4", party.getFirst().value());
         assertEquals(5, party.getLast().members().size());
         assertEquals(7, party.size());
+    }
+
+    @Test
+    void aCorrectedPatternReadsKnownNamesAgain() {
+        assertEquals(1, read("Kitchen Sink: x").size());
+        try {
+            TextPattern.applyRemote(Map.of(TabSectionPatterns.NEVER.key(),
+                    new PatternOverride("Kitchen Sink", List.of("Kitchen Sink"))), ignored -> false);
+            assertEquals(List.of(), read("Kitchen Sink: x"));
+        } finally {
+            TextPattern.applyRemote(Map.of(), ignored -> false);
+        }
+        assertEquals(1, read("Kitchen Sink: x").size());
     }
 }

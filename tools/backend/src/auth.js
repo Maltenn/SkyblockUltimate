@@ -1,7 +1,7 @@
 // Mojang join sign-in (docs/backend.md §3) and signed session tokens.
 //
 //   1. POST /v1/auth/start  {name}        -> {nonce, expires}       nonce: single use, ~60 s, bound to name
-//   2. the mod calls Mojang's /session/minecraft/join with the nonce as serverId
+//   2. the mod calls Mojang's /session/minecraft/join with serverIdOf(nonce) as serverId
 //      (the player's access token goes only to Mojang, never to us)
 //   3. POST /v1/auth/finish {name, nonce} -> {token, uuid, name, expires}
 //      we ask Mojang's hasJoined and take the UUID from Mojang's answer, never from the client.
@@ -48,7 +48,7 @@ export async function finish(request, env) {
   if (!row || row.expires < now() || row.name.toLowerCase() !== name.toLowerCase()) {
     throw new HttpError(401, 'bad_nonce', 'unknown, used or expired nonce; start again');
   }
-  const profile = await hasJoined(env, name, nonce);
+  const profile = await hasJoined(env, name, await serverIdOf(nonce));
   if (!profile) throw new HttpError(401, 'not_joined', 'Mojang did not confirm the join');
   const t = now();
   const account = await env.DB.prepare(
@@ -62,6 +62,18 @@ export async function finish(request, env) {
   const expires = t + SESSION_TTL_MS;
   const token = await signToken(env, { u: account.uuid, n: account.name, g: account.session_gen, e: expires });
   return json({ token, uuid: account.uuid, name: account.name, expires });
+}
+
+/** Also in SessionServiceJoin.java in the mod: change both together. */
+const JOIN_PREFIX = 'skyblockultimate-auth:';
+
+/**
+ * The serverId of a sign-in: SHA-1 of our prefix and the nonce. A Minecraft login has an id of the same shape, so the
+ * mod never joins with the bare nonce: a hijacked backend could hand out the id of a login on another server.
+ */
+export async function serverIdOf(nonce) {
+  const hash = await crypto.subtle.digest('SHA-1', enc.encode(JOIN_PREFIX + nonce));
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /**

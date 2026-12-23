@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -140,6 +141,40 @@ class JunkBooksTest {
         carry();
         carry(cheap, listed);
         assertEquals(List.of(Map.of("name", "Frail VI", "count", 2L, "coins", 6300L)), events);
+    }
+
+    @Test
+    void newPricesReachStacksAlreadyRead() {
+        var slots = game.services().slotOverlays();
+        var tips = game.services().tooltips();
+        Optional<SkyblockItem> item = Optional.of(cheap);
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isPresent());
+        assertEquals(List.of(new TooltipLine("Junk · 3.2k each (under 20k)", TooltipLine.RED)), tips.lines(cheap));
+        game.prices().bazaar("ENCHANTMENT_FRAIL_6", 5000, 4500);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(List.of(new TooltipLine("Junk · 4.5k each (under 20k)", TooltipLine.RED)), tips.lines(cheap));
+        game.prices().bazaar("ENCHANTMENT_FRAIL_6", 50000, 45000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isEmpty());
+        assertTrue(tips.lines(cheap).isEmpty());
+    }
+
+    @Test
+    void settingsAndLocksReachStacksAlreadyRead() {
+        var slots = game.services().slotOverlays();
+        Optional<SkyblockItem> item = Optional.of(cheap);
+        carry(cheap, listed);
+        assertEquals(2L, game.session().values().get(COUNT).orElseThrow());
+        settings.set(KEEP, "Frail");
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isEmpty());
+        assertEquals(1L, game.session().values().get(COUNT).orElseThrow());
+        settings.set(KEEP, "");
+        ItemLocks.toggle(settings, cheap);
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isEmpty());
+        settings.set(ItemLocks.LOCKED, "");
+        assertTrue(slots.playerSlotDecoration(3, item, SlotSurface.INVENTORY).isPresent());
+        carry(cheap);
+        assertTrue(events.isEmpty());
     }
 
     @Test

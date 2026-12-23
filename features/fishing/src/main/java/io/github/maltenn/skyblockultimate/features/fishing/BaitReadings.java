@@ -46,7 +46,7 @@ final class BaitReadings {
             "\\s*Ends In: (?<time>.+)", "Ends In: 27h", " Ends In: 27h", "Ends In: 59m");
 
     /** Source: SBO PartyEventHints.kt; OBSERVED */
-    static final TextPattern ROD = TextPattern.of("item.fishing.rod_type",
+    static final TextPattern ROD = TextPattern.anchored("item.fishing.rod_type", "FISHING ",
             ".*FISHING (?:ROD|WEAPON).*", "FISHING ROD", "LEGENDARY FISHING WEAPON");
 
     private BaitReadings() {}
@@ -79,8 +79,14 @@ final class BaitReadings {
     }
 
     static boolean rod(SkyblockItem item) {
-        return item != null && (ROD.compiled().matcher(item.type()).matches()
-                || item.id().endsWith("_ROD") || item.id().startsWith("ROD_OF_"));
+        return item != null && (item.id().endsWith("_ROD") || item.id().startsWith("ROD_OF_") || rodType(item.type()));
+    }
+
+    /** Every item is asked, so the expression starts only on its literal. A corrected one may have lost that. */
+    private static boolean rodType(String type) {
+        var expression = ROD.compiled();
+        if (!type.contains(ROD.anchor().orElseThrow()) && expression.pattern().equals(ROD.regex())) return false;
+        return expression.matcher(type).matches();
     }
 
     static String selected(SkyblockItem rod, Map<Integer, SkyblockItem> slots) {

@@ -332,4 +332,20 @@ class ProfileViewerTest {
         assertTrue(model.items().stream().anyMatch(i -> i.name().equals("Zombie Slayer 7")));
         level.close();
     }
+
+    /** Rows of unchanged stacks are kept, so new prices have to reach them with the next change. */
+    @Test void newPricesReachStacksThatDidNotChange() {
+        game.prices().lowestBin("A", 100);
+        inventory(2);
+        assertEquals(200L, values.get(ProfileViewer.WORTH).orElseThrow());
+        game.prices().lowestBin("A", 300);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        inventory(3);
+        assertEquals(900L, values.get(ProfileViewer.WORTH).orElseThrow());
+        inventory(1);
+        assertEquals(300L, values.get(ProfileViewer.WORTH).orElseThrow());
+        game.warp("mini2", "hub", "Pear", OTHER);
+        inventory(1);
+        assertEquals(300L, values.get(ProfileViewer.WORTH).orElseThrow());
+    }
 }

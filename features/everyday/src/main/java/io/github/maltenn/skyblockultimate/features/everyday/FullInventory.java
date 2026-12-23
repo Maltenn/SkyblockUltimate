@@ -130,8 +130,8 @@ public final class FullInventory implements Feature {
 
     private void read(InventorySnapshot snapshot) {
         int free = STORAGE;
-        for (int slot : snapshot.slots().keySet()) {
-            if (slot >= 0 && slot < STORAGE) free--;
+        for (int slot = 0; slot < STORAGE; slot++) {
+            if (snapshot.slots().containsKey(slot)) free--;
         }
         long now = clock.millis();
         SlotSpace.Alert alert = space.observe(free, now, skipped);

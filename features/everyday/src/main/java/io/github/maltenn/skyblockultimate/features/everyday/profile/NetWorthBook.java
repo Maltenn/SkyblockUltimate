@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.*;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Stack;
 import java.util.*;
+import java.util.regex.Pattern;
 
 final class NetWorthBook {
     private static final Gson JSON = new Gson();
@@ -21,6 +22,10 @@ final class NetWorthBook {
     private final Prices prices;
     private int worn;
     private NetWorthPrices live;
+    /** The carried items as last read, by slot: one stack changes at a time, and reading one goes through its lore. */
+    private final SkyblockItem[] carried = new SkyblockItem[36];
+    private final Stack[] carriedStacks = new Stack[36];
+    private Pattern soulbound;
 
     void pricing(NetWorthPrices pricer) { live = pricer; }
     private record Saved(int worn, List<Reading> readings) {}
@@ -129,7 +134,21 @@ final class NetWorthBook {
     }
 
     boolean inventory(InventorySnapshot snapshot, long now) {
-        return put(INVENTORY, 0, now, new TreeMap<>(snapshot.slots()).values().stream().map(this::stack).toList(), null);
+        if (soulbound != NetWorthPatterns.SOULBOUND.compiled()) {
+            soulbound = NetWorthPatterns.SOULBOUND.compiled();
+            Arrays.fill(carried, null);
+        }
+        var stacks = new ArrayList<Stack>(carried.length);
+        for (int slot = 0; slot < carried.length; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item == null) continue;
+            if (!item.equals(carried[slot])) {
+                carriedStacks[slot] = stack(item);
+                carried[slot] = item;
+            } else if (live != null) live.observe(carriedStacks[slot].key(), item);
+            stacks.add(carriedStacks[slot]);
+        }
+        return put(INVENTORY, 0, now, stacks, null);
     }
 
     boolean value(String id, Object value, long now) {

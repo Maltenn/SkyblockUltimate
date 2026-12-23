@@ -4,6 +4,8 @@ import static io.github.maltenn.skyblockultimate.features.fishing.RodParts.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -60,6 +62,20 @@ class RodPartsTest {
         assertTrue(read(item(ROD, "Carnival Rod", part, TYPE)).isEmpty());
         assertTrue(read(item(ROD, "Rod", "This rod is broken", part, TYPE)).isEmpty());
         assertTrue(read(item(ROD, "Rod", TYPE)).isEmpty());
+    }
+
+    @Test
+    void correctedTypeWordingNeedsNoLiteral() {
+        var item = item("{\"id\":\"NEW_THING\"}", "Thing", "RARE ANGLING ROD");
+        assertFalse(BaitReadings.rod(item));
+        try {
+            TextPattern.applyRemote(Map.of(BaitReadings.ROD.key(),
+                    PatternOverride.of(".*(?:FISHING|ANGLING) (?:ROD|WEAPON).*")), id -> false);
+            assertTrue(BaitReadings.rod(item));
+        } finally {
+            TextPattern.applyRemote(Map.of(), id -> false);
+        }
+        assertFalse(BaitReadings.rod(item));
     }
 
     @Test

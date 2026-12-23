@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Matches each chat line once against the patterns of the currently active features.
@@ -123,7 +124,7 @@ public final class ChatDispatcher implements ChatPatterns {
                 continue;
             }
             Id matching = CostMeter.enter(group.declared.key());
-            Matcher matcher = pattern.compiled().matcher(plainText);
+            Matcher matcher = group.matcher(plainText);
             boolean matches = matcher.matches();
             CostMeter.leave(matching);
             if (!matches) {
@@ -175,10 +176,20 @@ public final class ChatDispatcher implements ChatPatterns {
         final TextPattern declared;
         TextPattern effective;
         Registration[] registrations = new Registration[0];
+        private Matcher matcher;
 
         Group(TextPattern declared, TextPattern effective) {
             this.declared = declared;
             this.effective = effective;
+        }
+
+        /** One matcher per pattern, not one per line. Handlers only ever see a copy of its result. */
+        Matcher matcher(String text) {
+            Pattern compiled = effective.compiled();
+            if (matcher == null || matcher.pattern() != compiled) {
+                matcher = compiled.matcher(text);
+            }
+            return matcher.reset(text);
         }
 
         void add(Registration registration) {

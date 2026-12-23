@@ -93,10 +93,12 @@ final class BottleCharge {
     }
 
     static Map<BottleKind, Counts> count(Map<Integer, SkyblockItem> slots) {
-        var counts = new EnumMap<BottleKind, Counts>(BottleKind.class);
-        for (var item : slots.values()) {
-            var reading = read(item);
+        Map<BottleKind, Counts> counts = Map.of();
+        for (int slot = 0; slot < 36; slot++) {
+            var item = slots.get(slot);
+            var reading = item == null ? Optional.<Reading>empty() : read(item);
             if (reading.isEmpty()) continue;
+            if (counts.isEmpty()) counts = new EnumMap<>(BottleKind.class);
             Reading bottle = reading.get();
             Counts old = counts.getOrDefault(bottle.kind(), new Counts(0, 0, OptionalDouble.empty()));
             var best = old.bestPercent();

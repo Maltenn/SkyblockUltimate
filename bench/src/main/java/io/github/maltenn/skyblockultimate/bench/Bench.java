@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
@@ -116,8 +117,10 @@ public final class Bench {
         return modules;
     }
 
+    private static final long START = Instant.parse("2026-12-14T18:00:00Z").toEpochMilli();
+
     private static ReplayHarness harness(Path folder, int run) {
-        long[] millis = {Instant.parse("2026-12-14T18:00:00Z").toEpochMilli()};
+        long[] millis = {START};
         return ReplayHarness.withServices(folder.resolve("run-" + run),
                 () -> Instant.ofEpochMilli(millis[0] += 1), f -> true,
                 modules().toArray(ModuleDescriptor[]::new));
@@ -141,9 +144,10 @@ public final class Bench {
         }
         Shares shares = shares(recordings, folder.resolve("metered"), 0);
         shares.print();
-        for (String over : Budget.over(shares)) {
-            System.out.println("OVER BUDGET " + over);
-        }
+        Shares scenes = scenes(folder.resolve("scenes"), 2);
+        scenes.print();
+        Stream.of(shares, scenes).flatMap(some -> Budget.over(some).stream())
+                .forEach(over -> System.out.println("OVER BUDGET " + over));
         memory(recordings, folder.resolve("memory"));
         System.out.printf(Locale.ROOT, "%n%-18s %8s %10s %10s %10s%n", "work", "count", "mean us", "worst us", "bytes");
         costs.forEach((name, cost) -> System.out.printf(Locale.ROOT, "%-18s %8d %10.2f %10.0f %10d%n", name,
@@ -177,17 +181,33 @@ public final class Bench {
         for (int i = 0; i <= warmup; i++) {
             ReplayHarness harness = harness(folder, i);
             setup.accept(harness);
-            rounds.add(round(recordings, harness));
+            rounds.add(round((painter, table) -> recordings.forEach(r -> replay(harness, r, painter, table))));
         }
         return fastest(rounds);
     }
 
-    private static Shares round(List<Recording> recordings, ReplayHarness harness) {
-        Counter painter = new Counter();
+    /** {@link #shares(List, Path, int)} for the made-up {@link Scenes}, with {@code extra} modules beside the mod's own. */
+    static Shares scenes(Path folder, int warmup, ModuleDescriptor... extra) {
+        List<ModuleDescriptor> modules = new ArrayList<>(modules());
+        modules.addAll(List.of(extra));
+        List<Shares> rounds = new ArrayList<>();
+        for (int i = 0; i <= warmup; i++) {
+            long[] millis = {START};
+            ReplayHarness game = ReplayHarness.withServices(folder.resolve("run-" + i),
+                    () -> Instant.ofEpochMilli(millis[0]), f -> true, modules.toArray(ModuleDescriptor[]::new));
+            rounds.add(round((painter, table) -> Scenes.play(game, millis, painter, table)));
+            if (!game.errors().isEmpty()) {
+                throw new IllegalStateException("A scene failed: " + game.errors().getFirst());
+            }
+        }
+        return fastest(rounds);
+    }
+
+    private static Shares round(BiConsumer<Painter, Map<String, Cost>> play) {
         Map<String, Cost> table = new TreeMap<>();
         meter = CostMeter.start();
         try {
-            recordings.forEach(recording -> replay(harness, recording, painter, table));
+            play.accept(new Counter(), table);
             Map<String, Long> counts = new TreeMap<>();
             Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
             table.forEach((work, cost) -> {
@@ -341,7 +361,7 @@ public final class Bench {
         return new Facts.Entities("Player", 10, 70, 10, seen);
     }
 
-    private static void measure(Map<String, Cost> costs, String name, Runnable work) {
+    static void measure(Map<String, Cost> costs, String name, Runnable work) {
         Cost cost = costs.computeIfAbsent(name, n -> new Cost());
         if (meter != null) {
             meter.work(name);
@@ -356,7 +376,7 @@ public final class Bench {
         cost.count++;
     }
 
-    private static final class Cost {
+    static final class Cost {
         private long count;
         private long nanos;
         private long worst;

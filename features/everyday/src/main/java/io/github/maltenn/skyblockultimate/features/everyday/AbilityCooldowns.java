@@ -35,6 +35,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.LongFunction;
+import java.util.regex.Pattern;
 
 @RegisterFeature(id = "everyday.cooldowns")
 public final class AbilityCooldowns implements Feature {
@@ -76,6 +77,10 @@ public final class AbilityCooldowns implements Feature {
     private ValuePublisher<io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns> state;
     private ValuePublisher<Card> card;
     private Entry pickaxe;
+    /** The abilities of the item last used: the same one is clicked again and again. */
+    private SkyblockItem read;
+    private List<Pattern> readWith = List.of();
+    private List<AbilityLore.Ability> abilities = List.of();
 
     @Override
     public void activate(FeatureContext context) {
@@ -101,11 +106,11 @@ public final class AbilityCooldowns implements Feature {
             }
         });
         context.on(AbilityUsed.class, event -> values.get(SkyblockValues.HELD_ITEM).ifPresent(item ->
-                AbilityLore.read(item).stream().filter(a -> a.name().equals(event.ability())).findFirst()
+                abilities(item).stream().filter(a -> a.name().equals(event.ability())).findFirst()
                         .ifPresent(a -> use(item, a, CooldownBook.Source.MANA))));
         context.on(ItemUsed.class, event -> {
             if (!settings.get(CLICK_DETECTION)) return;
-            AbilityLore.read(event.item()).stream()
+            abilities(event.item()).stream()
                     .filter(a -> a.activation().equals("RIGHT CLICK") && a.manaCost() == 0 && a.cooldownSeconds() > 0)
                     .findFirst().ifPresent(a -> use(event.item(), a, CooldownBook.Source.CLICK));
         });
@@ -134,6 +139,16 @@ public final class AbilityCooldowns implements Feature {
                         new Row("Fire Veil", 6000, 10000)), 0)).build()));
         refresh(true);
         updatePickaxe();
+    }
+
+    private List<AbilityLore.Ability> abilities(SkyblockItem item) {
+        var wording = List.of(AbilityLore.ABILITY.compiled(), AbilityLore.MANA.compiled(), AbilityLore.COOLDOWN.compiled());
+        if (!item.equals(read) || !wording.equals(readWith)) {
+            abilities = AbilityLore.read(item);
+            read = item;
+            readWith = wording;
+        }
+        return abilities;
     }
 
     private void clear() {
@@ -176,7 +191,7 @@ public final class AbilityCooldowns implements Feature {
         String name;
         if (cooling.size() == 1) name = cooling.getFirst().ability();
         else {
-            var lore = AbilityLore.read(item);
+            var lore = abilities(item);
             var timed = lore.stream().filter(a -> a.cooldownSeconds() > 0).toList();
             if (lore.size() == 1) name = lore.getFirst().name();
             else if (timed.size() == 1) name = timed.getFirst().name();

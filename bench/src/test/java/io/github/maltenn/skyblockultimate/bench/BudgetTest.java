@@ -8,10 +8,30 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
+import io.github.maltenn.skyblockultimate.api.feature.Scope;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -73,6 +93,75 @@ class BudgetTest {
         }
         assertEquals(List.of(), Budget.over(shares), "Over budget. Do the cheap checks first (island, setting, "
                 + "distance), read text once with TextMemo, publish only what changed: docs/own-cost.md");
+    }
+
+    /** A full inventory, its slots on screen, Diana's event and the Rift, which the recordings do not hold. */
+    @Test
+    void noFeatureCostsMoreThanItsBudgetInTheScenes() {
+        Bench.Shares shares = Bench.scenes(folder, 2);
+        for (String work : Budget.SCENES.keySet()) {
+            assertTrue(shares.counts().getOrDefault(work, 0L) > 0, "the scenes no longer hold any \"" + work + "\"");
+        }
+        for (var seen : Map.of("diana burrow", "world.diana_burrows", "diana chat", "world.diana_mobs",
+                "diana mobs", "world.diana_rare", "diana inventory", "world.diana_gear",
+                "diana held item", Scenes.HELD.toString(), "rift mobs", "world.rift_shy",
+                "rift sidebar", "world.rift_motes", "rift chat", "world.rift_vermin").entrySet()) {
+            assertTrue(shares.owners().get(seen.getKey()).stream()
+                    .anyMatch(cost -> cost.owner().toString().equals(seen.getValue()) && cost.bytes() > 0), seen.toString());
+        }
+        assertEquals(List.of(), Budget.over(shares), "Over budget in a made-up scene: docs/own-cost.md");
+    }
+
+    /** Reads every stack again on each change, looks at lore while drawing, and does heavy work for each mob update. */
+    private static void wasteful(FeatureContext context) {
+        context.on(InventorySnapshot.class, snapshot -> read(snapshot.slots().values()));
+        context.on(MobsUpdated.class, event -> read(sample()));
+        context.on(PricesUpdated.class, event -> read(sample()));
+        context.on(ParticleSeen.class, event -> read(sample()));
+        context.own(context.service(Values.class).observe(SkyblockValues.HELD_ITEM, item -> read(sample())));
+        var slots = context.service(SlotOverlays.class);
+        context.own(slots.addPlayerSlots(context.featureId(), (slot, item, surface) -> {
+            read(item.stream().toList());
+            return Optional.empty();
+        }));
+        context.own(slots.addPlayerSlotTints(context.featureId(), (slot, item, menu) -> {
+            read(List.of(item));
+            return OptionalInt.empty();
+        }));
+    }
+
+    private static final List<SkyblockItem> SAMPLE = IntStream.range(0, 36).mapToObj(i -> Scenes.item(i, 0)).toList();
+    private static int length;
+
+    private static List<SkyblockItem> sample() {
+        return SAMPLE;
+    }
+
+    private static void read(Collection<SkyblockItem> items) {
+        for (var item : items) {
+            for (String line : item.lore()) {
+                length += line.toUpperCase(Locale.ROOT).length();
+            }
+        }
+    }
+
+    @Test
+    void aWastefulFeatureIsOverBudgetInTheScenes() {
+        var waste = new FeatureDescriptor(Id.of("test.waste"), Scope.skyblock(), RulesRating.SAFE, true,
+                () -> BudgetTest::wasteful);
+        var shares = Bench.scenes(folder, 0, new ModuleDescriptor(Id.of("test"), Set.of(), List.of(waste)));
+        var bytes = new Bench.Shares(shares.counts(), shares.owners().entrySet().stream().collect(Collectors.toMap(
+                Map.Entry::getKey, e -> e.getValue().stream().map(c -> new CostMeter.Cost(c.owner(), c.calls(), 0, c.bytes()))
+                        .toList())));
+        List<String> over = Budget.over(bytes);
+        for (String work : List.of("inventory change", "diana inventory", "rift inventory", "player slots",
+                "player slots unchanged", "player slots, menu", "player slots, menu unchanged", "diana mobs", "rift mobs",
+                "diana prices", "diana burrow")) {
+            assertTrue(over.stream().anyMatch(line -> line.startsWith("test.waste, each \"" + work + "\"")), work + over);
+        }
+        assertTrue(over.stream().anyMatch(line -> line.startsWith(Scenes.HELD + ", each \"diana held item\"")),
+                over.toString());
+        assertTrue(length > 0);
     }
 
     /** One pause of the machine is nobody's fault; what is slow in every round, or wasteful, still counts. */

@@ -24,13 +24,47 @@ every second.
 
 ## The budget
 
-`BudgetTest` (in `:bench`, part of `./gradlew build`, about 25 seconds) fails when one feature costs
+`BudgetTest` (in `:bench`, part of `./gradlew build`, about 30 seconds) fails when one feature costs
 more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
 tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
 the machine; the time limits are about ten times what is normal and only catch disasters. Each time is
 the fastest of three rounds, so one pause of a busy build machine does not fail the build, and a failure
 prints what was measured next to its limit. Over budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
 needed, and say why in the pull request.
+
+### Made-up scenes (#1237)
+
+The recordings hold no inventory, draw no player slots and have no Diana event, so `Scenes` (in `:bench`) plays them:
+a full inventory of 36 stacks with 17 lore lines where one stack changes at a time, those slots drawn with and without
+a menu, Diana's event in the Hub (spade and blade, Griffin, burrows, a creature, price updates) and the West Village
+in the Rift. Every card is shown and every text is made up or a catalogue example. `:bench:run` lists them like the
+rest, about 4 seconds in all, and `BudgetTest` checks them against `Budget.SCENES`.
+
+- The first 36 steps of a scene are not counted. They hold what happens once, such as learning an item.
+- The clock moves 50 ms a tick and nothing is random. Two runs give the same bytes within a few percent.
+- The limits stand a little above the costliest feature with `-XX:TieredStopAtLevel=1`. Without escape analysis every
+  short-lived object is counted, which is the most a slow build machine can show. The Diana spade goes from 7 to 31 KB.
+- `Budget.OWN` is for a feature that costs far more than the rest. It is empty since 2026-12-23: keep it so.
+- "diana held item" has one owner, `skyblock.held_item`: the value registry does not tell whose observer runs.
+- Not covered: a warp. The meter does not name the feature that is being activated.
+
+Measured on 2026-12-23 (Windows, JDK 25), bytes per event of the costliest features. The profile viewer and the
+pickup log were made cheaper after it (Everyday results, second review):
+
+| Work | Bytes |
+| --- | --- |
+| Inventory change in the Hub | Profile viewer 112,800, visitor stock 7,300, Diana gear 1,500 |
+| 36 player slots, first frame / unchanged | Rod parts 24 / 0 |
+| The same below a menu | Slot text 240 / 0, junk books 190 / 0, menu focus 180 / 0 |
+| Diana: switch between spade and blade, all features | 39,900 |
+| Diana: creature or burrow dug, chat | Creatures 16,900, burrows 4,800 |
+| Diana: prices | Diana history 9,900, profile viewer 9,200, Diana gear 5,300 |
+| Diana: frame after an inventory change | Pickup log 14,200, rare creatures 3,800 |
+| Rift: inventory change | Profile viewer 8,900, Crux 7,800 |
+
+`Rarity.parse` and the catalogue's `compiled` were left as they are. In these scenes and the recordings `parse` never
+met unknown text, and `compiled` threw only while features start, 106 times per island change (`CompactCatch` and
+`ChatCompact` ask for patterns that are not in the catalogue).
 
 The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
 mostly loading classes, a few milliseconds per feature, so it is done behind the loading bar (up to 15 ms per tick)
@@ -121,6 +155,25 @@ misses. It does not exercise a crowded sea creature fight.
 | Ready to fish, menu open | 0.70 / 393 | 0.18 / 0 | Skip menus without items |
 | Wormholes, server packets | Unmeasured | Unmeasured | Check type, count and speed first. Four buffers of 96 samples, geometry at most twice per second, unchanged shapes reused. Packet watch, timer and scan demand only while fishing. |
 
+### Fishing results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event from `:bench:run` with every owner listed. The inventory and slot rows are the made-up
+scenes: 36 stacks, two of them enchanted books, one stack changing at a time. Other builds ran on the machine, so
+no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Every pattern without a literal, chat line | 144 B | 1 B | `ChatDispatcher` keeps one matcher per pattern instead of one per line. This helps every module; the 13 fishing patterns alone took 1.9 KB a line. A busy lobby's line went from 10,590 to 2,966 B in all |
+| Junk books, 36 player slots a frame | 6,480 B | 0 B | Only the last stack was remembered, so two books read each other out. `StackMemo` keeps the reading per stack instance (at most 128); lists, locks and settings clear it, a new price only prices again |
+| Junk books, inventory change | 12,016 B | 254 B | Same, and the kinds of junk are only compared when there is more of it |
+| Junk books, player slots below a menu that repaints | 7,056 B | 193 B | Same |
+| Trophy fish, inventory change | 8,968 B | 311 B | Identify only the slots whose stack changed |
+| Trophy fish, tooltip | 185 B | 16 B | Keep what the hovered stack is |
+| Moby-Duck / Charge bottle / Trophy frogs, inventory change | 2,072 / 1,088 / 1,480 B | 0 / 112 / 0 B | Walk the 36 slots by number, without streams, iterators or a lambda per stack |
+| Rod parts, player slots below a menu that repaints | 5,721 B | 24 B | Id and the `FISHING ` literal before the type expression |
+| Rod parts, tooltip | 341 B | 58 B | Same |
+| Trophy frogs, menu contents | 2,503 B | 998 B | Item names stay known between repaints (at most 512), no title match without a frog |
+
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for
 the second run. Busy chat includes synthetic lines and charges synchronous collection-log work
@@ -138,6 +191,24 @@ to the drop listener. The party cooldown cleanup has no comparable active-party 
 | Extra stats, tick | 0.50 µs, 165 B | 0.04 µs, 3 B | Skip identical speed and vitals polls |
 | Active effects, tick | 0.53 µs, 122 B | 0.35 µs, 88 B | Select rows and next timer together, skip empty timer streams |
 | Rare drops and collection log, busy chat | 16.63 µs, 7453 B | 12.98 µs, 2144 B | Size the history buffer once per save, reuse slot keys, empty rows and name lookups |
+
+### Everyday results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event in `:bench:run`, made-up scenes included, from the expanded owner report. Other builds ran
+on the machine, so no time gain is claimed. The profile viewer and the pickup log now fit the common limits, also
+with `-XX:TieredStopAtLevel=1`, so their lines in `Budget.OWN` are gone.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Profile viewer, inventory change in the Hub | 112,678 B | 7,470 B | Every lore line of all 36 stacks ran the Soulbound expression. Keep the reading of a slot while its item is equal, and check for the literal first |
+| Profile viewer, inventory change in the Rift | 8,978 B | 4,484 B | Make a row only for a changed stack. New prices or a new item list make them all again |
+| Pickup log, frame after a pickup | 14,464 B | 3,423 B | Use the lines that did not change again, write the amount without `String.format` |
+| Tab sections, tab list | 7,858 B | 6,302 B | A widget's key and group follow from its name (`TextMemo`). Join the known titles only when one came or went |
+| Ability cooldowns, use of an item | 7,592 B | 296 B | Keep the abilities of the item last used |
+| Griffin check, inventory change in the Hub | 2,576 B | 226 B | Look only at a hotbar slot that changed |
+| Inventory card, tick after changes | 737 B | 108 B | Keep the cells of unchanged stacks |
+| Full inventory / Archfiend Dice, inventory change | 1,000 / 904 B | 80 / under 20 B | Ask for each slot instead of iterating the map |
+| Archfiend Dice, tick | 149 B | 26 B | Put the counter names together once |
 
 ### Mining results (Windows, JDK 25, 2026-12-21)
 

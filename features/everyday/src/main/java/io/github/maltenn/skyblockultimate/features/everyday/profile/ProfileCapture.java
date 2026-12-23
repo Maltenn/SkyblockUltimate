@@ -22,6 +22,10 @@ final class ProfileCapture {
     final Map<String, SkillReaders.Skill> skills;
     final Map<String, Object> facts = new HashMap<>();
     private final Prices prices;
+    /** The carried items the rows show, by slot. Only an item that changed, or new prices, make a new row. */
+    private final SkyblockItem[] carried = new SkyblockItem[36];
+    private boolean carriedKnown;
+    private long catalog;
     String mode;
     boolean dirty;
 
@@ -157,11 +161,21 @@ final class ProfileCapture {
     }
 
     void inventory(InventorySnapshot snapshot, long now) {
-        for (int i = 0; i < 36; i++) {
+        if (catalog != prices.catalogVersion()) {
+            catalog = prices.catalogVersion();
+            carriedKnown = false;
+        }
+        for (int i = 0; i < carried.length; i++) {
             var item = snapshot.slots().get(i);
+            if (carriedKnown && Objects.equals(item, carried[i])) continue;
+            carried[i] = item;
             put(Integer.toString(i), item == null ? null : stack(INVENTORY, item, item.type(), now, "Inventory"));
         }
+        carriedKnown = true;
     }
+
+    /** The next inventory is priced again as a whole. */
+    void repriced() { carriedKnown = false; }
 
     private void sacks(SackStock stock, long now) {
         var sorted = new ArrayList<Row>();

@@ -56,7 +56,7 @@ Errors are `{error, message}` with a fitting status.
 | Call | What |
 | --- | --- |
 | `POST /v1/auth/start {name}` | Returns `{nonce, expires}`: 40 hex, single use, 60 s, bound to the name; at most 5 a minute per name |
-| *(mod)* | Mojang `POST /session/minecraft/join` with the nonce as `serverId` (Fabric: the session service's `joinServer`) |
+| *(mod)* | Mojang `POST /session/minecraft/join` with the SHA-1 of `skyblockultimate-auth:` + nonce as `serverId` (Fabric: the session service's `joinServer`) |
 | `POST /v1/auth/finish {name, nonce}` | Server asks Mojang `hasJoined`; returns `{token, uuid, name, expires}` (12 h). The UUID comes from Mojang's answer |
 | `POST /v1/auth/logout` | Session. Ends every session of the account |
 

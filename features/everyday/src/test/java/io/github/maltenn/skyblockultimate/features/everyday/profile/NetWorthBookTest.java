@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import static org.junit.jupiter.api.Assertions.*;
 import static io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Category.*;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.*;
@@ -128,5 +130,36 @@ class NetWorthBookTest {
         assertEquals(book.holdings(), NetWorthBook.load(prices, json).holdings());
         for (String bad : List.of("{", "null", "{}", "[1]", "{\"readings\":[null]}"))
             assertTrue(NetWorthBook.load(prices, bad).holdings().isEmpty());
+    }
+
+    /** One stack changes at a time. The others are not read again, but still count. */
+    @Test void oneChangedStackKeepsTheOthers() {
+        var book = new NetWorthBook(new FixedPrices());
+        var a = NetWorthTest.item("A", "1", List.of("* Soulbound *"), Map.of());
+        var b = NetWorthTest.item("B", null, List.of(), Map.of());
+        assertTrue(book.inventory(new InventorySnapshot(Map.of(3, a, 20, b)), 1));
+        assertFalse(book.inventory(new InventorySnapshot(Map.of(3, a, 20, b)), 2));
+        assertTrue(book.inventory(new InventorySnapshot(Map.of(3, a, 20, NetWorthTest.item("C", null, List.of(), Map.of()))), 3));
+        assertEquals(List.of("A", "C"), book.holdings().get(INVENTORY).items().stream().map(Stack::key).toList());
+        assertTrue(book.holdings().get(INVENTORY).items().getFirst().soulbound());
+        assertTrue(book.inventory(new InventorySnapshot(Map.of(20, a)), 4));
+        assertTrue(book.inventory(new InventorySnapshot(Map.of(3, b, 20, a)), 5));
+        assertEquals(List.of("B", "A"), book.holdings().get(INVENTORY).items().stream().map(Stack::key).toList());
+    }
+
+    /** A corrected wording counts for items that were already read, also without the literal of the built-in one. */
+    @Test void correctedSoulboundWordingReadsTheSameItemsAgain() {
+        var book = new NetWorthBook(new FixedPrices());
+        var carried = new InventorySnapshot(Map.of(0, NetWorthTest.item("A", null, List.of("* Bound to you *"), Map.of())));
+        book.inventory(carried, 1);
+        assertFalse(book.holdings().get(INVENTORY).items().getFirst().soulbound());
+        try {
+            TextPattern.applyRemote(Map.of(NetWorthPatterns.SOULBOUND.key(), new PatternOverride("[*] Bound to you [*]",
+                    List.of("* Bound to you *"))), ignored -> false);
+            assertTrue(book.inventory(carried, 2));
+            assertTrue(book.holdings().get(INVENTORY).items().getFirst().soulbound());
+        } finally {
+            TextPattern.applyRemote(Map.of(), ignored -> false);
+        }
     }
 }

@@ -85,15 +85,18 @@ Ursa Minor backend):
 
 1. Mod: `POST /v1/auth/start {name}` → server returns a random 128-bit nonce, stored about 60 s,
    single-use, bound to that name.
-2. Mod calls Mojang `sessionserver.mojang.com/session/minecraft/join` with the nonce as serverId
-   (in Fabric: the session service's `joinServer`). **The access token goes only to Mojang.**
-3. Mod: `POST /v1/auth/finish {name, nonce}` → server calls `hasJoined?username=&serverId=`,
+2. Mod calls Mojang `sessionserver.mojang.com/session/minecraft/join` (in Fabric: the session
+   service's `joinServer`). The serverId is the SHA-1 of `skyblockultimate-auth:` plus the nonce, in hex. **The access token goes only to Mojang.**
+3. Mod: `POST /v1/auth/finish {name, nonce}` → server calls `hasJoined?username=&serverId=` with the same hash,
    deletes the nonce, takes the **UUID from Mojang's answer**, never from the client, and returns
    a signed session token (HMAC, about 12 h). The mod re-runs the join when it expires.
 
 Rules:
 - **Only accept nonces we issued.** Otherwise any Minecraft server owner could replay a join
   hash from their own server to impersonate players.
+- **Never join with the bare nonce** (#1235). A real server's login id has the same 40 hex characters, so a
+  hijacked backend could hand one out and use the player's join there. The prefix is in
+  `SessionServiceJoin.java` and `tools/backend/src/auth.js`; both have the same test example. Change them together.
 - Sign in once per game session (Mojang reportedly allows about 6 joins per 30 s per account;
   undocumented) and keep sessions valid if Mojang is down (it had outages in July and August 2026,
   reported by news sites).
@@ -301,7 +304,7 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
 ## 15. Built so far (2026-12-14, issue #90)
 
 Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
-66 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+68 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
 
 - **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
   most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
