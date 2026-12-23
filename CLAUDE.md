@@ -126,6 +126,7 @@ Read the last one before picking up anything the other side started.
   into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
   `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
   New features that need a live check get a step there. A run holds the required steps, `full` adds the optional ones.
+  **`/sbu playtest start quick`** (#1112) is the short run (about an hour, most useful checks first); it repeats other steps in extra form, so it stays out of the whole route.
   First walkthrough reviewed in [docs/playtests/2026-12-21.md](docs/playtests/2026-12-21.md). Its lesson for every feature:
   **stay quiet until there is something to act on now** (no "nothing yet" cards, no alert for a state that already held
   before a world change, small lines instead of banners for minor news).

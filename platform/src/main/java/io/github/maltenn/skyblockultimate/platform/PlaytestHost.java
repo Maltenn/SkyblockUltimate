@@ -429,13 +429,14 @@ final class PlaytestHost {
         List<String> lines = new ArrayList<>();
         int required = 0;
         for (PlaytestScript.Area area : playtest.script().areas()) {
-            required += area.requiredMinutes();
+            required += area.extra() ? 0 : area.requiredMinutes();
             lines.add("§f" + area.id() + "§7  " + area.name() + "  " + playtest.doneIn(area) + "/"
                     + area.steps().size() + " done, about " + area.requiredMinutes() + " to " + area.minutes()
                     + " min  §8(" + area.where() + ")");
         }
         lines.add("§7All areas: about " + required + " min, " + playtest.script().minutes()
                 + " with the optional steps. §f/sbu playtest start <area>§7, add §ffull§7 for those");
+        lines.add("§7Short on time: §f/sbu playtest start quick§7, the most useful checks first");
         return lines;
     }
 
