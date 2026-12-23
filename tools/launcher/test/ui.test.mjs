@@ -212,7 +212,7 @@ ui("an older answer does not undo a newer one", {}, async ({ page, text, emit, s
     const b = window.backend;
     b.hold.overview = true;
     b.emit("account-changed");
-    b.oldAnswer = b.waiting.overview;
+    b.oldAnswer = b.waiting.overview.pop();
     b.hold.overview = false;
   });
   await set({ account: null });
