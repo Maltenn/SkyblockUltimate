@@ -9212,6 +9212,27 @@
           "enable": ["everyday.jerry_marker"]
         },
         {
+          "id": "dice_ledger",
+          "title": "Archfiend Dice results",
+          "where": "Anywhere, only if you roll dice anyway",
+          "todo": [
+            "Show the Archfiend Dice card in /sbu hud",
+            "Roll a dice you were going to roll"
+          ],
+          "judge": [
+            "Each roll counted once, cost matches your purse",
+            "Needs recording: the full lines for a 6 and a 7",
+            "Check chat.archfiend_dice.roll"
+          ],
+          "features": [
+            "qol-dice-ledger"
+          ],
+          "enable": [
+            "everyday.dice_ledger"
+          ],
+          "optional": true
+        },
+        {
           "id": "frozen_treasure",
           "title": "Frozen Treasure tracker",
           "where": "Glacial Cave, Jerry's Workshop",

@@ -314,6 +314,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find notice. Hidden by default | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
+| [Archfiend Dice](everyday.md#archfiend-dice-everydaydice_ledger) | Rolls, sixes, sevens and net coins of both dice. Hidden by default | `everyday.dice_ledger.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |

@@ -290,6 +290,23 @@ check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, com
 **Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
 by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
+## Archfiend Dice (`everyday.dice_ledger`)
+
+Counts every roll of both Archfiend Dice, the sixes and sevens, and the coins in and out, per profile,
+for the session and all time. The card is hidden until you show it in `/sbu hud`; then it appears for a
+while after a roll. Reset with `/sbu tracker reset everyday.dice_ledger`.
+
+- **Out:** the roll, and the price of the dice when a 6 or 7 takes it. **In:** the payout of a 6, and the
+  Archfiend Dye of a 7 at lowest BIN after the listing fee and claim tax.
+- Roll cost and payout come from the lore of the dice in your inventory. Before it was seen, the amounts
+  in `DiceTier` count: 666,666 and 6,666,666 a roll, 15M and 100M for a 6. The lore shows 666.7k and 6.7M.
+- A missing dye price makes the result "at least", a missing dice price "at most", both "about".
+- "A 6 covers" is how many rolls one six pays for, after the lost dice. It is no chance or advice.
+
+Values: `dice.rolls`, `sixes`, `sevens`, `coins_in`, `coins_out`, `net`, `net_text`, `total_rolls`,
+`total_net`, `total_text`, `break_even`, and `normal` and `high` per dice. Trigger `dice.rolled`: dice
+(`normal` or `high`), number, paid, earned, net, unpriced.
+
 ## Frozen Treasure (#820, `everyday.frozen_treasure`)
 
 On by default in Jerry's Workshop. Each announcement counts one treasure. The tracker

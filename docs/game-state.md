@@ -1159,6 +1159,9 @@ bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 | `chat.frozen_treasure.found` | `FROZEN TREASURE! You found White Gift!`, `FROZEN TREASURE! You found Enchanted Packed Ice!`, `FROZEN TREASURE! You found Glowy Chum Bait!`, `FROZEN TREASURE! You found Einary's Red Hoodie!` | OBSERVED · SkyHanni FrozenTreasure.kt `event.jerry.frozentreasure.item.*` |
 | `chat.frozen_treasure.compact` | `COMPACT! You found an Enchanted Ice!`, `COMPACT! You found an Enchanted Hard Stone!` | OBSERVED · SkyHanni FrozenTreasureTracker.kt `event.jerry.frozentreasure.compact` and PowderTracker.kt, Skysoft ProfitDropMessages.kt |
 | `item.frozen_treasure.portrait` | `Steve's Head` | OBSERVED · SkyHanni FrozenTreasureHighlighter.kt skips heads whose name ends in Head |
+| `chat.archfiend_dice.roll` | `Your Archfiend Dice rolled a 3! Bonus: -30❤`, `Your High Class Archfiend Dice rolled a 6! Bonus: +300❤`, `Your Archfiend Dice rolled a 7!` | OBSERVED · SkyHanni ItemAddManager.kt `data.itemmanager.diceroll`, Feesh ArchfiendDiceProfitTracker.kt; the text after a 7 needs a recording |
+| `item.archfiend_dice.cost` | `Costs 666.7k coins to roll between 1-6.`, `Costs 6.7M coins to roll between 1-6.` | OBSERVED · Skysoft items.json |
+| `item.archfiend_dice.payout` | `If you roll a 6, earn 15M coins but lose this dice.`, `If you roll a 6, earn 100M coins but lose this dice.` | OBSERVED · Skysoft items.json |
 
 UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, `an`, `2,048x`, `x32`). Check these and the Glacial Cave sidebar in the optional `events` step `frozen_treasure`.
 

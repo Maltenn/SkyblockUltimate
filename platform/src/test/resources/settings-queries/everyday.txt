@@ -73,6 +73,8 @@ absorption > everyday.extra_stats
 fire sale > everyday.fire_sale
 glacial cave ice treasure > everyday.frozen_treasure
 frozen tresure > everyday.frozen_treasure
+archfiend dice profit > everyday.dice_ledger
+how much did i lose on dice > everyday.dice_ledger
 inventory full > everyday.full_inventory
 free slots > everyday.full_inventory
 invetory full warning > everyday.full_inventory

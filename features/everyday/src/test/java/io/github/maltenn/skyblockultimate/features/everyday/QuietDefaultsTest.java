@@ -37,7 +37,7 @@ class QuietDefaultsTest {
         ReplayHarness game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "winter", null));
-        for (String card : List.of("gifts", "frozen_treasure", "hoppity_collection")) {
+        for (String card : List.of("gifts", "frozen_treasure", "hoppity_collection", "dice_ledger")) {
             assertFalse(game.hud().widget(Id.of("everyday." + card)).shownByDefault(), card);
         }
         assertEquals(List.of(), game.errors());
