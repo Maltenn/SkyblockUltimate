@@ -23,9 +23,11 @@
 | [Garden level and disc, Exp Sharing, Frog Mask, fishing and combat notices](r11-1169-areas.md) | PR 1169 |
 | [My profit, Mantid, quiet sounds, spade reminder, fossil licence](r12-1178-everyday.md) | PRs 1160 and 1178 |
 | [Croesus, puzzles, pet and calendar slots, tooltips](r12-1178-items.md) | PR 1178 |
+| [Drop outlines, terminal sounds, Magma Boss](r13-1185-render.md) | PR 1185 |
+| [Critters, Hoppity extras, Piggy Bank, minions](r13-1185-items.md) | PR 1185 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
-(`FeatureManager.introduce`, once per game session); the Island Beacon says "no power" once; the spread map works before
+(`FeatureManager.introduce`, once per game session, a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
 the Heart of the Mountain menu was opened; a broken HUD fix writes a line in the log.
 
 Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every

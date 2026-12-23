@@ -152,6 +152,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
@@ -736,6 +737,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         else value.set(worn);
     }
 
+    /** Time a tick on the title screen may spend on {@code FeatureManager.introduce}. */
+    private static final long INTRODUCE_NANOS = 4_000_000;
+
     private void onEndTick(Minecraft client) {
         tick++;
         try {
@@ -782,6 +786,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("diagnostics", diagnostics::tick);
         safely("dungeon map", () -> dungeonMaps.tick(client));
         safely("features", kernel::tick);
+        if (client.level == null && client.gui.screen() instanceof TitleScreen && client.gui.overlay() == null) {
+            // Opening the settings needs this once (0.2 s and more in one go); here nobody notices it.
+            safely("feature cards", () -> kernel.features().introduce(INTRODUCE_NANOS));
+        }
         safely("item animation", () -> ItemFlourishHook.tick(client, services.itemFlourish(),
                 hud.painter()::stack, itemHooks.bridge(), session.context().onSkyblock()));
         safely("camera lock", () -> CameraLock.tick(client));

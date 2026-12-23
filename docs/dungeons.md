@@ -2484,9 +2484,12 @@ step toward the solver's target. Misses, repeated snapshots, changes to several 
 Melody movement give no click cue. A solved board or your own terminal line finishes the
 attempt once. Like Terminal times, the line can arrive up to 1.5 seconds after closing.
 Melody waits for the line. This works with Terminal times switched off.
+Hypixel closes and reopens a terminal after each click (Skyblocker `ContainerSolverManager.java`).
+Within half a second the new board is compared with the one before it.
 
 Only the positional note-block pling at volume 8 and pitch 4.047619 is replaced during
-the terminal and for 500 ms after accepted progress. Team progress, gate and Core lines
+the terminal and for 500 ms after accepted progress. Melody keeps it, since
+no click cue takes its place there. Team progress, gate and Core lines
 let one matching note through. If the note was already muted within 100 ms, a local
 pling stands in. Identical simultaneous notes have no player ID. Use Keep server pling
 to leave all server audio alone.

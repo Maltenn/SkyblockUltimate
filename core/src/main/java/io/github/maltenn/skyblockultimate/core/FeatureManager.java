@@ -31,7 +31,6 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
     public static final int MAX_ERRORS = 3;
 
     private boolean everywhere;
-    private boolean introduced;
 
     private final ClientThread clientThread;
     private final SimpleEventBus bus;
@@ -112,17 +111,37 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
     }
 
     /**
-     * Starts every enabled feature of the other islands for a moment, once per game session, so that the settings
-     * screen knows the cards of islands not visited yet.
+     * Starts every enabled feature that has not run in this game session for a moment, so that the settings screen
+     * knows the cards of islands not visited yet. Costs nothing for a feature that already ran.
      */
     public void introduce() {
+        introduce(Long.MAX_VALUE);
+    }
+
+    /**
+     * The same, a little at a time: starts no further feature once {@code nanos} have passed. The title screen
+     * calls it every tick, so that opening the settings finds the work done.
+     *
+     * @return whether none is left
+     */
+    public boolean introduce(long nanos) {
         clientThread.check("FeatureManager.introduce");
-        if (introduced || everywhere) {
-            return; // the HUD editor has them all running anyway
+        long start = System.nanoTime();
+        for (Entry entry : entries.values()) {
+            if (entry.introduced || entry.failed || !toggles.isEnabled(entry.descriptor)) {
+                continue;
+            }
+            if (System.nanoTime() - start >= nanos) {
+                return false;
+            }
+            activate(entry);
+            deactivate(entry);
+            if (entry.failed) { // logged; it may still work on its own island
+                entry.failed = false;
+                entry.errors = 0;
+            }
         }
-        introduced = true;
-        setEverywhere(true);
-        setEverywhere(false);
+        return true;
     }
 
     /** Re-evaluates every feature, for example after a setting or the kill switch changed. */
@@ -218,6 +237,7 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
     private void activate(Entry entry) {
         ActiveContext active = new ActiveContext(entry.descriptor.id());
         entry.active = active;
+        entry.introduced = true;
         ActiveContext outer = running;
         running = active;
         try {
@@ -255,6 +275,8 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
         long lastErrorMillis;
         int errors;
         boolean failed;
+        /** It has run at least once, so its cards are known. */
+        boolean introduced;
 
         Entry(FeatureDescriptor descriptor) {
             this.descriptor = descriptor;

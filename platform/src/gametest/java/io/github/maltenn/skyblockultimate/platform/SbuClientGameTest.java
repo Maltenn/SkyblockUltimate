@@ -167,6 +167,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return;
         }
         if (Boolean.getBoolean("sbu.gametest.slots")) {
+            featureCards(context, mod);
             slotsOnly(context, mod);
             return;
         }
@@ -182,6 +183,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             tooltipsOnly(context, mod);
             return;
         }
+        featureCards(context, mod);
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -700,6 +702,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /** The title screen starts every feature once, a little per tick, so that the settings open without a wait. */
+    private void featureCards(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        int waited = 0;
+        while (!context.computeOnClient(client -> mod.kernel().features().introduce(0)) && waited < 1200) {
+            context.waitTicks(10);
+            waited += 10;
+        }
+        check("the title screen has started every feature once (after " + waited + " more ticks)", waited < 1200);
+        List<String> errors = context.computeOnClient(client -> mod.kernel().features().health().stream()
+                .filter(h -> h.lastError().isPresent()).map(h -> h.id().value() + " " + h.lastError().get()).toList());
+        check("no feature fails on the title screen " + errors, errors.isEmpty());
     }
 
     /** {@code -PsbuSlots}: only the marks on slots, the commands features add, the Share and prompt keys, the sound picker and what is in sight. */
