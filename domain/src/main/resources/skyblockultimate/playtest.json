@@ -28,6 +28,25 @@
           "optional": true
         },
         {
+          "id": "tia_relays",
+          "title": "Tia’s 9f relays",
+          "where": "Hub, while doing Tia’s Abiphone jobs",
+          "todo": [
+            "Record Tia’s clue, warp and return to the target island.",
+            "Right-click four chips out of order. Repeat one.",
+            "Click by pitch, finish and revisit on another run."
+          ],
+          "judge": [
+            "The step and destination survive the warp.",
+            "The label appears only on the right island after learning.",
+            "Ranks start at two tones. The next chip lights up.",
+            "Done clears marks. Completion hides the card."
+          ],
+          "features": ["nav-tia"],
+          "enable": ["world.tia_relays"],
+          "optional": true
+        },
+        {
           "id": "bits_gain",
           "title": "Bits gained and local time",
           "where": "Hub, with a Booster Cookie active",

@@ -367,6 +367,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Subscription watchAll() {
+                return sounds == null ? () -> {} : sounds.watchAll();
+            }
+
+            @Override
             public Subscription quiet(Map<String, Integer> rules) {
                 return sounds == null ? () -> {} : sounds.quiet(rules);
             }
@@ -398,6 +403,9 @@ public final class StandardServices {
         });
         services.register(Party.class, new Party() {
             @Override public boolean available() { return party != null && party.available(); }
+            @Override public Optional<String> localId() {
+                return party == null ? Optional.empty() : party.localId();
+            }
             @Override public boolean refresh() { return party != null && party.refresh(); }
             @Override public Optional<String> localName() {
                 return party == null ? Optional.empty() : party.localName();

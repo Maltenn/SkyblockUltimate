@@ -506,6 +506,11 @@ the perspective key hook is available. Pressing the key does not fire a rule tri
 
 Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
 
+[Tia’s 9f relays](combat-fishing.md#tias-9f-relays) defaults on. Set
+`world.tia_relays.mute` to quiet nearby whines during an assignment (off by default).
+`world.relay_number` (1–9) and `world.relay_island` (island id) exist only during the job.
+`world.relay_finished` fires once with `number` and `island` when maintenance succeeds.
+
 [Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
 `world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
 Use `/sbu area [name]`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).

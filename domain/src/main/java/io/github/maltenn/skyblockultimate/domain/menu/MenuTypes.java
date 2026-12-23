@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
@@ -37,6 +38,7 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",
                     "What starts with: 'A'?", "What starts with: 'S'?"),
@@ -210,6 +212,7 @@ public final class MenuTypes {
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
         LorePatterns.register(catalog);
+        catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
         for (Type type : STORAGE) {
             catalog.add(type.pattern(), type.confidence(), type.source());
         }
