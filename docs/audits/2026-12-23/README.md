@@ -38,6 +38,8 @@
 | [Cheaper garden](r18-1246-garden.md) | PR 1246, garden |
 | [Cheaper mining](r18-1246-mining.md) | PR 1246, mining |
 | [Cheaper combat and dungeons](r18-1250-fight.md) | PR 1250 |
+| [Cheaper Bestiary, Kuudra and Crimson Isle](r19-1256-combat.md) | PR 1256, combat |
+| [Cheaper foraging and performance](r19-1256-foraging.md) | PR 1256, foraging, performance |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
