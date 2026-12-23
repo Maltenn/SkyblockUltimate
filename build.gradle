@@ -27,6 +27,7 @@ subprojects {
         // `-PtestLocale=ar-EG`: the tests on a computer set to another language (docs/testing.md).
         if (project.hasProperty('testLocale')) {
             def locale = Locale.forLanguageTag(project.property('testLocale') as String)
+            inputs.property 'testLocale', locale.toLanguageTag() // Gradle does not see the two below, and would skip the tests
             systemProperty 'user.language', locale.language
             systemProperty 'user.country', locale.country
         }
