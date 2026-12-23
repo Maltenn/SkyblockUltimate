@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -140,16 +141,18 @@ public final class SpreadMap implements Feature {
         location();
     }
 
+    /** -1 while the Heart of the Mountain menu has not been read yet, 0 without the perk. */
     private int level() {
-        return values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Efficient Miner")))
-                .map(HotmPerk::level).orElse(-1);
+        return values.get(Hotm.TREE).map(tree -> Optional.ofNullable(tree.perks()
+                .get(HotmCosts.key("Efficient Miner"))).map(HotmPerk::level).orElse(0)).orElse(-1);
     }
 
     private void location() {
         island = values.get(SkyblockValues.ISLAND).orElse("");
         area = values.get(SkyblockValues.AREA).orElse("");
-        // Without the Efficient Miner perk nothing spreads, and the tint would only puzzle a new miner.
-        eligible = level() > 0 && (island.equals("mineshaft") || island.equals("mining_3")
+        // Without the Efficient Miner perk nothing spreads, and the tint would only puzzle a new miner. Not read yet:
+        // whoever gets here has most likely bought it, so do not wait silently for the menu.
+        eligible = level() != 0 && (island.equals("mineshaft") || island.equals("mining_3")
                 && MiningPatterns.GLACITE.compiled().matcher(area).matches());
         if (!eligible) stop();
     }

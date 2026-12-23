@@ -10,6 +10,7 @@ import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import org.slf4j.LoggerFactory;
 
 /** Client-thread adjustments to vanilla extraction. Never retain a player or a graphics context. */
 public final class HudFixHook {
@@ -29,7 +30,8 @@ public final class HudFixHook {
                 && Hearts.class.isAssignableFrom(Hud.class));
     }
 
-    private static void fail() {
+    private static void fail(Throwable broken) {
+        if (!failed) LoggerFactory.getLogger("skyblockultimate").warn("HUD fixes disabled", broken);
         failed = true;
         if (registry != null) registry.report(false);
     }
@@ -55,7 +57,7 @@ public final class HudFixHook {
             Minecraft client = Minecraft.getInstance();
             return client.options.getCameraType() == CameraType.THIRD_PERSON_BACK && !debug(client);
         } catch (RuntimeException | LinkageError error) {
-            fail();
+            fail(error);
             return false;
         }
     }
@@ -81,7 +83,7 @@ public final class HudFixHook {
             graphics.pose().pushMatrix().translate(dx, dy);
             return true;
         } catch (RuntimeException | LinkageError error) {
-            fail();
+            fail(error);
             return false;
         }
     }
@@ -96,7 +98,7 @@ public final class HudFixHook {
                     && Math.ceil(player.getHealth()) + Math.ceil(player.getAbsorptionAmount()) > 4) return still;
             return vanilla;
         } catch (RuntimeException | LinkageError error) {
-            fail();
+            fail(error);
             return vanilla;
         }
     }
@@ -122,7 +124,7 @@ public final class HudFixHook {
             graphics.text(font, label, left, graphics.guiHeight() - 39, 0xFFFFD45A, true);
             return 0;
         } catch (RuntimeException | LinkageError error) {
-            fail();
+            fail(error);
             return amount;
         }
     }

@@ -220,6 +220,7 @@ public final class IslandBeacon implements Feature {
             if (!muted && settings.get(EMPTY_ALERT)) {
                 alert("Beacon out of power", Alerts.Sound.PING, "Your island Beacon ran out of power "
                         + (since == 0 ? "just now" : duration(since) + " ago"));
+                joinReminder = false; // said just now
             }
         }
         if (joinReminder && !muted) {

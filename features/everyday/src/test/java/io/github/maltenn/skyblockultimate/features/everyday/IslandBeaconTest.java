@@ -155,15 +155,14 @@ class IslandBeaconTest {
         restart(7200);
         advance(1);
         assertEquals(List.of("title Beacon out of power", "sound PING",
-                "chat [SBU] Your island Beacon ran out of power 1h 0m ago",
-                "chat [SBU] Island Beacon has no power"), game.alerts());
+                "chat [SBU] Your island Beacon ran out of power 1h 0m ago"), game.alerts());
         open("Beacon", "Fuel", "No power!");
         close();
         advance(1);
         profile("Pear", 2);
         profile("Apple", 1);
         advance(1);
-        assertEquals(4, game.alerts().size());
+        assertEquals(3, game.alerts().size());
         restart(60);
         assertEquals(List.of("chat [SBU] Island Beacon has no power"), game.alerts());
         power("5m");

@@ -31,6 +31,7 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
     public static final int MAX_ERRORS = 3;
 
     private boolean everywhere;
+    private boolean introduced;
 
     private final ClientThread clientThread;
     private final SimpleEventBus bus;
@@ -108,6 +109,20 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
             everywhere = value;
             refresh();
         }
+    }
+
+    /**
+     * Starts every enabled feature of the other islands for a moment, once per game session, so that the settings
+     * screen knows the cards of islands not visited yet.
+     */
+    public void introduce() {
+        clientThread.check("FeatureManager.introduce");
+        if (introduced || everywhere) {
+            return; // the HUD editor has them all running anyway
+        }
+        introduced = true;
+        setEverywhere(true);
+        setEverywhere(false);
     }
 
     /** Re-evaluates every feature, for example after a setting or the kill switch changed. */
