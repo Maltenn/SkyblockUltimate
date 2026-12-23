@@ -6432,6 +6432,9 @@ It disappears below one block per second of progress or after a jump over 30 blo
 
 For columns, y is −1 and `has_y` is false on set.
 
+With [walked paths](#walked-paths-worldwalked_paths) on, the line follows ground you have walked
+and only its last, unknown part is straight.
+
 ### Not verified yet
 
 Run the client command test. Check steadiness while sprinting and riding, visibility against
@@ -6439,8 +6442,55 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 
 ### Not done yet
 
-No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
+No routing over ground you have not walked, per-frame camera tracer, simultaneous targets, waypoint name
 completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+
+## Walked paths (`world.walked_paths`)
+
+The mod remembers the ground you cover on foot and leads you along it. This is one switch, on by
+default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
+the [commission route](mining.md#commission-route-362) to its first stop and the nearest
+[gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission asks for.
+
+- **Solid** is ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
+  marks to show through walls. **Faint and straight** is a stretch you have not walked: the last part to
+  the target, or the first part when you stand beside a known way. The next 48 places are drawn.
+- Nothing useful known means the guide line is straight, as before. The commission route and the gem
+  veins then draw no line, as their marks already show the direction.
+- An incomplete way is only used when it saves at least 16 blocks and ends closer than 60% of the straight
+  distance. Otherwise it could lead you into a dead end.
+- `/sbu paths` says how many blocks of path you know here. `/sbu paths forget` deletes this island's,
+  on disk too. Off, nothing is learned and every line is straight, but the files stay.
+
+**What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
+place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
+flying, gliding, riding, bubble columns and falls over 10 blocks end the way, so the next one starts
+unconnected. Jumps count when they rise at most 2.5 blocks and cross at most 20. Coming down more than
+1.3 blocks through the air is a step down only. Walking beside a known way joins it when the blocks
+between are free and there is ground below, within two blocks.
+
+**When a map changes.** A step that is closed by a wall within 8 blocks of you is forgotten and the way
+is searched again. New ground is learned as you walk it.
+
+**Where.** Hub, Farming Islands, Park, Galatea, Torrhus Canyon, Gold Mine, Deep Caverns, Dwarven Mines,
+Spider's Den, End, Crimson Isle, Backwater Bayou, Jerry's Workshop, Rift and Dungeon Hub: one file each
+in `config/skyblockultimate/paths/`, at most 6,000 places (165 KB). A full island drops the tenth walked
+longest ago. The Crystal Hollows and Mineshafts differ per lobby, so the last few are kept in memory only.
+Private islands, the Garden, dungeons, Kuudra and islands we do not know are left out. The Alpha network has its own files.
+
+**Why its own store.** The [Tunnels](mining.md#glacite-tunnels-map-miningtunnels_map) and Hollows maps keep
+flat six-block and larger cells for drawing, without height per step or the order they were walked in. No
+way can be read from them. Other features should ask the experimental `api.world.WalkedPaths` instead of adding a third.
+
+### Not verified yet
+
+On Hypixel: that launch pads and Etherwarp leave no step, lag corrections do not cut ways too often,
+speeds of 400 and more still learn while jumping, and lines on stairs and slopes read well.
+
+### Not done yet
+
+Nothing is known on day one, where SkyHanni ships a graph of every island. Ways are not shared between
+players. Warps and launch pads are not part of a way. Ordered routes keep their own straight lines.
 
 ## Areas
 

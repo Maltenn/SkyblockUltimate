@@ -1137,6 +1137,26 @@
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
         },
         {
+          "id": "walked_paths",
+          "title": "Walked paths",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Walk around a large building, then stop behind it",
+            "Type /sbu line to where you started",
+            "Take a launch pad or Etherwarp across a gap",
+            "Type /sbu line to the side you came from",
+            "Type /sbu paths"
+          ],
+          "judge": [
+            "The line goes round the building the way you walked",
+            "It never crosses the gap as a solid line",
+            "Parts you have not walked are faint"
+          ],
+          "features": ["nav-line"],
+          "enable": ["world.walked_paths", "world.guide_line"]
+        },
+        {
           "id": "waypoint_style",
           "title": "Waypoint look",
           "where": "Hub, open ground, one saved waypoint",
