@@ -21,6 +21,7 @@ import java.util.function.Function;
  *   <li>{@code 1dp}, {@code 2dp}: one or two decimals</li>
  *   <li>{@code time}: a number of seconds as a countdown (12m 40s)</li>
  *   <li>{@code percent}: 0.42 as 42%</li>
+ *   <li>{@code yesno}: true as Yes, false as No</li>
  *   <li>{@code upper}, {@code lower}: text case</li>
  * </ul>
  *
@@ -40,7 +41,7 @@ public final class Template {
     }
 
     private static final List<String> FORMATS = List.of("short", "comma", "int", "1dp", "2dp", "time", "percent",
-            "upper", "lower");
+            "yesno", "upper", "lower");
 
     private final String source;
     private final List<Part> parts;
@@ -141,6 +142,7 @@ public final class Template {
             case "time" -> number == null ? value.toString()
                     : SkyblockCalendar.countdown(Duration.ofSeconds(Math.round(number)));
             case "percent" -> number == null ? value.toString() : decimals(number * 100, "0.#") + "%";
+            case "yesno" -> value instanceof Boolean on ? on ? "Yes" : "No" : value.toString();
             case "upper" -> value.toString().toUpperCase(Locale.ROOT);
             case "lower" -> value.toString().toLowerCase(Locale.ROOT);
             default -> natural(value);
