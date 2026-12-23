@@ -68,6 +68,7 @@
     "SkyFogMixin",
     "StandLayersMixin",
     "RenderTypeAccessor",
+    "ItemLookMixin",
     "ItemFacesMixin",
     "LevelFacesMixin",
     "BlockViewMixin",

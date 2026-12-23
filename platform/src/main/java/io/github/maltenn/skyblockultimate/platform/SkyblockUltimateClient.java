@@ -78,6 +78,8 @@ import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
 import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
+import io.github.maltenn.skyblockultimate.platform.item.ItemLookHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
@@ -555,6 +557,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
                 session.patterns()::compiled);
         itemHooks.register();
+        ItemLookHook.install(
+                services.itemLooks(), itemHooks.bridge(), items::catalog,
+                () -> session.values().get(DisplayMasks.STREAMER).orElse(false));
         hud.painter().setSeenSkins(itemHooks.bridge().skins());
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;

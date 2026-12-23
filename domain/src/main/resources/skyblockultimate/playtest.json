@@ -2374,6 +2374,24 @@
           "enable": ["items.smooth_swap"]
         },
         {
+          "id": "custom_look",
+          "title": "Custom item looks",
+          "where": "Hub with a UUID sword",
+          "todo": [
+            "Hold the sword and use /sbu look name &bBlue",
+            "Use /sbu look glint on and /sbu look model stick",
+            "Warp, check inventory and auctions, then /sbu look reset"
+          ],
+          "judge": [
+            "Hand, hotbar and inventory show a shiny stick",
+            "Hover shows Blue, the real name and the real price",
+            "Auction House and reset show the original sword"
+          ],
+          "optional": true,
+          "features": ["item-custom-look"],
+          "enable": ["items.custom_look"]
+        },
+        {
           "id": "gui_scale",
           "title": "Menu and tooltip size",
           "where": "Hub; Bazaar, Storage and your inventory",

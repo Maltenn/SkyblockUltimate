@@ -8,6 +8,23 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Give one item a local look
+
+Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f and &r to reset. |
+| `/sbu look glint on`, `off` or `normal` | Force the shine, hide it or follow the real item. |
+| `/sbu look model minecraft:diamond` | Show a vanilla item or a drawable SkyBlock catalogue ID. |
+| `/sbu look list` | Read the held item's choices. |
+| `/sbu look reset` | Restore the held item's original appearance. |
+| `/sbu look undo` | Reverse the last change this session while holding the same item. |
+
+Names allow 48 characters plus formatting. Obfuscated text is disabled. Streamer mode
+hides custom names. Only you see the changes. The real name stays under a rename and
+server menus always show the original item. See [item looks](prices.md#custom-item-looks-itemscustom_look).
+
 ### Profile viewer
 
 | Value | Type | Meaning |

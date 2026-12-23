@@ -60,6 +60,8 @@ import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
+import io.github.maltenn.skyblockultimate.api.item.ItemLooks;
+import io.github.maltenn.skyblockultimate.core.item.ItemLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
@@ -207,6 +209,9 @@ public final class StandardServices {
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
+    private final ItemLookRegistry itemLooks;
+    public ItemLookRegistry itemLooks() { return itemLooks; }
+
     private final HeadSizeRegistry headSizes;
     private final WaypointStore waypoints;
     private final WalkedPathBook paths;
@@ -419,6 +424,8 @@ public final class StandardServices {
             }
         });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
+        itemLooks = new ItemLookRegistry(configDir.resolve("item-looks"), io, problems);
+        services.register(ItemLooks.class, itemLooks);
         quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
         services.register(QuiverHistory.class, quivers);
         pets = new PetStore(configDir.resolve("pets.json"), io, problems);
@@ -596,6 +603,7 @@ public final class StandardServices {
     public void flush() {
         trackers.flush();
         pets.flush();
+        itemLooks.flush();
         quivers.flush();
         waypoints.flush();
         paths.flush();
