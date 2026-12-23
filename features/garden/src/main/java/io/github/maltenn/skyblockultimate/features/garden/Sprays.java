@@ -32,7 +32,7 @@ public final class Sprays implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> SHOW_UNSPRAYED = Setting.toggle(PREFIX + "show_unsprayed", false);
     public static final Setting<String> AIM = Setting.text(PREFIX + "aim", "farming");
-    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 2, 0, 30);
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 0, 0, 30);
     public static final Setting<Boolean> ENDED_ALERT = Setting.toggle(PREFIX + "ended_alert", true);
     public static final Setting<Boolean> REPELLENT_ALERT = Setting.toggle(PREFIX + "repellent_alert", true);
     public static final Setting<Boolean> AWAY_SUMMARY = Setting.toggle(PREFIX + "away_summary", true);
@@ -252,15 +252,13 @@ public final class Sprays implements Feature {
         if (repellent != null) {
             if (settings.get(REPELLENT_ALERT)) {
                 alerts.notice("minecraft:glass_bottle", "Repellent ended", 2);
-                alerts.chat("Repellent ended (" + repellent.material() + ")");
                 alerts.sound(Alerts.Sound.PING);
             }
             triggers.fire(Id.of("garden.repellent_ended"), Map.of("tier", repellent.material()));
         }
         if (due.isEmpty()) return;
         if (settings.get(ENDED_ALERT)) {
-            alerts.notice("minecraft:glass_bottle", "Spray ended", 2);
-            alerts.chat("Spray ended: " + names(due));
+            alerts.notice("minecraft:glass_bottle", "Spray ended · " + names(due), 2);
             alerts.sound(Alerts.Sound.PING);
         }
         if (settings.get(HUD)) {

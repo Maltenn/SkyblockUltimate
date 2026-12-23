@@ -1,0 +1,108 @@
+# words a player types > feature id
+farm area guide > world.areas
+where is the graveyard > world.areas
+barn treasure hunter > world.barn_clues
+hungry hiker food > world.barn_clues
+change block highlight color > world.block_outline
+selection box > world.block_outline
+waypoint from party chat > world.chat_coords
+someone sent coords > world.chat_coords
+hide patcher coords beacon > world.chat_coords
+send my location > world.coord_share
+share coords with party > world.coord_share
+griffin burrow > world.diana_burrows
+diana waypoints > world.diana_burrows
+where do i dig next > world.diana_burrows
+burow solver > world.diana_burrows
+how many inquisitors since last chimera > world.diana_mobs
+mythological mob counter > world.diana_mobs
+crown of avarice coins > world.diana_crown
+crown of greed > world.diana_crown
+best diana armor > world.diana_gear
+mythos set upgrade > world.diana_gear
+compare diana events > world.diana_history
+diana last year profit > world.diana_history
+king minos hits > world.diana_info
+minotaur health > world.diana_info
+people joining my diana hub > world.diana_lobby
+diana profit tracker > world.diana_loot
+griffin feather drops > world.diana_loot
+chimera magic find > world.diana_magic_find
+inquisitor alert > world.diana_rare
+inq highlight > world.diana_rare
+rare diana mob > world.diana_rare
+inquisitor chance > world.diana_rates
+diana odds > world.diana_rates
+share inquisitor > world.diana_share
+annoying spade music > world.diana_spade_sound
+mute ancestral spade sound > world.diana_spade_sound
+sphinx question answer > world.diana_sphinx
+sphinx riddle > world.diana_sphinx
+how fast did i kill the inquisitor > world.diana_times
+diana kill time > world.diana_times
+enigma soul waypoints > world.enigma_souls
+rift souls > world.enigma_souls
+glowing mushroom cave > world.glowing_mushrooms
+navigate to waypoint > world.guide_line
+line to waypoint > world.guide_line
+where is the chocolate egg > world.hoppity_eggs
+hoppity egg waypoints > world.hoppity_eggs
+easter egg finder > world.hoppity_eggs
+next egg timer > world.hoppity_eggs
+mcgrubber burger > world.mcgrubber
+upside down parkour > world.mirror_routes
+mirrorverse lava maze > world.mirror_routes
+tubulator > world.mirror_routes
+ordered waypoints > world.ordered_route
+import coleweight route > world.ordered_route
+gemstone route > world.ordered_route
+dungeon hub race > world.races
+giant mushroom race checkpoints > world.races
+bacte tentacles > world.rift_bacte
+bacte boss fight > world.rift_bacte
+berberis solver > world.rift_berberis
+wilted berberis farming > world.rift_berberis
+blobbercyst > world.rift_blobbercysts
+mirrorverse craft room > world.rift_crafting
+rift punchcard > world.rift_crafting
+rift larva hook > world.rift_creatures
+odonata bottle > world.rift_creatures
+crux kills left > world.rift_crux
+crux talisman progress > world.rift_crux
+dance room helper > world.rift_dance
+what move comes next in the dance > world.rift_dance
+blood effigy timer > world.rift_effigies
+effigies waypoint > world.rift_effigies
+sun gecko combo > world.rift_gecko
+rift guide missing > world.rift_guide
+what is left to do in the rift > world.rift_guide
+kloon hacking > world.rift_kloon
+terminal color kloon > world.rift_kloon
+living metal > world.rift_metal
+how much are motes worth > world.rift_motes
+motes sell price > world.rift_motes
+mote orbs > world.rift_orbs
+shy crux > world.rift_shy
+dont look at shy > world.rift_shy
+living metal snake > world.rift_snake
+living metal armor progress > world.rift_suit
+how long left in the rift > world.rift_time
+rift timer > world.rift_time
+timite aging > world.rift_timite
+obsolite timer > world.rift_timite
+split or steal cooldown > world.rift_ubik
+turbomax vermin vacuum > world.rift_vermin
+spiders silverfish bin rift > world.rift_vermin
+volt lightning strike > world.rift_volt
+teleport pad names > world.teleport_pads
+island teleport pad arrow > world.teleport_pads
+path stays on ground i walked > world.walked_paths
+fastest warp > world.warp_suggest
+which warp is closest > world.warp_suggest
+waypoint beam color > world.waypoints
+turn off waypoint beams > world.waypoints
+make waypoints smaller > world.waypoint_style
+beacon beam height > world.waypoint_style
+waypoint text size > world.waypoint_style
+tia relay quest > world.tia_relays
+gunther rift race > world.races

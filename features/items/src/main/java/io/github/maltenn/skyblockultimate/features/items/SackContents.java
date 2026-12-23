@@ -48,12 +48,12 @@ public final class SackContents implements Feature {
     private static final String ID = "items.sack_contents";
     public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "insta_sell", "sell_order", "npc");
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12);
-    public static final Setting<String> SORT = Setting.choice(ID + ".sort", "value", "value", "amount", "fill", "name");
+    public static final Setting<String> SORT = Setting.choice(ID + ".sort", "value", "value", "amount", "fill", "name").more();
     public static final Setting<String> FILTER = Setting.text(ID + ".filter", "");
     public static final Setting<Long> NEAR_FULL_PERCENT = Setting.wholeNumber(ID + ".near_full_percent", 90, 50, 100);
     public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
-    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(ID + ".require_shift", false);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(ID + ".require_shift", false).more();
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> GFS = Setting.toggle(ID + ".gfs", true);

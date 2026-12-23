@@ -81,6 +81,7 @@ class SeaCreatureSpeciesTest {
 
     @Test
     void firstEverAndRepeatExposeCountsAndActiveRates() {
+        replay.kernel().settings().set(SeaCreatureSpecies.FIRST_ALERT, true);
         chat(SQUID);
         now = now.plusSeconds(60);
         chat("Double Hook! " + SQUID);

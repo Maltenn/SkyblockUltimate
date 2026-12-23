@@ -50,8 +50,8 @@ A tag disappearing at 90% or higher within 12 blocks also counts. Below that, wa
 clears the card silently. Chat can still confirm that cut within five seconds of its last
 reading. The disappearance threshold stays at 90 even if you adjust the ping.
 
-A fell shows a three-second result card, a two-second title and a level-up sound. Switch
-`title` and `sound` off independently. The time and personal best run from first sight,
+A fell shows a three-second result card. `title` adds a two-second title and `sound` a level-up
+sound, both off by default. The time and personal best run from first sight,
 so joining halfway can give a shorter time. A gift header counts immediately even without
 a tag. The gift event waits up to two seconds for your share and a missing type, then
 uses `unknown` if necessary. A gift within five seconds of a tag or TIMBER fell confirms
@@ -557,7 +557,7 @@ A local line announces a new sighting at most once per kind every ten seconds. A
 becomes new again after 30 seconds out of the read.
 
 Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` independently.
-`range` starts at 32 blocks (8–48). `labels` and `alert` start on, `sound` off. For custom
+`range` starts at 32 blocks (8–48). `labels` start on, `alert` and `sound` off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
 ### Lotum frogs
@@ -580,8 +580,8 @@ to keep marks without a line.
 With `spots` on, each new sighting teaches a place shared across profiles. Sightings within
 four blocks merge. The most recent 200 places per island and kind survive a restart.
 When no enabled critter is in range, the card points to the nearest unchecked place.
-Only these fixed places can show through walls. Set `spot_markers` (3, from 0 to 10),
-`spot_range` (200 blocks, from 32 to 500) and `spot_beam` (on) to adjust the markers.
+Only these fixed places can show through walls. Set `spot_markers` (1, from 0 to 10),
+`spot_range` (200 blocks, from 32 to 500) and `spot_beam` (off) to adjust the markers.
 
 Walk within five blocks to check a place. If no critter of that kind is within six blocks
 of it, the suggestion disappears for `recheck_seconds` (120, from 10 to 1800). A catch

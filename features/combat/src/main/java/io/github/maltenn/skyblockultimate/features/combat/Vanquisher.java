@@ -61,14 +61,14 @@ public final class Vanquisher implements Feature {
     public static final Setting<Boolean> PARTY_ALERT = Setting.toggle(ID + ".party_alert", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "");
+    public static final Setting<String> COLOR = Setting.text(ID + ".color", "").more();
     public static final Setting<Boolean> SHARE = Setting.toggle(ID + ".share", true);
-    public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq");
-    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true);
-    public static final Setting<Boolean> SHARE_SERVER = Setting.toggle(ID + ".share_server", false);
+    public static final Setting<String> TOKEN = Setting.text(ID + ".token", "!vq").more();
+    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(ID + ".share_others", true).more();
+    public static final Setting<Boolean> SHARE_SERVER = Setting.toggle(ID + ".share_server", false).more();
     public static final Setting<String> SHARE_CHANNEL = Setting.choice(ID + ".share_channel", "party",
-            "party", "guild", "co-op", "all");
-    public static final Setting<Boolean> KILLS_SINCE = Setting.toggle(ID + ".kills_since", true);
+            "party", "guild", "co-op", "all").more();
+    public static final Setting<Boolean> KILLS_SINCE = Setting.toggle(ID + ".kills_since", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
 
     /** A shared point this close to a mob is that mob, however far it walked since. */
@@ -371,7 +371,7 @@ public final class Vanquisher implements Feature {
         shared = new Shared(sender, d, point, now + Sighting.SHARE_MILLIS);
         triggers.fire(Id.of("vanquisher.share_received"), Map.of("sender", sender, "channel", channel, "distance", d));
         if (settings.get(PARTY_ALERT)) {
-            alerts.title("Vanquisher from " + sender, 3);
+            alerts.line("Vanquisher from " + sender, 5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         refresh();
@@ -473,8 +473,9 @@ public final class Vanquisher implements Feature {
                 double current = metres(shared.point);
                 rows.add(new Row("Shared by " + shared.sender, range(current < 0 ? shared.distance : current), Tone.INFO));
             }
-            if (settings.get(KILLS_SINCE)) {
-                boolean boosted = pity.multiplier() > 1;
+            boolean boosted = pity.multiplier() > 1;
+            // A count alone is no news: it comes with a Vanquisher, after one, or with a better chance.
+            if (settings.get(KILLS_SINCE) && pity.kills() > 0 && (boosted || count > 0 || !rows.isEmpty())) {
                 rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }

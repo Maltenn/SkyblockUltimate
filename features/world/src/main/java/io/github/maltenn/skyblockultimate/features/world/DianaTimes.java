@@ -27,7 +27,7 @@ public final class DianaTimes implements Feature {
     private static final String PREFIX = "world.diana_times.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
-    public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", true);
+    public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", false);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "profile", "term", "profile");
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);

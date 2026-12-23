@@ -44,11 +44,11 @@ public final class ChatCoords implements Feature {
     public static final Setting<Boolean> GUILD = Channel.GUILD.setting;
     public static final Setting<Boolean> OFFICER = Channel.OFFICER.setting;
     public static final Setting<Boolean> PUBLIC = Channel.PUBLIC.setting;
-    public static final Setting<Boolean> BARE = Setting.toggle("world.chat_coords.bare", true);
+    public static final Setting<Boolean> BARE = Setting.toggle("world.chat_coords.bare", true).more();
     public static final Setting<String> IGNORE = Setting.text("world.chat_coords.ignore", "");
-    public static final Setting<Long> SECONDS = Setting.wholeNumber("world.chat_coords.seconds", 180, 15, 1800);
+    public static final Setting<Long> SECONDS = Setting.wholeNumber("world.chat_coords.seconds", 180, 15, 1800).main();
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber("world.chat_coords.max_markers", 6, 1, 20);
-    public static final Setting<Boolean> CLEAR_ON_ARRIVAL = Setting.toggle("world.chat_coords.clear_on_arrival", true);
+    public static final Setting<Boolean> CLEAR_ON_ARRIVAL = Setting.toggle("world.chat_coords.clear_on_arrival", true).more();
     public static final Setting<Boolean> BEAM = Setting.toggle("world.chat_coords.beam", true);
     public static final Setting<Boolean> NOTIFY = Setting.toggle("world.chat_coords.notify", false);
     public static final Setting<Boolean> SOUND = Setting.toggle("world.chat_coords.sound", false);

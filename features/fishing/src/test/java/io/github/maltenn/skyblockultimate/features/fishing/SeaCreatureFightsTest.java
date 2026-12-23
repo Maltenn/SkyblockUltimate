@@ -47,7 +47,8 @@ class SeaCreatureFightsTest {
         game.services().triggers().listen(Id.of("fishing.creature_lost"), losses::add);
         game.kernel().settings().set(SeaCreatureAlerts.TITLE, false);
         game.kernel().settings().set(SeaCreatureAlerts.SOUND, false);
-        game.kernel().settings().set(SeaCreatureSpecies.FIRST_ALERT, false);
+        game.kernel().settings().set(SeaCreatureFights.LINE, true);
+        game.kernel().settings().set(SeaCreatureFights.RECORD_ALERT, true);
     }
 
     private void island(String mode) {

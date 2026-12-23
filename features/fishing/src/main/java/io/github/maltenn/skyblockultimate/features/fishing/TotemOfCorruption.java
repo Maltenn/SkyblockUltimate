@@ -41,10 +41,10 @@ public final class TotemOfCorruption implements Feature {
     public static final Setting<Boolean> OWN_ONLY = Setting.toggle("fishing.totem.own_only", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber("fishing.totem.range", 16, 4, 32);
     public static final Setting<Boolean> RING = Setting.toggle("fishing.totem.ring", true);
-    static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle("fishing.totem.hide_particles", false);
     public static final Setting<Boolean> LABEL = Setting.toggle("fishing.totem.label", true);
     public static final Setting<String> RING_COLOR = Setting.text("fishing.totem.ring_color", "");
-    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60);
+    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("fishing.totem.warn_seconds", 10, 0, 60).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle("fishing.totem.warn_sound", true);
     public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("fishing.totem.range_warning", true);
 
@@ -218,7 +218,7 @@ public final class TotemOfCorruption implements Feature {
                     && (nextWarning == null || !now.isBefore(nextWarning))) {
                 left = true;
                 nextWarning = now.plusSeconds(30);
-                alerts.title("Outside your totem", 2);
+                alerts.line("Outside your totem", 2);
                 triggers.fire(Id.of("fishing.totem_left_range"), Map.of("distance", Math.round(blocks)));
             }
         }

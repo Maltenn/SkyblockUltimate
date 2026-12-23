@@ -30,7 +30,7 @@ public final class VisitorStock implements Feature {
     public static final Setting<Boolean> CRAFT = Setting.toggle(ID + ".craft", true);
     public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".craft_depth", 6, 1, 10);
     public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
-    public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true);
+    public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true).more();
     public static final Setting<Long> HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
     public static final Setting<String> SKIP = Setting.text(ID + ".skip", "");
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".covered_alert", true);

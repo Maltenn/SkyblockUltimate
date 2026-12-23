@@ -49,7 +49,7 @@ import java.util.stream.IntStream;
 public final class PestProfit implements Feature {
     private static final String PREFIX = "garden.pest_profit.";
     public static final Setting<String> CHAT = Setting.choice(PREFIX + "chat", "value", "value", "keep", "hide");
-    public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 1_000_000, 0, 10_000_000_000L);
+    public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);
     public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", true);
     public static final Setting<Long> COINS_CAP = Setting.wholeNumber(PREFIX + "coins_cap", 10_000, 1000, 1_000_000);
     public static final Setting<Double> BITS_VALUE = Setting.number(PREFIX + "bits_value", 0, 0, 2000);

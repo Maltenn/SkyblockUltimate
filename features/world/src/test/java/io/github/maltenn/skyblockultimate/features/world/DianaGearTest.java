@@ -29,6 +29,7 @@ class DianaGearTest {
         game.services().triggers().listen(UPGRADED, upgrades::add);
         warp("hub", 1);
         values = game.session().values();
+        DianaHunter.remember(values);
         values.publish(DianaRates.FIND).set(300d);
         values.publish(DianaRates.TOTAL).set(30d);
         values.publish(DianaRates.TIER).set("mythic");

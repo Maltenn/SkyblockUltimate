@@ -82,7 +82,7 @@ public final class DianaRates implements Feature {
         }
         for (var drop : DianaRateTable.TABLE.drops())
             drops.put(drop.reward(), number("drop_chance_" + drop.reward().key));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_rates")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_rates").hiddenByDefault()
                 .name("Diana odds").placement(Placement.below(Id.of("world.diana_magic_find"), 4))
                 .happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

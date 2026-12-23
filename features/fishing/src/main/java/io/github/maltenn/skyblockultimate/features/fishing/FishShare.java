@@ -32,8 +32,8 @@ import java.util.Optional;
 @RegisterFeature(id = "fishing.share_key")
 public final class FishShare implements Feature {
     private static final String PREFIX = "fishing.share_key.";
-    public static final Setting<String> CATCH_TOKEN = Setting.text(PREFIX + "catch_token", "!catch");
-    public static final Setting<String> SPOT_TOKEN = Setting.text(PREFIX + "spot_token", "!spot");
+    public static final Setting<String> CATCH_TOKEN = Setting.text(PREFIX + "catch_token", "!catch").main();
+    public static final Setting<String> SPOT_TOKEN = Setting.text(PREFIX + "spot_token", "!spot").main();
     public static final Setting<String> CATCH_TEMPLATE = Setting.text(PREFIX + "catch_template",
             "{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}");
     public static final Setting<String> SPOT_TEMPLATE = Setting.text(PREFIX + "spot_template",

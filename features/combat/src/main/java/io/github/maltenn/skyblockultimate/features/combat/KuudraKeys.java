@@ -22,9 +22,9 @@ public final class KuudraKeys implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<String> TARGET = Setting.choice(ID + ".tier", "auto",
             "auto", "basic", "hot", "burning", "fiery", "infernal");
-    public static final Setting<Long> KEEP = Setting.wholeNumber(ID + ".keep", 1, 0, 64);
-    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(ID + ".count_sacks", true);
-    public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
+    public static final Setting<Long> KEEP = Setting.wholeNumber(ID + ".keep", 1, 0, 64).more();
+    public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(ID + ".count_sacks", true).more();
+    public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true).more();
     public static final Setting<Boolean> RUN_WARNING = Setting.toggle(ID + ".run_warning", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 

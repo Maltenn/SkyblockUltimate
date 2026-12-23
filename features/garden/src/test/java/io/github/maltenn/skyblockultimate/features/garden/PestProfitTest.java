@@ -45,6 +45,7 @@ class PestProfitTest {
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> f.id().equals(Id.of("garden.pest_profit"))).toList()));
         settings = game.kernel().settings();
+        settings.set(ALERT_VALUE, 1_000_000L);
         values = game.session().values();
         tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("garden_pest_profit"));
         game.accept(new Facts.HypixelHello("PRODUCTION"));

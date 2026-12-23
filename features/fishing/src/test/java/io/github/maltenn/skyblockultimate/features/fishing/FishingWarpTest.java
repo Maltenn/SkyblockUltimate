@@ -118,6 +118,7 @@ class FishingWarpTest {
 
     @Test
     void lowBaitWarnsOnce() {
+        game.kernel().settings().set(FishingBait.WARN_AT, 64L);
         var held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(stack("FISHING_ROD", 1));
         bait(40);
@@ -214,6 +215,7 @@ class FishingWarpTest {
 
     @Test
     void fullBottleReminderWaitsItsMinutes() {
+        game.kernel().settings().set(ChargeBottle.REMINDER, true);
         bottle();
         assertEquals(1, fired("fishing.bottle_full_reminder"));
         warp("crimson_isle", 1);

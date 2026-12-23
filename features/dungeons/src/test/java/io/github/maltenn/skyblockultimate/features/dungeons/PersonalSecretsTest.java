@@ -47,6 +47,7 @@ class PersonalSecretsTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(PersonalSecrets.SUMMARY_CHAT, true);
         game.services().triggers().listen(Id.of("dungeon.secret_found"), found::add);
         game.services().triggers().listen(Id.of("dungeon.my_secrets_final"), results::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

@@ -62,7 +62,7 @@ import java.util.function.Consumer;
  * more a preview window shows the open feature's HUD card at its real size.
  *
  * <p>A feature's settings hang on a branch from it (round 15); with many of them, short switches
- * stand in two columns.
+ * stand in two columns and the fine tuning waits behind one row, "12 more".
  *
  * <p>Every row is clickable anywhere (6.1): a click on an option row outside its control does
  * what the control would (flip a switch, go to the next option, open a dropdown) or focuses it.
@@ -129,6 +129,8 @@ public final class SettingsPage {
     private List<SettingsCatalog.Row> rows = List.of();
     private String area;
     private SettingsCatalog.Row feature;
+    /** Whether the open feature shows its fine tuning too. */
+    private boolean more;
     private String query = "";
     private WidgetCatalog previews;
     private Runnable onClose = () -> { };
@@ -423,9 +425,21 @@ public final class SettingsPage {
             search.setText("");
         }
         feature = row;
+        more = false;
         area = row.module();
         rebuild(!searching);
         revealOpen(featureId);
+    }
+
+    /** Shows or hides the open feature's fine tuning. */
+    public void toggleMore() {
+        more = !more;
+        rebuild(true);
+    }
+
+    /** Whether the open feature's fine tuning is in the list. */
+    public boolean showsMore() {
+        return more;
     }
 
     /** Closes the open feature; its area stays open. */
@@ -452,6 +466,7 @@ public final class SettingsPage {
     private void open(String module) {
         area = module;
         feature = null;
+        more = false;
         List<List<SettingsCatalog.Row>> features = catalog.features(module);
         if (features.size() == 1 && features.get(0).size() > 1) {
             feature = features.get(0).get(0);
@@ -540,6 +555,13 @@ public final class SettingsPage {
         }
     }
 
+    /** The row that opens and closes a feature's fine tuning. */
+    private record MoreItem(SettingsCatalog.Row owner, int count) implements Item {
+        public String key() {
+            return "m:" + owner.feature().id().value();
+        }
+    }
+
     private record Empty() implements Item {
         public String key() {
             return "e";
@@ -556,6 +578,7 @@ public final class SettingsPage {
             case OptionItem o -> o.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
             case OptionPair p -> sheet.narrow ? optionHeight(p.left()) + optionHeight(p.right())
                     : Math.max(optionHeight(p.left()), optionHeight(p.right()));
+            case MoreItem m -> ROW_STEP + 2;
             case Empty e -> 44;
         };
     }
@@ -569,13 +592,13 @@ public final class SettingsPage {
      * {@link #MANY_OPTIONS}, neighbouring short switches share a row, so a long list stays in view;
      * sliders, choices and texts keep the whole width.
      */
-    private static void addOptions(List<Item> out, List<SettingsCatalog.Row> options) {
+    private static void addOptions(List<Item> out, List<SettingsCatalog.Row> options, boolean many, boolean ends) {
         for (int i = 0; i < options.size(); i++) {
             SettingsCatalog.Row option = options.get(i);
-            if (options.size() > MANY_OPTIONS && i + 1 < options.size() && halfWide(option) && halfWide(options.get(i + 1))) {
-                out.add(new OptionPair(option, options.get(++i), i + 1 == options.size()));
+            if (many && i + 1 < options.size() && halfWide(option) && halfWide(options.get(i + 1))) {
+                out.add(new OptionPair(option, options.get(++i), ends && i + 1 == options.size()));
             } else {
-                out.add(new OptionItem(option, true, i + 1 == options.size()));
+                out.add(new OptionItem(option, true, ends && i + 1 == options.size()));
             }
         }
     }
@@ -639,10 +662,18 @@ public final class SettingsPage {
                 out.add(new FeatureItem(head, f.size() > 1, anyOpenable, true));
                 shown.add(head);
                 if (isOpen(head)) {
-                    for (SettingsCatalog.Row option : f.subList(1, f.size())) {
-                        shown.add(option);
+                    boolean many = f.size() - 1 > MANY_OPTIONS;
+                    SettingsCatalog.Split split = SettingsCatalog.split(f.subList(1, f.size()));
+                    boolean tucked = !split.more().isEmpty();
+                    shown.addAll(split.main());
+                    addOptions(out, split.main(), many, !tucked);
+                    if (tucked) {
+                        out.add(new MoreItem(head, split.more().size()));
                     }
-                    addOptions(out, f.subList(1, f.size()));
+                    if (tucked && more) {
+                        shown.addAll(split.more());
+                        addOptions(out, split.more(), many, true);
+                    }
                     out.add(new Spacer("of:" + head.feature().id().value(), 6, 1));
                 }
             }
@@ -856,7 +887,7 @@ public final class SettingsPage {
         for (int i = at; i < settled.size(); i++) {
             Item item = settled.get(i);
             if (i > at && (item instanceof AreaHead || key.startsWith("f:") && !(item instanceof OptionItem)
-                    && !(item instanceof OptionPair) && !(item instanceof Spacer))) {
+                    && !(item instanceof OptionPair) && !(item instanceof MoreItem) && !(item instanceof Spacer))) {
                 break;
             }
             bottom += fullHeight(item);
@@ -864,14 +895,15 @@ public final class SettingsPage {
         float view = list.bounds().height();
         float scroll = list.scroll();
         float target;
+        float under = top - (key.startsWith("a:") ? 2 : AREA_STEP); // with its area's name still in sight
         if (top < scroll) {
-            target = top;
+            target = under;
         } else if (bottom > scroll + view) {
-            target = Math.min(top, bottom - view);
+            target = Math.min(under, bottom - view);
         } else {
             return;
         }
-        target = Math.max(0, target - (key.startsWith("a:") ? 2 : AREA_STEP));
+        target = Math.max(0, target);
         if (anim != null) {
             anim.scrollFrom = scroll;
             anim.scrollTo = target;
@@ -948,6 +980,7 @@ public final class SettingsPage {
             case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false);
             case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested(), o.last());
             case OptionPair p -> new PairRow(p);
+            case MoreItem m -> new MoreRow(m);
             case Empty e -> new EmptyRow();
         };
     }
@@ -1114,13 +1147,12 @@ public final class SettingsPage {
         }
         boolean[] hit = new boolean[text.length()];
         String folded = text.toLowerCase(Locale.ROOT);
-        for (String word : query.toLowerCase(Locale.ROOT).split("\\s+")) {
-            if (word.isEmpty()) {
-                continue;
-            }
+        for (String word : SettingsSearch.telling(query)) {
             int at = folded.indexOf(word);
             while (at >= 0) {
-                for (int i = at; i < at + word.length() && i < hit.length; i++) {
+                // One or two letters only count at the start of a word.
+                boolean start = at == 0 || !Character.isLetterOrDigit(folded.charAt(at - 1));
+                for (int i = at; (start || word.length() > 2) && i < at + word.length() && i < hit.length; i++) {
                     hit[i] = true;
                 }
                 at = folded.indexOf(word, at + word.length());
@@ -1403,6 +1435,15 @@ public final class SettingsPage {
                             toggleArea(m);
                             focusKey("a:" + m);
                         }
+                    }
+                    return true;
+                }
+                case MoreItem m -> {
+                    if (openIt != more) {
+                        toggleMore();
+                    } else if (!openIt) {
+                        closeFeature();
+                        focusKey("f:" + m.owner().feature().id().value());
                     }
                     return true;
                 }
@@ -2066,6 +2107,98 @@ public final class SettingsPage {
         public void paint(DrawList out, UiContext ctx) {
             left.paint(out, ctx);
             right.paint(out, ctx);
+        }
+    }
+
+    /** "12 more" under a feature's main settings: opens the fine tuning in place. */
+    private final class MoreRow extends ClippedRow {
+        private final MoreItem model;
+
+        MoreRow(MoreItem model) {
+            this.model = model;
+        }
+
+        @Override
+        float full() {
+            return ROW_STEP + 2;
+        }
+
+        @Override
+        public Role role() {
+            return Role.BUTTON;
+        }
+
+        @Override
+        public String label() {
+            return model.count() + " more";
+        }
+
+        @Override
+        public String valueText() {
+            return more ? "expanded" : "collapsed";
+        }
+
+        @Override
+        public boolean focusable() {
+            return true;
+        }
+
+        @Override
+        public boolean onPointerDown(PointerEvent event) {
+            if (event.button() != PointerEvent.LEFT) {
+                return false;
+            }
+            feel(model.key(), sheet.context).press();
+            toggleMore();
+            return true;
+        }
+
+        @Override
+        public void onPointerUp(PointerEvent event) {
+            feel(model.key(), sheet.context).release();
+            sheet.repaint();
+        }
+
+        @Override
+        public boolean onKey(KeyEvent event) {
+            if (event.key() == Key.ENTER || event.key() == Key.SPACE) {
+                toggleMore();
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        void paintRow(DrawList out, UiContext ctx) {
+            Rect b = bounds();
+            Theme theme = ctx.theme();
+            float line = top() + 2;
+            Feel feel = feel(model.key(), ctx);
+            if (feel.update(isHovered())) {
+                repaint();
+            }
+            guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
+            float x = b.x() + GUIDE_FEATURE;
+            float across = Math.round(line + ROW_HEIGHT / 2);
+            guide(out, theme, x, b.y(), more ? b.height() : Math.max(0, across + 1 - b.y()));
+            out.fillRect(x + 1, across, BRANCH, 1, 0,
+                    Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
+            float labelX = b.x() + INDENT_OPTION;
+            if (feel.light() > 0.02f) {
+                float before = out.fade(1);
+                out.fade(before * feel.light());
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, labelX - 5, top() + 1, b.right() - labelX + 5,
+                        full() - 3, 1, Math.max(0, feel.offset(Surfaces.pixel(theme))),
+                        theme.color(ThemeTokens.SURFACE_HOVER));
+                out.fade(before);
+            }
+            out.text(label(), labelX, textY(ctx, line, ROW_HEIGHT, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            chevron(out, theme, b.right() - 9, line + ROW_HEIGHT / 2, more ? 1 : 0, theme.color(ThemeTokens.ACCENT_TEXT));
+            if (focusVisible()) {
+                Marks.focusRingInside(out, theme, labelX - 5, top() + 1, b.right() - labelX + 5, full() - 3,
+                        theme.number(ThemeTokens.RADIUS, 3));
+            }
         }
     }
 

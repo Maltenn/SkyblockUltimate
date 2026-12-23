@@ -1,0 +1,80 @@
+# words a player types > feature id
+fishing overlay > fishing.tracker
+fishing profit > fishing.tracker
+fishing tracker > fishing.tracker
+fish bite sound > fishing.bite
+!!! when fish bites > fishing.bite
+tell me when to reel in > fishing.bite
+stop the ding when fishing > fishing.bite
+jawbus counter > fishing.areas
+catches since last thunder > fishing.areas
+drystreak sea creatures > fishing.areas
+bait running out > fishing.bait
+low bait warning > fishing.bait
+how much bait left > fishing.bait
+barn fishing timer > fishing.barn_timer
+sea creature cap > fishing.barn_timer
+too many sea creatures alive > fishing.barn_timer
+thunder bottle charge > fishing.charge_bottle
+hurricane in a bottle > fishing.charge_bottle
+hide other peoples bobbers > fishing.clutter
+other players rods > fishing.clutter
+splash particles fishing > fishing.clutter
+shorten fishing messages > fishing.compact_catch
+fishing chat spam > fishing.compact_catch
+double hook message > fishing.compact_catch
+nessie > fishing.creature_routes
+puddle jumper > fishing.creature_routes
+sea creature health > fishing.fights
+how fast do i kill sea creatures > fishing.fights
+golden fish timer > fishing.golden_fish
+when does golden fish spawn > fishing.golden_fish
+hotspot waypoint > fishing.hotspots
+hotspot radar > fishing.hotspots
+find fishing hotspots > fishing.hotspots
+why are my books red > fishing.junk_books
+cheap enchanted books > fishing.junk_books
+see through lava > fishing.lava_view
+clear lava > fishing.lava_view
+loot share distance > fishing.lootshare
+lootshare range > fishing.lootshare
+am i close enough for loot share > fishing.lootshare
+moby duck progress > fishing.moby_duck
+jade dragon noise > fishing.mute
+reindrake present sound > fishing.mute
+dolphin pet noise > fishing.mute
+box around sea creatures > fishing.rare_highlight
+highlight jawbus > fishing.rare_highlight
+someone elses thunder nearby > fishing.rare_highlight
+not ready to fish > fishing.ready_check
+wearing wrong armor for fishing > fishing.ready_check
+bait sack off > fishing.ready_check
+double hook streak > fishing.records
+most sharks in a festival > fishing.records
+letters on my fishing rod > fishing.rod_parts
+rod hook line sinker > fishing.rod_parts
+rare sea creature alert > fishing.sea_creatures
+yeti alert > fishing.sea_creatures
+great white shark sound > fishing.sea_creatures
+share my catch with party > fishing.share_key
+send fishing coords > fishing.share_key
+which sea creatures have i caught > fishing.species
+new sea creature message > fishing.species
+thunder sparks > fishing.thunder_sparks
+totem of corruption timer > fishing.totem
+corruption totem range > fishing.totem
+treasure catch tracker > fishing.treasure
+outstanding catch > fishing.treasure
+trophy fish list > fishing.trophy_collection
+odger fillet > fishing.trophy_collection
+trophy fish chat > fishing.trophy_collection
+trophy frogs > fishing.trophy_frogs
+frog collection > fishing.trophy_frogs
+sulphur skitter > fishing.trophy_spots
+steaming hot flounder > fishing.trophy_spots
+volcano eruption > fishing.volcano
+gusher > fishing.volcano
+wormhole fishing > fishing.wormholes
+purple ring in water > fishing.wormholes
+drowning warning > fishing.air
+out of breath > fishing.air

@@ -40,7 +40,7 @@ public final class SlayerMinibosses implements Feature {
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF55FFFF");
     public static final Setting<String> OWN_COLOR = Setting.text(PREFIX + "own_color", "FF5599FF");
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 24, 4, 64);
     public static final ValueKey<Long> NEAR = ValueKey.of("slayer.minibosses_near", Long.class);
@@ -250,6 +250,8 @@ public final class SlayerMinibosses implements Feature {
     private void alert(String name) {
         if (settings.get(TITLE)) {
             alerts.title(name, 2);
+        } else {
+            alerts.line(name, 3);
         }
         if (settings.get(SOUND)) {
             alerts.sound(Alerts.Sound.PING);

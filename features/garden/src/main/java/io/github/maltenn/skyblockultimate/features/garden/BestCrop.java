@@ -43,7 +43,7 @@ public final class BestCrop implements Feature {
     public static final Setting<Boolean> SHOW_CURRENT = Setting.toggle(PREFIX + "show_current", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Boolean> INCLUDE_ESTIMATED = Setting.toggle(PREFIX + "include_estimated", true);
+    public static final Setting<Boolean> INCLUDE_ESTIMATED = Setting.toggle(PREFIX + "include_estimated", true).more();
 
     static final ValueKey<String> BEST = ValueKey.of("garden.best_crop", String.class);
     static final ValueKey<Long> ETA = ValueKey.of("garden.best_crop_eta", Long.class);

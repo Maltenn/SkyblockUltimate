@@ -8,7 +8,7 @@ import java.util.Objects;
  *
  * @param text plain text
  * @param rgb its colour, 0xRRGGBB
- * @param detail whether it is upgrade detail that our tooltip card shows only while Shift is held
+ * @param detail whether it is upgrade detail shown only while Shift is held
  */
 @Experimental
 public record TooltipLine(String text, int rgb, boolean detail) {
@@ -27,7 +27,7 @@ public record TooltipLine(String text, int rgb, boolean detail) {
         this(text, rgb, false);
     }
 
-    /** This line as detail: behind Shift in our tooltip card, always shown in the game's own tooltip. */
+    /** This line as detail: shown only while Shift is held, in our tooltip card and in the game's own tooltip. */
     public TooltipLine asDetail() {
         return new TooltipLine(text, rgb, true);
     }

@@ -50,6 +50,7 @@ class DianaInfoTest {
             game.services().triggers().listen(id, fired.get(id)::add);
         }
         values.observe(LINE, ignored -> values.get(LINE).ifPresent(lines::add));
+        DianaHunter.remember(values);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.showEveryCard();
         location("mini1A", "hub");
@@ -157,6 +158,7 @@ class DianaInfoTest {
 
     @Test
     void delayedWarningAndLowTitle() {
+        settings.set(DianaInfo.SHURIKEN, true);
         String mob = "Manticore 50M/100M❤";
         read(mob);
         now = 1999;

@@ -44,9 +44,9 @@ public final class FishingRecords implements Feature {
     private static final String PREFIX = "fishing.records.";
     static final Id TRACKER = Id.of("fishing_records");
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
+    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false);
     public static final Setting<Boolean> FESTIVAL_SUMMARY = Setting.toggle(PREFIX + "festival_summary", true);
     public static final Setting<Long> MIN_ALERT = Setting.wholeNumber(PREFIX + "min_alert", 3, 0, 50);
 

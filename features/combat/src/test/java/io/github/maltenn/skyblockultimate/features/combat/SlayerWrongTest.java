@@ -45,6 +45,8 @@ class SlayerWrongTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = harness.kernel().services().get(Values.class);
         settings = harness.kernel().services().get(Settings.class);
+        settings.set(SlayerWrong.TITLE, true);
+        settings.set(SlayerWrong.SOUND, true);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         island("hub");
         values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(text -> arrivals.add(text.toString())));
@@ -112,9 +114,9 @@ class SlayerWrongTest {
         assertEquals(Optional.of(true), values.get(SlayerWrong.AREA_OK));
         island("combat_1");
         assertEquals(Optional.of("wrong_area"), values.get(SlayerWrong.STATE));
-        assertTrue(SlayerTracker.content(values).toString().contains("Wrong · Hub"));
+        assertTrue(SlayerTracker.content(values).toString().contains("Quest mobs in"));
         settings.set(SlayerWrong.ROW, false);
-        assertFalse(SlayerTracker.content(values).toString().contains("Wrong · Hub"));
+        assertFalse(SlayerTracker.content(values).toString().contains("Quest mobs in"));
         island("hub");
         island("combat_1");
         assertEquals(1, arrivals.size());

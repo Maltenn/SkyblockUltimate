@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-26 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
+27 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
 
 ## Answer now
 
@@ -113,6 +113,26 @@ Five guides are drafts (Abiphone, SkyBlock Level, first day, fairy souls, island
 **Recommended:** Leave the Claude desktop app open overnight so the scheduled runs can use its browser. Nothing else needed.
 
 Links: [guides README](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/game/guides/README.md), [#193](https://github.com/Maltenn/SkyblockUltimate/issues/193)
+
+### 6. Even quieter defaults
+
+*Marc · 5 min*
+
+New players now start with almost nothing on screen ([how](settings-search.md)). These would go further, but touch cards or
+looks you picked or liked, so they are not changed:
+
+1. Skill XP card hidden until you add it: the action bar already shows the gain.
+2. Party card only while someone needs help, instead of the whole time you are in a party.
+3. Event reminders for the two or three events you care about, not all seven.
+4. In a dungeon, one card instead of about three: the Teammates card repeats the scoreboard.
+5. No secret chime on every secret, only on the last one in a room.
+6. No line for Bits you gain and no chat summary after each corpse, nucleus run or fossil.
+
+One choice to confirm: in Classic, extra tooltip lines (craft cost, pet leveling, changed-line star) now wait for Shift.
+
+**Recommended:** Yes to 1, 2, 3 and the Classic tooltips; leave 4 to 6 as they are until you have played with them.
+
+---
 
 ## Before the closed beta
 

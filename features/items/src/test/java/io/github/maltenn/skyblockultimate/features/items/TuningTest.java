@@ -137,6 +137,9 @@ class TuningTest {
         assertTrue(overlay(13).isEmpty());
         open(maxwell(summary(3)));
         assertEquals(Optional.of(SlotDecoration.text("3", SlotText.GOLD)), overlay(11));
+        assertFalse(draw(-1).contains("Strength"), "Power Stones have this side");
+        game.kernel().settings().set(PowerStones.PANEL, false);
+        open(maxwell(summary(3)));
         assertTrue(draw(-1).contains("Strength"));
         open(maxwell(summary(0)));
         assertEquals(Optional.of(SlotDecoration.text("34", SlotText.WHITE)), overlay(11));

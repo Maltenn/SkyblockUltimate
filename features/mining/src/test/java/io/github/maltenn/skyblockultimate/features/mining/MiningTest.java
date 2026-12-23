@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -35,6 +36,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The mining module through the real wiring, fed with tab lists and chat lines. */
 class MiningTest {
+    private static final ValueKey<String> LINE = ValueKey.of("sbu.alert.line", String.class);
     private static final Instant T0 = Instant.parse("2026-12-14T12:00:00Z");
 
     @TempDir
@@ -350,9 +352,10 @@ class MiningTest {
         sidebar("Cold: -90❄");
         assertEquals(List.of(50L, 75L, 75L, 90L), warnings.stream().map(w -> w.get("threshold")).toList());
         assertEquals(76L, warnings.get(1).get("level"));
-        assertEquals("sound PING", harness.alerts().get(1));
-        assertEquals("title Cold 90/100", harness.alerts().get(6));
-        assertEquals("sound WARNING", harness.alerts().getLast());
+        // Only the last level takes the middle of the screen; the ones before are a line and a ping.
+        assertEquals(List.of("sound PING", "sound PING", "sound PING", "title Cold 90/100", "sound WARNING"),
+                harness.alerts());
+        assertEquals("Cold 75/100", values.get(LINE).orElseThrow());
     }
 
     @Test
@@ -439,7 +442,7 @@ class MiningTest {
         assertEquals(Optional.of("Goblin Slayer: 55% ~1m 30s\nMithril Miner: DONE"), values.get(Commissions.LIST));
         assertEquals(Optional.of(1L), values.get(Commissions.DONE));
         assertEquals(Optional.of(1L), values.get(Commissions.SESSION));
-        assertEquals(List.of("title Mithril Miner done", "sound LEVEL_UP"), harness.alerts());
+        assertEquals(List.of("title Mithril Miner done", "sound BELL"), harness.alerts());
         assertEquals(List.of(Map.of("name", "Mithril Miner")), fired);
         // claimed: a new commission takes the slot and starts its own pace
         tab("Commissions:\n Goblin Slayer: 60%\n Titanium Miner: 0%");
@@ -561,7 +564,8 @@ class MiningTest {
         later(100);
         chat("Mining Speed Boost is now available!");
         assertEquals(Optional.of(0L), values.get(PickaxeAbility.LEFT));
-        assertTrue(harness.alerts().contains("title Mining Speed Boost ready"));
+        assertEquals("Mining Speed Boost ready", values.get(LINE).orElseThrow());
+        assertEquals(List.of(), harness.alerts());
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         assertEquals(Optional.of(100L), values.get(PickaxeAbility.LEFT));
     }
@@ -573,7 +577,8 @@ class MiningTest {
         assertEquals(Optional.of(34L), values.get(PickaxeAbility.LEFT));
         tab("Pickaxe Ability:\n Pickobulus: Available");
         assertEquals(Optional.of(0L), values.get(PickaxeAbility.LEFT));
-        assertEquals(List.of("title Pickobulus ready", "sound PING"), harness.alerts());
+        assertEquals("Pickobulus ready", values.get(LINE).orElseThrow());
+        assertEquals(List.of(), harness.alerts());
     }
 
     @Test

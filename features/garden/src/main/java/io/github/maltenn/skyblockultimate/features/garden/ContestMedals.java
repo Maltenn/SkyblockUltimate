@@ -20,13 +20,13 @@ import java.util.function.*;
 @RegisterFeature(id = "garden.contest_medals", islands = {"garden"})
 public final class ContestMedals implements Feature {
     private static final String PREFIX = "garden.contest_medals.";
-    static final Setting<Boolean> SHOW = Setting.toggle(PREFIX + "card", true);
-    static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> SHOW = Setting.toggle(PREFIX + "card", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     private static final Setting<Boolean> REWARDS = Setting.toggle("garden.contest_rewards.enabled", true);
-    static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "reached_line", true);
-    static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "next",
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "reached_line", true);
+    public static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "next",
             "next", "bronze", "silver", "gold", "platinum", "diamond");
-    static final Setting<Long> HISTORY = Setting.wholeNumber(PREFIX + "history", 10, 3, 20);
+    public static final Setting<Long> HISTORY = Setting.wholeNumber(PREFIX + "history", 10, 3, 20);
 
     static final ValueKey<Card> CARD = ValueKey.of("garden.contest_now_card", Card.class);
     static final ValueKey<String> CROP = ValueKey.of("garden.contest_now_crop", String.class);

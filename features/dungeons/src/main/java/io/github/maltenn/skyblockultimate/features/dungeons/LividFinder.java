@@ -28,14 +28,14 @@ public final class LividFinder implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
-    public static final Setting<Boolean> MARK_TAG = Setting.toggle(ID + ".mark_tag", true);
-    public static final Setting<Boolean> HIDE_WRONG_TAGS = Setting.toggle(ID + ".hide_wrong_tags", false);
+    public static final Setting<Boolean> MARK_TAG = Setting.toggle(ID + ".mark_tag", true).more();
+    public static final Setting<Boolean> HIDE_WRONG_TAGS = Setting.toggle(ID + ".hide_wrong_tags", false).more();
     public static final Setting<Boolean> HIDE_WRONG = Setting.toggle(ID + ".hide_wrong", true);
     public static final Setting<Boolean> HIT_TIMER = Setting.toggle(ID + ".hit_timer", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Long> HOLD_SECONDS = Setting.wholeNumber(ID + ".hold_seconds", 3, 1, 10);
-    public static final Setting<String> COLOR = Setting.text(ID + ".color", "");
+    public static final Setting<Long> HOLD_SECONDS = Setting.wholeNumber(ID + ".hold_seconds", 3, 1, 10).more();
+    public static final Setting<String> COLOR = Setting.text(ID + ".color", "").more();
 
     public static final ValueKey<String> LIVID_COLOR = ValueKey.of("dungeon.livid_color", String.class);
     public static final ValueKey<String> STATE = ValueKey.of("dungeon.livid_state", String.class);

@@ -26,7 +26,7 @@ public final class DianaMagicFind implements Feature {
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "term", "term", "profile");
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 10);
     public static final Setting<Boolean> SHOW_MISSING = Setting.toggle(PREFIX + "show_missing", false);
-    public static final Setting<Boolean> RECORD_LINE = Setting.toggle(PREFIX + "record_line", true);
+    public static final Setting<Boolean> RECORD_LINE = Setting.toggle(PREFIX + "record_line", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     static final Setting<Boolean> RARE = Setting.toggle("everyday.chat_alerts.enabled", true);
     static final ValueKey<Long> LAST = ValueKey.of("diana.magic_find_last", Long.class);
@@ -81,7 +81,7 @@ public final class DianaMagicFind implements Feature {
         average = output(AVERAGE);
         card = output(CARD);
         recent = output(RECENT);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_magic_find")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_magic_find").hiddenByDefault()
                 .name("Diana Magic Find").placement(Placement.below(Id.of("world.diana_times"), 4))
                 .happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

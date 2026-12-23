@@ -221,8 +221,8 @@ final class SlayerRng {
         if (full ? before < 100 : next.percent() >= 90 && before < 90) {
             triggers.fire(Id.of(full ? "slayer.rng.full" : "slayer.rng.near"),
                     Map.of("type", type, "drop", next.drop(), "percent", next.percent()));
-            alerts.title(next.drop() + (full ? " meter full!" : " meter at 90%"), 3);
-            alerts.sound(full ? Alerts.Sound.BELL : Alerts.Sound.WARNING);
+            alerts.line(next.drop() + (full ? " meter full!" : " meter at 90%"), 4);
+            if (full) alerts.sound(Alerts.Sound.BELL);
         }
     }
 

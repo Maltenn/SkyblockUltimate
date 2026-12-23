@@ -36,7 +36,7 @@ public final class PersonalSecrets implements Feature {
     static final boolean SUMMARY_IS_PERSONAL = true;
     static final int SUMMARY_WAIT_MS = 5000;
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.secrets.hud", true);
-    public static final Setting<Boolean> SUMMARY_CHAT = Setting.toggle("dungeons.secrets.summary_chat", true);
+    public static final Setting<Boolean> SUMMARY_CHAT = Setting.toggle("dungeons.secrets.summary_chat", false);
     public static final Setting<Boolean> COUNT_LEVERS = Setting.toggle("dungeons.secrets.count_levers", true);
     public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.secrets.pb_alert", false);
 

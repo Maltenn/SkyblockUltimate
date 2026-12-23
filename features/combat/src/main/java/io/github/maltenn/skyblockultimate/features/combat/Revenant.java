@@ -24,7 +24,7 @@ public final class Revenant implements Feature {
     public static final Setting<Boolean> BACK_OFF = Setting.toggle(PREFIX + "back_off", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 7, 3, 15);
     public static final Setting<Long> BOOM_TENTHS = Setting.wholeNumber(PREFIX + "boom_tenths", 50, 10, 100);
     public static final Setting<String> COLOR_DANGER = Setting.text(PREFIX + "color_danger", "FFFF5555");
@@ -227,7 +227,7 @@ public final class Revenant implements Feature {
         if (!warned && remaining <= 2 && danger && settings.get(BACK_OFF)) {
             warned = true;
             alerts.line("Back off", 1.5);
-            alerts.sound(Alerts.Sound.PING);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }
         int color = BossHighlight.color(settings.get(danger ? COLOR_DANGER : COLOR_SAFE));
         var draw = new ArrayList<Shape>();

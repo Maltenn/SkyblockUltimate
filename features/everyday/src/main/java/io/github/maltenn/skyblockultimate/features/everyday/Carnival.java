@@ -24,11 +24,11 @@ public final class Carnival implements Feature {
     static final ValueKey<Boolean> PERK = ValueKey.of("mayor.perk.chivalrous_carnival.active", Boolean.class);
     public static final Setting<Boolean> SHOW_CARD = Setting.toggle(ID + ".card", true);
     public static final Setting<Boolean> SHOW_GOALS = Setting.toggle(ID + ".goals", true);
-    public static final Setting<Boolean> SHOW_GOAL_LINE = Setting.toggle(ID + ".goal_line", true);
-    public static final Setting<Boolean> SHOW_TICKETS = Setting.toggle(ID + ".tickets", true);
+    public static final Setting<Boolean> SHOW_GOAL_LINE = Setting.toggle(ID + ".goal_line", true).more();
+    public static final Setting<Boolean> SHOW_TICKETS = Setting.toggle(ID + ".tickets", true).more();
     public static final Setting<Boolean> SHOW_SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> SHOW_FRUIT_SOLVER = Setting.toggle(ID + ".fruit_solver", true);
-    public static final Setting<Boolean> SHOW_FRUIT_LABELS = Setting.toggle(ID + ".fruit_labels", true);
+    public static final Setting<Boolean> SHOW_FRUIT_LABELS = Setting.toggle(ID + ".fruit_labels", true).more();
     public static final Setting<Boolean> SHOW_FISH = Setting.toggle(ID + ".fish", true);
     public static final Setting<Boolean> SHOW_SHOOTOUT = Setting.toggle(ID + ".shootout", true);
     public static final Setting<Long> RESULT = Setting.wholeNumber(ID + ".result_seconds", 8, 0, 30);

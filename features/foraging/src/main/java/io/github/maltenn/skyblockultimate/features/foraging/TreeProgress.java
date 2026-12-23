@@ -39,8 +39,8 @@ import java.util.Optional;
 @RegisterFeature(id = "foraging.tree_progress", islands = {"galatea", "torrhus_canyon", "foraging_2", "foraging_3"})
 public final class TreeProgress implements Feature {
     private static final String PREFIX = "foraging.tree_progress.";
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Long> ALMOST_PERCENT = Setting.wholeNumber(PREFIX + "almost_percent", 90, 50, 99);
     public static final Setting<Boolean> ALMOST_SOUND = Setting.toggle(PREFIX + "almost_sound", false);
     public static final Setting<Boolean> AXE_ONLY = Setting.toggle(PREFIX + "axe_only", true);

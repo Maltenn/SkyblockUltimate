@@ -29,7 +29,7 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.fame.tooltip", true);
     public static final Setting<Boolean> LADDER = Setting.toggle("items.fame.ladder", true);
     public static final Setting<Boolean> TRACK = Setting.toggle("items.fame.track_spending", true);
-    public static final Setting<Boolean> LINE = Setting.toggle("items.fame.rank_up_line", true);
+    public static final Setting<Boolean> LINE = Setting.toggle("items.fame.rank_up_line", false);
     static final Setting<String> STATE = Setting.text("items.fame.state", "");
 
     static final ValueKey<String> RANK = ValueKey.of("items.fame_rank", String.class);

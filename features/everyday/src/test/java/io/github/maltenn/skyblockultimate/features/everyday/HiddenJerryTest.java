@@ -40,6 +40,7 @@ class HiddenJerryTest {
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(HiddenJerry.READY_SOUND, true);
         values = game.session().values();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listenAll((id, fields) -> {

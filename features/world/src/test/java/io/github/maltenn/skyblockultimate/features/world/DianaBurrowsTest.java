@@ -81,6 +81,7 @@ class DianaBurrowsTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(DianaBurrows.LINE, true);
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.of(feet); }

@@ -27,6 +27,7 @@ class ServerHistoryTest {
     @BeforeEach void start() {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(ServerHistory.NOTICE, "line");
         values = game.session().values();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island("hub");

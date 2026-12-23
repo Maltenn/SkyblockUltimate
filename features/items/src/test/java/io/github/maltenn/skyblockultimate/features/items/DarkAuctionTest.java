@@ -72,6 +72,7 @@ class DarkAuctionTest {
 
     @Test
     void fiveLots() {
+        game.kernel().settings().set(DarkAuction.WIN_LINE, true);
         profile(1);
         assertTrue(values.get(CARD).isEmpty());
         var widget = game.hud().widget(ID);
@@ -129,6 +130,7 @@ class DarkAuctionTest {
 
     @Test
     void leaveReturnAndReset() {
+        game.kernel().settings().set(DarkAuction.WIN_LINE, true);
         profile(1);
         for (int i = 0; i < 3; i++) {
             chat(ENDER);

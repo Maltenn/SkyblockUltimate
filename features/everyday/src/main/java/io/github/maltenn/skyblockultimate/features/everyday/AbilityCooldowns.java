@@ -38,7 +38,7 @@ import java.util.Map;
 public final class AbilityCooldowns implements Feature {
     private static final String PREFIX = "everyday.cooldowns.";
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Long> ALERT_MIN_SECONDS = Setting.wholeNumber(PREFIX + "alert_min_seconds", 10, 0, 600);
     public static final Setting<Long> MIN_SECONDS = Setting.wholeNumber(PREFIX + "min_seconds", 1, 0, 60);
     public static final Setting<Long> MAX_ROWS = Setting.wholeNumber(PREFIX + "max_rows", 5, 1, 10);

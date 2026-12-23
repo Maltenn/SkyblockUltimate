@@ -36,7 +36,7 @@ import java.util.Set;
 public final class Scatha implements Feature {
     private static final String ID = "mining.scatha";
     public static final Setting<Boolean> TYPE_ALERT = Setting.toggle(ID + ".type_alert", true);
-    public static final Setting<Boolean> PET_TITLE = Setting.toggle(ID + ".pet_title", true);
+    public static final Setting<Boolean> PET_TITLE = Setting.toggle(ID + ".pet_title", false);
     public static final Setting<Boolean> READY_ALERT = Setting.toggle(ID + ".ready_alert", false);
     public static final Setting<Boolean> COUNT_KILLS = Setting.toggle(ID + ".count_kills", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 12, 4, 32);

@@ -26,7 +26,7 @@ import java.util.Set;
 /** One notification per cast. Only actual bites start the reaction clock. */
 @RegisterFeature(id = "fishing.bite")
 public final class BiteAlert implements Feature {
-    public static final Setting<Boolean> TITLE = Setting.toggle("fishing.bite.title", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle("fishing.bite.title", false);
     public static final Setting<String> TITLE_TEXT = Setting.text("fishing.bite.title_text", "!!!");
     public static final Setting<String> SOUND = Setting.choice("fishing.bite.sound", "ping",
             "ping", "level_up", "bell", "rare", "warning", "none");

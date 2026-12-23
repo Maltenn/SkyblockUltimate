@@ -28,10 +28,10 @@ public final class KuudraDanger implements Feature {
     public static final Setting<Long> MIN_LEVEL = Setting.wholeNumber(PREFIX + "min_level", 1, 1, 6);
     public static final Setting<Boolean> TILES = Setting.toggle(PREFIX + "tiles", true);
     public static final Setting<Long> TILE_RANGE = Setting.wholeNumber(PREFIX + "tile_range", 4, 1, 8);
-    public static final Setting<Boolean> FLOOR_SCAN = Setting.toggle(PREFIX + "floor_scan", false);
+    public static final Setting<Boolean> FLOOR_SCAN = Setting.toggle(PREFIX + "floor_scan", false).more();
     public static final Setting<Boolean> DROPSHIP = Setting.toggle(PREFIX + "dropship", true);
     public static final Setting<Long> DROPSHIP_RANGE = Setting.wholeNumber(PREFIX + "dropship_range", 10, 2, 40);
-    public static final Setting<Boolean> TITLE_DROPSHIP = Setting.toggle(PREFIX + "title_dropship", false);
+    public static final Setting<Boolean> TITLE_DROPSHIP = Setting.toggle(PREFIX + "title_dropship", false).more();
     public static final Setting<Boolean> KUUDRA_CLOSE = Setting.toggle(PREFIX + "kuudra_close", true);
     public static final Setting<Long> KUUDRA_RANGE = Setting.wholeNumber(PREFIX + "kuudra_range", 6, 0, 32);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);

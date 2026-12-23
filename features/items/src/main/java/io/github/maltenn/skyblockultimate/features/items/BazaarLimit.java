@@ -35,8 +35,7 @@ import java.util.Objects;
 public final class BazaarLimit implements Feature {
     private static final String ID = "items.bazaar_limit";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
-    public static final Setting<Long> PANEL_FROM = Setting.wholeNumber(ID + ".panel_from", 10, 0, 100);
-    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", false);
+    public static final Setting<Long> PANEL_FROM = Setting.wholeNumber(ID + ".panel_from", 50, 0, 100);
     public static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit_billions", 15, 1, 1000);
     public static final Setting<Long> WARN = Setting.wholeNumber(ID + ".warn_percent", 80, 0, 100);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
@@ -75,7 +74,7 @@ public final class BazaarLimit implements Feature {
         percent = context.own(values.publish(PERCENT));
         resets = context.own(values.publish(RESETS));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar limit")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Bazaar limit").hiddenByDefault()
                 .placement(Placement.below(Id.of("items.bazaar_watch"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(BazaarLimitCard::draw).orElse(Element.EMPTY))
@@ -87,12 +86,12 @@ public final class BazaarLimit implements Feature {
         context.own(chat.on(owner, OrderPatterns.SETUP, m -> trade(m, false)));
         context.own(chat.on(owner, BazaarLimitPatterns.INSTANT, m -> trade(m, true)));
         limit = settings.get(LIMIT) * 1_000_000_000L;
-        for (var setting : List.of(PANEL, PANEL_FROM, HUD, LIMIT, WARN, SOUND)) {
+        for (var setting : List.of(PANEL, PANEL_FROM, LIMIT, WARN, SOUND)) {
             context.own(settings.onChange(setting, ignored -> refresh(clock.instant(), true)));
         }
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        // The sidebar clock also changes outside menus. No idle or HUD-off timer.
+        // The sidebar clock also changes outside menus. No idle timer.
         context.own(values.observe(SkyblockValues.TIME, ignored -> checkDay(clock.instant())));
     }
 
@@ -142,7 +141,7 @@ public final class BazaarLimit implements Feature {
         limit = settings.get(LIMIT) * 1_000_000_000L;
         var view = new BazaarLimitCard(day.read(now), limit, settings.get(WARN));
         boolean active = view.day().trades() > 0;
-        if (active && settings.get(HUD)) {
+        if (active) {
             card.set(view);
             if (timer == null) timer = scheduler.every(1200, () -> refresh(clock.instant(), false));
         } else {

@@ -170,7 +170,7 @@ class GardenTest {
         assertTrue(alerts.contains("title 4 pests!"), alerts.toString());
         assertTrue(alerts.contains("title Visitor queue full"), alerts.toString());
         assertTrue(alerts.contains("title Composter stopped"), alerts.toString());
-        assertTrue(alerts.contains("title Jacob's contest in 2m"), alerts.toString());
+        assertTrue(alerts.contains("title Jacob's contest in 2m · Mushroom, Carrot, Pumpkin"), alerts.toString());
         assertEquals(1, soon.size());
 
         int seen = harness.alerts().size();

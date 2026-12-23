@@ -139,6 +139,7 @@ class BazaarWatchTest {
 
     @Test
     void fillThenMenuThenClaim() {
+        game.kernel().settings().set(ALERT_FILLED, true);
         profile(1);
         menu(false);
         chat("[Bazaar] Your Buy Order for 64x Wheat was filled!");

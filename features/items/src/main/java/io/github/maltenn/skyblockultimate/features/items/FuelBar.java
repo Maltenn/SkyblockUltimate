@@ -91,7 +91,7 @@ public final class FuelBar implements Feature {
         } else if (level < threshold && warned.add(key)) {
             String label = item.id().equals("PICKONIMBUS") ? "Pickonimbus uses" : "Drill fuel";
             alerts.notice("minecraft:lava_bucket", label + " low (" + fuel.remaining() + " left)", 2);
-            alerts.sound(Alerts.Sound.WARNING);
+            alerts.sound(Alerts.Sound.PING);
             triggers.fire(LOW, Map.of("item", item.id(), "remaining", fuel.remaining(), "percent", level));
         }
     }

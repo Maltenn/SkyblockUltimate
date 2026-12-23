@@ -26,10 +26,10 @@ public final class KuudraSpots implements Feature {
     private static final String PREFIX = "combat.kuudra_spots.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> AIM = Setting.toggle(PREFIX + "aim", true);
-    public static final Setting<String> ARC = Setting.choice(PREFIX + "arc", "high", "high", "low", "both");
-    public static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "look", "look", "nearest");
+    public static final Setting<String> ARC = Setting.choice(PREFIX + "arc", "high", "high", "low", "both").more();
+    public static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "look", "look", "nearest").more();
     public static final Setting<Long> MIN_DISTANCE = Setting.wholeNumber(PREFIX + "min_distance", 8, 0, 40);
-    public static final Setting<Boolean> SUPPLIES_ONLY = Setting.toggle(PREFIX + "supplies_only", true);
+    public static final Setting<Boolean> SUPPLIES_ONLY = Setting.toggle(PREFIX + "supplies_only", true).more();
     public static final Setting<Boolean> SAFE_SPOTS = Setting.toggle(PREFIX + "safe_spots", true);
     public static final Setting<String> OWN_SPOTS = Setting.text(PREFIX + "own_spots", "");
     public static final Setting<Boolean> ADD_HERE = Setting.toggle(PREFIX + "add_here", false);
@@ -38,7 +38,7 @@ public final class KuudraSpots implements Feature {
     public static final Setting<Double> TOLERANCE_DEGREES = Setting.number(PREFIX + "tolerance_degrees", 1, 0.2, 5);
     public static final Setting<Double> TOLERANCE = Setting.number(PREFIX + "tolerance", 2, 0.5, 6);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> ALIGNED_SOUND = Setting.toggle(PREFIX + "aligned_sound", false);
+    public static final Setting<Boolean> ALIGNED_SOUND = Setting.toggle(PREFIX + "aligned_sound", false).more();
     public static final Setting<Boolean> LANDING_LINE = Setting.toggle(PREFIX + "landing_line", true);
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF60DBFF");
     public static final Setting<String> COLOR_AIM = Setting.text(PREFIX + "color_aim", "E0FFCB62");

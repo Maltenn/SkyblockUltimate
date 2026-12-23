@@ -193,7 +193,7 @@ public final class RiftCrux implements Feature {
 
     private Element card(ValueReader reader) {
         long count = reader.get(KINDS).orElse(0L);
-        if (count == 0) return Ui.card("Crux", Ui.hint("Hold or open the Crux accessory to sync"));
+        if (count == 0) return Element.EMPTY;
         long finished = reader.get(MAXED).orElse(0L);
         Tone tone = count == finished ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();

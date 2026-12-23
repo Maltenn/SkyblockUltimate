@@ -45,8 +45,8 @@ public final class QueenAnt implements Feature {
     private static final String PREFIX = "foraging.queen_ant.";
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Boolean> DIRECTION = Setting.toggle(PREFIX + "direction", true);
-    public static final Setting<Boolean> MISSED_LINE = Setting.toggle(PREFIX + "missed_line", false);
+    public static final Setting<Boolean> DIRECTION = Setting.toggle(PREFIX + "direction", true).more();
+    public static final Setting<Boolean> MISSED_LINE = Setting.toggle(PREFIX + "missed_line", false).more();
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);

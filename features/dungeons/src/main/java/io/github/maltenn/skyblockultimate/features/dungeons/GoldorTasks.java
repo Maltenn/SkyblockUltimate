@@ -21,16 +21,16 @@ import java.util.stream.Collectors;
 public final class GoldorTasks implements Feature {
     private static final String ID = "dungeons.terminal_hud";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    public static final Setting<Boolean> COMPACT = Setting.toggle(ID + ".compact", false);
-    public static final Setting<Boolean> TALLY = Setting.toggle(ID + ".tally", true);
-    public static final Setting<Boolean> SHOW_NEAREST = Setting.toggle(ID + ".nearest", true);
+    public static final Setting<Boolean> COMPACT = Setting.toggle(ID + ".compact", false).more();
+    public static final Setting<Boolean> TALLY = Setting.toggle(ID + ".tally", true).more();
+    public static final Setting<Boolean> SHOW_NEAREST = Setting.toggle(ID + ".nearest", true).more();
     public static final Setting<Boolean> MARKS = Setting.toggle(ID + ".marks", true);
     public static final Setting<Boolean> MARK_TERMINALS = Setting.toggle(ID + ".mark_terminals", true);
     public static final Setting<Boolean> MARK_LEVERS = Setting.toggle(ID + ".mark_levers", true);
     public static final Setting<Boolean> MARK_DEVICES = Setting.toggle(ID + ".mark_devices", true);
     public static final Setting<Boolean> ALERT_LAST = Setting.toggle(ID + ".alert_last", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
-    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(ID + ".max_marks", 6, 1, 16);
+    public static final Setting<Long> MAX_MARKS = Setting.wholeNumber(ID + ".max_marks", 6, 1, 16).more();
 
     public static final ValueKey<Long> SECTION = ValueKey.of("dungeon.p3_section", Long.class);
     public static final ValueKey<Long> DONE = ValueKey.of("dungeon.p3_done", Long.class);

@@ -24,15 +24,15 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "everyday.pickup_log")
 public final class PickupLog implements Feature {
     private static final String ID = "everyday.pickup_log";
-    static final Setting<Long> LIFETIME = Setting.wholeNumber(ID + ".lifetime", 8, 2, 60);
-    static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 20);
-    static final Setting<Boolean> SACKS = Setting.toggle(ID + ".sacks", true);
-    static final Setting<Boolean> REMOVED = Setting.toggle(ID + ".removed", true);
-    static final Setting<Boolean> SESSION = Setting.toggle(ID + ".session", true);
-    static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
-    static final Setting<Long> MIN_VALUE = Setting.wholeNumber(ID + ".min_value", 0, 0, 1_000_000_000);
-    static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(ID + ".alert_value", 0, 0, 1_000_000_000);
-    static final Setting<String> IGNORE = Setting.text(ID + ".ignore", "SKYBLOCK_MENU");
+    public static final Setting<Long> LIFETIME = Setting.wholeNumber(ID + ".lifetime", 8, 2, 60);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 20);
+    public static final Setting<Boolean> SACKS = Setting.toggle(ID + ".sacks", true);
+    public static final Setting<Boolean> REMOVED = Setting.toggle(ID + ".removed", true);
+    public static final Setting<Boolean> SESSION = Setting.toggle(ID + ".session", true);
+    public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
+    public static final Setting<Long> MIN_VALUE = Setting.wholeNumber(ID + ".min_value", 0, 0, 1_000_000_000);
+    public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(ID + ".alert_value", 0, 0, 1_000_000_000);
+    public static final Setting<String> IGNORE = Setting.text(ID + ".ignore", "SKYBLOCK_MENU");
 
     static final ValueKey<String> LAST_ITEM = ValueKey.of("pickup.last_item", String.class);
     static final ValueKey<String> LAST_ID = ValueKey.of("pickup.last_item_id", String.class);

@@ -25,7 +25,7 @@ public final class DungeonCallouts implements Feature {
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.callouts.keys", true);
     public static final Setting<Boolean> BLOOD = Setting.toggle("dungeons.callouts.blood", true);
     public static final Setting<Boolean> PUZZLES = Setting.toggle("dungeons.callouts.puzzles", true);
-    public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.callouts.deaths", true);
+    public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.callouts.deaths", false);
 
     /** Source: SkyHanni DungeonCopilot.kt, Odin DoorHighlight.kt; OBSERVED */
     public static final TextPattern KEY_OBTAINED = TextPattern.of("chat.dungeon.key_obtained",
@@ -63,21 +63,19 @@ public final class DungeonCallouts implements Feature {
         context.own(chat.on(me, BLOOD_SPAWNED, m -> {
             triggers.fire(Id.of("dungeon.blood_spawned"), Map.of());
             if (settings.get(BLOOD)) {
-                alerts.title("Blood spawned", 2);
-                alerts.sound(Alerts.Sound.PING);
+                alerts.line("Blood spawned", 3);
             }
         }));
         context.own(chat.on(me, BLOOD_DONE, m -> {
             triggers.fire(Id.of("dungeon.blood_done"), Map.of());
             if (settings.get(BLOOD)) {
-                alerts.title("Blood done", 2);
+                alerts.line("Blood done", 3);
             }
         }));
         context.own(chat.on(me, PUZZLE_FAIL, m -> {
             triggers.fire(Id.of("dungeon.puzzle_failed"), Map.of("text", m.group("rest")));
             if (settings.get(PUZZLES)) {
-                alerts.title("Puzzle failed", 2);
-                alerts.sound(Alerts.Sound.WARNING);
+                alerts.line("Puzzle failed", 3);
             }
         }));
         context.own(chat.on(me, DEATH, m -> {
@@ -91,8 +89,7 @@ public final class DungeonCallouts implements Feature {
     private static void key(String key, String player, Settings settings, Alerts alerts, Triggers triggers) {
         triggers.fire(Id.of("dungeon.key"), Map.of("key", key, "player", player));
         if (settings.get(KEYS)) {
-            alerts.title(key + " Key", 2);
-            alerts.sound(Alerts.Sound.BELL);
+            alerts.line(key + " Key picked up", 3);
         }
     }
 }

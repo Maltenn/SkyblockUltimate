@@ -52,7 +52,7 @@ public final class StarredMobs implements Feature {
     public static final Setting<Long> RANGE = Setting.wholeNumber("dungeons.starred.range", 24, 4, 64);
     public static final Setting<String> DANGER_NAMES = Setting.text("dungeons.starred.danger_names", "");
     public static final Setting<Long> DANGER_HEALTH = Setting.wholeNumber("dungeons.starred.danger_health", 0, 0, 1_000_000_000);
-    public static final Setting<Boolean> LAST_HINT = Setting.toggle("dungeons.starred.last_hint", true);
+    public static final Setting<Boolean> LAST_HINT = Setting.toggle("dungeons.starred.last_hint", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle("dungeons.starred.hud", true);
     public static final Setting<Boolean> ALERT_MINIBOSS = Setting.toggle("dungeons.starred.alert_miniboss", true);
     public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.starred.sound", false);

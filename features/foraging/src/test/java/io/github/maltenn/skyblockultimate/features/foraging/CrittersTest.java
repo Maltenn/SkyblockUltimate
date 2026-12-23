@@ -35,6 +35,9 @@ class CrittersTest {
         var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
                 m.features().stream().filter(f -> f.id().equals(Id.of("foraging.critters"))).toList()));
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(Critters.ALERT, true);
+        game.kernel().settings().set(Critters.SPOT_MARKERS, 3L);
+        game.kernel().settings().set(Critters.SPOT_BEAM, true);
         if (saved != null) game.kernel().settings().loadJson(saved);
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }

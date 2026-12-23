@@ -113,6 +113,7 @@ class FishingBaitTest {
 
     @Test
     void lowRearmsOnlyAboveHysteresisAndEmptyWaitsForReturn() {
+        replay.kernel().settings().set(FishingBait.WARN_AT, 64L);
         var low = listen("low");
         var empty = listen("empty");
         inventory(0);

@@ -48,6 +48,7 @@ class MiningDailiesTest {
                         m.features().stream().filter(f -> f.id().value().equals("mining.dailies")).toList()))
                         .toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(SOUND, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
     }
 
@@ -143,10 +144,17 @@ class MiningDailiesTest {
 
     @Test
     void remindersAcrossDaysAndRestart() {
-        var days = listen("king_new_day");
+        // A new miner hears nothing about Kings. Meeting the first one starts the collection.
+        now = MEETING.minusSeconds(2400);
         island(MINES);
         chat(FIRST);
         game.ticks(40);
+        assertEquals(List.of(), game.alerts());
+        assertFalse(get(KING_SHOW));
+        open(3);
+        now = MEETING.minusSeconds(1200);
+        game.ticks(40);
+        var days = listen("king_new_day");
         assertEquals(1, game.alerts().size());
         assertTrue(game.alerts().getFirst().contains("Today's King: Thormyr"));
         assertTrue(days.isEmpty());
@@ -165,7 +173,7 @@ class MiningDailiesTest {
         island(MINES);
         chat(FIRST);
         game.ticks(40);
-        assertEquals(1L, get(KINGS_MET));
+        assertEquals(2L, get(KINGS_MET));
         assertTrue(game.alerts().isEmpty());
         game.kernel().settings().set(KING_REMIND, false);
         now = now.plusSeconds(1200);

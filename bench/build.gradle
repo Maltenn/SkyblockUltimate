@@ -11,6 +11,8 @@ dependencies {
         implementation project(":features:${area}")
     }
     runtimeOnly "com.google.code.gson:gson:${gson_version}"
+    runtimeOnly platform('org.junit:junit-bom:5.11.4')
+    runtimeOnly 'org.junit.jupiter:junit-jupiter-api' // the test kit hooks into it
 }
 
 application {
@@ -28,4 +30,11 @@ tasks.named('run') {
 tasks.named('test') {
     systemProperty 'sbu.recordings', project(':testkit').file('src/test/resources/recordings/live')
     inputs.dir project(':testkit').file('src/test/resources/recordings/live')
+}
+
+// What a new player sees and hears during the live recordings, everything at its default (docs/settings-search.md).
+tasks.register('firstHours', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.maltenn.skyblockultimate.bench.FirstHours'
+    args project(':testkit').file('src/test/resources/recordings/live')
 }

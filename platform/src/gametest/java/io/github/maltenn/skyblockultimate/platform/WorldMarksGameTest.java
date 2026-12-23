@@ -60,7 +60,7 @@ final class WorldMarksGameTest {
             run("fill -3 149 -14 40 160 14 air");
             run("tp @a " + back.x + " " + back.y + " " + back.z);
             context.runOnClient(c -> {
-                for (Setting<?> setting : List.of(AreaWalls.FILL, HollowsMap.ROTATE, HollowsMap.SHOW)) {
+                for (Setting<?> setting : List.of(AreaWalls.FILL, AreaWalls.RANGE, HollowsMap.ROTATE, HollowsMap.SHOW)) {
                     mod.kernel().settings().reset(setting);
                 }
             });
@@ -154,6 +154,7 @@ final class WorldMarksGameTest {
         context.waitTicks(20);
         context.runOnClient(c -> {
             mod.kernel().settings().set(AreaWalls.FILL, true);
+            mod.kernel().settings().set(AreaWalls.RANGE, 16L);
             mod.kernel().settings().set(HollowsMap.ROTATE, true);
             mod.kernel().settings().set(HollowsMap.SHOW, "always");
         });

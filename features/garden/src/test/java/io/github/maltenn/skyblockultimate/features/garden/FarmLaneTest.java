@@ -112,6 +112,7 @@ class FarmLaneTest {
 
     @Test
     void serpentine() {
+        settings.set(LINE, true);
         learn();
         settings.set(SOUND, "ping");
         row(3, 25, 84);

@@ -47,8 +47,8 @@ public final class ScrapTracker implements Feature {
     public static final ValueKey<Boolean> SCRAP_SHOW = ValueKey.of("mining.scrap_show", Boolean.class);
     public static final ValueKey<Boolean> SPLIT_MAYHEM = ValueKey.of("mining.scrap_split_mayhem", Boolean.class);
 
-    public static final Setting<Boolean> CHAT_LINE = Setting.toggle("mining.scrap.chat_line", true);
-    public static final Setting<Boolean> BEST_ALERT = Setting.toggle("mining.scrap.best_alert", true);
+    public static final Setting<Boolean> CHAT_LINE = Setting.toggle("mining.scrap.chat_line", false);
+    public static final Setting<Boolean> BEST_ALERT = Setting.toggle("mining.scrap.best_alert", false);
     public static final Setting<Boolean> SPLIT = Setting.toggle("mining.scrap.split_mayhem", true);
     public static final Setting<Boolean> SHOW_HUD = Setting.toggle("mining.scrap.show_hud", true);
 

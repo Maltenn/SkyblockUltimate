@@ -131,6 +131,11 @@ Read the last one before picking up anything the other side started.
   **stay quiet until there is something to act on now** (no "nothing yet" cards, no alert for a state that already held
   before a world change, small lines instead of banners for minor news).
 
+- **First hours (#1118, 2026-12-23):** every feature and setting has a plain name, a line and search words, and starts
+  quiet. A new feature needs its words in `assets/sbu_<area>/lang/en_us.json`, a line in `settings-queries/<area>.txt`,
+  `public static final` settings, and defaults that follow the quiet rules: [docs/settings-search.md](docs/settings-search.md).
+  `SettingsWordsTest` and `FirstHoursTest` check it; `:bench:firstHours` and `-PsbuFirst` show what a new player meets.
+
 - **Feature commands (#502, 2026-12-22):** a feature adds its own `/sbu <word>` through the experimental `api.command.ModCommands`
   (`/sbu timer`, `/sbu route`); do not add new feature words to `SbuCommands`. `/sbu pause [minutes|off]` is built in. Slot marks and
   these commands have a one-minute game test: `:platform:runClientGameTest -PsbuSlots`.

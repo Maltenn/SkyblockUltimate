@@ -54,8 +54,8 @@ public final class RiftVolt implements Feature {
     public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures", "");
     public static final Setting<String> STRIKE_SOUNDS = Setting.text(PREFIX + "strike_sounds",
             "minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact");
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
-    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);

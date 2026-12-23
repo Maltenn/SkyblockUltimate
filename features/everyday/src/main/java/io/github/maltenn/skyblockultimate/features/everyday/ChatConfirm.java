@@ -39,7 +39,7 @@ import java.util.Map;
 @RegisterFeature(id = "everyday.chat_confirm")
 public final class ChatConfirm implements Feature {
     private static final String ID = "everyday.chat_confirm";
-    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> WINDOW_SECONDS = Setting.wholeNumber(ID + ".window_seconds", 30, 5, 120);
@@ -227,7 +227,7 @@ public final class ChatConfirm implements Feature {
         if (!reminded && seconds <= settings.get(REMIND_SECONDS) && seconds < settings.get(WINDOW_SECONDS)) {
             reminded = true;
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-            if (settings.get(TITLE)) alerts.line(state.current().subject() + " · " + seconds + "s left", 2);
+            alerts.line(state.current().subject() + " · " + seconds + "s left", 2);
         }
     }
 

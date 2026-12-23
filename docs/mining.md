@@ -65,8 +65,8 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.mineshaft_marks` | Glacite Mineshaft | [Mineshaft markers](#mineshaft-markers-miningmineshaft_marks), exit, ladder and seen corpses |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
-| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
-| `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
+| `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. A small line without a sound when ready |
+| `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert off by default, chat and card say it), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 | `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
 Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commissions`,
@@ -334,7 +334,7 @@ Each additional reading narrows it with 0.3 m slack. From four readings, one mis
 group is within 1.5 blocks of that point. The displayed radius is the farthest remaining
 alternative. A distant contradiction (all misses over 3 m) starts a fresh search.
 
-All six settings under `mining.metal` default on. `candidates` outlines 2–12 alternatives,
+The settings under `mining.metal` default on, except `chat` (off since #1118). `candidates` outlines 2–12 alternatives,
 `waypoint` marks the answer temporarily, `beam` adds a distance label and beam, and `chat`
 announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
 rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
@@ -411,11 +411,11 @@ first detection, keeps running through repeated observations of the same server 
 while friends can still warp in. Cold supplies the freeze estimate. Leaving, including death,
 records `mineshaft_seconds` and `mineshafts_entered`.
 
-Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_steps` (50, 75, 90),
+Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_steps` (90),
 `direction` (auto, progress or remaining), `weights`, `stale_minutes` (30, range 1–1440),
 `portal_seconds` (30, range 10–120), `portal_alert` (off), `cave_in`,
 `cave_in_seconds` (60, range 10–300), `cave_in_warn` (15, range 0–55, zero disables),
-`cave_in_alert`, `cave_in_chat` (off) and `count_breaks` (off). Other switches default on.
+`cave_in_alert` (off), `cave_in_chat` (off) and `count_breaks` (off). Other switches default on.
 
 | Values under `mining.` | Meaning |
 | --- | --- |
@@ -502,8 +502,8 @@ stall or passing the projected freeze time without another rise.
 Set `mining.cold.thresholds` to comma-separated levels from 1 to 100 (default `50, 75, 90`).
 Invalid entries are skipped and an empty result restores the defaults. Each upward crossing
 fires `mining.cold_warning` with `level` and `threshold`. Falling below a threshold arms it
-again. A jump plays one title and sound for the highest crossing. The final warning uses
-a stronger tone and suggests leaving if you're in a mineshaft.
+again. A jump gives one warning for the highest crossing. Earlier levels are a small line
+and a ping. Only the last level is a banner with a warning sound, and it suggests leaving if you're in a mineshaft.
 
 A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp or switching
 between the two islands clears cold. Returning from positive cold to zero fires
@@ -610,7 +610,8 @@ Conversion assumptions and transfer timing await this recording.
 ## Mining weight (mining.weight)
 
 This SAFE feature is on by default. It works offline, with no API key or server.
-Open Your Skills and Collections on any island. The card appears on mining islands
+Open Your Skills and Collections on any island. The card starts hidden in the HUD editor
+(#1118). Once added, it appears on mining islands
 once XP and at least one other group have readings. Hold the details key for group
 scores, the last reading of each input, age at refresh, missing menu instructions,
 HotM tier and seven recent daily closes. An ≈ means at least one enabled input is
@@ -1056,6 +1057,7 @@ For each accepted id we use Bazaar instant buy, falling back to lowest BIN.
 The cheapest available unit price times the shortfall gives the estimate.
 No quote means `no price` and an absent cost. Coffee has no NPC buy estimate.
 
+Forecasts and the reminder start once Fetchur has asked this profile for something (#1118).
 All switches default on under `mining.fetchur`. Use `.enabled` for the feature,
 `.hud` for the row, `.chat` for the riddle answer and `.remind` for the first
 entry each day while unfinished. Turn off `.predict` to withhold both forecasts
@@ -1123,8 +1125,8 @@ sound message starts the countdown. For three seconds the nearest new visible Wo
 can replace the generic mining title. Only Scatha adds a sound. The panel counts identified
 spawns in this session. Kills require a recent hit and are counted separately.
 
-Under `mining.scatha.`, `enabled`, `type_alert`, `count_kills` and `pet_title` default on.
-`ready_alert` defaults off. Set `range` to 4–32 blocks (default 12) and `cooldown_seconds`
+Under `mining.scatha.`, `enabled`, `type_alert`, and `count_kills` default on.
+`pet_title` (chat alerts already shows the pet) and `ready_alert` default off. Set `range` to 4–32 blocks (default 12) and `cooldown_seconds`
 to 10–120 (default 30). With both type alerts and kill counting off, this feature releases
 its mob subscription. Changing server, island or profile clears pending alerts and last readings.
 Streaks and lifetime counts belong to the profile.
@@ -1156,9 +1158,9 @@ for rates, the percentage of completed shafts with a find and Mayhem versus plai
 Rates include the current visit and appear after 60 seconds of shaft time. Tracker active time
 would lose gaps over three minutes between drops. Trips to Base Camp add no time.
 
-All switches default on under `mining.scrap.` — `enabled`, `chat_line` for each find,
-`best_alert` for a title and ping on beating an existing record, `split_mayhem` for the
-comparison and chat suffix, and `show_hud` for panel rows.
+Under `mining.scrap.`, `enabled`, `split_mayhem` for the comparison and chat suffix and `show_hud`
+for panel rows default on. `chat_line` for each find and `best_alert` for a title and ping on
+beating an existing record default off (#1118).
 
 Values under `mining.` use seconds for times.
 
@@ -1289,7 +1291,8 @@ The clock runs everywhere. Visits, reward totals and reminder stamps survive res
   while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
 
 Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
-`king_remind`, `don` and `sound` default on. `cult_remind_seconds` defaults to 60
+The King row and reminder start once you have met a King (#1118).
+`king_remind` and `don` default on, `sound` defaults off. `cult_remind_seconds` defaults to 60
 (0 disables, maximum 600). `cult_anywhere` extends the warning beyond the mines
 (default off). `cult_hud_minutes` defaults to 10 (0–60).
 
@@ -1333,7 +1336,7 @@ or thirty seconds without a fresh raid signal ends it. Leaving is silent.
 - **Left** shows the remaining goblins. The meter measures the fraction
   cleared since the highest count seen during this raid.
 
-The start ping waits up to ten seconds for a zone and includes known time
+The start line waits up to ten seconds for a zone and includes known time
 left on a late join. A bell marks the goal. A warning gives the missing
 kills near the end, only with tab time and a kill reading. Each fires once.
 The local end summary uses the last observed kill count and pace and is
@@ -1353,8 +1356,8 @@ Expiry means `despawned`. These outcomes are estimates.
 ### Settings
 
 Under `mining.goblins.`, `enabled`, `hud`, `alerts` (titles and sounds),
-`summary` (local chat), `superprotectron` and `own_goblin` default on.
-`line` defaults off. `goal_kills` defaults to 25 (0–500), `ending_seconds`
+`superprotectron` and `own_goblin` default on.
+`summary` (local chat) and `line` default off. `goal_kills` defaults to 25 (0–500), `ending_seconds`
 to 30 (0–120). Zero disables the corresponding goal or warning.
 `despawn_seconds` defaults to 30 (10–120). ARGB defaults are
 `superprotectron_color` FFFFD54F, `goblin_color` FF4CAF50 and
@@ -1405,7 +1408,7 @@ The bar, another header or a three-second timeout ends collection.
   Fossils use market prices. Typed books use enchant prices. Missing prices show `?` and the
   net shows `+?`. Only known amounts enter the ledger, with no later repricing.
 - `fossil_alert` and `valuable_alert` give titles and sounds. A reward must exceed `valuable`
-  (1,000,000 coins by default). Both alerts, chat and `hud` start on. `only_center` starts off
+  (1,000,000 coins by default). `valuable_alert`, chat and `hud` start on, `fossil_alert` off (#1118). `only_center` starts off
   and restricts the card to the Fossil Research Center.
 
 Under `mining.fossil_`, use `profit`, `profit_per_hour`, `profit_per_dig`, `digs`, `empty_digs`, `finds`, `dust`, `powder`, `charges_used`, `charges_avg`, `charges_left`, `progress`, `scrap_used`, `scrap_found`, `last`, `last_profit`, `top`, `unpriced`, `total`, `digs_total`, `best`, `hidden` and `show`.
@@ -1524,7 +1527,7 @@ Settings under `mining.tunnel_gems.` apply immediately.
 - `markers`, `labels`, `hud` and `learn` start on. Turning learning off keeps
   the list. **Through walls is off by default** for both outlines and labels.
   Enable `through_walls` to see remembered marks through stone.
-- `show` defaults to `all`. Choose `commission` to mark only wanted gems.
+- `show` defaults to `commission`, only wanted gems (#1118). Choose `all` to mark every gem.
   `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).
   The card can still guide you to distant veins. `recent_seconds` defaults
   to 60 (0–600, zero disables the penalty).
@@ -1611,6 +1614,9 @@ shipped full map (needs a recorded footprint), corpses, a full-screen map
 and click-to-waypoint are outside this run.
 
 ## Spread map (`mining.spread_map`)
+
+Quiet until your Heart of the Mountain has the Efficient Miner perk (#1118). The card starts
+hidden in the HUD editor.
 
 Look at or break Umber or Tungsten in a Glacite area or mineshaft. The map
 tints visible blocks of that metal. Green marks at least 90% of the highest
@@ -1776,7 +1782,7 @@ interior. Learned coordinates carry across lobbies because only rooms move.
 The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
 `fill` (off) adds a soft plane in the zone's colour behind it, seen from both sides and hidden by stone,
 `labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
-Nucleus and `hud` the card. Range (`range`) defaults to 16 blocks, adjustable
+Nucleus and `hud` the card. The card starts hidden in the HUD editor (#1118). Range (`range`) defaults to 8 blocks, adjustable
 from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
 the map. Share the `learned` text, paste a friend's or clear it to reset.
 

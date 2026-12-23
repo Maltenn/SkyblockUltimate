@@ -27,15 +27,15 @@ import java.util.*;
         "crimson_isle", "foraging_1", "the_park", "winter", "jerrys_workshop", "lotus_atoll", "foraging_3", "torrhus_canyon"})
 public final class Hotspots implements Feature {
     private static final String PREFIX = "fishing.hotspots.";
-    static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
-    static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", false);
-    static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "card", true);
-    static final Setting<Boolean> RADAR = Setting.toggle(PREFIX + "radar", true);
-    static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
-    static final Setting<Boolean> GONE_LINE = Setting.toggle(PREFIX + "gone_line", true);
-    static final Setting<Boolean> SPAWN_LINE = Setting.toggle(PREFIX + "spawn_line", false);
-    static final Setting<String> WANTED = Setting.text(PREFIX + "wanted", "");
+    public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
+    public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "card", true);
+    public static final Setting<Boolean> RADAR = Setting.toggle(PREFIX + "radar", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
+    public static final Setting<Boolean> GONE_LINE = Setting.toggle(PREFIX + "gone_line", true);
+    public static final Setting<Boolean> SPAWN_LINE = Setting.toggle(PREFIX + "spawn_line", false).more();
+    public static final Setting<String> WANTED = Setting.text(PREFIX + "wanted", "");
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", false);
 
     static final ValueKey<Long> COUNT = ValueKey.of("fishing.hotspot_count", Long.class);
     static final ValueKey<Boolean> IN = ValueKey.of("fishing.hotspot_in", Boolean.class);

@@ -43,17 +43,17 @@ public final class TreasureChests implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(ID + ".label", true);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false).more();
     public static final Setting<Long> MAX_MARKED = Setting.wholeNumber(ID + ".max_marked", 6, 1, 20);
     public static final Setting<Long> LIFETIME_SECONDS = Setting.wholeNumber(ID + ".lifetime", 60, 20, 180);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending", 10, 0, 30);
     public static final Setting<Long> ALERT_RANGE = Setting.wholeNumber(ID + ".alert_range", 24, 4, 64);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
     public static final Setting<Boolean> QUIET_DISCOVERY = Setting.toggle(ID + ".quiet_discovery", false);
     public static final Setting<Boolean> QUIET_OPENING = Setting.toggle(ID + ".quiet_opening", false);
     public static final Setting<Boolean> FOUND_ALERT = Setting.toggle(ID + ".found_alert", false);
-    public static final Setting<Boolean> COUNT_LOOT = Setting.toggle(ID + ".count_loot", true);
+    public static final Setting<Boolean> COUNT_LOOT = Setting.toggle(ID + ".count_loot", true).more();
 
     public static final ValueKey<Long> OPEN = ValueKey.of("mining.chests_open", Long.class);
     public static final ValueKey<Long> NEXT = ValueKey.of("mining.chests_next", Long.class);

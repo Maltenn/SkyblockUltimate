@@ -98,7 +98,7 @@ public final class DragonProfit implements Feature {
                 PROFIT_FIGHTS, PROFIT_EYES, BEST_WEIGHT, BEST_PLACE))
             numbers.put(key, context.own(values.publish(key)));
         publishBook();
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.dragon_profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.dragon_profit").hiddenByDefault()
                 .name("hud.combat.dragon_profit").placement(Placement.below(Id.of("combat.end_protector"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD)
                 .happening(v -> v.get(RECENT).orElse(false) || v.get(CARD).map(DragonCards.Card::live).orElse(false))

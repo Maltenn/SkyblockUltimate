@@ -47,12 +47,12 @@ import java.util.stream.Collectors;
 public final class Essence implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Boolean> NEXT = Setting.toggle("items.essence.next_star", true);
     public static final Setting<Boolean> MAX = Setting.toggle("items.essence.to_max", true);
-    public static final Setting<Boolean> OWNED = Setting.toggle("items.essence.owned", true);
+    public static final Setting<Boolean> OWNED = Setting.toggle("items.essence.owned", true).more();
     public static final Setting<Boolean> PANEL = Setting.toggle("items.essence.shop_panel", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.essence.shop_rows", 6, 0, 20);
     public static final Setting<Boolean> LORE = Setting.toggle("items.essence.lore_cost", true);
     public static final Setting<Boolean> SHIFT = Setting.toggle("items.essence.shift_only", false);
-    public static final Setting<Boolean> ALL_TIERS = Setting.toggle("items.essence.all_tiers", true);
+    public static final Setting<Boolean> ALL_TIERS = Setting.toggle("items.essence.all_tiers", true).more();
     public static final Setting<Boolean> SIGN = Setting.toggle("items.essence.sign", true);
     static final Id ENOUGH = Id.of("items.essence_shop_enough");
     static final ValueKey<Long> SHORT = ValueKey.of("items.essence_shop_short", Long.class);

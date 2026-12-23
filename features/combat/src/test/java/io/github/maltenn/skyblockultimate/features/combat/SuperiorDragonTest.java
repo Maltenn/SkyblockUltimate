@@ -37,6 +37,7 @@ class SuperiorDragonTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(SuperiorDragon.CHAT, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("combat_3");
         game.services().triggers().listen(Id.of("dragon.spawned"), spawned::add);

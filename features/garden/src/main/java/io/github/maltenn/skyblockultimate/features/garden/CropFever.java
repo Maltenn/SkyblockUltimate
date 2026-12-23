@@ -36,9 +36,9 @@ import java.util.stream.Collectors;
 /** Tracks Crop Fever from chat and crop breaks. Display only. */
 @RegisterFeature(id = "garden.crop_fever", islands = {"garden"})
 public final class CropFever implements Feature {
-    static final Setting<Boolean> ALERT = Setting.toggle("garden.crop_fever.alert", true);
-    static final Setting<Boolean> END_ALERT = Setting.toggle("garden.crop_fever.end_alert", false);
-    static final Setting<Boolean> ALWAYS = Setting.toggle("garden.crop_fever.always", false);
+    public static final Setting<Boolean> ALERT = Setting.toggle("garden.crop_fever.alert", false);
+    public static final Setting<Boolean> END_ALERT = Setting.toggle("garden.crop_fever.end_alert", false);
+    public static final Setting<Boolean> ALWAYS = Setting.toggle("garden.crop_fever.always", false);
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("garden.fever_active", Boolean.class);
     static final ValueKey<Long> SECONDS_LEFT = ValueKey.of("garden.fever_seconds_left", Long.class);
     static final ValueKey<Long> COUNT = ValueKey.of("garden.fever_count", Long.class);

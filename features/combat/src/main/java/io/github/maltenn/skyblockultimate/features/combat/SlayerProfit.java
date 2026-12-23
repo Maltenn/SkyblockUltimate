@@ -332,8 +332,7 @@ public final class SlayerProfit implements Feature {
         triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", entry.count(),
                 "value", Math.round(entry.amount())));
         if (drop.value().isPresent() && entry.amount() >= settings.get(ALERT_VALUE)) {
-            alerts.title(label, 3);
-            alerts.sound(Alerts.Sound.BELL);
+            alerts.line(label, 4);
         }
         publish();
     }

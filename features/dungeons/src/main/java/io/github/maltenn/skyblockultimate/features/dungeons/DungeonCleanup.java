@@ -33,11 +33,11 @@ public final class DungeonCleanup implements Feature {
     public static final Setting<Boolean> ARCHER = Setting.toggle(PREFIX + "archer", true);
     public static final Setting<Boolean> EXPLOSIONS = Setting.toggle(PREFIX + "explosions", true);
     public static final Setting<Boolean> CLEAN_END = Setting.toggle(PREFIX + "clean_end", false);
-    public static final Setting<Boolean> END_SOUNDS = Setting.toggle(PREFIX + "end_sounds", true);
+    public static final Setting<Boolean> END_SOUNDS = Setting.toggle(PREFIX + "end_sounds", true).more();
     public static final Setting<Boolean> BOSS_SPLASHES = Setting.toggle(PREFIX + "boss_splashes", false);
-    public static final Setting<Boolean> END_PLAYERS = Setting.toggle(PREFIX + "end_players", true);
-    public static final Setting<Boolean> END_MUSIC = Setting.toggle(PREFIX + "end_music", true);
-    public static final Setting<Boolean> KEEP_GUARDIANS = Setting.toggle(PREFIX + "keep_guardians", true);
+    public static final Setting<Boolean> END_PLAYERS = Setting.toggle(PREFIX + "end_players", true).more();
+    public static final Setting<Boolean> END_MUSIC = Setting.toggle(PREFIX + "end_music", true).more();
+    public static final Setting<Boolean> KEEP_GUARDIANS = Setting.toggle(PREFIX + "keep_guardians", true).more();
 
     static final ValueKey<Boolean> ACTIVE = ValueKey.of("dungeons.cleanup_active", Boolean.class);
     static final ValueKey<Long> HIDDEN = ValueKey.of("dungeons.cleanup_hidden", Long.class);

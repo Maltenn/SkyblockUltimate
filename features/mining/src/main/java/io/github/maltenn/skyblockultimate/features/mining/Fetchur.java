@@ -33,10 +33,10 @@ import java.util.Map;
 @RegisterFeature(id = "mining.fetchur")
 public final class Fetchur implements Feature {
     private static final String ID = "mining.fetchur";
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
-    static final Setting<Boolean> REMIND = Setting.toggle(ID + ".remind", true);
-    static final Setting<Boolean> PREDICT = Setting.toggle(ID + ".predict", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
+    public static final Setting<Boolean> REMIND = Setting.toggle(ID + ".remind", true);
+    public static final Setting<Boolean> PREDICT = Setting.toggle(ID + ".predict", true);
 
     public static final ValueKey<String> ITEM = ValueKey.of(ID + "_item", String.class);
     public static final ValueKey<String> KEY = ValueKey.of(ID + "_key", String.class);
@@ -134,6 +134,11 @@ public final class Fetchur implements Feature {
         return values.get(SkyblockValues.ISLAND).filter(MiningTab.DWARVEN_MINES::equals).isPresent();
     }
 
+    /** A forecast is only useful to somebody Fetchur has asked before. */
+    private boolean met() {
+        return day.source() == Source.ASKED || !learned.isEmpty() || tracker.label("met").isPresent();
+    }
+
     private boolean visible() {
         return day.source() == Source.ASKED || settings.get(PREDICT);
     }
@@ -202,6 +207,7 @@ public final class Fetchur implements Feature {
         if (!inMines()) return;
         tick();
         if (day.done()) return;
+        tracker.setLabel("met", "yes");
         update(new FetchurDay(day.date(), day.key(), day.riddle(), day.source(), true));
         if (visible()) fire("done", Map.of("item", request == null ? "" : request.name()));
     }
@@ -274,7 +280,7 @@ public final class Fetchur implements Feature {
         else riddle.set(day.riddle());
         resetSeconds.set(FetchurDay.secondsToReset(clock.instant()));
         reward.set(FetchurBook.reward());
-        show.set(settings.get(HUD) && inMines() && request != null && !day.done());
+        show.set(settings.get(HUD) && inMines() && request != null && !day.done() && met());
         if (request == null) return;
         item.set(request.name());
         key.set(request.key());
@@ -292,7 +298,7 @@ public final class Fetchur implements Feature {
         // On arrival, wait for the initial inventory snapshot before quoting the missing amount.
         if (!pendingReminder || inventory == null) return;
         pendingReminder = false;
-        if (inMines() && !day.done() && request != null && once("reminded")) line();
+        if (inMines() && !day.done() && request != null && met() && once("reminded")) line();
     }
 
     private void line() {

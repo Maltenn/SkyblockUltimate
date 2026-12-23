@@ -37,13 +37,13 @@ public final class ThunderSparks implements Feature {
     private static final double BOX_LIFT = 0.0; // unverified: held skull height
     private static final String THUNDER = SeaCreatureCatalog.byKey("thunder").orElseThrow().name();
     private static final String PREFIX = "fishing.thunder_sparks.";
-    static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFFFE36E");
-    static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48);
-    static final Setting<Long> PICKUP_RANGE = Setting.wholeNumber(PREFIX + "pickup_range", 3, 1, 6);
-    static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
-    static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures", "");
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FFFFE36E");
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Long> LABEL_RANGE = Setting.wholeNumber(PREFIX + "label_range", 16, 4, 48);
+    public static final Setting<Long> PICKUP_RANGE = Setting.wholeNumber(PREFIX + "pickup_range", 3, 1, 6);
+    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures", "");
 
     static final ValueKey<Long> NEARBY = ValueKey.of("fishing.thunder_sparks_nearby", Long.class);
     static final ValueKey<Double> NEAREST = ValueKey.of("fishing.thunder_spark_nearest", Double.class);

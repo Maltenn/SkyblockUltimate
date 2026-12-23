@@ -23,14 +23,14 @@ import java.util.function.Supplier;
 
 @RegisterFeature(id = "items.experiment_profit")
 public final class ExperimentProfit implements Feature {
-    public static final Setting<Boolean> PANEL = Setting.toggle("items.experiment_profit.panel", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle("items.experiment_profit.panel", false);
     public static final Setting<Boolean> HOVER = Setting.toggle("items.experiment_profit.hover", true);
     public static final Setting<Boolean> CLAIM_SUMMARY = Setting.toggle("items.experiment_profit.claim_summary", true);
-    public static final Setting<Boolean> ADDON_SUMMARY = Setting.toggle("items.experiment_profit.addon_summary", false);
+    public static final Setting<Boolean> ADDON_SUMMARY = Setting.toggle("items.experiment_profit.addon_summary", false).more();
     public static final Setting<Boolean> RARE_ALERT = Setting.toggle("items.experiment_profit.rare_alert", true);
-    public static final Setting<Boolean> COUNT_BOTTLES_BOUGHT = Setting.toggle("items.experiment_profit.count_bottles_bought", true);
-    public static final Setting<Boolean> COUNT_BOTTLES_USED = Setting.toggle("items.experiment_profit.count_bottles_used", true);
-    public static final Setting<Boolean> COUNT_SERUM = Setting.toggle("items.experiment_profit.count_serum", true);
+    public static final Setting<Boolean> COUNT_BOTTLES_BOUGHT = Setting.toggle("items.experiment_profit.count_bottles_bought", true).more();
+    public static final Setting<Boolean> COUNT_BOTTLES_USED = Setting.toggle("items.experiment_profit.count_bottles_used", true).more();
+    public static final Setting<Boolean> COUNT_SERUM = Setting.toggle("items.experiment_profit.count_serum", true).more();
     public static final Setting<String> PRICE = Setting.choice("items.experiment_profit.price", "sell", "sell", "buy");
     public static final Setting<Long> BITS_AS_COINS = Setting.wholeNumber("items.experiment_profit.bits_as_coins", 0, 0, 10000);
     public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber("items.experiment_profit.alert_value", 0, 0, 10_000_000_000L);

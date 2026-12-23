@@ -32,9 +32,9 @@ import java.util.Set;
 public final class Superpairs implements Feature {
     public static final Setting<Boolean> ITEMS = Setting.toggle("items.superpairs.items", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("items.superpairs.marks", true);
-    public static final Setting<Boolean> LETTERS = Setting.toggle("items.superpairs.letters", true);
-    public static final Setting<Boolean> MATCH_HINT = Setting.toggle("items.superpairs.match_hint", true);
-    public static final Setting<Boolean> DIM_COLLECTED = Setting.toggle("items.superpairs.dim_collected", false);
+    public static final Setting<Boolean> LETTERS = Setting.toggle("items.superpairs.letters", true).more();
+    public static final Setting<Boolean> MATCH_HINT = Setting.toggle("items.superpairs.match_hint", true).more();
+    public static final Setting<Boolean> DIM_COLLECTED = Setting.toggle("items.superpairs.dim_collected", false).more();
     public static final Setting<Boolean> PANEL = Setting.toggle("items.superpairs.panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle("items.superpairs.hover", true);
     public static final Setting<Boolean> ADVICE = Setting.toggle("items.superpairs.advice", true);

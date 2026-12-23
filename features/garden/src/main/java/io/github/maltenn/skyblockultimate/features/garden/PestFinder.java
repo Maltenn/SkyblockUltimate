@@ -65,15 +65,15 @@ public final class PestFinder implements Feature {
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true);
+    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true).more();
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24);
     public static final Setting<String> PLOT_COLOR = Setting.text(PREFIX + "plot_color", "FFFF5555");
     public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
     public static final Setting<String> PEST_COLOR = Setting.text(PREFIX + "pest_color", "FFFFAA00");
-    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true).more();
     public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60);
-    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
-    public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false).more();
+    public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false).more();
 
     // 2026-12-14 recording, after private-use icons are removed: "Plot - 14 \uE07F x1" becomes two spaces.
     /** Source: testkit recordings/live/2026-12-14-guide-1.jsonl, SkyHanni PestApi.kt (scoreboard.plot.pests); VERIFIED */

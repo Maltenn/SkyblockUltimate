@@ -43,6 +43,7 @@ class VisitorWorldTest {
         location("garden");
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(OUTLINE, true);
         state = game.kernel().services().get(SkyblockState.class);
         game.services().triggers().listen(Id.of("garden.visitor_rare_found"), events::add);
     }
@@ -133,7 +134,7 @@ class VisitorWorldTest {
         assertEquals(1L, values.get(READY_COUNT).orElseThrow());
         assertEquals(List.of(Map.of("name", "Spaceman", "item", "Space Helmet", "reason", "list",
                 "value", -1d)), events);
-        assertEquals(List.of("title Rare reward: Space Helmet", "chat [SBU] Spaceman offers Space Helmet",
+        assertEquals(List.of("title Rare reward: Space Helmet · Spaceman",
                 "sound PING"), game.alerts());
         chat("You gave some of the required items!");
         assertTrue(labels().contains("Partial"));
@@ -154,7 +155,7 @@ class VisitorWorldTest {
         assertEquals(List.of("New"), labels());
         show("Space Helmet", "Missing items!");
         assertEquals(1, events.size());
-        assertEquals(3, game.alerts().size());
+        assertEquals(2, game.alerts().size());
     }
 
     @Test

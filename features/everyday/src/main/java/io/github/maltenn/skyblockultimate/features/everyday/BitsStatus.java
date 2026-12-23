@@ -308,7 +308,7 @@ public final class BitsStatus implements Feature {
         }
         if (title != null) {
             alerts.notice("minecraft:diamond", title, 2);
-            alerts.sound(Alerts.Sound.WARNING);
+            alerts.sound(Alerts.Sound.BELL);
         }
     }
 

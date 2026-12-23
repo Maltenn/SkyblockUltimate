@@ -34,7 +34,7 @@ import java.util.Set;
 @RegisterFeature(id = "dungeons.secret_chime", islands = {"dungeon"})
 public final class SecretChime implements Feature {
     private static final String PREFIX = "dungeons.secret_chime.";
-    public static final Setting<String> SOUND = Setting.text(PREFIX + "sound", "game:block.note_block.chime 80% 1.6");
+    public static final Setting<String> SOUND = Setting.text(PREFIX + "sound", "game:block.note_block.chime 80% 1.6").main();
     public static final Setting<String> ITEM_SOUND = Setting.text(PREFIX + "item_sound", "");
     public static final Setting<String> BAT_SOUND = Setting.text(PREFIX + "bat_sound", "");
     public static final Setting<Boolean> CHESTS = Setting.toggle(PREFIX + "chests", true);
@@ -42,9 +42,9 @@ public final class SecretChime implements Feature {
     public static final Setting<Boolean> ITEMS = Setting.toggle(PREFIX + "items", true);
     public static final Setting<Boolean> BATS = Setting.toggle(PREFIX + "bats", true);
     public static final Setting<String> LEVERS = Setting.choice(PREFIX + "levers", "opened", "off", "opened", "all");
-    public static final Setting<Boolean> IN_BOSS = Setting.toggle(PREFIX + "in_boss", false);
+    public static final Setting<Boolean> IN_BOSS = Setting.toggle(PREFIX + "in_boss", false).more();
     public static final Setting<Boolean> MUTE_CHEST = Setting.toggle(PREFIX + "mute_chest", false);
-    public static final Setting<Boolean> MUTE_LEVER = Setting.toggle(PREFIX + "mute_lever", false);
+    public static final Setting<Boolean> MUTE_LEVER = Setting.toggle(PREFIX + "mute_lever", false).more();
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final ValueKey<Long> COUNT = ValueKey.of("dungeon.secret_chimes", Long.class);
     public static final ValueKey<Long> CONFIRMED = ValueKey.of("dungeon.secret_chimes_confirmed", Long.class);

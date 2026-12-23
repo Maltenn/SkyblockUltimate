@@ -47,6 +47,7 @@ class BiteAlertTest {
         replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
         values = replay.kernel().services().get(Values.class);
         settings = replay.kernel().services().get(Settings.class);
+        settings.set(BiteAlert.TITLE, true);
         bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
         countdown = values.publish(SkyblockValues.BITE_COUNTDOWN_TENTHS);
         liquid = values.publish(SkyblockValues.BOBBER_LIQUID);

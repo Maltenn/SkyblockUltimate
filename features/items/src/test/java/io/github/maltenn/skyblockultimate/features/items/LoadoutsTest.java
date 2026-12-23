@@ -115,8 +115,6 @@ class LoadoutsTest {
         assertEquals(1L, values.get(Loadouts.WARDROBE_KNOWN).orElseThrow());
         assertEquals(Ui.card(Ui.row("Armor set", "13 · Necron", Tone.NEUTRAL),
                 Ui.row("Loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
-        game.kernel().settings().set(Loadouts.HUD, false);
-        assertEquals(Element.EMPTY, Loadouts.content(values));
     }
 
     @Test

@@ -20,7 +20,7 @@ public final class ReforgeHelper implements Feature {
     private static final String PREFIX = "items.reforge.";
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(PREFIX + "highlight", true);
+    public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(PREFIX + "highlight", true).more();
     public static final Setting<Boolean> STONES = Setting.toggle(PREFIX + "stones_at_blacksmith", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn_stone_overwrite", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);

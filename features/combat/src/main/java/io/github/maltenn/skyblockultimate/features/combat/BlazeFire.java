@@ -258,7 +258,7 @@ public final class BlazeFire implements Feature {
         if (p.broken()) {
             if (p.own()) pillarsBroken.set(++session.broken);
             triggers.fire(Id.of("slayer.fire_pillar_broken"), Map.of("seconds_left", p.seconds()));
-            if (settings.get(TITLE)) alerts.title("Pillar broken", 1);
+            if (settings.get(TITLE)) alerts.line("Pillar broken", 2);
         } else {
             if (p.own()) pillarsMissed.set(++session.missed);
             triggers.fire(Id.of("slayer.fire_pillar_missed"), Map.of("hits_left", p.hits()));

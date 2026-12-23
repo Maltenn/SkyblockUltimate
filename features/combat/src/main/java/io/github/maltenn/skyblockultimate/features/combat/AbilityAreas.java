@@ -48,12 +48,12 @@ public final class AbilityAreas implements Feature {
             0, 0, false, Set.of("minecraft:flame"), 100);
 
     public static final Setting<Boolean> VEIL = Setting.toggle(PREFIX + "veil", true);
-    public static final Setting<String> VEIL_STYLE = style("veil_style");
+    public static final Setting<String> VEIL_STYLE = style("veil_style").more();
     public static final Setting<Double> VEIL_RADIUS = Setting.number(PREFIX + "veil_radius", 3.5, 1, 10);
     public static final Setting<Double> VEIL_SECONDS = Setting.number(PREFIX + "veil_seconds", 5.5, 1, 15);
     public static final Setting<Long> CONFIRM_MS = Setting.wholeNumber(PREFIX + "confirm_ms", 1500, 0, 5000);
     public static final Setting<Boolean> GYRO = Setting.toggle(PREFIX + "gyro", true);
-    public static final Setting<String> GYRO_STYLE = style("gyro_style");
+    public static final Setting<String> GYRO_STYLE = style("gyro_style").more();
     public static final Setting<Double> GYRO_RADIUS = Setting.number(PREFIX + "gyro_radius", 10, 2, 20);
     public static final Setting<Double> GYRO_REACH = Setting.number(PREFIX + "gyro_reach", 24, 4, 48);
     public static final Setting<Double> HEIGHT = Setting.number(PREFIX + "height", 5, 1, 15);
@@ -66,7 +66,7 @@ public final class AbilityAreas implements Feature {
     public static final Setting<Boolean> POOL = Setting.toggle(PREFIX + "pool", true);
     public static final Setting<Long> POOL_RANGE = Setting.wholeNumber(PREFIX + "pool_range", 24, 8, 48);
     public static final Setting<Long> POOL_LOW = Setting.wholeNumber(PREFIX + "pool_low", 60, 0, 100);
-    public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false);
+    public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false).more();
     public static final Setting<String> POOL_COLOR = Setting.text(PREFIX + "pool_color", "FF55FFFF");
     public static final Setting<String> POOL_LOW_COLOR = Setting.text(PREFIX + "pool_low_color", "FF55FF7F");
 

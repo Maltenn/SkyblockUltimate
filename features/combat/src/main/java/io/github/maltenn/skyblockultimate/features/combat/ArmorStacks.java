@@ -36,10 +36,10 @@ public final class ArmorStacks implements Feature {
     public static final Setting<Boolean> SHOW_FEROCITY = Setting.toggle(PREFIX + "ferocity", true);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", false);
     public static final Setting<Boolean> DROPPING_ALERT = Setting.toggle(PREFIX + "dropping_alert", true);
-    public static final Setting<Boolean> LOST_ALERT = Setting.toggle(PREFIX + "lost_alert", false);
+    public static final Setting<Boolean> LOST_ALERT = Setting.toggle(PREFIX + "lost_alert", false).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Double> WARN_SECONDS = Setting.number(PREFIX + "warn_seconds", 1.5, .5, 4);
-    public static final Setting<Long> BASELINE_SECONDS = Setting.wholeNumber(PREFIX + "baseline_seconds", 30, 5, 300);
+    public static final Setting<Double> WARN_SECONDS = Setting.number(PREFIX + "warn_seconds", 1.5, .5, 4).more();
+    public static final Setting<Long> BASELINE_SECONDS = Setting.wholeNumber(PREFIX + "baseline_seconds", 30, 5, 300).more();
 
     public static final ValueKey<Long> STACKS = ValueKey.of("combat.stacks", Long.class);
     public static final ValueKey<Long> STACKS_MAX = ValueKey.of("combat.stacks_max", Long.class);

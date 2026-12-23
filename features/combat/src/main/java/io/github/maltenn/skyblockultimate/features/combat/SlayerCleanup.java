@@ -27,11 +27,11 @@ public final class SlayerCleanup implements Feature {
     public static final Setting<String> WOLF_SOUNDS = sound("wolf");
     public static final Setting<String> ENDERMAN_SOUNDS = sound("enderman");
     public static final Setting<String> BLAZE_SOUNDS = sound("blaze");
-    public static final Setting<Boolean> WITHER_DEDUPE = Setting.toggle(PREFIX + "wither_dedupe", false);
+    public static final Setting<Boolean> WITHER_DEDUPE = Setting.toggle(PREFIX + "wither_dedupe", false).more();
     public static final Setting<Boolean> ENDERMAN_PARTICLES = Setting.toggle(PREFIX + "enderman_particles", true);
     public static final Setting<Boolean> BLAZE_PARTICLES = Setting.toggle(PREFIX + "blaze_particles", true);
     public static final Setting<Boolean> OTHER_BOSSES = Setting.toggle(PREFIX + "other_bosses", true);
-    public static final Setting<Boolean> SVEN_PUPS = Setting.toggle(PREFIX + "sven_pups", true);
+    public static final Setting<Boolean> SVEN_PUPS = Setting.toggle(PREFIX + "sven_pups", true).more();
     public static final Setting<String> KEEP_NAMES = Setting.text(PREFIX + "keep_names", "");
 
     private static Setting<String> sound(String line) {

@@ -40,11 +40,11 @@ public final class HiddenJerry implements Feature {
     private static final ValueKey<String> MAYOR = ValueKey.of("mayor.name", String.class);
 
     public static final Setting<Boolean> READY_TITLE = Setting.toggle(ID + ".ready_title", true);
-    public static final Setting<Boolean> READY_SOUND = Setting.toggle(ID + ".ready_sound", true);
-    public static final Setting<Boolean> READY_CHAT = Setting.toggle(ID + ".ready_chat", false);
-    public static final Setting<Boolean> FOUND_SOUND = Setting.toggle(ID + ".found_sound", false);
+    public static final Setting<Boolean> READY_SOUND = Setting.toggle(ID + ".ready_sound", false);
+    public static final Setting<Boolean> READY_CHAT = Setting.toggle(ID + ".ready_chat", false).more();
+    public static final Setting<Boolean> FOUND_SOUND = Setting.toggle(ID + ".found_sound", false).more();
     public static final Setting<Boolean> GOLDEN_ALERT = Setting.toggle(ID + ".golden_alert", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Long> COOLDOWN_SECONDS = Setting.wholeNumber(ID + ".cooldown_seconds", 360, 60, 1800);
 

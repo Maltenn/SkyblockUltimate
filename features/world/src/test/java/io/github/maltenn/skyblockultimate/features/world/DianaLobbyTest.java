@@ -47,6 +47,7 @@ class DianaLobbyTest {
             public Optional<Vec3> position(String uuid) { return Optional.empty(); }
         });
         game.services().triggers().listen(FILLING, events::add);
+        DianaHunter.remember(values);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
         server("mini1A");

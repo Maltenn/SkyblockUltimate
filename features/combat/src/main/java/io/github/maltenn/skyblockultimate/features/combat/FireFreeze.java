@@ -49,7 +49,7 @@ public final class FireFreeze implements Feature {
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "auto", "auto", "always", "off");
     public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> HUB_LABELS = Setting.toggle(PREFIX + "hub_labels", false);
+    public static final Setting<Boolean> HUB_LABELS = Setting.toggle(PREFIX + "hub_labels", false).more();
     public static final Setting<Double> DELAY_SECONDS = Setting.number(PREFIX + "delay_seconds", 5, 1, 10);
     public static final Setting<Double> FREEZE_SECONDS = Setting.number(PREFIX + "freeze_seconds", 10, 1, 30);
     public static final Setting<Double> RADIUS = Setting.number(PREFIX + "radius", 5, 2, 10);
@@ -57,7 +57,7 @@ public final class FireFreeze implements Feature {
     public static final Setting<Long> COOLDOWN_SECONDS = Setting.wholeNumber(PREFIX + "cooldown_seconds", 10, 1, 60);
     public static final Setting<Long> CONFIRM_MS = Setting.wholeNumber(PREFIX + "confirm_ms", 1500, 0, 5000);
     public static final Setting<Long> AGAIN_SECONDS = Setting.wholeNumber(PREFIX + "again_seconds", 5, 0, 15);
-    public static final Setting<Boolean> AGAIN_ALERT = Setting.toggle(PREFIX + "again_alert", true);
+    public static final Setting<Boolean> AGAIN_ALERT = Setting.toggle(PREFIX + "again_alert", true).more();
     public static final Setting<String> IMMUNE = Setting.text(PREFIX + "immune", "Manticore");
     public static final Setting<Boolean> PROFESSOR = Setting.toggle(PREFIX + "professor", true);
     public static final Setting<Double> PROFESSOR_SECONDS = Setting.number(PREFIX + "professor_seconds", 6, 0, 15);

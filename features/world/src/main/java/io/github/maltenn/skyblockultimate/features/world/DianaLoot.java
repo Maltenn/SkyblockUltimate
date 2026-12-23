@@ -30,8 +30,8 @@ public final class DianaLoot implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 15);
     public static final Setting<Boolean> LOOT_SHARE = Setting.toggle(PREFIX + "loot_share", true);
     public static final Setting<Boolean> BURROW_COINS = Setting.toggle(PREFIX + "burrow_coins", true);
-    public static final Setting<Boolean> SCAVENGER = Setting.toggle(PREFIX + "scavenger", true);
-    public static final Setting<Boolean> CROWN = Setting.toggle(PREFIX + "crown_coins_profit", false);
+    public static final Setting<Boolean> SCAVENGER = Setting.toggle(PREFIX + "scavenger", true).more();
+    public static final Setting<Boolean> CROWN = Setting.toggle(PREFIX + "crown_coins_profit", false).more();
     public static final Setting<Long> PAUSE = Setting.wholeNumber(PREFIX + "pause_after", 2, 1, 60);
     public static final Setting<String> EXTRA = Setting.text(PREFIX + "extra_items", "");
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "drop_line", false);
@@ -86,7 +86,7 @@ public final class DianaLoot implements Feature {
         for (String key : List.of("profit", "per_hour", "per_burrow", "burrows", "coins", "crown_coins",
                 "term_profit", "profile_profit", "last_value"))
             numbers.put(key, context.own(values.publish(ValueKey.of(OUTPUT + key, Long.class))));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_loot")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_loot").hiddenByDefault()
                 .name("Diana loot").placement(Placement.below(Id.of("world.diana_crown"), 4))
                 .happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))

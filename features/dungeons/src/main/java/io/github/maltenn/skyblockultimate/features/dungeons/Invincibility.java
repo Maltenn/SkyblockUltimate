@@ -26,10 +26,10 @@ public final class Invincibility implements Feature {
     public static final Setting<Boolean> READY_ALERT = Setting.toggle(ID + ".ready_alert", true);
     public static final Setting<Boolean> SWAP_HINT = Setting.toggle(ID + ".swap_hint", true);
     public static final Setting<Boolean> ITEM_BAR = Setting.toggle(ID + ".item_bar", true);
-    public static final Setting<Boolean> ITEM_TEXT = Setting.toggle(ID + ".item_text", true);
+    public static final Setting<Boolean> ITEM_TEXT = Setting.toggle(ID + ".item_text", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
-    public static final Setting<Boolean> TRACK_PHOENIX = Setting.toggle(ID + ".phoenix", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
+    public static final Setting<Boolean> TRACK_PHOENIX = Setting.toggle(ID + ".phoenix", true).more();
     public static final Setting<Long> MAGE_REDUCTION = Setting.wholeNumber(ID + ".mage_reduction", 0, 0, 50);
     public static final Setting<Long> BONZO_COOLDOWN =
             Setting.wholeNumber(ID + ".bonzo_cooldown", BONZO.cooldown, 10, 900);

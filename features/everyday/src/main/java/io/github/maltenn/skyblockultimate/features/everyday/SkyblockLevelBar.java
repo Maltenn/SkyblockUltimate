@@ -23,13 +23,13 @@ import java.util.Set;
 @RegisterFeature(id = "everyday.skyblock_level_bar")
 public final class SkyblockLevelBar implements Feature {
     private static final String ID = "everyday.skyblock_level_bar";
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     /** Off by default: enchanting and anvils read the bar's own experience. */
-    static final Setting<Boolean> IN_XP_BAR = Setting.toggle(ID + ".in_xp_bar", false);
-    static final Setting<Boolean> SAVED = Setting.toggle(ID + ".saved", true);
-    static final Setting<Boolean> MENU = Setting.toggle(ID + ".menu", true);
-    static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true);
-    static final Setting<Boolean> HIDE_RIFT_DUNGEONS = Setting.toggle(ID + ".hide_rift_dungeons", true);
+    public static final Setting<Boolean> IN_XP_BAR = Setting.toggle(ID + ".in_xp_bar", false);
+    public static final Setting<Boolean> SAVED = Setting.toggle(ID + ".saved", true);
+    public static final Setting<Boolean> MENU = Setting.toggle(ID + ".menu", true);
+    public static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true);
+    public static final Setting<Boolean> HIDE_RIFT_DUNGEONS = Setting.toggle(ID + ".hide_rift_dungeons", true);
 
     static final ValueKey<Long> LEVEL = ValueKey.of("skyblock_level_bar.level", Long.class);
     static final ValueKey<Long> PROGRESS = ValueKey.of("skyblock_level_bar.progress", Long.class);

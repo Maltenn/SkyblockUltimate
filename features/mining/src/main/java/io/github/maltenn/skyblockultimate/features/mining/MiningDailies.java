@@ -41,13 +41,13 @@ import java.util.Set;
 public final class MiningDailies implements Feature {
     private static final String ID = "mining.dailies";
     static final long PERSONAL_MINIMUM = 10; // Source: docs/game/mining.md, Mithril Gourmand
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
-    static final Setting<Boolean> KING_REMIND = Setting.toggle(ID + ".king_remind", true);
-    static final Setting<Long> CULT_REMIND_SECONDS = Setting.wholeNumber(ID + ".cult_remind_seconds", 60, 0, 600);
-    static final Setting<Boolean> CULT_ANYWHERE = Setting.toggle(ID + ".cult_anywhere", false);
-    static final Setting<Long> CULT_HUD_MINUTES = Setting.wholeNumber(ID + ".cult_hud_minutes", 10, 0, 60);
-    static final Setting<Boolean> DON = Setting.toggle(ID + ".don", true);
-    static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> KING_REMIND = Setting.toggle(ID + ".king_remind", true);
+    public static final Setting<Long> CULT_REMIND_SECONDS = Setting.wholeNumber(ID + ".cult_remind_seconds", 60, 0, 600);
+    public static final Setting<Boolean> CULT_ANYWHERE = Setting.toggle(ID + ".cult_anywhere", false);
+    public static final Setting<Long> CULT_HUD_MINUTES = Setting.wholeNumber(ID + ".cult_hud_minutes", 10, 0, 60);
+    public static final Setting<Boolean> DON = Setting.toggle(ID + ".don", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     public static final ValueKey<String> KING_TODAY = ValueKey.of("mining.king_today", String.class);
     public static final ValueKey<Boolean> KING_MET_TODAY = ValueKey.of("mining.king_met_today", Boolean.class);
@@ -236,7 +236,7 @@ public final class MiningDailies implements Feature {
         cultActive.set(active);
         cultSeconds.set(remaining);
         boolean hud = inMines() && settings.get(HUD);
-        kingShow.set(hud && ready() && !state.talisman());
+        kingShow.set(hud && ready() && collecting());
         cultShow.set(hud && (active || remaining <= 60 * settings.get(CULT_HUD_MINUTES)
                 || values.get(SkyblockValues.ARMOR_HELMET).filter(i -> "FALLEN_STAR_HAT".equals(i.id())).isPresent()));
         updateEvent();
@@ -244,6 +244,11 @@ public final class MiningDailies implements Feature {
 
     private static long seconds(Instant now, Instant target) {
         return Math.max(0, target.getEpochSecond() - now.getEpochSecond());
+    }
+
+    /** The seven Kings matter once the player has begun to meet them, until they hold the talisman. */
+    private boolean collecting() {
+        return !state.met().isEmpty() && !state.talisman();
     }
 
     // Avoid flashing another profile's collection during a transfer. A position confirms
@@ -265,7 +270,7 @@ public final class MiningDailies implements Feature {
             triggers.fire(Id.of("mining.king_new_day"), Map.of("king", king, "met", met));
         }
         if (ready() && inMines()
-                && settings.get(KING_REMIND) && !met && !state.talisman() && state.lastKingDay() != day) {
+                && settings.get(KING_REMIND) && !met && collecting() && state.lastKingDay() != day) {
             save(new DailyState(state.met(), false, day, state.lastCultStart()));
             long left = seconds(now, SkyblockCalendar.startOfDay(day + 1));
             alerts.chat("Today's King: " + king + " · not met yet · " + countdown(left)

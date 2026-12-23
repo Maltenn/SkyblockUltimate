@@ -159,6 +159,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             notesOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.first")) {
+            firstOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.slots")) {
             slotsOnly(context, mod);
             return;
@@ -645,6 +649,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         write();
+    }
+
+    /** {@code -PsbuFirst}: only a new player's first hours, in every look. */
+    private void firstOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new FirstHoursGameTest(context, world, mod, this::check).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     /** {@code -PsbuNotes}: only the in-game notes. */
@@ -4482,9 +4498,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private static final Setting<String> GT_CHOICE = Setting.choice("gametest.controls.choice", "one", "one", "two", "three");
     private static final Setting<String> GT_SIZE = Setting.choice("gametest.controls.size", "s", "xs", "s", "m", "l", "xl",
             "xxl");
-    private static final Setting<Long> GT_AMOUNT = Setting.wholeNumber("gametest.controls.amount", 50, 0, 100);
-    private static final Setting<String> GT_NAME = Setting.text("gametest.controls.name", "Hyperion");
-    private static final Setting<String> GT_COLOUR = Setting.text("gametest.controls.colour", "#7C74FF");
+    private static final Setting<Long> GT_AMOUNT = Setting.wholeNumber("gametest.controls.amount", 50, 0, 100).main();
+    private static final Setting<String> GT_NAME = Setting.text("gametest.controls.name", "Hyperion").main();
+    private static final Setting<String> GT_COLOUR = Setting.text("gametest.controls.colour", "#7C74FF").main();
     private static final List<Setting<?>> GT_SETTINGS = gameTestSettings();
 
     private static List<Setting<?>> gameTestSettings() {

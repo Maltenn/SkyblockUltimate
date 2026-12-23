@@ -42,14 +42,14 @@ public final class Races implements Feature {
     private static final String PREFIX = "world.races.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> GUIDE = Setting.toggle(PREFIX + "guide", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 3, 0, 10);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 3, 0, 10).main();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 3, 1, 8);
     public static final Setting<Long> FINISH_RADIUS = Setting.wholeNumber(PREFIX + "finish_radius", 6, 2, 16);
     public static final Setting<Long> SPACING = Setting.wholeNumber(PREFIX + "spacing", 6, 2, 16);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
-    public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off", "next_run");
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
+    public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off", "next_run").more();
     public static final Setting<Boolean> RESULT_LINE = Setting.toggle(PREFIX + "result_line", true);
-    public static final Setting<String> DESCENT = Setting.choice(PREFIX + "descent", "auto", "auto", "always", "off");
+    public static final Setting<String> DESCENT = Setting.choice(PREFIX + "descent", "auto", "auto", "always", "off").more();
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
     public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
 

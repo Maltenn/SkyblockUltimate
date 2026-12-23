@@ -39,6 +39,9 @@ class BarnTimerTest {
         game.services().triggers().listen(Id.of("fishing.barn_alarm"), alarms::add);
         game.services().triggers().listen(Id.of("fishing.barn_cleared"), clears::add);
         game.kernel().settings().set(SeaCreatureAlerts.TITLE, false);
+        game.kernel().settings().set(BarnTimer.SHOW_FROM, 2L);
+        game.kernel().settings().set(BarnTimer.NEAR_CAP_ALERT, true);
+        game.kernel().settings().set(BarnTimer.DESPAWN_ALERT, true);
         game.kernel().settings().set(SeaCreatureAlerts.SOUND, false);
         game.kernel().settings().set(SeaCreatureSpecies.FIRST_ALERT, false);
     }

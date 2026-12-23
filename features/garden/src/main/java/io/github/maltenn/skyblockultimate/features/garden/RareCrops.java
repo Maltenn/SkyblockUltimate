@@ -29,10 +29,10 @@ import java.util.Objects;
 
 @RegisterFeature(id = "garden.rare_crops", islands = {"garden"})
 public final class RareCrops implements Feature {
-    static final Setting<String> ALERT = Setting.choice("garden.rare_crops.alert", "very", "off", "very", "all");
-    static final Setting<Boolean> ALWAYS = Setting.toggle("garden.rare_crops.always", false);
-    static final Setting<Long> ROWS = Setting.wholeNumber("garden.rare_crops.rows", 4, 1, 8);
-    static final Setting<Boolean> TIERS = Setting.toggle("garden.rare_crops.tiers", true);
+    public static final Setting<String> ALERT = Setting.choice("garden.rare_crops.alert", "very", "off", "very", "all");
+    public static final Setting<Boolean> ALWAYS = Setting.toggle("garden.rare_crops.always", false);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("garden.rare_crops.rows", 4, 1, 8);
+    public static final Setting<Boolean> TIERS = Setting.toggle("garden.rare_crops.tiers", true);
     static final ValueKey<String> LAST = ValueKey.of("garden.rare_crop_last", String.class);
     static final ValueKey<Long> SESSION = ValueKey.of("garden.rare_crop_session", Long.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("garden.rare_crop_total", Long.class);
@@ -104,7 +104,7 @@ public final class RareCrops implements Feature {
         }));
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.rare_crops")
-                .name("hud.garden.rare_crops").placement(Placement.below(Id.of("garden.hud"), 7))
+                .name("hud.garden.rare_crops").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 7))
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(RareCropCard::render).orElse(Element.EMPTY))
                 .preview(PANEL, RareCropCard.PREVIEW).build()));

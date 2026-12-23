@@ -120,7 +120,7 @@
             "No card until the first item is named",
             "Each winning bid line names its item",
             "Card lists every item with the right price",
-            "Only your own win gives a Won line",
+            "Only your own win counts as spent",
             "Usual bid shows after three sales of an item",
             "Card is gone after you leave"
           ],
@@ -297,8 +297,8 @@
             "Optional on Ironman, try shop and market-only crafts"
           ],
           "judge": [
-            "Both costs appear and Shift routes and counts make sense",
-            "No line appears without a recipe",
+            "Shift shows both costs; routes and counts make sense",
+            "No cost line without Shift, or without a recipe",
             "NEU and Hypixel price keys match for all four families",
             "Ironman shows only complete NPC and crafting routes."
           ],
@@ -601,6 +601,7 @@
           "title": "Bazaar",
           "where": "Hub, Bazaar",
           "todo": [
+            "Settings: Bazaar flips panel on, Bazaar daily limit from 0 %",
             "Walk to the Bazaar in the Hub",
             "Open any product",
             "Click Buy Instantly",
@@ -761,7 +762,7 @@
             "Right-click your Abiphone: note title and contacts",
             "Type /wardrobe, hover a set, an empty and a locked slot",
             "Type /pets and hover your pet",
-            "In the Hub, offer George a pet; do not accept",
+            "Offer George (Hub) a pet, hold Shift on it; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
             "If you can, rename a loadout and reopen Loadouts",
@@ -884,7 +885,7 @@
           ],
           "judge": [
             "Enchants are grouped and coloured",
-            "Edited lines end in a small mark; Shift names the feature",
+            "Shift marks edited lines and names the feature",
             "Stars and essence costs show",
             "Slot numbers match the items"
           ],
@@ -1598,6 +1599,7 @@
           "title": "Experiment profit",
           "where": "Private Island, Experimentation Table",
           "todo": [
+            "Settings: Totals beside the table's menus, on",
             "Throw a bottle from the Bottles of Enchanting menu",
             "Play both add-ons and Superpairs, then hover the reward",
             "Claim the rewards",
@@ -1750,12 +1752,13 @@
           "title": "Pet leveling profit",
           "where": "Anywhere, /pets",
           "todo": [
+            "Settings: Best pets beside the Pets menu, on",
             "Hover a pet below level 100, then hold Shift",
             "Open /pets and look at the Pet leveling card",
             "Hover a level 100 pet if you have one"
           ],
           "judge": [
-            "Profit and coins per XP shown, or a clear no-price line",
+            "Shift shows profit and coins per XP, or a no-price line",
             "Card ranks your pets and lists picks",
             "XP to 100 matches the pet XP line"
           ],
@@ -2197,6 +2200,7 @@
           "title": "Servers you were on before",
           "where": "Hub, then any public island",
           "todo": [
+            "Recent servers: turn on Tell me when I am back",
             "Note the server id in the sidebar",
             "Warp to another island, wait 20 s, then /hub",
             "Use the Hub Selector to switch hubs and come back",
@@ -2426,7 +2430,7 @@
           "title": "Held HUD layer",
           "where": "Hub; key bound in Controls",
           "todo": [
-            "Bind Held HUD layer in Controls",
+            "Bind HUD cards on a key in Controls",
             "In /sbu hud press G, show a hidden card",
             "Move another card, press G, Done",
             "Hold the key, release it, then try toggle",
@@ -2765,7 +2769,7 @@
             "Kill the boss, pick up the loot"
           ],
           "judge": [
-            "A warning came just before spawn",
+            "A small line came just before spawn",
             "Dying mobs and their name vanish at once",
             "No bolt, no white sky, no XP orbs; sounds stay",
             "Flames sit low and faint; hide removes them",
@@ -2835,9 +2839,9 @@
           ],
           "judge": [
             "Vampire icon tinted red",
-            "Area row and one arrival line",
-            "Wrong slayer title once",
-            "No slayer quest title once"
+            "The Slayer card shows the right area",
+            "One chat line for the wrong mobs",
+            "One chat line without a quest"
           ],
           "features": [
             "slayer-wrong"
@@ -2875,6 +2879,7 @@
           "title": "Ender Nodes",
           "where": "The End, Zealot area",
           "todo": [
+            "Add the Ender Nodes card in /sbu hud",
             "Find purple node particles on a block",
             "Walk round it, then behind a wall",
             "Mine three nodes",
@@ -2942,6 +2947,7 @@
           "title": "Dragon profit",
           "where": "The End, Dragon's Nest",
           "todo": [
+            "Add the Dragon profit card in /sbu hud",
             "Place at least one Summoning Eye",
             "Hit the dragon until it dies",
             "Pick up your loot near the altar",
@@ -3046,9 +3052,9 @@
           ],
           "judge": [
             "Row time matches the next stage change",
-            "One soon title, one spawn title",
+            "One soon line, one spawn line",
             "HP shows on the row while alive",
-            "Return shows your last visit"
+            "The timer goes on after the hop"
           ],
           "features": [
             "combat-broodmother"
@@ -3066,7 +3072,7 @@
           "todo": [
             "Kill Keepers in Arachne's Burrow",
             "Place a Calling (4/4) or a Crystal, or join one",
-            "Fight Arachne to the end, read the recap"
+            "Turn on the recap, fight Arachne to the end"
           ],
           "judge": [
             "Keeper outlines and count; note the Keeper tag",
@@ -3389,7 +3395,7 @@
             "Spawn line matches chat.combat.summon_spawned",
             "Check your tag: Name's Mob 1.2M❤ or with /max",
             "Card health matches the tags",
-            "Low-health title once, before death",
+            "One low-health line, before death",
             "Death names the summon; despawn shows no death",
             "Soul label names the mob that died",
             "Note the soul head texture from /sbu record"
@@ -3407,7 +3413,7 @@
           "title": "Cocoons",
           "where": "A mob that you can cocoon, or a slayer",
           "todo": [
-            "Cocoon a mob, watch the title and label",
+            "Cocoon a mob, watch the label",
             "Cocoon your slayer boss",
             "Ask a friend to cocoon one near you"
           ],
@@ -3570,7 +3576,7 @@
           "title": "Ready to fish check",
           "todo": [
             "Open /baitsack and turn Use Baits From Sacks off",
-            "Take off your fishing armor and cast",
+            "Turn on fishing.ready_check.armor", "Take off your fishing armor and cast",
             "Turn the sack back on, put the armor on, cast again",
             "Cast a Grappling Hook into the water and wait"
           ],
@@ -3906,7 +3912,7 @@
           "title": "Fishing records",
           "where": "Any fishing spot; a Fishing Festival for the shark part",
           "todo": [
-            "Fish until a Double Hook and a treasure or junk catch",
+            "Add Fishing records in /sbu hud", "Fish until a Double Hook and a treasure or junk catch",
             "Reel once without a bite",
             "At a Fishing Festival, catch sharks and stay until it ends"
           ],
@@ -4089,7 +4095,7 @@
           "judge": [
             "The ring sits on the edge of the particles",
             "Card says In only with the bobber inside",
-            "One small line when yours closes",
+            "The ring goes away when yours closes",
             "No ring where there is no wormhole",
             "Nothing is announced after the warp"
           ],
@@ -4320,6 +4326,7 @@
           "title": "Zone borders",
           "where": "Crystal Hollows",
           "todo": [
+            "Show the Zone border card in /sbu hud",
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
@@ -4525,6 +4532,7 @@
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
           "todo": [
+            "Set Gems to mark to All of them in /sbu settings tunnel gems",
             "Go into the Glacite Tunnels",
             "Mine Umber and Tungsten for a minute each",
             "Stay until Cold climbs",
@@ -4592,7 +4600,7 @@
             "Talk to him again"
           ],
           "judge": [
-            "Panel row named the right item before you talked",
+            "Row after midnight ET names the right item with a ?",
             "Our line after his riddle has item, amount and your count",
             "Row goes away after the hand-in",
             "His second answer is the come-back line"
@@ -4638,6 +4646,7 @@
           "title": "Mining weight",
           "where": "Any island, then the Dwarven Mines",
           "todo": [
+            "Show the Mining weight card in /sbu hud",
             "Record with /sbu record",
             "Open SkyBlock Menu › Your Skills",
             "Open Collections › Mining Collections, then the Mithril page",
@@ -4700,6 +4709,7 @@
           "title": "Suspicious Scrap",
           "where": "Glacite Mineshaft",
           "todo": [
+            "Turn on Chat line in /sbu settings scrap",
             "Enter a Glacite Mineshaft",
             "Inside, run /sbu status and note the island mode",
             "Mine ores, metal and gems until a Suspicious Scrap drops",
@@ -4824,7 +4834,7 @@
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
           "todo": [
-            "Enter the Dwarven Mines and read the King row",
+            "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
             "Wait near a Star Cult meeting start, or note the countdown",
             "During Mithril Gourmand, carry and deliver Tasty Mithril"
@@ -5544,12 +5554,12 @@
             "Press Tab: read visitors, pests",
             "Open Configure Plots",
             "Hover a plot ready to unlock",
-            "Compare a blocked plot"
+            "Compare a blocked plot", "Bind and press Show or hide plot borders"
           ],
           "judge": [
             "Garden card = tab visitors",
             "Next contest crops are right",
-            "Plot borders and numbers show",
+            "The plot borders key shows your plot",
             "Inventory plot map is right, a click teleports"
           ],
           "features": [
@@ -5573,7 +5583,7 @@
           "title": "Farm a crop",
           "todo": [
             "Go to a plot with a crop",
-            "Farm it for two minutes",
+            "Add Farming weight in /sbu hud", "Farm it for two minutes",
             "Then hold a wrong tool a moment",
             "Open Crop Milestones",
             "Add Crop Milestones to /tab, farm, read the widget"
@@ -5907,13 +5917,13 @@
           "title": "Lane-end reminders",
           "where": "Your Garden, a farm with several lanes",
           "todo": [
-            "Farm two lanes there and back",
+            "Turn on garden.lane_alerts.line", "Farm two lanes there and back",
             "Farm a third lane to its end",
             "Rewarp at the end of the last lane",
             "Farm a second farm of the same crop"
           ],
           "judge": [
-            "One line and sound shortly before the end",
+            "One line shortly before the end",
             "It names the right way to walk next",
             "No reminder while learning or paused",
             "Marker sits at the lane end",
@@ -6025,7 +6035,7 @@
           "todo": [
             "Farm with a Crop Fever tool until a fever starts",
             "Watch the panel until the fever ends",
-            "Open Ted's Harvest Feast menu if the event runs",
+            "Add Harvest Feast in /sbu hud, open Ted's menu if it runs",
             "Open its All Crops menu"
           ],
           "judge": [
@@ -6074,7 +6084,7 @@
           "id": "rare_crops",
           "title": "Rare crop drops",
           "todo": [
-            "Farm in farming armor until a RARE CROP line",
+            "Add Rare crops in /sbu hud", "Farm in farming armor until a RARE CROP line",
             "Relog and look at the card again"
           ],
           "judge": [
@@ -6149,7 +6159,7 @@
             "Hover Farming Stats, then click it",
             "Hover Wheat Fortune, then click it",
             "In /widget, show Farming Fortune and crop fortune",
-            "Farm 20 seconds, hold Left Alt",
+            "Add Fortune in /sbu hud, farm 20 seconds, hold Left Alt",
             "Open Desk, Crop Upgrades; then Anita",
             "Open the Pest Handbook infestation page"
           ],
@@ -6527,6 +6537,7 @@
           "title": "Room done line",
           "where": "Dungeon, any floor",
           "todo": [
+            "Set When a room is done to both",
             "Clear a room and stay in it",
             "Find all secrets in a room",
             "Leave a room just as its last mob dies",
@@ -7371,6 +7382,7 @@
           "id": "kuudra",
           "title": "Kuudra run",
           "todo": [
+            "Add the Kuudra history card in /sbu hud",
             "Play a Kuudra run",
             "Hold a pearl, aim at a supply pile with the marker",
             "Throw from three distances",
@@ -7426,6 +7438,7 @@
           "where": "Kuudra, then Vesuvius on the Crimson Isle",
           "optional": true,
           "todo": [
+            "Add the Kuudra profit card in /sbu hud",
             "Open your Emissary once so key prices are known",
             "Finish a run holding the run's key",
             "Open the Free Chest, then the Paid Chest",
@@ -7524,9 +7537,9 @@
             "Walk around for a minute"
           ],
           "judge": [
+            "Small line at 1 minute, banner at 20 seconds",
             "Rift time card matches the action bar",
-            "Compare with the sidebar timer if visible",
-            "Low time warning fires"
+            "Compare with the sidebar timer if visible"
           ],
           "features": [
             "rift-time"
@@ -8014,6 +8027,7 @@
           "title": "Winter gifts",
           "where": "Hub, Season of Jerry or December, stack of White Gifts",
           "todo": [
+            "Show the gifts card in /sbu hud",
             "Open Generow's menu once",
             "Gift one new player and one you gifted before",
             "Let someone open your gift and open one meant for you",
@@ -8086,6 +8100,7 @@
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
           "todo": [
+            "Show the Magic Find card in /sbu hud",
             "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
             "Follow the burrow markers",
@@ -8296,6 +8311,7 @@
           "title": "Diana odds",
           "where": "Hub, while Diana is mayor, Griffin out",
           "todo": [
+            "Show the Diana odds card in /sbu hud",
             "Open Stats & Equipment, hover Miscellaneous",
             "Note Tracking there with and without Fleece",
             "Dig burrows with the spade",
@@ -8362,6 +8378,7 @@
           "title": "Diana loot",
           "where": "Hub, while Diana is mayor, spade in hand",
           "todo": [
+            "Show the Diana loot card in /sbu hud",
             "Dig 20 burrows",
             "Kill the mobs you dig up",
             "Note a coin burrow and a treasure item"
@@ -8382,6 +8399,7 @@
           "title": "Diana history",
           "where": "Hub, while Diana is mayor",
           "todo": [
+            "Show the Diana loot card in /sbu hud",
             "Dig 10 burrows, then type /sbu diana",
             "Hold the details key and read the rows",
             "Open chat and click the card a few times",
@@ -8449,6 +8467,7 @@
           "where": "Any island during Hoppity's Hunt (Spring)",
           "todo": [
             "Record with /sbu record",
+            "Show the rabbit collection card in /sbu hud",
             "Open /cf and hover Hoppity's Collection",
             "Open Hoppity's Collection and page through two pages",
             "Find one Chocolate egg",
@@ -8497,6 +8516,7 @@
           "title": "Strays and Hitman",
           "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
           "todo": [
+            "Settings: Panel with strays and Hitman, on",
             "Record with /sbu record, then type /cf and wait for strays",
             "Click one stray, let another run away",
             "Hover the Rabbit Hitman item, then open it",
@@ -8521,6 +8541,7 @@
           "title": "Chocolate Factory upgrades",
           "where": "Anywhere: /cf on a profile with an upgrade left",
           "todo": [
+            "Settings: Line when the best upgrade is affordable, on",
             "Use an alt or early factory if yours is maxed",
             "Record with /sbu record, then type /cf",
             "Hover an employee you can promote",
@@ -8534,7 +8555,7 @@
             "Best upgrade matches the lowest payback",
             "Gain per second matches the lore change after promoting",
             "No panel, marks or card on a fully maxed factory",
-            "One chat line when an upgrade becomes affordable, no repeat",
+            "One line when an upgrade becomes affordable, no repeat",
             "Note the lines after PROMOTE and UPGRADE word for word",
             "Note the Time Tower line in the multiplier breakdown",
             "Note how an unemployed rabbit's hire line reads"
@@ -8587,6 +8608,7 @@
           "title": "Frozen Treasure tracker",
           "where": "Glacial Cave, Jerry's Workshop",
           "todo": [
+            "Show the Frozen Treasure card in /sbu hud",
             "Mine out three Frozen Treasures",
             "One with sacks on, one with a free inventory slot",
             "Mine ice with a Compact pickaxe until a proc"

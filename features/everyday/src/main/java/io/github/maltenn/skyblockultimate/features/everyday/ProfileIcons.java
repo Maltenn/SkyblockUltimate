@@ -30,11 +30,11 @@ public final class ProfileIcons implements Feature {
     public static final Setting<Boolean> IRONMAN = Setting.toggle(PREFIX + "ironman", true);
     public static final Setting<Boolean> BINGO = Setting.toggle(PREFIX + "bingo", true);
     public static final Setting<Boolean> STRANDED = Setting.toggle(PREFIX + "stranded", true);
-    public static final Setting<Boolean> PUBLIC = Setting.toggle(PREFIX + "public", true);
-    public static final Setting<Boolean> PARTY = Setting.toggle(PREFIX + "party", true);
-    public static final Setting<Boolean> GUILD = Setting.toggle(PREFIX + "guild", true);
-    public static final Setting<Boolean> COOP = Setting.toggle(PREFIX + "coop", true);
-    public static final Setting<Boolean> PRIVATE = Setting.toggle(PREFIX + "private", true);
+    public static final Setting<Boolean> PUBLIC = Setting.toggle(PREFIX + "public", true).more();
+    public static final Setting<Boolean> PARTY = Setting.toggle(PREFIX + "party", true).more();
+    public static final Setting<Boolean> GUILD = Setting.toggle(PREFIX + "guild", true).more();
+    public static final Setting<Boolean> COOP = Setting.toggle(PREFIX + "coop", true).more();
+    public static final Setting<Boolean> PRIVATE = Setting.toggle(PREFIX + "private", true).more();
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Long> REMEMBER = Setting.wholeNumber(PREFIX + "remember_minutes", 60, 0, 240);
 

@@ -20,15 +20,15 @@ import static io.github.maltenn.skyblockultimate.features.items.FairPrice.Level.
 public final class AuctionCompare implements Feature {
     private static final String PREFIX = "items.ah_compare.";
     public static final Setting<Boolean> SLOTS = Setting.toggle(PREFIX + "slots", true);
-    public static final Setting<Boolean> PERCENT_TEXT = Setting.toggle(PREFIX + "percent_text", true);
+    public static final Setting<Boolean> PERCENT_TEXT = Setting.toggle(PREFIX + "percent_text", true).more();
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
-    public static final Setting<Long> CHEAP_PERCENT = Setting.wholeNumber(PREFIX + "cheap_percent", 15, 5, 90);
-    public static final Setting<Long> OVER_PERCENT = Setting.wholeNumber(PREFIX + "over_percent", 25, 5, 500);
-    public static final Setting<Boolean> CLASSIC = Setting.toggle(PREFIX + "classic", true);
-    public static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true);
-    public static final Setting<Boolean> UPGRADES = Setting.toggle(PREFIX + "upgrades", true);
-    public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own", true);
+    public static final Setting<Long> CHEAP_PERCENT = Setting.wholeNumber(PREFIX + "cheap_percent", 15, 5, 90).main();
+    public static final Setting<Long> OVER_PERCENT = Setting.wholeNumber(PREFIX + "over_percent", 25, 5, 500).main();
+    public static final Setting<Boolean> CLASSIC = Setting.toggle(PREFIX + "classic", true).more();
+    public static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true).more();
+    public static final Setting<Boolean> UPGRADES = Setting.toggle(PREFIX + "upgrades", true).more();
+    public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own", true).more();
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 2, 1, 48);
@@ -334,7 +334,7 @@ public final class AuctionCompare implements Feature {
             if (buy) marks.put(button.slot(), marks.get(listing.slot()));
         }
         if (v.uncertain() || !remembered.warned().add(screen)) return;
-        if (settings.get(ALERT)) {
+        if (settings.get(ALERT) && screen == Screen.CONFIRM) {
             alerts.title("Overpriced +" + v.percent() + "%", 1.5);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         }

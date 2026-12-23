@@ -87,8 +87,7 @@ public final class PickaxeAbility implements Feature {
             if (now - announcedAt < SAME_READY) return;
             announcedAt = now;
             if (settings.get(READY_ALERT)) {
-                alerts.notice("minecraft:diamond_pickaxe", ability + " ready", 1.5);
-                alerts.sound(Alerts.Sound.PING);
+                alerts.line(ability + " ready", 2);
             }
         };
         context.own(chat.on(context.featureId(), USED, m -> {

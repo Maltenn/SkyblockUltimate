@@ -16,10 +16,10 @@ import java.util.*;
 public final class QueueEstimate implements Feature {
     private static final AcrossWarps<QueueBook> BOOKS = new AcrossWarps<>(QueueBook::new);
     static final Setting<Boolean> ENABLED = Setting.toggle("everyday.queue.enabled", true);
-    static final Setting<Boolean> CARD = Setting.toggle("everyday.queue.card", true);
-    static final Setting<Boolean> LINE = Setting.toggle("everyday.queue.ready_line", true);
-    static final Setting<Boolean> SOUND = Setting.toggle("everyday.queue.ready_sound", true);
-    static final Setting<Long> MIN_WAIT = Setting.wholeNumber("everyday.queue.min_wait", 30, 0, 600);
+    public static final Setting<Boolean> CARD = Setting.toggle("everyday.queue.card", true);
+    public static final Setting<Boolean> LINE = Setting.toggle("everyday.queue.ready_line", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle("everyday.queue.ready_sound", true);
+    public static final Setting<Long> MIN_WAIT = Setting.wholeNumber("everyday.queue.min_wait", 30, 0, 600);
 
     static final ValueKey<Long> POSITION = ValueKey.of("queue.position", Long.class);
     static final ValueKey<Long> ETA = ValueKey.of("queue.eta_seconds", Long.class);

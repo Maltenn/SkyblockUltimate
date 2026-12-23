@@ -21,8 +21,8 @@ final class CraftCostLines {
         String text = "Craft cost " + Format.coins(cost);
         if (saving > 0 && cost * 100 <= buy * count * (100 - threshold))
             text += " · saves " + Format.coins(saving);
-        lines.add(new TooltipLine(text, TooltipLine.AQUA));
-        if (profit > 0) lines.add(new TooltipLine("Craft & sell +" + Format.coins(profit), TooltipLine.GREEN));
+        lines.add(new TooltipLine(text, TooltipLine.AQUA, true));
+        if (profit > 0) lines.add(new TooltipLine("Craft & sell +" + Format.coins(profit), TooltipLine.GREEN, true));
         var normal = List.copyOf(lines);
         if (quote.rough()) detail(lines, "Rough · incomplete alternatives");
         if (quote.route() == CraftQuote.Route.NPC_SHOP) detail(lines, "NPC shop");

@@ -34,6 +34,8 @@ class SkyblockXpTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
+        settings.set(SkyblockXp.CHAT, "grouped");
+        settings.set(SkyblockXp.LEVEL_TITLE, true);
         game.services().triggers().listen(Id.of("skyblock_xp.gained"), gains::add);
         game.services().triggers().listen(Id.of("skyblock_xp.level_up"), levels::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
