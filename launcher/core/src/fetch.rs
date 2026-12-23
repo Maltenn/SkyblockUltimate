@@ -3,15 +3,31 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
+#[cfg(feature = "http")]
+use std::time::Duration;
 
 #[derive(Debug, thiserror::Error)]
 pub enum FetchError {
-    #[error("{url}: HTTP {status}")]
+    #[error("{}", refused(.url, *.status))]
     Status { url: String, status: u16, body: String },
-    #[error("{url}: {message}")]
+    #[error("Can't reach {}. Check your internet connection and try again. ({message})", host(.url))]
     Network { url: String, message: String },
     #[error("{url}: not available offline")]
     NotFound { url: String },
+}
+
+/// The server's name: enough for the player, and nothing from the rest of the address shows up.
+fn host(url: &str) -> &str {
+    url.split_once("://").map_or(url, |(_, rest)| rest).split('/').next().unwrap_or(url)
+}
+
+fn refused(url: &str, status: u16) -> String {
+    let host = host(url);
+    match status {
+        408 | 429 | 500.. => format!("{host} is busy or down right now ({status}). Try again in a few minutes."),
+        404 | 410 => format!("{host} doesn't have this file ({status}). Try again later."),
+        _ => format!("{host} refused the request ({status}). Try again later."),
+    }
 }
 
 impl FetchError {
@@ -19,6 +35,15 @@ impl FetchError {
         match self {
             FetchError::Status { status, .. } => Some(*status),
             _ => None,
+        }
+    }
+
+    /// Worth asking again: the connection broke, or the server is busy or down.
+    pub fn is_passing(&self) -> bool {
+        match self {
+            FetchError::Network { .. } => true,
+            FetchError::Status { status, .. } => matches!(status, 408 | 429 | 500..),
+            FetchError::NotFound { .. } => false,
         }
     }
 }
@@ -100,23 +125,32 @@ impl Fetcher for MemoryFetcher {
 #[cfg(feature = "http")]
 pub struct HttpFetcher {
     agent: ureq::Agent,
+    /// Waits before a GET that failed for a passing reason is sent again. A first install is
+    /// thousands of files; one dropped connection must not end it.
+    retries: Vec<Duration>,
 }
 
 #[cfg(feature = "http")]
 impl HttpFetcher {
     pub fn new(user_agent: &str) -> Self {
+        Self::with(user_agent, Duration::from_secs(30), vec![Duration::from_secs(1), Duration::from_secs(3)])
+    }
+
+    /// `silence` is how long a connection may bring nothing. There is no limit on a whole download: Java
+    /// and the game are large files, and a slow connection that keeps going gets there.
+    fn with(user_agent: &str, silence: Duration, retries: Vec<Duration>) -> Self {
         let config = ureq::Agent::config_builder()
             .user_agent(user_agent)
             .http_status_as_error(false)
-            .timeout_global(Some(std::time::Duration::from_secs(120)))
+            .timeout_resolve(Some(Duration::from_secs(15)))
+            .timeout_connect(Some(Duration::from_secs(15)))
+            .timeout_per_read(Some(silence))
+            .timeout_per_write(Some(silence))
             .build();
-        Self { agent: config.into() }
+        Self { agent: config.into(), retries }
     }
-}
 
-#[cfg(feature = "http")]
-impl Fetcher for HttpFetcher {
-    fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
+    fn once(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
         let url = request.url().to_string();
         let net = |e: ureq::Error| FetchError::Network { url: url.clone(), message: e.to_string() };
         let response = match request {
@@ -146,5 +180,107 @@ impl Fetcher for HttpFetcher {
         } else {
             Err(FetchError::Status { url, status, body: String::from_utf8_lossy(&body).chars().take(500).collect() })
         }
+    }
+}
+
+#[cfg(feature = "http")]
+impl Fetcher for HttpFetcher {
+    fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
+        let mut waits = self.retries.iter();
+        loop {
+            match self.once(request) {
+                Err(e) if e.is_passing() && matches!(request, Request::Get { .. }) => match waits.next() {
+                    Some(wait) => std::thread::sleep(*wait),
+                    None => return Err(e),
+                },
+                result => return result,
+            }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "http"))]
+mod tests {
+    use super::*;
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+
+    /// A server that gives one answer per connection, in order: raw bytes, each after a wait.
+    fn serve(answers: Vec<Vec<(u64, String)>>) -> (String, std::thread::JoinHandle<usize>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/file", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let mut served = 0;
+            for answer in answers {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut line = String::new();
+                while reader.read_line(&mut line).unwrap() > 2 {
+                    line.clear();
+                }
+                served += 1;
+                for (wait, text) in answer {
+                    std::thread::sleep(Duration::from_millis(wait));
+                    if stream.write_all(text.as_bytes()).is_err() {
+                        break;
+                    }
+                }
+            }
+            served
+        });
+        (url, server)
+    }
+
+    fn answer(status: &str, body: &str) -> Vec<(u64, String)> {
+        let len = body.len();
+        vec![(0, format!("HTTP/1.1 {status}\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n{body}"))]
+    }
+
+    fn fetcher(retries: usize) -> HttpFetcher {
+        HttpFetcher::with("test", Duration::from_millis(400), vec![Duration::from_millis(1); retries])
+    }
+
+    #[test]
+    fn a_slow_download_that_keeps_going_is_fine_but_silence_is_not() {
+        let mut slow = vec![(0, "HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\n".to_string())];
+        slow.extend((0..8).map(|_| (100, "x".to_string())));
+        let (url, server) = serve(vec![slow]);
+        assert_eq!(fetcher(0).get(&url).unwrap(), b"xxxxxxxx", "longer in all than one silence may be");
+        server.join().unwrap();
+
+        let silent = vec![
+            (0, "HTTP/1.1 200 OK\r\nContent-Length: 8\r\nConnection: close\r\n\r\nxx".to_string()),
+            (1500, "xxxxxx".to_string()),
+        ];
+        let (url, server) = serve(vec![silent]);
+        assert!(matches!(fetcher(0).get(&url), Err(FetchError::Network { .. })));
+        server.join().unwrap();
+    }
+
+    #[test]
+    fn broken_connections_and_busy_servers_are_asked_again() {
+        let cut = vec![(0, "HTTP/1.1 200 OK\r\nContent-Length: 10\r\nConnection: close\r\n\r\nhal".to_string())];
+        let (url, server) = serve(vec![cut, answer("503 Busy", ""), answer("200 OK", "whole file")]);
+        assert_eq!(fetcher(2).get(&url).unwrap(), b"whole file");
+        assert_eq!(server.join().unwrap(), 3);
+
+        let (url, server) = serve(vec![answer("404 Not Found", "")]);
+        assert_eq!(fetcher(2).get(&url).unwrap_err().status(), Some(404));
+        assert_eq!(server.join().unwrap(), 1, "a missing file is not asked for again");
+
+        let (url, server) = serve(vec![answer("500 Oops", "")]);
+        let form = Request::PostForm { url, form: vec![("code".into(), "c".into())] };
+        assert_eq!(fetcher(2).send(&form).unwrap_err().status(), Some(500));
+        assert_eq!(server.join().unwrap(), 1, "a sign-in step is never sent twice");
+    }
+
+    #[test]
+    fn errors_are_plain_and_name_only_the_server() {
+        let url = "https://cdn.example/data/a%20b.jar?token=secret".to_string();
+        let busy = FetchError::Status { url: url.clone(), status: 429, body: "x".into() }.to_string();
+        assert_eq!(busy, "cdn.example is busy or down right now (429). Try again in a few minutes.");
+        let offline = FetchError::Network { url, message: "dns".into() }.to_string();
+        assert!(offline.starts_with("Can't reach cdn.example. Check your internet connection"));
+        assert!(!busy.contains("secret") && !offline.contains("secret"));
     }
 }
