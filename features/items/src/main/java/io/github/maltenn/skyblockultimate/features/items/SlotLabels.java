@@ -175,6 +175,7 @@ final class SlotLabels {
                     ? community(slot, menu) : Optional.empty();
             case "bazaar_item" -> byTitle(slot, menu.title(), settings).or(() ->
                     book(slot, settings));
+            case "brewing_stand" -> settings.get(SlotText.BREWING) ? BrewingStand.label(slot) : Optional.empty();
             case "bazaar_category" -> book(slot, settings);
             case Menu.UNKNOWN, "bestiary" -> byTitle(slot, menu.title(), settings);
             default -> Optional.empty();
@@ -355,7 +356,7 @@ final class SlotLabels {
         return null;
     }
 
-    private static Matcher match(TextPattern pattern, String input) {
+    static Matcher match(TextPattern pattern, String input) {
         if (pattern.anchor().isPresent() && !input.contains(pattern.anchor().get())) return null;
         Matcher matcher = pattern.compiled().matcher(input.strip());
         return matcher.matches() ? matcher : null;

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
+import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -150,6 +151,8 @@ public final class MenuTypes {
             verified("enchant_item", "Enchant Item", "Enchant Item"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("anvil", "Anvil", "Anvil"),
+            /* Source: SkyHanni BrewingStandOverlay.kt; OBSERVED */
+            observed("brewing_stand", "SkyHanni BrewingStandOverlay.kt", "Brewing Stand", "Brewing Stand"),
             /* Source: SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java; OBSERVED (pattern in GuardMenus) */
             new Type("salvage", GuardMenus.SALVAGE, Confidence.OBSERVED, "SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java"),
             /* Source: SkyHanni TradeValue.kt; OBSERVED (pattern in GuardMenus) */
@@ -194,8 +197,9 @@ public final class MenuTypes {
             observed("lift", "SkyHanni DeepCavernsGuide.kt", "Lift", "Lift"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
-            /* Source: live recording 2026-12-14; VERIFIED */
-            verified("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),
+            /* Source: SkyHanni HarpFeatures.kt harp.inventory; OBSERVED (one song recorded) */
+            observed("harp", "SkyHanni HarpFeatures.kt harp.inventory", "Harp - ?(?<detail>.*)",
+                    "Harp - Amazing Grace", "Harp - Hymn to the Joy"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("loadouts", paged("Loadouts?"), "(1/3) Loadouts", "(2/3) Loadouts", "(1/3) Loadout"),
             /* Source: live recording 2026-12-14; VERIFIED */
@@ -223,6 +227,12 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
+        catalog.observed("SkyHanni CityProjectFeatures.kt", CityProjectPatterns.PROJECT, CityProjectPatterns.OPEN,
+                CityProjectPatterns.READY, CityProjectPatterns.COMPLETE, CityProjectPatterns.AGAIN,
+                CityProjectPatterns.SOON, CityProjectPatterns.TIME, CityProjectPatterns.BITS);
+        catalog.observed("SkyHanni LoreCostUtils.kt", CityProjectPatterns.HEADER);
+        catalog.observed("SkyHanni SlayerApi.kt", CityProjectPatterns.FIGHT);
+        catalog.unverified(CityProjectPatterns.COST);
         catalog.observed("SkyHanni CalendarApi.kt", MenuItemPatterns.CALENDAR_DAY);
         catalog.observed("Skyblocker DateCalculatorTooltip.java, SkyHanni CalendarApi.kt, Marc calendar recordings",
                 MenuItemPatterns.CALENDAR_TIMER);

@@ -90,11 +90,12 @@ public final class ChatFilters implements Feature {
     public static final Category METAL = category("metal", false,
             Set.of("crystal_hollows"), Set.of(), FilterPatterns.METAL);
     public static final Category SPADE = category("spade", false, Set.of("hub"), Set.of(), FilterPatterns.SPADE);
+    public static final Category RADIO = category("radio", false, FilterPatterns.RADIO);
 
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
-            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE);
+            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -150,6 +151,8 @@ public final class ChatFilters implements Feature {
     public static final Setting<Boolean> SPADE_ON = SPADE.setting();
     public static final Setting<String> ROUTE_METAL = METAL.route();
     public static final Setting<String> ROUTE_SPADE = SPADE.route();
+    public static final Setting<Boolean> RADIO_ON = RADIO.setting();
+    public static final Setting<String> ROUTE_RADIO = RADIO.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
@@ -206,13 +209,17 @@ public final class ChatFilters implements Feature {
         });
         context.scheduler().every(5, desk::flush);
         FilterCounts counts = new FilterCounts();
+        RadioSignal radio = new RadioSignal();
         context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
             boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
                     && MetalPatterns.PICKUP.compiled().matcher(line).matches();
             pickupUntil = Long.MIN_VALUE;
+            // Read with the category off too, so switching it on does not lose the current state.
+            boolean radioDropped = radio.dropped(line);
             var hit = pickup ? Optional.of(METAL) : match(line, settings, island);
             if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
             Category category = hit.get();
+            if (category == RADIO && radioDropped) return ChatFilter.Decision.KEEP;
             if (category == METAL && !pickup) pickupUntil = clock.millis() + 1000;
             counts.hide(category.id(), line);
             String destination = settings.get(category.route());

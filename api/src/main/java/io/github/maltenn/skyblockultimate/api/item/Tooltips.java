@@ -16,6 +16,36 @@ import java.util.Optional;
  */
 @Experimental
 public interface Tooltips {
+    /** Veto only the hovered menu slot's tooltip. The item path is the live vanilla registry
+     * path without its namespace. Player inventory slots and input are never filtered. */
+    @Experimental
+    @FunctionalInterface
+    interface MenuFilter {
+        boolean hide(Menu menu, int slot, String itemPath);
+    }
+
+    /** Optional on platforms without a slot tooltip hook. */
+    @Experimental
+    default Subscription hideMenu(Id owner, MenuFilter filter) {
+        return () -> {};
+    }
+
+    /** Localized vanilla name without its numeral, including stored book enchantments. */
+    @Experimental
+    record VanillaEnchant(String name, int level, boolean singleLevel) { }
+
+    @Experimental
+    @FunctionalInterface
+    interface EnchantRule {
+        /** Return entries duplicated in the visible lore. Cached until the stack or rules change. */
+        java.util.Set<VanillaEnchant> hide(List<String> lore, List<VanillaEnchant> vanilla);
+    }
+
+    @Experimental
+    default Subscription filterEnchantments(Id owner, EnchantRule rule) {
+        return () -> { };
+    }
+
     /** Registers a lore writer only for stacks carrying a dye colour. */
     @Experimental
     default Subscription rewriteColored(Id owner, ColorRewriter rewriter) {

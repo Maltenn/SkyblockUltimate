@@ -223,6 +223,14 @@ final class FilterPatterns {
             "[70] [VIP] Tecnoisnoob: SELLING REJUVENATE 5 Book on ah!",
             "[144] [VIP] Benyyy_: Hey, Visit my Island, i spent lots of time to build it! I also made donate room! <<<<<<<<<<<<<<<<<<<");
 
+    /** Source: SkyHanni ChatFilter.kt, SkyOcean BlazetekkHider.kt; OBSERVED */
+    static final TextPattern RADIO = TextPattern.anchored("chat.filter.radio", "Your radio ",
+            "Your radio (?:(?<weak>is weak\\. Find another enjoyer to boost it\\.)|(?<strong>signal is strong!)"
+                    + "|(?<lost>lost signal\\. There's too many enjoyers on this channel\\.))",
+            "Your radio is weak. Find another enjoyer to boost it.",
+            "Your radio signal is strong!",
+            "Your radio lost signal. There's too many enjoyers on this channel.");
+
     static final TextPattern UNCOVERED = PayoutPatterns.FOUND;
     static final TextPattern PICKED = PayoutPatterns.PICKED;
     static final TextPattern LOOTED = PayoutPatterns.LOOTED;
@@ -232,5 +240,5 @@ final class FilterPatterns {
 
     static final List<TextPattern> ALL = List.of(TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF,
             GUILD_EXP, SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE,
-            ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER, METAL, SPADE);
+            ACHIEVEMENTS, BLANK_LINES, ADS, UNCOVERED, PICKED, LOOTED, POWER, METAL, SPADE, RADIO);
 }
