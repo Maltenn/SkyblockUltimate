@@ -67,6 +67,17 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 42 | kuudra-crate-priority | Supply crate priority by pre spot | #836 | done: PR #842 |
 | 43 | item-wand-preview | Builder's Wand placement preview | #834 | done: PR #842 |
 | 44 | diana-crown | Crown of Avarice event statistics | #835 | done: PR #842 |
+| 45 | backend-client | Backend client in the mod, off by default (brief backend-client.md; platform: needs the client game test, one per run, nothing is deployed) | #99 | next |
+| 46 | cost2-everyday | Second own-cost review of features/everyday, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-everyday.md, one per run at most two) | open one | next |
+| 47 | cost2-items | Second own-cost review of features/items, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-items.md, one per run at most two) | open one | next |
+| 48 | cost2-world | Second own-cost review of features/world, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-world.md, one per run at most two) | open one | next |
+| 49 | cost2-combat | Second own-cost review of features/combat, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-combat.md, one per run at most two) | open one | next |
+| 50 | cost2-dungeons | Second own-cost review of features/dungeons, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-dungeons.md, one per run at most two) | open one | next |
+| 51 | cost2-garden | Second own-cost review of features/garden, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-garden.md, one per run at most two) | open one | next |
+| 52 | cost2-mining | Second own-cost review of features/mining, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-mining.md, one per run at most two) | open one | next |
+| 53 | cost2-fishing | Second own-cost review of features/fishing, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-fishing.md, one per run at most two) | open one | next |
+| 54 | cost2-foraging | Second own-cost review of features/foraging, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-foraging.md, one per run at most two) | open one | next |
+| 55 | cost2-performance | Second own-cost review of features/performance, for what landed since the first (Marc, 2026-12-22: keep optimizing; brief cost2-performance.md, one per run at most two) | open one | next |
 
 ## Milestones
 
