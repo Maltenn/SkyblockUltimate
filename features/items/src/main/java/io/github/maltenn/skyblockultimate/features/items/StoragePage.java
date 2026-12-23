@@ -11,16 +11,23 @@ import java.util.OptionalDouble;
 import java.util.function.Function;
 
 record StoragePage(PageId id, String title, int size, List<Slot> slots, long seenMillis) {
+    /** A tooltip longer than this is cut, so one odd item cannot fill the file. */
+    private static final int TIP_LINES = 80;
+    private static final int TIP_CHARS = 6_000;
+
     /**
      * @param details what only the full item tells, empty until it was read
+     * @param tip the tooltip as the game wrote it, with colour codes and the name first; empty on pages
+     *     saved before tooltips were kept
      */
     record Slot(int index, String itemId, Optional<String> skyblockId, int count, String name, boolean soulbound,
-            Optional<Details> details) {
+            Optional<Details> details, List<String> tip) {
         Slot(int index, String itemId, Optional<String> skyblockId, int count, String name) {
-            this(index, itemId, skyblockId, count, name, false, Optional.empty());
+            this(index, itemId, skyblockId, count, name, false, Optional.empty(), List.of());
         }
 
         Slot {
+            tip = cut(tip);
             if (name.length() > 64) {
                 name = name.substring(0, Character.isHighSurrogate(name.charAt(63)) ? 63 : 64);
             }
@@ -31,7 +38,32 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
         }
 
         Slot with(Optional<Details> details) {
-            return new Slot(index, itemId, skyblockId, count, name, soulbound, details);
+            return new Slot(index, itemId, skyblockId, count, name, soulbound, details, tip);
+        }
+
+        /** What to draw it with: pets share the id {@code PET}, their price key tells which one it is. */
+        String icon() {
+            return details.map(Details::priceKey).filter(key -> skyblockId.filter("PET"::equals).isPresent()
+                            && key.indexOf(';') > 0).map(key -> "PET:" + key.substring(0, key.indexOf(';')))
+                    .or(this::skyblockId).orElse(itemId);
+        }
+
+        /** The name in its colours. */
+        String title() {
+            return tip.isEmpty() ? name : tip.getFirst();
+        }
+
+        List<String> lore() {
+            return tip.isEmpty() ? tip : tip.subList(1, tip.size());
+        }
+
+        private static List<String> cut(List<String> lines) {
+            int chars = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                chars += lines.get(i).length();
+                if (i == TIP_LINES || chars > TIP_CHARS) return List.copyOf(lines.subList(0, i));
+            }
+            return List.copyOf(lines);
         }
 
         boolean sameItem(Slot other) {
@@ -48,6 +80,10 @@ record StoragePage(PageId id, String title, int size, List<Slot> slots, long see
 
     StoragePage {
         slots = List.copyOf(slots);
+    }
+
+    StoragePage seenAt(long millis) {
+        return new StoragePage(id, title, size, slots, millis);
     }
 
     int used() { return slots.size(); }

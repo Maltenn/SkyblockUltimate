@@ -650,7 +650,7 @@ and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_to
 [Storage previews](prices.md#backpack-and-ender-chest-previews-379) publish
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
-with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+with `kind` (`ender_chest`, `backpack` or `rift_storage`), `page`, `used`, `free` and `full`.
 Add-ons read the items themselves from the experimental `StorageStock.STOCK`.
 
 [Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,

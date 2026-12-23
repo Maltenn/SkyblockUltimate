@@ -75,6 +75,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
@@ -107,6 +108,7 @@ import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
@@ -191,6 +193,7 @@ public final class StandardServices {
     private MarkEditor markEditor;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
+    private final MenuSearchState menuSearch = new MenuSearchState();
     private final SignSuggestionRegistry signSuggestions;
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
@@ -516,6 +519,8 @@ public final class StandardServices {
         services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
+        menuSearch.onChange(menuPanels::refresh);
+        services.register(MenuSearch.class, menuSearch);
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
         services.register(SignSuggestions.class, signSuggestions);
         textInputs = new TextInputRegistry(kernel.clientThread(), errors);
@@ -716,6 +721,10 @@ public final class StandardServices {
     }
 
     public RecipeRegistry recipes() { return recipes; }
+
+    public MenuSearchState menuSearch() {
+        return menuSearch;
+    }
 
     public MenuPanelRegistry menuPanels() {
         return menuPanels;

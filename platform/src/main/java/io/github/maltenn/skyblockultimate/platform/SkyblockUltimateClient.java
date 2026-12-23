@@ -347,7 +347,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud));
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud,
+                        command -> commandKeys.sender.send(command, "Menu", "")));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         ChatPeekHook.register(keyCategory);
@@ -599,7 +600,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // After the slot overlays, so the search fades out decorated slots too.
         menuButtons = new MenuButtonsHost(services.menuButtons(),
                 commandKeys.sender, () -> session.context().onSkyblock());
-        menuExtras = new MenuExtras(menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
+        menuExtras = new MenuExtras(services.menuSearch(), menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
