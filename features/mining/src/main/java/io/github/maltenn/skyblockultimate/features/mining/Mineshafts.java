@@ -56,7 +56,7 @@ public final class Mineshafts implements Feature {
     public static final Setting<Boolean> ENABLE_PITY = Setting.toggle("mining.mineshaft.pity", true);
     public static final Setting<Boolean> PITY_ALERT = Setting.toggle("mining.mineshaft.pity_alert", true);
     public static final Setting<String> PITY_STEPS = Setting.text("mining.mineshaft.pity_steps", "90");
-    public static final Setting<String> MODE = Setting.choice("mining.mineshaft.direction", "auto", "auto", "progress", "remaining");
+    public static final Setting<String> MODE = Setting.choice("mining.mineshaft.direction", "auto", "auto", "progress", "remaining").more();
     public static final Setting<String> WEIGHTS = Setting.text("mining.mineshaft.weights", PityModel.DEFAULTS);
     public static final Setting<Long> STALE_MINUTES = Setting.wholeNumber("mining.mineshaft.stale_minutes", 30, 1, 1440);
     public static final Setting<Long> PORTAL_SECONDS = Setting.wholeNumber("mining.mineshaft.portal_seconds", 30, 10, 120);
@@ -65,8 +65,8 @@ public final class Mineshafts implements Feature {
     public static final Setting<Long> CAVE_IN_SECONDS = Setting.wholeNumber("mining.mineshaft.cave_in_seconds", 60, 10, 300);
     public static final Setting<Long> CAVE_IN_WARN = Setting.wholeNumber("mining.mineshaft.cave_in_warn", 15, 0, 55);
     public static final Setting<Boolean> CAVE_IN_ALERT = Setting.toggle("mining.mineshaft.cave_in_alert", false);
-    public static final Setting<Boolean> CAVE_IN_CHAT = Setting.toggle("mining.mineshaft.cave_in_chat", false);
-    public static final Setting<Boolean> COUNT_BREAKS = Setting.toggle("mining.mineshaft.count_breaks", false);
+    public static final Setting<Boolean> CAVE_IN_CHAT = Setting.toggle("mining.mineshaft.cave_in_chat", false).more();
+    public static final Setting<Boolean> COUNT_BREAKS = Setting.toggle("mining.mineshaft.count_breaks", false).more();
 
     private ValuePublisher<Long> pity;
     private ValuePublisher<Long> pityMax;

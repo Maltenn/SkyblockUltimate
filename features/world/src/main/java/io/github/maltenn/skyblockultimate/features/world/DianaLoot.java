@@ -30,8 +30,8 @@ public final class DianaLoot implements Feature {
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 15);
     public static final Setting<Boolean> LOOT_SHARE = Setting.toggle(PREFIX + "loot_share", true);
     public static final Setting<Boolean> BURROW_COINS = Setting.toggle(PREFIX + "burrow_coins", true);
-    public static final Setting<Boolean> SCAVENGER = Setting.toggle(PREFIX + "scavenger", true);
-    public static final Setting<Boolean> CROWN = Setting.toggle(PREFIX + "crown_coins_profit", false);
+    public static final Setting<Boolean> SCAVENGER = Setting.toggle(PREFIX + "scavenger", true).more();
+    public static final Setting<Boolean> CROWN = Setting.toggle(PREFIX + "crown_coins_profit", false).more();
     public static final Setting<Long> PAUSE = Setting.wholeNumber(PREFIX + "pause_after", 2, 1, 60);
     public static final Setting<String> EXTRA = Setting.text(PREFIX + "extra_items", "");
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "drop_line", false);

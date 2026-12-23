@@ -45,12 +45,12 @@ public final class FossilProfit implements Feature {
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
     public static final Setting<Long> HOVER_MIN = Setting.wholeNumber(PREFIX + "hover_min", 20_000, 0, 1_000_000);
     public static final Setting<String> SCRAP_PRICE = Setting.choice(PREFIX + "scrap_price", "buy", "buy", "sell", "free");
-    public static final Setting<String> DUST_VALUE = Setting.choice(PREFIX + "dust_value", "scrap", "scrap", "none");
+    public static final Setting<String> DUST_VALUE = Setting.choice(PREFIX + "dust_value", "scrap", "scrap", "none").more();
     public static final Setting<Double> POWDER_COINS = Setting.number(PREFIX + "powder_coins", 0, 0, 1000);
     public static final Setting<Long> VALUABLE = Setting.wholeNumber(PREFIX + "valuable", 1_000_000, 0, 1_000_000_000);
     public static final Setting<Boolean> VALUABLE_ALERT = Setting.toggle(PREFIX + "valuable_alert", true);
     public static final Setting<Boolean> FOSSIL_ALERT = Setting.toggle(PREFIX + "fossil_alert", false);
-    public static final Setting<Boolean> ONLY_CENTER = Setting.toggle(PREFIX + "only_center", false);
+    public static final Setting<Boolean> ONLY_CENTER = Setting.toggle(PREFIX + "only_center", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
 
     static final ValueKey<Long> PROFIT = ValueKey.of("mining.fossil_profit", Long.class);

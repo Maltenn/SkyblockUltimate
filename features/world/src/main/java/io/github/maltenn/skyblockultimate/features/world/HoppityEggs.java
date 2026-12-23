@@ -21,7 +21,7 @@ public final class HoppityEggs implements Feature {
     private static final String PREFIX = "world.hoppity_eggs.";
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
-    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15);
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
     public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false);
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);

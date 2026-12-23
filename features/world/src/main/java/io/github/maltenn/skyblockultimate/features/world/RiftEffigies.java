@@ -44,15 +44,15 @@ public final class RiftEffigies implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Long> SOON_SECONDS = Setting.wholeNumber(PREFIX + "soon_seconds", 0, 0, 600);
+    public static final Setting<Long> SOON_SECONDS = Setting.wholeNumber(PREFIX + "soon_seconds", 0, 0, 600).main();
     public static final Setting<Long> RESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "respawn_minutes", 20, 1, 60);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
-    public static final Setting<Boolean> HIDE_BROKEN = Setting.toggle(PREFIX + "hide_broken", false);
+    public static final Setting<Boolean> HIDE_BROKEN = Setting.toggle(PREFIX + "hide_broken", false).more();
     public static final Setting<String> COLOR_STANDING = Setting.text(PREFIX + "color_standing", "FFFF687A");
     public static final Setting<String> COLOR_BROKEN = Setting.text(PREFIX + "color_broken", "80A9B1D6");
     public static final Setting<String> COLOR_DUE = Setting.text(PREFIX + "color_due", "FFFFCD65");
     public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "80FFFFFF");
-    public static final Setting<Boolean> FORGET = Setting.toggle(PREFIX + "forget", false);
+    public static final Setting<Boolean> FORGET = Setting.toggle(PREFIX + "forget", false).more();
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
     static final ValueKey<Long> STANDING = ValueKey.of("world.effigies_standing", Long.class);

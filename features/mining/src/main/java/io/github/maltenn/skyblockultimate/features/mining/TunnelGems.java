@@ -49,7 +49,7 @@ public final class TunnelGems implements Feature {
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 6, 1, 20);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 96, 16, 256);
     public static final Setting<Long> RECENT_SECONDS = Setting.wholeNumber(ID + ".recent_seconds", 60, 0, 600);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
 

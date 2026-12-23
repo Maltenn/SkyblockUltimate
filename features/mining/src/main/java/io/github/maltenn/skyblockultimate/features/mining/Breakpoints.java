@@ -39,9 +39,9 @@ public final class Breakpoints implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> TOOL_ONLY = Setting.toggle(ID + ".tool_only", true);
     public static final Setting<Long> SPEED_OVERRIDE = Setting.wholeNumber(ID + ".speed_override", 0, 0, 100000);
-    public static final Setting<Boolean> PROFESSIONAL = Setting.toggle(ID + ".professional", true);
-    public static final Setting<Boolean> LAPIDARY = Setting.toggle(ID + ".lapidary", true);
-    public static final Setting<Boolean> STRONG_ARM = Setting.toggle(ID + ".strong_arm", true);
+    public static final Setting<Boolean> PROFESSIONAL = Setting.toggle(ID + ".professional", true).more();
+    public static final Setting<Boolean> LAPIDARY = Setting.toggle(ID + ".lapidary", true).more();
+    public static final Setting<Boolean> STRONG_ARM = Setting.toggle(ID + ".strong_arm", true).more();
     public static final Setting<Long> PING_TICKS = Setting.wholeNumber(ID + ".ping_ticks", 0, 0, 4);
     public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert_breakpoint", false);
 

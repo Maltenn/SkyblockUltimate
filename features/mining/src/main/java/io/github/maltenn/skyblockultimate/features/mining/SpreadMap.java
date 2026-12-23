@@ -43,11 +43,11 @@ public final class SpreadMap implements Feature {
     private static final String ID = "mining.spread_map";
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "umber_tungsten",
             "umber_tungsten", "umber", "tungsten");
-    public static final Setting<String> COUNT = Setting.choice(ID + ".count", "touching", "touching", "faces");
+    public static final Setting<String> COUNT = Setting.choice(ID + ".count", "touching", "touching", "faces").more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 6, 3, 8);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 40, 5, 120);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 30, 10, 80);
-    public static final Setting<Boolean> SHOW_REST = Setting.toggle(ID + ".show_rest", false);
+    public static final Setting<Boolean> SHOW_REST = Setting.toggle(ID + ".show_rest", false).more();
     public static final Setting<Boolean> PICK = Setting.toggle(ID + ".pick", true);
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(ID + ".linger_seconds", 10, 2, 60);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);

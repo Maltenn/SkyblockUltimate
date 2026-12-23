@@ -35,10 +35,10 @@ public final class AreaWalls implements Feature {
     public static final Setting<Boolean> LINES = Setting.toggle(ID + ".lines", true);
     public static final Setting<Boolean> FILL = Setting.toggle(ID + ".fill", false);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
-    public static final Setting<Boolean> FLOOR = Setting.toggle(ID + ".floor", true);
+    public static final Setting<Boolean> FLOOR = Setting.toggle(ID + ".floor", true).more();
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(ID + ".nucleus", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 8, 4, 48);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
 

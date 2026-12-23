@@ -32,9 +32,9 @@ public final class RiftTimite implements Feature {
     public static final Setting<Boolean> EXPIRY = Setting.toggle(PREFIX + "expiry", true);
     public static final Setting<Long> WARN = Setting.wholeNumber(PREFIX + "warn", 6, 1, 30);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 6, 32);
-    public static final Setting<Boolean> OWN_TOOL = Setting.toggle(PREFIX + "own_tool", true);
+    public static final Setting<Boolean> OWN_TOOL = Setting.toggle(PREFIX + "own_tool", true).more();
     public static final Setting<Boolean> HIGHLITE_LINE = Setting.toggle(PREFIX + "highlite_line", true);
-    public static final Setting<String> FORGET = Setting.choice(PREFIX + "forget", "off", "off", "all");
+    public static final Setting<String> FORGET = Setting.choice(PREFIX + "forget", "off", "off", "all").more();
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.timite_active", Boolean.class);

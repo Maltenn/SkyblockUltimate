@@ -44,10 +44,10 @@ public final class DianaShare implements Feature {
     private static final String PREFIX = "world.diana_share.";
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
     public static final Setting<String> TOKEN = Setting.text(PREFIX + "token", "!inq");
-    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false);
+    public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false).more();
     public static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "party",
             "party", "guild", "co-op", "all");
-    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false).more();
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);

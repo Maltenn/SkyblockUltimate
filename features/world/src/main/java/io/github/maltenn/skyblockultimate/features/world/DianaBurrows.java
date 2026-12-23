@@ -51,29 +51,29 @@ import java.util.StringJoiner;
 public final class DianaBurrows implements Feature {
     private static final String PREFIX = "world.diana_burrows.";
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
-    public static final Setting<Boolean> OPEN_FACES = Setting.toggle(PREFIX + "open_faces", true);
-    public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false);
+    public static final Setting<Boolean> OPEN_FACES = Setting.toggle(PREFIX + "open_faces", true).more();
+    public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false).more();
     public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true);
+    public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true).more();
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
-    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false).more();
     public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 10, 1, 30);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false).more();
     public static final Setting<String> COLOR_START = Setting.text(PREFIX + "color_start", "");
     public static final Setting<String> COLOR_MOB = Setting.text(PREFIX + "color_mob", "");
     public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
     public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
 
-    public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true);
+    public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true).more();
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
 
-    public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true);
-    public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true);
+    public static final Setting<Boolean> CHAIN_STEP = Setting.toggle(PREFIX + "chain_step", true).more();
+    public static final Setting<Boolean> CHAIN_END = Setting.toggle(PREFIX + "chain_end", true).more();
     public static final Setting<String> COLOR_CHAIN_END = Setting.text(PREFIX + "color_chain_end", "");
     static final int CHAIN_END_COLOUR = 0xFF7DCFFF;
 
@@ -99,7 +99,7 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Boolean> nextEnd;
     private Subscription expiry;
     private SpadeGuesser guesser;
-    public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true);
+    public static final Setting<Boolean> CAST_ADVICE = Setting.toggle(PREFIX + "cast_advice", true).more();
     static final ValueKey<String> CAST_FROM = ValueKey.of("diana.cast_from", String.class);
     private final SpadeAdvice advice = new SpadeAdvice();
     private ValuePublisher<String> castFrom;
@@ -130,9 +130,9 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Long> known, start, mob, treasure, distance;
     private ValuePublisher<String> next;
     private String hint;
-    public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks");
-    public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true);
-    public static final Setting<Boolean> ROUTE_AGE = Setting.toggle(PREFIX + "route_age", true);
+    public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks").more();
+    public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true).more();
+    public static final Setting<Boolean> ROUTE_AGE = Setting.toggle(PREFIX + "route_age", true).more();
     public static final Setting<Long> ROUTE_AGE_FREE = Setting.wholeNumber(PREFIX + "route_age_free", 60, 0, 600);
     public static final Setting<Long> ROUTE_AGE_DOUBLE = Setting.wholeNumber(PREFIX + "route_age_double", 180, 30, 1800);
     public static final Setting<String> ROUTE = Setting.choice(PREFIX + "route", "planned", "planned", "nearest");
@@ -142,8 +142,8 @@ public final class DianaBurrows implements Feature {
     public static final Setting<Long> ROUTE_WARP_MIN = Setting.wholeNumber(PREFIX + "route_warp_min", 60, 0, 300);
     public static final Setting<Long> ROUTE_GAIN = Setting.wholeNumber(PREFIX + "route_gain", 10, 0, 50);
     public static final Setting<Long> ROUTE_MIN_GAIN = Setting.wholeNumber(PREFIX + "route_min_gain", 10, 0, 100);
-    public static final Setting<Boolean> CHAIN_END_LAST = Setting.toggle(PREFIX + "chain_end_last", true);
-    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true);
+    public static final Setting<Boolean> CHAIN_END_LAST = Setting.toggle(PREFIX + "chain_end_last", true).more();
+    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true).more();
     static final ValueKey<Long> ROUTE_STOPS = ValueKey.of("diana.route_stops", Long.class);
     static final ValueKey<Long> ROUTE_LENGTH = ValueKey.of("diana.route_length", Long.class);
     static final ValueKey<String> ROUTE_WARP = ValueKey.of("diana.route_warp", String.class);
