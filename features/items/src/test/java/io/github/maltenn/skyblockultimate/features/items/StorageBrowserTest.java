@@ -391,4 +391,43 @@ class StorageBrowserTest {
         assertTrue(card().isBlank());
         assertFalse(game.services().modCommands().run("storage").done());
     }
+
+    @Test
+    void lockedSlotsAreNoPagesWhateverItemShowsThem() {
+        three();
+        for (String item : List.of("gray_dye", "red_dye")) {
+            open("Storage", icon(10, "Ender Chest Page 2"), icon(30, "Backpack Slot 4"),
+                    new SlotItem(31, "minecraft:" + item, null, 1, GameText.of("Locked Backpack Slot 5"), List.of()));
+            type("terminator");
+            assertFalse(card().contains("never opened"), card());
+            open("Ender Chest (2/9)", diamonds(9, 32));
+            type("");
+            assertEquals(Set.of("backpack 4"), commands());
+        }
+    }
+
+    @Test
+    void alphaKeepsItsOwnPagesOfTheSameProfile() {
+        three();
+        for (String network : List.of("ALPHA", "PRODUCTION")) {
+            game.accept(new Facts.Connection(true));
+            game.accept(new Facts.HypixelHello(network));
+            game.accept(new Facts.Location("mini" + ++server, "SKYBLOCK", null, "hub", null));
+            game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+            game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE + 1), false));
+            game.ticks(20);
+            command("");
+            assertEquals(network.equals("ALPHA") ? "§fNothing seen yet" : "§fEnder Chest 2",
+                    screen.items().getFirst().name());
+            screen.closed();
+            screen = null;
+            if (network.equals("ALPHA")) {
+                open("Ender Chest (2/9)", diamonds(9, 1));
+                close();
+            }
+        }
+        type("diamond");
+        open("Storage", icon(10, "Ender Chest Page 2"));
+        has(card(), "129 found");
+    }
 }

@@ -199,7 +199,7 @@ final class StorageStore {
             var id = StorageLayout.pageAt(icon.slot()).orElse(null);
             if (id == null) continue;
             if (!StorageLayout.noPage(icon)) {
-                changed |= !pages.containsKey(id) && unseen.add(id);
+                changed |= !pages.containsKey(id) && (StorageLayout.named(icon) ? unseen.add(id) : unseen.remove(id));
             } else if (pages.remove(id) != null) {
                 tracker.removeLabel(id.key());
                 changed = true;

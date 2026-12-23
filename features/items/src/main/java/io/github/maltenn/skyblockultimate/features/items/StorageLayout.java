@@ -105,10 +105,16 @@ final class StorageLayout {
     /**
      * Whether an overview icon stands for no page (locked, or no backpack in the slot). Live
      * /storage (2026-12-17 playtest) shows unlocked Ender Chest pages as purple panes named
-     * "Ender Chest Page N", so a pane only means "no page" when its name is not a page's.
+     * "Ender Chest Page N", so a pane only means "no page" when its name is not a page's. Gray dye is
+     * the other placeholder (Skysoft StorageOverlayItems.kt).
      */
     static boolean noPage(MenuItem icon) {
-        return pane(icon.itemId()) && !ItemPatterns.PAGE_NAME.compiled().matcher(icon.name().strip()).matches();
+        return (pane(icon.itemId()) || icon.itemId().equals("minecraft:gray_dye")) && !named(icon);
+    }
+
+    /** Whether an overview icon is called a page. "Locked Backpack Slot 3" is not, whatever item shows it. */
+    static boolean named(MenuItem icon) {
+        return ItemPatterns.PAGE_NAME.compiled().matcher(icon.name().strip()).matches();
     }
 
     static boolean validSize(int size) {
