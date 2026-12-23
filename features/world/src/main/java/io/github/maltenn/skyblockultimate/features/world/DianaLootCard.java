@@ -38,6 +38,6 @@ record DianaLootCard(DianaLootBook.Summary summary, long burrows, long coins, lo
             if (!alerts) drops.add(Ui.hint("Drops need Chat alerts"));
         }
         if (!drops.isEmpty()) rows.add(Element.column(Ui.ROW_GAP, drops));
-        return Ui.card(Ui.header("Diana loot", profit > 0 ? Ui.chip(money(profit), Tone.ACCENT) : Element.EMPTY), rows);
+        return Ui.card(Ui.header("Diana loot"), rows);
     }
 }
