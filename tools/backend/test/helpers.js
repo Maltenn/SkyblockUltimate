@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test';
 import { vi } from 'vitest';
 import { handle } from '../src/app.js';
+import { serverIdOf } from '../src/auth.js';
 
 export { env };
 
@@ -61,7 +62,7 @@ export async function call(method, path, { body, token, headers = {} } = {}) {
 export async function signIn(p) {
   const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
   if (start.status !== 200) throw new Error(`start ${start.status} ${JSON.stringify(start.body)}`);
-  joins.set(start.body.nonce, p);
+  joins.set(await serverIdOf(start.body.nonce), p);
   const finish = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
   if (finish.status !== 200) throw new Error(`finish ${finish.status} ${JSON.stringify(finish.body)}`);
   return finish.body.token;

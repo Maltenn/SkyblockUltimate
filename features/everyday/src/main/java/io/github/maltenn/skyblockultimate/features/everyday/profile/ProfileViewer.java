@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.track.*;
@@ -111,6 +112,9 @@ public final class ProfileViewer implements Feature {
         }
         if (capture != null) changed();
         else publish();
+        ctx.on(PricesUpdated.class, ignored -> {
+            if (capture != null) capture.repriced();
+        });
         ctx.on(InventorySnapshot.class, snapshot -> {
             if (!ready() || snapshot.equals(inventory)) return;
             net.inventory(snapshot);

@@ -205,6 +205,25 @@ class TrophyCollectionFeatureTest {
     }
 
     @Test
+    void heldFishFollowSlotChangesAndProfiles() {
+        var blob = stack("BLOBFISH_BRONZE", "Blobfish", 3);
+        var other = stack("DIAMOND", "Diamond", 5);
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, blob, 1, other)));
+        assertEquals(3L, values.get(DUPLICATES_HELD).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, other, 1, blob)));
+        assertEquals(3L, values.get(DUPLICATES_HELD).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, other, 1, stack("BLOBFISH_BRONZE", "Blobfish", 4))));
+        assertEquals(4L, values.get(DUPLICATES_HELD).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, other)));
+        assertEquals(0L, values.get(DUPLICATES_HELD).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(1, blob)));
+        profile(2);
+        assertEquals(0L, values.get(DUPLICATES_HELD).orElseThrow());
+        game.kernel().events().post(new InventorySnapshot(Map.of(1, blob)));
+        assertEquals(3L, values.get(DUPLICATES_HELD).orElseThrow());
+    }
+
+    @Test
     void excludesBaitAndProfitableSalesFromFilletTotals() {
         var bait = stack("UNKNOWN", "Obfuscated 1 BRONZE", 2);
         var blob = stack("BLOBFISH_BRONZE", "Blobfish", 3);

@@ -40,6 +40,7 @@ public final class MobyDuck implements Feature {
     private ValuePublisher<Double> progress;
     private ValuePublisher<Long> remaining;
     private ValuePublisher<Long> count;
+    private static final Best NONE = new Best(0, 0);
     private Best previous;
     private long editions;
     private long cachedHeld = -1;
@@ -130,8 +131,12 @@ public final class MobyDuck implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
-        Best current = best(snapshot.slots()).orElse(new Best(0, 0));
-        long collectors = snapshot.slots().values().stream().filter(i -> EVOLVED.equals(i.id())).count();
+        Best current = best(snapshot.slots()).orElse(NONE);
+        long collectors = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item != null && EVOLVED.equals(item.id())) collectors++;
+        }
         Best before = previous;
         boolean evolved = before != null && before.held() >= SPAN - 600
                 && current.count() < before.count() && collectors > editions;

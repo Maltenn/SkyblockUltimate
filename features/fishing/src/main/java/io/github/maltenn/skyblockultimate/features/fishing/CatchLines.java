@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class CatchLines {
@@ -18,8 +19,9 @@ final class CatchLines {
     static final Span TWO = new Span("2× ", 0xFFFF55, true);
     private static final Span CAUGHT = new Span("Caught ", 0xAAAAAA, false);
     private final List<Entry> entries;
-    private final Pattern hook;
-    private final Pattern alternate;
+    // Every chat line is asked, on the client thread. One matcher each.
+    private final Matcher hook;
+    private final Matcher alternate;
     private final Pattern loot;
     private final Pattern trophy;
 
@@ -28,8 +30,8 @@ final class CatchLines {
             var key = SeaCreatureSpecies.PATTERNS.get(species);
             return new Entry(species, key.anchor().orElseThrow(), compiled.apply(key));
         }).toList();
-        hook = compiled.apply(SeaCreatureSpecies.DOUBLE_HOOK);
-        alternate = compiled.apply(SeaCreatureSpecies.DOUBLE_HOOK_ALT);
+        hook = compiled.apply(SeaCreatureSpecies.DOUBLE_HOOK).matcher("");
+        alternate = compiled.apply(SeaCreatureSpecies.DOUBLE_HOOK_ALT).matcher("");
         loot = compiled.apply(FishingPatterns.CATCH);
         trophy = compiled.apply(FishingTracker.TROPHY);
     }
@@ -45,7 +47,7 @@ final class CatchLines {
     }
 
     boolean doubleHook(String line) {
-        return hook.matcher(line).matches() || alternate.matcher(line).matches();
+        return hook.reset(line).matches() || alternate.reset(line).matches();
     }
 
     boolean cancels(String line) {

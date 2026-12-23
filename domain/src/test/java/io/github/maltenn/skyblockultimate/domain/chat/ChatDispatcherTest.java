@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
@@ -37,6 +38,22 @@ class ChatDispatcherTest {
         chat.dispatch("You earned nothing");
         chat.dispatch("Someone said: You earned 5 coins!");
         assertEquals(List.of("coins 1250"), log);
+    }
+
+    @Test
+    void aKeptMatchSurvivesLaterLines() {
+        List<TextMatch> kept = new ArrayList<>();
+        chat.on(OWNER, COINS, m -> {
+            kept.add(m);
+            // A handler that causes another line of the same kind.
+            if (kept.size() == 1) chat.dispatch("You earned 9 coins!");
+            log.add(m.group("amount"));
+        });
+        chat.dispatch("You earned 1,250 coins!");
+        chat.dispatch("You earned 3 coins!");
+        chat.dispatch("Lost some coins");
+        assertEquals(List.of("9", "1,250", "3"), log);
+        assertEquals(List.of("1,250", "9", "3"), kept.stream().map(m -> m.group("amount")).toList());
     }
 
     @Test

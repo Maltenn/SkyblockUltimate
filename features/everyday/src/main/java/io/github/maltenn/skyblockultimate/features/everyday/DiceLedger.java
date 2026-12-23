@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
+import java.util.stream.Stream;
 
 /** What the Archfiend Dice cost and paid, per dice. Counts only; it never says to roll. */
 @RegisterFeature(id = "everyday.dice_ledger")
@@ -61,6 +62,17 @@ public final class DiceLedger implements Feature {
     static final ValueKey<Sheet> HIGH = ValueKey.of("dice.high", Sheet.class);
     /** Rolls that one six pays for, with the last dice rolled. */
     static final ValueKey<Double> BREAK_EVEN = ValueKey.of("dice.break_even", Double.class);
+
+    private static final DiceTier[] TIERS = DiceTier.values();
+    /** The counter names of each dice. They are read once a second, so they are put together once. */
+    private static final Map<DiceTier, String[]> COUNTERS = new EnumMap<>(DiceTier.class);
+
+    static {
+        for (DiceTier tier : TIERS) {
+            COUNTERS.put(tier, Stream.of("rolls", "sixes", "sevens", "in", "out", LOW, COSTLY)
+                    .map(name -> tier.key + "." + name).toArray(String[]::new));
+        }
+    }
 
     private final Map<DiceTier, DiceTier.Terms> terms = new EnumMap<>(DiceTier.class);
     private final Map<ValueKey<?>, ValuePublisher<?>> out = new HashMap<>();
@@ -104,8 +116,10 @@ public final class DiceLedger implements Feature {
     }
 
     private void read(InventorySnapshot inventory) {
-        for (var item : inventory.slots().values()) {
-            for (DiceTier tier : DiceTier.values()) {
+        for (int slot = 0; slot < 36; slot++) {
+            var item = inventory.slots().get(slot);
+            if (item == null) continue;
+            for (DiceTier tier : TIERS) {
                 if (tier.id.equals(item.id())) terms.put(tier, tier.read(item));
             }
         }
@@ -177,10 +191,10 @@ public final class DiceLedger implements Feature {
 
     private Sheet sheet(boolean session, DiceTier... tiers) {
         long[] sum = new long[7];
-        String[] names = {"rolls", "sixes", "sevens", "in", "out", LOW, COSTLY};
         for (DiceTier tier : tiers) {
+            String[] names = COUNTERS.get(tier);
             for (int i = 0; i < names.length; i++) {
-                String counter = tier.key + "." + names[i];
+                String counter = names[i];
                 sum[i] += Math.round(session ? tracker.session(counter) : tracker.total(counter));
             }
         }
@@ -190,8 +204,8 @@ public final class DiceLedger implements Feature {
     }
 
     private void publish() {
-        Sheet now = sheet(true, DiceTier.values());
-        Sheet ever = sheet(false, DiceTier.values());
+        Sheet now = sheet(true, TIERS);
+        Sheet ever = sheet(false, TIERS);
         Sheet normal = sheet(true, DiceTier.NORMAL);
         Sheet high = sheet(true, DiceTier.HIGH);
         boolean any = now.rolls() > 0;

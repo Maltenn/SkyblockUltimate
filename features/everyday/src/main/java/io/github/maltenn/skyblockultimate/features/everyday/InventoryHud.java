@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -25,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,13 +45,19 @@ public final class InventoryHud implements Feature {
     private static final ValueKey<Long> FREE = ValueKey.of("inventory.main_free", Long.class);
     private static final ValueKey<Storage> STORAGE = ValueKey.of(ID + ".storage", Storage.class);
     private record Cell(String icon, int count) {}
-    private record Storage(int free, Map<Integer, Cell> cells, boolean details) {}
+    private record Storage(int free, List<Cell> cells, boolean details) {}
+    private static final int MAIN = 27;
+    private static final Cell NONE = new Cell("", 0);
+    private static final List<Cell> NOTHING = Collections.nCopies(MAIN, NONE);
 
     private Settings settings;
     private Scheduler scheduler;
     private ValuePublisher<Long> free;
     private ValuePublisher<Storage> storage;
     private InventorySnapshot latest;
+    /** The main storage as last drawn. A stack that stayed the same keeps its cell. */
+    private final SkyblockItem[] drawn = new SkyblockItem[MAIN];
+    private final Cell[] cells = new Cell[MAIN];
     private Subscription pending;
     private final Map<String, ValuePublisher<String>> armorIds = new HashMap<>();
     private Gear armor;
@@ -119,21 +127,24 @@ public final class InventoryHud implements Feature {
             storage.clear();
             return;
         }
-        Map<Integer, Cell> cells = new HashMap<>();
+        List<Cell> shown = NOTHING;
         if (!settings.get(COMPACT)) {
-            for (int i = 9; i <= 35; i++) {
-                var item = latest.slots().get(i);
-                if (item != null) cells.put(i, new Cell(item.iconId(), item.count()));
+            for (int i = 0; i < MAIN; i++) {
+                var item = latest.slots().get(9 + i);
+                if (item == null) cells[i] = NONE;
+                else if (cells[i] == null || !item.equals(drawn[i])) cells[i] = new Cell(item.iconId(), item.count());
+                drawn[i] = item;
             }
+            shown = List.of(cells);
         }
-        storage.set(new Storage(remaining, Map.copyOf(cells), mode.equals("details")));
+        storage.set(new Storage(remaining, shown, mode.equals("details")));
     }
 
     private static Storage preview() {
-        Map<Integer, Cell> cells = new HashMap<>();
+        List<Cell> cells = new ArrayList<>(NOTHING);
         var icons = List.of("COBBLESTONE", "DIAMOND", "EMERALD", "GOLD_INGOT", "COAL");
-        for (int i = 9; i < 33; i++) cells.put(i, new Cell(icons.get(i % icons.size()), 1));
-        return new Storage(3, Map.copyOf(cells), false);
+        for (int i = 9; i < 33; i++) cells.set(i - 9, new Cell(icons.get(i % icons.size()), 1));
+        return new Storage(3, List.copyOf(cells), false);
     }
 
     private Element inventory(ValueReader values) {
@@ -142,7 +153,7 @@ public final class InventoryHud implements Feature {
         var count = Ui.row("Inventory", data.free == 0 ? "Full" : data.free + " free");
         if (settings.get(COMPACT)) return Ui.card(count, Ui.meter((27 - data.free) / 27f));
         var rows = new ArrayList<Element>(3);
-        for (int start = 9; start <= 27; start += 9) {
+        for (int start = 0; start < MAIN; start += 9) {
             Element[] row = new Element[9];
             for (int i = 0; i < row.length; i++) row[i] = cell(data.cells.get(start + i));
             rows.add(Element.row(2, row));

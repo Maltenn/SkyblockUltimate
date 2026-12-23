@@ -36,6 +36,8 @@ public final class TabWidgets implements Feature {
     private final TabSections split = new TabSections();
     private final Map<String, Section> current = new LinkedHashMap<>();
     private final Map<String, String> seen = new LinkedHashMap<>();
+    /** {@link #seen} as the setting keeps it; {@code null} once a title came or went. */
+    private String seenText;
     private final Set<String> retired = new LinkedHashSet<>();
     private final Map<String, Card> cards = new LinkedHashMap<>();
     private final Set<String> visible = new HashSet<>();
@@ -76,6 +78,7 @@ public final class TabWidgets implements Feature {
                 seen.put(key, title);
         }
         if (!settings.get(RETIRED).isEmpty()) Collections.addAll(retired, settings.get(RETIRED).split(","));
+        seenText = null;
         trim();
         restore();
         ctx.on(GameContextChanged.class, ignored -> {
@@ -148,6 +151,7 @@ public final class TabWidgets implements Feature {
             boolean first = !seen.containsKey(k) && !cards.containsKey(k);
             if (!seen.containsKey(k)) {
                 seen.put(k, s.title().replace('|', ' ').replace(';', ' '));
+                seenText = null;
                 changed = true;
             }
             if (s.equals(before)) continue;
@@ -181,6 +185,7 @@ public final class TabWidgets implements Feature {
             if (!current.containsKey(k)) {
                 retired.add(marker(k));
                 it.remove();
+                seenText = null;
             }
         }
         // All remaining sections may be live. Keep offering them, but bound the disk store.
@@ -188,6 +193,7 @@ public final class TabWidgets implements Feature {
             String k = seen.keySet().iterator().next();
             retired.add(marker(k));
             seen.remove(k);
+            seenText = null;
         }
         if (retired.size() != retiredBefore) settings.set(RETIRED, String.join(",", retired));
         cards.entrySet().removeIf(entry -> {
@@ -198,9 +204,9 @@ public final class TabWidgets implements Feature {
             entry.getValue().close();
             return true;
         });
-        String saved = seen.entrySet().stream().map(e -> e.getKey() + "|" + e.getValue())
+        if (seenText == null) seenText = seen.entrySet().stream().map(e -> e.getKey() + "|" + e.getValue())
                 .collect(Collectors.joining(";"));
-        if (!settings.get(SEEN).equals(saved)) settings.set(SEEN, saved);
+        if (!settings.get(SEEN).equals(seenText)) settings.set(SEEN, seenText);
     }
 
     private static void publish(ValuePublisher<Long> publisher, int count) {

@@ -5,11 +5,17 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
 final class NetWorthPatterns {
     /** Source: SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound); same text as items.soulbound. OBSERVED */
-    static final TextPattern SOULBOUND = TextPattern.of("everyday.networth.soulbound",
-            "[*] (?:Co-op )?Soulbound [*]", "* Soulbound *", "* Co-op Soulbound *");
+    static final TextPattern SOULBOUND = TextPattern.anchored("everyday.networth.soulbound",
+            "Soulbound", "[*] (?:Co-op )?Soulbound [*]", "* Soulbound *", "* Co-op Soulbound *");
 
     static boolean bound(SkyblockItem item) {
-        return item.attributes().containsKey("donated_museum")
-                || item.lore().stream().anyMatch(SOULBOUND.compiled().asMatchPredicate());
+        if (item.attributes().containsKey("donated_museum")) return true;
+        var expression = SOULBOUND.compiled();
+        // A corrected expression may have lost the literal, so it always runs.
+        String literal = expression.pattern().equals(SOULBOUND.regex()) ? SOULBOUND.anchor().orElse("") : "";
+        for (String line : item.lore()) {
+            if (line.contains(literal) && expression.matcher(line).matches()) return true;
+        }
+        return false;
     }
 }

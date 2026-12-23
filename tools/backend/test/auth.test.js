@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { call, env, joins, player, signIn } from './helpers.js';
+import { serverIdOf } from '../src/auth.js';
 
 describe('Mojang sign-in', () => {
   it('signs in with a server-issued nonce and takes the UUID from Mojang', async () => {
@@ -7,7 +8,7 @@ describe('Mojang sign-in', () => {
     const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
     expect(start.status).toBe(200);
     expect(start.body.nonce).toMatch(/^[0-9a-f]{40}$/);
-    joins.set(start.body.nonce, p);
+    joins.set(await serverIdOf(start.body.nonce), p);
     const finish = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
     expect(finish.status).toBe(200);
     expect(finish.body.uuid).toBe(p.uuid);
@@ -20,15 +21,29 @@ describe('Mojang sign-in', () => {
     const p = player();
     const foreign = 'ab'.repeat(20);
     joins.set(foreign, p);
+    joins.set(await serverIdOf(foreign), p);
     const r = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: foreign } });
     expect(r.status).toBe(401);
     expect(r.body.error).toBe('bad_nonce');
   });
 
-  it('uses each nonce once', async () => {
+  it('refuses a join with the bare nonce, which could be the id of a login on another server', async () => {
     const p = player();
     const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
     joins.set(start.body.nonce, p);
+    const r = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
+    expect(r.status).toBe(401);
+    expect(r.body.error).toBe('not_joined');
+  });
+
+  it('computes the same serverId as the mod (SessionServiceJoinTest)', async () => {
+    expect(await serverIdOf('0'.repeat(40))).toBe('2b7a4ea38fe1b4b9fa6a269b702c1beb7887e38c');
+  });
+
+  it('uses each nonce once', async () => {
+    const p = player();
+    const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
+    joins.set(await serverIdOf(start.body.nonce), p);
     const body = { name: p.name, nonce: start.body.nonce };
     expect((await call('POST', '/v1/auth/finish', { body })).status).toBe(200);
     expect((await call('POST', '/v1/auth/finish', { body })).status).toBe(401);
@@ -38,7 +53,7 @@ describe('Mojang sign-in', () => {
     const p = player();
     const q = player();
     const start = await call('POST', '/v1/auth/start', { body: { name: q.name } });
-    joins.set(start.body.nonce, p);
+    joins.set(await serverIdOf(start.body.nonce), p);
     const r = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
     expect(r.status).toBe(401);
   });
@@ -55,7 +70,7 @@ describe('Mojang sign-in', () => {
     const p = player();
     const start = await call('POST', '/v1/auth/start', { body: { name: p.name } });
     await env.DB.prepare('UPDATE auth_nonces SET expires = 0 WHERE nonce = ?1').bind(start.body.nonce).run();
-    joins.set(start.body.nonce, p);
+    joins.set(await serverIdOf(start.body.nonce), p);
     const r = await call('POST', '/v1/auth/finish', { body: { name: p.name, nonce: start.body.nonce } });
     expect(r.status).toBe(401);
   });

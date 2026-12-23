@@ -112,12 +112,27 @@ final class JunkBookRules {
                 && (e.name.equals(id) || e.name.equals(shortId) || e.name.equals(display)));
     }
 
+    /** What a stack and the player's lists say, whatever it costs today. Without books it is never junk. */
+    record Sorted(List<Book> books, boolean named) {
+        static final Sorted NEVER = new Sorted(List.of(), false);
+    }
+
+    static Sorted sort(SkyblockItem item, List<Entry> junk, List<Entry> keep, long maxValue) {
+        var books = books(item);
+        if (books.isEmpty() || books.stream().anyMatch(b -> listed(b, keep))) return Sorted.NEVER;
+        boolean named = books.stream().allMatch(b -> listed(b, junk));
+        return named || maxValue > 0 ? new Sorted(books, named) : Sorted.NEVER;
+    }
+
     static Optional<Verdict> judge(SkyblockItem item, List<Entry> junk, List<Entry> keep, long maxValue,
                                    Function<String, OptionalDouble> price) {
-        var books = books(item);
-        if (books.isEmpty() || books.stream().anyMatch(b -> listed(b, keep))) return Optional.empty();
-        boolean named = books.stream().allMatch(b -> listed(b, junk));
-        if (!named && maxValue <= 0) return Optional.empty();
+        return judge(sort(item, junk, keep, maxValue), maxValue, price);
+    }
+
+    static Optional<Verdict> judge(Sorted sorted, long maxValue, Function<String, OptionalDouble> price) {
+        var books = sorted.books();
+        if (books.isEmpty()) return Optional.empty();
+        boolean named = sorted.named();
         double total = 0;
         for (Book book : books) {
             var part = book.priceKey.isEmpty() ? OptionalDouble.empty() : price.apply(book.priceKey);

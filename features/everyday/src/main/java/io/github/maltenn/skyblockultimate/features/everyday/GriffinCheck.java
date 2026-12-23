@@ -41,7 +41,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "everyday.griffin_check", islands = {"hub"})
@@ -83,7 +85,10 @@ public final class GriffinCheck implements Feature {
     private PetReading pet;
     private Long lastDig;
     private Verdict previous = Verdict.IDLE;
-    private List<SkyblockItem> hotbar = List.of();
+    /** The hotbar as last read, and which slots hold a spade: that check goes through the item's name. */
+    private final SkyblockItem[] hotbar = new SkyblockItem[9];
+    private final boolean[] spades = new boolean[9];
+    private Pattern spadeName;
     private Set<String> extra = Set.of();
     private boolean ready;
 
@@ -128,8 +133,14 @@ public final class GriffinCheck implements Feature {
         })));
         context.on(PetReading.class, this::accept);
         context.on(InventorySnapshot.class, snapshot -> {
-            hotbar = snapshot.slots().entrySet().stream().filter(e -> e.getKey() >= 0 && e.getKey() <= 8)
-                    .map(Map.Entry::getValue).toList();
+            boolean corrected = spadeName != GriffinPatterns.SPADE.compiled();
+            spadeName = GriffinPatterns.SPADE.compiled();
+            for (int slot = 0; slot < hotbar.length; slot++) {
+                var item = snapshot.slots().get(slot);
+                if (!corrected && Objects.equals(item, hotbar[slot])) continue;
+                hotbar[slot] = item;
+                spades[slot] = item != null && GriffinJudge.spade(item, extra);
+            }
             checkHotbar();
         });
         context.own(values.observe(SkyblockValues.SERVER, value -> value.ifPresent(next -> {
@@ -198,11 +209,15 @@ public final class GriffinCheck implements Feature {
     private void extraSpades(String ids) {
         extra = Arrays.stream(ids.split(",")).map(String::strip).filter(s -> !s.isEmpty())
                 .collect(Collectors.toUnmodifiableSet());
+        for (int slot = 0; slot < hotbar.length; slot++) {
+            spades[slot] = hotbar[slot] != null && GriffinJudge.spade(hotbar[slot], extra);
+        }
         checkHotbar();
     }
 
     private void checkHotbar() {
-        ready = hotbar.stream().anyMatch(item -> GriffinJudge.spade(item, extra));
+        ready = false;
+        for (boolean spade : spades) ready |= spade;
         refresh();
     }
 

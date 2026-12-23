@@ -21,7 +21,7 @@ final class NetWorthPrices implements NetWorth.Pricer {
 
     void observe(String key, SkyblockItem item) {
         if ("auto".equals(mode) || "npc".equals(mode) && prices.valuation() == Valuation.NPC) {
-            cache.computeIfAbsent(key, ignored -> prices.worth(item));
+            if (!cache.containsKey(key)) cache.put(key, prices.worth(item));
         }
     }
 
@@ -31,7 +31,12 @@ final class NetWorthPrices implements NetWorth.Pricer {
             return cache.computeIfAbsent("name:" + stack.name(), ignored -> prices.idForName(stack.name())
                     .map(this::lookup).orElse(OptionalDouble.empty()));
         }
-        return cache.computeIfAbsent(key, this::lookup);
+        var known = cache.get(key);
+        if (known == null) {
+            known = lookup(key);
+            cache.put(key, known);
+        }
+        return known;
     }
 
     private OptionalDouble lookup(String key) {
