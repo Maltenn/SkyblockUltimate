@@ -164,6 +164,7 @@ final class StorageMenu implements ClientMenus.Model {
                     + StoragePanel.pages(found.pages().size()) + (worth > 0 ? " · " + Format.coins(worth) : "");
             if (store.namesOnly() > 0) summary += " · " + StoragePanel.pages(store.namesOnly()) + " by name only";
         }
+        if (!store.unseen().isEmpty()) summary += " · " + store.unseen().size() + " never opened";
         for (var id : store.unseen()) {
             targets.put(place(id), id);
             pages.add(new ItemPages.Page(place(id), id.label(), "Never opened", Tone.NEUTRAL, 0, List.of(),

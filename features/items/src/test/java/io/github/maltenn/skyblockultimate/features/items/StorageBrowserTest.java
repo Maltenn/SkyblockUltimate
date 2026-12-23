@@ -92,7 +92,7 @@ class StorageBrowserTest {
         close();
         command("");
         assertEquals("Storage", screen.title());
-        assertEquals("3 pages · 129 free", all().summary());
+        assertEquals("3 pages · 129 free · 1 never opened", all().summary());
         assertEquals(List.of("Ender Chest 2", "Backpack 4", "Rift Storage 1", "Backpack 5"),
                 all().pages().stream().map(ItemPages.Page::title).toList(), "never opened ones last");
         var ender = page("Ender Chest 2");
@@ -140,7 +140,7 @@ class StorageBrowserTest {
         screen.sent(page("Backpack 4").slot());
         assertEquals("sharp 7", game.services().menuSearch().query());
         screen.search("terminator");
-        assertEquals("Not found", all().summary());
+        assertEquals("Not found · 1 never opened", all().summary());
         assertEquals(1, all().pages().size());
     }
 
