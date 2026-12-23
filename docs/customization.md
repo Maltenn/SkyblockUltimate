@@ -189,6 +189,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
 | [Sludge crowds](performance.md#sludge-crowds-performancesludge) | Hide distant Sludges and their tags in Crystal Hollows crowds | `performance.sludge` (off by default) |
+| [Horsezooka](performance.md#horsezooka-performancehorsezooka) | Hide nearby horses nobody rides while the Horsezooka is in your hand, Rift only | `performance.horsezooka` (off by default) with `distance` (16 blocks, 4–48) |
 | [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
@@ -269,6 +270,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Fire Sale](everyday.md#fire-sale-everydayfire_sale) | Last tab countdown and stock across islands, optional watched items | `everyday.fire_sale.enabled` |
+| [In water](everyday.md#in-water-everydayin_water) | Chip while in water on a Stranded profile. Hidden by default | `everyday.in_water.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
@@ -900,6 +902,10 @@ measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carri
 once per dive. Set `fishing.air.seconds` from 1 to 15 (default 4). Extra Stats uses the
 estimate when available unless `everyday.extra_stats.measured_air` is off. Its fixed
 warning and `extra_stats.low_air` trigger only run when Low air is disabled.
+
+[In water](everyday.md#in-water-everydayin_water) publishes `player.in_water` (boolean) on every SkyBlock island and
+profile type while `everyday.in_water.enabled` is on. It changes when you step in or out. Use it as a condition,
+for example `/sbu rule add wet chat "RARE DROP" if player.in_water do title "{message}"`.
 
 Fishing values include `fishing.bobber_tenths` (elapsed), `fishing.bobber_liquid`,
 `fishing.bite_countdown_tenths` (remaining), `fishing.bite` (boolean),

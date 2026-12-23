@@ -132,6 +132,7 @@ public final class CardIcons {
             Map.entry("everyday.frozen_treasure", new Icon("minecraft:packed_ice", 0x8FE6FF)),
             Map.entry("everyday.winter", new Icon("minecraft:snow_block", 0xDDF4FF)),
             Map.entry("everyday.full_inventory", new Icon("minecraft:bundle", 0xC98D4E)),
+            Map.entry("everyday.in_water", new Icon("minecraft:kelp", 0x6FD8FF)),
             Map.entry("everyday.inventory_hud", new Icon("minecraft:blue_bundle", 0x7AA2F7)),
             Map.entry("everyday.inventory_hud.armor", new Icon("minecraft:diamond_chestplate", 0x8FE6FF)),
             Map.entry("everyday.inventory_hud.equipment", new Icon("minecraft:chainmail_chestplate", 0xDFE4FF)),

@@ -53,6 +53,12 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** Whether any part of the player's body is in water, swimming or standing. False in a boat and without a player. */
+    @Experimental
+    default boolean inWater() {
+        return false;
+    }
+
     /** Whether the player sneaks right now. */
     @Experimental
     default boolean sneaking() {

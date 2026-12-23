@@ -36,6 +36,27 @@ public interface RenderLimits {
     default Subscription hideWhipTrails(WhipTrails rule) { return () -> {}; }
 
     /**
+     * Entities to leave undrawn while nobody rides them.
+     *
+     * @param types    entity type ids, such as {@code minecraft:horse}
+     * @param distance blocks from the player, further ones stay
+     */
+    @Experimental
+    record Unridden(Set<String> types, double distance) {
+        public Unridden {
+            types = Set.copyOf(types);
+            if (!(distance > 0)) throw new IllegalArgumentException("Distance must be positive");
+        }
+    }
+
+    /**
+     * Does not draw matching entities until the subscription is closed. One that carries a player or mob
+     * stays, and so does everything while the player is dead. Unsupported platforms keep all of them.
+     */
+    @Experimental
+    default Subscription hideUnridden(Unridden rule) { return () -> {}; }
+
+    /**
      * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
      * this never changes the picture: it hides nothing.
      */
