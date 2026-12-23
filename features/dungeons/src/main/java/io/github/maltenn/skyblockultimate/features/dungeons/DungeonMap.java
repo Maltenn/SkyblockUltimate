@@ -32,7 +32,7 @@ public final class DungeonMap implements Feature {
     public static final Setting<Boolean> UNOPENED = Setting.toggle(ID + ".unopened", true);
     public static final Setting<Boolean> PUZZLE_NAMES = Setting.toggle(ID + ".puzzle_names", true);
     public static final Setting<Boolean> HIDE_IN_BOSS = Setting.toggle(ID + ".hide_in_boss", true);
-    public static final Setting<String> ROOM_DONE = Setting.choice(ID + ".room_done", "both",
+    public static final Setting<String> ROOM_DONE = Setting.choice(ID + ".room_done", "secrets",
             "off", "cleared", "secrets", "both");
     public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true);
     public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none");
