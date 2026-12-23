@@ -62,7 +62,7 @@ class IncomeReadingsTest {
     private void carrot(int second, int level) {
         now = Instant.ofEpochSecond(second);
         held.set(ItemReader.read(ItemReader.parseJson("""
-                {"id":"THEORETICAL_HOE_CARROT_3","enchantments":{"replenish":%d},"farmed_cultivating":%d}
+                {"id":"THEORETICAL_HOE_CARROT_3","enchantments":{"replenish":%s},"farmed_cultivating":%s}
                 """.formatted(level, second * 10)), "Hoe", List.of(), 1).orElseThrow());
     }
 

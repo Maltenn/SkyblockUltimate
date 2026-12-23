@@ -34,6 +34,7 @@
 | [Widget and rule editor: saved data](r16-1223-data.md) | PR 1223 |
 | [Widget and rule editor: the screen](r16-1223-screen.md) | PR 1223 |
 | [Pristine sizes, dice, stews, Coral's fish, stash, small windows](r16-1230-1227.md) | PRs 1230 and 1227 |
+| [Stress test](stress-test.md) | Not a review: long sessions, old saves, other mods and unusual setups, played (#1249) |
 | [Cheaper garden](r18-1246-garden.md) | PR 1246, garden |
 | [Cheaper mining](r18-1246-mining.md) | PR 1246, mining |
 | [Cheaper combat and dungeons](r18-1250-fight.md) | PR 1250 |

@@ -4198,6 +4198,7 @@ and `craftable` when stock checking is enabled.
 
 ## Recipe viewers (#921, `items.recipes`)
 
+Their item lists keep off our search box, buttons and cards beside a menu.
 On SkyBlock, hover an item and use REI or JEI's recipe and uses keys (normally R and U).
 Crafting preserves the grid. Forge and Kat show the duration, shops name the merchant, and
 coin charges appear alongside the items. The viewer owns the keys. The mod sends no clicks,

@@ -236,7 +236,7 @@ public final class WaypointStore implements Waypoints {
                 o.addProperty("x", w.x());
                 o.addProperty("y", w.y());
                 o.addProperty("z", w.z());
-                o.addProperty("color", String.format("%08X", w.argb()));
+                o.addProperty("color", String.format(java.util.Locale.ROOT, "%08X", w.argb()));
                 if (w.mark() != Waypoint.Mark.FULL) o.addProperty("mark", w.mark().name().toLowerCase(java.util.Locale.ROOT));
                 array.add(o);
             }

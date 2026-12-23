@@ -90,7 +90,8 @@ final class SelfTest {
     private void runStep(Minecraft client, long now) {
         switch (step) {
             case 0 -> {
-                if (now >= START_AFTER_TICKS) {
+                // On a slow computer the first screen comes later, and would close the editor.
+                if (now >= START_AFTER_TICKS && client.gui.overlay() == null && client.gui.screen() != null) {
                     basics(client);
                     openEditor(client);
                     next(now);
@@ -154,7 +155,8 @@ final class SelfTest {
         MinecraftTextMeasurer measurer = new MinecraftTextMeasurer();
         float plain = measurer.width("Purse", false);
         check("game font measures text", plain > 0 && measurer.lineHeight() > 0);
-        check("bold text measures wider", measurer.width("Purse", true) > plain);
+        // The game font has no bold in some looks.
+        check("bold text never measures narrower", measurer.width("Purse", true) >= plain);
         check("Hud service registered", mod.kernel().services().get(Hud.class) == mod.hud().runtime());
         check("everyday features loaded", mod.kernel().modules().stream()
                 .anyMatch(m -> m.id().value().equals("everyday")));
@@ -216,7 +218,7 @@ final class SelfTest {
                         .map(purse -> (Element) new Element.Box(Element.row(4,
                                 new Element.ItemIcon("gold_ingot", 16),
                                 Element.text(Span.of("Purse: ", ThemeTokens.TEXT_MUTED),
-                                        Span.of(String.format("%,d", purse)))),
+                                        Span.of(String.format(java.util.Locale.ROOT, "%,d", purse)))),
                                 BoxStyle.HUD_PANEL.withRadius(4).withBorder(ThemeTokens.ACCENT, 1)))
                         .orElse(Element.EMPTY))
                 .preview(SkyblockValues.PURSE, 1_234_567L)

@@ -62,6 +62,9 @@ final class CritiqueSheets {
             Id.of("everyday.inventory_hud"), Id.of("everyday.inventory_hud.armor"), Id.of("everyday.inventory_hud.equipment"),
             Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"));
 
+    /** {@code -PsbuEverything}: every feature on and every card on the HUD at once. */
+    static final boolean EVERYTHING = Boolean.getBoolean("sbu.gametest.everything");
+
     private final ClientGameTestContext context;
     private final SkyblockUltimateClient mod;
     private final int scale;
@@ -122,11 +125,11 @@ final class CritiqueSheets {
             var hud = mod.hud().runtime();
             SbuClientGameTest.resetLayout(mod);
             for (Id id : hud.widgets()) {
-                if (!SCENE.contains(id) && !id.value().startsWith("sbu.")) {
+                if (!EVERYTHING && !SCENE.contains(id) && !id.value().startsWith("sbu.")) {
                     mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
                 }
             }
-            hud.preview(Set.copyOf(SCENE));
+            hud.preview(EVERYTHING ? Set.copyOf(hud.widgets()) : Set.copyOf(SCENE));
             hud.wake();
         });
         for (String command : List.of(

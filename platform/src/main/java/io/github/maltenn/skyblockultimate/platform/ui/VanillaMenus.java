@@ -213,8 +213,10 @@ public final class VanillaMenus {
         VanillaSkin.setShortLabel(options, "Options");
         VanillaSkin.setShortLabel(quit, "Quit");
         VanillaSkin.setLeftAligned(options, true);
-        int right = x + TITLE_WIDTH - QUIT_WIDTH;
-        place(quit, right, y, QUIT_WIDTH);
+        // "Quit" is ours and short; other languages have the game's longer words, which would scroll in that little room.
+        int quitWidth = Math.clamp((int) Math.ceil(VanillaSkin.labelWidth(quit)) + 10, QUIT_WIDTH, 80);
+        int right = x + TITLE_WIDTH - quitWidth;
+        place(quit, right, y, quitWidth);
         for (AbstractWidget small : new AbstractWidget[] {accessibility, language}) {
             if (small != null) {
                 right -= small.getWidth() + GAP;

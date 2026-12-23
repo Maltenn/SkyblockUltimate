@@ -78,6 +78,7 @@ import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -121,6 +122,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         SkyblockUltimateClient mod = mod();
         // The first-launch tour would open over the first world; its own section below opens it.
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
+        String language = System.getProperty("sbu.gametest.language");
+        if (language != null) {
+            speak(context, language);
+        }
         Integer critique = Integer.getInteger("sbu.gametest.critique");
         if (critique != null) {
             critique(context, mod, critique);
@@ -669,6 +674,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** {@code -PsbuCritique=<GUI scale>}: a picture of every screen in every look at one size. */
     private void critique(ClientGameTestContext context, SkyblockUltimateClient mod, int scale) {
+        if (CritiqueSheets.EVERYTHING) {
+            CardSheet.collect(context, mod);
+            context.runOnClient(client -> mod.kernel().features().refresh());
+        }
         var sheets = new CritiqueSheets(context, mod, scale);
         sheets.title();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -683,7 +692,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 check("the sheet shows every area's cards", sheets.cards() > 100);
             }
         }
+        List<String> errors = context.computeOnClient(client -> mod.kernel().features().health().stream()
+                .filter(h -> h.lastError().isPresent()).map(h -> h.id().value() + " " + h.lastError().get()).toList());
+        check("no feature fails on any sheet " + errors, errors.isEmpty());
         write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** Minecraft in another language, as a player who picked it in the options has it. */
+    private static void speak(ClientGameTestContext context, String language) {
+        var reload = context.computeOnClient(client -> {
+            client.options.languageCode = language;
+            client.getLanguageManager().setSelected(language);
+            return client.reloadResourcePacks();
+        });
+        context.waitFor(client -> reload.isDone(), 2400);
+        context.waitTicks(20);
     }
 
     /** {@code -PsbuFirst}: only a new player's first hours, in every look. */
@@ -712,6 +738,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /** The title screen starts every feature once, a little per tick, so that the settings open without a wait. */
     private void featureCards(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        if (!context.computeOnClient(client -> client.gui.screen() instanceof TitleScreen)) {
+            context.setScreen(() -> new TitleScreen(false)); // with -PsbuMods another mod may greet the player first
+        }
         int waited = 0;
         while (!context.computeOnClient(client -> mod.kernel().features().introduce(0)) && waited < 1200) {
             context.waitTicks(10);

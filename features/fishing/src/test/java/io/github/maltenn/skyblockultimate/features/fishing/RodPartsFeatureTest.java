@@ -26,7 +26,7 @@ class RodPartsFeatureTest {
 
     private static SkyblockItem rod(String uuid, int level, long kills) {
         return item("""
-                {"id":"ROD_OF_THE_SEA","uuid":"%s","enchantments":{"expertise":%d},"expertise_kills":%d}
+                {"id":"ROD_OF_THE_SEA","uuid":"%s","enchantments":{"expertise":%s},"expertise_kills":%s}
                 """.formatted(uuid, level, kills), "Rod", "Expertise VI", "", "\u0DAE Treasure Hook",
                 "description", "\uAA03 Speedy Line", "description", "\u0FC9 Junk Sinker", "description",
                 "", "LEGENDARY FISHING ROD");

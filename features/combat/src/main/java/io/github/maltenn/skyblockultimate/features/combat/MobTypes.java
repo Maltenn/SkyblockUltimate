@@ -191,7 +191,7 @@ public final class MobTypes implements Feature {
     private void reportUnknown(int before) {
         if (unknown.size() == before) return;
         while (unknown.size() > 32) unknown.pollLast();
-        glyphs.set(unknown.stream().map(cp -> "U+%04X".formatted(cp)).collect(Collectors.joining(", ")));
+        glyphs.set(unknown.stream().map(cp -> String.format(Locale.ROOT, "U+%04X", cp)).collect(Collectors.joining(", ")));
     }
 
     private void update(List<Mob> nearby) {
