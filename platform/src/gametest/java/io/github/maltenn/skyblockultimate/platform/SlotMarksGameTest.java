@@ -343,6 +343,7 @@ final class SlotMarksGameTest {
                 });
                 essenceShop(gui, sent);
                 npcShop(gui);
+                couponShop(gui);
                 craft(gui);
                 focus(gui);
             }
@@ -387,6 +388,32 @@ final class SlotMarksGameTest {
                 context.waitTicks(4);
                 check.accept("one click on the price sends one search " + sent, sent.equals(List.of("bz Wither Essence")));
             }
+        }
+        close();
+    }
+
+    private void couponShop(int gui) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "Hot Potato Book",
+                "Cost", "Agatha's Coupon x10", "Click to buy!"));
+        openMenu(chest, "Agatha's Shop");
+        hover(10, false);
+        check.accept("coupon shop leaves the item tooltip visible " + gui, context.computeOnClient(c -> {
+            var card = mod.menuExtras().panelBounds().orElse(null);
+            int[] tip = TooltipStyle.lastShown(200);
+            return tip != null && (card == null || !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3])));
+        }));
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(6);
+        double[] at = plot(gui, "Hot Potato Book");
+        check.accept("coupon row at scale " + gui, at != null);
+        if (at != null) {
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(6);
+            check.accept("coupon breakdown at scale " + gui, context.computeOnClient(c ->
+                    mod.menuExtras().shownTip().stream().flatMap(t -> t.lore().stream())
+                            .anyMatch(line -> line.startsWith("Profit per coupon"))));
+            context.takeScreenshot("sbu-coupon-tip-" + gui);
         }
         close();
     }

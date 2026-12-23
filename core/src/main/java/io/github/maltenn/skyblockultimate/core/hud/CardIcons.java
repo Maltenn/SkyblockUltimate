@@ -188,6 +188,7 @@ public final class CardIcons {
             Map.entry("foraging.shards", new Icon("minecraft:prismarine_shard", 0x8FE6FF)),
             Map.entry("foraging.sweep", new Icon("minecraft:iron_axe", 0xDFE4FF)),
             Map.entry("foraging.tree_progress", new Icon("minecraft:oak_log", 0xC98D4E)),
+            Map.entry("foraging.contest", new Icon("minecraft:golden_axe", 0xFFB547)),
             Map.entry("foraging.wood_rate", new Icon("minecraft:stripped_oak_log", 0xC98D4E)),
             Map.entry("garden.best_crop", new Icon("minecraft:golden_carrot", 0xF0C541)),
             Map.entry("garden.bps", new Icon("minecraft:golden_hoe", 0xF0C541)),

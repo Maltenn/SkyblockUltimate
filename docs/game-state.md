@@ -511,6 +511,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.croesus` | verified | testkit recordings/live · SkyHanni CroesusChestTracker.kt · `Croesus` (plain title only). The prefix in `(1/3) Croesus` is observed. |
 | `menu.vesuvius` | observed | Skyblocker CroesusHelper.java · `Vesuvius`, `(2/2) Vesuvius` |
 | `menu.dungeon_rewards` | observed | SkyHanni InstanceChestAPI.kt · `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.foraging.contest_bracket` | observed | SkyHanni CompactStarlynSisters.kt and Feesh FishingProfitTracker.kt |
+| `chat.foraging.contest_points` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_best` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_previous` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_place` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_collection` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_sweep` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_record` | observed | SkyHanni CompactStarlynSisters.kt |
+| `chat.foraging.contest_keep` | observed | SkyHanni CompactStarlynSisters.kt |
+| `sidebar.foraging.contest` | observed | SkyHanni ScoreboardPattern.kt, agathas-contest and miriasContestPattern |
+| `tab.foraging.contest` | observed | SkyHanni TabWidget.kt, headings only |
 | `chat.dungeon.countdown` | observed | SkyHanni DungeonCopilot.kt · One-minute countdown, optional rank before the player. |
 | `chat.dungeon.ready` | observed | SkyHanni DungeonCopilot.kt · `[VIP] Player2 is now ready!` captures `player` without the rank. |
 | `chat.dungeon.wither_door_open` | observed | Skyblocker DungeonManager.java · `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |

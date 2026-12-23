@@ -15,6 +15,21 @@ import net.minecraft.network.chat.Style;
 import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
+    @Test void compactOnlyExactConsecutiveLinesAndKeepOriginalsOnHover() {
+        var decision = Decision.compact(List.of("first", "last"), "summary");
+        var messages = new java.util.ArrayList<net.minecraft.client.multiplayer.chat.GuiMessage>();
+        for (String line : List.of("last", "unexpected", "first", "older"))
+            messages.add(new net.minecraft.client.multiplayer.chat.GuiMessage(1, Component.literal(line), null, null, null));
+        assertFalse(ChatFilterHook.compact(messages, decision));
+        assertEquals(4, messages.size());
+        messages.remove(1);
+        assertTrue(ChatFilterHook.compact(messages, decision));
+        assertEquals(2, messages.size());
+        var summary = messages.getFirst().content();
+        assertEquals("summary", summary.getString());
+        assertEquals("first\nlast", ((HoverEvent.ShowText) summary.getStyle().getHoverEvent()).value().getString());
+    }
+
     @Test
     void boldUsesTheCurrentChatFontWithoutChangingNeighboursOrEvents() {
         var source = Style.EMPTY.withColor(0x123456)

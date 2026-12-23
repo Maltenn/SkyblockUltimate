@@ -2120,6 +2120,28 @@ While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Lon
 | `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
 | `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
 
+### Starlyn contests and sounds
+
+`foraging.contest` and its `compact` setting start on. The values below follow the current
+sister and profile. Scores come from complete results only.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `foraging.contest_sister` | String | Agatha or Miria |
+| `foraging.contest_seconds` | Long | Time left while participating |
+| `foraging.contest_points` | Long | Latest points |
+| `foraging.contest_bracket` | String | Latest bracket in capitals |
+| `foraging.contest_personal_best` | Boolean | Server called the latest result a personal best |
+| `foraging.contest_best` | Long | Highest observed points |
+| `foraging.contest_history` | String | Last five scores and brackets, newest first, PB for new records |
+
+`foraging.contest_result` fires on a complete result with `sister`, `points`, `bracket` and
+`personal_best`. Restoring history fires nothing.
+
+`foraging.fusion_quiet` and `foraging.tree_quiet` start off. Tree volume settings
+`foraging.tree_quiet.custom` (Galatea and Torrhus Canyon) and `foraging.tree_quiet.volume`
+(other islands) each accept 0 to 100 percent and default to 25.
+
 ### Starlyn coupon shops
 
 [Coupons](foraging.md#starlyn-coupon-shops) publishes these while the matching shop is open.

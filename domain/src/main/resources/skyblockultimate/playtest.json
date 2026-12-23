@@ -4815,6 +4815,38 @@
       "minutes": 15,
       "steps": [
         {
+          "id": "starlyn_contest",
+          "title": "Starlyn contests",
+          "where": "Galatea and Torrhus Canyon",
+          "todo": [
+            "Start /sbu record and show the contest tab widget",
+            "Wait, gather logs, finish, hover the result and claim",
+            "Repeat with the other sister and try for a personal best"
+          ],
+          "judge": [
+            "Timer stays hidden until a log gain or record",
+            "Compare the summary and claim place with the hover text",
+            "Record rewards, tab lines and any claim confirmation"
+          ],
+          "enable": ["foraging.contest"],
+          "optional": true
+        },
+        {
+          "id": "foraging_quiet",
+          "title": "Foraging sounds",
+          "where": "Galatea, Torrhus Canyon and the Park",
+          "todo": [
+            "Compare machine blasts and normal fireworks on Galatea",
+            "Try trees at 0% on custom islands and 50% elsewhere"
+          ],
+          "judge": [
+            "Only the machine blasts go quiet",
+            "Check both levels and disable to restore normal sound"
+          ],
+          "enable": ["foraging.fusion_quiet", "foraging.tree_quiet"],
+          "optional": true
+        },
+        {
           "id": "coupon_shop",
           "title": "Coupon shops",
           "where": "Galatea: Agatha; Torrhus Canyon: Miria",
@@ -4823,11 +4855,13 @@
             "Open Agatha's Shop, then Miria's Shop",
             "Hover a reward you can buy and one you cannot",
             "Hover both shard rewards",
+            "Hover each row and check the top reward slot is marked",
             "Compare Sell coupons with the Bazaar"
           ],
           "judge": [
             "Only one card, ranked by coins per coupon",
             "Coupon count matches your inventory",
+            "Check resale, costs, both profit figures and tip overlap",
             "Costs match the lore",
             "x and need amounts are right",
             "Card is gone after closing"

@@ -300,6 +300,11 @@ public final class WorldSignals implements Particles {
             }
 
             @Override
+            public Subscription quiet(Level level) {
+                return quietRules.add(level);
+            }
+
+            @Override
             public long quieted(Set<String> ids) {
                 return quietRules.stopped(ids);
             }
@@ -388,6 +393,23 @@ public final class WorldSignals implements Particles {
         if (hook == null || hook.wornFailed) return;
         hook.wornFailed = true;
         LoggerFactory.getLogger("skyblockultimate").warn("Worn sound filter disabled", error);
+    }
+
+    public static float playbackVolume(SoundInstance instance, float volume) {
+        WorldSignals hook = current;
+        if (hook == null || hook.quietFailed || !hook.quietRules.adjusting() || instance.isRelative()
+                || !(instance instanceof AbstractSoundInstance sound) || !Minecraft.getInstance().isSameThread()
+                || !hook.active.getAsBoolean()) return volume;
+        try {
+            if (hook.volume == null) {
+                var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
+                hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
+            }
+            return volume * hook.quietRules.gain(instance.getIdentifier().toString(), (float) hook.volume.get(sound));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            disableQuiet(error);
+            return volume;
+        }
     }
 
     public static boolean quietPlay(String id) {

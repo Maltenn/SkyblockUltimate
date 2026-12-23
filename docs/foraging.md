@@ -1503,12 +1503,47 @@ should stay visible, the packet signature across axes and whether The Park has g
 Fading, thinning real leaves (requires a chunk rebuild), muting tree breaks and
 filtering displays in The Park are outside this feature.
 
+## Starlyn contests
+
+On Galatea (Agatha) and in Torrhus Canyon (Miria), the sidebar countdown alone stays quiet.
+Gain local logs in inventory or sacks, or beat a collection record, to see time left and the
+best score seen on this profile. The first inventory reading sets a baseline. A log gain is a
+proxy for participation, so moving logs into inventory can also count. The card clears when
+the timer disappears, expires, or the result arrives. A warp starts a fresh attempt.
+
+The result shows points, bracket, estimated coupons and Forest Essence, the claim place and,
+when known, the change from the previous record or best seen. A new personal best needs the
+server's previous score line. Hover the summary for the original messages. The same rule pairs
+collection records with Sweep increases and mid-contest records with encouragement. Missing,
+interleaved, interactive or unrecognised lines stay intact. Disable `foraging.contest.compact`
+to keep the full text while still tracking results.
+
+The tracker keeps five results per sister and each highest observed score. Feesh's
+StarlynContests.kt gives 10 to 45 coupons in steps of five from Common to Special.
+Forest Essence runs from 10 to 80 for Agatha and 20 to 90 for Miria in steps of ten.
+No reference identified a claim confirmation or the inner tab rows. The claim location
+stays in the summary and there is no separate reminder. Record both contests through
+claiming with the tab widget visible to verify those lines and the block order.
+
+## Quiet foraging sounds
+
+Both switches start off. `foraging.fusion_quiet` silences the near and far firework blasts
+at source volume 20 on Galatea. Other volumes and relative sounds keep playing.
+`foraging.tree_quiet` scales the creaking death sound after the game applies volume limits.
+Set `custom` for Galatea and Torrhus Canyon and `volume` elsewhere on SkyBlock.
+Both start at 25% when enabled. Zero mutes and 100% leaves the sound alone.
+Use the optional sound check to compare machine and ordinary fireworks and both tree levels.
+
 ## Starlyn coupon shops
 
 In Agatha's Shop or Miria's Shop, **Coupons** ranks the current page by coins per coupon.
 Compare a reward with **Sell coupons** to see whether spending beats selling. The top positive
 reward is green if it meets the sale rate. Losses and zero returns are red. **Best now** marks
 the highest positive trade you can afford when it differs from the top reward.
+
+Hover a reward row for the stack resale value, coupon count, coins, each material cost,
+and profit per purchase and per coupon. A quiet tint marks the best priced reward even
+with the panel off. Verify the mark and tooltip clearance in both shops.
 
 The header counts the matching coupons in your last inventory snapshot plus exact sack stock.
 Until an inventory reading arrives the balance and affordability stay unknown. **x2** means

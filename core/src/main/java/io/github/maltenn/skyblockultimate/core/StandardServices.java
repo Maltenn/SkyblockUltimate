@@ -387,6 +387,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Subscription quiet(Level level) {
+                return sounds == null ? () -> {} : sounds.quiet(level);
+            }
+
+            @Override
             public long quieted(Set<String> ids) {
                 return sounds == null ? 0 : sounds.quieted(ids);
             }

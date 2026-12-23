@@ -56,6 +56,30 @@ class CouponsTest {
                 1, item("AGATHA_COUPON", "Coupon", 5), 2, item("MIRIA_COUPON", "Other", 40))));
     }
 
+    @Test void rowTipsAndBestMarkInBothShops() {
+        for (String sister : List.of("Agatha", "Miria")) {
+            var prize = item("TREAT", "Treat", 2, "Cost", sister + "'s Coupon x10", "50 Coins", "Click to buy!");
+            var contents = menu(sister + "'s Shop", prize);
+            draw(contents);
+            var part = java.util.stream.IntStream.range(0, 150)
+                    .mapToObj(y -> game.services().menuPanels().partAt(15, y)).flatMap(Optional::stream)
+                    .findFirst().orElseThrow();
+            assertTrue(part.click().isEmpty());
+            assertEquals(List.of("Resale x2 · 1185000", "Coupons · 10", "Coins · -50",
+                    "Profit per purchase · 1184950", "Profit per coupon · 118495"), part.tip().orElseThrow().lore());
+            var slot = new io.github.maltenn.skyblockultimate.api.skyblock.MenuItem(10, "minecraft:paper",
+                    Optional.of(prize.id()), 2, prize.name(), prize.lore());
+            var marks = game.services().slotOverlays();
+            assertTrue(marks.menuSlotDecoration(slot, contents.menu().orElseThrow()).orElseThrow().highlight().isPresent());
+            settings.set(PANEL, false);
+            assertFalse(draw(contents).contains("Coupons"));
+            assertTrue(marks.menuSlotDecoration(slot, contents.menu().orElseThrow()).isPresent());
+            settings.set(PANEL, true);
+            draw(menu("Other", prize));
+            assertTrue(marks.menuSlotDecoration(slot, contents.menu().orElseThrow()).isEmpty());
+        }
+    }
+
     @Test void refreshAndSettings() {
         assertTrue(draw(shop).contains("Sell coupons"));
         assertTrue(values.get(OWNED).isEmpty());

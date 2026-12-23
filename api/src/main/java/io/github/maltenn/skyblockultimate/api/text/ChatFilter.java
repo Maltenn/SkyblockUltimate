@@ -88,7 +88,20 @@ public interface ChatFilter {
 
     /** An empty layout leaves original order and visibility intact. */
     record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
-                    List<Insert> inserts, List<Range> layout, List<Inline> inline) {
+                    List<Insert> inserts, List<Range> layout, List<Inline> inline, List<String> block) {
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                        List<Insert> inserts, List<Range> layout, List<Inline> inline) {
+            this(hide, replacement, spans, hover, inserts, layout, inline, List.of());
+        }
+
+        /** Replace only after the exact unsigned lines (oldest first, including this one) are displayed.
+         * Platforms without block support must leave all lines alone. */
+        public static Decision compact(List<String> lines, String summary) {
+            if (lines.size() < 2 || lines.size() > 8 || summary.isBlank()) throw new IllegalArgumentException();
+            return new Decision(false, Optional.of(summary), List.of(), Optional.empty(),
+                    List.of(), List.of(), List.of(), lines);
+        }
+
         public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
                         List<Insert> inserts, List<Range> layout) {
             this(hide, replacement, spans, hover, inserts, layout, List.of());
@@ -112,6 +125,7 @@ public interface ChatFilter {
         }
 
         public Decision {
+            block = List.copyOf(block);
             inline = List.copyOf(inline);
             layout = List.copyOf(layout);
             inserts = List.copyOf(inserts);

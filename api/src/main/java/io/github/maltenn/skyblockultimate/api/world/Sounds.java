@@ -42,6 +42,18 @@ public interface Sounds {
     @Experimental
     default boolean quietWornAvailable() { return false; }
 
+    /** Reduce positional playback after game volume limits. Empty source volume matches every volume. */
+    @Experimental
+    record Level(Set<String> ids, java.util.OptionalDouble sourceVolume, int percent) {
+        public Level {
+            ids = Set.copyOf(ids);
+            if (percent < 0 || percent > 100) throw new IllegalArgumentException("Invalid sound level");
+        }
+    }
+
+    @Experimental
+    default Subscription quiet(Level level) { return () -> {}; }
+
     Subscription watch(Set<String> ids);
 
     /** For short listening windows where the server chooses the sound id. Close promptly. */
