@@ -75,7 +75,7 @@ record WardrobeGameTest(ClientGameTestContext context, TestSingleplayerContext w
             context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.MODEL, false));
             hover(10);
             context.takeScreenshot("sbu-wardrobe-icons");
-            check.accept("icons with the model off", !drawing() && inside(200));
+            check.accept("icons with the model off", !drawing() && inside(146));
         } finally {
             settings(false);
             context.runOnClient(c -> mod.kernel().settings().set(Wardrobe.MODEL, true));

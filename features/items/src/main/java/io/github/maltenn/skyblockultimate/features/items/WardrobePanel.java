@@ -74,6 +74,11 @@ final class WardrobePanel {
         return common == null ? "" : String.join(" ", common);
     }
 
+    /** What a piece is called under its set's name: "Helmet". */
+    private static String own(WardrobeBook.Piece piece, String family) {
+        return shorten(piece.name().substring(family.length()).strip().split(" ")[0], 15);
+    }
+
     /** The pieces beside the model: "Helmet" under the set's name, or whole names on lines of their own. */
     private static List<Element> beside(StoredSet set, String family, boolean values) {
         List<Element> lines = new ArrayList<>();
@@ -84,7 +89,7 @@ final class WardrobePanel {
             }
             String value = !values ? "" : piece.value().isEmpty() ? "+" : Format.coins(piece.value().getAsDouble());
             if (!family.isEmpty()) {
-                lines.add(Ui.row(piece.name().substring(family.length()).strip().split(" ")[0], value));
+                lines.add(Ui.row(own(piece, family), value));
             } else {
                 lines.add(Ui.hint(shorten(piece.name(), 14)));
                 if (values) lines.add(Ui.row("", value));
@@ -98,13 +103,13 @@ final class WardrobePanel {
         if (set == null || !set.usable() || !settings.get(Wardrobe.HOVER)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         boolean values = settings.get(Wardrobe.VALUES);
-        String family = worn.isEmpty() ? "" : family(set.pieces());
+        String family = family(set.pieces());
         if (!worn.isEmpty()) {
             rows.add(Element.row(5, Ui.worn(worn), Element.flex(new Element.Flow(false,
                     beside(set, family, values), Ui.ROW_GAP, Align.STRETCH))));
         } else for (var piece : set.pieces()) {
             if (piece.empty()) rows.add(Ui.hint("–"));
-            else rows.add(Ui.itemRow(piece.skyblockId(), shorten(piece.name(), 24),
+            else rows.add(Ui.itemRow(piece.skyblockId(), family.isEmpty() ? shorten(piece.name(), 15) : own(piece, family),
                     !values ? "" : piece.value().isEmpty() ? "+" : Format.coins(piece.value().getAsDouble())));
         }
         if (values) rows.add(Ui.row("Total", total(set)));

@@ -388,8 +388,8 @@ Ironman, Stranded and Bingo. A trailing + means a partial estimate. A lone + mea
 Revisit other pages to refresh stored prices.
 
 The card shows your own character in the armor (#1161, `model`, on): your skin and skin layers, leather
-dye, trims, head skins and glint, as the game sent them. The set's name stands in the title and the
-pieces beside the model are "Helmet", "Boots"; pieces of different sets keep their own names. Point at
+dye, trims, head skins and glint, as the game sent them. The set's name stands in the title and its
+pieces are "Helmet", "Boots", also with icons; pieces of different sets keep their own names. Point at
 a row of the side list to see that set the same way, also one on another page. Each armor set seen since
 the game started keeps its real look, across warps too; a set only known from an earlier start is drawn
 from the item list, without its dye and trim, until you open its page. Equipment does not show on a
