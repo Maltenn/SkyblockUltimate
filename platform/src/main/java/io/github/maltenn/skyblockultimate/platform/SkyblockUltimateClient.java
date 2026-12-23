@@ -99,6 +99,7 @@ import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.DropOutlineHook;
 import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.HudFixHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
@@ -741,6 +742,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             TeleportHook.tick();
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
+            DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
             SmoothSwapHook.tick(client, session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());

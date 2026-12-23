@@ -2792,6 +2792,7 @@
           "where": "Private island, then any dungeon or slayer",
           "todo": [
             "Turn on performance.drop_size",
+            "Try performance.drop_outline, then step behind a wall",
             "Drop a common, an epic and a legendary item",
             "Set legendary to 300 and look from near and far",
             "Look at item displays in shops and on islands",
