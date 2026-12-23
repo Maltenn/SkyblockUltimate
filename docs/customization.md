@@ -4,6 +4,23 @@ What milestone A built (docs/roadmap.md), how players use it, and how features p
 Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardServices`,
 `domain/actionbar`, `api/time`, and the first feature module `features/everyday`.
 
+## Enchanted Clock rules
+
+`everyday.enchanted_clock` has `card`, `alert`, `sound` and switches named for the
+activities below. Sound starts off. The layout hides the card by default.
+
+| Value | Meaning |
+| --- | --- |
+| `everyday.clock_ready` | Number of enabled known activities ready, absent before any reading |
+| `everyday.clock_next` | Name of the next charging activity with a time |
+| `everyday.clock_next_at`, `everyday.clock_next_left` | Unix time and remaining time in seconds, absent without a next charge |
+| `everyday.clock_<id>_left` | Seconds remaining, zero for ready, absent for disabled, problem or unknown |
+
+The IDs are `minions`, `chocolate_factory`, `forge`, `aging`, `pet_training` (Fann),
+`pet_sitter` (Kat) and `greenhouse`. The triggers `everyday.clock_used` and
+`everyday.clock_ready` provide the activity name as `boost`. Use the remaining
+seconds in a rule for repeat reminders.
+
 ## For players
 
 Everything here prints only to your own screen; nothing is sent to the server.

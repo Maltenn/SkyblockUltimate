@@ -14,6 +14,24 @@ features use, and how every piece of game text stays correctable without a relea
   count and coin amount. Both capture `coins` with optional thousands separators.
   Player quotes, Bazaar trades and auctions have different prefixes. The existing
   `menu.npc_shop` sell or buyback slot identifies where to show the total.
+## Enchanted Clock
+
+These four keys are OBSERVED in SkyHanni `EnchantedClockHelper.kt` (`misc.eclock`).
+
+| Key | Confidence | Plain text |
+| --- | --- | --- |
+| `menu.enchanted_clock` | observed | Enchanted Time Clock |
+| `menu.enchanted_clock.status` | observed | Status followed by CHARGING, READY or PROBLEM |
+| `menu.enchanted_clock.cooldown` | observed | On cooldown followed by a single count in hours or minutes, including singular and comma groups |
+| `chat.enchanted_clock.used` | observed | TIME WARP! You have successfully warped time for your …! (Chocolate Factory, minions, forges, aging items, training pets, pets being taken care of by Kat) |
+| `menu.enchanted_clock.activity` | unverified | Candidate labels for the seven activities |
+
+Read each changed status item regardless of slot. The item itself is Enchanted Clock
+(`ENCHANTED_TIME_CLOCK`). Skysoft's item list gives the one-hour skip, 48-hour
+cooldown and seven activities including Greenhouse. Menu labels
+(`menu.enchanted_clock.activity`) are UNVERIFIED, with no reference for the actual buttons.
+Record the labels and slots, any shared statuses, full PROBLEM lore, and the chat
+confirmation including Greenhouse if available. Unrecognized endings do nothing.
 
 ## What features get
 

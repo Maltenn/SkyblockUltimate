@@ -40,6 +40,7 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            observed("enchanted_clock", "SkyHanni EnchantedClockHelper.kt", "Enchanted Time Clock", "Enchanted Time Clock"),
             observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",

@@ -25,6 +25,23 @@
           "optional": true
         },
         {
+          "id": "enchanted_clock",
+          "title": "Enchanted Clock",
+          "where": "With an Enchanted Clock and one charge used",
+          "todo": [
+            "Record the chat line and open Enchanted Time Clock",
+            "Record names, slots, statuses and any PROBLEM lore",
+            "Include Greenhouse if owned. Check for shared buttons"
+          ],
+          "judge": [
+            "Local times beside the clock leave tooltips clear",
+            "First Ready is quiet. Problem never counts as ready"
+          ],
+          "features": ["hud-clock-boost"],
+          "enable": ["everyday.enchanted_clock"],
+          "optional": true
+        },
+        {
           "id": "inventory_hud",
           "title": "Inventory HUD",
           "where": "Hub, with armor and equipment",

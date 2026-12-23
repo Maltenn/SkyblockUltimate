@@ -1,5 +1,30 @@
 # Everyday HUD
 
+## Enchanted Clock
+
+Open **Enchanted Time Clock** anywhere in SkyBlock to learn the charges on this profile.
+Using a charge advances one activity by an hour. Each activity recharges independently in
+48 hours, including time offline. The menu panel shows local ready times, Ready, Problem
+or Charging when the time is unreadable. New names appear under their menu label.
+
+The layout starts with the card hidden. Enable it to see ready activities and the next
+charge once one is ready or less than an hour away. Hold details for the other known
+activities with a time or status. Each activity has its own switch. Turning one off
+keeps its clock running quietly and removes it from the display and rules.
+
+A confirmed use sets an exact deadline. A minute reading gives the displayed number
+of minutes. For whole hours we wait through the rounding window, so 20 hours means
+up to 21 hours, capped at 48. A consistent finer time survives a coarser reading.
+Contradictory times and explicit statuses correct the record. Problem cannot be used
+and never alerts. A first Ready reading is silent.
+
+When tracked charges return, one small line names them together. Charges due in the
+same minute wait for the last one. After a warp or time offline the reminder waits
+for the profile ID. Sound starts off. There are no repeat reminders.
+
+**Follow-up** — After a Forge use, `mining.forge` can still run an hour late until
+its next tab reading. This feature only tracks the clock charges.
+
 ## Text replacements (`everyday.text_replace`)
 
 On by default on SkyBlock. Nothing changes until you add a rule. Try
