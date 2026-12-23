@@ -38,6 +38,7 @@ final class StorageSearch {
     private final Map<PageId, Ready> ready = new HashMap<>();
     private Found last;
     private long version = -1;
+    private long placed = -1;
 
     StorageSearch(StorageStore store, MenuSearch search, Prices prices) {
         this.store = store;
@@ -53,9 +54,14 @@ final class StorageSearch {
         return each.isEmpty() ? each : OptionalDouble.of(each.getAsDouble() * slot.count());
     }
 
-    Found find(String words) {
-        if (last != null && version == store.version() && last.words.equals(words)) return last;
+    Found find(String words) { return find(words, null); }
+
+    /** @param places leaves out items seen somewhere else since; null counts every page as it was */
+    Found find(String words, StoragePlaces places) {
+        long stamp = places == null ? -1 : places.version();
+        if (last != null && version == store.version() && placed == stamp && last.words.equals(words)) return last;
         version = store.version();
+        placed = stamp;
         var filter = search.filter(words);
         var pages = new ArrayList<PageHits>();
         int count = 0;
@@ -67,6 +73,7 @@ final class StorageSearch {
             for (int i = 0; i < texts.size(); i++) {
                 Slot slot = page.slots().get(i);
                 if (!filter.matches(texts.get(i), () -> worth(slot))) continue;
+                if (places != null && places.moved(page.id(), slot)) continue;
                 boolean name = filter.names(texts.get(i));
                 if (name) named++;
                 hits.add(new Hit(page.id(), slot, name));

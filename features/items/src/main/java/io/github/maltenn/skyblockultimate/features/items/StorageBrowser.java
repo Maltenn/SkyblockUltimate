@@ -21,11 +21,13 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * Finds an item on every Backpack, Ender Chest and Rift Storage page the player has opened: beside the
- * storage menus while the search box holds words, and anywhere with {@code /sbu storage}. Without words a
- * page shows a button for each other page. Every press opens one page with one command.
+ * storage menus while the search box holds words, and anywhere with {@code /sbu storage}, which also looks
+ * at the other places features remember ({@link StoragePlaces}). Without words a page shows a button for
+ * each other page. Every press opens one page with one command.
  */
 @RegisterFeature(id = "items.storage")
 public final class StorageBrowser implements Feature {
@@ -44,6 +46,7 @@ public final class StorageBrowser implements Feature {
     private MenuSearch search;
     private StorageStore store;
     private StorageSearch finder;
+    private StoragePlaces places;
     private StoragePanel panel;
     private Subscription screen;
 
@@ -56,8 +59,12 @@ public final class StorageBrowser implements Feature {
         search = context.service(MenuSearch.class);
         store = StorageStore.open(context, () -> { });
         finder = new StorageSearch(store, search, context.service(Prices.class));
+        places = new StoragePlaces(context, store, search);
         panel = new StoragePanel(store);
-        context.on(PricesUpdated.class, event -> finder.repriced());
+        context.on(PricesUpdated.class, event -> {
+            finder.repriced();
+            places.repriced();
+        });
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel, panel::part));
         context.own((Subscription) this::close);
         context.own(context.service(ModCommands.class).add(context.featureId(), "storage", new ModCommands.Command() {
@@ -73,7 +80,9 @@ public final class StorageBrowser implements Feature {
         panel.at(open, rift(), clock.millis(), stale(settings));
         String words = search.query();
         if (!words.isEmpty()) {
-            return settings.get(PANEL) ? panel.found(finder.find(words), settings.get(ROWS).intValue()) : panel.empty();
+            if (!settings.get(PANEL)) return panel.empty();
+            places.look(false, rift());
+            return panel.found(finder.find(words), places.find(words), settings.get(ROWS).intValue());
         }
         // The Storage menu is itself a button for each page.
         return open != null && settings.get(BUTTONS) ? panel.buttons() : panel.empty();
@@ -93,7 +102,7 @@ public final class StorageBrowser implements Feature {
         // Let the chat finish closing before the screen opens.
         context.scheduler().after(1, () -> {
             if (screen != null || !store.ready()) return;
-            var menu = new StorageMenu(store, finder, settings, clock::millis, this::rift, words, search::show,
+            var menu = new StorageMenu(store, finder, places, values, settings, clock::millis, this::rift, words, search::show,
                     this::close, () -> screen = null);
             context.service(ClientMenus.class).open(context.featureId(), menu).ifPresent(handle -> screen = handle);
         });
@@ -102,7 +111,10 @@ public final class StorageBrowser implements Feature {
 
     private List<String> names(String typed) {
         String start = typed.toLowerCase(Locale.ROOT);
-        return store.pages().stream().flatMap(page -> page.slots().stream()).map(StoragePage.Slot::name)
+        if (!store.ready()) return List.of();
+        places.look(true, rift());
+        return Stream.concat(store.pages().stream().flatMap(page -> page.slots().stream()).map(StoragePage.Slot::name),
+                        places.names().stream())
                 .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(start)).distinct().sorted()
                 .limit(SUGGESTIONS).toList();
     }
