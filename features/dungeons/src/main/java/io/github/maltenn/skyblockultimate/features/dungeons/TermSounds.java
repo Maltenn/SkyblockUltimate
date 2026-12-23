@@ -24,6 +24,8 @@ public final class TermSounds implements Feature {
 
     private TermAttempt attempt = new TermAttempt();
     private TermKind open;
+    /** The last filled board of this attempt, kept while the server reopens the terminal. */
+    private Menu board;
     private String self = "";
     private Subscription demand;
     private FeatureContext context;
@@ -65,6 +67,7 @@ public final class TermSounds implements Feature {
         release();
         attempt = new TermAttempt();
         open = null;
+        board = null;
         quietUntil = passUntil = mutedAt = -1;
     }
 
@@ -81,12 +84,23 @@ public final class TermSounds implements Feature {
                 release();
                 return;
             }
-            if (attempt.open(open, now)) finished = false;
+            if (attempt.open(open, now)) {
+                finished = false;
+                board = null;
+            }
             if (self.isEmpty() && demand == null) demand = context.service(Mobs.class).need();
             return;
         }
-        if (open == null || finished || change.contentsArrived()) return;
-        var reaction = TermReaction.read(open, change.previous().orElseThrow(), change.menu().orElseThrow());
+        var menu = change.menu().orElseThrow();
+        if (open == null || menu.items().isEmpty()) return;
+        // Hypixel closes and reopens a terminal after every click (Skyblocker ContainerSolverManager.java,
+        // ColorTerminal.java), so compare with the last board of the attempt, not the last event.
+        var before = board != null && board.title().equals(menu.title()) ? board : null;
+        // Fewer items than before is a board still filling, or our own click lifting a pane.
+        if (before != null && menu.items().size() < before.items().size()) return;
+        board = menu;
+        if (finished || before == null) return;
+        var reaction = TermReaction.read(open, before, menu);
         if (reaction != TermReaction.SILENT) accept(reaction);
     }
 
@@ -124,6 +138,9 @@ public final class TermSounds implements Feature {
         long now = clock.millis();
         if (now <= passUntil) {
             passUntil = -1;
+        } else if (open == TermKind.MELODY) {
+            // No click cue of ours takes its place there, so the server's note stays.
+            return;
         } else if (open != null || now <= quietUntil) {
             sounds.quietCurrent(sound);
             mutedAt = now;

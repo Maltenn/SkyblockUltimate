@@ -71,8 +71,10 @@ class TermSoundsTest {
         return board;
     }
 
-    private void update(Menu menu) {
-        game.accept(new Facts.MenuContents(1, menu.items().stream().map(i -> new SlotItem(i.slot(),
+    private void update(Menu menu) { contents(1, menu.items()); }
+
+    private void contents(int id, List<io.github.maltenn.skyblockultimate.api.skyblock.MenuItem> items) {
+        game.accept(new Facts.MenuContents(id, items.stream().map(i -> new SlotItem(i.slot(),
                 i.itemId(), null, i.count(), GameText.of(i.name()), List.of(), i.glint())).toList()));
     }
 
@@ -111,6 +113,37 @@ class TermSoundsTest {
         chat(MINE);
         chat(MINE);
         assertEquals(1, Collections.frequency(notes, "level_up"));
+    }
+
+    /** Hypixel closes and reopens a terminal after each click (Skyblocker ContainerSolverManager.java). */
+    @ParameterizedTest
+    @EnumSource(value = PracticeKind.class, names = "MELODY", mode = EnumSource.Mode.EXCLUDE)
+    void everyClickCountsWhenTheServerReopensTheTerminal(PracticeKind kind) {
+        settings.set(ENABLED, true);
+        var board = open(kind);
+        int hits = 0;
+        while (!board.solved()) {
+            assertTrue(hits < 60);
+            hit(board);
+            hits++;
+            game.accept(new Facts.MenuClosed(hits));
+            now += 60;
+            game.accept(new Facts.MenuOpened(hits + 1, GameText.of(board.title()), board.rows() * 9));
+            var menu = board.asMenu();
+            if (hits == 1) contents(hits + 1, menu.items().subList(0, menu.items().size() - 3));
+            contents(hits + 1, menu.items());
+            contents(hits + 1, menu.items());
+            assertEquals(hits, notes.size());
+            assertEquals(board.solved() ? "level_up" : "ping", notes.getLast());
+        }
+        chat(MINE);
+        assertEquals(1, Collections.frequency(notes, "level_up"));
+        // Back a while later: a new attempt starts silent, whatever the board says.
+        game.accept(new Facts.MenuClosed(hits + 1));
+        now += 600;
+        game.accept(new Facts.MenuOpened(99, GameText.of(board.title()), board.rows() * 9));
+        contents(99, PracticeBoards.create(kind, new Random(12), 10).asMenu().items());
+        assertEquals(hits, notes.size());
     }
 
     @Test
@@ -203,6 +236,16 @@ class TermSoundsTest {
         now++;
         pling();
         assertEquals(2, muted);
+    }
+
+    @Test
+    void melodyKeepsTheServerNoteBecauseNothingReplacesIt() {
+        settings.set(ENABLED, true);
+        open(PracticeKind.MELODY);
+        pling();
+        assertEquals(0, muted);
+        chat(MINE);
+        assertEquals(List.of("level_up"), notes);
     }
 
     @Test
