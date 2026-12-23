@@ -90,8 +90,12 @@ public final class MiningEvents implements Feature {
             new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
+    static final String FIESTA = "Mining Fiesta";
+    /** Seven SkyBlock days (docs/game/islands-events-mayors.md). */
+    static final long FIESTA_MINUTES = 140;
+
     /** How long each event runs. Source: SkyHanni MiningEventsApi.kt. */
-    private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
+    private static final Map<String, Long> MINUTES = Map.of(FIESTA, FIESTA_MINUTES, "Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
             "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
 
     private String event;
@@ -173,7 +177,7 @@ public final class MiningEvents implements Feature {
             if (event == null) {
                 return;
             }
-            if (now - startedAt > MINUTES.getOrDefault(event, Long.MAX_VALUE / 60) * 60 + 10) {
+            if (now - startedAt > MINUTES.getOrDefault(event, FIESTA_MINUTES) * 60 + 10) {
                 forget.run();
             } else {
                 elapsed.set(now - startedAt);
@@ -183,6 +187,8 @@ public final class MiningEvents implements Feature {
 
     /** Whether the tab list says that no event, or another one, is running. */
     private boolean over(TabList tab) {
+        // The widget names the short mining events only.
+        if (event.equals(FIESTA)) return false;
         for (var widget : tab.widgets()) {
             for (String row : Stream.concat(Stream.of(widget.header()), widget.lines().stream()).toList()) {
                 if (GoblinPatterns.EVENT_NONE.compiled().matcher(row.strip()).matches()) return true;

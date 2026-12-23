@@ -595,7 +595,8 @@ those exact sizes ping and `pristine_min` is ignored. Parts that are not a numbe
 readable size the lower limit counts again. In a Mining Fiesta each listed size counts double (20 means
 40), while `pristine_min` stays as written. A Fiesta is known from its start line, or from Cole's perk
 (as mayor or minister) and the calendar: days 1 to 7 of Summer to Late Autumn, so a warp does not lose
-it. If neither says so, sizes stay as written; Foxy's extra Fiesta is known only from its start line.
+it. If neither says so, sizes stay as written; Foxy's extra Fiesta is known only from its start line and then
+counts for its 140 minutes, across warps, or until its end line.
 Hits within two seconds of a ping stay silent. Set `milestone_every` above zero for coin crossings and enable `milestone_chat`
 for a chat alert. After a minute of activity, `mining.gem_paused` fires once per pause. The live
 rate covers `live_seconds` (60) and disappears after `pause_seconds` (30) without mining activity.
