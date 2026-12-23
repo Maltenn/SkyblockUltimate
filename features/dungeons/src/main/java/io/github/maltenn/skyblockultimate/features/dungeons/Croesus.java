@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 @RegisterFeature(id = "dungeons.croesus")
 public final class Croesus implements Feature {
@@ -33,6 +34,7 @@ public final class Croesus implements Feature {
     public static final ValueKey<Long> FINISHED_COUNT = ValueKey.of("dungeon.croesus_finished", Long.class);
     private final Map<Integer, CroesusLore.Run> runs = new HashMap<>();
     private boolean key;
+    private boolean profileKnown;
     public static final ValueKey<Long> UNCLAIMED = ValueKey.of("dungeon.croesus_unclaimed", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.croesus_capacity_left", Long.class);
     public static final ValueKey<Long> EXPIRY = ValueKey.of("dungeon.croesus_next_expiry_seconds", Long.class);
@@ -62,6 +64,7 @@ public final class Croesus implements Feature {
         var overlays = context.service(SlotOverlays.class);
         var inventory = context.service(InventoryQuery.class);
         var game = context.service(SkyblockState.class);
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
         var finished = context.own(values.publish(FINISHED_COUNT));
         context.own(overlays.addMenuSlots(context.featureId(), (item, menu) -> {
             var run = runs.get(item.slot());
@@ -70,9 +73,9 @@ public final class Croesus implements Feature {
         }));
         context.own(overlays.addIcons(context.featureId(),
                 (name, lore, menu) -> decorate(name, lore, menu, prices)));
-        context.on(MenuChanged.class, event -> {
+        Consumer<Optional<Menu>> read = open -> {
             runs.clear();
-            var menu = event.menu().filter(Croesus::storage).orElse(null);
+            var menu = open.filter(Croesus::storage).orElse(null);
             if (menu == null || !menu.type().equals("croesus")) finished.clear();
             if (menu == null) return;
             pages.observe(menu, now(), runs);
@@ -87,7 +90,8 @@ public final class Croesus implements Feature {
                                 .filter(e -> e.amount() > 0).isPresent());
             }
             refresh(false);
-        });
+        };
+        context.on(MenuChanged.class, event -> read.accept(event.menu()));
         context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> {
             if (counts != null && now() >= counts.refreshAt()) refresh(false);
             pages.finished(now());
@@ -95,8 +99,14 @@ public final class Croesus implements Feature {
         }));
         context.own(values.observe(SkyblockValues.ISLAND, island -> refresh(inHub(values))));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            runs.clear();
-            finished.clear();
+            // After a warp the id arrives last. An open page is this profile's: read it again so it is saved there.
+            if (!profileKnown && id.isPresent()) {
+                read.accept(game.menu());
+            } else {
+                runs.clear();
+                finished.clear();
+            }
+            profileKnown = id.isPresent();
             refresh(inHub(values));
         }));
         refresh(inHub(values));

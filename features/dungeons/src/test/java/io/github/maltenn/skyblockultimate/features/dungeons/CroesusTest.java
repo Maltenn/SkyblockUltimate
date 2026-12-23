@@ -88,6 +88,19 @@ class CroesusTest {
     }
 
     @Test
+    void aProfileIdAfterTheMenuKeepsAndSavesThePage() {
+        harness.accept(new Facts.Connection(true));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        travel("dungeon_hub");
+        page("Croesus", run(10, "The Catacombs", NEW), run(11, "The Catacombs", DONE));
+        profile(1);
+        assertEquals(1L, values.get(Croesus.FINISHED_COUNT).orElseThrow());
+        assertTrue(mark(11).orElseThrow().highlight().isPresent());
+        assertEquals(1L, values.get(Croesus.UNCLAIMED).orElseThrow());
+        assertEquals(58L, values.get(Croesus.LEFT).orElseThrow());
+    }
+
+    @Test
     void carriedKeyCannotOverrideExhaustion() {
         harness.services().setInventory(match -> match.test(PuzzleStatusTest.item(DungeonStock.KEY)));
         page("Croesus", run(10, "The Catacombs", OPEN), run(11, "The Catacombs", DONE, OPEN));
