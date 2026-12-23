@@ -997,6 +997,12 @@ powder and others. Under `mining.monolith.`, enabled, markers, alert and hud def
 on, sound off. Set show to hunting or always, hunt_minutes to 1–60, recheck to
 1–30 minutes and max to 1–14 markers. Learned spots start empty.
 
+[Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
+Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),
+`range` (8–128 blocks, default 48) and `max` (1–15 labels, default 5).
+`singles` and `through_walls` start off. Commission mode follows open tab-list
+jobs and hides labels when no gem is wanted. Filters leave learning on.
+
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 
 [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) publishes `mining.tunnels_map_cell`, `mining.tunnels_map_known`, `mining.tunnels_map_level`, `mining.tunnels_map_camp_distance`, `mining.tunnels_map_camp_direction` and `mining.tunnels_map_portal`.

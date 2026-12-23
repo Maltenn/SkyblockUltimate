@@ -68,6 +68,8 @@ final class CommissionTargets {
     }
 
     record Target(String commission, String progress, Rule rule, String area) {
+        String material() { return rule.label(); }
+
         String label() {
             return area.isEmpty() ? rule.label() : rule.label() + " (" + area + ")";
         }

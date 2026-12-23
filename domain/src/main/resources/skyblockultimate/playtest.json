@@ -4081,6 +4081,28 @@
           "optional": true
         },
         {
+          "id": "hollows-veins",
+          "title": "Remember a gemstone vein",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Turn on single finds and mine a vein outside a structure",
+            "Change lobby and return to the same coordinates",
+            "Check behind a wall, then approach and mine again"
+          ],
+          "judge": [
+            "One fading gem label, hidden behind walls",
+            "Missing veins hide nearby and stay saved",
+            "A second lobby with the same gem removes the question mark"
+          ],
+          "features": [
+            "mine-hollows-spots"
+          ],
+          "enable": [
+            "mining.hollows_veins"
+          ],
+          "optional": true
+        },
+        {
           "id": "hollows-map",
           "title": "Hollows map",
           "where": "Crystal Hollows",
