@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -43,6 +44,8 @@ public final class OrderedRoute implements Feature {
     public static final Setting<String> START = Setting.choice(PREFIX + "start", "nearest", "nearest", "first");
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 3, 1, 16);
     public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", false);
+    public static final Setting<Double> HEIGHT_WEIGHT = Setting.number(PREFIX + "height_weight", 1, 0, 10);
+    static final int COPY_LIMIT = 2048;
     public static final Setting<Long> CATCH_UP = Setting.wholeNumber(PREFIX + "catch_up", 3, 0, 10);
     public static final Setting<Boolean> RESYNC = Setting.toggle(PREFIX + "resync", true);
     public static final Setting<Boolean> LOOP = Setting.toggle(PREFIX + "loop", true);
@@ -190,7 +193,13 @@ public final class OrderedRoute implements Feature {
 
     private List<String> suggestions() {
         List<String> lines = new ArrayList<>(List.of("next", "back", "jump ", "restart", "reverse", "loop", "auto"));
-        for (Route route : book) lines.add("use " + route.name());
+        lines.add("optimize ");
+        lines.add("structure ");
+        for (Route route : book) {
+            lines.add("use " + route.name());
+            lines.add("optimize " + route.name());
+            lines.add("structure " + route.name() + " ");
+        }
         return lines;
     }
 
@@ -229,18 +238,66 @@ public final class OrderedRoute implements Feature {
                 return "The nearest route starts by itself";
             }
             case "use", "load" -> { return use(value); }
+            case "optimize" -> { return copy(value, null); }
+            case "structure" -> {
+                int split = value.lastIndexOf(' ');
+                String usage = "Use /sbu route structure <name> <stops>";
+                if (split < 1) throw new IllegalArgumentException(usage);
+                return copy(value.substring(0, split).strip(), number(value.substring(split + 1), usage));
+            }
             default -> { return use(input); }
         }
     }
 
     private String use(String name) {
         if (name.isEmpty()) throw new IllegalArgumentException("Use /sbu route use <name>");
-        // Hidden groups such as races can be named too, so look at everything saved here.
-        var here = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
-        var route = RouteBook.find(here, name).orElseThrow(() -> new IllegalArgumentException(
-                "No route \"" + name + "\" here" + (book.isEmpty() ? "" : ". Here: " + names())));
+        Route route = lookup(name);
         settings.set(ROUTE, route.key().isEmpty() ? "route" : route.name());
         return status();
+    }
+
+    private Route lookup(String name) {
+        var known = RouteBook.find(book, name);
+        if (known.isPresent()) return known.get();
+        // Hidden groups such as races can be named too, so look at everything saved here.
+        var here = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
+        return RouteBook.find(here, name).orElseThrow(() -> new IllegalArgumentException(
+                "No route \"" + name + "\" here" + (book.isEmpty() ? "" : ". Here: " + names())));
+    }
+
+    private String copy(String name, Integer count) {
+        if (name.isEmpty()) throw new IllegalArgumentException("Use /sbu route optimize <name>");
+        Route route = lookup(name);
+        List<Waypoint> source = route.stops().stream().map(RouteBook.Stop::waypoint).toList();
+        List<Waypoint> result;
+        String report;
+        if (count == null) {
+            double weight = settings.get(HEIGHT_WEIGHT);
+            var loop = RouteTools.optimize(source, weight);
+            if (!loop.shorter()) return loop.limited()
+                    ? "Search limit reached without finding a shorter loop. Nothing saved."
+                    : "No shorter loop found. Nothing saved.";
+            result = loop.points();
+            double saved = loop.before() - loop.after();
+            report = String.format(Locale.ROOT, "%.2f to %.2f, %s %sblocks saved", loop.before(), loop.after(),
+                    saved < 0.01 ? "<0.01" : String.format(Locale.ROOT, "%.2f", saved),
+                    weight == 1 ? "" : "weighted ");
+        } else {
+            result = RouteTools.structure(source, count);
+            report = source.size() + " to " + count + " stops";
+        }
+        var saved = waypoints.savedOn(island);
+        if (saved.size() + result.size() > COPY_LIMIT)
+            throw new IllegalArgumentException("Not enough waypoint space here for " + result.size()
+                    + " stops (copy limit " + COPY_LIMIT + "). Nothing saved.");
+        String target = RouteTools.freeName(saved, route.name(), count == null ? "short" : "check");
+        var additions = new ArrayList<Waypoint>(result.size());
+        for (Waypoint point : result) {
+            additions.add(new Waypoint(target + " " + (additions.size() + 1),
+                    point.x(), point.y(), point.z(), point.argb(), point.mark()));
+        }
+        if (!waypoints.append(island, additions)) throw new IllegalArgumentException("Could not save " + target);
+        return target + ": " + report;
     }
 
     private String names() {

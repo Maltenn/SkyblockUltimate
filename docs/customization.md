@@ -113,6 +113,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Head icon size](prices.md#head-icon-size-itemshead_size) | Player heads in slots, 60 to 140% | `items.head_size` (off by default), `size` starts at 115%, `menus` and `hotbar` independently enabled |
+| [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
@@ -188,6 +189,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
 | [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |
+| [Copy screenshots](everyday.md#copy-screenshots-everydayscreenshots) | Copy the saved image locally with the normal screenshot key. Boolean `everyday.screenshots_available` reports hook and clipboard support while active. | `everyday.screenshots` · `enabled` (off) |
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
@@ -293,6 +295,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
 | [Tidy inventory](prices.md#tidy-inventory-itemsinventory_tidy) | Boolean `items.inventory_tidy_active` (hiding requested) and `items.inventory_tidy_available` (hook working) | `items.inventory_tidy.enabled` defaults off. `items.inventory_tidy.recipe_book` defaults on and hides the vanilla book and button in your SkyBlock inventory. |
+| [Smooth swap](prices.md#smooth-swap-itemssmooth_swap) | Boolean `items.smooth_swap_available` reports drawing and prediction hooks after use | `items.smooth_swap.enabled` defaults off. `items.smooth_swap.duration` ranges from 60 to 720 ms and defaults to 120 ms. Reduce motion takes priority. |
 | [Tooltip scroll](prices.md#tooltip-scroll-itemstooltip_scroll) | Tall tooltips start at the top and move with the wheel and Page Up / Page Down | `items.tooltip_scroll` with `step` and `in_chat` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
@@ -1197,6 +1200,8 @@ since startup.
 
 `items.head_size_available` is true once both slot icon hooks have fired successfully.
 
+`performance.held_item_available` (Boolean) reports both first-person drawing hooks while enabled. Hold a tool first. No trigger.
+
 [Dropped item size](performance.md#dropped-item-size-performancedrop_size) publishes
 two Booleans. `performance.drop_size_active` means some size differs from 100%.
 `performance.drop_size_available` reports hook health. There is no trigger.
@@ -1571,6 +1576,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label`, `colour`, `name_colours` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
+| [Chat Markdown](everyday.md#chat-markdown-everydaychat_markdown) | Bold, italic and strike in player messages only | `everyday.chat_markdown` · `enabled`, `underscore`, `underline`, `spoilers` (all off) |
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
@@ -1668,6 +1674,10 @@ Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+
+Set `world.ordered_route.height_weight` (0–10, default 1) to scale vertical travel in
+`/sbu route optimize <name>`. Walking still uses `ignore_height`. To make a smaller
+check route in the original order, use `/sbu route structure <name> <stops>`.
 Races publish `world.race_name`, `world.race_millis`, `world.race_stop`, `world.race_stops`, `world.race_delta_millis`, `world.race_best_millis`, `world.descent_layer`, `world.descent_area` and `world.races_card`. Triggers are `world.race_started`, `world.race_finished`, `world.race_ended`, `world.race_learned` and `world.descent_done`.
 Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 

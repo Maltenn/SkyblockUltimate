@@ -1086,6 +1086,25 @@
           ]
         },
         {
+          "id": "route_tools",
+          "title": "Shorten and thin a loop",
+          "todo": [
+            "Use a fresh name like Zinc. Walk a square",
+            "At each corner /sbu waypoint add Zinc 1, then 3, 2, 4",
+            "Use Tab to finish /sbu route optimize Zinc",
+            "Run /sbu route structure Zinc 2. Warp away and back",
+            "Try /sbu route use with Zinc, Zinc short and Zinc check"
+          ],
+          "judge": [
+            "One line shows a shorter lap and blocks saved",
+            "Only the original crosses. Both keep stop 1",
+            "Zinc check has two stops"
+          ],
+          "features": ["nav-route-tools"],
+          "enable": ["world.ordered_route"],
+          "optional": true
+        },
+        {
           "id": "waypoints",
           "title": "Waypoints",
           "todo": [
@@ -1914,6 +1933,24 @@
           "optional": true
         },
         {
+          "id": "chat_markdown",
+          "title": "Markdown in player chat",
+          "where": "Hub, with a party",
+          "todo": [
+            "Read **bold**, *italic*, ~~strike~~ and 2 * 3 * 4 in party",
+            "Right-click the line and paste it without sending",
+            "Enable spoilers and hover ||secret|| in a player message"
+          ],
+          "judge": [
+            "Only marked words change and the maths stays literal",
+            "The pasted message keeps all the marks",
+            "Hover reveals the words and sender actions still work"
+          ],
+          "features": ["chat-markdown"],
+          "enable": ["everyday.chat_markdown"],
+          "optional": true
+        },
+        {
           "id": "chat_marks",
           "title": "Channel icons and chat times",
           "where": "Hub, with a party or guild",
@@ -2176,6 +2213,24 @@
           "enable": ["everyday.zoom"]
         },
         {
+          "id": "copy_screenshots",
+          "title": "Copy screenshots",
+          "where": "Hub",
+          "todo": [
+            "Press the screenshot key twice with different views",
+            "Paste in a local editor and open both links in chat",
+            "Try /sbu note and paste again"
+          ],
+          "judge": [
+            "One line per shot, with Copied or Not copied",
+            "The latest view pastes and both files open",
+            "The note leaves the clipboard alone"
+          ],
+          "optional": true,
+          "features": ["qol-screenshots"],
+          "enable": ["everyday.screenshots"]
+        },
+        {
           "id": "camera_views",
           "title": "Skip a camera view",
           "where": "Hub",
@@ -2301,6 +2356,24 @@
           "enable": ["items.head_size"]
         },
         {
+          "id": "smooth_swap",
+          "title": "Smooth swap",
+          "where": "Hub, inventory and Ender Chest",
+          "todo": [
+            "Shift-click a stack and swap it back with a number key",
+            "Repeat with menu scaling and hover the destination",
+            "Try Reduce motion, then restore your preference"
+          ],
+          "judge": [
+            "Pictures glide once and the destination works immediately",
+            "Counts add up and tooltips stay above items",
+            "Reduce motion stops glides"
+          ],
+          "optional": true,
+          "features": ["item-smooth-swap"],
+          "enable": ["items.smooth_swap"]
+        },
+        {
           "id": "gui_scale",
           "title": "Menu and tooltip size",
           "where": "Hub; Bazaar, Storage and your inventory",
@@ -2321,6 +2394,25 @@
           "optional": true,
           "features": ["item-gui-scale"],
           "enable": ["items.gui_scale"]
+        },
+        {
+          "id": "held_item",
+          "title": "Held item",
+          "where": "Private island and Dwarven Mines",
+          "todo": [
+            "Hold a tool and try the position and size limits",
+            "Turn on both swing switches and use a right-click ability",
+            "Mine with different swing speeds",
+            "Check a map, empty hands, third person and a warp"
+          ],
+          "judge": [
+            "The tool starts smaller and stays visible",
+            "Abilities swing once and mining effects keep motion steady",
+            "Timing, maps, empty hands and third person stay normal"
+          ],
+          "optional": true,
+          "features": ["qol-animations"],
+          "enable": ["performance.held_item"]
         },
         {
           "id": "drop_size",

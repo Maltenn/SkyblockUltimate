@@ -551,6 +551,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.heart_of_the_forest` | verified | testkit recordings/live · `Heart of the Forest` |
 | `menu.heart_of_the_mountain` | observed | `Heart of the Mountain` (SkyHanni HotmData.kt (inventory)) |
 | `menu.lift` | observed | `Lift` (SkyHanni DeepCavernsGuide.kt) |
+| `menu.storage_chest` | observed | SkyHanni PageScrolling.kt · `Chest`, `Large Chest` (storage checks only) |
+| `menu.ender_chest` | observed | SkyHanni StorageApi.kt · `Ender Chest`, `Ender Chest (1/9)` |
+| `menu.backpack` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #2)` after colour removal |
 | `menu.melody` | verified | testkit recordings/live · `Melody ♫` |
 | `menu.harp` | verified | testkit recordings/live · `Harp - Hymn to the Joy` |
 | `menu.loadouts` | verified | testkit recordings/live · `(1/3) Loadouts`, `(1/3) Loadout` · SBO LoadoutKeybinds.kt |

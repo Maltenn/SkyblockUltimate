@@ -61,6 +61,7 @@ public final class ChatFilterRegistry implements ChatFilter {
                 if (decision == null || decision.keeps()) continue;
                 if (decision.decorates()) {
                     if (merged == null) merged = new ChatDecorations();
+                    merged.inline(decision.inline(), line.length());
                     if (!decision.layout().isEmpty() && !merged.layout(decision.layout(), line.length())
                             && layoutErrors.add(entry.owner())) {
                         errors.report(entry.owner(), "chat filter", new IllegalArgumentException("Invalid or second layout"));

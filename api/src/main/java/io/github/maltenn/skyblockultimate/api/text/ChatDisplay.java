@@ -11,11 +11,15 @@ public interface ChatDisplay {
     void invalidate();
 
     /** Plain, unmasked text, offset of the first non-blank, non-separator row and arrival epoch. */
-    record Line(String text, int start, long shownAtMillis) {}
+    record Line(String text, int start, long shownAtMillis, String beforeLayout) {
+        public Line(String text, int start, long shownAtMillis) {
+            this(text, start, shownAtMillis, text);
+        }
+    }
 
     @FunctionalInterface
     interface Decorator {
-        /** Only inserts and layouts are allowed. Called again whenever chat is laid out. */
+        /** Only inserts, inline styles and layouts are allowed. Called again whenever chat is laid out. */
         ChatFilter.Decision decorate(Line line);
     }
 }

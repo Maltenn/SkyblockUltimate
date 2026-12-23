@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Final;
@@ -31,6 +32,21 @@ abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
     @Shadow
     @Final
     protected int imageHeight;
+
+    @Inject(method = "extractSlots", at = @At("HEAD"), require = 0)
+    private void sbu$startMoves(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        SmoothSwapHook.begin((AbstractContainerScreen<?>) (Object) this);
+    }
+
+    @Inject(method = "extractSlots", at = @At("RETURN"), require = 0)
+    private void sbu$drawMoves(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        SmoothSwapHook.finish(graphics);
+    }
+
+    @Inject(method = "removed", at = @At("HEAD"), require = 0)
+    private void sbu$clearMoves(CallbackInfo ci) {
+        SmoothSwapHook.removed((AbstractContainerScreen<?>) (Object) this);
+    }
 
     @Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
     private void sbu$labels(GuiGraphicsExtractor graphics, CallbackInfo ci) {

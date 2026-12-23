@@ -84,6 +84,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
+import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
@@ -93,6 +94,7 @@ import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
@@ -367,6 +369,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
+        SmoothSwapHook.install(services.smoothSwaps(), session.patterns());
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
@@ -454,6 +457,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             Styles.takeRequest(kernel.settings());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            stopping("screenshots", ScreenshotHook::close);
             // Each on its own: one that fails must not cost the player the others' data.
             stopping("playtest", playtest::shutdown);
             stopping("recording", recorder::shutdown);
@@ -591,6 +595,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
+        ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
@@ -706,6 +711,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             CameraViewHook.tick();
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
+            HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
+            SmoothSwapHook.tick(client, session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
             HeadSizeHook.tick(services.headSizes(), client.player != null && session.context().onSkyblock());
             dialogue.tick(client);

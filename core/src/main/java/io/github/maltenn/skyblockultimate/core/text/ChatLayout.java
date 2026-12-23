@@ -3,13 +3,51 @@ package io.github.maltenn.skyblockultimate.core.text;
 import io.github.maltenn.skyblockultimate.api.annotation.Internal;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Range;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Effect;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Inline;
 import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.function.IntPredicate;
 import java.util.List;
 
 /** Index original runs once so arbitrary display order never requires rescanning segments. */
 @Internal
 public final class ChatLayout {
     private ChatLayout() {}
+
+    /** Independent of range order. Slice boundaries and insertion anchors keep source coordinates. */
+    public record Ink(EnumSet<Effect> effects, Inline spoiler) {
+        private Ink add(Effect effect, Inline run) {
+            var combined = effects.clone();
+            combined.add(effect);
+            return new Ink(combined, effect == Effect.SPOILER ? run : spoiler);
+        }
+    }
+
+    public static Ink[] overlay(int length, List<Inline> runs, IntPredicate clickable, IntPredicate link) {
+        var ink = new Ink[length];
+        var empty = new Ink(EnumSet.noneOf(Effect.class), null);
+        java.util.Arrays.fill(ink, empty);
+        outer: for (var run : runs) {
+            int from = run.start() + run.trim();
+            int to = run.end() - run.trim();
+            for (int i = run.start(); i < run.end(); i++) {
+                if (link.test(i) || (i < from || i >= to || run.effect() == Effect.REMOVE
+                        || run.effect() == Effect.SPOILER) && clickable.test(i)) continue outer;
+            }
+            Ink previous = null;
+            Ink combined = null;
+            for (int i = run.start(); i < run.end(); i++) {
+                Effect effect = i < from || i >= to ? Effect.REMOVE : run.effect();
+                if (previous != ink[i] || i == from || i == to) {
+                    previous = ink[i];
+                    combined = previous.add(effect, run);
+                }
+                ink[i] = combined;
+            }
+        }
+        return ink;
+    }
 
     public sealed interface Piece permits Text, Slice, Addition {}
     public record Text(String before, int styleOffset) implements Piece {}

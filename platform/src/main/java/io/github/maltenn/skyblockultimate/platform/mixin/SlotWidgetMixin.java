@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
+import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
+import net.minecraft.client.gui.Font;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -32,7 +34,15 @@ abstract class SlotWidgetMixin implements ContainerStyle.Applied, ItemHooks.Menu
         ItemHooks.slotBackground((SlotWidget) (Object) this, stack, graphics, x, y);
         SlotWidget widget = (SlotWidget) (Object) this;
         if (ItemHooks.picture(widget, stack, graphics, x, y, seed)) return false;
+        if (SmoothSwapHook.defer(widget, stack, graphics, x, y, seed)) return false;
         return widget.slot().isFake() || !HeadSizeHook.draw(graphics, null, stack, x, y, seed);
+    }
+
+    @WrapWithCondition(method = "extractWidgetRenderState", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
+    private boolean sbu$decorations(GuiGraphicsExtractor graphics, Font font, ItemStack stack, int x, int y,
+                                    String label) {
+        return SmoothSwapHook.decorations((SlotWidget) (Object) this);
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)

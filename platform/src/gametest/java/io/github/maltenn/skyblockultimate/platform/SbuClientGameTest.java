@@ -335,6 +335,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RecipeBookGameTest(context, world, mod, this::check).run();
             new InventoryTidyGameTest(context, world, mod, this::check).run();
             new HeadSizeGameTest(context, world, mod, this::check).run();
+            new SmoothSwapGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
@@ -345,6 +346,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             new CameraViewGameTest(context, mod, this::check).run();
+            new HeldItemGameTest(context, world, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             BlockOutlineGameTest.run(context, world, mod, this::check);
@@ -356,6 +358,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
+            ScreenshotGameTest.run(context, mod, this::check);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
@@ -658,6 +661,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new InputGameTest(context, world, mod, this::check, report::add).chatMarks(true);
+            new SmoothSwapGameTest(context, world, mod, this::check).run();
+            new HeldItemGameTest(context, world, mod, this::check).run();
+            ScreenshotGameTest.run(context, mod, this::check);
             new PromptKeyGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new SightGameTest(context, world, mod, this::check).run();

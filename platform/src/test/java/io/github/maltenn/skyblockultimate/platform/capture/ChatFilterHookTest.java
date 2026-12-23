@@ -3,15 +3,88 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.*;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
+    @Test
+    void boldUsesTheCurrentChatFontWithoutChangingNeighboursOrEvents() {
+        var source = Style.EMPTY.withColor(0x123456)
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));
+        var action = source.withClickEvent(new ClickEvent.SuggestCommand("/party "));
+        var message = Component.literal("x **").setStyle(source)
+                .append(Component.literal("x界x").setStyle(action)).append("**");
+        var decision = Decision.inline(List.of(new Inline(2, 9, 2, Effect.BOLD)));
+        var medium = UiFonts.font(TextStyle.MEDIUM, UiFonts.guiScale());
+        for (boolean smooth : List.of(true, false, true)) {
+            var drawn = ChatFilterHook.decorate(message, message.getString(), decision, smooth);
+            var parts = drawn.getSiblings();
+            var plain = parts.getFirst().getStyle();
+            var bold = parts.getLast().getStyle();
+            String detail = "smooth=" + smooth + " " + drawn.getString() + " plain=" + plain + " bold=" + bold;
+            assertEquals("x x界x", drawn.getString(), detail);
+            assertEquals(source, plain, detail);
+            assertEquals(smooth ? action.withBold(true).withFont(medium) : action.withBold(true), bold, detail);
+            if (smooth) {
+                assertEquals(bold, parts.get(1).getStyle(), detail);
+                var fallback = parts.get(2);
+                assertEquals("界", fallback.getString(), detail);
+                assertTrue(fallback.getStyle().isBold(), detail);
+                assertNotEquals(medium, fallback.getStyle().getFont(), detail);
+                assertNotEquals(FontDescription.DEFAULT, fallback.getStyle().getFont(), detail);
+            }
+        }
+        var custom = action.withFont(UiFonts.font(TextStyle.BODY, 2));
+        var other = Component.literal("x **").append(Component.literal("x界x").setStyle(custom)).append("**");
+        var drawn = ChatFilterHook.decorate(other, other.getString(), decision, true);
+        assertEquals(custom.withBold(true), drawn.getSiblings().getLast().getStyle());
+    }
+
+    @Test
+    void inlineCombinesWithLegacyColourAndEventsButSkipsClickableDelimiters() {
+        var action = Style.EMPTY.withClickEvent(new ClickEvent.SuggestCommand("/party "))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));
+        var message = Component.literal("**a ").append(Component.literal("*"))
+                .append(Component.literal("§bx").setStyle(action)).append("***");
+        var decision = Decision.inline(List.of(new Inline(4, 7, 1, Effect.ITALIC), new Inline(0, 9, 2, Effect.BOLD)));
+        var drawn = ChatFilterHook.decorate(message, "**a *x***", decision);
+        assertEquals("a x", drawn.getString());
+        var x = drawn.getSiblings().getLast().getStyle();
+        assertTrue(x.isBold() && x.isItalic());
+        assertEquals(0x55FFFF, x.getColor().getValue());
+        assertEquals(action.getHoverEvent(), x.getHoverEvent());
+        assertEquals(action.getClickEvent(), x.getClickEvent());
+        var bold = Decision.inline(List.of(new Inline(0, 5, 2, Effect.BOLD)));
+        var clickable = Component.literal("**x**").setStyle(action);
+        assertEquals("**x**", ChatFilterHook.decorate(clickable, "**x**", bold).getString());
+        var url = new ClickEvent.OpenUrl(java.net.URI.create("https://example.org"));
+        var link = Component.literal("**").append(Component.literal("x").withStyle(s -> s.withClickEvent(url))).append("**");
+        var unchanged = ChatFilterHook.decorate(link, "**x**", bold);
+        assertEquals("**x**", unchanged.getString());
+        assertEquals(url, unchanged.getSiblings().get(1).getStyle().getClickEvent());
+    }
+
+    @Test
+    void sourceTravelsWithChangedSenderAndRepeatChip() {
+        String original = "[58] nea89o: **hi**";
+        var stored = ChatFilterHook.arriving(Component.literal(original), original,
+                Decision.layout(List.of(Range.keep(5, original.length()))));
+        assertEquals("nea89o: **hi**", stored.getString());
+        assertEquals(original, ChatFilterHook.beforeLayout(stored, stored.getString()));
+        var repeated = Component.empty().append(stored).append("  ×2");
+        assertEquals(original + "  ×2", ChatFilterHook.beforeLayout(repeated, repeated.getString()));
+        var unrelated = Component.literal(stored.getString());
+        assertEquals(stored.getString(), ChatFilterHook.beforeLayout(unrelated, unrelated.getString()));
+    }
+
     @Test
     void movesProfileEventsAndBorrowsOnlyColour() {
         var name = Style.EMPTY.withColor(123).withClickEvent(new ClickEvent.RunCommand("/profile"))

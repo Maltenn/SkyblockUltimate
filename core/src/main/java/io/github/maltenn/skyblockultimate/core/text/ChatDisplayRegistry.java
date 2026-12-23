@@ -52,6 +52,7 @@ public final class ChatDisplayRegistry implements ChatDisplay {
                 if (decision.keeps()) continue;
                 if (!decision.decorates()) throw new IllegalArgumentException("Display cannot hide or replace chat");
                 if (merged == null) merged = new ChatDecorations();
+                merged.inline(decision.inline(), length);
                 if (!decision.layout().isEmpty() && !merged.layout(decision.layout(), length)) {
                     throw new IllegalArgumentException("Invalid or second layout");
                 }
