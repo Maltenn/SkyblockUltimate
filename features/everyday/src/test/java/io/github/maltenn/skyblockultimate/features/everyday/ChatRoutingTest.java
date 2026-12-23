@@ -24,6 +24,28 @@ class ChatRoutingTest {
     private Instant now = Instant.EPOCH;
 
     @Test
+    void theDetectorPromptNeverReplacesTheFind(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.warp("mini1A", "crystal_hollows", "Apple", "00000000-0000-0000-0000-000000000001");
+        var settings = harness.kernel().services().get(Settings.class);
+        var filter = harness.services().chatFilter();
+        var events = new ArrayList<Map<String, Object>>();
+        harness.services().triggers().listen(ChatFilters.ROUTED.id(), events::add);
+        settings.set(ChatFilters.METAL_ON, true);
+        settings.set(ChatFilters.ROUTE_METAL, "toast");
+        String first = "You found Treasurite with your Metal Detector!";
+        String second = "You found Gemstone Powder x147 with your Metal Detector!";
+        for (String line : List.of(first, "PICK IT UP!", second, "PICK IT UP!")) {
+            assertTrue(filter.decide(line).hide(), line);
+        }
+        now = now.plusSeconds(1);
+        harness.ticks(20);
+        assertEquals(List.of(first, second), events.stream().map(event -> event.get("line")).toList());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
     void routesOnlyEnabledCategoriesAndPreservesDispatch(@TempDir Path folder) {
         var harness = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));

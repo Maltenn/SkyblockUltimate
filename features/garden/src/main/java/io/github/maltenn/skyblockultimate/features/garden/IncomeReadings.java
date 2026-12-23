@@ -51,6 +51,8 @@ final class IncomeReadings {
     private FarmIncome income;
     private String profile;
     private PetReading pet;
+    /** Broken blocks per crop on the counter while farming, for the pauses of this crop. */
+    private double blockShare;
 
     IncomeReadings(FeatureContext context) {
         prices = context.service(Prices.class);
@@ -141,6 +143,7 @@ final class IncomeReadings {
     }
 
     void clear() {
+        blockShare = 0;
         total.clear();
         replanting.clear();
         bonus.clear();
@@ -155,6 +158,10 @@ final class IncomeReadings {
                              boolean harvesting) {
         double bps = values.get(BlocksPerSecond.CROP).orElse(crop).equals(crop)
                 ? values.get(BlocksPerSecond.BPS).orElse(0.0) : 0;
+        // Blocks/s fades within seconds of a pause, the crop rate over 20. Without the same pace for
+        // both, the planting cost would vanish and the profit rise while nothing is farmed.
+        if (harvesting && bps > 0 && hourly > 0) blockShare = bps / hourly;
+        else if (blockShare > 0) bps = blockShare * hourly;
         var options = new FarmIncome.Options(settings.get(FarmingRate.BOUNTIFUL), settings.get(FarmingRate.MOOSHROOM),
                 settings.get(FarmingRate.SEEDS), settings.get(FarmingRate.RARE_CROPS));
         var result = income.quote(now, first, hourly, unitPrice, crop, bps, prices, source, options);

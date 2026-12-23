@@ -216,7 +216,8 @@ public final class ChatFilters implements Feature {
             if (category == METAL && !pickup) pickupUntil = clock.millis() + 1000;
             counts.hide(category.id(), line);
             String destination = settings.get(category.route());
-            if (!destination.equals("hide")) desk.route(category.id(), destination, line);
+            // The prompt names nothing. Routed, it would take the place of the find it belongs to.
+            if (!destination.equals("hide") && !pickup) desk.route(category.id(), destination, line);
             return ChatFilter.Decision.HIDE;
         }));
 
