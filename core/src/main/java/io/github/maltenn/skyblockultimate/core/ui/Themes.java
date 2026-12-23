@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -432,5 +433,17 @@ public final class Themes {
                         Id.of("pixel_outline"), 0xFF000000),
                 Map.of("blocky", 1f, "pixel", 1f, "radius", 0f, "radius_small", 0f, "radius_hud", 0f,
                         "radius_large", 0f, "radius_toggle", 0f, "duration_expand", 180f)));
+    }
+
+    /**
+     * The theme for our cards beside an open menu: solid like the menu itself, whatever the card opacity, so
+     * the scoreboard behind does not shine through the text. Cards without a background stay that way.
+     */
+    public static Theme solidCards(Theme theme) {
+        int background = theme.color(ThemeTokens.HUD_BACKGROUND);
+        int alpha = background >>> 24;
+        return alpha == 0 || alpha == 255 ? theme
+                : theme.derive(Id.of("solid_" + theme.id().value()), Map.of(Id.of("hud_background"), background | 0xFF000000),
+                        Map.of());
     }
 }

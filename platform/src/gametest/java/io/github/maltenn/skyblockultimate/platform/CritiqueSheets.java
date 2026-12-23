@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import net.minecraft.world.item.Items;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
@@ -101,6 +104,7 @@ final class CritiqueSheets {
             wear(each);
             hud(world);
             containers(world);
+            panels(world);
             gameMenus(world);
             ours();
         }
@@ -226,6 +230,52 @@ final class CritiqueSheets {
         server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
         context.setScreen(() -> null);
         context.waitTicks(2);
+    }
+
+    /** Panels and cards beside open menus, over the scoreboard. */
+    private void panels(TestSingleplayerContext world) {
+        context.runOnClient(client -> {
+            TooltipGameTest.prices(mod);
+            var prices = mod.kernel().services().get(Prices.class);
+            BarsGameTest.history(prices);
+            mod.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "dungeon_hub", "Dungeon Hub"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(5);
+        var page = new SimpleContainer(54);
+        page.setItem(13, SbuClientGameTest.skyblockItem(Items.REDSTONE, "WITHER_BLOOD", "Wither Blood"));
+        menu(world, page, "Combat \u279c Wither Blood", -1, "panel-bazaar");
+
+        var finder = new SimpleContainer(54);
+        String[] lore = {"Dungeon: Master Mode The Catacombs", "Floor: Floor VII", "", "Class Level Required: 30",
+                "Dungeon Level Required: 36", "", "Members:", " Moss_Lantern: Mage (42)", " Quillfin: Archer (39)",
+                " Tern_: Tank (35)", " Empty", " Empty"};
+        for (int slot : new int[] {10, 11, 12}) {
+            finder.setItem(slot, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "", "Moss_Lantern's Party", lore));
+        }
+        menu(world, finder, "Party Finder", 11, "panel-party");
+
+        var sets = world.getServer().computeOnServer(s -> WardrobeGameTest.chest(s.registryAccess(), 1));
+        menu(world, sets, "Armor Sets (1/2)", -1, "panel-wardrobe");
+        menu(world, sets, "Armor Sets (1/2)", 9, "panel-wardrobe-set");
+        context.runOnClient(client -> {
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(3);
+    }
+
+    private void menu(TestSingleplayerContext world, SimpleContainer items, String title, int hover, String name) {
+        context.getInput().setCursorPos(0, 0);
+        SbuClientGameTest.open(context, world, items, 6, title);
+        if (hover >= 0) pointAtSlot(hover, false);
+        context.waitTicks(25); // past the second at which panels ask again
+        SbuClientGameTest.clearToasts(context);
+        shot(name);
+        close(world);
+        context.setScreen(() -> null);
+        context.waitTicks(3);
     }
 
     private void gameMenus(TestSingleplayerContext world) {
