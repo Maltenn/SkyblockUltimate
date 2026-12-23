@@ -7,7 +7,8 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
-record FusionRead(Function<TextPattern, Pattern> compiled) {
+/** Reads the fusion menus. Keep one per feature: an icon that did not change is not read again. */
+final class FusionRead {
     enum Kind { BOX, PICK, CONFIRM }
     record Page(Kind kind, int page, int pages) {}
     record Icon(int slot, String name, OptionalLong owned) {
@@ -17,7 +18,24 @@ record FusionRead(Function<TextPattern, Pattern> compiled) {
     record Output(String name, boolean fresh) {}
     record Plan(List<Input> inputs, Optional<Output> output) {}
 
-    Optional<Page> kind(String title) {
+    private static final Optional<Icon> NONE = Optional.empty();
+
+    private final Function<TextPattern, Pattern> compiled;
+    private final TitleMatch<Optional<Page>> title;
+    private final IconMemo<Optional<Icon>> icons;
+
+    FusionRead(Function<TextPattern, Pattern> compiled) {
+        this.compiled = compiled;
+        title = new TitleMatch<>(compiled, List.of(FusionPatterns.BOX, FusionPatterns.PICK, FusionPatterns.CONFIRM),
+                this::page);
+        icons = new IconMemo<>(compiled, List.of(BoxPatterns.NAME, BoxPatterns.OWNED), FusionRead::icon);
+    }
+
+    Optional<Page> kind(String text) {
+        return title.get(text);
+    }
+
+    private Optional<Page> page(String title) {
         var box = compiled.apply(FusionPatterns.BOX).matcher(title);
         if (box.matches()) {
             return Optional.of(box.group("page") == null ? new Page(Kind.BOX, 1, 1)
@@ -28,28 +46,30 @@ record FusionRead(Function<TextPattern, Pattern> compiled) {
         return Optional.empty();
     }
 
-    private List<MenuItem> items(Menu menu) {
-        return menu.items().stream().filter(i -> i.slot() < menu.slots() && !i.itemId().endsWith("_pane")
-                && !i.lore().isEmpty()).toList();
+    private static boolean counts(MenuItem item, Menu menu) {
+        return item.slot() < menu.slots() && !item.itemId().endsWith("_pane") && !item.lore().isEmpty();
     }
 
-    private OptionalLong count(MenuItem item, TextPattern pattern) {
+    private static OptionalLong count(MenuItem item, TextPattern pattern, PageMatchers lines) {
         for (String line : item.lore()) {
-            var match = compiled.apply(pattern).matcher(line.strip());
-            if (match.matches()) return OptionalLong.of(Long.parseLong(match.group("count").replace(",", "")));
+            var match = lines.of(pattern, line.strip());
+            if (match != null) return OptionalLong.of(Long.parseLong(match.group("count").replace(",", "")));
         }
         return OptionalLong.empty();
     }
 
-    private Optional<Icon> icon(MenuItem item) {
-        var match = compiled.apply(BoxPatterns.NAME).matcher(item.name().strip());
-        if (!match.matches() || match.group("name").chars().noneMatch(Character::isLetter)) return Optional.empty();
-        return Optional.of(new Icon(item.slot(), match.group("name"), count(item, BoxPatterns.OWNED)));
+    private static Optional<Icon> icon(MenuItem item, PageMatchers lines) {
+        var match = lines.of(BoxPatterns.NAME, item.name().strip());
+        if (match == null || match.group("name").chars().noneMatch(Character::isLetter)) return NONE;
+        return Optional.of(new Icon(item.slot(), match.group("name"), count(item, BoxPatterns.OWNED, lines)));
     }
 
     List<Icon> shards(Menu menu) {
         if (kind(menu.title()).filter(p -> p.kind != Kind.CONFIRM).isEmpty()) return List.of();
-        return items(menu).stream().flatMap(i -> icon(i).stream()).toList();
+        var result = new ArrayList<Icon>();
+        icons.begin();
+        for (var item : menu.items()) if (counts(item, menu)) icons.get(item).ifPresent(result::add);
+        return List.copyOf(result);
     }
 
     Optional<Plan> confirm(Menu menu) {
@@ -57,17 +77,19 @@ record FusionRead(Function<TextPattern, Pattern> compiled) {
         var inputs = new LinkedHashMap<String, Input>();
         var slots = new HashSet<Integer>();
         var results = new ArrayList<Output>();
-        for (var item : items(menu)) {
-            var required = count(item, FusionPatterns.REQUIRED);
+        var lines = new PageMatchers(compiled);
+        for (var item : menu.items()) {
+            if (!counts(item, menu)) continue;
+            var required = count(item, FusionPatterns.REQUIRED, lines);
             if (required.isPresent()) {
                 if (!slots.add(item.slot())) continue;
-                var icon = icon(item);
+                var icon = icon(item, lines);
                 if (slots.size() > 2 || icon.isEmpty() || required.getAsLong() == 0) return Optional.empty();
                 inputs.merge(icon.get().id(), new Input(icon.get(), required.getAsLong()),
                         (a, b) -> new Input(a.icon.owned.isPresent() ? a.icon : b.icon, a.required + b.required));
             } else {
-                var match = compiled.apply(FusionPatterns.RESULT).matcher(item.lore().getFirst().strip());
-                if (match.matches()) results.add(new Output(match.group("name"), match.group("fresh") != null));
+                var match = lines.of(FusionPatterns.RESULT, item.lore().getFirst().strip());
+                if (match != null) results.add(new Output(match.group("name"), match.group("fresh") != null));
             }
         }
         return inputs.isEmpty() ? Optional.empty() : Optional.of(new Plan(List.copyOf(inputs.values()),

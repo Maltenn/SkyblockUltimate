@@ -497,6 +497,25 @@ on the machine, so no time gain is claimed.
 | Ghosts, frame after a change | 9,216 B | 5,049 B | Grouped numbers without `String.format` |
 | Slayer tracker / Fight time / Slayer level, sidebar | 4,942 / 3,208 / 3,072 B | 3,854 / 2,120 / 1,984 B | `Slayer Quest` before the expression |
 
+### Kuudra, Crimson Isle and Bestiary (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, from a local made-up scene that is not in the repository: every combat feature and card on,
+200 counted events after 100 of warmup. Kuudra has 30 mobs with tags (four of them losing health), three crates, six supply
+tags and a full inventory while the player walks. The Isle has 16 tab lines with five quests. A purse was charged to its
+observers. With `-XX:TieredStopAtLevel=1` the gains are as large or larger.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Kuudra supplies, mob update while hauling / building / boss | 4,828 / 3,066 / 1,080 B | 1,769 / 48 / 48 B | The snapshot is made again only after a change, a tag that stays costs nothing (`TagMemo`), colours without an expression. New shapes are handed over only when they differ, so the world's list is not made again either |
+| Kuudra pearl, mob update while hauling / with a pearl in hand | 4,860 / 8,716 B | 624 / 2,022 B | `TagMemo`; the learned spots are written out only after a change; the throw is worked out in plain numbers |
+| Runic and Corrupted mobs, 30 plain mobs / six special ones | 4,108 / 13,249 B | 1,447 / 6,217 B | One look settles a plain mob. Only the others are read, once, after the whole snapshot is learned |
+| Faction quests, reputation / quest change in the tab list | 21,293 / 26,789 B | 7,113 / 11,203 B | The card keeps its lists until a quest, a run or a kill changes them, and numbers go without `String.format` |
+| Kuudra keys, purse change on the Isle / in Kuudra, short of coins | 6,989 / 7,624 B | 3,484 / 5,048 B | The five tiers share stock and prices. The card is still made again, since it shows the missing coins |
+| The same with coins for every key | 6,416 / 6,073 B | 120 / 120 B | Compare first: most purse changes leave every key as affordable as it was |
+| Kuudra keys, prices / reputation | 6,864 / 8,681 B | 2,208 / 4,324 B | Equal plans end the update |
+| Bestiary, page of 36 mobs opened again / repainted with one new count | 120,546 / 114,685 B | 27,647 / 27,774 B | An item that says the same is not read again, the ranking keeps only the rows it shows, and a mob is saved when more than the time of the look changed (the time alone once an hour) |
+| Bestiary, the same page with 36 new counts | 103,021 B | 86,463 B | Every item has to be read. About 2 KB per mob, most of it the texts of its numbers |
+
 ### Garden results
 
 Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.
@@ -577,6 +596,42 @@ These are repeated misses. The worst single call includes pauses and rose for Qu
 | Safari, mob update | 2.007 / 1852.0 / 10632 | 1.219 / 29.1 / 445 | Reuse label readings independently of entity IDs and expiry |
 | Sweep, idle tick | 0.317 / 10.2 / 56 | 0.142 / 5.1 / 0 | Compare the last published count directly and avoid boxing missing counters |
 
+### Foraging results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, local scenes that are not in the repository: Galatea, Torrhus Canyon, the Park, the
+Critter Safari and the menus, 36 stacks with 17 lore lines, 40 mobs, one icon or stack changing per event. Each feature
+ran alone and the bytes of a game without features are taken off. Run with `-XX:TieredStopAtLevel=1`, so nothing
+short-lived is optimised away and two runs give the same numbers. No time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Hunting Box repaint, every foraging feature | 1,444,815 B | 100,484 B | The rows below; Fusion and Attributes read the saved box again with every repaint, now only the shards whose label changed |
+| Hunting Box repaint | 1,110,155 B | 46,954 B | One changed icon is one icon to read (`IconMemo`), a shard's saved text is made once, hover cards when hovered. Without news the views stay |
+| Hunting Box open, prices | 275,084 B | 22,668 B | Hover cards made 45 at a time |
+| Attribute Menu, page opened | 980,240 B | 194,526 B | One matcher per expression and page, saved texts of the other pages kept |
+| Attributes, prices | 119,840 B | 38,336 B | The table of levels is made again only when a level changed |
+| Fusion results / box, repaint | 345,401 / 268,633 B | 21,401 / 16,113 B | Same as the Hunting Box, and the stored shards are kept with the box |
+| Fusion results / box, prices | 270,472 / 193,608 B | 14,752 / 9,464 B | Same |
+| Confirm Fusion, repaint | 29,472 B | 8,984 B | One matcher per expression, stored shards kept |
+| Heart of the Forest, repaint | 260,024 B | 9,696 B | Read a perk again when its lore changed (`HotfIcons`), publish only news |
+| Heart of the Forest, slot marks after a repaint | 192,464 B | 8,896 B | The marks use the same readings |
+| Heart of the Forest, panel after a repaint | 116,008 B | 44,560 B | Kept while the perks, balance and settings are the same |
+| Lottery, Heart of the Forest repaint | 5,448 B | 3,280 B | One matcher per expression |
+| Wood rate, inventory change without logs | 4,160 B | 24 B | A stack is looked up once, equal counts end there |
+| Wood rate, logs gained | 9,230 B | 4,714 B | Same, and counter names are made once |
+| Throwing Axe, tick while aiming on the move | 11,088 B | 1,868 B | The flight makes no points, only its blocks |
+| Capsule aim, tick on the move | 7,498 B | 3,478 B | Test the boxes without making a point per step |
+| Capsule helper / aim, mob update | 3,964 / 3,951 B | 988 / 975 B | A tag's text is matched once while it shows (`TextMemo`) |
+| Honeyhives, mob update with 8 hives | 9,577 B | 3,657 B | The nearest hive is found without streams and positions |
+| Sweep, Stats list changed (Hub) | 4,121 B | 1,014 B | Estimates are worked out again only for another Sweep or a new measurement |
+| Tree progress, mob update without a tree | 1,512 B | 72 B | Check for `TREE` before remembering a tag |
+| Critters / Plants, mob update in view | 8,102 / 7,014 B | 6,064 / 5,742 B | Loops and plain distances instead of streams |
+| Invisibugs, mob update without particles | 1,327 B | 0 B | Mobs are looked at when a particle needs them |
+| Park quests / Starlyn contest, inventory change | 1,528 / 1,088 B | 0 / 0 B | Ask for the 36 slots, stop when the logs are the same |
+
+A hover card costs its 5 KB when the pointer first rests on the icon. The Attribute Menu still saves the time of every
+read shard, which is most of what an opened page costs.
+
 ### Performance pack results (Windows, JDK 25, 2026-12-22)
 
 Full replay with two warmups and temporary per-owner reporting in `Bench.shares`. Bytes are
@@ -602,6 +657,24 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Diana arrow guess | No arrow in recordings | Synthetic tests only | Watch dust for four seconds after a non-final dig. Cap at 64 nearby packets, one linear scan per plausible tip and one ray walk up to 600 steps per arrow. Check up to 32 two-block columns every four ticks while showing a chain. No allocation for unchanged chain pruning. |
 | Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
+
+### Performance pack results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per entity update, from a local scene, because the recordings hold no Sludge crowd and no protected
+mobs: 40 Sludges with labels in the Crystal Hollows, or 60 mobs of which 3 are starred, 2,000 warmups and 2,000
+measured updates, every performance feature on. The ids of the 60 mobs change every 50 updates.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Sludge crowds, player standing | 11,496 B | 224 B | One pass over labels and bodies without id sets, primitive arrays for the last second of distances, and unchanged ids return the same set (`IdSet`) |
+| Sludge crowds, player walking | 13,184 B | 924 B | The same, plus the merge below |
+| Dying mobs, 3 kept mobs | 1,246 B | 170 B | `IdSet`, plus the merge below |
+| Distance limits, 3 kept mobs | 1,259 B | 180 B | The same |
+| Dying mobs / distance limits per tick, 3 kept mobs | 38.0 / 34.5 B | 4.4 / 0.8 B | The island check once a second reads the same ids |
+| Joining or leaving, all features (`:bench:run`) | 926 KB | 755 KB | `RenderLimitRegistry` merged all rules again for each feature that changed one. It skips empty rules and copies only lists that gain something |
+| Island change, all features (`:bench:run`) | 3,502 KB | 3,200 KB | The same |
+
+One changed rule with the whole pack on went from about 29 to 8 KB, worked out from the 60-mob scene.
 
 Dropped item size reuses the model bounds and one scratch pose. A known drop
 needs a primitive entity-ID lookup and a stack identity check. Unknown rarities
@@ -685,7 +758,9 @@ only on change. No per-frame feature scan. FPS not measured.
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
 - **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items`,
-  `features/garden` and `features/dungeons` use `TitleMatch`, which also follows remote pattern corrections.
+  `features/garden`, `features/dungeons` and `features/foraging` use `TitleMatch`, which also follows remote pattern corrections.
+- **A repaint is one changed icon.** Hypixel sends the whole menu again. Keep what each icon meant while it is equal (`IconMemo` in
+  `features/foraging`), leave the views alone when nothing changed, and make a hover card when it is hovered (`HoverCards`).
 - **A value observer runs on every change of the value.** The held farming tool changes with every harvest, because its
   counter does. Compare what you read from it before working anything out.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first

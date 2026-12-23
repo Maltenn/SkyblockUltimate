@@ -20,7 +20,20 @@ final class SpecialRead {
         if (mob.boss() || mob.spawnedBy().isPresent()) {
             return Optional.empty();
         }
-        Optional<Matcher> mark = corrupted(mob.lines());
+        return read(mob, rgb, colours, normal, corrupted(mob.lines()));
+    }
+
+    /**
+     * Whether {@link #read} finds nothing special whatever the usual health of the mob is. Only for a mob that is no
+     * boss and has no owner, with tag colours at hand.
+     */
+    static boolean plain(Mob mob, OptionalInt rgb, Optional<Matcher> mark) {
+        return mark.isEmpty() && (rgb.orElse(-1) != RUNIC_RGB || mob.level().isEmpty() && mob.health().isEmpty());
+    }
+
+    /** {@link #read} for a mob that is no boss and has no owner, with its lines read before. */
+    static Optional<Special> read(Mob mob, OptionalInt rgb, boolean colours, NormalHealth normal,
+            Optional<Matcher> mark) {
         boolean corrupted = mark.isPresent();
         String name = mark.map(m -> m.group("name")).orElse(mob.name());
         boolean purple = colours && rgb.orElse(-1) == RUNIC_RGB
@@ -55,7 +68,8 @@ final class SpecialRead {
     }
 
     static Optional<Matcher> corrupted(List<String> lines) {
-        for (String line : lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
             if (line.contains("Corrupted")) {
                 Matcher match = SpecialPatterns.CORRUPTED.compiled().matcher(line.strip());
                 if (match.matches()) {

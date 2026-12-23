@@ -49,6 +49,7 @@ public final class Invisibugs implements Feature {
     private ValuePublisher<Long> nearby;
     private ValuePublisher<Double> distance;
     private final List<Box> boxes = new ArrayList<>();
+    private boolean stale = true;
     private List<Vec3> tags = List.of();
     private List<Vec3> heads = List.of();
     private long lastAlert = -10_000;
@@ -88,12 +89,14 @@ public final class Invisibugs implements Feature {
             trails.clear();
             refresh();
         }));
-        read();
-        context.on(MobsUpdated.class, ignored -> read());
+        context.on(MobsUpdated.class, ignored -> stale = true);
         context.on(ParticleSeen.class, this::particle);
     }
 
+    /** Mobs come five times a second and most of them see no particle, so they are looked at with the first one. */
     private void read() {
+        if (!stale) return;
+        stale = false;
         boxes.clear();
         for (var mob : mobs.nearby()) mob.box().ifPresent(boxes::add);
         for (var body : mobs.bodies()) boxes.add(body.box());
@@ -106,6 +109,7 @@ public final class Invisibugs implements Feature {
         var point = event.position();
         var self = mobs.player().or(player::feet);
         if (self.isEmpty()) return;
+        read();
         var confirmed = trails.offer(point, event.atMillis(), () -> BugFilter.blocked(point, boxes, tags, heads, self));
         if (!trails.empty() && timer == null) timer = scheduler.every(2, this::refresh);
         if (confirmed.isEmpty()) return;

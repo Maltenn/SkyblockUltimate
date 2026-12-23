@@ -14,6 +14,18 @@ final class KeyBook {
     record Plan(KeyTier tier, KeyFaction faction, long held, KeyShop.Offer offer, Stock material, Stock stars,
                 Long missingCoins, long missingMaterial, long missingStars, long affordable,
                 Long repShort, Double buyCost, Double keyCost) {
+        /** Whether a purse of {@code coins} leaves this plan as it is. */
+        boolean sameWith(long coins) {
+            return sameCount(coins) && missingCoins == Math.max(0, offer.coins() - coins);
+        }
+        /** Whether it would still buy as many keys. */
+        boolean sameCount(long coins) {
+            return missingCoins != null && affordable == affordable(coins, offer, material, stars);
+        }
+        private static long affordable(long coins, KeyShop.Offer offer, Stock material, Stock stars) {
+            return Math.min(coins / offer.coins(),
+                    Math.min(material.amount / offer.material(), stars.amount / offer.stars()));
+        }
         boolean eligible() { return repShort == null ? tier == KeyTier.BASIC : repShort == 0; }
         String mark() { return offer.materialsRead() ? "" : " ?"; }
         String missing() {
@@ -34,6 +46,10 @@ final class KeyBook {
     static final Set<String> STOCK = Stream.of(Arrays.stream(KeyTier.values()).map(tier -> tier.id),
             Arrays.stream(KeyFaction.values()).map(faction -> faction.id), Stream.of(KeyTier.STAR))
             .flatMap(ids -> ids).collect(Collectors.toUnmodifiableSet());
+
+    /** What the wiki says, until the shop was open. */
+    private static final KeyShop.Offer[] USUAL = Arrays.stream(KeyTier.values())
+            .map(tier -> new KeyShop.Offer(tier.coins, tier.material, tier.stars, false)).toArray(KeyShop.Offer[]::new);
 
     private final Map<KeyFaction, Long> reps = new EnumMap<>(KeyFaction.class);
     private final Map<KeyFaction, Map<KeyTier, KeyShop.Offer>> shops = new EnumMap<>(KeyFaction.class);
@@ -74,7 +90,16 @@ final class KeyBook {
     }
 
     private Long gate(KeyTier tier) {
-        return reps.values().stream().max(Long::compare).map(rep -> Math.max(0, tier.gate - rep)).orElse(null);
+        if (reps.isEmpty()) return null;
+        long best = Long.MIN_VALUE;
+        for (long rep : reps.values()) best = Math.max(best, rep);
+        return Math.max(0, tier.gate - best);
+    }
+
+    private KeyShop.Offer offer(KeyFaction faction, KeyTier tier) {
+        var shop = faction == null ? null : shops.get(faction);
+        var offer = shop == null ? null : shop.get(tier);
+        return offer == null ? USUAL[tier.ordinal()] : offer;
     }
 
     KeyTier target(String setting) {
@@ -90,17 +115,44 @@ final class KeyBook {
                 .mapToInt(p -> p.tier.number).max().orElse(0);
     }
 
-    record Resources(Map<String, Long> inventory, SackStock sacks, boolean countSacks, Long purse, Prices prices) {
+    /** What the player has and what things cost at one moment. All five tiers need the same few answers. */
+    static final class Resources {
+        private final Map<String, Long> inventory;
+        private final SackStock sacks;
+        private final boolean countSacks;
+        private final Long purse;
+        private final Prices prices;
+        private final Map<String, Stock> stocks = new HashMap<>(4);
+        private final Map<String, Double> each = new HashMap<>(4);
+
+        Resources(Map<String, Long> inventory, SackStock sacks, boolean countSacks, Long purse, Prices prices) {
+            this.inventory = inventory;
+            this.sacks = sacks;
+            this.countSacks = countSacks;
+            this.purse = purse;
+            this.prices = prices;
+        }
+
         Stock stock(String id) {
+            Stock known = stocks.get(id);
+            if (known != null) return known;
             long held = inventory.getOrDefault(id, 0L);
             var entry = countSacks ? sacks.forItem(id).orElse(null) : null;
-            return entry == null ? new Stock(held, countSacks, false)
+            known = entry == null ? new Stock(held, countSacks, false)
                     : new Stock(held + entry.amount(), false, !entry.exact());
+            stocks.put(id, known);
+            return known;
         }
 
         private double price(String id, long count) {
             if (count == 0) return 0;
-            return count * prices.bazaarBuy(id).orElseGet(() -> prices.lowestBin(id).orElse(Double.NaN));
+            Double one = each.get(id);
+            if (one == null) {
+                var buy = prices.bazaarBuy(id);
+                one = buy.isPresent() ? buy.getAsDouble() : prices.lowestBin(id).orElse(Double.NaN);
+                each.put(id, one);
+            }
+            return count * one;
         }
 
         Double cost(KeyFaction faction, long material, long stars, long coins) {
@@ -112,8 +164,7 @@ final class KeyBook {
 
     Double keyCost(KeyTier tier, Prices prices) {
         var faction = faction();
-        var offer = shops.getOrDefault(faction, Map.of()).getOrDefault(tier,
-                new KeyShop.Offer(tier.coins, tier.material, tier.stars, false));
+        var offer = offer(faction, tier);
         if (prices.valuation() == Valuation.NPC) return (double) offer.coins();
         var resources = new Resources(Map.of(), null, false, null, prices);
         if (faction != null) return resources.cost(faction, offer.material(), offer.stars(), offer.coins());
@@ -127,14 +178,12 @@ final class KeyBook {
 
     Plan plan(KeyTier tier, Resources r) {
         var faction = faction();
-        var offer = shops.getOrDefault(faction, Map.of()).getOrDefault(tier,
-                new KeyShop.Offer(tier.coins, tier.material, tier.stars, false));
+        var offer = offer(faction, tier);
         var material = faction == null ? new Stock(0, true, false) : r.stock(faction.id);
         var stars = r.stock(KeyTier.STAR);
         long missing = Math.max(0, offer.material() - material.amount);
         long missingStars = Math.max(0, offer.stars() - stars.amount);
-        long affordable = r.purse == null ? 0 : Math.min(r.purse / offer.coins(),
-                Math.min(material.amount / offer.material(), stars.amount / offer.stars()));
+        long affordable = r.purse == null ? 0 : Plan.affordable(r.purse, offer, material, stars);
         return new Plan(tier, faction, r.inventory.getOrDefault(tier.id, 0L), offer, material, stars,
                 r.purse == null ? null : Math.max(0, offer.coins() - r.purse), missing, missingStars,
                 affordable, gate(tier), r.cost(faction, missing, missingStars, 0),

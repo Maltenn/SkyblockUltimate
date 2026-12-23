@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.regex.Pattern;
 
 record SupplyGuide(List<Shape> shapes, Target target) {
     enum Kind { PILE, DROP, NONE }
@@ -13,11 +12,20 @@ record SupplyGuide(List<Shape> shapes, Target target) {
     record Options(boolean markers, boolean nearest, boolean drops, boolean fuel, boolean line,
                    int pileColor, int targetColor, int dropColor) {}
 
-    private static final Pattern ARGB = Pattern.compile("[a-fA-F0-9]{8}");
-    private static final SupplyGuide EMPTY = new SupplyGuide(List.of(), new Target(Kind.NONE, null, 0));
+    static final SupplyGuide EMPTY = new SupplyGuide(List.of(), new Target(Kind.NONE, null, 0));
 
     static int color(String text, String fallback) {
-        return BossHighlight.color(ARGB.matcher(text).matches() ? text : fallback);
+        return BossHighlight.color(hex(text, 8) ? text : fallback);
+    }
+
+    /** Whether {@code text} is {@code length} hexadecimal digits. Colours are read with every mob update. */
+    static boolean hex(String text, int length) {
+        if (text.length() != length) return false;
+        for (int i = 0; i < length; i++) {
+            char c = text.charAt(i);
+            if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F')) return false;
+        }
+        return true;
     }
 
     static SupplyGuide draw(SupplyRun.Snapshot run, Vec3 player, Options options) {
@@ -30,7 +38,8 @@ record SupplyGuide(List<Shape> shapes, Target target) {
             points = fuel ? run.ballista().stream().toList() : run.open();
         }
         if (points.isEmpty()) return EMPTY;
-        var sorted = points.stream().sorted(Comparator.comparingDouble(player::distanceTo)).toList();
+        var sorted = new ArrayList<>(points);
+        if (sorted.size() > 1) sorted.sort(Comparator.comparingDouble(player::distanceTo));
         Vec3 first = sorted.getFirst();
         var target = new Target(drop ? Kind.DROP : Kind.PILE, first, player.distanceTo(first));
         if (!options.markers()) return new SupplyGuide(List.of(), target);

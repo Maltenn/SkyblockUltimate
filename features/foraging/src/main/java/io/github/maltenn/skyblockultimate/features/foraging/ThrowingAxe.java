@@ -223,8 +223,8 @@ public final class ThrowingAxe implements Feature {
                 dirty = false;
                 eye = origin;
                 direction = aim;
-                var path = AxeFlight.trace(eye, aim, settings.get(RANGE));
-                hit = new AxeSight(world).find(island, path.blocks(), settings.get(MAX_MARKS).intValue()).orElse(null);
+                var path = AxeFlight.blocks(eye, aim, settings.get(RANGE));
+                hit = new AxeSight(world).find(island, path, settings.get(MAX_MARKS).intValue()).orElse(null);
                 if (hit != null) meters = eye.distanceTo(hit.position().add(.5, .5, .5));
                 redraw = true;
             }

@@ -65,6 +65,8 @@ public final class ParkQuests implements Feature {
     private ParkQuestBook book = new ParkQuestBook();
     private InventorySnapshot inventory;
     private Long total;
+    /** Logs in the inventory that {@link #total} counts. */
+    private long held;
     private boolean estimated;
     private boolean sackKnown;
     private Optional<ParkQuestRead> guidance = Optional.empty();
@@ -123,7 +125,8 @@ public final class ParkQuests implements Feature {
         context.on(InventorySnapshot.class, next -> {
             boolean baseline = inventory == null;
             inventory = next;
-            if (book.open() != null) stock(!baseline);
+            if (book.open() == null || !baseline && total != null && held(book.open()) == held) return;
+            stock(!baseline);
         });
         context.own(values.observe(SackStock.STOCK, ignored -> {
             if (book.open() != null && settings.get(COUNT_SACKS)) stock(sackKnown);
@@ -281,6 +284,15 @@ public final class ParkQuests implements Feature {
         display();
     }
 
+    private long held(ParkQuestChain q) {
+        long held = 0;
+        for (int slot = 0; slot < 36; slot++) {
+            var stack = inventory.slots().get(slot);
+            if (stack != null && q.woodId().equals(stack.id())) held += stack.count();
+        }
+        return held;
+    }
+
     private void stock(boolean live) {
         var q = book.open();
         Long previous = total;
@@ -301,10 +313,7 @@ public final class ParkQuests implements Feature {
             sackKnown = entry.isPresent();
             estimated = entry.isPresent() && !entry.get().exact();
             if (inventory != null) {
-                long held = 0;
-                for (var stack : inventory.slots().values()) {
-                    if (q.woodId().equals(stack.id())) held += stack.count();
-                }
+                held = held(q);
                 total = entry.isPresent() ? held + entry.get().amount() : held;
                 have.set(total);
                 ready.set(total >= target);

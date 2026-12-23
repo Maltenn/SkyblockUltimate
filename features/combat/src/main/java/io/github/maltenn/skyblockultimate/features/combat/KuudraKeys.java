@@ -67,11 +67,17 @@ public final class KuudraKeys implements Feature {
     private Map<String, Long> inventory;
     private KeyTier run;
     private KeyBook.Plan previous;
+    private Shown shown;
     private boolean hollow, checked, profileKnown;
     private String server;
 
+    /** Everything the values, the card and the panel follow from. */
+    private record Shown(List<KeyBook.Plan> plans, KeyTier target, KeyTier run, boolean hollow, boolean stock, Long reputation,
+            boolean shop, boolean hud, boolean panel, long keep, boolean cost, boolean runsKuudra) {}
+
     @Override
     public void activate(FeatureContext context) {
+        shown = null;
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         state = context.service(SkyblockState.class);
@@ -111,7 +117,7 @@ public final class KuudraKeys implements Feature {
             if (event.name().equals("Mage Reputation") || event.name().equals("Barbarian Reputation")) tab();
         });
         context.own(values.observe(SackStock.STOCK, ignored -> refresh()));
-        context.own(values.observe(SkyblockValues.PURSE, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.PURSE, this::purse));
         context.on(PricesUpdated.class, ignored -> refresh());
         for (var setting : List.of(HUD, PANEL, TARGET, KEEP, COUNT_SACKS, COST, RUN_WARNING, SOUND))
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -244,16 +250,40 @@ public final class KuudraKeys implements Feature {
         return book.lastRun != null || !settings.get(TARGET).equals("auto");
     }
 
+    /** Coins come and go with every kill. Most changes leave every key as affordable as it was. */
+    private void purse(Optional<Long> coins) {
+        if (shown != null && coins.isPresent()) {
+            boolean same = true;
+            for (int i = 0; same && i < shown.plans.size(); i++) {
+                var plan = shown.plans.get(i);
+                // How many coins a tier is short shows only for the chosen one and in the shop.
+                boolean visible = shown.shop || plan.tier() == shown.target || plan.tier() == shown.run;
+                same = visible ? plan.sameWith(coins.get()) : plan.sameCount(coins.get());
+            }
+            if (same) return;
+        }
+        refresh();
+    }
+
     private void refresh() {
         var target = book.target(settings.get(TARGET));
         var resources = new KeyBook.Resources(inventory == null ? Map.of() : inventory,
                 values.get(SackStock.STOCK).orElse(new SackStock(List.of())), settings.get(COUNT_SACKS),
                 values.get(SkyblockValues.PURSE).orElse(null), prices);
-        var plans = Arrays.stream(KeyTier.values()).map(t -> book.plan(t, resources)).toList();
+        var plans = new ArrayList<KeyBook.Plan>(5);
+        for (var tier : KeyTier.values()) plans.add(book.plan(tier, resources));
         var p = plans.get(target.ordinal());
-        int best = KeyBook.best(plans);
         boolean stock = inventory != null;
         boolean cost = settings.get(COST);
+        var next = new Shown(plans, target, run, hollow, stock, book.reputation(), book.source() == KeyBook.Source.SHOP,
+                settings.get(HUD), settings.get(PANEL), settings.get(KEEP), cost, runsKuudra());
+        if (next.equals(shown)) {
+            previous = stock ? p : null;
+            checkRun();
+            return;
+        }
+        shown = next;
+        int best = KeyBook.best(plans);
         update(FACTION, factionOut, p.faction() == null ? null : p.faction().name().toLowerCase(Locale.ROOT));
         update(REPUTATION, reputationOut, book.reputation());
         update(TIER, tierOut, (long) target.number);
@@ -265,11 +295,11 @@ public final class KuudraKeys implements Feature {
         update(MISSING_COST, missingCostOut, stock ? p.buyCost() : null);
         update(KEY_COST, keyCostOut, p.keyCost());
         update(REP_SHORT, repShortOut, p.repShort());
-        var shown = hollow && run != null ? plans.get(run.ordinal()) : p;
-        boolean visible = stock && settings.get(HUD) && (hollow ? run != null && shown.held() == 0
-                : runsKuudra() && shown.held() < settings.get(KEEP));
-        update(CARD, cardOut, visible ? KeyCard.hud(shown, hollow, cost) : null);
-        show(stock && settings.get(PANEL) && book.source() == KeyBook.Source.SHOP
+        var key = hollow && run != null ? plans.get(run.ordinal()) : p;
+        boolean visible = stock && next.hud && (hollow ? run != null && key.held() == 0
+                : next.runsKuudra && key.held() < next.keep);
+        update(CARD, cardOut, visible ? KeyCard.hud(key, hollow, cost) : null);
+        show(stock && next.panel && next.shop
                 ? KeyCard.panel(plans, p, best, cost) : Element.EMPTY);
         if (stock && previous != null && previous.tier() == target && previous.affordable() == 0 && p.affordable() > 0)
             triggers.fire(Id.of("combat.kuudra_keys_ready"), Map.of("tier", target.number, "count", p.affordable()));

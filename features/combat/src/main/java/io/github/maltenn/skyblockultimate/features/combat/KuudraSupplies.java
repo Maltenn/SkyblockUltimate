@@ -23,11 +23,11 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -64,6 +64,7 @@ public final class KuudraSupplies implements Feature {
     private Mobs mobs;
     private Subscription watch;
     private WorldShapes.Handle shapes;
+    private List<Shape> drawn = List.of();
     private SupplyRun run;
     private String self = "";
     private SupplyRun.Phase last = SupplyRun.Phase.ARRIVAL;
@@ -81,6 +82,7 @@ public final class KuudraSupplies implements Feature {
         context.own(mobs.need());
         context.own((Subscription) this::stopWatching);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        drawn = List.of();
         phase = context.own(values.publish(PHASE));
         done = context.own(values.publish(DONE));
         total = context.own(values.publish(TOTAL));
@@ -158,21 +160,25 @@ public final class KuudraSupplies implements Feature {
             if (watch == null) watch = mobs.watchBlocks(SupplyRun.PILE_BLOCKS);
         } else stopWatching();
 
-        String name = current.name().toLowerCase(Locale.ROOT);
-        phase.set(name);
+        phase.set(current.id);
         done.set(state.delivered());
         total.set(state.total());
         piles.set((long) state.piles().size());
         carrying.set(state.carrying());
         visible.set(settings.get(HUD) && (current != SupplyRun.Phase.FUEL || settings.get(FUEL)));
-        var guide = mobs.player().map(player -> SupplyGuide.draw(state, player, options()));
-        shapes.set(guide.map(SupplyGuide::shapes).orElse(List.of()));
-        var target = guide.map(SupplyGuide::target).filter(t -> t.kind() != SupplyGuide.Kind.NONE);
-        if (target.isPresent()) distance.set(Math.round(target.get().distance() * 10) / 10.0);
-        else distance.clear();
+        var player = current.hauling() ? mobs.player().orElse(null) : null;
+        var guide = player == null ? SupplyGuide.EMPTY : SupplyGuide.draw(state, player, options());
+        // New shapes make the whole world's list again, so only hand over what differs.
+        if (!guide.shapes().equals(drawn)) {
+            drawn = guide.shapes();
+            shapes.set(drawn);
+        }
+        var target = guide.target();
+        if (target.kind() == SupplyGuide.Kind.NONE) distance.clear();
+        else distance.set(Math.round(target.distance() * 10) / 10.0);
         if (current != last) {
             last = current;
-            triggers.fire(Id.of("combat.kuudra_phase"), Map.of("phase", name));
+            triggers.fire(Id.of("combat.kuudra_phase"), Map.of("phase", current.id));
         }
     }
 

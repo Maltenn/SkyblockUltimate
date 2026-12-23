@@ -6,17 +6,18 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double> rates,
                      OptionalInt milestone, boolean empty, boolean widgetSeen, long now, List<String> picked) {
     Element render() {
         var rows = new ArrayList<Element>();
-        Set<String> here = page.families().stream().map(Family::key).collect(Collectors.toSet());
+        Set<String> here = HashSet.newHashSet(page.families().size());
+        for (var f : page.families()) here.add(f.key());
         if (!ranked.isEmpty()) rows.add(Ui.header("Next up"));
         for (var f : ranked) {
             String name = f.name() + (f.tier().orElse(0) > 0 ? " " + BestiaryNumber.roman(f.tier().getAsInt()) : "");
@@ -30,12 +31,19 @@ record BestiaryPanel(BestiaryPage page, List<Family> ranked, Map<String, Double>
             rows.add(Ui.row(name, mark(f) + value, here.contains(f.key()) ? Tone.ACCENT : Tone.NEUTRAL));
         }
         if (page.kind() == BestiaryPage.Kind.FAMILIES && !here.isEmpty()) {
-            long done = page.families().stream().filter(Family::complete).count();
-            var known = page.families().stream().filter(f -> f.leftToNext().isPresent()).toList();
-            long sum = known.stream().mapToLong(f -> f.leftToNext().getAsLong()).sum();
-            String mark = known.stream().allMatch(Family::exact) ? "" : "~";
+            int done = 0;
+            int known = 0;
+            long sum = 0;
+            String mark = "";
+            for (var f : page.families()) {
+                if (f.complete()) done++;
+                if (f.toNext() < 0) continue;
+                known++;
+                sum += f.toNext();
+                if (!f.exact()) mark = "~";
+            }
             rows.add(Ui.row("Here", done + "/" + here.size() + " complete"
-                    + (known.isEmpty() ? "" : " · " + mark + number(sum) + " left to the next tiers")));
+                    + (known == 0 ? "" : " · " + mark + number(sum) + " left to the next tiers")));
         }
         // docs/game/skills-collections-progression.md, Bestiary. Health is disputed.
         rows.add(Ui.line("Next tier: +1 milestone, +1 SkyBlock XP"));

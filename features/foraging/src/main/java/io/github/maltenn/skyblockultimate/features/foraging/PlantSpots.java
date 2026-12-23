@@ -9,6 +9,11 @@ final class PlantSpots {
     record Spot(PlantKind kind, int x, int y, int z, OptionalInt count) {
         Vec3 corner() { return new Vec3(x, y, z); }
         Vec3 center() { return corner().add(.5, .5, .5); }
+        /** From the centre of the block, without making it. */
+        double distanceTo(Vec3 feet) {
+            double dx = x + .5 - feet.x(), dy = y + .5 - feet.y(), dz = z + .5 - feet.z();
+            return Math.sqrt(dx * dx + dy * dy + dz * dz);
+        }
     }
     record Pick(PlantKind kind, OptionalInt amount) {}
     private record Pending(Spot original, long deadline) {}
@@ -124,16 +129,16 @@ final class PlantSpots {
     }
 
     List<Spot> visible(Vec3 feet, int memoryRange, int cap) {
-        known.values().removeIf(s -> s.center().distanceTo(feet) > memoryRange);
-        pending.keySet().retainAll(known.keySet());
+        if (!known.isEmpty()) known.values().removeIf(s -> s.distanceTo(feet) > memoryRange);
+        if (!pending.isEmpty()) pending.keySet().retainAll(known.keySet());
         if (known.isEmpty() && far.isEmpty()) {
             shown = List.of();
             return shown;
         }
         shown = Stream.concat(known.values().stream(), far.values().stream().filter(this::beyond))
                 .filter(s -> enabled.contains(s.kind) && s.count.orElse(4) >= minimum)
-                .filter(s -> !pending.containsKey(s.corner()))
-                .sorted(Comparator.comparingDouble((Spot s) -> s.center().distanceTo(feet))
+                .filter(s -> pending.isEmpty() || !pending.containsKey(s.corner()))
+                .sorted(Comparator.comparingDouble((Spot s) -> s.distanceTo(feet))
                         .thenComparingInt(Spot::x).thenComparingInt(Spot::y).thenComparingInt(Spot::z))
                 .limit(cap).toList();
         return shown;

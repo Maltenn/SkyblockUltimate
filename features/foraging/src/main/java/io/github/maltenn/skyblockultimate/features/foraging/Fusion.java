@@ -63,6 +63,9 @@ public final class Fusion implements Feature {
     private String profile;
     private FusionBook book;
     private BoxBook box;
+    private Map<String, BoxBook.Row> stored = Map.of();
+    /** Age of the box in the open view. */
+    private long shownMinutes;
     private Menu menu;
     private FusionRead.Kind kind;
     private List<FusionRead.Icon> icons = List.of();
@@ -106,7 +109,7 @@ public final class Fusion implements Feature {
         }
         context.own(triggers.listen(Id.of("foraging.box_read"), read -> {
             if (profile == null) return;
-            box = BoxBook.decode(boxTracker::label);
+            loadBox();
             book.boxRead(id -> box.elsewhere(id, read.get("page")));
             save();
         }));
@@ -154,8 +157,13 @@ public final class Fusion implements Feature {
         book = FusionBook.decode(tracker::label);
         if (sessions.containsKey(id)) book.resume(sessions.get(id));
         else sessions.put(id, book.session());
-        box = BoxBook.decode(boxTracker::label);
+        loadBox();
         publish();
+    }
+
+    private void loadBox() {
+        box = BoxBook.decode(boxTracker::label, box);
+        stored = FusionPlan.rows(box);
     }
 
     private void save() {
@@ -166,9 +174,17 @@ public final class Fusion implements Feature {
     private void read(Menu next) {
         if (profile == null || Objects.equals(menu, next)) return;
         var page = next == null ? Optional.<FusionRead.Page>empty() : reader.kind(next.title());
+        var before = kind;
         kind = page.map(FusionRead.Page::kind).orElse(null);
         current = kind == FusionRead.Kind.CONFIRM ? reader.confirm(next).orElse(null) : null;
-        icons = kind == FusionRead.Kind.PICK || kind == FusionRead.Kind.BOX ? reader.shards(next) : List.of();
+        var icons = kind == FusionRead.Kind.PICK || kind == FusionRead.Kind.BOX ? reader.shards(next) : List.<FusionRead.Icon>of();
+        // The server repaints the whole menu for one icon. Without news the views stay as they are.
+        if (menu != null && kind == before && !icons.isEmpty() && icons.equals(this.icons)
+                && box.coverage(clock.millis()).minutes() == shownMinutes) {
+            menu = next;
+            return;
+        }
+        this.icons = icons;
         if (current == null && icons.isEmpty()) {
             if (menu != null) {
                 closedAt = clock.millis();
@@ -182,8 +198,7 @@ public final class Fusion implements Feature {
         if (current != null) {
             last = current;
             confirmedAt = clock.millis();
-            book.learn(current);
-            book.encode().forEach(tracker::setLabel);
+            if (book.learn(current)) book.encode().forEach(tracker::setLabel);
         } else clearPreview();
         menu = next;
         open.set(kind.name().toLowerCase(Locale.ROOT));
@@ -227,7 +242,7 @@ public final class Fusion implements Feature {
     }
 
     private FusionPlan model() {
-        return new FusionPlan(book, box, clock.millis(), settings.get(HuntingBox.STALE_HOURS),
+        return new FusionPlan(book, box, stored, clock.millis(), settings.get(HuntingBox.STALE_HOURS),
                 prices, settings.get(PRICE_SOURCE));
     }
 
@@ -258,6 +273,7 @@ public final class Fusion implements Feature {
         } else numbers.get(PROFIT_SESSION).set(session.made - session.used);
         if (menu == null) return;
         closeViews();
+        shownMinutes = box.coverage(clock.millis()).minutes();
         var plan = model();
         Element view;
         if (current != null) {
@@ -295,11 +311,12 @@ public final class Fusion implements Feature {
             views.add(overlays.addMenuSlots(owner, (item, shown) -> shown.equals(menu)
                     ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty()));
         } else if (!first && settings.get(HOVER)) {
-            var cards = new HashMap<Integer, Element>();
-            for (var i : rows) cards.put(i.stock().icon().slot(), FusionCard.hover(plan, i.stock()));
+            var stocks = new HashMap<Integer, FusionPlan.Stock>();
+            for (var i : rows) stocks.put(i.stock().icon().slot(), i.stock());
+            var cards = new HoverCards<>(stocks, stock -> FusionCard.hover(plan, stock));
             boolean shift = settings.get(REQUIRE_SHIFT);
             views.add(panels.addHover(owner, (shown, item, held) -> shown.equals(menu) && (!shift || held)
-                    ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));
+                    ? cards.get(item.slot()) : Element.EMPTY));
         }
     }
 }

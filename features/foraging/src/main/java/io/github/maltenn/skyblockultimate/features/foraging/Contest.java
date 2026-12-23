@@ -169,9 +169,12 @@ public final class Contest implements Feature {
         latest = snapshot;
         if (end == 0 || playing) return;
         long total = 0;
-        for (var item : snapshot.slots().values()) {
+        var slots = snapshot.slots();
+        for (int slot = 0; slot < 36; slot++) {
+            var item = slots.get(slot);
+            if (item == null) continue;
             var hit = Woods.byId(item.id()).orElse(null);
-            if (hit != null && local(hit.wood())) total += (long) item.count() * (hit.enchanted() ? hit.wood().ratio() : 1);
+            if (hit != null && local(hit.wood())) total += hit.logs(item.count());
         }
         if (inventory >= 0 && total > inventory) join();
         inventory = total;

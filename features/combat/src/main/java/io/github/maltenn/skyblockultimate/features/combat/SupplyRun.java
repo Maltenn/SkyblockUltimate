@@ -1,12 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -21,6 +21,8 @@ final class SupplyRun {
     enum Phase {
         ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
 
+        final String id = name().toLowerCase(Locale.ROOT);
+
         boolean hauling() {
             return this == SUPPLIES || this == FUEL;
         }
@@ -29,14 +31,27 @@ final class SupplyRun {
     static final class Arena {
         private final Map<Vec3, Boolean> open = new LinkedHashMap<>();
         private Vec3 ballista;
-        private final TextMemo<KuudraPatterns.Drop> drops = new TextMemo<>(KuudraPatterns::drop);
-        private final TextMemo<Boolean> builds = new TextMemo<>(
-                text -> KuudraPatterns.BUILD.compiled().matcher(text).matches());
+        /** The spots still open, or null once one of them changed. */
+        private List<Vec3> openSpots;
+        private final TagMemo<KuudraPatterns.Drop> drops = KuudraPatterns.drops();
+        private final TagMemo<Boolean> builds = new TagMemo<>(new LineMatcher(KuudraPatterns.BUILD)::matches);
 
         private void learn(List<NameTag> tags) {
             drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
-            builds.begin(KuudraPatterns.BUILD.compiled());
-            for (var tag : tags) learn(tag);
+            builds.begin(KuudraPatterns.BUILD.compiled(), null);
+            for (int i = 0; i < tags.size(); i++) learn(tags.get(i));
+        }
+
+        private void all(boolean isOpen) {
+            open.replaceAll((spot, was) -> isOpen);
+            openSpots = null;
+        }
+
+        private List<Vec3> openSpots() {
+            if (openSpots == null) {
+                openSpots = open.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
+            }
+            return openSpots;
         }
 
         private void learn(NameTag tag) {
@@ -49,13 +64,16 @@ final class SupplyRun {
             if (drop == KuudraPatterns.Drop.OTHER) return;
             boolean filled = drop == KuudraPatterns.Drop.FILLED;
             Vec3 key = rounded(p);
-            for (Vec3 known : open.keySet()) {
-                if (known.distanceTo(key) <= 2) {
-                    open.put(known, !filled);
+            for (var known : open.entrySet()) {
+                if (known.getKey().distanceTo(key) <= 2) {
+                    if (known.setValue(!filled) == filled) openSpots = null;
                     return;
                 }
             }
-            if (open.size() < 12) open.put(key, !filled);
+            if (open.size() < 12) {
+                open.put(key, !filled);
+                openSpots = null;
+            }
         }
 
         private static Vec3 rounded(Vec3 p) {
@@ -73,16 +91,26 @@ final class SupplyRun {
     private Instant expires;
     private Map<Integer, Vec3> piles = Map.of();
     private Vec3 previousPlayer;
+    private Snapshot last;
+    /** What {@link #last} was made from. */
+    private Map<Integer, Vec3> lastPiles;
 
     SupplyRun(Arena arena) {
         this.arena = arena;
-        arena.open.replaceAll((spot, open) -> true);
+        arena.all(true);
     }
 
+    /** The same object as long as nothing changed. */
     Snapshot snapshot() {
-        var open = arena.open.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
-        return new Snapshot(phase, delivered, total, expires != null, List.copyOf(piles.values()),
-                open, Optional.ofNullable(arena.ballista));
+        var open = arena.openSpots();
+        if (last == null || last.phase != phase || last.delivered != delivered || last.total != total
+                || last.carrying != (expires != null) || lastPiles != piles || last.open != open
+                || last.ballista.orElse(null) != arena.ballista) {
+            last = new Snapshot(phase, delivered, total, expires != null, List.copyOf(piles.values()),
+                    open, Optional.ofNullable(arena.ballista));
+            lastPiles = piles;
+        }
+        return last;
     }
 
     private void advance(Phase next) {
@@ -117,7 +145,7 @@ final class SupplyRun {
     private void collected() {
         if (phase.ordinal() >= Phase.BUILD.ordinal()) return;
         delivered = total;
-        arena.open.replaceAll((spot, open) -> false);
+        arena.all(false);
         advance(Phase.BUILD);
     }
 
@@ -137,7 +165,7 @@ final class SupplyRun {
             delivered = count;
             total = outOf;
             if (delivered == total) {
-                arena.open.replaceAll((spot, open) -> false);
+                arena.all(false);
                 advance(Phase.BUILD);
             }
         }
@@ -152,11 +180,14 @@ final class SupplyRun {
     void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
         if (phase == Phase.BOSS || phase == Phase.DONE) return;
         arena.learn(tags);
-        if (delivered == total) arena.open.replaceAll((spot, open) -> false);
-        Map<Integer, Vec3> seen = new LinkedHashMap<>();
-        for (var block : blocks) {
-            if (block.holder() == BlockSeen.Holder.CARRIED && PILE_BLOCKS.contains(block.block())) {
-                block.entity().ifPresent(id -> seen.putIfAbsent(id, crate(block.position(), player)));
+        if (delivered == total && !arena.openSpots().isEmpty()) arena.all(false);
+        Map<Integer, Vec3> seen = Map.of();
+        for (int i = 0; i < blocks.size(); i++) {
+            var block = blocks.get(i);
+            if (block.holder() == BlockSeen.Holder.CARRIED && block.entity().isPresent()
+                    && PILE_BLOCKS.contains(block.block())) {
+                if (seen.isEmpty()) seen = new LinkedHashMap<>();
+                seen.putIfAbsent(block.entity().getAsInt(), crate(block.position(), player));
             }
         }
         if (!seen.isEmpty()) {
@@ -164,7 +195,7 @@ final class SupplyRun {
             else if (phase == Phase.BUILD) advance(Phase.FUEL);
         }
         if (expires != null && !now.isBefore(expires)) expires = null;
-        if (previousPlayer != null && expires == null) {
+        if (previousPlayer != null && expires == null && !piles.isEmpty()) {
             for (var old : piles.entrySet()) {
                 if (!seen.containsKey(old.getKey()) && old.getValue().distanceTo(previousPlayer) <= 4) {
                     picked(now);

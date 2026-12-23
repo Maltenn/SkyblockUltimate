@@ -7,12 +7,56 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.*;
 
+/** The card, made again with every point of reputation. Its lists change far less often and are kept until they do. */
 final class FactionQuestCard {
-    private FactionQuestCard() {}
+    private record Row(FactionQuest quest, boolean known) {}
 
-    private static String number(long value) { return String.format(Locale.US, "%,d", value); }
+    private final Map<Row, Element> questRows = new HashMap<>();
+    private List<KeyTier> tiers;
+    private Set<CrimsonBoss> kills;
+    private List<Element> worth;
+
+    private static String number(long value) { return SlayerTracker.grouped(value); }
 
     static Element render(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean fishing, boolean stock) {
+        return new FactionQuestCard().draw(book, hideClaimed, daily, fishing, stock);
+    }
+
+    /** What still gives reputation today. */
+    private List<Element> worth(FactionQuestBook book) {
+        var remaining = book.remaining();
+        if (worth != null && remaining.equals(tiers) && book.kills.equals(kills)) return worth;
+        tiers = remaining;
+        kills = Set.copyOf(book.kills);
+        var rows = new ArrayList<Element>();
+        var runs = new StringJoiner(" · ");
+        for (var tier : remaining) runs.add(tier.label + " +" + FactionTitles.reward(tier));
+        var bosses = Arrays.stream(CrimsonBoss.values()).filter(b -> !book.kills.contains(b))
+                .map(CrimsonBoss::displayName).toList();
+        if (runs.length() > 0 || !bosses.isEmpty()) {
+            rows.add(Ui.hint("Still worth rep"));
+            if (runs.length() > 0) rows.add(Ui.line(runs.toString()));
+            for (int i = 0; i < bosses.size(); i += 2)
+                rows.add(Ui.row(String.join(" · ", bosses.subList(i, Math.min(i + 2, bosses.size()))),
+                        "+" + FactionTitles.MINIBOSS + " each"));
+        }
+        worth = List.copyOf(rows);
+        return worth;
+    }
+
+    private static Element row(Row row) {
+        var q = row.quest;
+        String requirement = q.requirement();
+        if ((!row.known || q.state() != TODO) && q.amount() > 1) requirement += " ×" + q.amount();
+        Element status = switch (q.state()) {
+            case READY -> Ui.chip("Ready", Tone.SUCCESS);
+            case CLAIMED -> Ui.chip("Claimed", Tone.NEUTRAL);
+            case TODO -> row.known ? Ui.value(q.progress() + "/" + q.amount()) : Element.EMPTY;
+        };
+        return Element.row(4, Ui.chip(q.category().name(), Tone.NEUTRAL), Ui.line(requirement), status);
+    }
+
+    Element draw(FactionQuestBook book, boolean hideClaimed, boolean daily, boolean fishing, boolean stock) {
         if (book.faction == null) return Element.EMPTY;
         var summary = new ArrayList<Element>();
         Long rep = book.rep();
@@ -33,21 +77,10 @@ final class FactionQuestCard {
         var gate = FactionTitles.next(book.best());
         if (gate != null && !book.reputation.isEmpty()) summary.add(Ui.line(gate.label + " in " + number(gate.gate - book.best())));
 
-        var rows = new ArrayList<Element>();
-        if (daily) {
-            var tiers = new StringJoiner(" · ");
-            for (var tier : book.remaining()) tiers.add(tier.label + " +" + FactionTitles.reward(tier));
-            var bosses = Arrays.stream(CrimsonBoss.values()).filter(b -> !book.kills.contains(b))
-                    .map(CrimsonBoss::displayName).toList();
-            if (tiers.length() > 0 || !bosses.isEmpty()) {
-                rows.add(Ui.hint("Still worth rep"));
-                if (tiers.length() > 0) rows.add(Ui.line(tiers.toString()));
-                for (int i = 0; i < bosses.size(); i += 2)
-                    rows.add(Ui.row(String.join(" · ", bosses.subList(i, Math.min(i + 2, bosses.size()))),
-                            "+" + FactionTitles.MINIBOSS + " each"));
-            }
-        }
+        List<Element> rows = daily ? worth(book) : List.of();
         var quests = new ArrayList<Element>();
+        // Progress makes a new row each time, and a day has five quests.
+        if (questRows.size() > 32) questRows.clear();
         if (book.count(CLAIMED) == 5) {
             if (!summary.isEmpty() || !rows.isEmpty()) quests.add(Ui.hint("All quests claimed"));
         } else {
@@ -59,14 +92,7 @@ final class FactionQuestCard {
                     case Miniboss, Kuudra -> true;
                     default -> false;
                 };
-                String requirement = q.requirement();
-                if ((!known || q.state() != TODO) && q.amount() > 1) requirement += " ×" + q.amount();
-                Element status = switch (q.state()) {
-                    case READY -> Ui.chip("Ready", Tone.SUCCESS);
-                    case CLAIMED -> Ui.chip("Claimed", Tone.NEUTRAL);
-                    case TODO -> known ? Ui.value(q.progress() + "/" + q.amount()) : Element.EMPTY;
-                };
-                quests.add(Element.row(4, Ui.chip(q.category().name(), Tone.NEUTRAL), Ui.line(requirement), status));
+                quests.add(questRows.computeIfAbsent(new Row(q, known), FactionQuestCard::row));
             }
         }
         if (book.count(READY) > 0) quests.add(Ui.hint("Claim at the Town Board"));

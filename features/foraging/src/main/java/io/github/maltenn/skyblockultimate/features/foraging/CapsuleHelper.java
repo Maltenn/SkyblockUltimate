@@ -381,7 +381,9 @@ public final class CapsuleHelper implements Feature {
 
         private void inventory(InventorySnapshot inventory) {
             long normal = 0, special = 0;
-            for (var item : inventory.slots().values()) {
+            for (int slot = 0; slot < 36; slot++) {
+                var item = inventory.slots().get(slot);
+                if (item == null) continue;
                 if (PLAIN.equals(item.id())) normal += item.count();
                 if (MASTER.equals(item.id())) special += item.count();
             }

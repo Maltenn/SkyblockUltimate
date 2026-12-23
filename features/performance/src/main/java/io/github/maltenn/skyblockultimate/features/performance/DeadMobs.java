@@ -49,6 +49,7 @@ public final class DeadMobs implements Feature {
     private boolean enabled;
     private boolean keepBosses;
     private Set<Integer> lastIds;
+    private final IdSet ids = new IdSet();
 
     @Override
     public void activate(FeatureContext context) {
@@ -100,11 +101,11 @@ public final class DeadMobs implements Feature {
     }
 
     private void apply(List<Mob> nearby) {
-        Set<Integer> ids = nearby.isEmpty() ? Set.of()
-                : Exceptions.keepIds(nearby, exceptions, keepBosses);
-        if (enabled == applied.dying().bodies() && ids.equals(lastIds)) return;
-        lastIds = ids;
-        Dying dying = enabled ? new Dying(true, settings.get(TAGS), settings.get(PLAYERS), ids) : Dying.NONE;
+        Set<Integer> keep = nearby.isEmpty() ? Set.of()
+                : Exceptions.keepIds(nearby, exceptions, keepBosses, ids);
+        if (enabled == applied.dying().bodies() && keep.equals(lastIds)) return;
+        lastIds = keep;
+        Dying dying = enabled ? new Dying(true, settings.get(TAGS), settings.get(PLAYERS), keep) : Dying.NONE;
         if (!dying.equals(applied.dying())) {
             applied = enabled ? new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
                     RenderLimits.FishingFocus.NONE, RenderLimits.OtherHooks.NONE, RenderLimits.Distances.NONE,
@@ -112,6 +113,6 @@ public final class DeadMobs implements Feature {
             handle.set(applied);
         }
         active.set(enabled);
-        kept.set((long) ids.size());
+        kept.set((long) keep.size());
     }
 }

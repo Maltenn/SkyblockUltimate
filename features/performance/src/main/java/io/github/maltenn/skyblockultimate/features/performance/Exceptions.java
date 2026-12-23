@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.performance;
 
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -27,23 +26,26 @@ final class Exceptions {
     }
 
     static Set<Integer> keepIds(List<Mob> mobs, Rules rules) {
-        return keepIds(mobs, rules, true);
+        return keepIds(mobs, rules, true, new IdSet());
     }
 
-    static Set<Integer> keepIds(List<Mob> mobs, Rules rules, boolean keepBosses) {
-        Set<Integer> ids = null;
-        for (Mob mob : mobs) {
-            if ((keepBosses && mob.boss()) || mob.ownedByPlayer() || mob.spawnedBy().isPresent()
-                    || starred(mob.lines()) || named(mob.name(), rules.names())) {
-                if (ids == null) ids = new HashSet<>();
-                ids.add(mob.id());
-            }
+    /** {@code ids} belongs to the caller, so unchanged ids come back as the same set. */
+    static Set<Integer> keepIds(List<Mob> mobs, Rules rules, boolean keepBosses, IdSet ids) {
+        for (int i = 0; i < mobs.size(); i++) {
+            Mob mob = mobs.get(i);
+            if (keep(mob, rules, keepBosses)) ids.add(mob.id());
         }
-        return ids == null ? Set.of() : Set.copyOf(ids);
+        return ids.take();
+    }
+
+    static boolean keep(Mob mob, Rules rules, boolean keepBosses) {
+        return (keepBosses && mob.boss()) || mob.ownedByPlayer() || mob.spawnedBy().isPresent()
+                || starred(mob.lines()) || named(mob.name(), rules.names());
     }
 
     private static boolean starred(List<String> lines) {
-        for (String line : lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
             // Starred dungeon mobs carry the Magic Find glyph U+E01A since the stat icon update (SBO DianaMobDetect.kt).
             if (line.contains("✯") || line.indexOf('\uE01A') >= 0) return true;
         }

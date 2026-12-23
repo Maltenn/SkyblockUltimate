@@ -43,6 +43,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
@@ -143,6 +144,13 @@ public final class Hotf implements Feature {
     private final Map<String, Plan> plans = new LinkedHashMap<>();
     private final Map<String, HotfLearn> learning = new LinkedHashMap<>();
     private final Map<String, HotfPerk> ranks = new LinkedHashMap<>();
+    private final HotfIcons icons = new HotfIcons();
+    /** Counts every {@link #calculate}. The panel is kept while this and what else it shows are the same. */
+    private int version;
+    private PanelState shown;
+    private Element shownPanel;
+
+    private record PanelState(int version, long balance, long available, int count, List<String> names) {}
 
     @Override
     public void activate(FeatureContext context) {
@@ -350,8 +358,10 @@ public final class Hotf implements Feature {
 
     private void read(Menu menu) {
         String before = fields.get("ability");
+        String balanceBefore = fields.get("balance");
         boolean hasRefund = false;
         boolean changedRank = false;
+        boolean news = false;
         for (MenuItem item : menu.items()) {
             if (!ForagingPatterns.RESET.compiled().matcher(item.name().strip()).matches()) continue;
             for (String line : item.lore()) {
@@ -359,35 +369,40 @@ public final class Hotf implements Feature {
                 if (match.matches()) {
                     String key = match.group("currency").equals(HotfCosts.WHISPERS) ? "refund" : "spent";
                     if (key.equals("refund")) hasRefund = true;
-                    fields.put(key, match.group("n").replace(",", ""));
+                    String n = match.group("n").replace(",", "");
+                    news |= !n.equals(fields.put(key, n));
                 }
             }
         }
         for (MenuItem item : menu.items()) {
             String name = item.name().strip();
-            if (ForagingPatterns.HEART.compiled().matcher(name).matches()) {
-                find(item.lore(), AVAILABLE).ifPresent(n -> fields.put("tokens", n));
-                find(item.lore(), USED).ifPresent(n -> fields.put("spent", n));
+            var icon = icons.get(name, item.lore());
+            if (icon.kind() == HotfIcons.Kind.HEART) {
+                news |= heart("tokens", find(item.lore(), AVAILABLE));
+                news |= heart("spent", find(item.lore(), USED));
                 find(item.lore(), BALANCE).ifPresent(this::updateBalance);
-                find(item.lore(), RANK).ifPresent(n -> fields.put("tier", n));
-            } else if (isCandidate(name)) {
-                HotfPerk perk = HotfPerk.read(name, item.lore());
+                news |= heart("tier", find(item.lore(), RANK));
+            } else if (icon.kind() == HotfIcons.Kind.PERK) {
+                HotfPerk perk = icon.perk();
                 if (perk.cost() != null || perk.level() >= 0 || perk.state() != HotfPerk.State.UNKNOWN
                         || HotfCosts.RULES.containsKey(HotfCosts.key(name))) {
                     String key = HotfCosts.key(name);
                     var previous = ranks.put(key, perk);
                     if (previous != null && previous.level() != perk.level()) changedRank = true;
-                    learning.put(key, learning.getOrDefault(key, HotfLearn.EMPTY).observe(perk));
+                    var learned = learning.getOrDefault(key, HotfLearn.EMPTY).observe(perk);
+                    news |= !perk.equals(previous) | !learned.equals(learning.put(key, learned));
                 }
                 if (perk.selected()) {
-                    fields.put("ability", name);
+                    news |= !name.equals(fields.put("ability", name));
                 } else if (perk.state() == HotfPerk.State.DISABLED || perk.state() == HotfPerk.State.LOCKED) {
-                    fields.remove("ability", name);
+                    news |= fields.remove("ability", name);
                 }
             }
         }
         if (changedRank && !hasRefund) fields.remove("refund");
-        publish();
+        // The server repaints the whole tree for one icon. Everything else was published with its last change.
+        if (news || !Objects.equals(balanceBefore, fields.get("balance"))) publish();
+        else if (identified) tracker.setLabel("time", fields.getOrDefault("time", ""));
         checkUpgrade();
         String after = fields.get("ability");
         if (after != null && !after.equals(before)) {
@@ -395,19 +410,20 @@ public final class Hotf implements Feature {
         }
     }
 
-    private static boolean isCandidate(String name) {
-        return !name.isBlank() && !ForagingPatterns.FILLER.compiled().matcher(name).matches()
-                && !ForagingPatterns.RESET.compiled().matcher(name).matches();
+    /** Keeps a number of the heart. Whether it is a new one. */
+    private boolean heart(String key, Optional<String> n) {
+        return n.isPresent() && !n.get().equals(fields.put(key, n.get()));
     }
 
-    private static Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
-        if (ForagingPatterns.HEART.compiled().matcher(name).matches()) {
+    private Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
+        var icon = icons.get(name, lore);
+        if (icon.kind() == HotfIcons.Kind.HEART) {
             return find(lore, AVAILABLE).map(n -> SlotDecoration.text(n, 0x55FFFF));
         }
-        if (!isCandidate(name)) {
+        if (icon.kind() != HotfIcons.Kind.PERK) {
             return Optional.empty();
         }
-        HotfPerk perk = HotfPerk.read(name, lore);
+        HotfPerk perk = icon.perk();
         if (perk.state() == HotfPerk.State.LOCKED) return Optional.empty();
         Optional<String> text = perk.level() > 0 && !perk.maxed()
                 ? Optional.of(Integer.toString(perk.level())) : Optional.empty();
@@ -422,6 +438,7 @@ public final class Hotf implements Feature {
     }
 
     private void calculate() {
+        version++;
         plans.clear();
         List<String> warnings = new ArrayList<>();
         ranks.forEach((key, perk) -> {
@@ -500,7 +517,15 @@ public final class Hotf implements Feature {
     private Element panel(Menu menu) {
         long available = Optional.ofNullable(fields.get("tokens")).filter(n -> n.matches("\\d{1,3}"))
                 .map(Long::parseLong).orElse(-1L);
-        return panel(menu, plans, learning, balance, available, settings.get(LEVELS).intValue(), preview);
+        int count = settings.get(LEVELS).intValue();
+        var names = new ArrayList<String>(menu.items().size());
+        for (var item : menu.items()) names.add(item.name());
+        var state = new PanelState(version, balance, available, count, names);
+        if (!state.equals(shown)) {
+            shownPanel = panel(menu, plans, learning, balance, available, count, preview);
+            shown = state;
+        }
+        return shownPanel;
     }
 
     static Element panel(Menu menu, Map<String, Plan> plans, Map<String, HotfLearn> learning,

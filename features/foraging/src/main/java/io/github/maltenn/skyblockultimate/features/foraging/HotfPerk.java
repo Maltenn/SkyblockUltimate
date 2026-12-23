@@ -36,7 +36,13 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
             "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}) (?<currency>Forest Whispers|Tokens? of the Forest)",
             "1,331 Forest Whispers", "1 Token of the Forest");
 
+    static final List<TextPattern> LINES = List.of(LEVEL, ENABLED, SELECTED, DISABLED, LOCKED, COST, PRICE);
+
     static HotfPerk read(String name, List<String> lore) {
+        return read(name, lore, new PageMatchers(TextPattern::compiled));
+    }
+
+    static HotfPerk read(String name, List<String> lore, PageMatchers lines) {
         int level = -1;
         int max = -1;
         State state = State.UNKNOWN;
@@ -48,32 +54,32 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
             if (line.isEmpty()) {
                 continue;
             }
-            var rank = LEVEL.compiled().matcher(line);
-            if (level < 0 && rank.matches()) {
+            var rank = level < 0 ? lines.of(LEVEL, line) : null;
+            if (rank != null) {
                 level = Integer.parseInt(rank.group("level"));
                 max = rank.group("max") == null ? level : Integer.parseInt(rank.group("max"));
             }
-            var lock = LOCKED.compiled().matcher(line);
-            if (SELECTED.compiled().matcher(line).matches()) {
+            var lock = lines.of(LOCKED, line);
+            if (lines.matches(SELECTED, line)) {
                 selected = true;
                 state = State.ENABLED;
-            } else if (ENABLED.compiled().matcher(line).matches()) {
+            } else if (lines.matches(ENABLED, line)) {
                 state = State.ENABLED;
-            } else if (DISABLED.compiled().matcher(line).matches()) {
+            } else if (lines.matches(DISABLED, line)) {
                 state = State.DISABLED;
-            } else if (lock.matches() && !name.equals(HotfCosts.CENTER)
+            } else if (lock != null && !name.equals(HotfCosts.CENTER)
                     && (lock.group("forest") == null || i == lore.size() - 1)) {
                 state = State.LOCKED;
             }
 
-            var header = COST.compiled().matcher(line);
-            if (header.matches()) {
+            var header = lines.of(COST, line);
+            if (header != null) {
                 line = header.group("price").strip();
                 awaitingPrice = true;
             }
             if (awaitingPrice && !line.isEmpty()) {
-                var price = PRICE.compiled().matcher(line);
-                if (price.matches()) {
+                var price = lines.of(PRICE, line);
+                if (price != null) {
                     cost = new Cost(Long.parseLong(price.group("amount").replace(",", "")), price.group("currency").replace("Tokens of", "Token of"));
                 }
                 awaitingPrice = false;

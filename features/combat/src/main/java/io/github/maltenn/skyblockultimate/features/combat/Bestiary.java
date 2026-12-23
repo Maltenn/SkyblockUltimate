@@ -72,6 +72,7 @@ public final class Bestiary implements Feature {
     private final Set<String> near = new HashSet<>();
     private final TitleMatch title = new TitleMatch(BestiaryPatterns.TITLE);
     private final TitleMatch search = new TitleMatch(BestiaryPatterns.SEARCH);
+    private final BestiaryPage.Reader reader = new BestiaryPage.Reader();
     private BestiaryMemory memory;
     private PaceBook pace;
     private Settings settings;
@@ -168,7 +169,7 @@ public final class Bestiary implements Feature {
         if (menu == current) return;
         menu = current;
         long now = clock.millis();
-        page = current == null || !bestiary(current.title().strip()) ? null : BestiaryPage.read(current, now).orElse(null);
+        page = current == null || !bestiary(current.title().strip()) ? null : reader.read(current, now).orElse(null);
         panel = Element.EMPTY;
         if (page == null) return;
         page.milestone().ifPresent(memory::milestone);
@@ -239,16 +240,16 @@ public final class Bestiary implements Feature {
             maxUntil = now + 10_000;
         }
         int tier = f.tier().orElse(-1);
-        String key = f.key() + ":" + tier;
-        if (old.tier().isPresent() && tier > old.tier().getAsInt() && tiers.add(key)) {
+        if (old.tier().isPresent() && tier > old.tier().getAsInt() && tiers.add(f.key() + ":" + tier)) {
             triggers.fire(Id.of("bestiary.tier_up"), Map.of("family", f.name(), "from", (long) old.tier().getAsInt(),
                     "to", (long) tier, "kills", f.kills(), "complete", f.complete()));
             if (tab && settings.get(TIER_LINE)) alerts.line(f.name() + " reached tier " + tier, 3);
         }
         long threshold = settings.get(NEAR);
-        long left = f.leftToNext().orElse(-1);
-        if (threshold > 0 && left > 0 && left <= threshold && old.leftToNext().orElse(-1) > threshold
-                && old.tier().equals(f.tier()) && pace.focus(now).orElse("").equals(f.key()) && near.add(key)) {
+        long left = f.toNext();
+        if (threshold > 0 && left > 0 && left <= threshold && old.toNext() > threshold
+                && old.tier().equals(f.tier()) && pace.focus(now).orElse("").equals(f.key())
+                && near.add(f.key() + ":" + tier)) {
             alerts.line(f.name() + ": " + (f.exact() ? "" : "~") + left + " kills to tier " + (tier + 1), 3);
             triggers.fire(Id.of("bestiary.near"), Map.of("family", f.name(), "left", left, "tier", tier + 1L));
         }
@@ -271,8 +272,9 @@ public final class Bestiary implements Feature {
         if (page == null || !settings.get(PANEL)) return;
         var rates = new HashMap<String, Double>();
         for (var f : memory.all()) pace.perHour(f.key(), now).ifPresent(r -> rates.put(f.key(), r));
-        var ranked = BestiaryRank.sorted(memory.all(), settings.get(SORT), rates, settings.get(HIDE_LOCKED));
-        panel = new BestiaryPanel(page, ranked.stream().limit(settings.get(ROWS)).toList(), Map.copyOf(rates),
+        var ranked = BestiaryRank.first(settings.get(ROWS).intValue(), memory.all(), settings.get(SORT), rates,
+                settings.get(HIDE_LOCKED));
+        panel = new BestiaryPanel(page, ranked, Map.copyOf(rates),
                 memory.milestone(), memory.all().isEmpty(), widgetSeen, now, picks.names()).render();
         panelSecond = now / 1000;
         panelHasPace = !rates.isEmpty() || pace.focus(now).isPresent();
@@ -297,16 +299,18 @@ public final class Bestiary implements Feature {
             if (profileDirty) {
                 profileDirty = false;
                 knownFamilies.set((long) memory.all().size());
-                completeFamilies.set(memory.all().stream().filter(Family::complete).count());
+                long complete = 0;
+                for (Family known : memory.all()) if (known.complete()) complete++;
+                completeFamilies.set(complete);
                 memory.milestone().ifPresentOrElse(n -> milestone.set((long) n), milestone::clear);
-                BestiaryRank.sorted(memory.all(), "next", Map.of(), true).stream()
-                        .filter(f -> f.leftToNext().isPresent()).findFirst().ifPresentOrElse(f -> {
-                            closest.set(f.name());
-                            closestLeft.set(f.leftToNext().getAsLong());
-                        }, () -> {
-                            closest.clear();
-                            closestLeft.clear();
-                        });
+                Family next = BestiaryRank.closest(memory.all());
+                if (next != null) {
+                    closest.set(next.name());
+                    closestLeft.set(next.toNext());
+                } else {
+                    closest.clear();
+                    closestLeft.clear();
+                }
             }
             long now = clock.millis();
             Family f = pace.focus(now).map(memory::get).orElse(null);

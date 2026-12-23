@@ -42,6 +42,9 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.regex.Matcher;
 
 /** Reads colour and words from the mob's own visible tag, confirmed by a session health ratio.
  * Nothing hidden is revealed. */
@@ -70,6 +73,8 @@ public final class SpecialMobs implements Feature {
     private static final long WINDOW = 10_000;
     private record Sighting(long first, long last, SpecialKind kind, String name, boolean killed) {}
     private record Nearby(Special special, double distance) {}
+    /** A mob that may be special, with what its lines and its tag's colour say. */
+    private record Candidate(Mob mob, OptionalInt rgb, Optional<Matcher> mark) {}
 
     private final NormalHealth normal = new NormalHealth();
     private final Map<Integer, Sighting> seen = new HashMap<>();
@@ -81,6 +86,7 @@ public final class SpecialMobs implements Feature {
     private Triggers triggers;
     private InstantSource clock;
     private WorldShapes.Handle shapes;
+    private List<Shape> drawn = List.of();
     private Subscription need;
     private ValuePublisher<Long> runicNear;
     private ValuePublisher<Long> corruptedNear;
@@ -99,6 +105,7 @@ public final class SpecialMobs implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        drawn = List.of();
         runicNear = context.own(values.publish(RUNIC_NEAR));
         corruptedNear = context.own(values.publish(CORRUPTED_NEAR));
         nearest = context.own(values.publish(SPECIAL_NEAREST));
@@ -161,7 +168,7 @@ public final class SpecialMobs implements Feature {
         seen.clear();
         normal.clear();
         lastAlert = lastRunicKill = clock.millis() - WINDOW;
-        shapes.set(List.of());
+        show(List.of());
         runicNear.clear();
         corruptedNear.clear();
         nearest.clear();
@@ -173,40 +180,65 @@ public final class SpecialMobs implements Feature {
             return;
         }
         long now = clock.millis();
-        seen.values().removeIf(s -> now - s.last() > WINDOW);
+        if (!seen.isEmpty()) {
+            seen.values().removeIf(s -> now - s.last() > WINDOW);
+        }
         boolean colours = mobs.tagColorsAvailable();
-        // Learn first so a normal mob later in the same snapshot can confirm a special.
-        Map<String, Integer> attached = new HashMap<>();
-        for (Mob mob : list) {
-            for (String line : mob.lines()) {
+        // Learn first so a normal mob later in the same snapshot can confirm a special. Nearly every mob is
+        // plain, and one look settles that; only the others are read, once the whole snapshot is learned.
+        Map<String, Integer> attached = Map.of();
+        List<Candidate> candidates = List.of();
+        for (int i = 0; i < list.size(); i++) {
+            Mob mob = list.get(i);
+            boolean marked = false;
+            for (int n = 0; n < mob.lines().size(); n++) {
+                String line = mob.lines().get(n);
                 if (line.contains("Corrupted")) {
+                    if (attached.isEmpty()) {
+                        attached = new HashMap<>();
+                    }
                     attached.merge(line.strip(), 1, Integer::sum);
+                    marked = true;
                 }
             }
-            if (mob.level().isPresent() && mob.maxHealth().isPresent() && !mob.boss() && mob.spawnedBy().isEmpty()
-                    && SpecialRead.read(mob, mobs.tagColor(mob.id()), colours, normal).isEmpty()) {
+            if (mob.boss() || mob.spawnedBy().isPresent()) {
+                continue;
+            }
+            Optional<Matcher> mark = marked ? SpecialRead.corrupted(mob.lines()) : Optional.empty();
+            OptionalInt rgb = mobs.tagColor(mob.id());
+            boolean plain = colours && SpecialRead.plain(mob, rgb, mark);
+            if (mob.level().isPresent() && mob.maxHealth().isPresent()
+                    && (plain || !colours && SpecialRead.read(mob, rgb, false, normal, mark).isEmpty())) {
                 normal.observe(mob.name(), mob.level(), mob.maxHealth().getAsLong());
+            }
+            if (!plain) {
+                if (candidates.isEmpty()) {
+                    candidates = new ArrayList<>();
+                }
+                candidates.add(new Candidate(mob, rgb, mark));
             }
         }
         List<Nearby> near = new ArrayList<>();
-        var player = mobs.player();
+        Vec3 player = mobs.player().orElse(null);
         long range = settings.get(RANGE);
-        if (player.isPresent()) {
-            for (Mob mob : list) {
-                double d = player.get().distanceTo(mob.position());
+        if (player != null) {
+            for (Candidate candidate : candidates) {
+                double d = player.distanceTo(candidate.mob().position());
                 if (d <= range) {
-                    SpecialRead.read(mob, mobs.tagColor(mob.id()), colours, normal)
+                    SpecialRead.read(candidate.mob(), candidate.rgb(), colours, normal, candidate.mark())
                             .ifPresent(s -> near.add(new Nearby(s, d)));
                 }
             }
-            for (NameTag tag : mobs.nameTags()) {
+            List<NameTag> tags = mobs.nameTags();
+            for (int i = 0; i < tags.size(); i++) {
+                NameTag tag = tags.get(i);
                 if (!tag.text().contains("Corrupted")) continue;
                 String line = tag.text().strip();
                 if (attached.getOrDefault(line, 0) > 0) {
                     attached.merge(line, -1, Integer::sum);
                     continue;
                 }
-                double d = player.get().distanceTo(tag.position());
+                double d = player.distanceTo(tag.position());
                 if (d <= range) {
                     SpecialRead.readTag(tag).ifPresent(s -> near.add(new Nearby(s, d)));
                 }
@@ -239,7 +271,7 @@ public final class SpecialMobs implements Feature {
                 draw(draw, s.box().get(), s.kind());
             }
         }
-        shapes.set(draw);
+        show(draw);
         runicNear.set(runic);
         corruptedNear.set(corrupted);
         if (near.isEmpty()) {
@@ -252,6 +284,15 @@ public final class SpecialMobs implements Feature {
         }
     }
 
+    /** New shapes make the whole world's list again, so only hand over what differs. */
+    private void show(List<Shape> next) {
+        if (next.equals(drawn)) {
+            return;
+        }
+        drawn = next;
+        shapes.set(next);
+    }
+
     private void draw(List<Shape> draw, Box box, SpecialKind kind) {
         Setting<String> setting = switch (kind) {
             case RUNIC -> RUNIC_COLOR;
@@ -262,8 +303,7 @@ public final class SpecialMobs implements Feature {
         if (hex.startsWith("#")) {
             hex = hex.substring(1);
         }
-        int color = BossHighlight.color((hex.length() == 6 || hex.length() == 8)
-                && hex.chars().allMatch(c -> Character.digit(c, 16) >= 0) ? hex : setting.defaultValue());
+        int color = BossHighlight.color(SupplyGuide.hex(hex, 6) || SupplyGuide.hex(hex, 8) ? hex : setting.defaultValue());
         if (settings.get(BOX)) {
             draw.add(new Shape.Outline(box, color, false, false));
         }

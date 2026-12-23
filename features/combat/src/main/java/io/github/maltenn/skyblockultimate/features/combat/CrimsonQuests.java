@@ -67,6 +67,7 @@ public final class CrimsonQuests implements Feature {
     private Scheduler scheduler;
     private Subscription timer;
     private FactionQuestBook book;
+    private final FactionQuestCard card = new FactionQuestCard();
     private boolean isle, hollow, active, questsSeen, profileKnown;
     private KeyFaction baseline;
     private Long total;
@@ -334,7 +335,7 @@ public final class CrimsonQuests implements Feature {
             questsCardOut.clear();
             return;
         }
-        var content = FactionQuestCard.render(book, settings.get(HIDE_CLAIMED), settings.get(DAILY_ROWS),
+        var content = card.draw(book, settings.get(HIDE_CLAIMED), settings.get(DAILY_ROWS),
                 total != null && values.get(LAST).isPresent(), inventory != null);
         set(questsCardOut, content.equals(Element.EMPTY) ? null : content);
     }

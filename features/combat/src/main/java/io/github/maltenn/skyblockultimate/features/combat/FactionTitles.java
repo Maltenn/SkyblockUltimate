@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -9,11 +8,13 @@ final class FactionTitles {
     private static final List<String> TITLES = List.of("Neutral", "Friendly", "Trusted", "Honored", "Hero");
     static final Map<String, Integer> QUEST = Map.of("D", 30, "C", 50, "B", 75, "A", 100, "S", 125);
     static final int MINIBOSS = 20;
+    private static final KeyTier[] TIERS = KeyTier.values();
 
     static int reward(KeyTier tier) { return 10 * tier.number; }
 
     static KeyTier next(long rep) {
-        return Arrays.stream(KeyTier.values()).filter(t -> t.gate > rep).findFirst().orElse(null);
+        for (var tier : TIERS) if (tier.gate > rep) return tier;
+        return null;
     }
 
     static String title(long rep) {

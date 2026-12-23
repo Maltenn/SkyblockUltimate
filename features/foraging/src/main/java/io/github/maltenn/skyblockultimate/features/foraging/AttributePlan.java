@@ -85,7 +85,7 @@ record AttributePlan(Map<String, Row> byId, List<Row> ranked, List<String> unpri
         }
         // A partial price sum is useful, but an entirely unpriced shopping list is never free.
         boolean unknown = unknownNeed || known < all && maxed < all;
-        return new AttributePlan(Map.copyOf(rows), List.copyOf(ranked), List.copyOf(missing), found, maxed,
+        return new AttributePlan(Collections.unmodifiableMap(rows), List.copyOf(ranked), List.copyOf(missing), found, maxed,
                 levels, all, levelsMax, ready, unknown && shards == 0 ? -1 : shards,
                 pricing && (hasQuote || missing.isEmpty() && !unknown) ? cost : -1,
                 market, pricing, useBox, boxMinutes >= 0, boxMinutes);
