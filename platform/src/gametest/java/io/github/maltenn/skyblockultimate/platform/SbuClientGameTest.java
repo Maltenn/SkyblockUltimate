@@ -661,6 +661,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new LeashGameTest(context, world, mod, this::check).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
+            pestWarpKey(context, mod);
         }
         write();
         if (!failures.isEmpty()) {
@@ -2579,30 +2580,31 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** Presses the real key: a held key is asked from the keyboard, not from the game's mapping (PressOnce). */
     private void pestWarpKey(ClientGameTestContext context, SkyblockUltimateClient mod) {
-        context.runOnClient(client -> {
-            var keys = mod.commandKeys();
-            var mapping = java.util.Arrays.stream(client.options.keyMappings)
-                    .filter(key -> key.getName().equals("key.skyblockultimate.command_1")).findFirst().orElseThrow();
-            var binding = InputConstants.getKey(mapping.saveString());
-            var testKey = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F20);
-            var saved = keys.book.plan(1);
-            var original = keys.sender.sink;
-            var sent = new ArrayList<String>();
-            var gap = io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP;
-            var settings = mod.kernel().settings();
-            long oldGap = settings.get(gap);
-            var screen = client.gui.screen();
-            Runnable press = () -> {
-                mapping.setDown(true);
-                net.minecraft.client.KeyMapping.click(testKey);
-                keys.tick(client);
-            };
-            Runnable release = () -> {
-                mapping.setDown(false);
-                keys.tick(client);
-            };
-            try {
+        var keys = mod.commandKeys();
+        var settings = mod.kernel().settings();
+        var gap = io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP;
+        var testKey = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F20);
+        var mapping = net.minecraft.client.KeyMapping.get("key.skyblockultimate.command_1");
+        var binding = context.computeOnClient(c -> InputConstants.getKey(mapping.saveString()));
+        var saved = context.computeOnClient(c -> keys.book.plan(1));
+        var original = context.computeOnClient(c -> keys.sender.sink);
+        long oldGap = context.computeOnClient(c -> settings.get(gap));
+        var screen = context.computeOnClient(c -> c.gui.screen());
+        var sent = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var spawn = new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                io.github.maltenn.skyblockultimate.domain.fact.GameText.of("GROSS! A  Pest has appeared in Plot - 14!"), false);
+        Runnable press = () -> {
+            context.getInput().holdKey(InputConstants.KEY_F20);
+            context.waitTicks(3);
+        };
+        Runnable release = () -> {
+            context.getInput().releaseKey(InputConstants.KEY_F20);
+            context.waitTicks(3);
+        };
+        try {
+            context.runOnClient(client -> {
                 keys.sender.sink = sent::add;
                 settings.set(gap, 0L);
                 client.gui.setScreen(null);
@@ -2610,49 +2612,57 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 net.minecraft.client.KeyMapping.resetMapping();
                 mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                         "gametest", "SKYBLOCK", null, "garden", "Garden"));
-                var template = new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(
-                        List.of(), "plottp {garden.pest_warp}");
-                keys.book.put(1, template);
-                var spawn = new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
-                        io.github.maltenn.skyblockultimate.domain.fact.GameText.of(
-                                "GROSS! A  Pest has appeared in Plot - 14!"), false);
+                keys.book.put(1, new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(
+                        List.of(), "plottp {garden.pest_warp}"));
                 mod.session().accept(spawn);
-                press.run();
-                check("pest key fills once", sent.equals(List.of("plottp 14")));
-                press.run();
-                release.run();
-                check("holding the pest key does not repeat", sent.size() == 1);
-                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
-                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
-                press.run();
-                release.run();
-                check("missing pest destination sends nothing", sent.size() == 1);
+            });
+            context.waitTicks(2);
+            press.run();
+            check("pest key fills once " + sent, sent.equals(List.of("plottp 14")));
+            // The keyboard repeats a held key, and the game counts each repeat as a press.
+            context.runOnClient(client -> net.minecraft.client.KeyMapping.click(testKey));
+            context.waitTicks(3);
+            check("holding the pest key does not repeat " + sent, sent.size() == 1);
+            release.run();
+            context.runOnClient(client -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "hub", "Hub")));
+            context.waitTicks(2);
+            press.run();
+            release.run();
+            check("missing pest destination sends nothing " + sent, sent.size() == 1);
+            context.runOnClient(client -> {
                 client.getConnection().sendCommand("sbu key set 1 warp garden");
                 client.getConnection().sendCommand("sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}");
-                press.run();
-                release.run();
-                check("absent pest count chooses spawn", sent.equals(List.of("plottp 14", "warp garden")));
+            });
+            press.run();
+            release.run();
+            check("absent pest count chooses spawn " + sent, sent.equals(List.of("plottp 14", "warp garden")));
+            context.runOnClient(client -> {
                 mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                         "gametest", "SKYBLOCK", null, "garden", "Garden"));
                 mod.session().accept(spawn);
                 client.gui.setScreen(new InventoryScreen(client.player));
-                press.run();
-                release.run();
-                check("open inventory blocks pest key", sent.size() == 2);
-                client.gui.setScreen(null);
-                press.run();
-                release.run();
-                check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
-            } finally {
+            });
+            context.waitTicks(2);
+            press.run();
+            release.run();
+            check("open inventory blocks pest key " + sent, sent.size() == 2);
+            context.runOnClient(client -> client.gui.setScreen(null));
+            context.waitTicks(2);
+            press.run();
+            release.run();
+            check("conditional pest key " + sent, sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
+        } finally {
+            release.run();
+            context.runOnClient(client -> {
                 keys.sender.sink = original;
-                mapping.setDown(false);
                 mapping.setKey(binding);
                 net.minecraft.client.KeyMapping.resetMapping();
                 keys.book.put(1, saved);
                 settings.set(gap, oldGap);
                 client.gui.setScreen(screen);
-            }
-        });
+            });
+        }
     }
 
     private void warpAliases(ClientGameTestContext context, SkyblockUltimateClient mod) {
