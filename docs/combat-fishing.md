@@ -6855,7 +6855,7 @@ All keys start with `fishing.golden_fish.` and apply immediately.
 | `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
 | `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
 | `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
-| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 0 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices; the card still turns yellow for the last 20 seconds |
 | `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
 | `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
 | `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
