@@ -59,6 +59,12 @@ public final class SettingsCatalog {
     private final SettingsSearch search;
 
     public SettingsCatalog(List<ModuleDescriptor> modules, Labels labels) {
+        this(modules, labels, feature -> feature.settings().get());
+    }
+
+    /** @param settingsOf the settings to list for a feature, for a screen that adds rows of its own */
+    public SettingsCatalog(List<ModuleDescriptor> modules, Labels labels,
+            java.util.function.Function<FeatureDescriptor, List<Setting<?>>> settingsOf) {
         this.labels = Objects.requireNonNull(labels);
         this.search = new SettingsSearch(labels.label("settings.same_words", ""));
         List<ModuleDescriptor> sorted = new ArrayList<>(modules);
@@ -77,7 +83,7 @@ public final class SettingsCatalog {
                     // Global preference, available even when the tooltip feature is off.
                     options.add(option(m, feature, ValuationPolicy.SETTING, "Item values", "ironman stranded bingo"));
                 }
-                for (Setting<?> setting : feature.settings().get()) {
+                for (Setting<?> setting : settingsOf.apply(feature)) {
                     String s = setting.id().value();
                     String rest = s.startsWith(f + ".") ? after(s, f) : after(s, m);
                     // Settings many features share ("hud", "sound") are named once, by the last part of their id.

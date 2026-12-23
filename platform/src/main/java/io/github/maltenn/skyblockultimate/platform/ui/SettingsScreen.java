@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.hud.CardSwitches;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -74,12 +75,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         this.host = host;
         List<ModuleDescriptor> modules = new ArrayList<>(kernel.modules());
         modules.addAll(extra);
+        CardSwitches settings = new CardSwitches(kernel.settings(), host.runtime(), host::save);
         SettingsCatalog catalog = new SettingsCatalog(modules, (key, fallback) -> {
             String full = "skyblockultimate." + key;
             String text = I18n.get(full);
             return text.equals(full) ? fallback : text;
-        });
-        this.page = new SettingsPage(catalog, kernel.settings(), () -> kernel.features().refresh(), query, memory);
+        }, settings::options);
+        this.page = new SettingsPage(catalog, settings, () -> kernel.features().refresh(), query, memory);
         page.setPreviews(host.runtime());
         page.onClose(this::onClose);
         page.setTour(() -> Minecraft.getInstance().gui.setScreen(new WelcomeScreen(host, this)));
