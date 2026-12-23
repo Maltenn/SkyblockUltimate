@@ -775,7 +775,7 @@ for missing Bazaar quotes. Switching it leaves direct coin gains alone.
 enchantment and the matching blocks/s reading gives a priced cost. The affected row
 shows the amount before planting with **est.**. Subtract the displayed cost once to
 get the net amount already used in Profit/h, widget values and saved splits.
-The deduction stops at the value of that part. Measured seed pickups and sack gains
+The deduction stops at the value of that part. In a pause it fades with the crop rate. Measured seed pickups and sack gains
 are already net. Switching tools starts a fresh counter window. Older saved splits
 keep their original amounts with zero recorded cost. Best Crop uses XP and milestone
 time, so its harvest rate stays unchanged.

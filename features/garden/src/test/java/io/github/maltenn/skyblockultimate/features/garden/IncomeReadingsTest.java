@@ -110,6 +110,38 @@ class IncomeReadingsTest {
         assertEquals(saved, IncomeReadings.last(tracker, "Carrot", "npc"));
     }
 
+    @Test void aPauseNeverRaisesTheProfitByDroppingThePlantingCost() {
+        game.prices().npc("CARROT_ITEM", 2);
+        game.kernel().settings().set(PRICE_SOURCE, "npc");
+        var crop = values.publish(BlocksPerSecond.CROP);
+        var speed = values.publish(BlocksPerSecond.BPS);
+        crop.set("Carrot");
+        speed.set(4.0);
+        for (int second = 0; second <= 10; second++) carrot(second, 1);
+        assertEquals(43_200, values.get(INCOME).orElseThrow());
+        now = Instant.ofEpochSecond(16);
+        // Blocks/s ends its run after five seconds, the card lives for twenty.
+        crop.clear();
+        speed.clear();
+        game.ticks(20);
+        assertEquals(27_000, values.get(INCOME).orElseThrow());
+        assertEquals(18_000, values.get(REPLANTING).orElseThrow());
+        // Back on the field: blocks/s needs a second to read again, then leads.
+        carrot(17, 1);
+        assertTrue(values.get(REPLANTING).orElseThrow() > 0);
+        crop.set("Carrot");
+        speed.set(2.0);
+        carrot(18, 1);
+        assertEquals(14_400, values.get(REPLANTING).orElseThrow());
+        now = Instant.ofEpochSecond(40);
+        game.ticks(20);
+        assertTrue(values.get(REPLANTING).isEmpty());
+        speed.clear();
+        carrot(41, 1);
+        carrot(42, 1);
+        assertEquals(0, values.get(REPLANTING).orElseThrow(), "an old pace is no estimate for a new session");
+    }
+
     @Test void oldSplitsKeepTheirTotalsAndEstimates() {
         tracker.setLabel("wheat", "npc 100 0 0 -42 0\nCropie");
         var old = IncomeReadings.last(tracker, "Wheat", "npc").orElseThrow();
