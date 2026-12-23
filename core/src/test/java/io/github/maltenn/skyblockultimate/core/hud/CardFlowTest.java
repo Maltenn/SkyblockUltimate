@@ -98,6 +98,24 @@ class CardFlowTest {
     }
 
     @Test
+    void aBigCardThatFindsNoGapIsSeatedBeforeTheSmallOnes() {
+        card(A, 100, 60, Placement.screen(Anchor.TOP_LEFT, 150, 20));
+        card(B, 300, 90, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertFalse(r.get(A).intersects(r.get(B)), r.toString());
+        assertEquals(new Rect(0, 0, 300, 90), r.get(B));
+    }
+
+    @Test
+    void cardsThatCannotAllFitStayWhereTheFirstTryPutThem() {
+        card(A, 300, 90, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        card(B, 300, 90, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(new Rect(0, 0, 300, 90), r.get(A));
+        assertEquals(new Rect(4, 4, 300, 90), r.get(B));
+    }
+
+    @Test
     void aFullColumnContinuesInTheNextOne() {
         card(A, 60, 60, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         card(B, 50, 50, Placement.screen(Anchor.TOP_LEFT, 4, 4));

@@ -26,6 +26,8 @@ public final class CardFlow {
     /** Default spots this close to the same edge count as one column, and line up. */
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;
+    /** Other orders to try when a card finds no gap. Rare, and only on a full screen. */
+    private static final int MAX_ORDERS = 12;
 
     /** A card this much narrower than its stack's widest still lines up with it. */
     private static final float SNUG = 14;
@@ -105,6 +107,30 @@ public final class CardFlow {
      */
     public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
                               Set<Id> loose, List<Rect> fixed, Rect screen) {
+        Map<Id, Rect> home = new HashMap<>(rects);
+        Id covered = pass(rects, order, placements, free, loose, fixed, screen);
+        if (covered == null) {
+            return;
+        }
+        // A full screen (every card of an activity in the editor): a late card found no gap. Seat the cards
+        // that did not fit first, the small ones then fill what is left.
+        Map<Id, Rect> first = new HashMap<>(rects);
+        List<Id> again = new ArrayList<>(order);
+        for (int i = 0; i < MAX_ORDERS && covered != null; i++) {
+            again.remove(covered);
+            again.addFirst(covered);
+            rects.putAll(home);
+            covered = pass(rects, again, placements, free, loose, fixed, screen);
+        }
+        if (covered != null) {
+            rects.putAll(first);
+        }
+    }
+
+    /** One try in this order. The first card (the top one of its stack) that ends up on another, or null. */
+    private static Id pass(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                           Set<Id> loose, List<Rect> fixed, Rect screen) {
+        Id covered = null;
         Map<Id, List<Id>> under = new LinkedHashMap<>();
         List<Id> roots = new ArrayList<>();
         List<Rect> taken = new ArrayList<>(fixed);
@@ -147,10 +173,16 @@ public final class CardFlow {
                     if (solid(r)) {
                         Rect spot = nearestFree(r, taken, screen);
                         rects.put(id, spot);
+                        if (covered == null && firstHit(PlacementResolver.clamp(spot, screen), taken) != null) {
+                            covered = root;
+                        }
                         taken.add(PlacementResolver.clamp(spot, screen)); // where it is drawn
                     }
                 }
                 continue;
+            }
+            if (covered == null && hit(at, box, own, taken) != null) {
+                covered = root;
             }
             float dx = at.x() - box.x();
             float dy = at.y() - box.y();
@@ -159,6 +191,7 @@ public final class CardFlow {
             }
             own.forEach(r -> taken.add(PlacementResolver.clamp(r.translate(dx, dy), screen)));
         }
+        return covered;
     }
 
     /**
