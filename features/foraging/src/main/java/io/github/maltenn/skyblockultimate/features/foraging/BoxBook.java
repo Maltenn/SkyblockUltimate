@@ -4,8 +4,11 @@ import io.github.maltenn.skyblockultimate.features.foraging.ShardLevels.Rarity;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,11 +31,11 @@ final class BoxBook {
     record Rules(long extra, Set<String> keep, boolean sellMaxed, boolean includeSent) {
         Rules(long extra, String names, boolean sellMaxed, boolean includeSent) {
             this(extra, Arrays.stream(names.toLowerCase(Locale.ROOT).split(",")).map(String::strip)
-                    .collect(Collectors.toUnmodifiableSet()), sellMaxed, includeSent);
+                    .filter(name -> !name.isEmpty()).collect(Collectors.toUnmodifiableSet()), sellMaxed, includeSent);
         }
 
         long surplus(BoxShard shard, long amount) {
-            if (shard.locked() || keep.contains(shard.name().toLowerCase(Locale.ROOT))) return 0;
+            if (shard.locked() || !keep.isEmpty() && keep.contains(shard.name().toLowerCase(Locale.ROOT))) return 0;
             if (shard.maxed()) return sellMaxed ? amount : 0;
             var cost = shard.toMax();
             return cost.isEmpty() ? 0 : Math.max(0, amount - cost.getAsInt() - extra);
@@ -170,6 +173,13 @@ final class BoxBook {
                 List.copyOf(rows));
     }
 
+    /** How many of each shard there are by id, those sent since the last read included. */
+    Map<String, Long> amounts() {
+        Map<String, Long> out = new HashMap<>();
+        entries.forEach((id, e) -> out.put(id, e.shard.owned() + e.pending));
+        return out;
+    }
+
     // Check each label independently so a damaged stack never becomes sell advice.
     private static String checked(String body) {
         CRC32 crc = new CRC32();
@@ -178,8 +188,11 @@ final class BoxBook {
     }
 
     private static String body(String text) {
-        String body = text.substring(0, text.lastIndexOf('\n'));
-        if (!checked(body).equals(text)) throw new IllegalArgumentException("Damaged box label");
+        int end = text.lastIndexOf('\n');
+        String body = text.substring(0, end);
+        CRC32 crc = new CRC32();
+        crc.update(body.getBytes(StandardCharsets.UTF_8));
+        if (!text.substring(end + 1).equals(Long.toString(crc.getValue()))) throw new IllegalArgumentException("Damaged box label");
         return body;
     }
 
@@ -206,8 +219,9 @@ final class BoxBook {
         try {
             var index = label.apply("index");
             if (index.isEmpty()) return book;
-            String[] lines = body(index.get()).split("\n");
-            String[] header = lines[0].split("\\|");
+            String text = body(index.get());
+            int end = text.indexOf('\n');
+            String[] header = (end < 0 ? text : text.substring(0, end)).split("\\|");
             if (!header[0].equals("v1")) return book;
             book.pages = Integer.parseInt(header[1]);
             book.searching = Boolean.parseBoolean(header[2]);
@@ -217,13 +231,21 @@ final class BoxBook {
                 String[] stamp = header[i].split(":");
                 book.reads.put(Integer.valueOf(stamp[0]), Long.valueOf(stamp[1]));
             }
-            for (int i = 1; i < lines.length; i++) {
-                String id = lines[i];
-                var text = label.apply(id);
+            // Both list their ids in order, so most of them can be taken from before instead of cut out again.
+            Iterator<String> ids = before == null ? Collections.emptyIterator() : before.entries.keySet().iterator();
+            String next = ids.hasNext() ? ids.next() : null;
+            while (end >= 0) {
+                int start = end + 1;
+                end = text.indexOf('\n', start);
+                int length = (end < 0 ? text.length() : end) - start;
+                String id = next != null && next.length() == length && text.startsWith(next, start) ? next
+                        : text.substring(start, start + length);
+                while (next != null && next.compareTo(id) <= 0) next = ids.hasNext() ? ids.next() : null;
+                String raw = label.apply(id).orElse(null);
                 var known = before == null ? null : before.entries.get(id);
-                var saved = known != null && text.filter(known.text(id)::equals).isPresent() ? Optional.of(known)
-                        : text.flatMap(raw -> decodeEntry(id, raw));
-                if (saved.isPresent()) book.entries.put(id, saved.get());
+                var saved = raw == null ? null : known != null && known.text(id).equals(raw) ? known
+                        : decodeEntry(id, raw).orElse(null);
+                if (saved != null) book.entries.put(id, saved);
                 else book.reads.clear();
             }
             return book;

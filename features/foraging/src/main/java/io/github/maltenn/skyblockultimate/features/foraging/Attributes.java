@@ -71,7 +71,7 @@ public final class Attributes implements Feature {
     private AttributeBook book;
     private final Set<String> saved = new HashSet<>();
     private BoxBook box;
-    private final Map<String, Long> amounts = new HashMap<>();
+    private Map<String, Long> amounts = Map.of();
     private Menu menu;
     private AttributeRead.Page page;
 
@@ -166,9 +166,7 @@ public final class Attributes implements Feature {
 
     private void loadBox() {
         box = BoxBook.decode(boxTracker::label, box);
-        amounts.clear();
-        var totals = box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true));
-        for (var row : totals.rows()) amounts.put(row.shard().id(), row.amount());
+        amounts = box.amounts();
     }
 
     private void save() {

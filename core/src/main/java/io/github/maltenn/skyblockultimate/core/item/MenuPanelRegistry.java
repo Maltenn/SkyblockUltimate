@@ -11,10 +11,12 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.LayoutMemo;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
@@ -35,6 +37,7 @@ public final class MenuPanelRegistry implements MenuPanels {
     private record Entry(Id owner, Provider provider, PartProvider parts) {
     }
 
+    /** Laying out and drawing all panels; what a provider does is on its feature's bill ({@link CostMeter}). */
     private static final Id CARD = Id.of("core.menu_panels");
     /** The part whose card {@link #hoverList} holds, or null. */
     private PanelPart cardPart;
@@ -67,6 +70,12 @@ public final class MenuPanelRegistry implements MenuPanels {
         return naturalWidth;
     }
     private Size size = Size.ZERO;
+    /** Rows a provider hands over again while only the menu changed. A refresh, theme or width lays all out anew. */
+    private final LayoutMemo rows = new LayoutMemo();
+    private final LayoutMemo narrowRows = new LayoutMemo();
+    private ElementLayout layoutOf;
+    private ElementLayout wide;
+    private ElementLayout narrow;
     private boolean dirty = true;
     private int ticks;
 
@@ -203,6 +212,25 @@ public final class MenuPanelRegistry implements MenuPanels {
         if (!dirty && contents.equals(built) && theme == builtTheme && maxWidth == builtWidth) {
             return size;
         }
+        Id before = CostMeter.enter(CARD);
+        try {
+            if (layout != layoutOf) {
+                layoutOf = layout;
+                wide = layout.remembering(rows);
+                narrow = layout.forNarrowPanels().remembering(narrowRows);
+                rows.clear();
+                narrowRows.clear();
+            } else if (dirty || theme != builtTheme || maxWidth != builtWidth) {
+                rows.clear();
+                narrowRows.clear();
+            }
+            return rebuild(contents, theme, maxWidth);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private Size rebuild(MenuContents contents, Theme theme, float maxWidth) {
         dirty = false;
         builtWidth = maxWidth;
         built = contents;
@@ -211,6 +239,7 @@ public final class MenuPanelRegistry implements MenuPanels {
         List<Entry> shown = new ArrayList<>();
         parts = List.of();
         for (Entry entry : List.copyOf(providers)) {
+            Id self = CostMeter.enter(entry.owner());
             try {
                 Element panel = entry.provider().panel(contents);
                 if (panel != null && !(panel instanceof Element.Empty)) {
@@ -219,6 +248,8 @@ public final class MenuPanelRegistry implements MenuPanels {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu panel", e);
+            } finally {
+                CostMeter.leave(self);
             }
         }
         drawList.clear();
@@ -228,10 +259,13 @@ public final class MenuPanelRegistry implements MenuPanels {
             return size;
         }
         Element column = Element.column(GAP, panels);
+        ElementLayout layout = wide;
+        rows.begin();
         LayoutNode node = layout.layout(column, Constraints.UNBOUNDED);
         naturalWidth = node.width();
         if (naturalWidth > maxWidth) {
-            layout = layout.forNarrowPanels();
+            layout = narrow;
+            narrowRows.begin();
             node = layout.layout(column, Constraints.loose(maxWidth, Float.POSITIVE_INFINITY));
         }
         layout.paint(node, 0, 0, theme, drawList);

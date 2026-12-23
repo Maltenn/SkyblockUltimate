@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.features.mining.HotmPerk.Cost;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -71,7 +70,19 @@ final class HotmCosts {
             Map.entry("Mining Master", new Rule("Glacite", 10, 5, 7, "unverified")),
             Map.entry(CORE, CORE_RULE));
 
+    /** Every documented price, made once: a plan is a view of them unless the lore says otherwise. */
+    private static final Map<String, List<Cost>> STEPS = RULES.entrySet().stream()
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> prices(e.getValue(), e.getValue().cap())));
+
     private HotmCosts() {}
+
+    private static List<Cost> prices(Rule rule, int cap) {
+        Cost[] steps = new Cost[cap];
+        for (int i = 0; i < cap; i++) {
+            steps[i] = rule.price(i + 1);
+        }
+        return List.of(steps);
+    }
 
     static String key(String name) {
         return switch (name) {
@@ -95,12 +106,17 @@ final class HotmCosts {
         }
 
         private static long powder(List<Cost> steps) {
-            return steps.stream().filter(c -> !c.currency().equals(TOKEN)).mapToLong(Cost::amount).sum();
+            long sum = 0;
+            for (Cost step : steps) {
+                if (!step.currency().equals(TOKEN)) sum += step.amount();
+            }
+            return sum;
         }
 
         String percent() {
-            long total = spent() + toMax();
-            return total == 0 ? "?" : spent() * 100 / total + "%";
+            long spent = spent();
+            long total = spent + toMax();
+            return total == 0 ? "?" : spent * 100 / total + "%";
         }
 
         String affordable(Map<String, Long> balances) {
@@ -139,10 +155,7 @@ final class HotmCosts {
         if (rule == null || level < 0 || level > cap || cap > 999 || (rule == CORE_RULE && cap > rule.cap())) {
             return new Plan(name, false, List.of(), observed == null ? List.of() : List.of(observed), "");
         }
-        List<Cost> steps = new ArrayList<>();
-        for (int i = 1; i <= cap; i++) {
-            steps.add(rule.price(i));
-        }
+        List<Cost> steps = cap == rule.cap() ? STEPS.get(name) : prices(rule, cap);
         String mismatch = "";
         if (observed != null) {
             Cost expected = level == cap ? null : steps.get(level);
@@ -151,22 +164,22 @@ final class HotmCosts {
                 if (level == cap) {
                     return new Plan(name, false, List.of(), List.of(observed), mismatch);
                 }
+                steps = new ArrayList<>(steps);
                 steps.set(level, observed);
+                steps = List.copyOf(steps);
             }
         }
-        return new Plan(name, true, List.copyOf(steps.subList(0, level)),
-                List.copyOf(steps.subList(level, cap)), mismatch);
+        return new Plan(name, true, steps.subList(0, level), steps.subList(level, cap), mismatch);
     }
 
     static String describe(Cost cost) {
         return cost == null ? "max" : HotmCost.format(cost.amount()) + " " + cost.currency();
     }
 
-    static String cheapest(Map<String, Plan> plans) {
-        String result = plans.values().stream()
-                .filter(p -> p.next() != null && p.next().currency().endsWith(" Powder") && p.next().amount() > 0)
-                .sorted(Comparator.comparingLong((Plan p) -> p.next().amount()).thenComparing(Plan::name))
-                .map(p -> p.name() + " " + describe(p.next())).collect(Collectors.joining("\n"));
-        return result.isEmpty() ? "?" : result;
+    /** The line of a perk in the list of the cheapest, or empty when its next level costs no powder. */
+    static String priced(Plan plan) {
+        Cost next = plan.next();
+        return next != null && next.currency().endsWith(" Powder") && next.amount() > 0
+                ? plan.name() + " " + describe(next) : "";
     }
 }

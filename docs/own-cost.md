@@ -82,7 +82,8 @@ same rules: 36 uncounted steps, no randomness, no text from a recording. Its lim
 - Each scene names a value (for the Fusion Box a slot mark) that has to change while it plays. If it does not, the bench
   stops: a scene the feature ignores measures nothing. `BudgetTest` also asks for the feature by name.
 - In these scenes the observers of a value are charged to their feature, not to the value.
-- The registry of the menu panels does not name the feature either, so `core.menu_panels` is all of them together.
+- `core.menu_panels` is every panel beside the menu together, with their layout. Since #1265 the registry also names
+  each feature, here and in `/sbu cost`, and the limit holds for each of them too.
 - Not covered: opening another page, hover cards, terminals, the boss phases after Maxor's first line.
 
 Two runs on 2026-12-23 (Windows, JDK 25) gave the same bytes within 6 %. The costliest, bytes per event:
@@ -102,8 +103,8 @@ Two runs on 2026-12-23 (Windows, JDK 25) gave the same bytes within 6 %. The cos
 | Dungeon, sidebar / mobs / frame | Teammates 4,700 / starred 7,700 / splits 4,600 |
 | Harvest / mined block | Farming weight 14,200, profile viewer 8,700 / mining weight 3,700 |
 
-Still large, for a later review: the mountain tree plans and draws all perks again when one changes, the Hunting Box and
-the Attribute Menu work every shard out again, and the profile viewer follows every purse change. Menu focus takes about
+The trees, the shard menus and the Bestiary marks were made cheaper after it (Menu results below). Still large, for a
+later review: the profile viewer follows every purse change. Menu focus takes about
 0.1 ms for a repaint of the shard menus, with hardly any memory.
 
 The settings screen needs every feature to have run once (`FeatureManager.introduce`). In a fresh game that is
@@ -307,6 +308,30 @@ and the Fossil Excavator. Other builds ran on the machine, so no time gain is cl
 
 Powder in the tab list stays the costliest: every changed balance publishes up to three values, and Gemstone profit,
 the weight and the perk goals each follow. It happens every few seconds.
+
+### Menu results (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per repaint with one changed icon, `:bench:run`, #1265. Other builds may have run on the machine, so no
+time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Heart of the Mountain, panels | 585,189 B | 36,392 B | A perk's rows stay while its plan does. `LayoutMemo` keeps the layout of a row that is handed over again, for every panel beside a menu. Amounts without `String.format` |
+| Heart of the Mountain, HotM costs | 204,847 B | 11,816 B | A plan stays while its perk is equal, and is a view of the documented prices, which are made once. No text per price while adding up |
+| Heart of the Mountain, HotM perks | 23,867 B | 7,300 B | Each perk's line in the two texts stays while the perk is equal |
+| Heart of the Forest, panels | 52,300 B | 19,261 B | Same as the mountain |
+| Heart of the Forest, repaint | 36,486 B | 17,983 B | Same: plan and lines per perk |
+| Hunting Box, repaint | 83,901 B | 60,900 B | Two features read the saved box again after each page: ids come from the box before, and amounts without a price list. No lower case per name without names to keep |
+| Attribute Menu, Attributes | 40,507 B | 35,221 B | There are 22 different marks, made once |
+| Bestiary, slot text | 19,872 B | 1,728 B | A tier is read again when its icon changed (`IconLabels`) |
+
+- **`LayoutMemo` knows a row by instance.** A provider gains by keeping its row elements, not by making equal ones. It
+  forgets everything at the refresh once a second, and when the theme, the width or a provider changes. So a new font
+  shows as soon as before, and the one full layout a second costs what it did.
+- What is kept, and what makes it anew: plans follow the perk (and in the forest the learned price). Rows follow the
+  plan, the balances, the tokens and the settings. Perks and tiers follow the lore and the patterns. `HotmKeptTest`,
+  `KeptMenusTest`, `IconLabelsTest` and `MenuPanelRowsTest` compare each with a fresh reckoning.
+- The Hunting Box stays the largest: about a third is Attributes and Fusion, which each keep a copy of the box.
 
 ### Dungeon results
 

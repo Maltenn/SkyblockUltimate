@@ -20,6 +20,7 @@ public final class ElementLayout {
     private final int maxCardLines;
     private final boolean foldHint;
     private final boolean narrow;
+    private final LayoutMemo memo;
     private static final LayoutNode OMIT = LayoutNode.leaf(Element.EMPTY, 0, 0);
 
     public ElementLayout(TextMeasurer measurer) {
@@ -40,14 +41,20 @@ public final class ElementLayout {
      *     without a word, as the density-first HUD does (the details key shows them)
      */
     public ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint) {
-        this(measurer, maxCardLines, foldHint, false);
+        this(measurer, maxCardLines, foldHint, false, null);
     }
 
     public ElementLayout forNarrowPanels() {
-        return new ElementLayout(measurer, maxCardLines, foldHint, true);
+        return new ElementLayout(measurer, maxCardLines, foldHint, true, null);
     }
 
-    private ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint, boolean narrow) {
+    /** The same layout, which takes rows it knows from {@code memo}. A memo serves one layout only. */
+    public ElementLayout remembering(LayoutMemo memo) {
+        return new ElementLayout(measurer, maxCardLines, foldHint, narrow, memo);
+    }
+
+    private ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint, boolean narrow, LayoutMemo memo) {
+        this.memo = memo;
         this.narrow = narrow;
         this.measurer = measurer;
         this.maxCardLines = maxCardLines;
@@ -154,7 +161,7 @@ public final class ElementLayout {
             }
             case Element.Flex f -> wrap(f, layout(f.child(), c));
             case Element.Box b -> box(b, c);
-            case Element.Flow f -> flow(f, c);
+            case Element.Flow f -> memo != null && f.horizontal() ? row(f, c) : flow(f, c);
             case Element.Stack s -> stack(s, c);
         };
     }
@@ -183,6 +190,15 @@ public final class ElementLayout {
         float h = c.clampHeight(Math.max(s.minHeight(), child.height() + padY));
         return new LayoutNode(box, w, h, List.of(child),
                 new float[] {s.padding().left() + border}, new float[] {s.padding().top() + border});
+    }
+
+    private LayoutNode row(Element.Flow row, Constraints c) {
+        LayoutNode known = memo.get(row, c);
+        if (known == null) {
+            known = flow(row, c);
+            memo.put(row, c, known);
+        }
+        return known;
     }
 
     private LayoutNode flow(Element.Flow flow, Constraints c) {

@@ -212,13 +212,22 @@ public final class Bench {
             Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
             table.forEach((work, cost) -> {
                 counts.put(work, cost.count);
-                owners.put(work, meter.costs(work));
+                owners.put(work, work.endsWith(", panel") ? together(meter.costs(work)) : meter.costs(work));
             });
             return new Shares(counts, owners);
         } finally {
             CostMeter.stop();
             meter = null;
         }
+    }
+
+    /** {@link AreaScenes#PANELS} is what all panels take, layout included. The features stay in the list. */
+    private static List<CostMeter.Cost> together(List<CostMeter.Cost> costs) {
+        List<CostMeter.Cost> out = new ArrayList<>(costs);
+        out.removeIf(cost -> cost.owner().equals(AreaScenes.PANELS));
+        out.addFirst(new CostMeter.Cost(AreaScenes.PANELS, costs.stream().mapToLong(CostMeter.Cost::calls).sum(),
+                costs.stream().mapToLong(CostMeter.Cost::nanos).sum(), costs.stream().mapToLong(CostMeter.Cost::bytes).sum()));
+        return out;
     }
 
     /** The last round, with every owner's shortest time of all rounds. */

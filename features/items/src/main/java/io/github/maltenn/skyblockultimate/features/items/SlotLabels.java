@@ -193,9 +193,12 @@ final class SlotLabels {
     private static final TitleMatch BINGO_CARD_TITLE = new TitleMatch(BINGO_CARD);
     private static final TitleMatch GUIDE_TITLE = new TitleMatch(GUIDE);
 
+    private static final IconLabels FAMILIES = new IconLabels(
+            List.of(BESTIARY_KILLS, LEVEL_SUFFIX, BESTIARY_COMPLETE), SlotLabels::family);
+
     private static Optional<SlotDecoration> byTitle(MenuItem slot, String title, Settings settings) {
         if (settings.get(SlotText.BESTIARY_TIER)
-                && BESTIARY_FAMILY_TITLE.anchored(title)) return family(slot);
+                && BESTIARY_FAMILY_TITLE.anchored(title)) return FAMILIES.get(slot);
         if (settings.get(SlotText.UPGRADE_TIER)
                 && UPGRADE_MENU_TITLE.anchored(title)) return upgrade(slot);
         if (settings.get(SlotText.GUIDE_MARKS)) {
