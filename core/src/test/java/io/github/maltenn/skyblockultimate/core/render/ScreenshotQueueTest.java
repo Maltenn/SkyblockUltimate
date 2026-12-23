@@ -73,4 +73,14 @@ class ScreenshotQueueTest {
         assertFalse(pending.get());
         assertFalse(queue.saved(queue.begin(), FILE).get());
     }
+
+    @Test void hugePictureOutOfMemoryAnswersAndKeepsTheWorker() throws Exception {
+        try (var queue = new ScreenshotQueue(file -> {
+            if (file.equals(FILE)) throw new OutOfMemoryError("test");
+            return true;
+        })) {
+            assertFalse(queue.saved(queue.begin(), FILE).get());
+            assertTrue(queue.saved(queue.begin(), Path.of("next")).get());
+        }
+    }
 }
