@@ -93,7 +93,9 @@ public final class PetLevelProfit implements Feature {
     private ValuePublisher<Long> left;
     private ValuePublisher<String> best;
     private ValuePublisher<Double> bestRate;
-    private final PetSeen seen = new PetSeen();
+    private PetSeen seen = new PetSeen();
+    /** Null while the profile id is unknown, as for a moment after each warp. */
+    private String profile;
     private final Map<String, Instant> notices = new HashMap<>();
     private record Gain(String text, Instant until) {}
     /** Level gains still on screen by pet type, the latest one last. */
@@ -117,10 +119,10 @@ public final class PetLevelProfit implements Feature {
         best = context.own(values.publish(BEST));
         bestRate = context.own(values.publish(BEST_PER_XP));
         fann = new FannPanel(context);
-        profile();
+        profile(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         activeFresh = true;
         refresh();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> profile(id.orElse(null))));
         for (var key : List.of(NAME, TIER, LEVEL, RATE, PERCENT)) {
             context.own(values.observe(key.id(), ignored -> {
                 activeFresh = true;
@@ -140,15 +142,27 @@ public final class PetLevelProfit implements Feature {
                 match -> levelUp(match.group("pet"), Integer.parseInt(match.group("level")))));
     }
 
-    private void profile() {
+    private void profile(String id) {
+        // After a warp the pets come before the id: they are this profile's, and nothing sends them again.
+        boolean late = profile == null && id != null;
+        var early = late ? seen : new PetSeen();
+        profile = id;
         cache.clear();
-        notices.clear();
-        gains.clear();
         // Trackers retain the previous profile while the new ID is still unknown.
-        boolean known = values.get(SkyblockValues.PROFILE_ID).isPresent();
-        seen.load(known ? tracker.label("seen").orElse("") : "", known ? tracker.label("mixed").orElse("") : "");
-        activeFresh = false;
+        seen = new PetSeen();
+        if (id != null) seen.load(tracker.label("seen").orElse(""), tracker.label("mixed").orElse(""));
+        if (seen.merge(early)) saveSeen();
+        if (!late) {
+            notices.clear();
+            gains.clear();
+            activeFresh = false;
+        }
         refreshActive();
+    }
+
+    private void saveSeen() {
+        tracker.setLabel("seen", seen.save());
+        tracker.setLabel("mixed", seen.saveMixed());
     }
 
     private void remember(Collection<SkyblockItem> items) {
@@ -156,10 +170,7 @@ public final class PetLevelProfit implements Feature {
         for (var item : items) {
             if (item.pet().isPresent()) changed |= seen.remember(item.pet().orElseThrow());
         }
-        if (changed && values.get(SkyblockValues.PROFILE_ID).isPresent()) {
-            tracker.setLabel("seen", seen.save());
-            tracker.setLabel("mixed", seen.saveMixed());
-        }
+        if (changed && profile != null) saveSeen();
     }
 
     /** The 200-level dragons are called "Golden Dragon Egg" until they hatch, with the same pet type. */
