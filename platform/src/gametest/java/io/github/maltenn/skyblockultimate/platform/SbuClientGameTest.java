@@ -366,6 +366,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new InventoryTidyGameTest(context, world, mod, this::check).run();
             new ItemLookGameTest(context, world, mod, this::check).run();
             new HeadSizeGameTest(context, world, mod, this::check).run();
+            new ShortbowOverlayGameTest(context, world, mod, this::check).run();
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new StorageGameTest(context, world, mod, this::check).run();
@@ -724,6 +725,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new ShortbowOverlayGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).chatMarks(true);
             new SmoothSwapGameTest(context, world, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();

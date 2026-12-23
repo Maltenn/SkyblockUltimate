@@ -2758,6 +2758,23 @@
           "enable": ["items.smooth_swap"]
         },
         {
+          "id": "shortbow_overlay",
+          "title": "Clear shortbows",
+          "where": "Hub with a shortbow, an ordinary bow and Ender Pearls",
+          "todo": [
+            "Shoot the shortbow a few times and watch the hotbar",
+            "Shoot again and open the inventory at once",
+            "Throw an Ender Pearl"
+          ],
+          "judge": [
+            "No white shade on the shortbow",
+            "The ordinary bow and the pearls still show theirs"
+          ],
+          "optional": true,
+          "features": ["item-shortbow-overlay"],
+          "enable": ["items.shortbow_overlay"]
+        },
+        {
           "id": "custom_look",
           "title": "Custom item looks",
           "where": "Hub with a UUID sword",

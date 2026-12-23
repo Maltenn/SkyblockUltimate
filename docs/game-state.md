@@ -260,6 +260,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.pet_xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k` |
 | `item.lore.not_rarity` | observed | SkyHanni UtilsPatterns.kt · `RARE CROP` |
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
+| `item.lore.shortbow` | observed | Skysoft ShortbowCooldownHider.kt · `Shortbow: Instantly shoots!` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
 | `sidebar.guest_title` | unverified | SkyHanni HypixelLocationApi.kt checks the GUEST suffix. The full example `SKYBLOCK GUEST` needs a recording. |

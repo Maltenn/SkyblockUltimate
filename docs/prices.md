@@ -4017,6 +4017,20 @@ cell. Tooltips, HUD cards, worn heads and dropped items keep their own sizes.
 Check **Head icon size** in `/sbu diagnostics` or `items.head_size_available` after displaying
 items on both surfaces. A missing draw hook leaves that surface vanilla.
 
+## Clear shortbows (`items.shortbow_overlay`)
+
+On by default, no settings. A shortbow shoots at once, but the game still draws its white cooldown
+shade over it after every shot. This removes that shade in the hotbar and in every menu. It is on because
+it takes away only a flicker that tells you nothing: no card, no alert, no sound.
+
+A shortbow is a bow (`BOW` or `DUNGEON BOW` in the last lore line) with the whole line
+`Shortbow: Instantly shoots!`. Ordinary bows, Ender Pearls and all other items keep the shade. So do bow
+icons without a SkyBlock id. Our own bars, seconds and marks (`items.cooldown_slots`) are drawn
+separately and stay.
+
+Features say which items through the experimental `api.render.CooldownShades`. Check **Cooldown shade** in
+`/sbu diagnostics` after an item was drawn. If the hook is missing or fails, the game shades as usual.
+
 ## Smooth swap (`items.smooth_swap`)
 
 Off by default. Shift-click a stack or swap it with a hotbar key in your survival inventory,

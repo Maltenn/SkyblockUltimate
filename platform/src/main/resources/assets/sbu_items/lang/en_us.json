@@ -820,5 +820,8 @@
   "skyblockultimate.feature.items.npc_limit": "Daily NPC sales",
   "skyblockultimate.feature.items.npc_limit.desc": "Counts coins from selling to NPCs and warns once before the 500M daily limit.",
   "skyblockultimate.feature.items.npc_limit.words": "npc sell limit, 500 million, shop cap, merchant, coins per day",
-  "skyblockultimate.setting.items.npc_limit.warn_percent": "Warn at, % used (0 = off)"
+  "skyblockultimate.setting.items.npc_limit.warn_percent": "Warn at, % used (0 = off)",
+  "skyblockultimate.feature.items.shortbow_overlay": "Clear shortbows",
+  "skyblockultimate.feature.items.shortbow_overlay.desc": "Removes the flickering white cooldown shade from shortbows. Other items keep theirs.",
+  "skyblockultimate.feature.items.shortbow_overlay.words": "short bow cooldown overlay, white flash, terminator, juju, hide item cooldown animation"
 }

@@ -592,3 +592,7 @@ the vanilla prefix without parsing lore text again. No tick work.
 ### Quieter mining sounds
 
 Off by default. Read changed Hollows sidebars and reuse held item, area and corpse values. Check height each tick only at high heat with filtering enabled. Expire a detector swap within one tick and check the deadline again at playback. Watch only the relevant positional sound ids, dropping each subscription as its condition ends. Refresh hook health and tracker values once a second.
+
+### Clear shortbows
+
+`items.shortbow_overlay` has no timer, event or tick. The hook does nothing for a stack without a running cooldown. During one, it is a lookup per drawn stack without allocation. Lore is read once per item snapshot, and again only when the stack or the rules change.
