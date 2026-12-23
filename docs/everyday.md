@@ -1,5 +1,22 @@
 # Everyday HUD
 
+## Copy screenshots (`everyday.screenshots`)
+
+Turn on **Copy screenshots** in Settings on SkyBlock. Press your normal screenshot key
+(default F2) and wait for **Copied** on the saved-picture line before pasting. The original
+file link still works. Streamer mode copies exactly what was visible, including any visible names.
+The mod never uploads the image, changes the file or copies pictures from `/sbu note`.
+
+One background worker reads finished files. The newest key press takes priority over waiting
+copies even if the saves finish out of order. A busy clipboard gets three more tries after
+40, 80 and 120 ms. **Not copied** means the save succeeded but copying failed or was superseded.
+
+Check **Screenshot clipboard** in `/sbu diagnostics` after using the key once. Until then
+the hook reports unavailable because it hasn't fired yet. Windows uses the game's JNA and a 32-bit
+bitmap. macOS uses the system AppleScript utility. Linux needs `/usr/bin/wl-copy` on Wayland
+or `/usr/bin/xclip` with a local X display. No AWT is started. Missing support leaves vanilla
+alone. The switch defaults to off. There is no gallery or editor.
+
 ## Profile viewer (`everyday.profile`, `/sbu pv`)
 
 Run `/sbu pv` or `/sbu profile` on SkyBlock. Left-click a tab in the local chest to see
@@ -1342,6 +1359,25 @@ once per name per session with `name` and lowercase `mode`.
 
 **Not verified yet.** Record tab suffixes (especially Stranded and Bingo rank colours),
 each chat channel, existing icons and the name’s click and hover on a live 26.x client.
+
+## Chat Markdown (`everyday.chat_markdown`)
+
+Off by default. In public, party, guild, officer, co-op and private player messages,
+`**bold**`, `*italic*` and `~~strike~~` style just the words between the marks.
+Nest them as in `**bring *two* rods**`. Keep marks against the words and start
+at a word boundary. Maths, links, clickable delimiters, NPCs and server lines stay literal.
+Use `\**literal**` to show the stars.
+
+Bold uses Minecraft's bold stroke in both smooth and vanilla chat. Switching the font
+rewraps old lines too. Smooth chat uses Minecraft's Unicode font for bold characters
+missing from Oxanium. Custom fonts, colours, hover text and click actions stay attached.
+
+Turn on `underline` for `__text__`, `spoilers` for `||text||` (hover the blocks to read)
+or `underscore` for `_text_` italics. All three start off. With underscore italics on,
+lowercase handles in the message can look like emphasis. Sender names are always excluded.
+The display updates on setting changes. Sending, repeat matching and ordinary right-click
+copy keep the marks. Ctrl copies the visible row. Chat format still controls sender order,
+channel icons and time. Spoiler hover uses the text after streamer masking.
 
 ## Chat format (`everyday.chat_format`)
 

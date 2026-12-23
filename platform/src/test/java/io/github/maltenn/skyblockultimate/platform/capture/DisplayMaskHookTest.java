@@ -16,6 +16,27 @@ import net.minecraft.network.chat.*;
 import org.junit.jupiter.api.Test;
 
 class DisplayMaskHookTest {
+    @Test void spoilerRevealsOnlyMaskedTextAndLeavesHistoryIntact() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var masks = new DisplayMaskRegistry(thread, (id, phase, error) -> fail(error));
+        var display = new ChatDisplayRegistry(thread, (id, phase, error) -> fail(error));
+        DisplayMaskHook.install(masks, display, () -> true);
+        masks.onRefresh(() -> {});
+        display.onRefresh(() -> {});
+        var content = Component.literal("||**Alice**||");
+        var message = new GuiMessage(10, content, null, GuiMessageSource.SYSTEM_SERVER, null);
+        ChatHistory.arriving(message);
+        masks.add(Id.of("mask"), (surface, line) -> List.of(new Mask(4, 9, "Other")));
+        display.add(Id.of("style"), line -> Decision.inline(List.of(
+                new Inline(2, 11, 2, Effect.BOLD), new Inline(0, 13, 2, Effect.SPOILER))));
+        var shown = DisplayMaskHook.display(message).content();
+        assertEquals("█████", shown.getString());
+        assertEquals(new HoverEvent.ShowText(Component.literal("Other")),
+                shown.getSiblings().getFirst().getStyle().getHoverEvent());
+        assertEquals("||**Alice**||", message.content().getString());
+    }
+
     @Test void originalOffsetsAndEventsSurviveMaskAndDisplay() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();

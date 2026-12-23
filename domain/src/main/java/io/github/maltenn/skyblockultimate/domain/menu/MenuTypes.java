@@ -27,6 +27,14 @@ public final class MenuTypes {
         }
     }
 
+    // Storage is a separate allowlist. Ordinary chests must stay unknown to SkyBlock menu features.
+    private static final List<Type> STORAGE = List.of(
+            observed("storage_chest", "SkyHanni PageScrolling.kt", "(?:Large )?Chest", "Chest", "Large Chest"),
+            observed("ender_chest", "SkyHanni StorageApi.kt", "Ender Chest(?: \\(\\d+/\\d+\\))?",
+                    "Ender Chest", "Ender Chest (1/9)", "Ender Chest (4/5)"),
+            observed("backpack", "SkyHanni StorageApi.kt", ".+ Backpack \\(Slot #\\d+\\)",
+                    "Jumbo Backpack (Slot #2)", "Small Backpack (Slot #12)"));
+
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
@@ -189,12 +197,22 @@ public final class MenuTypes {
         return "(?:\\((?<page>\\d+/\\d+)\\) " + title + "|" + title + "(?: \\((?<detail>\\d+/\\d+)\\))?)";
     }
 
+    public static boolean isStorage(PatternCatalog catalog, String title) {
+        for (Type type : STORAGE) {
+            if (catalog.compiled(type.pattern()).matcher(title).matches()) return true;
+        }
+        return false;
+    }
+
     private MenuTypes() {
     }
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
         LorePatterns.register(catalog);
+        for (Type type : STORAGE) {
+            catalog.add(type.pattern(), type.confidence(), type.source());
+        }
         for (Type type : ALL) {
             catalog.add(type.pattern(), type.confidence(), type.source());
         }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -196,6 +197,80 @@ class OrderedRouteTest {
         type("auto");
         assertEquals("", settings.get(OrderedRoute.ROUTE));
         assertTrue(game.services().modCommands().suggest("route u").contains("route use gem"));
+    }
+
+    @Test
+    void copyCommandsKeepOriginalAndSurviveWarp() {
+        var original = List.of(new Waypoint("Blue ore 10", 0, 0, 0, 1),
+                new Waypoint("Blue ore 20", 10, 0, 10, 2),
+                new Waypoint("Blue ore 30", 10, 0, 0, 3, Waypoint.Mark.OUTLINE),
+                new Waypoint("Blue ore 40", 0, 0, 10, 4));
+        assertTrue(points.append("hub", original));
+        points.put("hub", new Waypoint("BLUE  Ore SHORT#99", 5, 5, 5, -1));
+        var before = points.savedOn("hub");
+        assertEquals("Blue ore short 2: 48.28 to 40.00, 8.28 blocks saved", type("optimize blue ore"));
+        var after = points.savedOn("hub");
+        assertEquals(before, after.subList(0, before.size()));
+        assertEquals(new Waypoint("Blue ore short 2 2", 10, 0, 0, 3, Waypoint.Mark.OUTLINE),
+                after.get(before.size() + 1));
+        assertTrue(type("optimize Blue ore short 2").contains("Nothing saved"));
+        assertEquals(after, points.savedOn("hub"));
+        assertEquals("Blue ore check: 4 to 2 stops", type("structure Blue ore 2"));
+        assertTrue(points.savedOn("hub").contains(new Waypoint("Blue ore check 2", 5, 0, 5, 3, Waypoint.Mark.OUTLINE)));
+        String profile = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2B", "mining_3", "Apple", profile);
+        assertTrue(type("structure Blue ore 2").contains("No route"));
+        assertTrue(points.savedOn("mining_3").isEmpty());
+        game.warp("mini1A", "hub", "Apple", profile);
+        assertTrue(type("").contains("Blue ore check"));
+        assertTrue(points.savedOn("hub").containsAll(original));
+    }
+
+    @Test
+    void reservedWordsCompletionAndInvalidAmounts() {
+        for (String name : List.of("optimize", "structure")) {
+            for (int i = 1; i <= 2; i++) points.put("hub", new Waypoint(name + " " + i, i, 0, 0, -1));
+            type("use " + name);
+            assertEquals(name, settings.get(OrderedRoute.ROUTE));
+            var commands = game.services().modCommands();
+            assertTrue(commands.suggest("route " + name.substring(0, 3)).contains("route " + name + " "));
+            assertTrue(commands.suggest("route " + name + " g").stream()
+                    .anyMatch(s -> s.strip().equals("route " + name + " gem")));
+        }
+        var before = points.savedOn("hub");
+        for (String amount : List.of("-1", "0", "1", "4", "5", "1000", "2.5", ""))
+            type("structure gem " + amount);
+        assertEquals(before, points.savedOn("hub"));
+    }
+
+    @Test
+    void maximumCopyAppearsInOneChangeWithWeightedLengths() {
+        var source = new ArrayList<Waypoint>();
+        for (int i = 1; i <= 999; i++)
+            source.add(new Waypoint("Tall " + i, 0, i % 2, 0, i));
+        assertTrue(points.append("hub", source));
+        settings.set(OrderedRoute.HEIGHT_WEIGHT, 2.5);
+        var sizes = new ArrayList<Integer>();
+        points.onChange(() -> sizes.add(points.savedOn("hub").size()));
+        assertEquals("Tall short: 2495.00 to 5.00, 2490.00 weighted blocks saved", type("optimize Tall"));
+        assertEquals(List.of(2003), sizes);
+        assertEquals(999, RouteBook.find(RouteBook.from(points.savedOn("hub")), "Tall short")
+                .orElseThrow().stops().size());
+        assertTrue(type("optimize Tall short").contains("Search limit"));
+        assertEquals(1, sizes.size());
+    }
+
+    @Test
+    void refusesWholeBatchWithOneSpaceLeft() {
+        var fill = new ArrayList<Waypoint>();
+        for (int i = points.savedOn("hub").size(); i < OrderedRoute.COPY_LIMIT - 1; i++)
+            fill.add(new Waypoint("bank" + i, i, 0, 0, -1));
+        assertTrue(points.append("hub", fill));
+        var before = points.savedOn("hub");
+        assertTrue(type("structure gem 2").contains("Not enough waypoint space"));
+        assertFalse(points.append("hub", List.of(new Waypoint("fresh", 1, 2, 3, -1),
+                new Waypoint("BANK", 1, 2, 3, -1))));
+        assertEquals(before, points.savedOn("hub"));
     }
 
     @Test

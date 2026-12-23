@@ -74,9 +74,30 @@ public interface ChatFilter {
         }
     }
 
+    enum Effect { BOLD, ITALIC, UNDERLINE, STRIKE, SPOILER, REMOVE }
+
+    /** Display-only [start,end) in original offsets. Trim both delimiters and style the interior.
+     * REMOVE drops the whole range. Nested runs combine. Clickable delimiters stay literal. */
+    record Inline(int start, int end, int trim, Effect effect) {
+        public Inline {
+            Objects.requireNonNull(effect);
+            if (start < 0 || trim < 0 || end <= start || trim > (end - start - 1) / 2)
+                throw new IllegalArgumentException("Invalid inline range");
+        }
+    }
+
     /** An empty layout leaves original order and visibility intact. */
     record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
-                    List<Insert> inserts, List<Range> layout) {
+                    List<Insert> inserts, List<Range> layout, List<Inline> inline) {
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                        List<Insert> inserts, List<Range> layout) {
+            this(hide, replacement, spans, hover, inserts, layout, List.of());
+        }
+
+        public static Decision inline(List<Inline> runs) {
+            return new Decision(false, Optional.empty(), List.of(), Optional.empty(), List.of(), List.of(), runs);
+        }
+
         /** Original decision with no layout. */
         public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
                         List<Insert> inserts) {
@@ -91,6 +112,7 @@ public interface ChatFilter {
         }
 
         public Decision {
+            inline = List.copyOf(inline);
             layout = List.copyOf(layout);
             inserts = List.copyOf(inserts);
             Objects.requireNonNull(replacement, "replacement");
@@ -128,11 +150,11 @@ public interface ChatFilter {
         }
 
         public boolean decorates() {
-            return !hide && replacement.isEmpty() && (!inserts.isEmpty() || !layout.isEmpty());
+            return !hide && replacement.isEmpty() && (!inserts.isEmpty() || !layout.isEmpty() || !inline.isEmpty());
         }
 
         public boolean keeps() {
-            return !hide && replacement.isEmpty() && inserts.isEmpty() && layout.isEmpty();
+            return !hide && replacement.isEmpty() && inserts.isEmpty() && layout.isEmpty() && inline.isEmpty();
         }
     }
 }

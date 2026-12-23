@@ -684,6 +684,37 @@ while off? That decision stays with Marc. Custom icons, duration bars, effect
 names as values or triggers, island rules and night vision brightness are
 outside this feature.
 
+## Held item (`performance.held_item`)
+
+Off by default, SAFE. On SkyBlock, turn it on to shrink first-person items to
+80% in both hands. Empty hands, maps and other camera views stay vanilla.
+Use the normal settings screen. Positive sideways moves each hand outward,
+including when the main arm is left.
+
+| Setting | Range | Default |
+| --- | --- | --- |
+| Size | 60–120% | 80% |
+| Sideways | −20 to +8 | 0 |
+| Height | −5 to +20 | 0 |
+| Depth | −20 to +5 | 0 |
+| Swing speed | 50–200% | 100% |
+
+Offsets are hundredths of a first-person view unit. Positive height lifts
+the item and positive depth brings it closer. **Swing on right-click abilities**
+adds local motion on a use attempt for items with a right-click or sneak
+right-click ability in their lore. It reuses the observed `item.lore.ability`
+pattern. The animation does not confirm that the ability succeeded.
+**Ignore Haste and Mining Fatigue** uses the animation's base length for
+drawing. Both switches start off.
+
+The renderer works inside vanilla's per-hand pose. A separate visual clock
+can finish after the real swing ends or finish early. Nothing changes the
+player's swing state, attack cooldown, reach, block damage or packets.
+Switching worlds clears playback. Hold a tool in first person before checking
+**First-person held item** in `/sbu diagnostics`. Both optional hooks must
+have fired. A missing or failed hook leaves vanilla drawing in place.
+The Boolean `performance.held_item_available` reports the same health while enabled.
+
 ## Dropped item size (`performance.drop_size`)
 
 Off by default. On any SkyBlock island, resize the item model on the ground
