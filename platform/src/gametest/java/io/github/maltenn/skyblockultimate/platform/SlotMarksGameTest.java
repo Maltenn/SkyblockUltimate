@@ -90,6 +90,7 @@ final class SlotMarksGameTest {
             });
             superpairs();
             tiaRelays();
+            fossils();
             chestReveal();
             equipment();
             garden();
@@ -227,6 +228,61 @@ final class SlotMarksGameTest {
                             .filter(m -> m.highlight().isPresent()).isPresent());
             mod.session().accept(new Facts.Chat(GameText.of("You completed the maintenance on the relay!"), false));
         });
+        close();
+    }
+
+    /** The excavator early and late in a dig: one best tile, certain tiles, and a card that fits. */
+    private void fossils() {
+        island("mining_3", "Dwarven Mines");
+        var settings = mod.kernel().settings();
+        var shade = io.github.maltenn.skyblockultimate.features.mining.FossilSolver.SHADE;
+        try {
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                fossil(gui, "start", "", "", 18, "0.0", 1, 0);
+                fossil(gui, "late", "13 21 29", "40 14 19", 11, "25.0", 1, 0);
+                context.runOnClient(c -> settings.override(shade, true));
+                fossil(gui, "shade", "31", "30", 12, "8.3", 2, 1);
+                context.runOnClient(c -> settings.clearOverride(shade));
+                fossil(gui, "lost", "31", "30 23", 8, "8.3", 0, 0);
+            }
+        } finally {
+            context.runOnClient(c -> {
+                settings.clearOverride(shade);
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            island("hub", "Hub");
+        }
+    }
+
+    private void fossil(int gui, String name, String white, String empty, int charges, String percent, int least, int hover) {
+        var chest = new SimpleContainer(54);
+        var found = List.of(white.split(" "));
+        var missed = List.of(empty.split(" "));
+        for (int slot = 0; slot < 54; slot++) {
+            String key = Integer.toString(slot);
+            var glass = Items.STAINED_GLASS_PANE;
+            chest.setItem(slot, plain(found.contains(key) ? glass.white() : missed.contains(key) ? glass.black() : glass.brown(),
+                    found.contains(key) ? "§fFossil" : "§6Dirt", "§7Fossil Excavation Progress: §e" + percent + "%", "",
+                    "§7Chisel Charges Remaining: §a" + charges));
+        }
+        openMenu(chest, "Fossil Excavator");
+        hover(hover, false);
+        context.takeScreenshot("sbu-fossil-" + name + "-" + gui);
+        String seen = context.computeOnClient(c -> {
+            var menu = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            long marked = menu.items().stream().filter(item -> mod.services().slotOverlays()
+                    .menuSlotDecoration(item, menu).isPresent()).count();
+            Rect card = mod.menuExtras().panelBounds().orElse(null);
+            if (card == null || card.x() < 0 || card.y() < 0 || card.width() > 146
+                    || card.bottom() > c.getWindow().getGuiScaledHeight()) return "card " + card;
+            return least == 0 ? marked == 0 ? "" : marked + " marks" : marked >= least ? "" : marked + " marks";
+        });
+        check.accept("fossil board " + name + " has its marks and card at GUI scale " + gui + " " + seen, seen.isEmpty());
         close();
     }
 

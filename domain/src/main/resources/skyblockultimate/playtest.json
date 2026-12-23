@@ -4452,6 +4452,32 @@
           "optional": true
         },
         {
+          "id": "fossil-solver",
+          "title": "Fossil solver",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Record with /sbu record, start an excavation",
+            "Dig the blue tile each time until the end",
+            "Close and reopen the menu halfway, if it lets you",
+            "On a second dig, waste charges on corners"
+          ],
+          "judge": [
+            "One blue tile, never one already dug",
+            "Green tiles are always fossil",
+            "After the first fossil tile the card names one",
+            "The named fossil is the one you get",
+            "Not possible shows once charges are too few",
+            "Nothing shows before the start or after the end"
+          ],
+          "features": [
+            "mine-fossil"
+          ],
+          "enable": [
+            "mining.fossil_solver"
+          ],
+          "optional": true
+        },
+        {
           "id": "mine-breakpoints",
           "title": "Mining breakpoints",
           "where": "Crystal Hollows",
