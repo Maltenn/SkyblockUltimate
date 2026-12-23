@@ -42,7 +42,9 @@ final class MobyProgress {
     static Optional<Best> best(Map<Integer, SkyblockItem> slots) {
         long max = 0;
         int count = 0;
-        for (var item : slots.values()) {
+        for (int slot = 0; slot < 36; slot++) {
+            var item = slots.get(slot);
+            if (item == null) continue;
             var held = seconds(item);
             if (held.isPresent()) {
                 max = Math.max(max, held.getAsLong());

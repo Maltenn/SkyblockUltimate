@@ -71,7 +71,8 @@ public final class RodPartsFeature implements Feature {
                 last = null;
                 playerSlots.clear();
                 if (!settings.get(SLOT).equals("off"))
-                    active = slots.add(owner, (item, menu) -> decoration(item).decoration());
+                    active = slots.add(owner, (item, menu) ->
+                            BaitReadings.rod(item) ? decoration(item).decoration() : Optional.empty());
             }
 
             public void close() {
@@ -96,6 +97,7 @@ public final class RodPartsFeature implements Feature {
 
     private Cached decoration(SkyblockItem item) {
         if (last != null && last.item() == item) return last;
+        if (!BaitReadings.rod(item)) return new Cached(item, Optional.empty());
         String mode = settings.get(SLOT);
         last = new Cached(item, read(item).flatMap(r -> {
             String text = mode.equals("all") ? initials(r)

@@ -52,14 +52,14 @@ Measured on 2026-12-23 (Windows, JDK 25), bytes per event of the costliest featu
 
 | Work | Bytes |
 | --- | --- |
-| Inventory change in the Hub | Profile viewer 112,800, junk books 12,000, trophy fish 9,000, visitor stock 7,300, Diana gear 1,500 |
-| 36 player slots, first frame / unchanged | Junk books 6,500 / 6,500, rod parts 480 / 0 |
-| The same below a menu | Junk books 7,100 / 6,500, rod parts 5,700 / 0, menu focus 180 / 0 |
+| Inventory change in the Hub | Profile viewer 112,800, visitor stock 7,300, Diana gear 1,500 |
+| 36 player slots, first frame / unchanged | Rod parts 24 / 0 |
+| The same below a menu | Slot text 240 / 0, junk books 190 / 0, menu focus 180 / 0 |
 | Diana: switch between spade and blade, all features | 39,900 |
 | Diana: creature or burrow dug, chat | Creatures 16,900, burrows 4,800 |
 | Diana: prices | Diana history 9,900, profile viewer 9,200, Diana gear 5,300 |
 | Diana: frame after an inventory change | Pickup log 14,200, rare creatures 3,800 |
-| Rift: inventory change | Junk books 12,000, trophy fish 9,000, profile viewer 8,900, Crux 7,800 |
+| Rift: inventory change | Profile viewer 8,900, Crux 7,800 |
 
 `Rarity.parse` and the catalogue's `compiled` were left as they are. In these scenes and the recordings `parse` never
 met unknown text, and `compiled` threw only while features start, 106 times per island change (`CompactCatch` and
@@ -153,6 +153,25 @@ misses. It does not exercise a crowded sea creature fight.
 | Ready to fish, menu contents | 0.71 / 716 | 1.56 / 25 | Reuse the storage matcher and one toggle matcher per sack |
 | Ready to fish, menu open | 0.70 / 393 | 0.18 / 0 | Skip menus without items |
 | Wormholes, server packets | Unmeasured | Unmeasured | Check type, count and speed first. Four buffers of 96 samples, geometry at most twice per second, unchanged shapes reused. Packet watch, timer and scan demand only while fishing. |
+
+### Fishing results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event from `:bench:run` with every owner listed. The inventory and slot rows are the made-up
+scenes: 36 stacks, two of them enchanted books, one stack changing at a time. Other builds ran on the machine, so
+no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Every pattern without a literal, chat line | 144 B | 1 B | `ChatDispatcher` keeps one matcher per pattern instead of one per line. This helps every module; the 13 fishing patterns alone took 1.9 KB a line. A busy lobby's line went from 10,590 to 2,966 B in all |
+| Junk books, 36 player slots a frame | 6,480 B | 0 B | Only the last stack was remembered, so two books read each other out. `StackMemo` keeps the reading per stack instance (at most 128); lists, locks and settings clear it, a new price only prices again |
+| Junk books, inventory change | 12,016 B | 254 B | Same, and the kinds of junk are only compared when there is more of it |
+| Junk books, player slots below a menu that repaints | 7,056 B | 193 B | Same |
+| Trophy fish, inventory change | 8,968 B | 311 B | Identify only the slots whose stack changed |
+| Trophy fish, tooltip | 185 B | 16 B | Keep what the hovered stack is |
+| Moby-Duck / Charge bottle / Trophy frogs, inventory change | 2,072 / 1,088 / 1,480 B | 0 / 112 / 0 B | Walk the 36 slots by number, without streams, iterators or a lambda per stack |
+| Rod parts, player slots below a menu that repaints | 5,721 B | 24 B | Id and the `FISHING ` literal before the type expression |
+| Rod parts, tooltip | 341 B | 58 B | Same |
+| Trophy frogs, menu contents | 2,503 B | 998 B | Item names stay known between repaints (at most 512), no title match without a frog |
 
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for

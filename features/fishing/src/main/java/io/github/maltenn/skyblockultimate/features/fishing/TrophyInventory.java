@@ -27,7 +27,12 @@ final class TrophyInventory {
     private final Prices prices;
     private final TrophyCollection book;
     private final Map<SkyblockItem, SlotDecoration> marks = new HashMap<>();
-    private List<SkyblockItem> held = List.of();
+    private static final int SLOTS = 36;
+    private final SkyblockItem[] held = new SkyblockItem[SLOTS];
+    /** Which trophy fish each slot holds, null for anything else. */
+    private final Variant[] variants = new Variant[SLOTS];
+    private SkyblockItem hovered;
+    private Variant hoveredVariant;
     private long margin;
 
     TrophyInventory(Prices prices, TrophyCollection book) {
@@ -57,8 +62,12 @@ final class TrophyInventory {
     }
 
     void inventory(InventorySnapshot snapshot) {
-        held = snapshot.slots().entrySet().stream().filter(e -> e.getKey() >= 0 && e.getKey() < 36)
-                .map(Map.Entry::getValue).filter(i -> identify(i) != null).toList();
+        for (int slot = 0; slot < SLOTS; slot++) {
+            SkyblockItem item = snapshot.slots().get(slot);
+            if (item == held[slot]) continue;
+            held[slot] = item;
+            variants[slot] = item == null ? null : identify(item);
+        }
     }
 
     private OptionalDouble coins(long magma) {
@@ -81,8 +90,10 @@ final class TrophyInventory {
         marks.clear();
         long fillet = 0, keep = 0, sell = 0, magma = 0;
         Map<String, Integer> bait = new TreeMap<>();
-        for (SkyblockItem item : held) {
-            Advice a = advice(item, identify(item));
+        for (int slot = 0; slot < SLOTS; slot++) {
+            if (variants[slot] == null) continue;
+            SkyblockItem item = held[slot];
+            Advice a = advice(item, variants[slot]);
             int count = item.count();
             if (a.keep().isPresent()) {
                 keep += count;
@@ -100,7 +111,8 @@ final class TrophyInventory {
     }
 
     Optional<SlotDecoration> mark(SkyblockItem item) {
-        return Optional.ofNullable(marks.get(item));
+        // Looking a stack up hashes its lore.
+        return marks.isEmpty() ? Optional.empty() : Optional.ofNullable(marks.get(item));
     }
 
     static String estimate(OptionalDouble coins, int count) {
@@ -108,7 +120,11 @@ final class TrophyInventory {
     }
 
     List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        Variant variant = identify(item);
+        if (item != hovered) {
+            hovered = item;
+            hoveredVariant = identify(item);
+        }
+        Variant variant = hoveredVariant;
         if (variant == null) return List.of();
         Advice a = advice(item, variant);
         int count = shift ? item.count() : 1;

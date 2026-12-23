@@ -67,9 +67,7 @@ final class Budget {
             new Own("inventory change", "everyday.profile"), new Limit(700, 140_000),
             new Own("diana inventory", "everyday.profile"), new Limit(700, 140_000),
             new Own("diana frame", "everyday.pickup_log"), new Limit(200, 18_000),
-            new Own("rift frame", "everyday.pickup_log"), new Limit(200, 18_000),
-            new Own("player slots unchanged", "fishing.junk_books"), new Limit(150, 10_000),
-            new Own("player slots, menu unchanged", "fishing.junk_books"), new Limit(150, 10_000));
+            new Own("rift frame", "everyday.pickup_log"), new Limit(200, 18_000));
 
     private Budget() {
     }

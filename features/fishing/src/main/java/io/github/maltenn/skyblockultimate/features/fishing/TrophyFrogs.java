@@ -207,15 +207,16 @@ public final class TrophyFrogs implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         if (!settings.get(ITEM_FALLBACK)) return;
-        for (var item : snapshot.slots().values()) {
-            FrogCatalog.byItemId(item.id()).ifPresent(v -> {
-                String key = v.frog().key();
-                boolean first = book.mask(key) == 0;
-                if (book.found(key, v.tier())) {
-                    dedupe.itemFound(key, v.tier(), clock.millis());
-                    record(v.frog(), v.tier(), new FrogBook.Catch(true, first, 1), "item");
-                }
-            });
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            var variant = item == null ? null : FrogCatalog.byItemId(item.id()).orElse(null);
+            if (variant == null) continue;
+            String key = variant.frog().key();
+            boolean first = book.mask(key) == 0;
+            if (book.found(key, variant.tier())) {
+                dedupe.itemFound(key, variant.tier(), clock.millis());
+                record(variant.frog(), variant.tier(), new FrogBook.Catch(true, first, 1), "item");
+            }
         }
     }
 

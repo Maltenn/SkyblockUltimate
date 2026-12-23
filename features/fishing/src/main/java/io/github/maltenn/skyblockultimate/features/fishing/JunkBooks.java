@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.Instant;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /** Marks enchanted books using item data, player lists and Bazaar prices. Display only. Idea from Feesh. */
 @RegisterFeature(id = "fishing.junk_books")
@@ -42,8 +44,11 @@ public final class JunkBooks implements Feature {
     private List<Entry> junk;
     private List<Entry> keep;
     private Set<String> locked;
-    private SkyblockItem last;
-    private Optional<Verdict> cached;
+    private long maxValue;
+    private final StackMemo<Reading> readings = new StackMemo<>(Reading::new);
+    /** Goes up when prices may have moved. A reading from an earlier round is priced again. */
+    private int round;
+    private Pattern wording;
     private Subscription menu;
     private Optional<Instant> bazaar;
     private Optional<Instant> bin;
@@ -65,11 +70,12 @@ public final class JunkBooks implements Feature {
             refresh(context);
         }));
         context.on(InventorySnapshot.class, this::inventory);
+        context.on(PricesUpdated.class, ignored -> round++);
         var slots = context.service(SlotOverlays.class);
         context.own(slots.addPlayerSlots(context.featureId(), (slot, item, surface) -> {
             boolean show = surface == SlotSurface.INVENTORY && settings.get(INVENTORY)
                     || surface == SlotSurface.HOTBAR && settings.get(HOTBAR);
-            return show ? item.flatMap(this::decoration) : Optional.empty();
+            return show && item.isPresent() ? decoration(item.get()) : Optional.empty();
         }));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own((Subscription) this::detach);
@@ -91,7 +97,8 @@ public final class JunkBooks implements Feature {
         junk = parse(settings.get(NAMES));
         keep = parse(settings.get(KEEP));
         locked = ItemLocks.parse(settings.get(ItemLocks.LOCKED));
-        last = null;
+        maxValue = settings.get(MAX_VALUE);
+        readings.clear();
         bazaar = prices.bazaarUpdated();
         bin = prices.lowestBinUpdated();
         // Reattach to evict both marked and unmarked items from the menu registry.
@@ -102,57 +109,101 @@ public final class JunkBooks implements Feature {
         if (previous != null) publish(scan(previous));
     }
 
-    private Optional<Verdict> read(SkyblockItem item) {
-        if (!item.id().equals("ENCHANTED_BOOK") || locked.contains(ItemLocks.key(item))) return Optional.empty();
-        if (last != item) {
-            cached = judge(item, junk, keep, settings.get(MAX_VALUE), prices::valueOf);
-            last = item;
+    /** A book stack under the current settings. Enchantments and lists are read once, prices once a round. */
+    private final class Reading {
+        private final Sorted sorted;
+        private int pricedIn;
+        private Optional<Verdict> verdict = Optional.empty();
+        private Optional<SlotDecoration> mark = Optional.empty();
+        private List<TooltipLine> tip;
+
+        Reading(SkyblockItem item) {
+            sorted = locked.contains(ItemLocks.key(item)) ? Sorted.NEVER : sort(item, junk, keep, maxValue);
+            pricedIn = round - 1;
         }
-        return cached;
+
+        void price() {
+            if (pricedIn == round) return;
+            pricedIn = round;
+            var next = judge(sorted, maxValue, prices::valueOf);
+            if (next.equals(verdict)) return;
+            verdict = next;
+            mark = next.map(JunkBooks.this::mark);
+            tip = null;
+        }
+    }
+
+    /** Null for anything but an enchanted book. */
+    private Reading read(SkyblockItem item) {
+        if (!item.id().equals("ENCHANTED_BOOK")) return null;
+        var reading = readings.get(item);
+        reading.price();
+        return reading;
+    }
+
+    private SlotDecoration mark(Verdict v) {
+        if (!settings.get(LEVEL) || v.books().size() != 1) return SlotDecoration.highlight(TINT);
+        return new SlotDecoration(Optional.of(roman(v.books().getFirst().level())), TooltipLine.AQUA, OptionalInt.of(TINT));
     }
 
     private Optional<SlotDecoration> decoration(SkyblockItem item) {
-        return read(item).map(v -> {
-            if (!settings.get(LEVEL) || v.books().size() != 1) return SlotDecoration.highlight(TINT);
-            return new SlotDecoration(Optional.of(roman(v.books().getFirst().level())), TooltipLine.AQUA, OptionalInt.of(TINT));
-        });
+        var reading = read(item);
+        return reading == null ? Optional.empty() : reading.mark;
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {
         if (!settings.get(TOOLTIP)) return List.of();
-        return read(item).map(v -> {
+        var reading = read(item);
+        if (reading == null) return List.of();
+        if (reading.tip == null) reading.tip = lines(reading.verdict);
+        return reading.tip;
+    }
+
+    private List<TooltipLine> lines(Optional<Verdict> verdict) {
+        return verdict.map(v -> {
             String reason = v.reason() == Reason.LISTED ? "in your list" : "";
             if (v.each().isPresent()) {
                 if (!reason.isEmpty()) reason += " · ";
                 reason += coins(v.each().getAsDouble()) + " each";
             }
-            if (v.reason() == Reason.CHEAP) reason += " (under " + coins(settings.get(MAX_VALUE)) + ")";
+            if (v.reason() == Reason.CHEAP) reason += " (under " + coins(maxValue) + ")";
             if (v.books().size() > 1) reason += " · " + v.books().size() + " enchants";
             return List.of(new TooltipLine("Junk · " + reason, TooltipLine.RED));
         }).orElse(List.of());
     }
 
-    private record Totals(long size, double coins, boolean priced, Map<Verdict, Long> stacks) {}
+    private record Totals(long size, double coins, boolean priced) {}
 
     private Totals scan(InventorySnapshot snapshot) {
-        Map<Verdict, Long> stacks = new LinkedHashMap<>();
         long size = 0;
         double coins = 0;
         boolean priced = false;
         for (int i = 0; i < 36; i++) {
             var item = snapshot.slots().get(i);
             if (item == null) continue;
-            var verdict = read(item);
-            if (verdict.isEmpty()) continue;
-            var v = verdict.get();
-            stacks.merge(v, (long) item.count(), Long::sum);
+            var reading = read(item);
+            if (reading == null || reading.verdict.isEmpty()) continue;
+            var v = reading.verdict.get();
             size += item.count();
             if (v.each().isPresent()) {
                 coins += v.each().getAsDouble() * item.count();
                 priced = true;
             }
         }
-        return new Totals(size, coins, priced, stacks);
+        return new Totals(size, coins, priced);
+    }
+
+    /** How many of each kind of junk, in slot order. */
+    private Map<Verdict, Long> stacks(InventorySnapshot snapshot) {
+        Map<Verdict, Long> stacks = new LinkedHashMap<>();
+        for (int i = 0; i < 36; i++) {
+            var item = snapshot.slots().get(i);
+            var reading = item == null ? null : read(item);
+            if (reading != null && reading.verdict.isPresent()) {
+                stacks.merge(reading.verdict.get(), (long) item.count(), Long::sum);
+            }
+        }
+        return stacks;
     }
 
     private void publish(Totals totals) {
@@ -163,8 +214,13 @@ public final class JunkBooks implements Feature {
 
     private void inventory(InventorySnapshot snapshot) {
         // Evaluate both inventories under today's prices and settings so reclassification isn't a drop.
-        last = null;
-        var before = previous == null ? null : scan(previous);
+        round++;
+        if (wording != JunkBookPatterns.ENCHANT.compiled()) {
+            wording = JunkBookPatterns.ENCHANT.compiled();
+            readings.clear();
+        }
+        var old = previous;
+        var before = old == null ? null : scan(old);
         var now = scan(snapshot);
         previous = snapshot;
         publish(now);
@@ -175,9 +231,10 @@ public final class JunkBooks implements Feature {
         boolean priced = true;
         Map<String, Object> fields = new HashMap<>();
         fields.put("count", added);
-        for (var stack : now.stacks.entrySet()) {
+        var had = stacks(old);
+        for (var stack : stacks(snapshot).entrySet()) {
             var v = stack.getKey();
-            long increase = stack.getValue() - before.stacks.getOrDefault(v, 0L);
+            long increase = stack.getValue() - had.getOrDefault(v, 0L);
             if (increase <= 0) continue;
             fields.putIfAbsent("name", v.books().getFirst().name());
             long copies = Math.min(remaining, increase);
