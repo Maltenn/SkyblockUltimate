@@ -284,6 +284,21 @@ public final class HuntingBox implements Feature {
         marks.clear();
     }
 
+    /** A surplus is written once while the slot shows the same amount. */
+    private record Surplus(long amount, boolean text, Optional<SlotDecoration> mark) {}
+
+    private final Map<Integer, Surplus> surpluses = new HashMap<>();
+
+    private Optional<SlotDecoration> mark(int slot, BoxBook.Row row, boolean text) {
+        if (row.shard().locked() || row.surplus() <= 0) return BoxCard.mark(row, text);
+        var known = surpluses.get(slot);
+        if (known == null || known.amount != row.surplus() || known.text != text) {
+            known = new Surplus(row.surplus(), text, BoxCard.mark(row, text));
+            surpluses.put(slot, known);
+        }
+        return known.mark;
+    }
+
     // Renew providers to invalidate the registry's cached draw lists even when the mouse hasn't moved.
     private void refresh(BoxCard summary, BoxBook.Totals total, BoxBook.Coverage coverage,
                          boolean pricing, boolean include) {
@@ -292,13 +307,14 @@ public final class HuntingBox implements Feature {
             Element view = summary.panel(total, coverage, settings.get(SORT), settings.get(ROWS), pricing, include);
             panel = panels.add(owner, contents -> open.equals(contents.menu().orElse(null)) ? view : Element.EMPTY);
         }
+        boolean text = settings.get(SLOT_TEXT);
         Map<Integer, BoxBook.Row> cards = new HashMap<>();
         var here = new HashSet<>(page.shards());
         for (var row : total.rows()) {
             if (!here.contains(row.shard())) continue;
             int slot = row.shard().slot();
             if (settings.get(HOVER)) cards.put(slot, row);
-            if (settings.get(SLOT_MARKS)) marks.put(slot, BoxCard.mark(row, settings.get(SLOT_TEXT)));
+            if (settings.get(SLOT_MARKS)) marks.put(slot, mark(slot, row, text));
         }
         if (!marks.isEmpty()) {
             Map<Integer, Optional<SlotDecoration>> shown = Map.copyOf(marks);

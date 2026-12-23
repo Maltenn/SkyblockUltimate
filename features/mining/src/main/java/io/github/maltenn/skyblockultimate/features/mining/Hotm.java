@@ -21,12 +21,13 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.stream.Collectors;
+import java.util.StringJoiner;
 
 /** /hotm works on every island. The spent and tier labels still need a recording. */
 @RegisterFeature(id = "mining.hotm")
@@ -154,11 +155,28 @@ public final class Hotm implements Feature {
 
     private Written written;
 
+    /** One perk in both texts, kept while the perk is equal. */
+    private record Line(HotmPerk perk, String text, String saved) {}
+
+    private final Map<String, Line> lines = new HashMap<>();
+
     private Written written() {
-        return new Written(
-                ranks.values().stream().map(p -> p.name() + ": " + p.summary()).collect(Collectors.joining("\n")),
-                ranks.values().stream().map(p -> p.name() + ": " + p.saved()).collect(Collectors.joining("\n")),
-                new Tree(ranks), ranks.values().stream().filter(s -> s.state() == HotmPerk.State.DISABLED).count());
+        lines.keySet().retainAll(ranks.keySet());
+        var text = new StringJoiner("\n");
+        var saved = new StringJoiner("\n");
+        long off = 0;
+        for (var rank : ranks.entrySet()) {
+            HotmPerk perk = rank.getValue();
+            Line line = lines.get(rank.getKey());
+            if (line == null || !line.perk.equals(perk)) {
+                line = new Line(perk, perk.name() + ": " + perk.summary(), perk.name() + ": " + perk.saved());
+                lines.put(rank.getKey(), line);
+            }
+            text.add(line.text);
+            saved.add(line.saved);
+            if (perk.state() == HotmPerk.State.DISABLED) off++;
+        }
+        return new Written(text.toString(), saved.toString(), new Tree(ranks), off);
     }
 
     private void publish() {

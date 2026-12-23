@@ -37,6 +37,7 @@ public final class Powder implements Feature {
         GLACITE("Glacite", "minecraft:packed_ice");
 
         private final String label;
+        private final String currency;
         private final String icon;
         private final ValueKey<Long> amount;
         private final ValueKey<Long> session;
@@ -45,6 +46,7 @@ public final class Powder implements Feature {
 
         Type(String label, String icon) {
             this.label = label;
+            this.currency = label + " Powder";
             this.icon = icon;
             String id = "mining.powder_" + name().toLowerCase(Locale.ROOT);
             this.amount = ValueKey.of(id, Long.class);
@@ -55,6 +57,11 @@ public final class Powder implements Feature {
 
         public String label() {
             return label;
+        }
+
+        /** As a price names it: {@code Mithril Powder}. */
+        String currency() {
+            return currency;
         }
 
         public String icon() {

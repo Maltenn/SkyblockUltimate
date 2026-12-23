@@ -1,0 +1,191 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Plans, rows and layouts of the mountain that stay between two repaints say the same as when all is made anew. */
+class HotmKeptTest {
+    private static final String APPLE = "00000000-0000-0000-0000-000000000001";
+    private static final String PEAR = "00000000-0000-0000-0000-000000000002";
+    private static final SlotItem SPEED = icon(1, "Mining Speed", "Level 2/50", "ENABLED");
+    private static final SlotItem FORTUNE = icon(2, "Mining Fortune", "Level 1/50", "ENABLED");
+    private static final SlotItem MOLE = icon(3, "Mole", "Level 4/200", "ENABLED");
+
+    @TempDir Path folder;
+    private final ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+    private ReplayHarness game;
+    private Values values;
+    private int clock;
+
+    @BeforeEach
+    void start() {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> Set.of("mining.hotm", "mining.hotm_cost", "mining.powder")
+                        .contains(f.id().value())).toList()));
+        values = game.session().values();
+        game.warp("mini1", MiningTab.DWARVEN_MINES, "Apple", APPLE);
+        powder(1_000);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
+    }
+
+    @AfterEach
+    void healthy() {
+        TextPattern.applyRemote(Map.of(), id -> false);
+        assertEquals(List.of(), game.errors());
+    }
+
+    private static SlotItem icon(int slot, String name, String... lore) {
+        return new SlotItem(slot, "minecraft:stone", null, 1, GameText.of(name),
+                Arrays.stream(lore).map(GameText::of).toList());
+    }
+
+    private void powder(int mithril) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Powders:"), GameText.of(" Mithril: " + mithril))));
+    }
+
+    /** Paints the menu with these icons, checks everything against a fresh reckoning, and returns the panel. */
+    private String paint(SlotItem... icons) {
+        SlotItem[] page = Arrays.copyOf(icons, icons.length + 1);
+        page[icons.length] = icon(49, "Close", "Ends in " + clock++ + "s");
+        game.accept(new Facts.MenuContents(1, List.of(page)));
+        Menu menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var settings = game.kernel().settings();
+        Map<String, HotmCosts.Plan> plans = new LinkedHashMap<>();
+        values.get(Hotm.TREE).orElseThrow().perks().values()
+                .forEach(perk -> plans.put(HotmCosts.key(perk.name()), HotmCosts.plan(perk)));
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var fresh = new MenuPanelRegistry(thread, (id, during, error) -> {
+            throw new AssertionError(error);
+        });
+        fresh.add(Id.of("test.fresh"), contents -> HotmCost.panel(menu, values, plans,
+                settings.get(HotmCost.LEVELS).intValue(), settings.get(HotmCost.TOOLTIP)));
+        String expected = draw(fresh, menu);
+        String shown = draw(game.services().menuPanels(), menu);
+        assertEquals(expected, shown);
+        return shown;
+    }
+
+    private String draw(MenuPanelRegistry panels, Menu menu) {
+        var canvas = new TextCanvas(160, 120);
+        panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void aPerkFollowsItsLoreAndItsPrice() {
+        String first = paint(SPEED, FORTUNE, MOLE);
+        assertEquals(first, paint(SPEED, FORTUNE, MOLE));
+        assertEquals("Mining Speed: 2/50 enabled\nMining Fortune: 1/50 enabled\nMole: 4/200 enabled",
+                values.get(Hotm.PERKS).orElseThrow());
+        String higher = paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE);
+        assertNotEquals(first, higher);
+        assertEquals("Mining Speed: 3/50 enabled\nMining Fortune: 1/50 enabled\nMole: 4/200 enabled",
+                values.get(Hotm.PERKS).orElseThrow());
+        assertTrue(values.get(HotmCost.CHEAPEST).orElseThrow().contains("Mining Speed 125 Mithril Powder"));
+        // Another price in the lore wins over the documented one, and goes with it.
+        String dearer = paint(icon(1, "Mining Speed", "Level 3/50", "Cost: 130 Mithril Powder", "ENABLED"), FORTUNE, MOLE);
+        assertTrue(dearer.contains("130/"), dearer);
+        assertTrue(values.get(HotmCost.MISMATCH).orElseThrow().contains("saw 130 Mithril Powder"));
+        assertEquals(higher, paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE));
+        assertEquals("?", values.get(HotmCost.MISMATCH).orElseThrow());
+        // Another cap than the documented one is not a view of the documented prices.
+        assertTrue(paint(icon(1, "Mining Speed", "Level 1/3", "ENABLED"), FORTUNE, MOLE).contains("27/91"));
+        assertEquals(first, paint(SPEED, FORTUNE, MOLE));
+        paint(icon(1, "Mining Speed", "Level 2/50", "DISABLED"), FORTUNE, MOLE);
+        assertEquals(1L, values.get(Hotm.DISABLED).orElseThrow());
+    }
+
+    @Test
+    void rowsFollowPowderSettingsAndGoals() {
+        assertTrue(paint(SPEED, FORTUNE, MOLE).contains("Have 1,000"));
+        powder(500_000);
+        String rich = paint(SPEED, FORTUNE, MOLE);
+        assertTrue(rich.contains("Have 500,000") && rich.contains("Next 10"), rich);
+        game.kernel().settings().set(HotmCost.LEVELS, 3L);
+        String three = paint(SPEED, FORTUNE, MOLE);
+        assertTrue(three.contains("Next 3") && !three.contains("Next 10"), three);
+        game.kernel().settings().set(HotmCost.TOOLTIP, false);
+        assertFalse(paint(SPEED, FORTUNE, MOLE).contains("Next 3"));
+        game.kernel().settings().set(HotmCost.TOOLTIP, true);
+        assertEquals(three, paint(SPEED, FORTUNE, MOLE));
+        assertTrue(three.contains("Pin"));
+        game.services().modCommands().run("perk Mining Speed");
+        String pinned = paint(SPEED, FORTUNE, MOLE);
+        assertTrue(pinned.contains("Mining Speed 3") && !pinned.contains("/sbu perk"), pinned);
+        assertTrue(paint(icon(1, "Mining Speed", "Level 3/50", "ENABLED"), FORTUNE, MOLE).contains("Mining Speed 4"));
+        game.services().modCommands().run("perk clear Mithril");
+        assertEquals(three, paint(SPEED, FORTUNE, MOLE));
+    }
+
+    @Test
+    void aCorrectedPatternMakesNewPlans() {
+        var rank = icon(1, "Mining Speed", "Level 2/50", "Rank 7/50", "ENABLED");
+        String before = paint(rank, FORTUNE);
+        var rejected = TextPattern.applyRemote(Map.of(HotmPerk.LEVEL.key(), new PatternOverride(
+                "Rank (?<level>\\d+)(?:/(?<max>\\d+))?", List.of("Rank 7/50"))), id -> false);
+        assertTrue(rejected.isEmpty(), rejected.toString());
+        assertNotEquals(before, paint(rank));
+        assertTrue(values.get(Hotm.PERKS).orElseThrow().contains("Mining Speed: 7/50 enabled"));
+        TextPattern.applyRemote(Map.of(), id -> false);
+        assertEquals(before, paint(rank, FORTUNE));
+    }
+
+    @Test
+    void aWarpKeepsThePlansAndAnotherProfileHasItsOwn() {
+        var mithril = ValueKey.of("mining.hotm_spent_mithril", Long.class);
+        String apple = paint(SPEED, FORTUNE, MOLE);
+        String cheapest = values.get(HotmCost.CHEAPEST).orElseThrow();
+        game.warp("mini2", MiningTab.CRYSTAL_HOLLOWS, "Apple", APPLE);
+        assertEquals(cheapest, values.get(HotmCost.CHEAPEST).orElseThrow());
+        powder(1_000);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
+        assertEquals(apple, paint(SPEED, FORTUNE, MOLE));
+        game.warp("mini3", MiningTab.DWARVEN_MINES, "Pear", PEAR);
+        assertEquals("?", values.get(HotmCost.CHEAPEST).orElseThrow());
+        assertTrue(values.get(mithril).isEmpty());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Mountain"), 54));
+        paint(FORTUNE);
+        assertEquals("Mining Fortune 28 Mithril Powder", values.get(HotmCost.CHEAPEST).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of(
+                "Reset your Heart of the Mountain! Your Perks and Abilities have been reset."), false));
+        assertEquals("?", values.get(HotmCost.CHEAPEST).orElseThrow());
+    }
+}

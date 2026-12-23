@@ -45,7 +45,7 @@ import java.util.function.Supplier;
  * scene names a value its feature publishes, and fails when that value does not change: it would measure nothing.
  */
 final class AreaScenes {
-    /** The panels beside an open menu, laid out. Their registry does not name the feature. */
+    /** Every panel beside an open menu together, with their layout ({@link Bench}). Each feature is named too. */
     static final Id PANELS = Id.of("core.menu_panels");
     private static final int ICONS = 36;
     private static final int REPAINTS = 144;
@@ -242,12 +242,7 @@ final class AreaScenes {
 
     private void drawPanels(Menu menu) {
         MenuPanelRegistry panels = game.services().menuPanels();
-        Id before = CostMeter.enter(PANELS);
-        try {
-            panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
-        } finally {
-            CostMeter.leave(before);
-        }
+        panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
     }
 
     private void kuudra() {

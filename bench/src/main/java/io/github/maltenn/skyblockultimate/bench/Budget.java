@@ -59,12 +59,15 @@ final class Budget {
             Map.entry("rift sidebar", new Limit(100, 2_000)),
             Map.entry("rift chat", new Limit(150, 2_500)));
 
-    /** For {@link AreaScenes}, made the same way (#1258). {@code panel} is every panel beside the menu together. */
+    /**
+     * For {@link AreaScenes}, made the same way (#1258). {@code panel} holds for every panel
+     * beside the menu together and for each feature alone.
+     */
     static final Map<String, Limit> AREAS = Map.ofEntries(
-            Map.entry("hunting box", new Limit(4_100, 94_000)),
+            Map.entry("hunting box", new Limit(4_100, 71_000)),
             Map.entry("hunting box, slots", new Limit(145, 500)),
             Map.entry("hunting box, panel", new Limit(1_700, 24_500)),
-            Map.entry("attributes", new Limit(4_500, 78_000)),
+            Map.entry("attributes", new Limit(4_500, 40_000)),
             Map.entry("attributes, slots", new Limit(145, 630)),
             Map.entry("attributes, panel", new Limit(1_500, 15_500)),
             Map.entry("confirm fusion", new Limit(600, 11_000)),
@@ -73,15 +76,15 @@ final class Budget {
             Map.entry("fusion box", new Limit(3_100, 17_000)),
             Map.entry("fusion box, slots", new Limit(225, 500)),
             Map.entry("fusion box, panel", new Limit(1_050, 13_000)),
-            Map.entry("forest tree", new Limit(1_350, 40_000)),
+            Map.entry("forest tree", new Limit(1_350, 20_500)),
             Map.entry("forest tree, slots", new Limit(155, 2_050)),
-            Map.entry("forest tree, panel", new Limit(1_850, 65_000)),
+            Map.entry("forest tree, panel", new Limit(1_850, 24_000)),
             Map.entry("bestiary", new Limit(1_450, 24_000)),
-            Map.entry("bestiary, slots", new Limit(850, 23_000)),
+            Map.entry("bestiary, slots", new Limit(850, 2_000)),
             Map.entry("bestiary, panel", new Limit(1_650, 23_500)),
-            Map.entry("mountain tree", new Limit(3_200, 260_000)),
+            Map.entry("mountain tree", new Limit(1_000, 19_000)),
             Map.entry("mountain tree, slots", new Limit(185, 5_100)),
-            Map.entry("mountain tree, panel", new Limit(8_700, 740_000)),
+            Map.entry("mountain tree, panel", new Limit(2_500, 48_500)),
             Map.entry("croesus", new Limit(590, 18_500)),
             Map.entry("croesus, slots", new Limit(205, 5_100)),
             Map.entry("croesus, panel", new Limit(890, 11_000)),

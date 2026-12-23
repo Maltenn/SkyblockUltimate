@@ -53,7 +53,7 @@ final class PerkGoals implements ModCommands.Command {
         if (plan == null || !plan.known() || plan.paid().isEmpty()
                 || plan.next() == null || plan.next().amount() <= 0) return null;
         for (Type type : Type.values()) {
-            if (plan.next().currency().equals(type.label() + " Powder")) return type;
+            if (plan.next().currency().equals(type.currency())) return type;
         }
         return null;
     }

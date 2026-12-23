@@ -98,13 +98,15 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         return amount.isPresent() ? Integer.toString(amount.getAsInt()) : "?";
     }
 
+    private static final Optional<SlotDecoration> READY_MARK = Optional.of(SlotDecoration.highlight(0x704EA6FF));
+
     static Optional<SlotDecoration> mark(BoxBook.Row row, boolean text) {
         if (row.shard().locked()) return Optional.empty();
         if (row.surplus() > 0) {
             var label = text ? Optional.of(compact(row.surplus())) : Optional.<String>empty();
             return Optional.of(new SlotDecoration(label, 0xCBFFE3, OptionalInt.of(0x6943CE92)));
         }
-        return row.ready() ? Optional.of(SlotDecoration.highlight(0x704EA6FF)) : Optional.empty();
+        return row.ready() ? READY_MARK : Optional.empty();
     }
 
     // Round down so the slot never suggests selling an extra shard.

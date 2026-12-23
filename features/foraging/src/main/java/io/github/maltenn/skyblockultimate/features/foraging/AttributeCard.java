@@ -6,6 +6,7 @@ import static io.github.maltenn.skyblockultimate.features.foraging.WoodCard.numb
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
+import java.util.stream.IntStream;
 
 final class AttributeCard {
     private AttributeCard() {}
@@ -79,9 +80,18 @@ final class AttributeCard {
         return Ui.card(Ui.header(e.name() + suffix), lines);
     }
 
+    /** Level 0 to 10, without and with enough shards for the next: every mark there is. */
+    private static final List<Optional<SlotDecoration>> MARKS = IntStream.range(0, 22)
+            .mapToObj(i -> Optional.of(mark(i / 2, i % 2 == 1))).toList();
+
+    private static SlotDecoration mark(int level, boolean ready) {
+        return new SlotDecoration(Optional.of(Integer.toString(level)), 0xFFFFFF,
+                ready ? OptionalInt.of(0x6943CE92) : OptionalInt.empty());
+    }
+
     static Optional<SlotDecoration> mark(AttributePlan.Row row) {
-        if (!row.entry().syphonable() || row.entry().level() < 0) return Optional.empty();
-        return Optional.of(new SlotDecoration(Optional.of(Integer.toString(row.entry().level())), 0xFFFFFF,
-                row.ready() ? OptionalInt.of(0x6943CE92) : OptionalInt.empty()));
+        int level = row.entry().level();
+        if (!row.entry().syphonable() || level < 0) return Optional.empty();
+        return level > 10 ? Optional.of(mark(level, row.ready())) : MARKS.get(2 * level + (row.ready() ? 1 : 0));
     }
 }
