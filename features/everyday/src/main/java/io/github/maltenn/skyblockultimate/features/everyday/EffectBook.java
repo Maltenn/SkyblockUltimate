@@ -12,6 +12,8 @@ final class EffectBook {
     static final String MOBY_DUCK = "Moby-Duck";
     // Feesh observed server lag beyond the estimate. Wait for the game's expiry announcement.
     static final long GRACE_MS = 300_000;
+    static final String SMOLDERING = "Smoldering Polarization";
+    boolean smolderingKnown;
     static final String GOD = "God Potion";
     private static final Set<String> BUNDLE = Set.of("Speed", "Strength", "Haste", "Jump Boost",
             "Regeneration", "Night Vision", "Fire Resistance", "Water Breathing", "Resistance",
@@ -38,6 +40,7 @@ final class EffectBook {
 
     void read(EffectPatterns.Reading reading, String source, long now) {
         if (reading.full()) {
+            smolderingKnown = true;
             List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n))
                     .forEach(this::remove);
         }
@@ -47,6 +50,7 @@ final class EffectBook {
 
     void set(String name, long seconds, String source, long now) {
         if (!track(name)) return;
+        if (SMOLDERING.equals(name)) smolderingKnown = true;
         Timer old = timers.get(name);
         long deadline = now + seconds * 1000;
         if (old != null && source.equals("tab")) {
@@ -96,6 +100,7 @@ final class EffectBook {
     }
 
     void clear() {
+        smolderingKnown = true;
         List.copyOf(timers.keySet()).forEach(this::remove);
     }
 
@@ -169,6 +174,7 @@ final class EffectBook {
                 // Skip a damaged row without losing the rest of the profile.
             }
         }
+        smolderingKnown = timers.containsKey(SMOLDERING);
         age(now);
     }
 }

@@ -3280,3 +3280,7 @@ Compact chat can group egg finds and Hitman claims. The collection reads each or
 No complete rarity table, Resident, Hotspot or location helper, menu overlay, missing-rabbit dyes,
 duplicate chat numbering, leaderboard change or factory duration. The chat filter
 can run before queued rabbit facts arrive, so a duplicate number there could name the wrong count.
+
+### Smoldering Polarization
+
+Each Re-heated Gummy Polar Bear adds one hour. `effects.smoldering_seconds_left` reports seconds remaining, zero after expiry, clearing or a complete /effects menu without it. The value is absent when unknown, in Dungeons and in the Rift. Missing tab and footer entries leave it unchanged.

@@ -2908,6 +2908,62 @@
           "optional": true
         },
         {
+          "id": "slayer_gummy",
+          "title": "Gummy bear reminder",
+          "where": "Smoldering Tomb",
+          "todo": [
+            "Start a Blaze quest without the buff and open /effects",
+            "Hit twice with a Slayer weapon",
+            "Eat a bear and watch tab and footer until expiry"
+          ],
+          "judge": [
+            "One reminder before eating and one on a hit after expiry",
+            "Record the consumption and expiry wording"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.slayer_wrong",
+            "everyday.effects"
+          ],
+          "optional": true
+        },
+        {
+          "id": "enderman_audio",
+          "title": "Enderman sounds",
+          "where": "The End",
+          "todo": [
+            "Mute calls, thin hits and fight several Endermen",
+            "Enable Keep in Voidgloom fights and spawn your boss"
+          ],
+          "judge": [
+            "Hear teleports and log any relative sounds still playing",
+            "Calls return during the boss fight with Slayer cleanup off"
+          ],
+          "enable": [
+            "combat.enderman_sounds",
+            "combat.slayer"
+          ],
+          "optional": true
+        },
+        {
+          "id": "party_outline",
+          "title": "Party outlines",
+          "where": "Hub",
+          "todo": [
+            "Enable party outlines without tags and join a party",
+            "Tag one nearby member",
+            "Warp together, then leave the party"
+          ],
+          "judge": [
+            "One outline per visible member, tag colours take priority",
+            "Only saved tags remain after leaving"
+          ],
+          "enable": [
+            "combat.player_tags"
+          ],
+          "optional": true
+        },
+        {
           "id": "slayer_wrong",
           "title": "Wrong slayer warnings",
           "where": "Hub Graveyard, then Spider's Den",

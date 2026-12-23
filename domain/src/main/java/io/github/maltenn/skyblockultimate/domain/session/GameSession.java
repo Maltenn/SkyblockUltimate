@@ -33,6 +33,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.HubPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ClockPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.GummyPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
@@ -160,6 +161,8 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("SkyHanni NonGodPotEffect.kt (SMOLDERING)", GummyPatterns.GUMMY);
+        patterns.observed("Skysoft item_list/items.json and recorded Slayer weapon lore", GummyPatterns.WEAPON);
         patterns.observed("SkyHanni StockOfStonkFeature.kt", StonksPatterns.TITLE, StonksPatterns.RANK,
                 StonksPatterns.MINIMUM, StonksPatterns.BID, StonksPatterns.ENDS);
         patterns.observed("SkyHanni StonksAuctionTimer.kt", StonksPatterns.PLACED, StonksPatterns.RAISED);

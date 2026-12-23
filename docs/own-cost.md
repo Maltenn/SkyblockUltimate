@@ -540,3 +540,15 @@ on price, inventory, sack or setting changes. No ticking, polling or network req
 lines, and plans only when the board changed. A plan works out at most about 4,000 small boards (bounded by
 `FossilPlanTest`), 0.3 ms on average on a cloud machine, and remembers them up to 60,000. The slot marks are an array
 lookup. No tick or frame work.
+
+### Gummy reminder
+
+Reuse the effects pass for the countdown. Check weapon lore only on an eligible attack and query inventory once per reminder.
+
+### Enderman sounds
+
+Only enabled in the End. Replace the playback subscription only on a changed rule map. Sample hook availability once a second.
+
+### Party outlines
+
+Tags and party members share one body watch. Release it when both sets are empty. Only saved tags need a nameplate editor or lobby alert polling. Roster requests share the Mod API gate and have no timer.

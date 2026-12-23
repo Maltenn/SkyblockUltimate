@@ -2326,3 +2326,15 @@ Use `garden.income_per_hour` for the Garden card's total priced coins per hour.
 `garden.income_estimated` is true if any contributing part uses a fallback rate.
 All six income values clear after 20 seconds without farming. No new alert or trigger.
 See [what counts](garden.md#farming-income) for limits and unpriced items.
+
+### Gummy reminder
+
+Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smoldering` carries `quest` (boss and tier) and `reason` (`blaze` or `habanero`). The chat, title and sound settings belong to Wrong Slayer quest.
+
+### Enderman audio
+
+`enderman_sounds.available` reports playback filter support and `enderman_sounds.active` reports a supported filter in force in the End.
+
+### Party outlines
+
+`combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.

@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -24,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.time.InstantSource;
@@ -61,7 +64,17 @@ public final class SlayerWrong implements Feature {
     static final ValueKey<Long> WRONG_KILLS = ValueKey.of("slayer.wrong_kills", Long.class);
     private static final ValueKey<Boolean> SHOW_ROW = ValueKey.of("slayer.wrong_row", Boolean.class);
 
+    public static final Setting<Boolean> GUMMY = Setting.toggle(PREFIX + "gummy", true);
+    public static final Setting<Boolean> GUMMY_HABANERO = Setting.toggle(PREFIX + "gummy_habanero", true).more();
+    static final ValueKey<Long> SMOLDERING = ValueKey.of("effects.smoldering_seconds_left", Long.class);
+    private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(
+            SkyblockValues.ARMOR_HELMET, SkyblockValues.ARMOR_CHESTPLATE,
+            SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS);
+    private boolean localQuest;
+
     private static final class Kept {
+        String gummyQuest;
+        String finishedQuest;
         final Set<String> arrivals = new HashSet<>();
         long lastAlert = Long.MIN_VALUE, reminder = Long.MIN_VALUE;
     }
@@ -127,6 +140,8 @@ public final class SlayerWrong implements Feature {
         context.own(triggers.listen(Id.of("slayer.no_quest"), fields -> kept.reminder = clock.millis()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, SlayerTracker.STARTED, match -> {
+            kept.gummyQuest = null;
+            kept.finishedQuest = null;
             if (!enabled()) return;
             check.started(clock.millis());
             active = null;
@@ -135,6 +150,12 @@ public final class SlayerWrong implements Feature {
         context.own(chat.on(owner, SlayerTracker.SLAIN, match -> ended("slain")));
         context.own(chat.on(owner, SlayerTracker.FAILED, match -> ended("failed")));
         context.own(chat.on(owner, RewardPatterns.CANCELLED, match -> ended("cancelled")));
+        var inventory = context.service(InventoryQuery.class);
+        context.on(EntityAttacked.class, ignored -> gummy(inventory));
+        if (values.get(SMOLDERING).orElse(0L) > 0) kept.gummyQuest = null;
+        context.own(values.observe(SMOLDERING, left -> {
+            if (left.orElse(0L) > 0) kept.gummyQuest = null;
+        }));
         context.on(MobDied.class, this::death);
         context.scheduler().every(5, this::tick);
         refresh();
@@ -176,6 +197,7 @@ public final class SlayerWrong implements Feature {
 
     private void ended(String reason) {
         if (!enabled()) return;
+        kept.finishedQuest = boss;
         check.ended(reason, clock.millis());
         active = null;
         publish();
@@ -185,6 +207,7 @@ public final class SlayerWrong implements Feature {
         String area = values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())
                 .or(() -> values.get(SkyblockValues.TAB_AREA)).orElse("");
         var local = SlayerAreas.here(island, area);
+        localQuest = quest != null && local.contains(quest);
         if (local.isEmpty()) areaLine.clear();
         else areaLine.set(local.stream().sorted().map(line -> line.type).collect(Collectors.joining(",")));
         var verdict = quest == null ? SlayerAreas.Verdict.UNKNOWN : SlayerAreas.check(quest, island, area);
@@ -221,6 +244,26 @@ public final class SlayerWrong implements Feature {
 
     private void limits() {
         check.limits(settings.get(KILLS).intValue(), settings.get(UNCOUNTED_KILLS).intValue(), settings.get(GRACE));
+    }
+
+    private void gummy(InventoryQuery inventory) {
+        if (!localQuest || boss.equals(kept.finishedQuest) || quest == SlayerLevels.VAMPIRE || boss.equals(kept.gummyQuest)
+                || !settings.get(GUMMY) || values.get(SMOLDERING).orElse(-1L) != 0) return;
+        boolean blaze = quest == SlayerLevels.BLAZE;
+        if (!blaze && (!settings.get(GUMMY_HABANERO) || ARMOR.stream().noneMatch(slot ->
+                values.get(slot).map(piece -> piece.enchantments().containsKey("ultimate_habanero_tactics"))
+                        .orElse(false)))) return;
+        var held = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        // The bear itself also grants Combat Wisdom.
+        if (held == null || held.id().equals("REHEATED_GUMMY_POLAR_BEAR") || held.pet().isPresent()) return;
+        if (held.lore().stream().map(String::strip)
+                .noneMatch(WrongPatterns.WEAPON.compiled().asMatchPredicate())) return;
+
+        kept.gummyQuest = boss;
+        String hint = inventory.contains(item -> item.id().equals("REHEATED_GUMMY_POLAR_BEAR"))
+                ? " · one is in your bag" : "";
+        alert("No Smoldering Polarization", "No Smoldering Polarization · eat a Gummy Polar Bear" + hint, boss);
+        triggers.fire(Id.of("slayer.no_smoldering"), Map.of("quest", boss, "reason", blaze ? "blaze" : "habanero"));
     }
 
     private void death(MobDied death) {

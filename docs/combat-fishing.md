@@ -2601,6 +2601,11 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 
 #### Wrong quest warnings (#570, `combat.slayer_wrong`)
 
+- **Gummy bear.** With Active effects enabled, open /effects to establish whether Smoldering
+  Polarization is missing. Attack with a Slayer weapon in the quest area to get one chat
+  reminder on a Blaze quest or while wearing Habanero Tactics on another non-Vampire quest.
+  It mentions a bear in your bag. Warps preserve the reminder. A new quest or another
+  expiry makes it eligible again. Turn off Include Habanero Tactics for Blaze only.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,
@@ -3692,6 +3697,11 @@ This covers name tags only. Chat, sidebar, menus (including bestiary), tab list,
 Adding types to `combat.mob_highlight` would be separate work.
 
 ## Player tags (`combat.player_tags`)
+
+**Outline party members** works even with an empty tag list. It starts off. Outside Dungeons,
+visible real players with a matching roster UUID get an outline in aqua, green, gold, red or
+white. A tagged member gets one outline in their saved colour. The combined limit is 30
+outlines and walls hide them. Dungeon teammate outlines stay under Dungeon settings.
 
 Turn on `combat.player_tags.enabled` (off by default) and use `/sbu tag Friend carry, owes 2m`.
 Your note follows Friend’s existing nameplate wherever vanilla draws it. If Hypixel hides
@@ -7815,3 +7825,7 @@ Use the optional **Quiet fishing sounds** playtest to record both sidebar zones,
 other players' gift volume and Dolphin stuns, and confirm the Golemforge mode.
 Record a nearby Banshee too. We need its full pitch range and volumes. A scream at
 volume 0.15 will pass through with the Katana cue.
+
+## Enderman sounds (combat.enderman_sounds)
+
+Off by default. In the End, keep, thin or mute idle calls, screams and stares together, and hurt and death separately. Thin allows each sound once per gap (3 seconds by default, 1–60). Teleports stay audible. Keep in Voidgloom fights pauses this filter during your boss. Slayer cleanup remains independent. Mute wins across features, then the longest gap.

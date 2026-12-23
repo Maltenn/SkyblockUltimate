@@ -243,6 +243,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 
 | Key | Confidence | Example |
 | --- | --- | --- |
+| `effects.gummy` | observed | SkyHanni NonGodPotEffect.SMOLDERING · `You ate a Re-heated Gummy Polar Bear!` |
+| `item.combat.slayer_weapon` | observed | Skysoft item_list/items.json and recorded lore · `Gain +45☯ Combat Wisdom against` |
 | `item.rarity_line` | observed | SkyHanni UtilsPatterns.kt · `a SHINY MYTHIC DUNGEON CHESTPLATE a`, `COMMON COMBAT SHARD (ID C9)` |
 | `item.pet_level` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 200] [122✦] Golden Dragon` |
 | `item.lore.stat` | observed | Skyblocker ItemUtilsTest.java · `Strength: +517 (+30) [+5] (+220) (+32) (+3,194.1)` |
@@ -4083,3 +4085,14 @@ chat readers receive every original independently.
 **UNVERIFIED** until recorded in game are chest line order and spacing, loot chest
 layout, private-use gem icons, purchase and barn-full ordering, the interval between
 Hitman finds and whether drops can precede the experiment claim. Unmatched rows stay visible.
+### Gummy Polar Bear
+
+Observed `effects.gummy` from SkyHanni NonGodPotEffect.SMOLDERING and `item.combat.slayer_weapon` from Skysoft item_list/items.json and recorded Combat Wisdom lore. Worn Habanero Tactics comes from enchantment data. The Re-Heated spelling, expiry wording and completeness of tab and footer lists remain unverified.
+
+### Enderman audio
+
+The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` sounds from Skyblocker MuteEndermenSounds.java. Relative playback bypasses filtering. Whether Hypixel uses it here needs a live check.
+
+### Party outlines
+
+Player tags read the official party snapshot and PartyChanged replies. Activation and changes to the Party widget request a refresh. A changed widget clears the old roster pending a reply. Only UUIDs from PartyInfo.others() and real loaded player profiles are compared.

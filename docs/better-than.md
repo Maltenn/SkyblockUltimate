@@ -536,3 +536,11 @@ than Odin's, and private-use icon glyphs are still missing from many patterns (g
 | Performance | ahead on paper | SkyHanni particle hider and hide far/dead entities; Skyblocker compact damage | Not measured yet | Measure (docs/performance.md); only then call it ahead |
 
 Every "behind" row has an issue on the board with the label `todo`.
+
+### Quiet combat helpers
+
+- **Gummy reminder — ahead pending live capture.** SkyHanni repeats every ten seconds. We wait for confirmed absence and a relevant quest, remember through warps and mention a bear in your bag. Skyblocker and SBO have no equivalent.
+
+- **Enderman sounds — ahead pending playback check.** Skyblocker has a single mute. Calls and hits have separate controls here, with per-sound spacing and a Voidgloom exception. SkyHanni and SBO lack this filter.
+
+- **Party outlines — ahead pending live check.** SkyHanni matches names with one colour. We use roster UUIDs and selectable colours, preserve tag colours and exclude NPCs. Skyblocker and SBO lack this feature.

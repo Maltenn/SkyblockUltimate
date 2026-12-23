@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
@@ -51,6 +52,8 @@ public final class ActiveEffects implements Feature {
     public static final ValueKey<Long> NEXT_SECONDS = ValueKey.of("effects.next_seconds_left", Long.class);
     public static final ValueKey<String> STATE = ValueKey.of("effects.state", String.class);
     private static final ValueKey<Card> CARD = ValueKey.of("effects.card", Card.class);
+    public static final ValueKey<Long> SMOLDERING = ValueKey.of("effects.smoldering_seconds_left", Long.class);
+    private ValuePublisher<Long> smoldering;
     private EffectBook book = new EffectBook();
     private InstantSource clock;
     private Settings settings;
@@ -83,6 +86,7 @@ public final class ActiveEffects implements Feature {
         Id owner = context.featureId();
         tracker = context.service(Trackers.class).tracker(owner);
         count = context.own(values.publish(COUNT));
+        smoldering = context.own(values.publish(SMOLDERING));
         god = context.own(values.publish(GOD_SECONDS));
         nextName = context.own(values.publish(NEXT_NAME));
         nextSeconds = context.own(values.publish(NEXT_SECONDS));
@@ -146,6 +150,12 @@ public final class ActiveEffects implements Feature {
             book.remove(EffectPatterns.name(m.group("name")));
             refresh();
         }));
+        context.own(chat.on(owner, EffectPatterns.GUMMY, m -> {
+            if (quiet()) return;
+            book.add(EffectBook.SMOLDERING, 3600, clock.millis());
+            known = true;
+            refresh();
+        }));
         context.own(chat.on(owner, EffectPatterns.CLEARED, m -> {
             if (quiet()) return;
             book.clear();
@@ -186,8 +196,8 @@ public final class ActiveEffects implements Feature {
     }
 
     private boolean quiet() {
-        return switch (values.get(SkyblockValues.ISLAND).orElse("")) {
-            case "rift", "dungeon" -> true;
+        return switch (Islands.id(values.get(SkyblockValues.ISLAND).orElse(""))) {
+            case "the_rift", "dungeon" -> true;
             default -> false;
         };
     }
@@ -263,6 +273,7 @@ public final class ActiveEffects implements Feature {
     private void refresh() {
         if (!known || quiet()) {
             count.clear();
+            smoldering.clear();
             god.clear();
             nextName.clear();
             nextSeconds.clear();
@@ -277,10 +288,11 @@ public final class ActiveEffects implements Feature {
         boolean mixins = settings.get(SHOW_MIXINS);
         boolean other = settings.get(SHOW_OTHER);
         long limit = settings.get(MAX_ROWS);
-        long left = 0;
+        long left = 0, gummy = 0;
         EffectBook.Effect first = null;
         var rows = new ArrayList<EffectBook.Effect>();
         for (var effect : active) {
+            if (EffectBook.SMOLDERING.equals(effect.name())) gummy = effect.seconds();
             if (effect.group().equals("god")) {
                 if (left == 0) left = effect.seconds();
             } else {
@@ -292,6 +304,8 @@ public final class ActiveEffects implements Feature {
         long others = active.size() - (left > 0 ? 1 : 0);
         long soon = first == null ? 0 : Math.max(1, first.seconds());
         count.set(others);
+        if (book.smolderingKnown) smoldering.set(gummy);
+        else smoldering.clear();
         god.set(left);
         nextName.set(first == null ? "" : first.name());
         nextSeconds.set(soon);
