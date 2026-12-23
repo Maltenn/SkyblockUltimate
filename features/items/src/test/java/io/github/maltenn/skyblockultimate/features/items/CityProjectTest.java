@@ -263,4 +263,21 @@ class CityProjectTest {
         assertTrue(seconds().isEmpty());
         assertEquals(0, lines());
     }
+
+    private Optional<Runnable> button() {
+        draw();
+        return java.util.stream.IntStream.range(0, 200).mapToObj(y -> game.services().menuPanels().partAt(20, y))
+                .flatMap(Optional::stream).flatMap(p -> p.local().stream()).findFirst();
+    }
+
+
+    @Test void aMaterialWithAColonInItsIdIsAddedOnce() {
+        game.prices().name("INK_SACK:4", "Lapis Lazuli").bazaar("INK_SACK:4", 6, 4);
+        stock();
+        open("Mining Sack", slot(11, "Lapis Lazuli", "Stored: 0/20.1k"));
+        open("Town", MARKER, slot(11, "Contribute this component!", "Cost:", "Lapis Lazuli x10"));
+        button().orElseThrow().run();
+        assertEquals("INK_SACK%3A4:10", game.kernel().settings().get(ShoppingList.ITEMS));
+        assertTrue(button().isEmpty(), "the goal is on the list, so there is nothing to add");
+    }
 }

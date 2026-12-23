@@ -110,7 +110,7 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
         if (targets.isEmpty()) return text;
         var pins = PinList.parse(text).pins();
         for (var pin : pins) {
-            targets.remove(prices.idForName(pin.query()).orElse(pin.query().toUpperCase(Locale.ROOT)));
+            targets.remove(prices.idForName(pin.query()).orElseGet(() -> ShoppingListBook.keyOf(pin.query())));
         }
         if (pins.size() + targets.size() > 12) return text;
         var out = new StringJoiner("; ");
