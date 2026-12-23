@@ -502,6 +502,23 @@
           ]
         },
         {
+          "id": "custom_profit",
+          "title": "My profit",
+          "where": "At an ore vein with a Mining Sack",
+          "todo": [
+            "/sbu profit new Ore, then /sbu profit add Ore Coal",
+            "Add My profit in /sbu hud and mine coal for two minutes",
+            "Wait for the sack message and hold the details key"
+          ],
+          "judge": [
+            "Compare the coal count with the change in the sack",
+            "Record a warp, a personal compaction and one Supercraft"
+          ],
+          "features": ["hud-custom-profit"],
+          "enable": ["everyday.custom_profit"],
+          "optional": true
+        },
+        {
           "id": "drops",
           "title": "Rare drop history",
           "where": "Anywhere you get rare drops (slayer, Diana, fishing, pests)",

@@ -1,5 +1,6 @@
 # What players type for the everyday features, before looking at how search ranks them.
 alpha server > everyday.alpha_notice
+custom profit tracker > everyday.custom_profit
 test server stats separate > everyday.alpha_notice
 someone outbid me > everyday.auctions
 my auction sold > everyday.auctions

@@ -221,6 +221,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
+| [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
@@ -1743,6 +1744,14 @@ Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a
 `drop.share_filled` (`item`, local draft filled),
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
 `pet.max_level` (`name`, `level`, `previous`).
+
+Use `/sbu profit list` to find the id for `/sbu widget add Mine {profit.gems.coins:short}`.
+For each saved list, `profit.<id>.coins`, `.per_hour`, `.items` and `.total` give session
+coins before tax, coins per active hour, session item count and lifetime coins on this profile.
+Unpriced items contribute to counts only. Deleting the list withdraws its values.
+The local `everyday.custom_profit_gain` trigger supplies `tracker` (id), `item`, `item_id`,
+`count` and `value` (coins or `?`). A later transfer can correct a gain. For an optional notice,
+try `/sbu rule add gems trigger everyday.custom_profit_gain if tracker == "gems" do chat "{count} × {item} worth {value}"`.
 
 Pickup rules can listen for `pickup.item`, `pickup.lost` (with `removed` on) and
 `pickup.valuable` (one gain reaching a positive `alert_value`). Use `item_id`, `item`,

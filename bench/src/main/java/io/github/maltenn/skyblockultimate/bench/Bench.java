@@ -163,12 +163,19 @@ public final class Bench {
 
     /** Replays everything {@code warmup} times, then once with the meter on, which slows the round down. */
     static Shares shares(List<Recording> recordings, Path folder, int warmup) {
+        return shares(recordings, folder, warmup, game -> {});
+    }
+
+    static Shares shares(List<Recording> recordings, Path folder, int warmup,
+                         java.util.function.Consumer<ReplayHarness> setup) {
         Counter painter = new Counter();
         for (int i = 0; i < warmup; i++) {
             ReplayHarness harness = harness(folder, i);
+            setup.accept(harness);
             recordings.forEach(recording -> replay(harness, recording, painter, new TreeMap<>()));
         }
         ReplayHarness harness = harness(folder, warmup);
+        setup.accept(harness);
         Map<String, Cost> table = new TreeMap<>();
         meter = CostMeter.start();
         try {
