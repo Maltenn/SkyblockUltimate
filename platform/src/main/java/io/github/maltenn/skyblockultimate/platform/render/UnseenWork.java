@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -23,6 +24,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
@@ -104,6 +106,9 @@ public final class UnseenWork {
     private static final Set<RenderType> COVERING = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Matrix4f INVERSE = new Matrix4f();
     private static final Vector3f EYE = new Vector3f();
+    private static final Matrix4f TURNED = new Matrix4f();
+    private static final Matrix4f PROJECTED = new Matrix4f();
+    private static final ScreenGrid SCREEN = new ScreenGrid();
     private static ModelTexture model;
     private static boolean covering;
     private static boolean levelFaces;
@@ -335,10 +340,22 @@ public final class UnseenWork {
     /** While the world's own items are built; items in menus and in the hand are seen differently. */
     public static <T> T inLevel(Supplier<T> build) {
         levelFaces = on;
+        if (on) aim();
         try {
             return build.get();
         } finally {
             levelFaces = false;
+        }
+    }
+
+    private static void aim() {
+        try {
+            GameRenderer game = Minecraft.getInstance().gameRenderer;
+            RenderTarget picture = game.mainRenderTarget();
+            SCREEN.set(game.mainCamera().getViewRotationMatrix(TURNED),
+                    game.mainCamera().getViewRotationProjectionMatrix(PROJECTED), picture.width, picture.height);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
         }
     }
 
@@ -405,6 +422,7 @@ public final class UnseenWork {
             SolidBox box = covering ? model.solid(cube) : null;
             if (box == null) return cube;
             ModelPart.Cube seen = box.seen(pose.pose(), cube, INVERSE, EYE);
+            if (seen != cube && box.alongPixels(pose.pose(), SCREEN)) return cube;
             faces += cube.polygons.length - seen.polygons.length;
             return seen;
         } catch (RuntimeException | LinkageError e) {
