@@ -642,9 +642,10 @@ six ticks apart and, with `chat` on, a local summary such as “Your eyes: 2/8 �
 Hover the line for the number of dragons since your previous Superior and your Superior
 count and percentage. Compare that share with the usual roughly 4% chance.
 
-The Bosses card keeps its single Dragon row and its own alerts, including the generic sound.
-Both features read the same altar totals, egg, spawn, defeat and tab text. The Superior title
-takes the shared title slot one tick after the generic alert. If the Dragon tab widget names
+The Bosses card keeps its single Dragon row and its own alerts.
+Both features read the same altar totals, egg, spawn, defeat and tab text. For a Superior the
+Superior title replaces the generic “Dragon!” line, or takes the shared title slot one tick after
+the generic banner if you turned that on. If the Dragon tab widget names
 a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
 message. A later chat spawn for that fight cannot count it or alert you again here.
 

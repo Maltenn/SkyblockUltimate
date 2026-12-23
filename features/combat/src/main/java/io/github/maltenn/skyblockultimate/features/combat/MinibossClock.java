@@ -13,6 +13,7 @@ final class MinibossClock {
     static final int MAX_SERVERS = 8;
     static final int ALIVE_GRACE_SECONDS = 20;
     static final int SIGHT_BLOCKS = 32;
+    static final int SPAWN_SECONDS = 60;
 
     enum State { UNKNOWN, WAITING, DUE, SPAWNING, ALIVE }
     enum Source { KILL_LINE, DEATH_SEEN, FOUND_EMPTY, WARNING, SIGHTED }
@@ -173,7 +174,8 @@ final class MinibossClock {
         for (var boss : CrimsonBoss.values()) {
             if (!enabled.contains(boss)) continue;
             var r = reading(boss, now);
-            if (r.state == State.SPAWNING) return boss;
+            // A boss announced and then left behind stays "spawning" until it is seen or killed. It is no longer next.
+            if (r.state == State.SPAWNING && now.isBefore(r.since.plusSeconds(SPAWN_SECONDS))) return boss;
             if (r.state == State.WAITING && r.earliest.isBefore(first)) {
                 best = boss;
                 first = r.earliest;

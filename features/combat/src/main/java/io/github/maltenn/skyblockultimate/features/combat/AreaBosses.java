@@ -264,11 +264,17 @@ public final class AreaBosses implements Feature {
         if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
         String text = boss + (soon ? " soon" : "!");
         if (settings.get(TITLE)) alerts.title(text, soon ? 2 : 3);
-        else alerts.line(text, 4);
+        else if (soon || !boss.equals(BossClock.DRAGON) || !superiorTitle()) alerts.line(text, 4);
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
             alerts.chat(boss + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawning soon"));
         }
+    }
+
+    /** Superior Dragon runs and says this one with its own title. */
+    private boolean superiorTitle() {
+        return clock.kind().equals("Superior") && settings.get(SuperiorDragon.TITLE)
+                && values.get(SuperiorDragon.SEEN_TOTAL).isPresent();
     }
 
     // The HUD caches content by the values it reads. Keep display changes independent of rule data.
