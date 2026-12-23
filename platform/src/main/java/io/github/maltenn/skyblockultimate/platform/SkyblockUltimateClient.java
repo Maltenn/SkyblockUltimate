@@ -84,6 +84,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
+import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
 import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
@@ -368,6 +369,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
+        SmoothSwapHook.install(services.smoothSwaps(), session.patterns());
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
@@ -707,6 +709,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             HeldItemHook.tick(client, services.heldItems(), session.context().onSkyblock());
+            SmoothSwapHook.tick(client, session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
             HeadSizeHook.tick(services.headSizes(), client.player != null && session.context().onSkyblock());
             dialogue.tick(client);

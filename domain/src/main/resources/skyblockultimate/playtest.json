@@ -2318,6 +2318,24 @@
           "enable": ["items.head_size"]
         },
         {
+          "id": "smooth_swap",
+          "title": "Smooth swap",
+          "where": "Hub, inventory and Ender Chest",
+          "todo": [
+            "Shift-click a stack and swap it back with a number key",
+            "Repeat with menu scaling and hover the destination",
+            "Try Reduce motion, then restore your preference"
+          ],
+          "judge": [
+            "Pictures glide once and the destination works immediately",
+            "Counts add up and tooltips stay above items",
+            "Reduce motion stops glides"
+          ],
+          "optional": true,
+          "features": ["item-smooth-swap"],
+          "enable": ["items.smooth_swap"]
+        },
+        {
           "id": "gui_scale",
           "title": "Menu and tooltip size",
           "where": "Hub; Bazaar, Storage and your inventory",

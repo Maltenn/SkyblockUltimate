@@ -33,6 +33,8 @@ import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems;
+import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
+import io.github.maltenn.skyblockultimate.core.render.SmoothSwapRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -194,6 +196,7 @@ public final class StandardServices {
     private final BlockOutlineRegistry blockOutlines;
     private final DropSizeRegistry dropSizes;
     private final HeldItemRegistry heldItems;
+    private final SmoothSwapRegistry smoothSwaps;
     private final ItemFlourishQueue itemFlourish;
     private final HeadSizeRegistry headSizes;
     private final WaypointStore waypoints;
@@ -480,6 +483,7 @@ public final class StandardServices {
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
+        smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         headSizes = new HeadSizeRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
@@ -499,6 +503,7 @@ public final class StandardServices {
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropSizes.class, dropSizes);
         services.register(HeldItems.class, heldItems);
+        services.register(SmoothSwaps.class, smoothSwaps);
         services.register(ItemFlourish.class, itemFlourish);
         services.register(HeadSizes.class, headSizes);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
@@ -697,6 +702,8 @@ public final class StandardServices {
     public HeldItemRegistry heldItems() {
         return heldItems;
     }
+
+    public SmoothSwapRegistry smoothSwaps() { return smoothSwaps; }
 
     public DropSizeRegistry dropSizes() {
         return dropSizes;
