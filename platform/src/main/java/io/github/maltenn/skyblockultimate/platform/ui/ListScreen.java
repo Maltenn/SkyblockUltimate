@@ -18,8 +18,7 @@ public final class ListScreen extends PageScreen<ListPage> {
     }
 
     @Override
-    public void removed() {
+    void keep() {
         page().finish();
-        super.removed();
     }
 }
