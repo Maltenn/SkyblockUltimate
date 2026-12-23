@@ -3779,6 +3779,18 @@ The plain-lines renderer in Overhaul and Lite still needs positioning support. W
 other mods with custom positioners are outside this hook. There is no free movement of fitting
 tooltips, inverted direction, reset key or Home/End shortcut.
 
+## Head icon size (`items.head_size`)
+
+Off by default. On SkyBlock, turn it on for 115% player heads. Set `size` from 60 to 140%
+(100% is vanilla). The `menus` switch covers inventory and container slots, including the bottom
+row inside an open inventory. The `hotbar` switch covers the in-game bar.
+
+Only the icon scales around its centre, inside the current menu transform. The slot, count,
+durability, marks and click target stay put. Large custom models may extend past the 18-pixel
+cell. Tooltips, HUD cards, worn heads and dropped items keep their own sizes.
+Check **Head icon size** in `/sbu diagnostics` or `items.head_size_available` after displaying
+items on both surfaces. A missing draw hook leaves that surface vanilla.
+
 ## Menu and tooltip size (`items.gui_scale`)
 
 SAFE, on by default everywhere. At the defaults everything keeps its normal size. The feature

@@ -334,6 +334,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ProfileGameTest(context, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
             new InventoryTidyGameTest(context, world, mod, this::check).run();
+            new HeadSizeGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
@@ -345,7 +346,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new CameraViewGameTest(context, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
+            BlockOutlineGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
+            SocialPlayersGameTest.run(context, mod, this::check);
             DropSizeGameTest.run(context, world, mod, this::check);
             SaveAnimationGameTest.run(context, world, mod, this::check);
             FeverEffectsGameTest.run(context, mod, this::check);
@@ -661,6 +664,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RoomCleanupGameTest(context, world, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
+            pestWarpKey(context, mod);
             new WorldMarksGameTest(context, world, mod, this::check).run();
         }
         write();

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.SacrificePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
@@ -182,6 +183,8 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt",
+                SacrificePatterns.OWN, SacrificePatterns.BONUS);
         catalog.observed(io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SOURCE,
                 io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.PREFIX);
         catalog.observed("Skyblocker ThreeWeirdos.java", WeirdoPatterns.NPC);

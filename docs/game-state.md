@@ -2944,6 +2944,13 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
 
+## Draconic Altar
+
+| Key | Confidence | Source | Example or check |
+| --- | --- | --- | --- |
+| `chat.combat.sacrifice` | observed | SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt | `SACRIFICE! You turned Ender Boots into 3 Dragon Essence!` |
+| `chat.combat.sacrifice_bonus` | observed | SkyHanni DraconicSacrificeTracker.kt, ChatFilter.kt | `BONUS LOOT! You also received 17x Wise Dragon Fragment from your sacrifice!` or Ritual Residue without a count |
+
 ## Dragon summons (#558)
 
 | Key | Confidence | Source | Example or check |

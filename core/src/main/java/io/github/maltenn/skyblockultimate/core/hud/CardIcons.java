@@ -47,6 +47,7 @@ public final class CardIcons {
             Map.entry("combat.dojo", new Icon("minecraft:blaze_rod", 0xFF9F43)),
             Map.entry("combat.end_protector", new Icon("minecraft:iron_block", 0xDFE4FF)),
             Map.entry("combat.dragon_profit", new Icon("minecraft:ender_eye", 0xB58CFF)),
+            Map.entry("combat.sacrifice", new Icon("minecraft:dragon_breath", 0xB58CFF)),
             Map.entry("combat.ability_areas", new Icon("minecraft:breeze_rod", 0x72DAFF)),
             Map.entry("combat.fire_freeze", new Icon("minecraft:blue_ice", 0x6FD8FF)),
             Map.entry("combat.ghosts", new Icon("minecraft:ghast_tear", 0x9FE8FF)),

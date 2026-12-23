@@ -1141,6 +1141,24 @@
           "enable": ["world.areas", "world.guide_line", "world.warp_suggest"]
         },
         {
+          "id": "block_outline",
+          "title": "Block outline",
+          "where": "Hub, near stairs and slabs",
+          "todo": [
+            "Aim across stairs, then at the sky and a distant block",
+            "Try 20% fill and 0% outline, then restore both",
+            "Try Tools with a pickaxe and empty hand, then Always"
+          ],
+          "judge": [
+            "Edges follow each step and glide only to a neighbor",
+            "Fill alone respects solid blocks in front",
+            "No highlight in sky, beyond reach or without a required tool"
+          ],
+          "features": ["qol-block-overlay"],
+          "enable": ["world.block_outline"],
+          "optional": true
+        },
+        {
           "id": "waypoint_style",
           "title": "Waypoint look",
           "where": "Hub, open ground, one saved waypoint",
@@ -2202,6 +2220,23 @@
           "enable": ["everyday.radial"]
         },
         {
+          "id": "real_players",
+          "title": "Real players only",
+          "where": "Hub",
+          "todo": [
+            "Press P and scroll the All list",
+            "Turn off social.real_players and compare"
+          ],
+          "judge": [
+            "No NPC or tab filler rows, no name twice",
+            "Every real player nearby is still listed",
+            "The All count matches the rows"
+          ],
+          "optional": true,
+          "features": ["qol-social"],
+          "enable": ["social.real_players"]
+        },
+        {
           "id": "discord",
           "title": "Discord status",
           "where": "Hub with the Discord app open, then a warp (app ID needed)",
@@ -2226,6 +2261,24 @@
             "social.discord"
           ],
           "optional": true
+        },
+        {
+          "id": "head_size",
+          "title": "Head icon size",
+          "where": "Hub with stacked heads and a normal item",
+          "todo": [
+            "Compare 60%, 115% and 140% with menu scaling",
+            "Toggle menus and hotbar separately",
+            "Hover and click both items"
+          ],
+          "judge": [
+            "Only head icons change on the chosen surface",
+            "Check edges, counts, marks and click targets",
+            "Tooltip and held model keep their normal size"
+          ],
+          "optional": true,
+          "features": ["item-head-size"],
+          "enable": ["items.head_size"]
         },
         {
           "id": "gui_scale",
@@ -2499,6 +2552,24 @@
             "combat.superior_dragon",
             "combat.area_bosses"
           ],
+          "optional": true
+        },
+        {
+          "id": "combat_sacrifice",
+          "title": "Draconic Altar",
+          "where": "The End, Void Slate",
+          "todo": [
+            "Use /sbu record during a planned sacrifice",
+            "Hold HUD details after bonus loot"
+          ],
+          "judge": [
+            "Check exact gear and loot names against price names",
+            "Does bonus chat follow the sacrifice within five seconds?",
+            "Does net subtract the gear value?",
+            "Does the card fade after a minute?"
+          ],
+          "features": ["combat-sacrifice"],
+          "enable": ["combat.sacrifice"],
           "optional": true
         },
         {

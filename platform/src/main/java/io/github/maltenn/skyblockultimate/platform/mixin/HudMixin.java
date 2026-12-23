@@ -2,11 +2,14 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.world.entity.LivingEntity;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
@@ -54,6 +57,13 @@ abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Side
     private void sbu$hotbarMark(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
                                 int seed, CallbackInfo ci) {
         ItemHooks.hotbarMark(graphics, x, y, player, stack);
+    }
+
+    @WrapWithCondition(method = "extractSlot", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"), require = 0)
+    private boolean sbu$headSize(GuiGraphicsExtractor graphics, LivingEntity owner, ItemStack stack,
+                                 int x, int y, int seed) {
+        return !HeadSizeHook.draw(graphics, owner, stack, x, y, seed);
     }
 
     @Inject(method = "extractSlot", at = @At("HEAD"), require = 0)
