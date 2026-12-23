@@ -106,6 +106,8 @@ final class WalkLearner {
             offY = count == 0 ? startY : ys[count - 1];
             offZ = count == 0 ? startZ : zs[count - 1];
             peak = offY;
+            // Leaves room for the longest flight.
+            if (count > xs.length / 2) thin();
             takeoff = count;
         }
         peak = Math.max(peak, step.y);
@@ -114,8 +116,7 @@ final class WalkLearner {
             leave();
             return;
         }
-        // A jump is drawn along the ground it started from, a drop along the drop.
-        note(step.x, Math.min(step.y, offY), step.z);
+        note(step.x, step.y, step.z);
     }
 
     private void land(Step step) {
@@ -125,6 +126,9 @@ final class WalkLearner {
             begin(step);
             return;
         }
+        // A jump is drawn along the ground it started from or up to the ledge it reached, a drop along the drop.
+        double top = Math.max(offY, step.y);
+        for (int i = takeoff; i < count; i++) ys[i] = Math.min(ys[i], top);
         boolean down = offY - step.y > CLIMB;
         if (down && takeoff > 0) {
             // The way up to the ledge can be walked back, the drop cannot.
@@ -142,13 +146,18 @@ final class WalkLearner {
         double pz = count == 0 ? startZ : zs[count - 1];
         double dy = y - py;
         if (square(x - px, z - pz) + dy * dy < PAUSE * PAUSE) return;
-        if (count == xs.length) {
-            stop();
-            return;
-        }
+        if (count == xs.length) thin();
         xs[count] = x;
         ys[count] = y;
         zs[count++] = z;
+    }
+
+    /** Bobbing in water or on a ladder never gets anywhere. All of it lies close to one line, so the end is enough. */
+    private void thin() {
+        xs[0] = xs[count - 1];
+        ys[0] = ys[count - 1];
+        zs[0] = zs[count - 1];
+        count = 1;
     }
 
     /** Known ground: passes on to the next place as soon as it is the nearer one, so walking again adds nothing. */
