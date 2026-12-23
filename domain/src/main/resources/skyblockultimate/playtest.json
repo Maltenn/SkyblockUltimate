@@ -5438,6 +5438,22 @@
           ]
         },
         {
+          "id": "harp-lanes",
+          "title": "Harp lane numbers",
+          "where": "The Park",
+          "optional": true,
+          "todo": [
+            "Turn on Hide note tooltips and start a song at Melody",
+            "Hover notes, buttons, song info and your inventory"
+          ],
+          "judge": [
+            "Numbers 1 to 7 stay on the buttons in slots 37 to 43",
+            "Only notes and buttons lose tips. Check the chooser too"
+          ],
+          "features": ["item-harp-lanes"],
+          "enable": ["items.harp"]
+        },
+        {
           "id": "frog-mask",
           "title": "Frog Mask region",
           "where": "The Park",

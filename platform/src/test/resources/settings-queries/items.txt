@@ -237,3 +237,5 @@ contribution reminder > items.city_project
 brewing stand progress > items.slot_text
 shortbow cooldown overlay > items.shortbow_overlay
 white flash on terminator > items.shortbow_overlay
+melody harp numbers > items.harp
+hide note tooltips > items.harp

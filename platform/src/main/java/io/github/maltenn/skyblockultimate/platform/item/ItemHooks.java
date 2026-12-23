@@ -78,6 +78,33 @@ public final class ItemHooks {
     private final VanillaEnchantLines enchantLines = new VanillaEnchantLines();
     private boolean tooltipSeen;
     private boolean enchantFailed;
+    private boolean filterSeen;
+    private boolean filterFailed;
+
+    public static String filterStatus() {
+        if (installed == null || installed.filterFailed) return "unavailable";
+        return installed.filterSeen ? "ok" : "waiting for slot tooltip hook";
+    }
+
+    public static boolean hideTooltip(SlotWidget widget) {
+        ItemHooks hooks = installed;
+        if (hooks == null || hooks.filterFailed) return false;
+        hooks.filterSeen = true;
+        try {
+            var slot = widget.slot();
+            if (slot.container instanceof Inventory || !slot.hasItem() || !hooks.onSkyblock.getAsBoolean()
+                    || Minecraft.getInstance().gui.screen() instanceof ClientOnlyScreen) return false;
+            Menu menu = hooks.state.menu().orElse(null);
+            if (menu == null) return false;
+            var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem());
+            return id.getNamespace().equals("minecraft")
+                    && hooks.tooltips.hideMenuTooltip(menu, slot.index, id.getPath());
+        } catch (RuntimeException | LinkageError e) {
+            hooks.filterFailed = true;
+            LOG.warn("Menu tooltip filtering unavailable", e);
+            return false;
+        }
+    }
 
     public static String enchantStatus() {
         if (installed == null || installed.enchantFailed) return "unavailable";

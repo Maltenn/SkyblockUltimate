@@ -596,3 +596,11 @@ Off by default. Read changed Hollows sidebars and reuse held item, area and corp
 ### Clear shortbows
 
 `items.shortbow_overlay` has no timer, event or tick. The hook does nothing for a stack without a running cooldown. During one, it is a lookup per drawn stack without allocation. Lore is read once per item snapshot, and again only when the stack or the rules change.
+
+### Harp lane numbers
+
+`items.harp` compares the menu's known type and returns one of seven prebuilt marks: constant time
+per slot, no stack reading and no new objects per frame. `Tooltips.hideMenu` runs only for the slot
+under the pointer, through the optional slot tooltip hook that already existed, and reads the
+item's registry path before any tooltip is built. Without the hook tooltips stay visible;
+`/sbu diagnostics` shows it as Menu tooltip filters.

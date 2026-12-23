@@ -1201,6 +1201,7 @@ final class SbuCommands {
         mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
         say(ctx, io.github.maltenn.skyblockultimate.platform.item.ItemHooks.backgroundStatus());
         say(ctx, "Duplicate enchants: " + io.github.maltenn.skyblockultimate.platform.item.ItemHooks.enchantStatus());
+        say(ctx, "Menu tooltip filters: " + io.github.maltenn.skyblockultimate.platform.item.ItemHooks.filterStatus());
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));
         say(ctx, "Slot lock key: " + (mod.slotKeyAvailable() ? "registered" : "missing")

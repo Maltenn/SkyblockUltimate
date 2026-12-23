@@ -141,6 +141,16 @@ feature's tints and letters still show.
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
 of text and bars, caching the first answer per stack snapshot and surface for up to 20 ticks.
 
+### Harp lane numbers
+
+`items.harp` uses seven fixed slot guides in a 54-slot Harp song. Numbers stay on
+buttons 37 through 43 even when stacks change or disappear. The Melody chooser,
+falling notes and player inventory get no numbers. No input, restart or timing aid.
+Optional `items.harp.quiet` hides tips on wool and quartz blocks in the seven
+play columns and coloured terracotta on the button row. Other items keep their tips.
+**UNVERIFIED** live layout and materials. The Hymn to the Joy recording confirms
+the title and size only. Check the optional Harp step in The Park.
+
 ## Features (`features/items`)
 
 | Feature | Shows | Settings (`items.*`) |

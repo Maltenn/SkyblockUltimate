@@ -197,8 +197,9 @@ public final class MenuTypes {
             observed("lift", "SkyHanni DeepCavernsGuide.kt", "Lift", "Lift"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
-            /* Source: live recording 2026-12-14; VERIFIED */
-            verified("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),
+            /* Source: SkyHanni HarpFeatures.kt harp.inventory; OBSERVED (one song recorded) */
+            observed("harp", "SkyHanni HarpFeatures.kt harp.inventory", "Harp - ?(?<detail>.*)",
+                    "Harp - Amazing Grace", "Harp - Hymn to the Joy"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("loadouts", paged("Loadouts?"), "(1/3) Loadouts", "(2/3) Loadouts", "(1/3) Loadout"),
             /* Source: live recording 2026-12-14; VERIFIED */

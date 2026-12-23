@@ -646,7 +646,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.ender_chest` | observed | SkyHanni StorageApi.kt · `Ender Chest`, `Ender Chest (1/9)` |
 | `menu.backpack` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #2)` after colour removal |
 | `menu.melody` | verified | testkit recordings/live · `Melody ♫` |
-| `menu.harp` | verified | testkit recordings/live · `Harp - Hymn to the Joy` |
+| `menu.harp` | observed | SkyHanni HarpFeatures.kt harp.inventory · `Harp - Amazing Grace`, live recording `Harp - Hymn to the Joy`. Excludes `Harpy ➜ Instant Buy`. Slots 37–43 UNVERIFIED. |
 | `menu.loadouts` | verified | testkit recordings/live · `(1/3) Loadouts`, `(1/3) Loadout` · SBO LoadoutKeybinds.kt |
 | `menu.confirm` | verified | testkit recordings/live · `Confirm` |
 | `chat.profile.joined` | verified | testkit recordings/live · `You are playing on profile: Banana` |

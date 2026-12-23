@@ -145,6 +145,33 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     private record MenuEntry(Id owner, MenuProvider provider) {}
+    private record FilterEntry(Id owner, MenuFilter filter) {}
+    private final List<FilterEntry> menuFilters = new ArrayList<>();
+
+    @Override
+    public Subscription hideMenu(Id owner, MenuFilter filter) {
+        thread.check("Tooltips.hideMenu");
+        var entry = new FilterEntry(Objects.requireNonNull(owner), Objects.requireNonNull(filter));
+        menuFilters.add(entry);
+        return () -> menuFilters.remove(entry);
+    }
+
+    public boolean hideMenuTooltip(Menu menu, int slot, String itemPath) {
+        if (slot < 0 || slot >= menu.slots()) return false;
+        for (int i = 0; i < menuFilters.size(); i++) {
+            var entry = menuFilters.get(i);
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                if (entry.filter().hide(menu, slot, itemPath)) return true;
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner())) errors.report(entry.owner(), "menu tooltip filter", e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return false;
+    }
+
     private final List<MenuEntry> menuProviders = new ArrayList<>();
 
     @Override

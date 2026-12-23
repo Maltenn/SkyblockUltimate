@@ -2422,3 +2422,9 @@ It is absent when no marks remain.
 ### Quieter mining sounds
 
 Enable `mining.quiet` for `mining.heat` (zero for IMMUNE, absent without the line), `mining.quiet_available` (playback support) and `mining.quiet_active` (a filter is armed). `mining.muted` counts suppressed plays this session and `mining.muted_total` keeps the profile total. `mining.mineshaft_corpses_left` now reports zero on confirmed completion and disappears when the count is unknown.
+
+### Harp lane numbers
+
+`items.harp` (on) numbers Melody's seven buttons during a song. `items.harp.quiet`
+(Hide note tooltips, off) keeps notes and buttons from showing tooltips. Song
+information and your inventory keep theirs. No values, triggers or keys.
