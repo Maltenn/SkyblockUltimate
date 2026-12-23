@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
+import io.github.maltenn.skyblockultimate.api.text.ChatMotion;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
@@ -55,6 +56,7 @@ import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
@@ -204,6 +206,7 @@ public final class StandardServices {
     private final ZoomRegistry cameraZoom;
     private final SocialPlayerRegistry socialPlayers;
     private final ChatPeekRegistry chatPeek;
+    private final ChatMotionRegistry chatMotion;
     private final SteadyBlockRegistry steadyBlocks;
     private final InventoryPartRegistry inventoryParts;
     private final ScreenEffectRegistry screenEffects;
@@ -511,6 +514,7 @@ public final class StandardServices {
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         socialPlayers = new SocialPlayerRegistry(kernel.clientThread());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
+        chatMotion = new ChatMotionRegistry(kernel.clientThread(), System::nanoTime);
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
         inventoryParts = new InventoryPartRegistry(kernel.clientThread());
         screenEffects = new ScreenEffectRegistry(kernel.clientThread());
@@ -534,6 +538,7 @@ public final class StandardServices {
         services.register(CameraZoom.class, cameraZoom);
         services.register(SocialPlayers.class, socialPlayers);
         services.register(ChatPeek.class, chatPeek);
+        services.register(ChatMotion.class, chatMotion);
         services.register(SteadyBlocks.class, steadyBlocks);
         services.register(InventoryParts.class, inventoryParts);
         services.register(ScreenEffects.class, screenEffects);
@@ -715,6 +720,7 @@ public final class StandardServices {
     }
 
     public ChatPeekRegistry chatPeek() { return chatPeek; }
+    public ChatMotionRegistry chatMotion() { return chatMotion; }
 
     public BlockLookRegistry blockLooks() { return blockLooks; }
 

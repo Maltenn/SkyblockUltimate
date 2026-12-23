@@ -227,6 +227,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |
 | [Copy screenshots](everyday.md#copy-screenshots-everydayscreenshots) | Copy the saved image locally with the normal screenshot key. Boolean `everyday.screenshots_available` reports hook and clipboard support while active. | `everyday.screenshots` · `enabled` (off) |
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
+| [Chat motion](everyday.md#chat-motion-everydaychat_motion) | New lines and input opening default on. Both use 120 ms (60–250 ms) and respect Reduce motion | `everyday.chat_motion` · `enabled`, `messages`, `opening`, `duration` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Fire Sale](everyday.md#fire-sale-everydayfire_sale) | Last tab countdown and stock across islands, optional watched items | `everyday.fire_sale.enabled` |

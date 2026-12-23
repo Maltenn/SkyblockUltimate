@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -168,6 +169,7 @@ abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatAp
 
     @ModifyVariable(method = ADD, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private Component sbu$arrived(Component content) {
+        ChatMotionHook.beginArrival();
         return ChatStyle.arrived(content, this, minecraft.gui.hud.getGuiTicks());
     }
 

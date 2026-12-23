@@ -2855,6 +2855,19 @@ in `/sbu diagnostics` too. There is no key trigger, alert or HUD card.
 
 Check how switching feels on Hypixel and test alongside another mod that changes the same key.
 
+## Chat motion (`everyday.chat_motion`)
+
+New lines slide up at the bottom of chat. Each visible row adds one line of travel to the
+distance still to go, up to two lines. Four or more rows in a GUI tick settle immediately,
+including wrapped messages. The input slides up four pixels inside its well when chat opens.
+Both switches default on for SkyBlock. They share a 120 ms duration (60–250 ms).
+Reduce motion stops both immediately.
+
+The panel and tabs stay fixed. Styled and vanilla text, outlines and count chips move inside
+the chat bounds. Hover, click and right-click copy use the drawn position. Scrolling, peeking,
+switching tabs, rewrapping, merging repeats and restoring history cancel travel. A warp starts
+with no pending motion. Only local display geometry changes.
+
 ## Chat peek (`everyday.chat_peek`)
 
 Bind **Peek at chat (hold)** in Controls under Skyblock Ultimate. The feature starts on with

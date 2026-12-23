@@ -80,6 +80,7 @@ final class InputGameTest {
             commandKey();
             new ShareKeyGameTest(context, mod, check).run();
             new ChatPeekGameTest(context, mod, check).run();
+            chatMotion();
             new SightGameTest(context, world, mod, check).run();
             new LeashGameTest(context, world, mod, check).run();
             itemWiki();
@@ -468,6 +469,54 @@ final class InputGameTest {
         client.gui.screen().mouseClicked(new MouseButtonEvent(24, y,
                 new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, modifiers)), false);
         return client.keyboardHandler.getClipboard();
+    }
+
+    private void chatMotion() {
+        var saved = context.computeOnClient(c -> c.gui.hud.getChat().storeState());
+        var previous = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
+        var motion = mod.services().chatMotion();
+        try {
+            context.runOnClient(c -> {
+                c.gui.setScreen(new ChatScreen("", false));
+                check.accept("chat input starts settling on open", motion.input() > 0);
+                var chat = c.gui.hud.getChat();
+                chat.clearMessages(false);
+                chat.resetChatScroll();
+                for (int i = 0; i < 80; i++) chat.addClientSystemMessage(Component.literal("Scroll row " + i));
+                chat.addClientSystemMessage(Component.literal("Moving copy target"));
+                check.accept("chat burst stays still", motion.lines() == 0);
+            });
+            context.waitTicks(2);
+            context.runOnClient(c -> {
+                var chat = c.gui.hud.getChat();
+                var graphics = new net.minecraft.client.gui.GuiGraphicsExtractor(c,
+                        new net.minecraft.client.renderer.state.gui.GuiRenderState(), -1, -1);
+                chat.addClientSystemMessage(Component.literal("Newest chat row"));
+                chat.extractRenderState(graphics, c.font, c.gui.hud.getGuiTicks(),
+                        net.minecraft.client.gui.components.ChatComponent.DisplayMode.FOREGROUND, false);
+                float offset = io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook.drawnOffset();
+                check.accept("new chat row begins displaced", offset > 0);
+                float scale = (float) ChatStyle.scale(c.options.chatScale().get());
+                int row = (int) (9 * (1 + ChatStyle.spacing(c.options.chatLineSpacing().get())));
+                int bottom = (int) ((graphics.guiHeight() - 40) / scale);
+                int y = Math.round((bottom - row * 1.5f + offset) * scale);
+                check.accept("copy follows the moving previous row", rightClick(c, y, 0).contains("Moving copy target"));
+            });
+            context.waitFor(c -> motion.lines() == 0, 100);
+            context.runOnClient(c -> {
+                var chat = c.gui.hud.getChat();
+                check.accept("chat settles", motion.lines() == 0);
+                chat.scrollChat(4);
+                chat.addClientSystemMessage(Component.literal("While scrolled up"));
+                check.accept("scrollback stays still", motion.lines() == 0);
+            });
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                c.gui.hud.getChat().restoreState(saved);
+                c.keyboardHandler.setClipboard(previous);
+            });
+        }
     }
 
     /** A right click on a chat line copies that message. */

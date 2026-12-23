@@ -1075,6 +1075,23 @@
           "optional": true
         },
         {
+          "id": "chat_motion",
+          "title": "Chat motion",
+          "where": "Busy Hub",
+          "todo": [
+            "Open chat, right-click a moving line, then scroll up",
+            "Peek, change tabs and try Reduce motion"
+          ],
+          "judge": [
+            "Lines stay inside chat. Copy follows the moving line",
+            "Bursts and scrollback stay still",
+            "Reduce motion stops both slides"
+          ],
+          "features": ["chat-smooth"],
+          "enable": ["everyday.chat_motion"],
+          "optional": true
+        },
+        {
           "id": "chat_peek",
           "title": "Peek at chat",
           "where": "Hub, near other players",

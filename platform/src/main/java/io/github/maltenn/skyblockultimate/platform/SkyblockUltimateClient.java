@@ -73,6 +73,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
@@ -617,6 +618,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
+        ChatMotionHook.install(services.chatMotion());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
