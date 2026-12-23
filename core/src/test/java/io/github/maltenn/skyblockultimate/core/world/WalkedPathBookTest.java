@@ -67,7 +67,10 @@ class WalkedPathBookTest {
                 return !blocked(ax, ay, az, bx, by, bz);
             }
             @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) {
-                return walls.stream().anyMatch(w -> cross(w, ax, az, bx, bz));
+                for (int i = 0; i < walls.size(); i++) {
+                    if (cross(walls.get(i), ax, az, bx, bz)) return true;
+                }
+                return false;
             }
         });
         learning = book.learn(OWNER);
@@ -156,7 +159,7 @@ class WalkedPathBookTest {
         walk(30.6, 0.5);
         walk(30.6, -0.5);
         walk(0, -0.5);
-        assertTrue(book.known() - before < 12, before + " then " + book.known());
+        assertTrue(book.known() - before < 5, before + " then " + book.known());
     }
 
     @Test
@@ -449,7 +452,11 @@ class WalkedPathBookTest {
         }
         Vec3 here = feet();
         trail.to(here, target);
+        // What the compiler leaves behind while warming up is not ours either.
+        for (int i = 0; i < 30; i++) bytes(() -> kernel.scheduler().tick());
+        long known = book.known();
         long idle = bytes(() -> kernel.scheduler().tick());
+        assertEquals(known, book.known(), "nothing new on the same ground");
         learning.close();
         kernel.scheduler().scopedTo(OWNER).every(1, () -> {});
         kernel.scheduler().tick();

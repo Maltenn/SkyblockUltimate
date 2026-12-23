@@ -82,15 +82,12 @@ final class WalkLearner {
             if (airborne) land(step);
             else {
                 note(step.x, step.y, step.z);
-                settle(false);
+                if (!along(step.x, step.y, step.z)) settle(false);
             }
         } else fly(step);
     }
 
     private void begin(Step step) {
-        startX = step.x;
-        startY = step.y;
-        startZ = step.z;
         count = 0;
         airborne = false;
         int known = join(step.x, step.y, step.z);
@@ -98,8 +95,7 @@ final class WalkLearner {
             makeRoom();
             known = graph.add(step.x, step.y, step.z);
         }
-        graph.touch(known);
-        anchor = known;
+        pass(known, step.x, step.y, step.z);
     }
 
     private void fly(Step step) {
@@ -154,6 +150,30 @@ final class WalkLearner {
         zs[count++] = z;
     }
 
+    /** Known ground: passes on to the next place as soon as it is the nearer one, so walking again adds nothing. */
+    private boolean along(double x, double y, double z) {
+        double here = graph.distance(anchor, x, y, z);
+        for (int s = 0; s < WalkGraph.DEGREE; s++) {
+            int next = graph.link(anchor, s);
+            if (next < 0) return false;
+            double left = graph.distance(next, x, y, z);
+            if (left >= here || left > BESIDE || Math.abs(graph.y(next) - y) > 1) continue;
+            if (left > SAME && !footing.walkable(x, y, z, graph.x(next), graph.y(next), graph.z(next))) continue;
+            pass(next, x, y, z);
+            count = 0;
+            return true;
+        }
+        return false;
+    }
+
+    private void pass(int node, double x, double y, double z) {
+        graph.touch(node);
+        anchor = node;
+        startX = x;
+        startY = y;
+        startZ = z;
+    }
+
     private void settle(boolean oneWay) {
         while (anchor >= 0 && count > 0) {
             int end = count - 1, bend = bend(end);
@@ -206,11 +226,7 @@ final class WalkLearner {
             if (known && graph.distance(next, x, y, z) > BEND) anchor = bridge(x, y, z, oneWay);
         }
         connect(anchor, next, oneWay);
-        graph.touch(next);
-        anchor = next;
-        startX = x;
-        startY = y;
-        startZ = z;
+        pass(next, x, y, z);
         count -= index + 1;
         System.arraycopy(xs, index + 1, xs, 0, count);
         System.arraycopy(ys, index + 1, ys, 0, count);

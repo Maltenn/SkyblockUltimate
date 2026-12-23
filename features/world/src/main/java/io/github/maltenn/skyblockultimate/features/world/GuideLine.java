@@ -14,7 +14,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -61,7 +64,9 @@ public final class GuideLine implements Feature {
     private ValuePublisher<Long> distance, eta;
     private String island;
     private Subscription shares, timer;
-    private WorldShapes.Handle shapes;
+    private WorldShapes.Handle shapes, path;
+    private WalkedPaths.Trail trail;
+    private Route route = Route.NONE;
     private GuideLineShapes style;
     private GuideLineTrack track;
     private Vec3 lastFeet, lastStart;
@@ -78,6 +83,7 @@ public final class GuideLine implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
+        trail = context.service(WalkedPaths.class).trail();
         Values values = context.service(Values.class);
         active = context.own(values.publish(ACTIVE));
         coordinates = context.own(values.publish(TARGET));
@@ -243,15 +249,26 @@ public final class GuideLine implements Feature {
     }
 
     private void draw(Vec3 feet) {
-        Vec3 start = GuideLineShapes.start(track.target, feet);
-        if (lastStart != null && start.distanceTo(lastStart) < .05) return;
+        Target target = track.target;
+        double x = target.x() + .5, z = target.z() + .5;
+        Route next = target.y().isPresent() ? trail.to(feet, new Vec3(x, target.y().getAsInt() + .5, z)) : trail.to(feet, x, z);
+        Vec3 start = next.isEmpty() ? GuideLineShapes.start(target, feet)
+                : GuideLineShapes.start(next.first().x(), next.first().z(), feet);
+        boolean changed = lastStart == null || next != route;
+        if (!changed && start.distanceTo(lastStart) < .05) return;
         lastStart = start;
-        var drawing = style.draw(track.target, start);
-        if (shapes == null) {
-            shapes = context.service(WorldShapes.class).add(drawing);
-            shapes.category(MarkerLook.SHARED);
-        }
-        else shapes.set(drawing);
+        route = next;
+        shapes = show(shapes, next.isEmpty() ? style.draw(target, start) : style.draw(target, start, next));
+        // The way itself only changes from place to place, not with every step.
+        if (changed && (path != null || !next.isEmpty())) path = show(path, next.lines(style.color(), style.throughWalls()));
+    }
+
+    private WorldShapes.Handle show(WorldShapes.Handle handle, List<Shape> drawing) {
+        if (handle == null) {
+            handle = context.service(WorldShapes.class).add(drawing);
+            handle.category(MarkerLook.SHARED);
+        } else handle.set(drawing);
+        return handle;
     }
 
     private void clear(String reason) {
@@ -259,7 +276,9 @@ public final class GuideLine implements Feature {
         timer.close();
         timer = null;
         if (shapes != null) shapes.close();
-        shapes = null;
+        if (path != null) path.close();
+        shapes = path = null;
+        route = Route.NONE;
         lastFeet = lastStart = null;
         direction = null;
         metres = seconds = -1;
