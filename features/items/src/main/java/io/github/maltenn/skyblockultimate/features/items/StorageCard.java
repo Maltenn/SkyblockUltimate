@@ -45,7 +45,7 @@ final class StorageCard {
         return Ui.card(header, body);
     }
 
-    private static String age(long elapsed) {
+    static String age(long elapsed) {
         if (elapsed >= 24 * HOUR) return elapsed / (24 * HOUR) + "d";
         if (elapsed >= HOUR) return elapsed / HOUR + "h";
         if (elapsed >= 60_000) return elapsed / 60_000 + "m";
@@ -56,7 +56,7 @@ final class StorageCard {
         Element[] cells = new Element[page.size()];
         Arrays.fill(cells, new Element.Spacer(CELL, CELL));
         for (Slot slot : page.slots()) {
-            Element icon = new Element.ItemIcon(slot.skyblockId().orElse(slot.itemId()), CELL);
+            Element icon = new Element.ItemIcon(slot.icon(), CELL);
             List<Element> layers = slot.count() > 1
                     ? List.of(icon, Element.text(Format.shortNumber(slot.count())).withScale(0.75f))
                     : List.of(icon);

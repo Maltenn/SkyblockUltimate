@@ -699,6 +699,32 @@
           ]
         },
         {
+          "id": "storage-search",
+          "title": "Storage search",
+          "where": "Anywhere, then the Rift Storage in the Rift",
+          "todo": [
+            "Open two backpacks, press another page's number",
+            "Ctrl+F, type an enchant and level: sharpness 6",
+            "Press a line of the list beside the menu",
+            "Type /sbu storage and an item, click it",
+            "In the Rift: open Rift Storage, both pages"
+          ],
+          "judge": [
+            "One press opens the page it names",
+            "Count and page of each item are right",
+            "Ages match when you last opened a page",
+            "Rift Storage 1 and 2 are remembered apart"
+          ],
+          "features": [
+            "item-storage"
+          ],
+          "enable": [
+            "items.storage",
+            "items.search"
+          ],
+          "optional": true
+        },
+        {
           "id": "compactor",
           "title": "Compactor and deletor contents",
           "where": "Anywhere, with a Personal Compactor or Deletor",

@@ -180,6 +180,10 @@ stonks auction > items.stonks
 stock of stonks > items.stonks
 backpack preview > items.storage_preview
 see inside ender chest > items.storage_preview
+search storage > items.storage
+search all backpacks > items.storage
+which backpack is my item in > items.storage
+storage page buttons > items.storage
 how many can i supercraft > items.supercraft_max
 max craft amount > items.supercraft_max
 craft goal materials > items.supercraft_presets
