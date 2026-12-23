@@ -23,7 +23,7 @@ The two code fixes have tests in `QuietDefaultsTest` that fail without them. The
 - With every default, each changed feature still says or shows what it is for. No banner that became a line announces
   something lost within 15 seconds.
 - `dragon_profit`, `kuudra_profit`, `ender_nodes` and `kuudra_records` start hidden, keep counting and firing rules, and
-  "Show card" brings them back. No other card is placed under them.
+  "Show card" brings them back. No other card is placed under them; Sacrifice shares the place of `dragon_profit`.
 - `slayer_wrong.arrival` stays off and its card row stays, as Marc asked.
 
 ## Needs a live check or a decision
@@ -33,7 +33,7 @@ The two code fixes have tests in `QuietDefaultsTest` that fail without them. The
 - **Low summon.** The warning is now a small line without a sound. A valued summon can die soon after it.
 - **Endstone Protector.** The chat line with the place comes only if the place is known when it starts rising.
   Found later, it is only on the card.
-- **Playtest texts** (not edited): the `arachne` step still expects a brood title; the quick `kuudra` step covers the
+- **Playtest texts** (not edited): the `arachne` step checks the recap, which is off by default now; the quick `kuudra` step covers the
   Kuudra history without saying that its card must be added in `/sbu hud`.
 
 ## Defaults near something Marc chose (not changed)
