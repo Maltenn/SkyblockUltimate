@@ -86,19 +86,19 @@ public final class ChatAlerts implements Feature {
     public static final Setting<Boolean> RESTART = Setting.toggle("everyday.chat_alerts.restart", true);
 
     private static final String PREFIX = "everyday.chat_alerts.";
-    static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true);
-    static final Setting<String> ALWAYS = Setting.text(PREFIX + "always", "");
-    static final Setting<String> NEVER = Setting.text(PREFIX + "never", "");
-    static final Setting<String> TITLE_TEXT = Setting.text(PREFIX + "title_text", "{item}");
-    static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
-    static final Setting<String> LINE_TEXT = Setting.text(PREFIX + "line_text",
+    public static final Setting<Boolean> PETS = Setting.toggle(PREFIX + "pets", true);
+    public static final Setting<String> ALWAYS = Setting.text(PREFIX + "always", "").main();
+    public static final Setting<String> NEVER = Setting.text(PREFIX + "never", "").main();
+    public static final Setting<String> TITLE_TEXT = Setting.text(PREFIX + "title_text", "{item}");
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
+    public static final Setting<String> LINE_TEXT = Setting.text(PREFIX + "line_text",
             "{item}{count_text} · #{total}{ls_text}{value_text} · {gap_text}");
-    static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
-    static final Setting<String> SHARE_TOKEN = Setting.text(PREFIX + "share_token", "!drop");
-    static final Setting<Long> SHARE_MINUTES = Setting.wholeNumber(PREFIX + "share_minutes", 5, 1, 60);
-    static final Setting<String> SHARE_TEXT = Setting.text(PREFIX + "share_text",
+    public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
+    public static final Setting<String> SHARE_TOKEN = Setting.text(PREFIX + "share_token", "!drop");
+    public static final Setting<Long> SHARE_MINUTES = Setting.wholeNumber(PREFIX + "share_minutes", 5, 1, 60);
+    public static final Setting<String> SHARE_TEXT = Setting.text(PREFIX + "share_text",
             "RARE DROP! {item}{count_text}{mf_text} #{total}");
-    static final Setting<Long> CARD_ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
+    public static final Setting<Long> CARD_ROWS = Setting.wholeNumber(PREFIX + "card_rows", 5, 1, 10);
 
     static final ValueKey<Long> SESSION = ValueKey.of("drop.session_count", Long.class);
     static final ValueKey<Double> VALUE = ValueKey.of("drop.session_value", Double.class);

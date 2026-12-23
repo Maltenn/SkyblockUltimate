@@ -53,12 +53,12 @@ public final class ParticleFilter implements Feature {
     public static final Setting<Long> BLOCKS = share(ParticleCategory.BLOCKS);
     public static final Setting<Long> KEEP_NEAR = Setting.wholeNumber(PREFIX + "keep_near", 4, 0, 16);
     public static final Setting<Long> FAR_DISTANCE = Setting.wholeNumber(PREFIX + "far_distance", 0, 0, 128);
-    public static final Setting<String> FAR_WHERE = Setting.choice(PREFIX + "far_where", "busy", "busy", "everywhere");
+    public static final Setting<String> FAR_WHERE = Setting.choice(PREFIX + "far_where", "busy", "busy", "everywhere").more();
     public static final Setting<String> BLOCK_BURSTS = Setting.choice(PREFIX + "block_bursts",
             "profile", "profile", "keep", "others", "all");
     public static final Setting<Boolean> CRACKS = Setting.toggle(PREFIX + "cracks", false);
     public static final Setting<String> NEVER_HIDE = Setting.text(PREFIX + "never_hide", "");
-    public static final Setting<Boolean> PROTECT_WATCHED = Setting.toggle(PREFIX + "protect_watched", true);
+    public static final Setting<Boolean> PROTECT_WATCHED = Setting.toggle(PREFIX + "protect_watched", true).more();
     public static final Setting<Boolean> STORM = Setting.toggle(PREFIX + "storm", true);
     public static final Setting<Long> STORM_RATE = Setting.wholeNumber(PREFIX + "storm_rate", 1500, 200, 20000);
     public static final Setting<Long> STORM_LINGER = Setting.wholeNumber(PREFIX + "storm_linger", 10, 0, 60);

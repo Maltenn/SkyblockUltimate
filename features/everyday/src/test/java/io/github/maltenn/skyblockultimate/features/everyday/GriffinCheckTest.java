@@ -50,6 +50,7 @@ class GriffinCheckTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().services().get(Settings.class);
+        settings.set(GriffinCheck.TITLE, true);
         values = game.session().values();
         held = values.publish(SkyblockValues.HELD_ITEM);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));

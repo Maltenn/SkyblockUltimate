@@ -22,12 +22,12 @@ import java.util.Map;
 public final class ChatCompact implements Feature {
     private static final String PREFIX = "everyday.chat_compact.";
     static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
-    static final Setting<Boolean> POTIONS = Setting.toggle(PREFIX + "potions", true);
-    static final Setting<Boolean> POTION_BY = Setting.toggle(PREFIX + "potion_by", true);
-    static final Setting<Boolean> BESTIARY = Setting.toggle(PREFIX + "bestiary", true);
-    static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", false);
-    static final Setting<Long> COINS_MIN = Setting.wholeNumber(PREFIX + "coins_min", 10000, 1000, 1000000000);
-    static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> POTIONS = Setting.toggle(PREFIX + "potions", true);
+    public static final Setting<Boolean> POTION_BY = Setting.toggle(PREFIX + "potion_by", true);
+    public static final Setting<Boolean> BESTIARY = Setting.toggle(PREFIX + "bestiary", true);
+    public static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", false);
+    public static final Setting<Long> COINS_MIN = Setting.wholeNumber(PREFIX + "coins_min", 10000, 1000, 1000000000);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     static final ValueKey<Long> COMPACTED = ValueKey.of("chat_compact.compacted", Long.class);
     static final ValueKey<String> LAST_KIND = ValueKey.of("chat_compact.last_kind", String.class);
     static final Id TIER = Id.of("chat_compact.bestiary");

@@ -37,11 +37,11 @@ public final class TimeTower implements Feature {
     private static final String LABEL = "time_tower";
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle(ID + ".chat", false).more();
     public static final Setting<Boolean> CHARGE_ALERT = Setting.toggle(ID + ".charge_alert", false);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(ID + ".full_alert", true);
     public static final Setting<Boolean> EXPIRED_ALERT = Setting.toggle(ID + ".expired_alert", true);
-    public static final Setting<Long> FULL_REPEAT_MINUTES = Setting.wholeNumber(ID + ".full_repeat_minutes", 30, 5, 240);
+    public static final Setting<Long> FULL_REPEAT_MINUTES = Setting.wholeNumber(ID + ".full_repeat_minutes", 0, 0, 240);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
 
     public static final ValueKey<Long> CHARGES = ValueKey.of(ID + "_charges", Long.class);
@@ -205,15 +205,18 @@ public final class TimeTower implements Feature {
         }
         if (charge) {
             triggers.fire(Id.of(ID + "_charge"), Map.of("charges", count, "max", (long) tower.max));
-            if (!inMenu && settings.get(CHARGE_ALERT) && settings.get(CHAT)) {
-                alerts.chat("Time Tower charge ready (" + count + "/" + tower.max + ")");
+            if (!inMenu && settings.get(CHARGE_ALERT)) {
+                String message = "Time Tower charge ready (" + count + "/" + tower.max + ")";
+                if (settings.get(CHAT)) alerts.chat(message);
+                else alerts.line(message, 3);
             }
         }
-        if (count == tower.max && (lastFull == null || now - lastFull >= settings.get(FULL_REPEAT_MINUTES) * 60000)) {
+        long repeat = settings.get(FULL_REPEAT_MINUTES) * 60000;
+        if (count == tower.max && (lastFull == null || repeat > 0 && now - lastFull >= repeat)) {
             rememberFull(now);
             triggers.fire(Id.of(ID + "_full"), Map.of("charges", count));
             if (!inMenu && settings.get(FULL_ALERT)) {
-                alert("Time Tower full", Alerts.Sound.WARNING, "Time Tower: " + count + "/" + tower.max
+                alert("Time Tower full", Alerts.Sound.BELL, "Time Tower: " + count + "/" + tower.max
                         + " charges, use one now (/cf)");
             }
         }

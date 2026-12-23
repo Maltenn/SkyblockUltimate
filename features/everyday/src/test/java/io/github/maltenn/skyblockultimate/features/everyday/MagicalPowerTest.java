@@ -144,7 +144,7 @@ class MagicalPowerTest {
         assertEquals(false, values.get(STALE).orElseThrow());
         assertEquals(1L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
-        assertEquals(List.of("title 1 tuning points unassigned", "sound WARNING"), game.alerts());
+        assertEquals(List.of("title 1 tuning points unassigned", "sound BELL"), game.alerts());
     }
 
     @Test

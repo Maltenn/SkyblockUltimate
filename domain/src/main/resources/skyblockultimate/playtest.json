@@ -2028,6 +2028,7 @@
           "title": "Servers you were on before",
           "where": "Hub, then any public island",
           "todo": [
+            "Recent servers: turn on Tell me when I am back",
             "Note the server id in the sidebar",
             "Warp to another island, wait 20 s, then /hub",
             "Use the Hub Selector to switch hubs and come back",
@@ -2257,7 +2258,7 @@
           "title": "Held HUD layer",
           "where": "Hub; key bound in Controls",
           "todo": [
-            "Bind Held HUD layer in Controls",
+            "Bind HUD cards on a key in Controls",
             "In /sbu hud press G, show a hidden card",
             "Move another card, press G, Done",
             "Hold the key, release it, then try toggle",
@@ -7615,6 +7616,7 @@
           "title": "Winter gifts",
           "where": "Hub, Season of Jerry or December, stack of White Gifts",
           "todo": [
+            "Show the gifts card in /sbu hud",
             "Open Generow's menu once",
             "Gift one new player and one you gifted before",
             "Let someone open your gift and open one meant for you",
@@ -8054,6 +8056,7 @@
           "where": "Any island during Hoppity's Hunt (Spring)",
           "todo": [
             "Record with /sbu record",
+            "Show the rabbit collection card in /sbu hud",
             "Open /cf and hover Hoppity's Collection",
             "Open Hoppity's Collection and page through two pages",
             "Find one Chocolate egg",
@@ -8194,6 +8197,7 @@
           "title": "Frozen Treasure tracker",
           "where": "Glacial Cave, Jerry's Workshop",
           "todo": [
+            "Show the Frozen Treasure card in /sbu hud",
             "Mine out three Frozen Treasures",
             "One with sacks on, one with a free inventory slot",
             "Mine ice with a Compact pickaxe until a proc"

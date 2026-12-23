@@ -28,10 +28,14 @@ class ChatFilterCountsTest {
     @Test
     void presetIsFirstOptionInChatSearch() {
         var catalog = new SettingsCatalog(new GeneratedModule().modules(), (key, fallback) -> fallback);
-        var options = catalog.rows("chat").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
+        // Found by its name, a feature with many settings folds them; opened, the preset comes first.
+        assertTrue(catalog.rows("chat").stream().anyMatch(row -> row.kind() == SettingsCatalog.Kind.FEATURE
+                && row.feature().id().equals(FILTER)));
+        var options = catalog.rows("").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
         assertEquals(48, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
+        assertEquals(8, SettingsCatalog.split(options).main().size());
     }
 
     @Test

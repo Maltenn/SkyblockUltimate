@@ -53,14 +53,14 @@ public final class CommandCompletion {
     public static final HookWatch HOOK = new HookWatch("command suggestions hook");
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static final String ID = "chat.autocomplete";
-    private static final Setting<Boolean> FUZZY = Setting.toggle(ID + ".fuzzy", true);
-    private static final Setting<Boolean> TIPS = Setting.toggle(ID + ".tooltips", true);
-    private static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    private static final Setting<Boolean> FUZZY = Setting.toggle(ID + ".fuzzy", true).more();
+    private static final Setting<Boolean> TIPS = Setting.toggle(ID + ".tooltips", true).more();
+    private static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     private static final Setting<Boolean> WARPS = Setting.toggle(ID + ".warps", true);
     private static final Setting<Boolean> ITEMS = Setting.toggle(ID + ".items", true);
     private static final Setting<Boolean> CONTACTS = Setting.toggle(ID + ".contacts", true);
     private static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
-    private static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit", 50, 10, 200);
+    private static final Setting<Long> LIMIT = Setting.wholeNumber(ID + ".limit", 50, 10, 200).more();
     private static CommandCompletion instance;
     private static boolean failed;
     private boolean active;

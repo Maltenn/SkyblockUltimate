@@ -30,14 +30,14 @@ import java.util.stream.Collectors;
 public final class PerformanceLimits implements Feature {
     public static final Setting<String> PRESET = Setting.choice("performance.preset", "off", "off", "light", "strong",
             "custom");
-    public static final Setting<Boolean> DECORATIVE = Setting.toggle("performance.decorative_stands", true);
+    public static final Setting<Boolean> DECORATIVE = Setting.toggle("performance.decorative_stands", true).more();
     public static final Setting<Long> NAME_TAG_DISTANCE = Setting.wholeNumber("performance.name_tag_distance", 0, 0, 256);
     public static final Setting<Long> MAX_NAME_TAGS = Setting.wholeNumber("performance.max_name_tags", 0, 0, 1000);
     public static final Setting<String> KEEP_NAMES = Setting.text("performance.keep_names", "");
     public static final Setting<Long> MAX_DAMAGE = Setting.wholeNumber("performance.max_damage_numbers", 30, 0, 500);
     public static final Setting<Long> MAX_ITEMS = Setting.wholeNumber("performance.max_items", 0, 0, 1000);
     public static final Setting<String> HIDE_PLAYERS = Setting.choice("performance.hide_players", "off", "off", "busy",
-            "everywhere");
+            "everywhere").main();
     public static final Setting<String> HIDDEN_PARTICLES = Setting.text("performance.hidden_particles", "");
     public static final Setting<Long> PARTICLE_PERCENT = Setting.wholeNumber("performance.particle_percent", 100, 0, 100);
 
@@ -83,19 +83,21 @@ public final class PerformanceLimits implements Feature {
 
     static Limits limits(Settings s, String island) {
         boolean busy = BUSY.contains(Islands.id(island));
+        // The player's own explicit choice, so it works under every preset. No preset hides other players: in
+        // the playtest it made the whole hub look empty (2026-12-17).
+        boolean noPlayers = switch (s.get(HIDE_PLAYERS)) {
+            case "everywhere" -> true;
+            case "busy" -> busy;
+            default -> false;
+        };
         return switch (s.get(PRESET)) {
-            case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, false, Set.of(), 100);
-            // No preset hides other players: in the playtest it made the whole hub look empty
-            // (2026-12-17). Hiding players stays an explicit choice (custom, performance.hide_players).
-            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, false, Set.of(), busy ? 50 : 75);
+            case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, noPlayers, Set.of(), 100);
+            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, noPlayers, Set.of(), busy ? 50 : 75);
             case "custom" -> new Limits(s.get(DECORATIVE), (int) (long) s.get(NAME_TAG_DISTANCE),
                     (int) (long) s.get(MAX_NAME_TAGS), keep(s.get(KEEP_NAMES)), (int) (long) s.get(MAX_DAMAGE),
-                    (int) (long) s.get(MAX_ITEMS), switch (s.get(HIDE_PLAYERS)) {
-                        case "everywhere" -> true;
-                        case "busy" -> busy;
-                        default -> false;
-                    }, particles(s.get(HIDDEN_PARTICLES)), (int) (long) s.get(PARTICLE_PERCENT));
-            default -> Limits.NONE;
+                    (int) (long) s.get(MAX_ITEMS), noPlayers, particles(s.get(HIDDEN_PARTICLES)),
+                    (int) (long) s.get(PARTICLE_PERCENT));
+            default -> noPlayers ? new Limits(false, 0, 0, List.of(), 0, 0, true, Set.of(), 100) : Limits.NONE;
         };
     }
 

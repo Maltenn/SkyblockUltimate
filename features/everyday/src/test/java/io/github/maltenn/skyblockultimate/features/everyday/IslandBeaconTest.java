@@ -31,6 +31,7 @@ class IslandBeaconTest {
     @BeforeEach
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(IslandBeacon.CHAT, true);
         values = game.session().values();
         island("dynamic");
         game.services().triggers().listenAll((id, fields) -> {
@@ -108,7 +109,7 @@ class IslandBeaconTest {
         assertEquals(Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER)), IslandBeacon.content(values));
         assertTrue(values.get(IslandBeacon.ENDS_AT).isEmpty());
         assertEquals(List.of("read 100800 +5 ✯ Magic Find", "low 21480 +5 ✯ Magic Find", "empty 0"), events);
-        assertEquals(List.of("title Beacon low", "sound WARNING", "chat [SBU] Beacon power: 5h 58m left",
+        assertEquals(List.of("title Beacon low · 5h 58m", "sound BELL", "chat [SBU] Beacon power: 5h 58m left",
                 "title Beacon out of power", "sound PING", "chat [SBU] Your island Beacon ran out of power just now"),
                 game.alerts());
         game.kernel().settings().set(IslandBeacon.HUD, false);

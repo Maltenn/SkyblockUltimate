@@ -1,0 +1,7 @@
+copy chat > chat.copy
+right click chat message > chat.copy
+tab complete > chat.autocomplete
+command suggestions > chat.autocomplete
+old chat gone after restart > chat.history
+longer chat > chat.history
+scroll further up in chat > chat.history

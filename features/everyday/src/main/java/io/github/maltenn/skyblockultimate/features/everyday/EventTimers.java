@@ -54,7 +54,7 @@ public final class EventTimers implements Feature {
     public static final ValueKey<Long> LOCAL_HOUR = ValueKey.of("clock.local_hour", Long.class);
     public static final Setting<String> LOCAL_FORMAT =
             Setting.choice("everyday.event_timers.local_format", "24h", "24h", "12h");
-    public static final Setting<Boolean> LOCAL_SECONDS = Setting.toggle("everyday.event_timers.local_seconds", false);
+    public static final Setting<Boolean> LOCAL_SECONDS = Setting.toggle("everyday.event_timers.local_seconds", false).more();
     private static final DateTimeFormatter H24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
     private static final DateTimeFormatter H24_SECONDS = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ENGLISH);
     private static final DateTimeFormatter H12 = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
@@ -76,6 +76,17 @@ public final class EventTimers implements Feature {
             SkyblockEvent.JERRYS_WORKSHOP,
             SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
             SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO);
+    /** One switch per event. Each is its own public field, because only those are listed on the settings screen. */
+    public static final Setting<Boolean> REMIND_DARK_AUCTION = remind(SkyblockEvent.DARK_AUCTION).main();
+    public static final Setting<Boolean> REMIND_JACOBS_CONTEST = remind(SkyblockEvent.JACOBS_CONTEST).main();
+    public static final Setting<Boolean> REMIND_SPOOKY_FESTIVAL = remind(SkyblockEvent.SPOOKY_FESTIVAL).main();
+    public static final Setting<Boolean> REMIND_HOPPITYS_HUNT = remind(SkyblockEvent.HOPPITYS_HUNT).main();
+    public static final Setting<Boolean> REMIND_TRAVELING_ZOO = remind(SkyblockEvent.TRAVELING_ZOO).more();
+    public static final Setting<Boolean> REMIND_JERRYS_WORKSHOP = remind(SkyblockEvent.JERRYS_WORKSHOP).more();
+    public static final Setting<Boolean> REMIND_SEASON_OF_JERRY = remind(SkyblockEvent.SEASON_OF_JERRY).more();
+    public static final Setting<Boolean> REMIND_NEW_YEAR = remind(SkyblockEvent.NEW_YEAR).more();
+    public static final Setting<Boolean> REMIND_ELECTION_OPENS = remind(SkyblockEvent.ELECTION_OPENS).more();
+    public static final Setting<Boolean> REMIND_ELECTION_OVER = remind(SkyblockEvent.ELECTION_OVER).more();
     static final Id STARTING_SOON = Id.of("event.starting_soon");
     static final Id STARTED = Id.of("event.started");
 
@@ -87,8 +98,12 @@ public final class EventTimers implements Feature {
         for (SkyblockEvent event : SkyblockEvent.values()) {
             SECONDS.put(event, ValueKey.of("event." + event.id() + ".seconds", Long.class));
             ACTIVE.put(event, ValueKey.of("event." + event.id() + ".active", Boolean.class));
-            REMIND_EVENT.put(event, Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event)));
+            REMIND_EVENT.put(event, remind(event));
         }
+    }
+
+    private static Setting<Boolean> remind(SkyblockEvent event) {
+        return Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event));
     }
 
     private final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);

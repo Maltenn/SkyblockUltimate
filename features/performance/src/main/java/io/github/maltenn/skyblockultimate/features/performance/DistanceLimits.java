@@ -23,12 +23,12 @@ import java.util.Set;
 public final class DistanceLimits implements Feature {
     private static final String PREFIX = "performance.distance.";
     public static final Setting<String> WHERE = Setting.choice(PREFIX + "where", "busy", "busy", "everywhere");
-    public static final Setting<Long> PLAYERS = Setting.wholeNumber(PREFIX + "players", 32, 0, 256);
-    public static final Setting<Long> MOBS = Setting.wholeNumber(PREFIX + "mobs", 40, 0, 128);
+    public static final Setting<Long> PLAYERS = Setting.wholeNumber(PREFIX + "players", 32, 0, 256).main();
+    public static final Setting<Long> MOBS = Setting.wholeNumber(PREFIX + "mobs", 40, 0, 128).main();
     public static final Setting<Long> STANDS = Setting.wholeNumber(PREFIX + "stands", 32, 0, 256);
     public static final Setting<Long> FRAMES = Setting.wholeNumber(PREFIX + "frames", 24, 0, 256);
     public static final Setting<Long> ITEMS = Setting.wholeNumber(PREFIX + "items", 16, 0, 256);
-    public static final Setting<Long> NAME_TAGS = Setting.wholeNumber(PREFIX + "name_tags", 0, 0, 256);
+    public static final Setting<Long> NAME_TAGS = Setting.wholeNumber(PREFIX + "name_tags", 0, 0, 256).main();
     public static final Setting<String> KEEP_PLAYERS = Setting.text(PREFIX + "keep_players", "");
     public static final Setting<String> KEEP_MOBS = Setting.text(PREFIX + "keep_mobs", "");
     public static final Setting<String> KEEP_NAMES = Setting.text(PREFIX + "keep_names", "");

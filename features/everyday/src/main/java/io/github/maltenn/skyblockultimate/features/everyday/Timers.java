@@ -42,7 +42,7 @@ public final class Timers implements Feature {
     private static final String ID = "everyday.timers";
     public static final Setting<Boolean> TITLE = Setting.toggle(ID + ".title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
-    public static final Setting<Boolean> TENTHS = Setting.toggle(ID + ".tenths", true);
+    public static final Setting<Boolean> TENTHS = Setting.toggle(ID + ".tenths", true).more();
     public static final Setting<Boolean> ZERO_ALERT = Setting.toggle(ID + ".zero_alert", true);
     public static final Setting<Boolean> BEST_ALERT = Setting.toggle(ID + ".best_alert", true);
 

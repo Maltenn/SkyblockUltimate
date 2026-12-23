@@ -31,6 +31,8 @@ class TimeTowerTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
+        game.kernel().settings().set(TimeTower.CHAT, true);
+        game.kernel().settings().set(TimeTower.FULL_REPEAT_MINUTES, 30L);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("everyday.time_tower_")) events.add(id.value() + fields.get("charges"));
@@ -91,7 +93,7 @@ class TimeTowerTest {
         assertEquals(0L, values.get(TimeTower.FULL_IN).orElseThrow());
         assertTrue(values.get(TimeTower.NEXT_CHARGE).isEmpty());
         assertEquals("everyday.time_tower_full3", events.getLast());
-        assertTrue(game.alerts().containsAll(List.of("title Time Tower full", "sound WARNING",
+        assertTrue(game.alerts().containsAll(List.of("title Time Tower full", "sound BELL",
                 "chat [SBU] Time Tower: 3/3 charges, use one now (/cf)")));
         int total = events.size();
         advance(1799);
