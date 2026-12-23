@@ -17,6 +17,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
@@ -81,11 +82,28 @@ public final class SmoothSwapHook {
         return MenuTypes.isStorage(catalog, title);
     }
 
-    public static void predicted(Player player, ContainerInput input, List<ItemStack> before) {
+    private static boolean moves(ContainerInput input) {
+        return input == ContainerInput.QUICK_MOVE || input == ContainerInput.SWAP;
+    }
+
+    /** The menu's stacks before the game predicts the click, or null when nothing would glide. */
+    public static List<ItemStack> before(AbstractContainerMenu menu, ContainerInput input) {
         clickSeen = true;
+        if (service == null || !available() || service.duration() == 0 || !moves(input)) return null;
+        try {
+            List<ItemStack> stacks = new ArrayList<>(menu.slots.size());
+            for (var slot : menu.slots) stacks.add(slot.getItem().copy());
+            return stacks;
+        } catch (RuntimeException | LinkageError e) {
+            fail();
+            return null;
+        }
+    }
+
+    public static void predicted(Player player, ContainerInput input, List<ItemStack> before) {
         if (service == null || !available()) return;
         try {
-            if (service.duration() == 0 || (input != ContainerInput.QUICK_MOVE && input != ContainerInput.SWAP)) {
+            if (before == null || service.duration() == 0 || !moves(input)) {
                 if (owner != null) clear();
                 return;
             }

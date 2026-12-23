@@ -1,14 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.SmoothSwapHook;
-import java.util.List;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
-import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -25,13 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(MultiPlayerGameMode.class)
 abstract class MultiPlayerGameModeMixin implements ItemGuardHook.Applied {
-    // Vanilla has already copied these stacks for its packet diff, after the guard allowed input.
-    @Inject(method = "handleContainerInput", require = 0, locals = LocalCapture.CAPTURE_FAILSOFT,
-            at = @At(value = "INVOKE", shift = At.Shift.AFTER,
-                    target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"))
-    private void sbu$predicted(int id, int slot, int button, ContainerInput input, Player player, CallbackInfo ci,
-                               AbstractContainerMenu menu, NonNullList<Slot> slots, int size,
-                               @Coerce List<ItemStack> before) {
+    // Runs after the guard allowed the input. Vanilla's own copies are out of reach: its local variables
+    // cannot be read at this call.
+    @WrapOperation(method = "handleContainerInput", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V"))
+    private void sbu$predicted(AbstractContainerMenu menu, int slot, int button, ContainerInput input, Player player,
+                               Operation<Void> original) {
+        var before = SmoothSwapHook.before(menu, input);
+        original.call(menu, slot, button, input, player);
         SmoothSwapHook.predicted(player, input, before);
     }
 

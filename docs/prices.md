@@ -3800,8 +3800,8 @@ A second transfer starts at the moving picture. A merge leaves the original coun
 while only the incoming amount travels. Reduce motion stops movement.
 
 Only local predictions with one source and matching counts animate. Unknown menus, puzzles,
-the Storage overview, off-screen slots and ambiguous transfers stay still. The client uses
-vanilla's existing pre-click copies and keeps up to 128 moves until they land or the screen closes.
+the Storage overview, off-screen slots and ambiguous transfers stay still. The client compares
+the slots just before and after the game's own prediction and keeps up to 128 moves until they land or the screen closes.
 Check Smooth swap in `/sbu diagnostics` after opening an inventory with items and clicking.
 The optional playtest checks storage under menu scaling and rapid swaps.
 
