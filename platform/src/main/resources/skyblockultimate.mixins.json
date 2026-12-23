@@ -99,6 +99,7 @@
     "RecipeBookScreenMixin",
     "RecipeBookVisibleMixin",
     "CameraViewMixin",
+    "ScreenshotMixin",
     "ShulkerLookMixin",
     "DropSizeMixin",
     "HeldItemMixin",

@@ -166,6 +166,7 @@ final class DiagnosticsGather {
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         flag(result, "Camera views", CameraViewHook::applied);
         flag(result, "Social players", SocialPlayersHook::applied);
+        flag(result, "Screenshot clipboard", ScreenshotHook::available);
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Inventory parts", InventoryPartsHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);

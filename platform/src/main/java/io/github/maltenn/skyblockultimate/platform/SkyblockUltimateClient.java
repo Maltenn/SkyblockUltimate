@@ -456,6 +456,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             Styles.takeRequest(kernel.settings());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            stopping("screenshots", ScreenshotHook::close);
             // Each on its own: one that fails must not cost the player the others' data.
             stopping("playtest", playtest::shutdown);
             stopping("recording", recorder::shutdown);
@@ -593,6 +594,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
+        ScreenshotHook.install(services.screenshots());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
