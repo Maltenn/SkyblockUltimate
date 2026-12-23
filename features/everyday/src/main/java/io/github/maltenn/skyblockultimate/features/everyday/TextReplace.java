@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Place;
 import io.github.maltenn.skyblockultimate.api.text.TextRewrites.Rule;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -17,19 +18,21 @@ import java.util.stream.Collectors;
 @RegisterFeature(id = "everyday.text_replace")
 public final class TextReplace implements Feature, ModCommands.Command {
     private static final String HELP = "/sbu replace add [--anywhere] [--case] find => replacement"
-            + " | list [page] | remove/on/off <n> | where <n> <places> | test <text>";
+            + " | edit | list [page] | remove/on/off <n> | where <n> <places> | test <text>";
     private TextRewrites store;
+    private ListEditor editor;
 
     @Override
     public void activate(FeatureContext context) {
         store = context.service(TextRewrites.class);
+        editor = context.service(ListEditor.class);
         context.own(store.activate());
         context.own(context.service(ModCommands.class).add(context.featureId(), "replace", this));
     }
 
     @Override
     public List<String> suggest(String typed) {
-        return List.of("add ", "add --anywhere ", "add --case ", "list", "remove ", "on ", "off ", "where ", "test ");
+        return List.of("edit", "add ", "add --anywhere ", "add --case ", "list", "remove ", "on ", "off ", "where ", "test ");
     }
 
     @Override
@@ -39,6 +42,10 @@ public final class TextReplace implements Feature, ModCommands.Command {
         String rest = split < 0 ? "" : input.substring(split + 1).strip();
         var rules = new ArrayList<>(store.rules());
         switch (action) {
+            case "edit" -> {
+                if (!editor.open(new ReplaceList(store))) throw new IllegalArgumentException("The editor is not available");
+                return "";
+            }
             case "list" -> { return list(rules, rest); }
             case "test" -> {
                 if (rest.isEmpty() || rest.length() > 256) throw new IllegalArgumentException("Test 1–256 characters");
@@ -97,7 +104,7 @@ public final class TextReplace implements Feature, ModCommands.Command {
         throw new IllegalArgumentException("Check the number with /sbu replace list");
     }
 
-    private static Set<Place> places(String input) {
+    static Set<Place> places(String input) {
         var result = EnumSet.noneOf(Place.class);
         for (String word : input.strip().toLowerCase(Locale.ROOT).split("[, ]+")) {
             switch (word) {
@@ -113,7 +120,7 @@ public final class TextReplace implements Feature, ModCommands.Command {
         return result;
     }
 
-    private static String names(Set<Place> places) {
+    static String names(Set<Place> places) {
         return places.size() == Place.values().length ? "all" : places.stream().sorted()
                 .map(p -> p.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", "));
     }

@@ -88,8 +88,11 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     }
 
     private List<NavButton> shown() {
-        return settings.get(LAYOUT).equals("side") && settings.get(BUTTONS).isBlank()
-                ? book.buttons().stream().filter(b -> NavDefaults.SIDE.contains(b.id())).toList() : book.buttons();
+        return book.buttons().stream().filter(b -> shown(settings, b)).toList();
+    }
+
+    static boolean shown(Settings settings, NavButton button) {
+        return !settings.get(LAYOUT).equals("side") || !settings.get(BUTTONS).isBlank() || NavDefaults.SIDE.contains(button.id());
     }
 
     @Override public String layout() { return settings.get(LAYOUT); }

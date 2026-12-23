@@ -171,3 +171,4 @@ hide chest notices > everyday.chat_filter
 hide tool warnings > everyday.chat_filter
 where chest notices go > everyday.chat_filter
 where tool warnings go > everyday.chat_filter
+edit to do list > everyday.todos

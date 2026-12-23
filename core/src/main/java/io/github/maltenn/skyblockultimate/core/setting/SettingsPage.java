@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
@@ -282,6 +283,20 @@ public final class SettingsPage {
     public void setKeys(Runnable value) {
         keys = value;
         sheet.relayout();
+    }
+
+    private java.util.function.Predicate<String> isList = id -> false;
+    private Consumer<String> openList = id -> { };
+
+    /**
+     * Settings that hold a list of the player's show Edit in place of their raw text.
+     *
+     * @param open what Edit does, given the setting's id
+     */
+    public void setLists(java.util.function.Predicate<String> is, Consumer<String> open) {
+        isList = Objects.requireNonNull(is);
+        openList = Objects.requireNonNull(open);
+        rebuild(false);
     }
 
     /** The button that opens the command key editor, for tests. */
@@ -1040,6 +1055,10 @@ public final class SettingsPage {
     /** The control for one setting, sized for a row (design-language.md 4.2: row-tall). */
     @SuppressWarnings("unchecked")
     private Component makeControl(Setting<?> setting, String label) {
+        String id = setting.id().value();
+        if (isList.test(id)) {
+            return new Button("Edit", () -> openList.accept(id));
+        }
         return switch (setting.kind()) {
             case TOGGLE -> {
                 Setting<Boolean> s = (Setting<Boolean>) setting;

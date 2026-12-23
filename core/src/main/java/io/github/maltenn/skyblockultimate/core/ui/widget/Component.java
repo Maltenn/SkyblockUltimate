@@ -184,6 +184,10 @@ public abstract class Component {
         return false;
     }
 
+    /** Called after the keyboard focus moved from here to somewhere else. */
+    protected void onBlur() {
+    }
+
     /** Asks the screen to record its draw list again. */
     public void repaint() {
         UiRoot root = root();

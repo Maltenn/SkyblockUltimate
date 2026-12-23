@@ -1,0 +1,209 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.features.combat.PlayerTags;
+import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.features.everyday.Radial;
+import io.github.maltenn.skyblockultimate.features.everyday.Todos;
+import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
+import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.Minecraft;
+
+/** The player's own lists in their editor, by keyboard and from the settings, at GUI scale 2 and 4. */
+final class ListsGameTest {
+    private static final List<Setting<String>> SAVED = List.of(Todos.TASKS, WarpAlias.CUSTOM, WarpAlias.OFF, QuickNav.BUTTONS,
+            Radial.SLICES, PlayerTags.ENTRIES);
+    private final ClientGameTestContext context;
+    private final SkyblockUltimateClient mod;
+    private final BiConsumer<String, Boolean> check;
+
+    ListsGameTest(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
+        this.context = context;
+        this.mod = mod;
+        this.check = check;
+    }
+
+    void run() {
+        int scale = client(() -> Minecraft.getInstance().options.guiScale().get());
+        var rules = client(() -> {
+            mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
+            mod.kernel().features().refresh();
+            return mod.services().textRewrites().rules();
+        });
+        var sent = new CopyOnWriteArrayList<String>();
+        var gate = client(() -> {
+            var sink = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return sink;
+        });
+        Subscription watch = null;
+        try {
+            byKeyboard();
+            for (String command : List.of("todo add runs Dungeon runs", "todo count runs 5", "todo on runs dungeon.run_finished floor=F7",
+                    "todo only runs dungeon_hub", "todo add minions Collect minions", "todo reset minions hours 12",
+                    "todo chat minions you collected", "alias add zz warp garden", "alias off crypts", "nav label pets My pets",
+                    "tag Friend carry, owes 2m", "tag Friend colour aqua", "tag OldGuild sells flowers",
+                    "replace add red apple => &aPear", "replace add Superior Dragon => SUP", "replace off 2")) command(command);
+            watch = client(() -> AliasHost.observeForTest(sent::add));
+            sent.clear();
+            for (int size : new int[] {4, 2}) {
+                scale(size);
+                shot("todo", size, 1);
+                shot("alias", size, 0);
+                shot("nav", size, 10);
+                shot("radial", size, 2);
+                shot("tag", size, 0);
+                shot("replace", size, 0);
+            }
+            scale(4);
+            refusal();
+            fromTheSettings();
+            check.accept("the lists send nothing " + sent, sent.stream().allMatch(c -> c.startsWith("sbu ")));
+        } finally {
+            Subscription open = watch;
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                if (open != null) open.close();
+                mod.commandKeys().sender.sink = gate;
+                SAVED.forEach(settings()::reset);
+                mod.services().textRewrites().save(rules);
+            });
+            scale(scale);
+        }
+    }
+
+    /** Nothing but keys: the first task, a change and a move. */
+    private void byKeyboard() {
+        scale(4);
+        context.runOnClient(c -> SAVED.forEach(settings()::reset));
+        open("todo");
+        check.accept("an empty list asks for the first entry", client(() -> page().adding()));
+        context.takeScreenshot("sbu-lists-empty-4");
+        type(InputConstants.KEY_D, InputConstants.KEY_I, InputConstants.KEY_G, InputConstants.KEY_RETURN);
+        tab("New");
+        type(InputConstants.KEY_RETURN, InputConstants.KEY_F, InputConstants.KEY_E, InputConstants.KEY_D, InputConstants.KEY_RETURN);
+        check.accept("two tasks by keyboard " + tasks(), tasks().contains("dig") && tasks().contains("fed"));
+        tab("Up");
+        type(InputConstants.KEY_RETURN);
+        check.accept("a task moves up " + tasks(), tasks().indexOf("fed") < tasks().indexOf("dig"));
+        tab("Delete");
+        type(InputConstants.KEY_RETURN);
+        check.accept("delete asks first", tasks().contains("fed"));
+        context.takeScreenshot("sbu-lists-sure-4");
+        type(InputConstants.KEY_RETURN);
+        check.accept("then deletes " + tasks(), !tasks().contains("fed") && tasks().contains("dig"));
+        // Half typed when the screen closes.
+        tab("Times");
+        type(InputConstants.KEY_END, InputConstants.KEY_2, InputConstants.KEY_ESCAPE);
+        check.accept("closing keeps the last field " + tasks(), tasks().contains("12") && client(() -> screen() == null));
+        context.runOnClient(c -> settings().reset(Todos.TASKS));
+    }
+
+    private void refusal() {
+        open("radial");
+        context.runOnClient(c -> page().select(1));
+        tab("Name");
+        type(InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE, InputConstants.KEY_BACKSPACE);
+        check.accept("wrong input says why", client(() -> page().message().startsWith("Not saved: ")));
+        context.takeScreenshot("sbu-lists-refused-4");
+    }
+
+    private void fromTheSettings() {
+        context.runOnClient(c -> c.gui.setScreen(new SettingsScreen(mod.kernel(), mod.hud(), "everyday.todos")));
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-lists-settings-4");
+        boolean pressed = client(() -> {
+            var root = ((SettingsScreen) screen()).root();
+            var edit = find(root.focusOrder());
+            if (edit == null) return false;
+            var at = new PointerEvent(edit.bounds().centerX(), edit.bounds().centerY(), PointerEvent.LEFT, 0);
+            root.pointerDown(at);
+            root.pointerUp(at);
+            return true;
+        });
+        context.waitTicks(5);
+        check.accept("Edit in the settings opens the list", pressed && client(() -> screen() instanceof ListScreen));
+        type(InputConstants.KEY_ESCAPE);
+        check.accept("and closing it returns there", client(() -> screen() instanceof SettingsScreen));
+    }
+
+    private static Component find(List<Component> all) {
+        return all.stream().filter(c -> c.label().equals("Edit")).findFirst().orElse(null);
+    }
+
+    private void shot(String word, int size, int entry) {
+        open(word);
+        check.accept("/sbu " + word + " edit opens its list", client(() -> screen() instanceof ListScreen));
+        context.runOnClient(c -> page().select(entry));
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-lists-" + word + "-" + size);
+    }
+
+    private void open(String word) {
+        command(word + " edit");
+        context.waitTicks(5);
+    }
+
+    private void command(String text) {
+        context.runOnClient(c -> c.getConnection().sendCommand("sbu " + text));
+        context.waitTicks(3);
+    }
+
+    private void tab(String label) {
+        for (int i = 0; i < 25; i++) {
+            if (label.equals(client(() -> page().uiRoot().focused() == null ? "" : page().uiRoot().focused().label()))) return;
+            type(InputConstants.KEY_TAB);
+        }
+        check.accept("Tab reaches " + label, false);
+    }
+
+    private void type(int... keys) {
+        for (int key : keys) {
+            context.getInput().pressKey(key);
+            context.waitTicks(2);
+        }
+    }
+
+    private String tasks() {
+        return client(() -> settings().get(Todos.TASKS));
+    }
+
+    private Settings settings() {
+        return mod.kernel().settings();
+    }
+
+    private ListPage page() {
+        return ((ListScreen) screen()).page();
+    }
+
+    private static net.minecraft.client.gui.screens.Screen screen() {
+        return Minecraft.getInstance().gui.screen();
+    }
+
+    private void scale(int value) {
+        context.runOnClient(c -> {
+            c.options.guiScale().set(value);
+            c.resizeGui();
+        });
+        context.waitTicks(3);
+    }
+
+    private <T> T client(Supplier<T> read) {
+        return context.computeOnClient(c -> read.get());
+    }
+}

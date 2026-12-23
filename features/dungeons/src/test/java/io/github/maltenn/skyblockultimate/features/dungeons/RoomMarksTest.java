@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -34,7 +35,7 @@ class RoomMarksTest {
     private int watches;
     private Vec3 target, aimed;
     private boolean sneaking;
-    private MarkList opened;
+    private EditList opened;
 
     private static BlockArea column(int cell) {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
@@ -73,7 +74,7 @@ class RoomMarksTest {
             }
         });
         game.services().modCommands().installClipboard(() -> clipboard, s -> clipboard = s);
-        game.services().installMarkEditor(list -> {
+        game.services().installListEditor(list -> {
             opened = list;
             return true;
         });
@@ -381,12 +382,13 @@ class RoomMarksTest {
         assertEquals("", command("edit"));
         assertEquals("Andesite", opened.title());
         var entries = opened.entries();
-        assertEquals(List.of("Mine", "Found"), entries.stream().map(MarkList.Entry::group).toList());
+        assertEquals(List.of("Mine", "Found"), entries.stream().map(EditList.Entry::group).toList());
         assertEquals("Found 2 times", entries.getLast().detail());
         String id = entries.getFirst().id();
         for (var change : List.of(List.of("label", "Second"), List.of("kind", "lever"), List.of("shape", "flat"),
-                List.of("size", "large"), List.of("color", "ff0000"), List.of("pack", "Route"), List.of("shape", "cone"),
-                List.of("color", "red?"))) opened.set(id, change.getFirst(), change.getLast());
+                List.of("size", "large"), List.of("color", "ff0000"), List.of("pack", "Route"))) opened.set(id, change.getFirst(), change.getLast());
+        for (var wrong : List.of(List.of("shape", "cone"), List.of("color", "red?")))
+            assertThrows(IllegalArgumentException.class, () -> opened.set(id, wrong.getFirst(), wrong.getLast()));
         assertTrue(settings.get(RoomMarks.SAVED).contains("|own|Second|Route|FF0000|flat|large"));
         opened.set(entries.getLast().id(), "label", "no");
         opened.show("Found", false);

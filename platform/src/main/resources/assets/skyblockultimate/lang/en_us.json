@@ -970,7 +970,7 @@
   "skyblockultimate.setting.performance.smooth_teleport.duration": "Glide duration (ms)",
   "skyblockultimate.setting.performance.smooth_teleport.etherwarp": "Include Etherwarp",
   "skyblockultimate.feature.everyday.text_replace": "Text replacements",
-  "skyblockultimate.feature.everyday.text_replace.desc": "Change words you see in chat, tooltips and more, with /sbu replace. Only on your screen.",
+  "skyblockultimate.feature.everyday.text_replace.desc": "Change words you see in chat, tooltips and more, with /sbu replace edit. Only on your screen.",
   "skyblockultimate.feature.everyday.chat_motion": "Chat motion",
   "skyblockultimate.feature.everyday.chat_motion.desc": "New lines slide into place and the chat opens smoothly.",
   "skyblockultimate.setting.everyday.chat_motion.messages": "New messages",
