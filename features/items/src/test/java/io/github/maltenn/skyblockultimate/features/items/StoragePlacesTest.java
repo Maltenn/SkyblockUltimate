@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
@@ -49,6 +50,7 @@ class StoragePlacesTest {
     private ReplayHarness game;
     private ClientMenus.Model screen;
     private long now = 1_000 * HOUR;
+    private Vec3 feet = new Vec3(0.5, 64.5, 0.5);
     private int server;
     private List<SkyblockItem> held = List.of();
     private ValuePublisher<SackStock> sacks;
@@ -64,7 +66,7 @@ class StoragePlacesTest {
         game.services().setInventory(match -> held.stream().anyMatch(match));
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
-            @Override public Optional<Vec3> feet() { return Optional.of(new Vec3(0.5, 64.5, 0.5)); }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
         });
         game.kernel().services().register(ClientMenus.class, (owner, opened) -> {
             screen = opened;
@@ -309,6 +311,32 @@ class StoragePlacesTest {
         assertEquals(9, page("Island chests").rows().size());
         screen.search("diamon");
         assertEquals(7, page("Island chests").rows().size(), "other words start short again");
+    }
+
+    @Test
+    void theSameWordsAgainMeasureFromWhereThePlayerStandsNow() {
+        everywhere();
+        search("diamond");
+        assertTrue(lines("Island chests").getFirst().contains("|3 blocks away|"));
+        screen.closed();
+        feet = new Vec3(12.5, 64.5, 0.5);
+        search("diamond");
+        assertEquals(List.of("Diamond|×5|0 blocks away|8d|Outline the chest", "Diamond|×70|9 blocks away|now|Outline the chest"),
+                lines("Island chests"));
+    }
+
+    @Test
+    void newPricesDoNotEmptyTheOpenView() {
+        everywhere();
+        search("diamond");
+        var before = titles();
+        game.prices().npc("DIAMOND", 16);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        for (int i = 0; i < 20; i++) {
+            screen.tick();
+            assertEquals(before, titles(), "tick " + i);
+        }
+        assertTrue(all().summary().contains("12.7k"), all().summary());
     }
 
     @Test

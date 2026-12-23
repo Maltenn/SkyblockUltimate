@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.features.everyday.CustomProfit;
 import org.junit.jupiter.api.Test;
@@ -70,5 +73,21 @@ class BudgetTest {
         }
         assertEquals(List.of(), Budget.over(shares), "Over budget. Do the cheap checks first (island, setting, "
                 + "distance), read text once with TextMemo, publish only what changed: docs/own-cost.md");
+    }
+
+    /** One pause of the machine is nobody's fault; what is slow in every round, or wasteful, still counts. */
+    @Test
+    void aPauseInOneRoundIsNotOverBudgetButSlowWorkIs() {
+        var ok = round(100_000, 100_000);
+        var paused = round(100_000, 9_000_000);
+        assertEquals(List.of(), Budget.over(Bench.fastest(List.of(ok, ok, paused))));
+        assertEquals(List.of(), Budget.over(Bench.fastest(List.of(paused, ok, ok))));
+        assertEquals(List.of("test.b, each \"fact scoreboard\": 3000.0 us of 200, 1,000 bytes of 8,000"),
+                Budget.over(Bench.fastest(List.of(paused, paused, paused))));
+    }
+
+    private static Bench.Shares round(long a, long b) {
+        return new Bench.Shares(Map.of("fact scoreboard", 3L), Map.of("fact scoreboard", List.of(
+                new CostMeter.Cost(Id.of("test.a"), 3, a, 3_000), new CostMeter.Cost(Id.of("test.b"), 3, b, 3_000))));
     }
 }

@@ -141,6 +141,10 @@ class PlayerListsTest {
         list.show("Ready-made", false);
         assertFalse(settings.get(WarpAlias.BUILT_IN));
         assertFalse(entry(list, "crypt").shown());
+
+        list.set("crypt", "on", "false");
+        String own = list.add(Map.of("name", "crypt", "target", "warp hub"));
+        assertTrue(entry(list, own).on(), "a new one works at once");
     }
 
     @Test

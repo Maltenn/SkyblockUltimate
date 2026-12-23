@@ -370,7 +370,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-noise | Contest payout, Nucleus and spade messages in fewer lines | SH/SBO | done | med | M | done | PR #1192, #1179. In `everyday.chat_compact` (contest rewards, Nucleus) and `everyday.chat_filter` (Metal Detector finds and spade messages, off by default). Live check pending. |
 | chat-arachne | Quiet Arachne chatter outside her Sanctuary | SH | missing | low | S | done | #1201. Merged in PR #1205 (2026-12-23). 1/4 to 3/4 Calling and final blow lines need a recording. |
 | chat-radio | Filter Blazetekk radio strength, loss and interference lines | SO | missing | med | S | done | #1202. Merged in PR #1205 (2026-12-23).  |
-| chat-viewstash | Complete the stash type when typing /viewstash | SH/SB | missing | low | S | next | Brief ready 2026-12-23 04:47 (G:\sbu-manager\briefs\chat-viewstash.md). From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Input handling: needs the client game test. |
+| chat-viewstash | Complete the stash type when typing /viewstash | SH/SB | missing | low | S | claude | #1226, started 2026-12-23 05:44. Brief ready 2026-12-23 04:47 (G:\sbu-manager\briefs\chat-viewstash.md). From docs/research/parity-gaps.md, added 2026-12-23 04:15 to keep the queue full. Input handling: needs the client game test. |
 
 ### Items & inventory
 
@@ -479,7 +479,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | done | #498, PR #518; needs recording. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | done | PR #775 (2026-12-21), #767, `items.bazaar_flip`. Needs recording: tax semantics of claim and Sold lines. Behind Skysoft on cost carried through crafting. Promoted 2026-12-21 15:45 to keep 10 queued (no input handling, no UI styling); brief written 2026-12-21 16:10. Session and total, built on bz-order-history, tax included. |
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | done | #861, done: PR #869 (manager run 2026-12-22 00:02, batch 2); needs a live recording |
-| price-coral-fish | Missing fish in the Coral collection by lowest price | SH | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
+| price-coral-fish | Missing fish in the Coral collection by lowest price | SH | missing | low | M | claude | #1225, started 2026-12-23 05:44. From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
 
 ### Slayers
 
@@ -944,7 +944,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-stocks | Stock exchange and Stonks information | SH | done | low | M | done | PR #1091 (#1081). `items.stonks`. No live check until Stock Exchange runs; last rank and position lines are UNVERIFIED. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
 | diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | done | #727, merged in PR #733 (2026-12-21 13:58); needs recording. #727. Started 2026-12-21 13:03. Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
-| event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | missing | low | M | next | From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
+| event-witch-stew | Ingredients still needed for uneaten stews, against sacks | SH | missing | low | M | claude | #1224, started 2026-12-23 05:44. From docs/research/parity-gaps.md, added 2026-12-23 04:55 to keep the queue full. Needs a recording. |
 
 ### Waypoints & navigation
 
