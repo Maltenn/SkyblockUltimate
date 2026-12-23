@@ -4237,6 +4237,16 @@ reference mod reads this menu.
 
 Ingredients run from `Requires:` to a blank line or the last line. SkyHanni reads one line only, so a longer
 block and amounts such as `x1,024` are our reading. Any other last line means ingredients are missing.
+### Coral's Fish Family
+
+Read in SkyHanni CoralFishHelper.kt (`misc.coral.fish.*`). A missing fish is a gray dye (the item, not its lore).
+The backwards name is Frog the Fish, `GORF_THE_FISH` in Skysoft's items.json. Needs a recording.
+
+| Pattern | Confidence | Example |
+| --- | --- | --- |
+| `menu.coral_fish` | observed | `(1/31) Fish Family`, `(15/31) Fish Family` |
+| `lore.coral_fish.shown` | observed | `Fish Shown: 15/31`, in slot 4 |
+| `lore.coral_fish.name` | observed | `Nope the Fish`, `Herring the Fish`, `hsiF ehT gorF`; an item name |
 
 ### Island NPCs
 

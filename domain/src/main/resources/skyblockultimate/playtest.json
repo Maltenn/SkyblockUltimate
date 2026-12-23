@@ -5919,6 +5919,25 @@
           "optional": true
         },
         {
+          "id": "coral_fish",
+          "title": "Coral's Fish Family",
+          "where": "Galatea, at Coral",
+          "todo": [
+            "Open Coral's Fish Family menu and hover a missing fish",
+            "Click a priced fish in the list, then come back",
+            "Show her a fish you own, if you have one"
+          ],
+          "judge": [
+            "Missing fish are gray dyes, and the count is right",
+            "Cheapest first; fish without a price last",
+            "The click opens an auction search for that fish",
+            "A fish you own says Owned, and leaves once shown"
+          ],
+          "features": ["price-coral-fish"],
+          "enable": ["items.coral_fish"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",

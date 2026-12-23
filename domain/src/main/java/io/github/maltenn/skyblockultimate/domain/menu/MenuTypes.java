@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
 import io.github.maltenn.skyblockultimate.api.item.CityProjectPatterns;
+import io.github.maltenn.skyblockultimate.api.item.CoralFishPatterns;
 import io.github.maltenn.skyblockultimate.api.item.IslandNpcPatterns;
 import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.RelayPatterns;
@@ -47,6 +48,8 @@ public final class MenuTypes {
             observed("enchanted_clock", "SkyHanni EnchantedClockHelper.kt", "Enchanted Time Clock", "Enchanted Time Clock"),
             observed("witches_stew", "SkyHanni StewHelper.kt event.year-of-the-witch.stew-inventory", "Witches Stew", "Witches Stew"),
             observed("island_npcs", "SkyHanni HighlightPlaceableNpcs.kt", "Island NPCs", "Island NPCs"),
+            observed("coral_fish", "SkyHanni CoralFishHelper.kt misc.coral.fish.inventory",
+                    "\\((?<detail>\\d+/\\d+)\\) Fish Family", "(1/31) Fish Family", "(15/31) Fish Family"),
             observed("network_relay", "SkyHanni TiaRelayHelper.kt", ".*Network Relay.*", "Network Relay"),
             /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",
@@ -252,6 +255,9 @@ public final class MenuTypes {
         catalog.observed(
                 "SkyHanni HighlightPlaceableNpcs.kt stranded.highlightplacement.clicktospawn (pattern only, no example strings)",
                 IslandNpcPatterns.SPAWN);
+        catalog.observed("SkyHanni CoralFishHelper.kt misc.coral.fish.shown", CoralFishPatterns.SHOWN);
+        catalog.observed("SkyHanni CoralFishHelper.kt misc.coral.fish.name.colorless; Skysoft items.json (GORF_THE_FISH)",
+                CoralFishPatterns.NAME);
         catalog.observed("SkyHanni TiaRelayHelper.kt", RelayPatterns.HEAR, RelayPatterns.DONE);
         catalog.observed("SkyHanni StewHelper.kt event.year-of-the-witch.stew-item", StewPatterns.ITEM);
         catalog.observed("SkyHanni StewHelper.kt", StewPatterns.REQUIRES, StewPatterns.EATEN, StewPatterns.READY);
