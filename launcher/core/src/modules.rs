@@ -76,6 +76,7 @@ pub enum Skipped {
     ModulesOff { id: String },
     NeedsSignIn { id: String },
     NeedsSupporter { id: String },
+    Missing { id: String, needs: String },
     Incompatible { id: String, needs: String, requirement: String, found: Option<String> },
 }
 
@@ -129,8 +130,17 @@ pub fn select(
             .iter()
             .filter_map(|f| semver::Version::parse(&f.version).ok().map(|v| (f.id.as_str(), v)))
             .collect();
+        let present: BTreeSet<&str> = candidates.iter().map(|f| f.id.as_str()).collect();
         let mut dropped = BTreeSet::new();
         for f in &candidates {
+            // Better without it than a game that does not start.
+            if f.optional
+                && let Some(missing) = f.needs.iter().find(|id| !present.contains(id.as_str()))
+            {
+                out.skipped.push(Skipped::Missing { id: f.id.clone(), needs: missing.clone() });
+                dropped.insert(f.id.clone());
+                continue;
+            }
             for (dep, req) in &f.requires {
                 let req_parsed = semver::VersionReq::parse(req).expect("validated");
                 let found = versions.get(dep.as_str());
@@ -186,6 +196,7 @@ mod tests {
             default_on: id != "iris",
             access: if kind == Kind::Module { Access::SignedIn } else { Access::Public },
             requires: requires.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect(),
+            needs: vec![],
         }
     }
 
@@ -261,5 +272,24 @@ mod tests {
             entry("fabric-api", Kind::Dependency, "0.169.4", &[]),
         ]);
         assert!(matches!(select(&m, &Choices::default(), &NoAccess), Err(SelectError::Broken { .. })));
+    }
+
+    #[test]
+    fn a_performance_mod_stays_out_without_the_one_it_needs() {
+        let mut iris = entry("iris", Kind::Performance, "1.9.0+mc26.4", &[]);
+        iris.optional = true;
+        iris.needs = vec!["sodium".into()];
+        iris.default_on = true;
+        let mut sodium = entry("sodium", Kind::Performance, "mc26.4-0.7.0-fabric", &[]);
+        sodium.optional = true;
+        sodium.default_on = true;
+        let m = manifest(vec![entry("skyblockultimate", Kind::Mod, "0.1.0", &[]), sodium, iris]);
+        let ids = |s: &Selection| s.install.iter().map(|x| x.file.id.clone()).collect::<Vec<_>>();
+        let both = select(&m, &Choices::default(), &NoAccess).unwrap();
+        assert_eq!(ids(&both), ["skyblockultimate", "sodium", "iris"]);
+        let off = Choices { enabled: [("sodium".to_string(), false)].into(), modules: true };
+        let one = select(&m, &off, &NoAccess).unwrap();
+        assert_eq!(ids(&one), ["skyblockultimate"]);
+        assert!(one.skipped.contains(&Skipped::Missing { id: "iris".into(), needs: "sodium".into() }));
     }
 }

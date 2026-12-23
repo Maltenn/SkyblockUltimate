@@ -25,6 +25,8 @@ let picked = "overhaul"; // on the first page; "" while the player's own mix sta
 let step = 0; // 0 the looks, then one per part, then the last page
 let typing = false;
 let playing = false;
+let opening = false;
+let unsaved = ""; // why the last style could not be left for the game
 let redraw = () => {};
 
 const copy = (s) => ({ look: s.look, values: { ...s.values } });
@@ -35,8 +37,18 @@ const read = (text) => table.read(text, (look) => starts[look].values);
 function button(text, cls, action) {
   const b = el("button", `bt ${cls}`, text);
   b.type = "button";
+  if (typeof text === "string") b.dataset.key = text;
   b.addEventListener("click", action);
   return b;
+}
+
+/** Puts a new page up. The keyboard stays where it was, or goes to the way on when that is gone. */
+function turnTo(...content) {
+  const key = page.contains(document.activeElement) && (document.activeElement.dataset.key || "?");
+  page.replaceChildren(...content);
+  if (!key) return;
+  const same = page.querySelector(`[data-key="${CSS.escape(key)}"]:not(:disabled)`);
+  (same || page.querySelector(".hero")).focus();
 }
 
 /** Arrow keys move through a group of choices, as they do in the game. */
@@ -69,28 +81,36 @@ async function load() {
     current = null;
   }
   const mine = saved.find((s) => table.write(s.style) === current);
-  label.textContent = !current ? "Pick one" : NAMES[lookOf(current)] || mine?.name || "Your mix";
+  label.textContent = !current ? state.current ? state.current.name || "Your mix" : "Pick one" : NAMES[lookOf(current)] || mine?.name || "Your mix";
 }
 
 async function open() {
+  if (opening || !page.hidden) return;
+  opening = true;
   await load();
+  opening = false;
+  unsaved = "";
   style = current ? read(current) : copy(starts.overhaul);
   picked = current ? lookOf(current) || "" : "overhaul";
   step = 0;
   main.hidden = true;
   page.hidden = false;
   draw(true);
+  page.querySelector('.column[aria-checked="true"]').focus();
 }
 
 async function close() {
   if (step > 0) await keep();
+  if (page.hidden) return;
   page.hidden = true;
   main.hidden = false;
+  if (step > 0 && unsaved) window.show(`Your look wasn't saved. ${unsaved}`, "bad");
   document.getElementById("look-open").focus();
 }
 
 /** Leaves the style for the game's next start. */
 async function keep() {
+  unsaved = "";
   if (code() === current) return;
   const now = code();
   try {
@@ -98,7 +118,7 @@ async function keep() {
     current = now;
     label.textContent = NAMES[lookOf(now)] || "Your mix";
   } catch (e) {
-    page.querySelector(".said")?.replaceChildren(String(e));
+    unsaved = String(e);
   }
 }
 
@@ -128,6 +148,7 @@ function looks() {
     const frame = el("div", "frame");
     const col = el("button", "bt column", el("b", "", NAMES[look] || mixName()), frame);
     col.type = "button";
+    col.dataset.key = look || "mix";
     col.setAttribute("role", "radio");
     col.setAttribute("aria-checked", String(look === picked));
     col.addEventListener("click", () => {
@@ -136,7 +157,6 @@ function looks() {
       style = copy(starts[look]);
       looks();
       redraw();
-      page.querySelector('.column[aria-checked="true"]').focus();
     });
     frames.push([frame, look ? starts[look] : mix]);
     cols.append(col);
@@ -145,7 +165,7 @@ function looks() {
   const tease = el("div", "frame tease");
   const custom = button("", "custom", () => go(1));
   custom.append(tease, el("span", "grow", el("b", "", "Customize"), el("small", "", picked ? `Start from ${NAMES[picked]}` : "Change anything you like")), icon("right"));
-  page.replaceChildren(el("div", "sf sheet-page",
+  turnTo(el("div", "sf sheet-page",
     head("Your look"), cols, el("div", "under", said, codeBox((read) => {
       style = read;
       picked = lookOf(code()) || "";
@@ -167,6 +187,7 @@ const mixName = () => saved.find((one) => table.write(one.style) === code())?.na
 function savedRow() {
   if (!saved.length) return "";
   const row = el("div", "saved", el("span", "muted", "Saved"));
+  row.addEventListener("wheel", (e) => { row.scrollLeft += e.deltaY; }, { passive: true });
   for (const one of saved) {
     const b = button(one.name, "small-key", () => {
       style = copy(one.style);
@@ -175,6 +196,7 @@ function savedRow() {
       redraw();
     });
     b.setAttribute("aria-pressed", String(table.write(one.style) === code()));
+    b.dataset.key = `saved/${one.name}`;
     row.append(b);
   }
   return row;
@@ -185,15 +207,21 @@ function codeBox(done) {
   box.placeholder = "Have a code? Paste it";
   box.spellcheck = false;
   box.setAttribute("aria-label", "Paste a style code");
+  let line = "";
   box.addEventListener("input", () => {
-    box.classList.remove("bad");
+    const said = page.querySelector(".said");
+    if (box.classList.contains("bad")) {
+      box.classList.remove("bad");
+      said.textContent = line;
+    }
     if (!box.value.trim()) return;
     try {
       done(read(box.value));
     } catch (e) {
       if (!(e instanceof BadCode)) throw e;
       box.classList.add("bad");
-      page.querySelector(".said").textContent = `${e.message}.`;
+      line = said.textContent;
+      said.textContent = `${e.message}.`;
     }
   });
   return box;
@@ -217,6 +245,7 @@ function turnTease(frame) {
 /* ---- the tour ---- */
 function head(title, ...more) {
   const x = button(icon("close"), "square small", close);
+  x.dataset.key = "close";
   x.setAttribute("aria-label", "Close");
   return el("div", "panel-head", el("h2", "", title), ...more, x);
 }
@@ -246,6 +275,7 @@ function tour(turned) {
     const b = el("button", i + 1 === step ? "on" : i + 1 < step ? "past" : "");
     b.type = "button";
     b.title = p.name;
+    b.dataset.key = `part/${p.id}`;
     b.setAttribute("aria-label", p.name);
     b.addEventListener("click", () => go(i + 1));
     return b;
@@ -256,8 +286,9 @@ function tour(turned) {
     const changed = ids.some((id) => style.values[id] !== start[id]);
     const before = () => wear({ ...style.values, ...Object.fromEntries(ids.map((id) => [id, start[id]])) });
     const compare = button("Hold to compare", "quiet", () => {});
-    for (const e of ["pointerdown", "keydown"]) compare.addEventListener(e, before);
-    for (const e of ["pointerup", "pointerleave", "keyup"]) compare.addEventListener(e, () => wear(style.values));
+    compare.addEventListener("pointerdown", before);
+    compare.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") before(); });
+    for (const e of ["pointerup", "pointerleave", "keyup", "blur"]) compare.addEventListener(e, () => wear(style.values));
     const reset = button("Reset", "quiet", () => keepValues(Object.fromEntries(ids.map((id) => [id, start[id]]))));
     compare.disabled = reset.disabled = !changed;
     side.append(el("div", "tools", compare, reset));
@@ -265,9 +296,7 @@ function tour(turned) {
   side.append(el("div", "foot-row", button("Back", "", () => go(step - 1)), ...(last ? [button("Done", "hero grow", close)]
     : [button("Finish", "", () => go(steps.length + 1)), button("Next", "hero grow", () => go(step + 1))])));
 
-  const focus = turned ? null : document.activeElement?.dataset?.key;
-  page.replaceChildren(frame, side);
-  if (focus) page.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus();
+  turnTo(frame, side);
   redraw = () => {
     wear(style.values);
     pictures.forEach((draw) => draw());
@@ -352,7 +381,7 @@ function finished() {
       getSelection().selectAllChildren(field);
     }
   });
-  return [el("p", "said", playing ? "Your game shows it the next time it starts." : "Your game starts like this."),
+  return [el("p", unsaved ? "said bad" : "said", unsaved ? `Not saved. ${unsaved}` : playing ? "Your game shows it the next time it starts." : "Your game starts like this."),
     el("div", "setting", el("span", "", "Send it to a friend"), field, share),
     el("p", "muted small-text", "In the game, /sbu style saves it by name and /sbu tour opens this again.")];
 }
@@ -373,7 +402,7 @@ async function world() {
 }
 
 const [builder, codes] = await Promise.all([json("style-builder"), json("looks")]);
-table = new StyleCode(builder.code);
+table = new StyleCode(builder);
 steps = parts(builder);
 starts = Object.fromEntries(Object.entries(codes).map(([look, c]) => [look, table.read(c)]));
 document.getElementById("look-open").addEventListener("click", open);

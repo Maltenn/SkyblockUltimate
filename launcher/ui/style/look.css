@@ -17,6 +17,7 @@
 .bt.column[aria-checked="true"] .frame { filter: none; }
 .under { display: flex; align-items: center; gap: 8rem; min-height: 14rem; }
 .said { flex: 1; font-size: 7rem; color: var(--soft); }
+.said.bad { color: var(--danger); }
 .code-in { width: 118rem; padding: 3rem 6rem; font-size: 6rem; color: var(--ink); user-select: text; -webkit-user-select: text; }
 .code-in::placeholder { color: var(--muted); }
 .code-in.bad { box-shadow: inset 1rem 1rem #070818, inset -1rem -1rem #2b3060, 0 0 0 1rem var(--danger); }
