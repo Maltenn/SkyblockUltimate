@@ -253,4 +253,15 @@ class GardenToolsTest {
         play(PORTAL, 94f / 63);
         assertEquals(2, stopped.size());
     }
+
+    @Test void aKillBeforeTheFirstProfileIdCounts() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "garden", null));
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
+        kills(2);
+        chat("Profile ID: " + PROFILE);
+        assertEquals(2L, values.get(Mantid.STACKS).orElseThrow());
+        chat("Profile ID: 12345678-1234-1234-1234-123456789ab2");
+        assertEquals(0L, values.get(Mantid.STACKS).orElseThrow());
+    }
 }
