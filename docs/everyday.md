@@ -1867,6 +1867,9 @@ a ping draw attention to an offer even with chat closed. The movable **Confirm**
 at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
 countdown. When the question is missing, it uses the latest NPC name and text from
 the last four non-prompt lines, shortened to 48 characters, or the offer type.
+For a pickup prompt, a nearby Abiphone header supplies the caller's name. It can arrive after
+the first ring and update the open card. Without a name the card says Call. Further rings from
+the same caller keep the original deadline. Hoppity shares one ping with the call warning.
 A newer prompt replaces the card and alerts again. An identical line within three
 seconds of opening, after the same question, leaves the timer and count alone.
 

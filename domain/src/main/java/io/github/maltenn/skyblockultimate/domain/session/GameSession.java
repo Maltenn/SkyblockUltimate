@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.PayoutPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.StarlynPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -171,6 +173,13 @@ public final class GameSession {
         patterns.observed("SkyHanni CompactJacobClaim.kt / PowderMiningChatFilter.kt", PayoutPatterns.CLAIM_REWARDS);
         patterns.observed("SkyHanni ExperimentationTableApi.kt / CompactExperimentRewards.kt",
                 PayoutPatterns.CLAIMED, PayoutPatterns.DROP, PayoutPatterns.ENCHANTING_XP);
+        patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless", AbiphonePatterns.HOPPITY);
+        patterns.observed("SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless", AbiphonePatterns.PICKUP);
+        patterns.unverified(AbiphonePatterns.OTHER);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name", HoppityEggPatterns.TITLE);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish", HoppityEggPatterns.FISH);
+        patterns.observed("SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue", HoppityEggPatterns.FACTORY);
+        patterns.observed("SkyHanni HoppityEventSummary.kt rabbit.thefish", HoppityEggPatterns.TAKEN);
         patterns.observed("SkyHanni ForagingTrackerLegacy.kt", TreeGiftPatterns.BORDER, TreeGiftPatterns.REWARDS,
                 TreeGiftPatterns.LOOT, TreeGiftPatterns.CHANCE, TreeGiftPatterns.BONUS, TreeGiftPatterns.DROP,
                 TreeGiftPatterns.BOOK, TreeGiftPatterns.PHANTOM);

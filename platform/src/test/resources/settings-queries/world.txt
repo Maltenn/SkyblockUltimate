@@ -106,3 +106,5 @@ beacon beam height > world.waypoint_style
 waypoint text size > world.waypoint_style
 tia relay quest > world.tia_relays
 gunther rift race > world.races
+hoppity abiphone > world.hoppity_call
+rabbit the fish > world.hoppity_fish

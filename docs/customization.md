@@ -1753,6 +1753,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 | Value | Meaning |
 | --- | --- |
+| `world.hoppity_call_seconds` | Remaining seconds in the configured window, only while ringing |
 | `world.hoppity_eggs_ready` | Known ready meals |
 | `world.hoppity_next_egg_seconds` | Seconds until the next spawn |
 | `world.hoppity_next_meal` | Next meal name |
@@ -1766,6 +1767,11 @@ Zero and unknown values are absent. Counts and seconds are Long.
 
 | Trigger | Fields |
 | --- | --- |
+| `world.hoppity_call` | None, once per call |
+| `world.hoppity_call_answered` | None, on Hoppity's greeting |
+| `world.hoppity_call_missed` | None, on timeout only |
+| `world.hoppity_fish_seen` | `meal`, once per opened egg |
+| `world.hoppity_fish_left` | `meal`, closed with the fish inside |
 | `world.hoppity_egg_spawned` | `meal` |
 | `world.hoppity_egg_found` | `meal`, `note`, `island`, `new_spot` (first visit on this profile) |
 | `world.hoppity_egg_wasting` | `meal`, `seconds` |

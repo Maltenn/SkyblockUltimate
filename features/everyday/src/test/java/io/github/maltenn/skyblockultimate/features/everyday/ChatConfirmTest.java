@@ -199,6 +199,33 @@ class ChatConfirmTest {
     }
 
     @Test
+    void callerInEitherOrderNamesOnePromptAndNeverLeaks() {
+        String ring = "✆ RING...  [PICK UP]";
+        String header = "✆ Hoppity ✆ ";
+        heard(ring, "PICK UP", "/cb 1-2");
+        assertEquals("Call", values.get(ChatConfirm.SUBJECT).orElseThrow());
+        chat(header);
+        assertTrue(card().contains("Hoppity") && card().contains("Y · PICK UP"), card());
+        heard("✆ RING... RING...  [PICK UP]", "PICK UP", "/cb 1-3");
+        assertEquals(1L, values.get(ChatConfirm.SESSION).orElseThrow());
+        chat("[NPC] Hoppity: ✆ What's up, oBlazin?");
+        assertFalse(values.get(ChatConfirm.OPEN).orElseThrow());
+        chat(ring);
+        assertEquals("Call", values.get(ChatConfirm.SUBJECT).orElseThrow());
+        advance(31);
+        chat(header);
+        chat(OFFER);
+        assertEquals("Yes / No", values.get(ChatConfirm.SUBJECT).orElseThrow());
+        advance(31);
+        chat(header);
+        heard(ring, "PICK UP", "/cb 1-4");
+        assertTrue(card().contains("Hoppity") && card().contains("Y · PICK UP"), card());
+        advance(31);
+        chat(ring);
+        assertEquals("Call", values.get(ChatConfirm.SUBJECT).orElseThrow());
+    }
+
+    @Test
     void keysAnswerAndCloseTheCard() {
         var sent = new ArrayList<String>();
         chat("[NPC] Trevor: Hunt today?");

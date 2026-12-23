@@ -10,6 +10,12 @@ final class PromptState {
     private long window;
 
     Result open(Prompt prompt, long now, long windowMillis) {
+        // Each ring may add another RING... and replace the click action. Keep the first deadline.
+        if (current != null && current.call() && prompt.call() && current.subject().equals(prompt.subject())
+                && now - started < 20_000) {
+            current = prompt;
+            return Result.REPEAT;
+        }
         if (current != null && current.line().equals(prompt.line())
                 && current.subject().equals(prompt.subject()) && now - started < 3000) {
             return Result.REPEAT;
@@ -19,6 +25,10 @@ final class PromptState {
         started = now;
         window = windowMillis;
         return result;
+    }
+
+    void nameCaller(String name) {
+        current = current.named(name);
     }
 
     Prompt current() { return current; }

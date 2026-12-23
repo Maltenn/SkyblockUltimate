@@ -3830,6 +3830,21 @@ Coming back more than two minutes late silently marks the cycle announced.
 the wait message is a single chat line, and the split, steal and Motes results.
 We leave the menu alone and do not estimate profit.
 
+## Hoppity calls and Rabbit the Fish
+
+**Hoppity calls** (`world.hoppity_call`) gives one small line when Hoppity rings to sell a rabbit.
+A ring by itself can be an outgoing call. Only his header starts the timer, even outside Spring.
+Pickup ends it. After seven seconds (adjustable from 3 to 20) a rule can react to a missed call.
+Changing island, server or profile cancels it silently. The optional banner and ping start off.
+The [confirmation prompt](everyday.md#confirmation-prompts-422) shares the ping and handles pickup.
+
+**Rabbit the Fish** (`world.hoppity_fish`) checks every update to a meal egg, including late rewards.
+While the fish is inside, its slot glows gold, the factory button glows dim red and a reminder
+sits beside the menu. Slot 22 is excluded as a fish source. Taking the fish clears the reminder.
+Closing with the fish still there gives one small line. Nothing blocks closing or moving on.
+The optional ping sounds once per egg. Both features start on and keep no saved state.
+See [rule values and triggers](customization.md#hoppity-egg-rules).
+
 ## Hoppity eggs (`world.hoppity_eggs`)
 
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00

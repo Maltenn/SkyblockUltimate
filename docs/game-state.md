@@ -1841,6 +1841,23 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 
 The import string and CSV are local formats defined by SBU.
 
+## Hoppity calls and meal egg contents
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.abiphone.hoppity` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless · `✆ Hoppity ✆ ` |
+| `chat.abiphone.other` | unverified | no reference · `✆ Maddox ✆ ` |
+| `chat.abiphone.hoppity_pickup` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless · `[NPC] Hoppity: ✆ What's up, oBlazin?` |
+| `menu.hoppity.meal_egg` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name · `Chocolate Lunch Egg` |
+| `item.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish · `Rabbit the Fish` |
+| `lore.hoppity.factory` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue · `Click to open Chocolate Factory!` |
+| `chat.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityEventSummary.kt rabbit.thefish · `HOPPITY'S HUNT You found Rabbit the Fish!` |
+
+Outgoing Maddox rings in the recording lack a pickup option. A ring alone cannot identify Hoppity.
+Still unverified are header order or combined rings, duration, calls outside the Hunt, egg contents
+including slot 22 and whether a fish can be taken later. The optional Spring playtest covers both.
+MenuChanged.reset distinguishes discarded menus on disconnect from normal closes.
+
 ## Hoppity eggs
 
 | Pattern | Confidence | Source and plain example |

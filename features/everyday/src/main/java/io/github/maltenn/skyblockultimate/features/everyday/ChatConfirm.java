@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AbiphonePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -61,6 +62,8 @@ public final class ChatConfirm implements Feature {
 
     private final PromptState state = new PromptState();
     private final String[] recent = new String[4];
+    private static final ValueKey<Boolean> HOPPITY_PING = ValueKey.of("world.hoppity_call_ping", Boolean.class);
+    private long callerUntil;
     private int next;
     private TextMatch pending;
     private InstantSource clock;
@@ -99,6 +102,11 @@ public final class ChatConfirm implements Feature {
         for (var pattern : PromptPatterns.ALL) {
             context.own(chat.on(context.featureId(), pattern, match -> pending = match));
         }
+        context.own(chat.on(context.featureId(), AbiphonePatterns.PICKUP, match -> {
+            pending = match;
+            forgetCaller();
+            if (state.current() != null && state.current().hoppity()) close("answered");
+        }));
         context.on(ChatReceived.class, this::receive);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> worldChange()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> worldChange()));
@@ -127,9 +135,23 @@ public final class ChatConfirm implements Feature {
     }
 
     private void receive(ChatReceived chat) {
+        long now = clock.millis();
+        if (callerUntil != 0 && now >= callerUntil) forgetCaller();
+        var caller = PromptLine.caller(chat.text());
+        if (caller.isPresent()) {
+            callerUntil = now + 20_000;
+            Prompt current = state.current();
+            if (current != null && current.call() && current.subject().equals("Call")
+                    && !state.expired(now) && state.age(now) < 20_000) {
+                state.nameCaller(caller.get());
+                subject.set(caller.get());
+                if (!enabled(state.current())) close("disabled");
+            }
+        }
         TextMatch match = pending;
         pending = null;
         if (match != null && match.text().equals(chat.text())) {
+            if (match.pattern() == AbiphonePatterns.PICKUP) return;
             List<String> history = new ArrayList<>(recent.length);
             for (int i = 0; i < recent.length; i++) {
                 String line = recent[(next + i) % recent.length];
@@ -137,12 +159,24 @@ public final class ChatConfirm implements Feature {
             }
             var prompt = PromptLine.read(match, chat.hover(), history);
             if (prompt.isPresent()) {
-                if (enabled(prompt.get())) show(prompt.get(), PromptAnswer.of(prompt.get(), chat.hover(), history));
+                Prompt incoming = prompt.get();
+                if (incoming.call() && incoming.subject().equals("Call") && state.current() != null
+                        && state.current().call() && state.age(now) < 20_000 && !state.expired(now)) {
+                    incoming = incoming.named(state.current().subject());
+                }
+                if (enabled(incoming)) show(incoming, PromptAnswer.of(incoming, chat.hover(), history));
                 return;
             }
         }
         recent[next] = chat.text();
         next = (next + 1) % recent.length;
+    }
+
+    private void forgetCaller() {
+        callerUntil = 0;
+        for (int i = 0; i < recent.length; i++) {
+            if (recent[i] != null && PromptLine.caller(recent[i]).isPresent()) recent[i] = null;
+        }
     }
 
     private boolean enabled(Prompt prompt) {
@@ -189,7 +223,9 @@ public final class ChatConfirm implements Feature {
         triggers.fire(Id.of("chat_prompt.shown"), Map.of("kind", prompt.kind().id(), "subject", prompt.subject(),
                 "choices", labels, "replaced", result == PromptState.Result.REPLACED));
         if (settings.get(TITLE)) alerts.title(values.get(PromptKeys.READY).isPresent() ? "Confirm" : "Confirm in chat", 1.5);
-        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        if (settings.get(SOUND) && !(prompt.hoppity() && values.get(HOPPITY_PING).orElse(false))) {
+            alerts.sound(Alerts.Sound.PING);
+        }
     }
 
     private void ask() {
@@ -224,7 +260,7 @@ public final class ChatConfirm implements Feature {
         }
         if (seconds != lastSeconds) left.set(seconds);
         lastSeconds = seconds;
-        if (!reminded && seconds <= settings.get(REMIND_SECONDS) && seconds < settings.get(WINDOW_SECONDS)) {
+        if (!state.current().hoppity() && !reminded && seconds <= settings.get(REMIND_SECONDS) && seconds < settings.get(WINDOW_SECONDS)) {
             reminded = true;
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             alerts.line(state.current().subject() + " · " + seconds + "s left", 2);
@@ -237,6 +273,7 @@ public final class ChatConfirm implements Feature {
     }
 
     private void closed(Prompt prompt, String reason, long age) {
+        forgetCaller();
         open.set(false);
         kind.clear();
         subject.clear();
