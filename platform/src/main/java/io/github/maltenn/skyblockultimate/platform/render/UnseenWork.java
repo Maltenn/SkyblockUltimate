@@ -421,7 +421,7 @@ public final class UnseenWork {
             }
             SolidBox box = covering ? model.solid(cube) : null;
             if (box == null) return cube;
-            ModelPart.Cube seen = box.seen(pose.pose(), cube, INVERSE, EYE);
+            ModelPart.Cube seen = box.seen(pose.pose(), cube, INVERSE, EYE, SCREEN.reach());
             if (seen != cube && box.alongPixels(pose.pose(), SCREEN)) return cube;
             faces += cube.polygons.length - seen.polygons.length;
             return seen;

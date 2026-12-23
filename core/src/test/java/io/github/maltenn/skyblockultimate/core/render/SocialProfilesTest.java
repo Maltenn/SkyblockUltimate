@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.render.SocialProfiles.Join;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +27,18 @@ class SocialProfilesTest {
         assertEquals(Set.of(NPC, ACCOUNT), SocialProfiles.excluded(names.keySet(), names::get, id -> false));
         assertTrue(SocialProfiles.excluded(names.keySet(), names::get, id -> true).isEmpty());
         assertTrue(SocialProfiles.excluded(List.of(NPC), id -> null, id -> false).isEmpty());
+    }
+
+    /** Building the list again scrolls it to the top, so an ordinary join must not. */
+    @Test void onlyAReplacedRowNeedsTheListBuiltAgain() {
+        UUID other = UUID.randomUUID();
+        var names = Map.of(NPC, "Banker", ACCOUNT, "Test", UNKNOWN, "test", other, "Other");
+        assertEquals(Join.ADD, SocialProfiles.join(List.of(ACCOUNT), other, names::get, id -> false));
+        assertEquals(Join.ADD, SocialProfiles.join(List.of(ACCOUNT, other), other, names::get, id -> false));
+        assertEquals(Join.ADD, SocialProfiles.join(List.of(ACCOUNT), UNKNOWN, names::get, id -> true));
+        assertEquals(Join.LEAVE_OUT, SocialProfiles.join(List.of(ACCOUNT), NPC, names::get, id -> false));
+        assertEquals(Join.LEAVE_OUT, SocialProfiles.join(List.of(ACCOUNT), UNKNOWN, names::get, id -> false));
+        assertEquals(Join.REBUILD, SocialProfiles.join(List.of(other, UNKNOWN), ACCOUNT, names::get, id -> false));
     }
 
     @Test void protectedRowsThenAccountsWinRegardlessOfOrder() {

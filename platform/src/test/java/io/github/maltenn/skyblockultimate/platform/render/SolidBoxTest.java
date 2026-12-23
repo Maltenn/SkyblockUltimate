@@ -31,7 +31,7 @@ class SolidBoxTest {
     }
 
     private static ModelPart.Cube seen(SolidBox.Maker maker, ModelPart.Cube all, Matrix4fc pose) {
-        return SolidBox.of(all.polygons, maker).seen(pose, all, new Matrix4f(), new Vector3f());
+        return SolidBox.of(all.polygons, maker).seen(pose, all, new Matrix4f(), new Vector3f(), BackFaces.EYE_MOVES);
     }
 
     @Test
@@ -104,6 +104,26 @@ class SolidBoxTest {
             assertFalse(seen.isEmpty());
         }
         assertTrue(left > 20_000);
+    }
+
+    /** The game draws nothing nearer than a small distance, and at the screen's corners that is farther from the eye. */
+    @Test
+    void builtWholeWhereTheNearPlaneMayCutIt() {
+        SolidBox.Maker maker = maker(4, false);
+        ModelPart.Cube all = maker.with(ALL);
+        // Its near side is 0.4 blocks in front of the eye.
+        Matrix4f pose = new Matrix4f().translation(0, -0.375f, -0.4f - 2.25f / 16);
+        SolidBox box = SolidBox.of(all.polygons, maker);
+        ScreenGrid usual = new ScreenGrid();
+        usual.set(new Matrix4f(), new Matrix4f().perspective((float) Math.toRadians(70), 16 / 9f, 0.05f, 100), 1920, 1080);
+        assertEquals(BackFaces.EYE_MOVES, usual.reach());
+        assertTrue(box.seen(pose, all, new Matrix4f(), new Vector3f(), usual.reach()).polygons.length < 6);
+        // A field of view of 110, widened by speed as far as the game does.
+        ScreenGrid fast = new ScreenGrid();
+        Matrix4f turned = new Matrix4f().rotateXYZ(0.3f, 2, 0);
+        fast.set(turned, new Matrix4f().perspective((float) Math.toRadians(165), 16 / 9f, 0.05f, 100).mul(turned), 1920, 1080);
+        assertTrue(fast.reach() > 0.8f && fast.reach() < 1);
+        assertSame(all, box.seen(pose, all, new Matrix4f(), new Vector3f(), fast.reach()));
     }
 
     /** An edge straight on the screen counts only when it goes through the pixels' centres. */

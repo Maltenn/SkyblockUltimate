@@ -13,6 +13,9 @@ A version 4 account wins over an unprotected alias. Other UUID versions alone ar
 The filter preserves local, muted and blocked profiles, signed chat participants, verifiable chat
 and draft report targets even when their names collide. Minecraft still controls all social actions.
 
+Players who join while the list is open are added at its end, as in vanilla, and the list stays where you scrolled.
+Only an account that replaces its own alias builds the list again.
+
 Switch off `social.real_players.enabled` to restore vanilla rows immediately. The optional hook
 appears as **Social players** in `/sbu diagnostics`. No polling or network requests.
 Live check pending in the Hub. Press P, compare the list and count with the switch off and on,

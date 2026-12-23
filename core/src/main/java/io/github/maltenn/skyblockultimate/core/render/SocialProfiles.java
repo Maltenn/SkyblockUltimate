@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -21,6 +22,19 @@ public final class SocialProfiles {
                     && !(ch >= '0' && ch <= '9')) return false;
         }
         return true;
+    }
+
+    /** What a player who joins while the list is open does to it. */
+    public enum Join { ADD, LEAVE_OUT, REBUILD }
+
+    /** Rebuild only when the newcomer replaces a row: that scrolls the list back to its top. */
+    public static Join join(Collection<UUID> shown, UUID joining, Function<UUID, String> names,
+                            Predicate<UUID> protectedId) {
+        var all = new LinkedHashSet<>(shown);
+        all.add(joining);
+        var hidden = excluded(all, names, protectedId);
+        for (UUID id : shown) if (hidden.contains(id)) return Join.REBUILD;
+        return hidden.contains(joining) ? Join.LEAVE_OUT : Join.ADD;
     }
 
     /** Protected profiles always win. Prefer an account UUID over an alias, retaining unknown versions alone. */
