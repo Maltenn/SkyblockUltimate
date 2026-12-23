@@ -121,7 +121,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
-import io.github.maltenn.skyblockultimate.platform.ui.MarksScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ListScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
@@ -344,8 +344,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
-        services.installMarkEditor(list -> {
-            openPage = () -> Minecraft.getInstance().gui.setScreen(new MarksScreen(hud, list));
+        services.installListEditor(list -> {
+            openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
             return true;
         });
         kernel.services().register(Links.class, new PlatformLinks());
@@ -370,6 +370,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ComboHook.install(commandKeys);
         SettingsScreen.installKeys(back -> Minecraft.getInstance().gui.setScreen(
                 new KeysScreen(hud, commandKeys.book, commandKeys.game(), back)));
+        SettingsScreen.installLists(new SettingsScreen.Lists() {
+            @Override
+            public boolean has(String setting) {
+                return PlayerLists.of(setting, kernel.settings()).isPresent();
+            }
+
+            @Override
+            public void open(String setting, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+                PlayerLists.of(setting, kernel.settings()).ifPresent(list ->
+                        Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, back)));
+            }
+        });
         radial = new RadialHost(keyCategory, services.radialMenus(), commandKeys.sender, hud, kernel.settings(),
                 () -> session.context().onSkyblock() && kernel.features().state(RADIAL_FEATURE) == FeatureState.ACTIVE,
                 commandKeys::lookup);
@@ -955,6 +967,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     void requestKeys() {
         openPage = () -> Minecraft.getInstance().gui.setScreen(
                 new KeysScreen(hud, commandKeys.book, commandKeys.game(), () -> null));
+    }
+
+    /** Opens the editor for one of the player's own lists on the next tick. */
+    void requestList(io.github.maltenn.skyblockultimate.api.ui.EditList list) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(new ListScreen(hud, list, () -> null));
     }
 
     /** Opens the editor for the waypoints of this island on the next tick. */

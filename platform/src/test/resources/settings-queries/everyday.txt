@@ -177,3 +177,4 @@ hide metal detector finds > everyday.chat_filter
 hide spade messages > everyday.chat_filter
 where detector finds go > everyday.chat_filter
 where spade messages go > everyday.chat_filter
+edit to do list > everyday.todos

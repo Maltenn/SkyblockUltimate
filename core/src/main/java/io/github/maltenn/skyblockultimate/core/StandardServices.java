@@ -19,7 +19,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
-import io.github.maltenn.skyblockultimate.api.world.MarkEditor;
+import io.github.maltenn.skyblockultimate.api.ui.ListEditor;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
@@ -195,7 +195,7 @@ public final class StandardServices {
     private final ShareRegistry shareOffers;
     private final PromptRegistry promptKeys;
     private final ModCommandRegistry modCommands;
-    private MarkEditor markEditor;
+    private ListEditor listEditor;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
     private final MenuSearchState menuSearch = new MenuSearchState();
@@ -522,9 +522,9 @@ public final class StandardServices {
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
-        services.register(MarkEditor.class, list -> {
-            kernel.clientThread().check("MarkEditor.open");
-            return markEditor != null && markEditor.open(list);
+        services.register(ListEditor.class, list -> {
+            kernel.clientThread().check("ListEditor.open");
+            return listEditor != null && listEditor.open(list);
         });
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
@@ -722,7 +722,7 @@ public final class StandardServices {
     public ModCommandRegistry modCommands() { return modCommands; }
 
     /** The screen for saved marks, which only the game window has. */
-    public void installMarkEditor(MarkEditor editor) { markEditor = editor; }
+    public void installListEditor(ListEditor editor) { listEditor = editor; }
 
     public void registerPrices(Kernel kernel, Prices prices) {
         kernel.services().register(Prices.class, prices);

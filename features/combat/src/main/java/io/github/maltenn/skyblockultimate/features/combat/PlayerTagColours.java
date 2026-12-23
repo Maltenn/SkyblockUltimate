@@ -35,6 +35,10 @@ final class PlayerTagColours {
         return key;
     }
 
+    static java.util.List<String> names() {
+        return java.util.List.copyOf(RGB.keySet());
+    }
+
     static int rgb(String colour) {
         return RGB.get(colour);
     }

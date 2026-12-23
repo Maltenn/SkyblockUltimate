@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
-import io.github.maltenn.skyblockultimate.api.world.MarkList;
+import io.github.maltenn.skyblockultimate.api.ui.EditList;
+import io.github.maltenn.skyblockultimate.core.ui.page.ListPage;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint.Mark;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
@@ -13,7 +14,7 @@ import java.util.Locale;
  * The waypoints of one island ({@code /sbu waypoint edit}). Places themselves are set with
  * {@code /sbu waypoint add}.
  */
-public final class WaypointsPage extends MarksPage {
+public final class WaypointsPage extends ListPage {
     private final Waypoints waypoints;
     private final String island;
 
@@ -33,7 +34,7 @@ public final class WaypointsPage extends MarksPage {
         return (Segmented) control("marker");
     }
 
-    private record Saved(Waypoints waypoints, String island) implements MarkList {
+    private record Saved(Waypoints waypoints, String island) implements EditList {
         private static final List<Option> MARKERS = List.of(new Option("full", "Full"), new Option("box", "Box"),
                 new Option("outline", "Edges"), new Option("beam", "Beam"), new Option("name", "Name"));
 

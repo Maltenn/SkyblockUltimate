@@ -76,7 +76,7 @@ public final class RadialCommand {
                     }
                 }
             }
-            default -> throw new IllegalArgumentException("list, add, remove, move, label, icon, only, hide, reset, share, import");
+            default -> throw new IllegalArgumentException("edit, list, add, remove, move, label, icon, only, hide, reset, share, import");
         }
         return new Result("Wheel saved" + notes(book), book.format(), null);
     }

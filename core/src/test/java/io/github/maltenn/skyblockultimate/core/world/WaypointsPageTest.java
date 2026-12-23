@@ -100,8 +100,14 @@ class WaypointsPageTest {
     @Test
     void deletingTheLastOneLeavesAHint() {
         click(named("Delete"));
+        assertEquals(2, store.on("hub").size(), "the first press asks");
+        assertEquals("Bank", page.chosen().name());
+        draw();
+        click(named("Sure?"));
         assertEquals("Forge", page.chosen().name());
         click(named("Delete"));
+        draw();
+        click(named("Sure?"));
         assertNull(page.chosen());
         assertTrue(draw().stream().anyMatch(call -> call.contains("None here")));
         assertTrue(store.on("hub").isEmpty());

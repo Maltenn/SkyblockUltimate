@@ -59,7 +59,7 @@ public final class AliasCommand {
         }
     }
 
-    private static String save(java.util.Map<String, String> own) {
+    static String save(java.util.Map<String, String> own) {
         var saved = new StringJoiner("\n");
         own.forEach((key, command) -> saved.add(key + " " + command));
         return saved.toString();
@@ -71,6 +71,6 @@ public final class AliasCommand {
     }
 
     private static IllegalArgumentException usage() {
-        return new IllegalArgumentException("/sbu alias list | add <name> <command> | remove/on/off <name> | reset");
+        return new IllegalArgumentException("/sbu alias edit | list | add <name> <command> | remove/on/off <name> | reset");
     }
 }
