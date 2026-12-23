@@ -69,8 +69,7 @@ per frame from 786 to 109 KB alone, and from 990 to 307 KB next to the other mod
 
 In the "busy hub" of all crowds at once (`-PsbuCrowd=fps-busy`), next to the other mods on the cloud machine, Smart skip draws 14 %
 more frames (14 of 15 pairs); before the letters it was 13 %, so there the letters alone are lost in the noise of drawing in
-software. On a real PC they
-[seem to matter much more](#the-busy-hub-on-the-pc).
+software. On a real PC they are [most of the gain](#the-busy-hub-on-the-pc).
 
 Vertices built per frame for the other kinds:
 
@@ -208,8 +207,28 @@ What the window shows depends on how fast the frames are ready, whichever scene 
 
 So the 560 stands alone fall from 895 to 494 in the window because their frames are ready 77 % sooner, and land where the mobs
 are *without* Smart skip. Up to about 950 drawn frames the window shows nearly all of them, and there less work means more frames: the busy
-hub holds the same 560 stands and gains 23 % in the window. The stands alone with work added or a frame limit
-are not measured on the PC yet (`=window-stands`).
+hub holds the same 560 stands and gains 23 % in the window.
+
+The stands alone confirm it (`=window-stands`, commit e295cb99,
+[all numbers](https://github.com/Maltenn/SkyblockUltimate/issues/123#issuecomment-7988958989)), every step in 15 of 15 pairs:
+
+| Work added | Off | On | Change | In the window's calls, off and on |
+| --- | --- | --- | --- | --- |
+| none | 868 | 503 | -42 % | 40, 1227 µs |
+| 0.1 ms | 833 | 539 | -36 % | 31, 1020 µs |
+| 0.2 ms | 756 | 574 | -24 % | 33, 826 µs |
+| 0.4 ms | 662 | 933 | +41 % | 31, 43 µs |
+| 1 ms | 474 | 604 | +28 % | 34, 30 µs |
+| 2 ms | 318 | 375 | +19 % | 37, 33 µs |
+| 4 ms | 195 | 214 | +9 % | 39, 36 µs |
+| 8 ms | 109 | 115 | +5 % | 41, 40 µs |
+
+The slowest hundredth of the frames gets shorter too from 1 ms on, by 5 to 33 %. With a limit of 240 both are level.
+
+**At a limit of 120** the stands showed 0.3 % fewer frames with Smart skip (14 of 15 pairs) and a slowest hundredth 0.13 ms longer (13 of 15).
+It is left alone: that is less than half a frame a second, and the players (two runs) and the busy hub showed no such loss at 120.
+Among this many comparisons one like it can be chance. If it is real, the likely reason is that a lighter frame leaves
+the game's limiter more time to wait, and waits end a little late; that is a guess, not measured.
 
 ### The busy hub on the PC
 
@@ -224,8 +243,10 @@ Same PC and five mods, two commits on the same day:
 The scene and the frames without Smart skip are the same; only the frames with it became faster, so the gain is from the code in between.
 The one change to Smart skip in between is keeping the letters of names, and giving names behind walls the same treatment (#1156). The
 memory asked for per frame fits: Smart skip saves 9 % of it with that change switched off, 26 % with it (4.2 MB down to 3.1 MB). Neither half
-does it alone. The times on the cloud machine swing too much to confirm the share, so **that this is the whole cause is likely, not proven**;
-`-PsbuCrowd=names` compares exactly this on the PC.
+does it alone.
+
+Switching only that change on and off, on the PC (`-PsbuCrowd=names`, commit e295cb99, Smart skip on throughout), **confirms it**: 483 to 563 frames only
+drawn (+17 %) and 490 to 581 shown (+19 %), both in 15 of 15 pairs. That is 0.3 ms per frame, most of what Smart skip saves in this scene.
 
 **What a player gets next to those mods** depends on the names around. In the busy hub it is 0.38 ms per frame: 24 % at 520 frames a
 second, about 10 % at 250 and 4 % at 100 (the last two are calculated). With players alone it is 0.06 to 0.1 ms, so 6 % at 500 and 1 % at 110.
