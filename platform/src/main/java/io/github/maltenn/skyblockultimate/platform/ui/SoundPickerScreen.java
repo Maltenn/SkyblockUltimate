@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -36,13 +37,26 @@ public final class SoundPickerScreen extends PageScreen<SoundPickerPage> {
 
     /** @param back the screen to return to, or null for the game */
     public SoundPickerScreen(HudHost host, SettingsStore settings, AlertCenter alerts, String query, Supplier<Screen> back) {
-        super("Sounds", host, page(settings, alerts), back);
+        this(host, page(settings, alerts), alerts, query, back);
+    }
+
+    private SoundPickerScreen(HudHost host, SoundPickerPage page, AlertCenter alerts, String query, Supplier<Screen> back) {
+        super("Sounds", host, page, back);
         this.alerts = alerts;
-        var page = page();
         page.setEntries(entries());
         if (!query.isBlank()) page.search().setText(query.strip());
         // New files in the folder show up by themselves a moment later.
         alerts.rescan(() -> page.setEntries(entries()));
+    }
+
+    /** For the sound of one of the player's rules. Picking one goes back. */
+    static SoundPickerScreen forRule(HudHost host, SettingsStore settings, AlertCenter alerts, String rule, Supplier<String> spec,
+                                     Consumer<String> save, Supplier<Screen> back) {
+        var page = new SoundPickerPage(List.of(new Target(rule.isBlank() ? "Rule" : rule, spec, save, "No sound")),
+                choice -> play(alerts, choice), () -> note(settings), () -> openFolder(alerts));
+        var screen = new SoundPickerScreen(host, page, alerts, "", back);
+        page.onUse(screen::onClose);
+        return screen;
     }
 
     private static SoundPickerPage page(SettingsStore settings, AlertCenter alerts) {
@@ -69,7 +83,7 @@ public final class SoundPickerScreen extends PageScreen<SoundPickerPage> {
     }
 
     /** Why alerts would not play the choice, although the picker does. */
-    private static String note(SettingsStore settings) {
+    static String note(SettingsStore settings) {
         if (!settings.get(Setting.toggle("everyday.sounds.enabled", true))) return "Sounds feature is off";
         return switch (settings.get(SoundBoard.MODE)) {
             case "off" -> "Alert sounds are off";
@@ -102,7 +116,7 @@ public final class SoundPickerScreen extends PageScreen<SoundPickerPage> {
         return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
     }
 
-    private static void play(AlertCenter alerts, SoundChoice choice) {
+    static void play(AlertCenter alerts, SoundChoice choice) {
         alerts.preview(choice, () -> alerts.line("Cannot play " + choice.name(), 2));
     }
 

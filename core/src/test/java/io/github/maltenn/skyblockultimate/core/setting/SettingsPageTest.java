@@ -760,4 +760,29 @@ class SettingsPageTest {
         root.key(key(Key.BACKSPACE));
         assertEquals(names, store.get(CROPS));
     }
+
+    @Test
+    void theEverydayButtonsFitBesideTheSearchAndOpenTheirPages() {
+        catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("everyday"), Set.of(), List.of(feature("everyday.clock")))),
+                (key, fallback) -> fallback);
+        for (float width : new float[] {427, 480, 960}) {
+            SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+            AtomicInteger opened = new AtomicInteger();
+            page.setSounds(() -> { });
+            page.setKeys(() -> { });
+            page.setStudio(opened::incrementAndGet);
+            UiRoot root = open(page, width, 270);
+            page.selectArea("everyday");
+            root.layout();
+            Rect studio = page.studioButton().bounds();
+            assertTrue(studio.width() > 60 && studio.right() < page.keysButton().bounds().x(), width + ": " + studio);
+            Component search = root.focusOrder().stream().filter(c -> c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.TextField)
+                    .findFirst().orElseThrow();
+            assertTrue(search.bounds().right() <= studio.x(), width + ": " + search.bounds() + " " + studio);
+            var at = new PointerEvent(studio.centerX(), studio.centerY(), PointerEvent.LEFT, 0);
+            root.pointerDown(at);
+            root.pointerUp(at);
+            assertEquals(1, opened.get());
+        }
+    }
 }

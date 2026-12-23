@@ -118,6 +118,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
@@ -343,6 +344,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
+        SettingsScreen.installStudio(back -> Minecraft.getInstance().gui.setScreen(studio(null, back)));
         services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
         services.installListEditor(list -> {
@@ -974,6 +976,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     void requestKeys() {
         openPage = () -> Minecraft.getInstance().gui.setScreen(
                 new KeysScreen(hud, commandKeys.book, commandKeys.game(), () -> null));
+    }
+
+    /** The screen for the player's own widgets and rules, on either, or null for where it was. */
+    private StudioScreen studio(Boolean rules, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> back) {
+        return new StudioScreen(hud, services.custom(), session.values(), kernel.settings(), services.alerts(), rules, back);
+    }
+
+    /** Opens that screen on the next tick. */
+    void requestStudio(boolean rules) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(studio(rules, () -> null));
     }
 
     /** Opens the editor for one of the player's own lists on the next tick. */

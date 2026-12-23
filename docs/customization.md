@@ -557,6 +557,36 @@ Per-line template access in `/sbu widget` remains a follow-up.
 | `fire_sale.started` | Once when stock replaces a countdown, with `count` when known |
 | `fire_sale.watched`, `fire_sale.low` | First match and low threshold per watched item per sale, with `item`, `total` and known `left` |
 
+### Build your own widgets and rules
+
+`/sbu widget edit`, `/sbu rule edit` or **Widgets & rules** in the settings (under Everyday) opens one screen for
+both. Nothing in it needs a command or a code word.
+
+- **Start.** While you have none, and under **New**, there are eight ready-made widgets and eight rules. Choosing one
+  makes your own copy to change. A rule marked *Not tested live* reads a line or event we know from other mods and
+  have not seen in our own recordings yet.
+- **Widget.** Write text and press **Value** to put in something that changes, such as your purse. The list shows plain
+  names in groups with what each says now, and **Search** takes any word of the name, the feature or the id. Under the
+  list you choose how a number is written. The card above shows what you get. *Example values* names each value that
+  has nothing now and is made up in that picture. **Show: Only when** compares one value with something.
+- **Rule.** **When** is a part of a chat line, an event from a list, or a pattern (a regular expression). **Runs: Only
+  when** adds a condition. Below it is what to do: big text, a small line, a card, a note in chat, a sound, or hide or
+  change the chat line. **Wait** is the time between two runs.
+- **Try it** clears the screen for three seconds and shows the texts and plays the sound with example data. It changes
+  nothing and the wait time does not start. A click or a key ends it.
+- **Saving** happens when you leave a field. What cannot be saved yet says why in one line, is marked *Not saved* in
+  the list and waits for you until you close the game.
+- **Names.** A renamed widget stays where it is in the HUD. Its id for the commands stays too (`/sbu widget list` shows
+  both, and the commands take either).
+
+What you made with commands opens as it is. Only what you change is written, and entries or fields in `custom.json`
+that the mod cannot read stay in the file. A condition with more than one comparison is shown as text. A widget has up
+to 20 lines, and there is room for 100 widgets and 200 rules. Rules only show things to you and never send anything.
+
+The names come from the features: the build lists every value and event with its feature
+(`platform/studio-names.gradle`), the common ones have a name by hand in `core.studio.Names`, and the rest are made
+from the id. A new value or event needs nothing for this.
+
 ### Your own widgets
 
 `everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel
@@ -652,7 +682,7 @@ or taking out a farming tool. `look.shown` reports whether the place, tool and i
 
 ` | ` separates lines. A placeholder is `{name}` or `{name:format}`; formats: `short` (1.2M),
 `comma` (1,234,567), `int`, `1dp`, `2dp`, `time` (seconds as 12m 40s), `percent`, `upper`,
-`lower`. A missing value shows as `-`.
+`lower`, `yesno` (Yes or No). A missing value shows as `-`.
 
 Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
@@ -2053,8 +2083,6 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 ## Not done yet
 
-- A settings screen for these (today: `settings.json`, commands, and the HUD editor for placement).
-- An in-game editor for widgets and rules (today: commands).
 - Resyncing the clock with the sidebar date (the computed clock matched the wiki's worked example).
 - The skill XP action-bar wording is unverified; record a session while training a skill.
 

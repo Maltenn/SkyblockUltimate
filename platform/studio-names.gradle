@@ -1,0 +1,155 @@
+// What the widget and rule editor lists (docs/ui-toolkit.md): every value and event id that stands in the
+// source, with the value's type, the event's fields and the feature it comes from. Read from the source on
+// each build, so nobody has to keep a list. An id put together at run time is missing here; a value like that
+// is still listed while its feature runs.
+//
+//   v <id> <type> <feature or empty>
+//   e <id> <feature or empty> <field,field>
+def namesDir = layout.buildDirectory.dir('generated/studioNames')
+def sources = files((['api', 'core', 'domain'] + file("${rootDir}/features").list().sort().collect { "features/${it}" })
+        .collect { "${rootDir}/${it}/src/main/java" }).asFileTree.matching { include '**/*.java' }
+
+tasks.register('generateStudioNames') {
+    inputs.files(sources).withPathSensitivity(PathSensitivity.RELATIVE)
+    def out = namesDir
+    outputs.dir(out)
+    doLast {
+        def values = new TreeMap<String, List<String>>()
+        def events = new TreeMap<String, List>()
+        def text = [:]
+        sources.files.sort().each { text[it] = it.getText('UTF-8') }
+
+        // The arguments of a call, given the index after its bracket.
+        def arguments = { String s, int at ->
+            def all = []
+            int depth = 0
+            int from = at
+            boolean quoted = false
+            for (int i = at; i < s.length(); i++) {
+                char c = s.charAt(i)
+                if (quoted) {
+                    if (c == '\\' as char) i++
+                    else if (c == '"' as char) quoted = false
+                } else if (c == '"' as char) quoted = true
+                else if (c == '(' as char || c == '{' as char || c == '[' as char) depth++
+                else if (c == ')' as char || c == '}' as char || c == ']' as char) {
+                    if (depth-- == 0) {
+                        all << s.substring(from, i).trim()
+                        return all
+                    }
+                } else if (c == ',' as char && depth == 0) {
+                    all << s.substring(from, i).trim()
+                    from = i + 1
+                }
+            }
+            all
+        }
+        // The class a file declares, and its constants that are text or an id.
+        def constants = [:]
+        text.each { file, s ->
+            def own = [:]
+            def m = s =~ /(?:String|Id|ValueKey<[^=;]{1,80}>)\s+([A-Z][A-Z0-9_]*)\s*=\s*([^;]{1,300});/
+            while (m.find()) own[m.group(1)] = m.group(2).trim()
+            constants[file.name - '.java'] = own
+        }
+        def resolve
+        resolve = { String expression, String type, int depth ->
+            String e = expression.trim()
+            if (depth > 6 || e.isEmpty()) return null
+            def call = e =~ /^(?:[\w.]+\.)?(?:Id|ValueKey)\.of\(/
+            if (call.find()) return resolve(arguments(e, call.end())[0], type, depth + 1)
+            if (e.endsWith('.id()') || e.endsWith('.value()')) return resolve(e.substring(0, e.lastIndexOf('.')), type, depth + 1)
+            if (e ==~ /"[a-z0-9_.]*"/) return e.substring(1, e.length() - 1)
+            if (e.contains('+')) {
+                def parts = e.split(/\+/).collect { resolve(it, type, depth + 1) }
+                return parts.contains(null) ? null : parts.join('')
+            }
+            if (e ==~ /[A-Z][A-Z0-9_]*/) return constants[type]?.get(e)?.with { resolve(it, type, depth + 1) }
+            def other = e =~ /^(\w+)\.([A-Z][A-Z0-9_]*)$/
+            if (other.find()) return constants[other.group(1)]?.get(other.group(2))?.with { resolve(it, other.group(1), depth + 1) }
+            null
+        }
+        // "a ? b : c" is both.
+        def branches = { String e, String type ->
+            def inner = e =~ /^(?:[\w.]+\.)?Id\.of\(/
+            String body = inner.find() ? arguments(e, inner.end())[0] : e
+            int q = body.indexOf(' ? ')
+            def options = q < 0 ? [body] : body.substring(q + 3).split(/ : /) as List
+            options.collect { resolve(it, type, 0) }.findAll { it != null && it.contains('.') }
+        }
+        def valid = { String id -> id ==~ /[a-z0-9_]+(\.[a-z0-9_]+)+/ }
+
+        // A helper class belongs to the one feature of its folder that uses it.
+        def features = [:]
+        text.each { file, s ->
+            def m = s =~ /@RegisterFeature\(\s*id\s*=\s*"([a-z0-9_.]+)"/
+            if (m.find()) features[file] = m.group(1)
+        }
+        def byFolder = features.keySet().groupBy { it.parentFile }
+        def owner = { File file ->
+            if (features[file]) return features[file]
+            String type = file.name - '.java'
+            def users = byFolder[file.parentFile]?.findAll { text[it] =~ /\b${type}\b/ }
+            users?.size() == 1 ? features[users[0]] : ''
+        }
+
+        text.each { file, s ->
+            if (!s.contains('ValueKey.of(') && !s.contains('fire(')) return
+            String type = file.name - '.java'
+            String feature = owner(file)
+            def m = s =~ /ValueKey\.of\(/
+            while (m.find()) {
+                def args = arguments(s, m.end())
+                if (args.size() != 2 || !args[1].endsWith('.class')) continue
+                String id = resolve(args[0], type, 0)
+                if (id != null && valid(id)) values.computeIfAbsent(id, { [args[1] - '.class', []] })[1] << feature
+            }
+            // void fire(String suffix, Map<String, Object> fields) { triggers.fire(Id.of(ID + suffix), fields); }
+            String prefix = null
+            def helper = s =~ /void \w+\(String (\w+)[^)]*\)\s*\{[^{}]{0,300}?fire\(\s*(?:[\w.]+\.)?Id\.of\(([^()]+?)\+\s*\1\)/
+            if (helper.find()) prefix = resolve(helper.group(2), type, 0)
+            m = s =~ /\bfire\(/
+            while (m.find()) {
+                def args = arguments(s, m.end())
+                def ids = branches(args[0], type)
+                if (ids.isEmpty() && prefix != null && args[0] ==~ /"[a-z0-9_]+"/) ids = [prefix + args[0].replace('"', '')]
+                def fields = new TreeSet<String>()
+                if (args.size() > 1) {
+                    def map = args[1] =~ /Map\.of\(/
+                    while (map.find()) {
+                        arguments(args[1], map.end()).eachWithIndex { a, i -> if (i % 2 == 0 && a ==~ /"[a-z0-9_]+"/) fields << a.replace('"', '') }
+                    }
+                    def name = args[1] =~ /^(?:Map\.copyOf\()?([a-z]\w*)\)?$/
+                    if (name.find()) {
+                        // The map is filled a few lines before.
+                        String before = s.substring(Math.max(0, m.start() - 2500), m.start())
+                        int start = before.lastIndexOf('    private ')
+                        before = start < 0 ? before : before.substring(start)
+                        def put = before =~ /\b${name.group(1)}\.put\("([a-z0-9_]+)"/
+                        while (put.find()) fields << put.group(1)
+                        def made = before =~ /\b${name.group(1)}\s*=\s*[^;]*?Map\.of\(/
+                        while (made.find()) {
+                            arguments(before, made.end()).eachWithIndex { a, i -> if (i % 2 == 0 && a ==~ /"[a-z0-9_]+"/) fields << a.replace('"', '') }
+                        }
+                    }
+                }
+                ids.findAll(valid).each { id ->
+                    def known = events.computeIfAbsent(id, { k -> [feature, new TreeSet<String>()] })
+                    known[1].addAll(fields)
+                }
+            }
+        }
+        // Other features read a value by the same id. Its owner is the one with the most ids that start alike.
+        def alike = [:].withDefault { 0 }
+        values.each { id, v -> v[1].unique().each { alike[[id.split(/\./)[0], it]]++ } }
+        values.each { id, v -> v[1] = v[1].sort { a, b -> alike[[id.split(/\./)[0], b]] <=> alike[[id.split(/\./)[0], a]] ?: a <=> b }[0] }
+        def dir = out.get().dir('assets/skyblockultimate/studio').asFile
+        dir.mkdirs()
+        def lines = []
+        values.each { id, v -> lines << "v\t${id}\t${v[0]}\t${v[1]}" }
+        events.each { id, e -> lines << "e\t${id}\t${e[0]}\t${e[1].join(',')}" }
+        new File(dir, 'names.tsv').setText(lines.join('\n') + '\n', 'UTF-8')
+        logger.info("${values.size()} values, ${events.size()} events")
+    }
+}
+sourceSets.main.resources.srcDir(files(namesDir).builtBy('generateStudioNames'))
