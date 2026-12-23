@@ -20,6 +20,7 @@ import java.util.*;
 
 @RegisterFeature(id = "dungeons.chest_reveal", islands = {"dungeon", "dungeon_hub"}, enabledByDefault = false)
 public final class ChestReveal implements Feature {
+    private static final TitleMatch TITLE_MATCH = new TitleMatch(ChestProfitPatterns.CHEST_TITLE);
     private static final String PREFIX = "dungeons.chest_reveal.";
     private static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", false);
     public static final Setting<Long> SECONDS = Setting.wholeNumber(PREFIX + "seconds", 2, 1, 5);
@@ -76,6 +77,7 @@ public final class ChestReveal implements Feature {
             return;
         }
         if (shown != null && !shown.title().equals(menu.title())) cancel();
+        if (!TITLE_MATCH.test(menu.title().strip())) return;
         var title = CHEST_TITLE.compiled().matcher(menu.title().strip());
         if (!title.matches()) return;
         String tier = title.group("tier");

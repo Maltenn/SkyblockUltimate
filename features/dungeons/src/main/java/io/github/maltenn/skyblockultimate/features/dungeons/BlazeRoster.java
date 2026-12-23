@@ -55,9 +55,10 @@ final class BlazeRoster {
         unreadable = 0;
         var candidates = new ArrayList<Entry>();
         var present = new HashSet<Integer>();
+        var match = name.matcher("");
         for (Mob mob : mobs) {
             if (remaining.containsKey(mob.id())) present.add(mob.id());
-            if (!name.matcher(mob.name()).matches() || killed.stream().anyMatch(e -> e.id == mob.id())) continue;
+            if (!match.reset(mob.name()).matches() || killed.stream().anyMatch(e -> e.id == mob.id())) continue;
             if (mob.maxHealth().isEmpty() && mob.health().isEmpty()) {
                 unreadable++;
                 continue;

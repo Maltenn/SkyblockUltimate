@@ -10,14 +10,16 @@ final class PuzzleBoard {
         var occurrences = new HashMap<String, Integer>();
         var seen = new HashSet<String>();
         var section = new HashMap<String, Integer>();
+        var counts = new LineMatcher(PuzzlePatterns.COUNT);
+        var states = new LineMatcher(PuzzlePatterns.STATUS);
         for (String line : lines) {
             if (line == null) continue;
             if (!line.contains("[")) {
-                if (PuzzlePatterns.COUNT.compiled().matcher(line.strip()).matches()) section.clear();
+                if (counts.matches(line.strip())) section.clear();
                 continue;
             }
-            var row = PuzzlePatterns.STATUS.compiled().matcher(line.strip());
-            if (!row.matches()) continue;
+            var row = states.of(line.strip());
+            if (row == null) continue;
             String name = row.group("name").strip();
             // Identical unrevealed rooms are common. Named rows can be mirrored in two tab sections.
             int copy = name.equals("???") ? section.merge(line.strip(), 1, Integer::sum) : 1;
@@ -37,10 +39,11 @@ final class PuzzleBoard {
     }
 
     static OptionalInt declared(List<String> lines) {
+        var counts = new LineMatcher(PuzzlePatterns.COUNT);
         for (String line : lines) {
             if (line == null) continue;
-            var header = PuzzlePatterns.COUNT.compiled().matcher(line.strip());
-            if (header.matches()) {
+            var header = counts.of(line.strip());
+            if (header != null) {
                 try {
                     return OptionalInt.of(Integer.parseInt(header.group("count")));
                 } catch (NumberFormatException ignored) {

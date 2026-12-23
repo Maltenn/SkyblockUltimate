@@ -40,6 +40,7 @@ import java.util.OptionalInt;
 
 @RegisterFeature(id = "dungeons.leap", islands = {"dungeon"})
 public final class SpiritLeap implements Feature {
+    private static final TitleMatch TITLE_MATCH = new TitleMatch(LeapPatterns.TITLE);
     public static final Setting<Boolean> PANEL = Setting.toggle("dungeons.leap.panel", true);
     public static final Setting<Boolean> SLOTS = Setting.toggle("dungeons.leap.slots", true);
     public static final Setting<Boolean> SLOT_LEVEL = Setting.toggle("dungeons.leap.slot_level", false).more();
@@ -152,7 +153,7 @@ public final class SpiritLeap implements Feature {
     }
 
     private void update(boolean opened) {
-        menu = game.menu().filter(m -> LeapPatterns.TITLE.compiled().matcher(m.title()).matches()).orElse(null);
+        menu = game.menu().filter(m -> TITLE_MATCH.test(m.title())).orElse(null);
         if (menu == null) {
             removeSlots();
             targets = List.of();

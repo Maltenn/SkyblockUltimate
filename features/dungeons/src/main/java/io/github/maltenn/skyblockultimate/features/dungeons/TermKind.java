@@ -14,11 +14,11 @@ enum TermKind {
     MELODY("Melody", TermPatterns.MELODY);
 
     private final String label;
-    private final TextPattern title;
+    private final TitleMatch title;
 
     TermKind(String label, TextPattern title) {
         this.label = label;
-        this.title = title;
+        this.title = title == null ? null : new TitleMatch(title);
     }
 
     String id() { return name().toLowerCase(Locale.ROOT); }
@@ -27,7 +27,7 @@ enum TermKind {
     static Optional<TermKind> of(Menu menu) {
         if (TerminalMenu.kind(menu).isPresent()) return Optional.of(STARTS_WITH);
         for (var kind : values()) {
-            if (kind.title != null && kind.title.compiled().matcher(menu.title()).matches()) {
+            if (kind.title != null && kind.title.test(menu.title())) {
                 return Optional.of(kind);
             }
         }

@@ -10,14 +10,37 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 final class SplitHud {
     static final ValueKey<Table> TABLE = ValueKey.of("dungeon.split_table", Table.class);
 
+    /** Finished and coming rows stand still while the live one counts, so their elements are kept. */
+    private static final int KEPT = 64;
+    private static final Map<Row, Element> COMPACT = new HashMap<>();
+    private static final Map<Row, Element> DETAIL = new HashMap<>();
+
     private SplitHud() {}
 
+    private static Element kept(Map<Row, Element> memo, Row row, Function<Row, Element> draw) {
+        Element known = memo.get(row);
+        if (known == null) {
+            if (memo.size() >= KEPT) memo.clear();
+            known = draw.apply(row);
+            memo.put(row, known);
+        }
+        return known;
+    }
+
     record Row(String name, long time, long best, long cumulative, long bestTotal) {
+        Element detail() {
+            return Ui.row(name + "  " + format(time) + " / " + format(best),
+                    format(cumulative) + " / " + format(bestTotal));
+        }
+
         Element compact(boolean live) {
             if (best == 0 || (!live && time == 0)) {
                 return Ui.row(name, live && time == 0 ? "0.00s" : format(time));
@@ -34,7 +57,7 @@ final class SplitHud {
             Row live = rows.get(current);
             List<Element> summary = new ArrayList<>();
             for (int i = 0; i < current; i++) {
-                summary.add(rows.get(i).compact(false));
+                summary.add(kept(COMPACT, rows.get(i), row -> row.compact(false)));
             }
             if (current + 1 < rows.size()) {
                 Row next = rows.get(current + 1);
@@ -42,9 +65,8 @@ final class SplitHud {
             }
             List<Element> details = new ArrayList<>();
             details.add(Ui.row("Split / best", "Total / best"));
-            for (Row row : rows) {
-                details.add(Ui.row(row.name() + "  " + format(row.time()) + " / " + format(row.best()),
-                        format(row.cumulative()) + " / " + format(row.bestTotal())));
+            for (int i = 0; i < rows.size(); i++) {
+                details.add(i == current ? live.detail() : kept(DETAIL, rows.get(i), Row::detail));
             }
             // Group related rows so the details key can expand even a nine-stage Master run.
             return Ui.card(live.compact(true), group(summary), group(details), Ui.row("Sum of best", format(sum)));

@@ -47,6 +47,8 @@ public final class PuzzleStatus implements Feature {
     private boolean boss;
     private long carried = -1;
     private long expires = Long.MAX_VALUE;
+    private PuzzleCard.View drawn;
+    private Element drawing;
     private Alerts alerts;
     private InventoryQuery inventory;
     private Values values;
@@ -73,8 +75,9 @@ public final class PuzzleStatus implements Feature {
         drafts = context.own(values.publish(DRAFTS));
         context.on(InventorySnapshot.class, snapshot -> {
             long count = 0;
-            for (var item : snapshot.slots().values()) {
-                if (DungeonStock.DRAFT.equals(item.id())) count += item.count();
+            for (int slot = 0; slot < 36; slot++) {
+                var item = snapshot.slots().get(slot);
+                if (item != null && DungeonStock.DRAFT.equals(item.id())) count += item.count();
             }
             if (count != carried) {
                 carried = count;
@@ -242,6 +245,13 @@ public final class PuzzleStatus implements Feature {
                 if (entry.state() == State.SOLVED && deadline > run.seconds()) nextHide = Math.min(nextHide, deadline);
             }
         }
-        card.set(view.render());
+        // Only the hiding of solved rooms follows the clock.
+        var still = view.hideDone() ? view : new PuzzleCard.View(view.entries(), view.declared(), view.read(),
+                view.who(), false, 0);
+        if (!still.equals(drawn)) {
+            drawn = still;
+            drawing = still.render();
+        }
+        card.set(drawing);
     }
 }

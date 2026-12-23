@@ -21,13 +21,14 @@ final class StartsWith {
         var targets = new ArrayList<Integer>();
         var done = new ArrayList<Integer>();
         var others = new ArrayList<Integer>();
+        var prefix = TerminalMenu.PREFIX.compiled().matcher("");
         for (var item : TerminalMenu.inner(menu)) {
             if (item.itemId().endsWith("glass_pane")) {
                 continue;
             }
             if (TerminalMenu.clicked(item)) {
                 done.add(item.slot());
-            } else if (TerminalMenu.clean(item.name()).toUpperCase(Locale.ROOT).startsWith(letter)) {
+            } else if (TerminalMenu.clean(item.name(), prefix).toUpperCase(Locale.ROOT).startsWith(letter)) {
                 targets.add(item.slot());
             } else {
                 others.add(item.slot());

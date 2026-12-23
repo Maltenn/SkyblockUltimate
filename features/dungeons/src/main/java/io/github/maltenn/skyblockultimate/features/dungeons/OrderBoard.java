@@ -17,10 +17,12 @@ final class OrderBoard {
         }
     }
 
+    private static final TitleMatch TITLE = new TitleMatch(OrderPatterns.TITLE);
+
     private OrderBoard() {}
 
     static boolean matches(Menu menu) {
-        return OrderPatterns.TITLE.compiled().matcher(menu.title()).matches();
+        return TITLE.test(menu.title());
     }
 
     static Optional<Board> read(Menu menu, int ahead) {

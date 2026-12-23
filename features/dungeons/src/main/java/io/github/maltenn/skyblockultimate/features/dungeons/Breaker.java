@@ -99,8 +99,9 @@ public final class Breaker implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         if (!dungeon) return;
         SkyblockItem candidate = null;
-        for (var item : snapshot.slots().values()) {
-            if (!item.id().equals("DUNGEONBREAKER")) continue;
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            if (item == null || !item.id().equals("DUNGEONBREAKER")) continue;
             if (held != null && !held.equals(key(item))) continue;
             if (candidate == null || key(item).equals(tracked)) candidate = item;
         }

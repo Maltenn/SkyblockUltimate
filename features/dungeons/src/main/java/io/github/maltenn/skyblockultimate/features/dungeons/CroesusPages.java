@@ -4,15 +4,27 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 /** Page snapshots in the active profile's tracker. Page zero holds only provisional completions. */
 final class CroesusPages {
     static final int LIMIT = 60;
     private static final long LIFETIME = 72 * 3600;
     private final Tracker tracker;
+
+    /** A slot's icon as last read. The page comes back whole for every repaint. */
+    private record Icon(String name, List<String> lore, Optional<CroesusLore.Run> run) {}
+    private final Map<Integer, Icon> icons = new HashMap<>();
+    private List<Pattern> basis = List.of();
+
+    /** A saved page and what it says. Nobody changes the list. */
+    private record Saved(String snapshot, List<Entry> entries) {}
+    private final Map<Integer, Saved> saved = new HashMap<>();
 
     CroesusPages(Tracker tracker) {
         this.tracker = tracker;
@@ -21,8 +33,21 @@ final class CroesusPages {
     private record Entry(String key, long expires, boolean unopened) {}
 
     private List<Entry> read(int page, long now) {
-        List<Entry> entries = new ArrayList<>();
         String snapshot = tracker.label("page_" + page).orElse("");
+        Saved known = saved.get(page);
+        if (known == null || !known.snapshot.equals(snapshot)) {
+            known = new Saved(snapshot, parse(snapshot));
+            saved.put(page, known);
+        }
+        List<Entry> entries = new ArrayList<>(known.entries.size());
+        for (Entry entry : known.entries) {
+            if (entry.expires > now) entries.add(entry);
+        }
+        return entries;
+    }
+
+    private static List<Entry> parse(String snapshot) {
+        List<Entry> entries = new ArrayList<>();
         if (snapshot.isEmpty()) return entries;
         // First field is the page observation time, then one record per recognised icon.
         String[] fields = snapshot.split(";");
@@ -30,8 +55,7 @@ final class CroesusPages {
             String[] parts = fields[i].split(":");
             if (parts.length != 3) continue;
             try {
-                long expiry = Long.parseLong(parts[1]);
-                if (expiry > now) entries.add(new Entry(parts[0], expiry, parts[2].equals("1")));
+                entries.add(new Entry(parts[0], Long.parseLong(parts[1]), parts[2].equals("1")));
             } catch (NumberFormatException ignored) {
                 // A damaged entry must not hide the other runs.
             }
@@ -45,7 +69,10 @@ final class CroesusPages {
         for (Entry entry : entries) {
             snapshot.add(entry.key + ":" + entry.expires + ":" + (entry.unopened ? 1 : 0));
         }
-        tracker.setLabel("page_" + page, entries.isEmpty() ? "" : snapshot.toString());
+        String text = entries.isEmpty() ? "" : snapshot.toString();
+        tracker.setLabel("page_" + page, text);
+        // Reading it back would give the same entries.
+        saved.put(page, new Saved(text, List.copyOf(entries)));
     }
 
     void finished(long now) {
@@ -53,6 +80,22 @@ final class CroesusPages {
         if (estimates.size() == LIMIT) estimates.removeFirst();
         estimates.add(new Entry("run", now + LIFETIME, true));
         save(0, now, estimates);
+    }
+
+    private Optional<CroesusLore.Run> icon(MenuItem item, CroesusLore.Reader reader) {
+        Icon known = icons.get(item.slot());
+        if (known == null || !known.name.equals(item.name()) || !known.lore.equals(item.lore())) {
+            known = new Icon(item.name(), item.lore(), reader.run(item.name(), item.lore()));
+            icons.put(item.slot(), known);
+        }
+        return known.run;
+    }
+
+    private static long deadline(List<Entry> previous, String key, long fallback) {
+        for (Entry entry : previous) {
+            if (entry.key.equals(key)) return entry.expires;
+        }
+        return fallback;
     }
 
     void observe(Menu menu, long now, Map<Integer, CroesusLore.Run> runs) {
@@ -63,18 +106,20 @@ final class CroesusPages {
         if (current > last) return;
         List<Entry> previous = read(current, now);
         List<Entry> entries = new ArrayList<>();
+        var live = CroesusLore.expressions();
+        if (!live.equals(basis)) icons.clear();
+        basis = live;
+        var reader = new CroesusLore.Reader();
         for (MenuItem item : menu.items()) {
             int slot = item.slot();
             if (slot < 10 || slot > 43 || slot % 9 == 0 || slot % 9 == 8) continue;
-            CroesusLore.run(item.name(), item.lore()).ifPresent(run -> {
+            icon(item, reader).ifPresent(run -> {
                 if (menu.type().equals("croesus") && CroesusLore.CATACOMBS.compiled().matcher(item.name()).matches()) {
                     runs.put(slot, run);
                 }
                 // No stable run id. Keep a matching slot's deadline through redraws and claims.
                 String key = slot + run.label();
-                long expires = run.seconds() >= 0 ? now + run.seconds()
-                        : previous.stream().filter(e -> e.key.equals(key)).mapToLong(Entry::expires)
-                                .findFirst().orElse(now + LIFETIME);
+                long expires = run.seconds() >= 0 ? now + run.seconds() : deadline(previous, key, now + LIFETIME);
                 entries.add(new Entry(key, expires, run.status() == CroesusLore.Status.UNOPENED));
             });
         }

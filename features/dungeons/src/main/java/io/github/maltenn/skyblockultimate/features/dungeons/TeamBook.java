@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeamSidebar.Row;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -116,14 +117,16 @@ final class TeamBook {
         });
         Player owner = null;
         var member = LeapPatterns.TEAMMATE.compiled().matcher("");
+        var ults = new LineMatcher(TeamPatterns.ULT);
+        var revives = new LineMatcher(TeamPatterns.STONES);
         for (String line : lines) {
             if (member.reset(line).matches()) {
                 owner = member.group("role").equals("EMPTY") ? null : active.get(key(member.group("name")));
             } else if (owner != null) {
-                var ult = TeamPatterns.ULT.compiled().matcher(line);
-                var stones = TeamPatterns.STONES.compiled().matcher(line);
-                if (ult.matches() && owner.ult.isEmpty()) owner.ult = Optional.of(ult.group("value"));
-                else if (stones.matches() && owner.stones.isEmpty()) {
+                var ult = ults.of(line);
+                var stones = revives.of(line);
+                if (ult != null && owner.ult.isEmpty()) owner.ult = Optional.of(ult.group("value"));
+                else if (stones != null && owner.stones.isEmpty()) {
                     owner.stones = OptionalInt.of(Integer.parseInt(stones.group("count")));
                 } else owner = null;
             }
@@ -224,8 +227,8 @@ final class TeamBook {
     static List<Mate> sorted(List<Mate> mates, Sort sort) {
         if (sort != Sort.TAB) mates = new ArrayList<>(mates);
         switch (sort) {
-            case CLASS -> mates.sort(Comparator.comparingInt((Mate m) -> m.cls().map(ORDER::indexOf)
-                    .orElse(ORDER.size())).thenComparing(Mate::name, String.CASE_INSENSITIVE_ORDER));
+            case CLASS -> mates.sort(Comparator.comparingInt((Mate m) -> m.cls().isPresent()
+                    ? ORDER.indexOf(m.cls().get()) : ORDER.size()).thenComparing(Mate::name, String.CASE_INSENSITIVE_ORDER));
             case HEALTH -> mates.sort(Comparator.comparingInt(m -> m.state() == State.DEAD
                     ? 102 : m.percent().orElse(101)));
             case TAB -> { }
@@ -250,9 +253,13 @@ final class TeamBook {
     }
 
     List<DungeonClass> missingClasses() {
-        if (size == 0 || tab.size() != size || active.size() != size
-                || active.values().stream().anyMatch(p -> p.cls.isEmpty())) return List.of();
-        return Arrays.stream(DungeonClass.values()).filter(cls -> count(cls) == 0).toList();
+        if (size == 0 || tab.size() != size || active.size() != size) return List.of();
+        var absent = EnumSet.allOf(DungeonClass.class);
+        for (var p : active.values()) {
+            if (p.cls.isEmpty()) return List.of();
+            absent.remove(p.cls.get());
+        }
+        return absent.isEmpty() ? List.of() : List.copyOf(absent);
     }
 
     List<DungeonClass> duplicateClasses() {

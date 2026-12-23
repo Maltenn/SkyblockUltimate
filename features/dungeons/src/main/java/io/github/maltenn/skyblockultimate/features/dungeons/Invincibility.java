@@ -228,11 +228,12 @@ public final class Invincibility implements Feature {
     private void inventory(InventorySnapshot snapshot) {
         boolean previouslyCarried = carried.contains(helmet);
         carried.clear();
-        for (var item : snapshot.slots().values()) {
-            ofItem(item.id()).ifPresent(saver -> {
-                carried.add(saver);
-                inspect(saver, item);
-            });
+        for (int slot = 0; slot < 36; slot++) {
+            var item = snapshot.slots().get(slot);
+            Saver saver = item == null ? null : ofItem(item.id()).orElse(null);
+            if (saver == null) continue;
+            carried.add(saver);
+            inspect(saver, item);
         }
         if (!previouslyCarried && carried.contains(helmet) && !helmetRead()) helmet = null;
         tick();

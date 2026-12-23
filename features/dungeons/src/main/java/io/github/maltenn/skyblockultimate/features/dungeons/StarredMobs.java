@@ -292,8 +292,8 @@ public final class StarredMobs implements Feature {
         long hp = mob.health().getAsLong();
         long unit = hp >= 1_000_000 ? 1_000_000 : hp >= 1000 ? 1000 : 1;
         if (unit == 1) return name + " · " + hp + " HP";
-        double amount = Math.round(hp * 10.0 / unit) / 10.0;
-        String number = amount == (long) amount ? Long.toString((long) amount) : Double.toString(amount);
+        long tenths = Math.round(hp * 10.0 / unit);
+        String number = tenths % 10 == 0 ? Long.toString(tenths / 10) : tenths / 10 + "." + tenths % 10;
         return name + " · " + number + (unit == 1000 ? "k HP" : "M HP");
     }
 

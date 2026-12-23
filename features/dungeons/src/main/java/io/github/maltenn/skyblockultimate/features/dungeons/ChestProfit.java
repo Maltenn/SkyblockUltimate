@@ -36,6 +36,7 @@ import java.util.Set;
 
 @RegisterFeature(id = "dungeons.chest_profit")
 public final class ChestProfit implements Feature {
+    private static final TitleMatch TITLE_MATCH = new TitleMatch(ChestProfitPatterns.CHEST_TITLE);
     private static final String PREFIX = "dungeons.chest_profit.";
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true).more();
@@ -167,7 +168,7 @@ public final class ChestProfit implements Feature {
             if (icons.isEmpty()) return;
             menu = next;
             refresh();
-        } else if (ChestProfitReader.matches(ChestProfitPatterns.CHEST_TITLE, next.title())) {
+        } else if (TITLE_MATCH.test(next.title().strip())) {
             menu = next;
         }
     }

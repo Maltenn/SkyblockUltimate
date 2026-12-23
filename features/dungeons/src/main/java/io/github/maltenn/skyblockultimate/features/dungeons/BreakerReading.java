@@ -10,10 +10,11 @@ final class BreakerReading {
 
     static Optional<Charges> read(SkyblockItem item) {
         if (!item.id().equals("DUNGEONBREAKER")) return Optional.empty();
+        var charges = new LineMatcher(BreakerPatterns.CHARGES);
         for (String line : item.lore()) {
             if (line.length() >= 100) continue;
-            var match = BreakerPatterns.CHARGES.compiled().matcher(line.strip());
-            if (!match.matches()) continue;
+            var match = charges.of(line.strip());
+            if (match == null) continue;
             try {
                 long count = Long.parseLong(match.group("charges"));
                 long max = Long.parseLong(match.group("max"));

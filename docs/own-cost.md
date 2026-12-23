@@ -344,6 +344,32 @@ including pauses. Some worst times increased even where allocations fell.
 | Expanded Kuudra splits | 9.67 / 744.9 / 13920 | 6.93 / 909.7 / 8208 | Format clocks and millisecond deltas directly |
 | Five-row dungeon splits | 7.51 / 1305.8 / 20992 | 5.48 / 503.4 / 9977 | Format millisecond times and differences directly |
 
+### Dungeon results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event with every feature on, from a local probe: an F7 run with a sidebar and a tab list every
+second, 30 tagged mobs (a third starred) and four teammates that walk, a full inventory where one stack changes, the
+boss and Goldor phases, and menus of 34 to 45 buttons repainted four times each. Every card is shown. Observers of a
+value were charged to their class. Other builds ran on the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| All dungeon features, sidebar | 27,960 B | 14,440 B | Some forty features read the same sidebar: its lines, floor and time are worked out once (`DungeonText`) |
+| Teammates, sidebar with a new tab list | 18,232 B | 12,464 B | One matcher for all ultimate and revive lines, the tab's lines are shared too |
+| Teammates, own health changed | 3,264 B | 2,344 B | No streams for classes and ages |
+| Party Finder, page repaint | 230,480 B | 24,882 B | Keep a slot's listing while its icon is the same, one matcher per expression and page, make a hover card when it is hovered |
+| Croesus, page repaint / open | 184,468 / 22,160 B | 17,220 / 2,120 B | Same, and a saved page is only parsed again when it changed |
+| Letter terminal, contents | 16,924 B | 3,508 B | One matcher for all names |
+| Goldor tasks, mob update | 15,625 B | 6,463 B | Remember what a tag says (`TextMemo`), one matcher per kind |
+| Starred mobs, mob update | 13,278 B | 10,748 B | One matcher for new tags, health written without a double. The rest is outlines of mobs that move |
+| Blaze order, mob update while it is listed | 4,502 B | 641 B | One matcher for all names |
+| Splits, frame after a change (F7) | 4,808 B | 2,176 B | Finished and coming rows are kept, only the live one is written |
+| Puzzle status, tick | 965 B | 281 B | One matcher per expression, draw the card only when a puzzle changed |
+| Invincibility / Breaker / Puzzle status, inventory change | 2,024 / 1,864 / 904 B | 256 / 616 / 0 B | Ask for each slot instead of iterating the map |
+| All dungeon features, any other menu repainted | 1,432 B | 112 B | Match the title once (`TitleMatch`) |
+
+The first feature that asks for a sidebar pays for all, so Arrow Align went from 208 to 904 B there. The server lag row
+of the tick timers no longer uses `String.format`; the probe has no server clock, so that is not measured.
+
 ### World results
 
 Windows, JDK 25, 2026-12-21. The full replay's owner report only lists the top eight
@@ -658,8 +684,8 @@ only on change. No per-frame feature scan. FPS not measured.
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
-- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` and
-  `features/garden` use `TitleMatch`, which also follows remote pattern corrections.
+- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items`,
+  `features/garden` and `features/dungeons` use `TitleMatch`, which also follows remote pattern corrections.
 - **A value observer runs on every change of the value.** The held farming tool changes with every harvest, because its
   counter does. Compare what you read from it before working anything out.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first
