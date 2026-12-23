@@ -15,7 +15,7 @@ final class NaturalVeins {
 
     static final class Spot {
         final Gem.Type gem;
-        final Set<String> servers = new LinkedHashSet<>();
+        final SequencedSet<String> servers = new LinkedHashSet<>();
         final Set<Vec3> blocks = new LinkedHashSet<>();
         long last;
         Vec3 min, max;
@@ -110,6 +110,8 @@ final class NaturalVeins {
                 changed = true;
             }
         } while (changed);
+        // Two lobbies prove a vein. Keep a few more so the save stays small.
+        while (merged.servers.size() > 8) merged.servers.removeLast();
         if (entries.size() == LIMIT) {
             Spot oldest = Collections.min(entries, Comparator.comparing(Spot::known).thenComparingLong(s -> s.last));
             if (oldest.known() && !merged.known()) return;
