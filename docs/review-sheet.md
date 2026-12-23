@@ -159,7 +159,7 @@ Links: [#144](https://github.com/Maltenn/SkyblockUltimate/issues/144), [marc-ste
 
 Sign-in, profiles, cosmetics sync and party finder are built and tested but not live. Needs your Cloudflare account.
 
-**Recommended:** Do it together with the Cloudflare terms and rate limits. The mod's sign-in (#99) is built since 2026-12-23 (off, no address); fix #1235 (sign-in relay) before opening it to players. Please also say whether the backend is already deployed: decisions.md (3.1) says since 2026-12-14, the other docs say not.
+**Recommended:** Do it together with the Cloudflare terms and rate limits. The mod's sign-in (#99) is built since 2026-12-23 (off, no address); the sign-in relay (#1235) is fixed on both sides, so a backend that already runs needs a new deploy before the mod gets its address. Please also say whether the backend is already deployed: decisions.md (3.1) says since 2026-12-14, the other docs say not.
 
 Links: [backend README](https://github.com/Maltenn/SkyblockUltimate/blob/main/tools/backend/README.md), [#99](https://github.com/Maltenn/SkyblockUltimate/issues/99)
 

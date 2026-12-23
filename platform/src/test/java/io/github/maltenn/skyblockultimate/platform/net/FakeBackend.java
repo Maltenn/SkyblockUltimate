@@ -118,7 +118,7 @@ final class FakeBackend implements AutoCloseable {
         }
         if (line.equals("POST /v1/auth/finish")) {
             JsonObject sent = JsonParser.parseString(body).getAsJsonObject();
-            if (joined.remove(sent.get("nonce").getAsString()) == null) {
+            if (joined.remove(SessionServiceJoin.serverId(sent.get("nonce").getAsString())) == null) {
                 return new Answer(401, "{\"error\":\"not_joined\"}", null);
             }
             session = "session." + signIns.incrementAndGet();
