@@ -1015,7 +1015,8 @@ on the Crimson Isle. It needs no slot.
 Each Taming level up to 60 adds 0.2 percentage points. The held Exp Share adds 15,
 Sharing is Caring adds 10 and each enabled Why Not More level adds 1. A trailing + means
 a lower bound. Open Your Skills for Taming and check Attributes for Why Not More.
-An unknown election leaves the extra slots pending. A quiet chat line names affected pets
+An unknown election leaves the extra slots pending, and so does Jerry until Calendar and Events
+shows whose perks he borrows. A quiet chat line names affected pets
 when the perk changes, with a fresh baseline after a warp, profile change or gap in election data.
 
 Add **Exp Share** below the pet card in the HUD editor. It shows earning pets from the last
