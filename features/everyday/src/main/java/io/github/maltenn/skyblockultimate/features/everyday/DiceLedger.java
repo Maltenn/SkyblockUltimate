@@ -77,6 +77,7 @@ public final class DiceLedger implements Feature {
     private final Map<DiceTier, DiceTier.Terms> terms = new EnumMap<>(DiceTier.class);
     private final Map<ValueKey<?>, ValuePublisher<?>> out = new HashMap<>();
     private Tracker tracker;
+    private String profile = "";
     private Prices prices;
     private Triggers triggers;
 
@@ -90,9 +91,15 @@ public final class DiceLedger implements Feature {
                 TOTAL_ROLLS, TOTAL_NET, TOTAL_TEXT, NORMAL, HIGH, BREAK_EVEN)) {
             out.put(key, context.own(values.publish(key)));
         }
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            set(LAST, null);
-            set(BREAK_EVEN, null);
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // After a warp the id comes late: a roll made before it is this profile's.
+            if (id.isEmpty()) return;
+            if (!profile.isEmpty() && !profile.equals(id.get())) {
+                set(LAST, null);
+                set(BREAK_EVEN, null);
+            }
+            profile = id.get();
             publish();
         }));
         context.on(InventorySnapshot.class, this::read);

@@ -496,6 +496,422 @@ class StudioPageTest {
         assertEquals(8, content.rules().size());
     }
 
+    private void load(String json) throws Exception {
+        Files.writeString(folder.resolve("custom.json"), json);
+        content = fresh();
+        content.load();
+    }
+
+    /** What the file holds, as the next start of the game reads it. */
+    private CustomContent again() {
+        content.flush();
+        var next = fresh();
+        next.load();
+        return next;
+    }
+
+    @Test
+    void oddButValidEntriesAreNeverInTheWayAndNeverRewritten() throws Exception {
+        String file = """
+                {"widgets":[{"id":"a","name":" Coins ","lines":["x"]},{"id":"b","name":"Coins","lines":["y",""]},{"id":"c","name":"coins","lines":["z"]}],
+                 "rules":[{"name":"p","chatMatches":"","title":"t"},{"name":"p ","chatContains":" x","title":""},
+                  {"name":"q","chatContains":"x","replace":"","cooldown":7}]}""";
+        load(file);
+        for (boolean rules : new boolean[] {false, true}) {
+            open(rules);
+            for (int row = 0; row < 3; row++) {
+                click(page.list().row(row));
+                assertEquals("", page.message(), "row " + row);
+                assertFalse(draw().contains("Not saved"));
+            }
+            page.commit();
+        }
+        content.flush();
+        assertEquals(file, Files.readString(folder.resolve("custom.json")));
+
+        // And another field of each can be changed.
+        for (int row = 0; row < 3; row++) {
+            open(true);
+            click(page.list().row(row));
+            click(page.control("wait"));
+            key(Key.END);
+            type("1");
+            key(Key.TAB);
+            assertEquals("", page.message());
+        }
+        open(false);
+        click(page.list().row(1));
+        click(page.control("line0"));
+        key(Key.END);
+        type("!");
+        key(Key.TAB);
+        var next = again();
+        assertEquals(List.of(1, 1, 71), next.rules().stream().map(CustomContent.Rule::cooldownSeconds).toList());
+        assertEquals(List.of("p", "p ", "q"), next.rules().stream().map(CustomContent.Rule::name).toList());
+        assertEquals("", next.rules().get(1).title().orElseThrow().source());
+        assertEquals("", next.rules().get(2).replace().orElseThrow().source());
+        assertEquals("y!", next.widgets().get(1).lines().getFirst().source());
+        assertEquals(" Coins ", next.widgets().getFirst().title());
+    }
+
+    @Test
+    void aTextThatGrewTooLongWithItsValuesWaitsInsteadOfFailing() {
+        content.putRule(RuleSpec.parse("r", "chat x do title \"" + "t".repeat(470) + "\""));
+        open(true);
+        click(page.control("texttitle"));
+        key(Key.END);
+        clipboard.set("{skyblock.purse:short}{skyblock.purse:short}");
+        root.key(new KeyEvent(Key.V, io.github.maltenn.skyblockultimate.core.ui.input.Modifiers.CTRL));
+        key(Key.TAB);
+        assertEquals("A text is too long", page.message());
+        assertEquals(470, content.rules().getFirst().title().orElseThrow().source().length());
+        open(true);
+        assertEquals("A text is too long", page.message(), "it waits");
+    }
+
+    @Test
+    void alwaysAndBackKeepsTheCondition() {
+        String odd = "skyblock.purse > 5 and not cookie.active";
+        content.putWidget(widget("one", "a").withShowIf(Optional.of(io.github.maltenn.skyblockultimate.core.custom.Expression.parse(odd))));
+        content.putRule(RuleSpec.parse("r", "chat x if " + odd + " do title y"));
+        for (boolean rules : new boolean[] {false, true}) {
+            open(rules);
+            choose("only", 0);
+            choose("only", 1);
+            assertEquals(odd, ((TextField) page.control("raw")).state().text());
+        }
+        assertEquals(odd, content.widgets().getFirst().showIf().orElseThrow().source());
+        assertEquals(odd, content.rules().getFirst().condition().orElseThrow().source());
+    }
+
+    @Test
+    void aWaitingEditStaysWhenACommandChangesAnotherField() {
+        content.putRule(RuleSpec.parse("r", "chat x do title y"));
+        content.putWidget(widget("one", "a"));
+        open(true);
+        click(page.control("texttitle"));
+        key(Key.END);
+        type(" more");
+        click(page.control("wait"));
+        key(Key.END);
+        key(Key.BACKSPACE);
+        type("x");
+        page.commit();
+        assertTrue(page.message().startsWith("Wait is"));
+        open(false);
+        click(page.control("line0"));
+        key(Key.END);
+        key(Key.BACKSPACE);
+        page.commit();
+
+        content.setRuleEnabled("r", false);
+        content.putWidget(content.widgets().getFirst().withShowIf(Optional.of(
+                io.github.maltenn.skyblockultimate.core.custom.Expression.parse("skyblock.purse > 1"))));
+        open(true);
+        assertTrue(page.message().startsWith("Wait is"), "the edit is still there");
+        click(page.control("wait"));
+        key(Key.END);
+        key(Key.BACKSPACE);
+        type("5");
+        key(Key.TAB);
+        var rule = content.rules().getFirst();
+        assertEquals("r (off): when chat contains \"x\", title \"y more\"", rule.describe());
+        assertEquals(5, rule.cooldownSeconds());
+        open(false);
+        click(page.control("line0"));
+        type("b");
+        key(Key.TAB);
+        assertEquals("b", content.widgets().getFirst().lines().getFirst().source());
+        assertEquals("skyblock.purse > 1", content.widgets().getFirst().showIf().orElseThrow().source());
+    }
+
+    @Test
+    void somebodyElseChangesRenamesOrRemovesTheOpenEntry() {
+        for (String name : List.of("a", "b", "c")) content.putRule(RuleSpec.parse(name, "chat x do title y"));
+        open(true);
+        click(page.control("texttitle"));
+        key(Key.END);
+        type("!");
+        content.putRule(RuleSpec.parse("a", "chat other do title y cooldown 9"));
+        page.commit();
+        assertEquals("a: when chat contains \"other\", title \"y!\"", content.rules().getFirst().describe());
+        assertEquals(9, content.rules().getFirst().cooldownSeconds());
+
+        content.removeRule("a");
+        page.tick();
+        assertEquals(List.of("b", "c"), content.rules().stream().map(CustomContent.Rule::name).toList());
+        assertTrue(page.label().startsWith("Rules, b"), page.label());
+
+        // The list still shows what is gone when this is clicked.
+        content.removeRule("b");
+        click(page.list().row(1));
+        assertTrue(page.label().startsWith("Rules, c"), page.label());
+
+        content.putRule("c", RuleSpec.parse("d", "chat x do title y"));
+        click("Delete");
+        assertEquals(1, content.rules().size());
+        content.removeRule("d");
+        page.tick();
+        assertTrue(page.choosing());
+    }
+
+    @Test
+    void deletingTakesTheChosenEntryOnly() throws Exception {
+        load("""
+                {"rules":[{"name":"a","chatContains":"x","title":"t"},{"name":"later","new":1},{"name":"b","chatContains":"x","title":"t","mood":2}]}""");
+        open(true);
+        click("Delete");
+        click(page.control("wait"));
+        page.commit();
+        assertEquals(2, content.rules().size(), "leaving it is no yes");
+        open(true);
+        click("Delete");
+        click("Sure?");
+        assertEquals("[{\"name\":\"later\",\"new\":1},{\"name\":\"b\",\"chatContains\":\"x\",\"title\":\"t\",\"mood\":2}]",
+                com.google.gson.JsonParser.parseString(json()).getAsJsonObject().get("rules").toString());
+    }
+
+    @Test
+    void anExistingNameIsRefusedAndBothEntriesStay() {
+        content.putRule(RuleSpec.parse("a", "chat one do title y"));
+        content.putRule(RuleSpec.parse("b", "chat two do title y"));
+        open(true);
+        click(page.control("name"));
+        key(Key.END);
+        key(Key.BACKSPACE);
+        type("b");
+        key(Key.TAB);
+        assertEquals("Another rule has that name", page.message());
+        assertEquals(List.of("one", "two"), again().rules().stream().map(r -> r.when().chatContains().orElseThrow()).toList());
+    }
+
+    @Test
+    void theGameQuitsWhileAFieldIsBeingTyped() {
+        content.putRule(RuleSpec.parse("r", "chat x do title y"));
+        open(true);
+        click(page.control("texttitle"));
+        key(Key.END);
+        type(" now");
+        // What the screen does first when the game stops, and again when it is closed after that.
+        page.commit();
+        content.flush();
+        page.commit();
+        var next = fresh();
+        next.load();
+        assertEquals("y now", next.rules().getFirst().title().orElseThrow().source());
+    }
+
+    /** Every example, and what the form has no control for: one field is changed, the rest stays to the letter. */
+    @Test
+    void anotherFieldComesOutAsItWas() throws Exception {
+        for (var example : Examples.WIDGETS) content.putWidget(example);
+        for (var example : Examples.RULES) content.putRule(example.rule());
+        var examples = com.google.gson.JsonParser.parseString(json()).getAsJsonObject();
+        var more = com.google.gson.JsonParser.parseString("""
+                {"widgets":[{"id":"hard","name":"Hard one","lines":["{ skyblock.purse : SHORT } {{}x} }"," \t two  spaces ","{nobody.knows:time}","\uDB80\uDC00 icon"],
+                  "showIf":"(skyblock.purse>1_000 or not cookie.active)  and x contains \\"a \\\\\\"b\\\\\\"\\""}],
+                 "rules":[{"name":"all","enabled":false,"chatMatches":"^(?<who>\\\\w+)\\\\s{2}(.*)$","if":"who != \\"\\" and 1 == 1","title":"{who} {{} {2}",
+                  "chat":" a ","bar":"{message:upper}","toast":"","replace":"{who}: {2}","sound":"bell","sound_choice":"bell 0.25 1.5","cooldown":86400,"later":[1,null]},
+                 {"name":"x is not y","trigger":"nobody.fires","if":"cookie.active != true","sound":"RARE"}]}""").getAsJsonObject();
+        for (String list : List.of("widgets", "rules")) examples.getAsJsonArray(list).addAll(more.getAsJsonArray(list));
+        load(examples.toString());
+        assertEquals(0, content.unreadable());
+        int widgets = content.widgets().size();
+        int rules = content.rules().size();
+        for (int i = 0; i < widgets; i++) {
+            open(false);
+            key(Key.HOME);
+            for (int down = 0; down < i; down++) key(Key.DOWN);
+            click(page.control("name"));
+            key(Key.END);
+            type("+");
+            key(Key.TAB);
+            assertEquals("", page.message());
+            var entry = examples.getAsJsonArray("widgets").get(i).getAsJsonObject();
+            entry.addProperty("name", entry.get("name").getAsString() + "+");
+        }
+        for (int i = 0; i < rules; i++) {
+            open(true);
+            key(Key.HOME);
+            for (int down = 0; down < i; down++) key(Key.DOWN);
+            click(page.control("name"));
+            key(Key.END);
+            type("+");
+            key(Key.TAB);
+            var entry = examples.getAsJsonArray("rules").get(i).getAsJsonObject();
+            entry.addProperty("name", entry.get("name").getAsString() + "+");
+        }
+        content.flush();
+        assertEquals(examples, com.google.gson.JsonParser.parseString(Files.readString(folder.resolve("custom.json"))));
+        // Every line of the hard one edited at its end: only that end is new.
+        open(false);
+        key(Key.END);
+        for (int line : new int[] {0, 2, 3}) {
+            click(page.control("line" + line));
+            key(Key.END);
+            type("!");
+            key(Key.TAB);
+        }
+        assertEquals(List.of("{ skyblock.purse : SHORT } {{}x} }!", " \t two  spaces ", "{nobody.knows:time}!", "\uDB80\uDC00 icon!"),
+                again().widgets().getLast().lines().stream().map(Template::source).toList());
+    }
+
+    @Test
+    void aTextThatGrowsTooLongWithItsValuesIsSaidAndKept() {
+        content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title \"x\""));
+        open(true);
+        click(page.control("texttitle"));
+        type("y".repeat(490));
+        clipboard.set("{skyblock.purse:short}");
+        root.key(new KeyEvent(Key.V, 2));
+        assertEquals("A text is too long", page.message());
+        click("Try it");
+        key(Key.TAB);
+        page.commit();
+        assertEquals("x", content.rules().getFirst().title().orElseThrow().source());
+        assertTrue(page.list().valueText().contains("Not saved"));
+    }
+
+    @Test
+    void threeDotsInBracesAreText() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "{.} {_}"));
+        open(false);
+        click(page.control("line0"));
+        key(Key.END);
+        type(" {...}");
+        key(Key.TAB);
+        assertEquals("a {{}...}", content.widgets().getFirst().lines().getFirst().source());
+        click(page.list().row(1));
+        assertTrue(draw().contains(" . "), "a name without a word shows as it is");
+    }
+
+    @Test
+    void aPatternThatCouldFreezeTheGameIsNotSaved() {
+        content.putRule(RuleSpec.parse("drop", "matches \"^RARE (.+)$\" do title x"));
+        open(true);
+        var field = (TextField) page.control("pattern");
+        long from = System.nanoTime();
+        for (String slow : List.of("(.*)(.*)(.*)(.*)(.*)(.*)x$", "((a*)*)*b", "(\\w*)*\\1Q")) {
+            field.setText(slow);
+            draw();
+            assertTrue(page.message().startsWith("This pattern is too slow"), slow + ": " + page.message());
+            page.commit();
+        }
+        assertTrue((System.nanoTime() - from) / 1_000_000 < 3_000);
+        assertEquals("^RARE (.+)$", content.rules().getFirst().when().chatMatches().orElseThrow().pattern());
+        for (String fine : List.of(".*foo.*bar.*", "^.*?(\\d+).*?(\\d+).*?(\\d+).*end$", "(\\w+\\s?)*$", "(\\w+) (\\w+) (\\w+).*sold.*coins", ".*a.*b")) {
+            field.setText(fine);
+            assertEquals("", page.message(), fine);
+        }
+    }
+
+    @Test
+    void onlyWhatAConditionCanNameIsOfferedToCompare() {
+        content.putRule(RuleSpec.parse("drop", "matches \"^(?<who>\\w+) found (\\w+)\" do title x"));
+        open(true);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("part");
+        assertNull(page.picker().chosen(), "1 is the number in a condition");
+        key(Key.ESCAPE);
+        type("who");
+        key(Key.ENTER);
+        type("Alex");
+        key(Key.TAB);
+        assertEquals("who == \"Alex\"", content.rules().getFirst().condition().orElseThrow().source());
+        click(page.control("valuetexttitle"));
+        type("part");
+        assertEquals("2", page.picker().chosen().id());
+    }
+
+    @Test
+    void aTimeIsComparedAsItIsShownAndTakingTheSameValueKeepsIt() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("cookie");
+        while (!page.picker().chosen().id().equals("cookie.seconds_left")) key(Key.DOWN);
+        key(Key.ENTER);
+        type("5m");
+        key(Key.TAB);
+        assertEquals("cookie.seconds_left > 300", content.widgets().getFirst().showIf().orElseThrow().source());
+        click(page.control("compare"));
+        key(Key.ENTER);
+        assertEquals("cookie.seconds_left > 300", content.widgets().getFirst().showIf().orElseThrow().source());
+        assertEquals("", page.message());
+    }
+
+    @Test
+    void theKeysStillSearchAfterAClickBesideEverything() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        click(page.control("valueline0"));
+        root.focus(null);
+        type("purse");
+        assertEquals("skyblock.purse", page.picker().chosen().id());
+        root.focus(null);
+        key(Key.ENTER);
+        assertFalse(page.picking());
+    }
+
+    @Test
+    void aRowDoesNotMoveAwayBetweenPressAndRelease() {
+        content.putRule(RuleSpec.parse("drop", "chat \"RARE\" do title x"));
+        open(true);
+        root.resize(new Rect(0, 0, 480, 230));
+        draw();
+        float cut = page.control("name").parent().bounds().bottom();
+        Rect at = page.control("valuetextchat").bounds();
+        assertTrue(at.y() < cut - 1 && at.bottom() > cut, at + " is cut at " + cut);
+        var event = new PointerEvent(at.centerX(), cut - 1, PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        draw();
+        root.pointerUp(event);
+        assertTrue(page.picking());
+    }
+
+    @Test
+    void theControlsStayInSmallWindows() {
+        content.putWidget(widget("one", "a"));
+        content.putWidget(widget("two", "b"));
+        open(false);
+        choose("only", 1);
+        click(page.control("compare"));
+        type("purse");
+        key(Key.ENTER);
+        type("5");
+        key(Key.TAB);
+        click(page.control("add"));
+        for (float width : new float[] {480, 427, 320}) {
+            root.resize(new Rect(0, 0, width, 240));
+            draw();
+            Rect form = page.control("name").parent().bounds();
+            for (String id : List.of("name", "line0", "valueline0", "remove0", "only", "compare", "op", "to")) {
+                Rect at = page.control(id).bounds();
+                assertTrue(at.x() >= form.x() && at.right() <= form.right() && at.width() >= (id.startsWith("remove") ? 14 : 25), width + " " + id + " " + at + " in " + form);
+            }
+            if (width > 400) assertTrue(page.control("compare").bounds().width() >= 48, width + " " + page.control("compare").bounds());
+        }
+    }
+
+    @Test
+    void aWindowTooSmallForThePageDoesNotBreakIt() {
+        content.putWidget(widget("one", "a"));
+        open(false);
+        root.resize(new Rect(0, 0, 120, 60));
+        draw();
+        root.resize(new Rect(0, 0, 480, 270));
+        click(page.control("valueline0"));
+        root.resize(new Rect(0, 0, 90, 30));
+        draw();
+        root.resize(new Rect(0, 0, 480, 270));
+        assertTrue(page.picking());
+        key(Key.ESCAPE);
+        assertEquals("line0", focusedId());
+    }
+
     private String focusedId() {
         for (String id : List.of("name", "on", "when", "chat", "pattern", "event", "only", "compare", "op", "to", "yes", "raw", "texttitle", "valuetexttitle",
                 "textline", "texttoast", "textchat", "sound", "hide", "wait", "line0", "line1", "add")) {

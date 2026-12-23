@@ -118,6 +118,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.PageScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.StudioScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
@@ -506,6 +507,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             Styles.takeRequest(kernel.settings());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            stopping("open screen", () -> PageScreen.keepOpen(client.gui.screen()));
             stopping("screenshots", ScreenshotHook::close);
             // Each on its own: one that fails must not cost the player the others' data.
             stopping("playtest", playtest::shutdown);

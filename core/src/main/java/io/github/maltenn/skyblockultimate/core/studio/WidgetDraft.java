@@ -18,6 +18,9 @@ final class WidgetDraft {
     String showIf;
     /** The comparison being picked, or null while nobody changed the condition here. */
     Condition picked;
+    /** The condition before it was set to always, for when that was a slip. */
+    String before;
+    Condition beforePicked;
 
     WidgetDraft(CustomWidget widget) {
         saved = widget;
@@ -34,9 +37,11 @@ final class WidgetDraft {
 
     /** Why it cannot be saved as it is, in one short line, or empty. */
     String problem(List<CustomWidget> others) {
+        // A name that was written by hand and nobody touched here does not hold up another change.
+        boolean named = saved == null || !name.equals(saved.title());
         if (name.isBlank()) return "Give it a name";
         if (name.strip().length() > CustomWidget.MAX_NAME) return "The name is too long";
-        if (others.stream().anyMatch(w -> (saved == null || !w.id().equals(saved.id())) && w.title().equalsIgnoreCase(name.strip()))) {
+        if (named && others.stream().anyMatch(w -> (saved == null || !w.id().equals(saved.id())) && w.title().equalsIgnoreCase(name.strip()))) {
             return "Another widget has that name";
         }
         if (lines.stream().allMatch(String::isBlank)) return "Write a line or insert a value";
@@ -53,8 +58,19 @@ final class WidgetDraft {
     }
 
     boolean changed() {
-        return saved == null || !name.strip().equals(saved.title()) || !showIfSame()
+        return saved == null || !name.equals(saved.title()) && !name.strip().equals(saved.title()) || !showIfSame()
                 || !lines.equals(saved.lines().stream().map(Template::source).toList());
+    }
+
+    /** Somebody else changed the widget meanwhile: takes over what was not edited here. */
+    void rebase(CustomWidget now) {
+        if (name.equals(saved.title())) name = now.title();
+        if (showIfSame()) showIf = now.showIf().map(Expression::source).orElse(null);
+        if (lines.equals(saved.lines().stream().map(Template::source).toList())) {
+            lines.clear();
+            now.lines().forEach(l -> lines.add(l.source()));
+        }
+        saved = now;
     }
 
     private boolean showIfSame() {
@@ -65,7 +81,7 @@ final class WidgetDraft {
         String id = saved != null ? saved.id() : id(name, others);
         String called = name.strip();
         // An untouched name stays absent when it was.
-        Optional<String> kept = saved != null && called.equals(saved.title()) ? saved.name()
+        Optional<String> kept = saved != null && (name.equals(saved.title()) || called.equals(saved.title())) ? saved.name()
                 : called.equals(id) ? Optional.empty() : Optional.of(called);
         return new CustomWidget(id, lines.stream().map(Template::parse).toList(),
                 Optional.ofNullable(showIf).map(Expression::parse), kept);

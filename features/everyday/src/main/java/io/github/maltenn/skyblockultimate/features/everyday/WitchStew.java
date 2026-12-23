@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
@@ -58,7 +59,9 @@ public final class WitchStew implements Feature {
     private ValuePublisher<Long> eaten;
     private ValuePublisher<Long> ready;
     private ValuePublisher<Long> missing;
+    /** Null while it has not been read. */
     private Collection<SkyblockItem> inventory;
+    private InventoryQuery slots;
     private Menu menu;
     private StewRead stews;
     private Element card = Element.EMPTY;
@@ -69,6 +72,7 @@ public final class WitchStew implements Feature {
         values = context.service(Values.class);
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
+        slots = context.service(InventoryQuery.class);
         panels = context.service(MenuPanels.class);
         var game = context.service(SkyblockState.class);
         eaten = context.own(values.publish(EATEN));
@@ -76,9 +80,9 @@ public final class WitchStew implements Feature {
         missing = context.own(values.publish(MISSING));
         context.own(panels.add(context.featureId(), contents ->
                 stews != null && settings.get(PANEL) && menu.equals(contents.menu().orElse(null)) ? card : Element.EMPTY));
-        var slots = context.service(SlotOverlays.class);
-        context.own(settings.onChange(MARKS, ignored -> slots.refreshMarks()));
-        context.own(slots.addMenuSlots(context.featureId(), (item, shown) -> {
+        var overlays = context.service(SlotOverlays.class);
+        context.own(settings.onChange(MARKS, ignored -> overlays.refreshMarks()));
+        context.own(overlays.addMenuSlots(context.featureId(), (item, shown) -> {
             if (!shown.type().equals(StewPatterns.MENU) || !settings.get(MARKS)) return Optional.empty();
             return StewRead.status(item, game).map(status -> switch (status) {
                 case EATEN -> EATEN_MARK;
@@ -89,6 +93,9 @@ public final class WitchStew implements Feature {
         context.on(InventorySnapshot.class, event -> {
             inventory = event.slots().values();
             refresh();
+        });
+        context.scheduler().every(10, () -> {
+            if (stews != null && look()) refresh();
         });
         context.on(PricesUpdated.class, event -> refresh());
         context.own(values.observe(SackStock.STOCK, ignored -> refresh()));
@@ -105,6 +112,7 @@ public final class WitchStew implements Feature {
         stews = read;
         menu = read == null ? null : next;
         if (read != null) {
+            look();
             eaten.set((long) read.eaten());
             ready.set((long) read.ready());
             refresh();
@@ -115,6 +123,21 @@ public final class WitchStew implements Feature {
         ready.clear();
         missing.clear();
         panels.refresh();
+    }
+
+    /**
+     * Snapshots wait until every menu is closed, so with this one open the slots are read themselves:
+     * ingredients just given must not count for the next stew. No item at all means they are not loaded.
+     */
+    private boolean look() {
+        var now = new ArrayList<SkyblockItem>();
+        slots.contains(item -> {
+            now.add(item);
+            return false; // visit every slot once
+        });
+        if (now.isEmpty() || now.equals(inventory)) return false;
+        inventory = now;
+        return true;
     }
 
     private void refresh() {

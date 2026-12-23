@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -133,6 +135,31 @@ class CustomContentTest {
         loaded.onChat("Pet Fox!");
         assertEquals(List.of("chat ok", "bar Cat 3.0", "toast pet Got Cat 5.0",
                 "bar Fox 3.0", "toast pet Got Fox 5.0"), shown);
+    }
+
+    /** From a command or an older file: the editor refuses such patterns, but the game must not hang on them either. */
+    @Test
+    void aRuleWithAnEndlessPatternRestsAndTheOthersGoOn() {
+        CustomContent content = content();
+        content.putRule(RuleSpec.parse("slow", "matches \"(.*)(.*)(.*)(.*)(.*)(.*)x$\" do title no"));
+        content.putRule(RuleSpec.parse("good", "chat drop do title yes"));
+        String line = "a rare drop ".repeat(20);
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(10), () -> {
+            for (int i = 0; i < 50; i++) {
+                content.decide(line);
+                content.onChat(line);
+            }
+        });
+        content.tick();
+        content.tick();
+        assertEquals(50, shown.stream().filter("title yes"::equals).count());
+        assertEquals(List.of("chat Rule \"slow\" rests: its pattern takes too long. Change it with /sbu rule edit"),
+                shown.stream().filter(s -> !s.equals("title yes")).toList());
+        assertTrue(content.rules().getFirst().enabled(), "the saved rule stays as it is");
+        content.putRule(RuleSpec.parse("slow", "matches \"rare (.+)\" do title \"{1}\""));
+        shown.clear();
+        content.onChat("a rare drop");
+        assertEquals(List.of("title drop", "title yes"), shown);
     }
 
     @Test

@@ -74,34 +74,37 @@ record MenuButtonsLayout(String side, Rect occupied, List<Rect> tabs) {
     }
 
     private static MenuButtonsLayout sideList(Rect frame, int width, int count, List<Rect> blocked, int wide) {
-        MenuButtonsLayout found = list(frame, width, count, blocked, wide);
-        return found != null || wide == LIST_W ? found : list(frame, width, count, blocked, LIST_W);
+        // A longer name never moves the list to the other side: an open recipe book stands there.
+        for (boolean right : new boolean[] {true, false}) {
+            MenuButtonsLayout found = list(frame, width, count, blocked, wide, right);
+            if (found == null && wide != LIST_W) found = list(frame, width, count, blocked, LIST_W, right);
+            if (found != null) return found;
+        }
+        return null;
     }
 
-    private static MenuButtonsLayout list(Rect frame, int width, int count, List<Rect> blocked, int listW) {
+    private static MenuButtonsLayout list(Rect frame, int width, int count, List<Rect> blocked, int listW,
+            boolean right) {
         float room = frame.height() - 2 * LIST_PAD;
         int step = (int) Math.min(LIST_MAX, room / count);
         if (step < LIST_MIN) {
             return null;
         }
-        for (boolean right : new boolean[] {true, false}) {
-            float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - listW;
-            Rect area = new Rect(x, frame.y(), listW, frame.height());
-            if (x < 2 || x + listW > width - 2 || blocked.stream().anyMatch(area::intersects)) {
-                continue;
-            }
-            // The rows fill the list's height, the spare pixels going to the first ones.
-            int spare = step == LIST_MAX ? 0 : (int) room - step * count;
-            var out = new ArrayList<Rect>();
-            float y = frame.y() + LIST_PAD;
-            for (int i = 0; i < count; i++) {
-                int h = step + (i < spare ? 1 : 0);
-                out.add(new Rect(x + LIST_PAD, y, listW - 2 * LIST_PAD, h - 1));
-                y += h;
-            }
-            return new MenuButtonsLayout(right ? "right" : "left", area, List.copyOf(out));
+        float x = right ? frame.right() + LIST_GAP : frame.x() - LIST_GAP - listW;
+        Rect area = new Rect(x, frame.y(), listW, frame.height());
+        if (x < 2 || x + listW > width - 2 || blocked.stream().anyMatch(area::intersects)) {
+            return null;
         }
-        return null;
+        // The rows fill the list's height, the spare pixels going to the first ones.
+        int spare = step == LIST_MAX ? 0 : (int) room - step * count;
+        var out = new ArrayList<Rect>();
+        float y = frame.y() + LIST_PAD;
+        for (int i = 0; i < count; i++) {
+            int h = step + (i < spare ? 1 : 0);
+            out.add(new Rect(x + LIST_PAD, y, listW - 2 * LIST_PAD, h - 1));
+            y += h;
+        }
+        return new MenuButtonsLayout(right ? "right" : "left", area, List.copyOf(out));
     }
 
     private static Rect around(List<Rect> rects) {

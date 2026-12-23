@@ -31,12 +31,18 @@
 | [City Project, Brewing Stand, duplicate enchantments, shortbows, Harp](r15-1205-items.md) | PR 1205 |
 | [List editor](r15-1208-lists.md) | PR 1208, lists |
 | [Item search, pet levels, Chicken Head, fossils, Island NPCs](r15-1208-search-1214.md) | PRs 1208 and 1214 |
+| [Widget and rule editor: saved data](r16-1223-data.md) | PR 1223 |
+| [Widget and rule editor: the screen](r16-1223-screen.md) | PR 1223 |
+| [Pristine sizes, dice, stews, Coral's fish, stash, small windows](r16-1230-1227.md) | PRs 1230 and 1227 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
 the Heart of the Mountain menu was opened; a broken HUD fix writes a line in the log.
 
 Fixed after the fifteenth pass's reports: one unreadable line in the player's short commands no longer drops the whole list.
+
+Fixed after the seventeenth pass's reports: a rule from a command or an older file with a very slow pattern can no longer
+freeze the game; it rests and says so.
 
 Marc's choices against the quieter defaults of PR 1131: no card, look or feature he asked for was switched off. "Every
 moment gets a sound" (round 12) is about the sound set, which is unchanged; many single alerts are silent by default now.

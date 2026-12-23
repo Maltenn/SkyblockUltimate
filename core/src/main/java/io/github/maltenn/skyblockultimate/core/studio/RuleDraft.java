@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.studio;
 
+import io.github.maltenn.skyblockultimate.core.custom.SlowPattern;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent.Rule;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -39,12 +41,17 @@ final class RuleDraft {
     String condition;
     /** The comparison being picked, or null while nobody changed the condition here. */
     Condition picked;
+    /** The condition before it was set to always, for when that was a slip. */
+    String before;
+    Condition beforePicked;
     /** By {@link #TEXTS}; empty is not used. */
     final Map<String, String> texts = new HashMap<>();
     SoundChoice sound;
     Line line = Line.SHOW;
     String replace = "";
     String wait = "0";
+    private String timed;
+    private boolean slow;
 
     RuleDraft(String name) {
         this.name = name;
@@ -85,7 +92,8 @@ final class RuleDraft {
     String problem(List<Rule> others) {
         if (name.isBlank()) return "Give it a name";
         if (name.length() > LONGEST_NAME) return "The name is too long";
-        if (others.stream().anyMatch(r -> (saved == null || !r.name().equals(saved.name())) && r.name().equals(name.strip()))) {
+        boolean named = saved == null || !name.equals(saved.name());
+        if (named && others.stream().anyMatch(r -> (saved == null || !r.name().equals(saved.name())) && r.name().equals(name.strip()))) {
             return "Another rule has that name";
         }
         String wrong = whenProblem();
@@ -98,8 +106,15 @@ final class RuleDraft {
                 return "Only when: " + e.getMessage();
             }
         }
-        if (chatRule() && line == Line.CHANGE && replace.isBlank()) return "Write the new chat text";
-        if (TEXTS.stream().allMatch(t -> text(t).isEmpty()) && sound == null && !(chatRule() && line != Line.SHOW)) {
+        if (chatRule() && line == Line.CHANGE && replace.isBlank()
+                && (saved == null || !saved.replace().map(Template::source).equals(Optional.of(replace)))) {
+            return "Write the new chat text";
+        }
+        if (TEXTS.stream().anyMatch(t -> text(t).length() > Template.MAX_LENGTH)
+                || chatRule() && line == Line.CHANGE && replace.length() > Template.MAX_LENGTH) {
+            return "A text is too long";
+        }
+        if (TEXTS.stream().allMatch(t -> template(t).isEmpty()) && sound == null && !(chatRule() && line != Line.SHOW)) {
             return "Pick something for it to do";
         }
         if (!wait.strip().matches("[0-9]{1,5}") || Integer.parseInt(wait.strip()) > LONGEST_WAIT) {
@@ -113,16 +128,24 @@ final class RuleDraft {
             case CHAT -> chat.isBlank() ? "Write the chat text to look for" : "";
             case EVENT -> event.isEmpty() ? "Pick the event" : "";
             case PATTERN -> {
-                if (pattern.isEmpty()) yield "Write the pattern";
+                if (pattern.isEmpty() && (saved == null || saved.when().chatMatches().filter(p -> p.pattern().isEmpty()).isEmpty())) yield "Write the pattern";
                 if (pattern.length() > 300) yield "The pattern is too long";
                 try {
-                    Pattern.compile(pattern);
-                    yield "";
+                    yield slow(Pattern.compile(pattern)) ? "This pattern is too slow. Use fewer .* and + in it" : "";
                 } catch (PatternSyntaxException e) {
                     yield "Pattern: " + e.getDescription();
                 }
             }
         };
+    }
+
+    /** Asked for on every drawing, so the answer is kept. */
+    private boolean slow(Pattern compiled) {
+        if (!pattern.equals(timed)) {
+            timed = pattern;
+            slow = SlowPattern.is(compiled);
+        }
+        return slow;
     }
 
     Rule build() {
@@ -153,9 +176,49 @@ final class RuleDraft {
     }
 
     boolean changed() {
-        return saved == null || !build().describe().equals(saved.describe()) || enabled != saved.enabled()
-                || !Integer.valueOf(wait.strip()).equals(saved.cooldownSeconds())
-                || !Optional.ofNullable(sound).equals(saved.soundChoice());
+        if (saved == null) return true;
+        var was = new RuleDraft(saved);
+        return !name.equals(was.name) && !name.strip().equals(was.name) || enabled != was.enabled || start != was.start
+                || !what().equals(was.what()) || !Objects.equals(condition, was.condition)
+                || TEXTS.stream().anyMatch(t -> !text(t).equals(was.text(t))) || !Objects.equals(sound, was.sound)
+                || chatRule() && (line != was.line || line == Line.CHANGE && !replace.equals(was.replace))
+                || !wait.strip().replaceFirst("^0+(?=.)", "").equals(was.wait);
+    }
+
+    /** What it starts on now. */
+    private String what() {
+        return switch (start) {
+            case CHAT -> chat;
+            case EVENT -> event;
+            case PATTERN -> pattern;
+        };
+    }
+
+    /** Somebody else changed the rule meanwhile: takes over what was not edited here. */
+    void rebase(Rule now) {
+        var was = new RuleDraft(saved);
+        var is = new RuleDraft(now);
+        name = mine(name, was.name, is.name);
+        enabled = mine(enabled, was.enabled, is.enabled);
+        if (start == was.start && what().equals(was.what())) {
+            start = is.start;
+            chat = is.chat;
+            pattern = is.pattern;
+            event = is.event;
+        }
+        condition = mine(condition, was.condition, is.condition);
+        for (String text : TEXTS) texts.put(text, mine(text(text), was.text(text), is.text(text)));
+        sound = mine(sound, was.sound, is.sound);
+        if (line == was.line && replace.equals(was.replace)) {
+            line = is.line;
+            replace = is.replace;
+        }
+        wait = mine(wait, was.wait, is.wait);
+        saved = now;
+    }
+
+    private static <T> T mine(T mine, T was, T is) {
+        return Objects.equals(mine, was) ? is : mine;
     }
 
     /** The names a text of this rule can use besides the values: the event's, or the parts of the pattern. */

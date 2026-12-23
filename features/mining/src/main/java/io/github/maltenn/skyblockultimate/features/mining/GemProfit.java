@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compa
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -69,6 +70,8 @@ public final class GemProfit implements Feature {
     public static final Setting<String> PRISTINE_SIZES = Setting.text(PREFIX + "pristine_sizes", "");
     /** Hits this close together make one sound. */
     static final long BURST_MILLIS = 2_000;
+    /** When an announced Fiesta is over, in epoch ms. It runs on every server, so a warp must not end it. */
+    private static final AcrossWarps<long[]> FIESTA_UNTIL = new AcrossWarps<>(() -> new long[1]);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 8);
 
     /** Source: SkyHanni GemstoneMoneyPerHour.kt; OBSERVED */
@@ -134,6 +137,7 @@ public final class GemProfit implements Feature {
     private Election election;
     private PristineSizes sizes;
     private long pingedAt;
+    private long[] fiestaUntil;
     private GemLedger ledger;
     private boolean running;
     private long lastProfit;
@@ -150,6 +154,7 @@ public final class GemProfit implements Feature {
         context.own(settings.onChange(PRISTINE_SIZES, text -> sizes = PristineSizes.parse(text)));
         election = context.service(Election.class);
         pingedAt = Long.MIN_VALUE;
+        fiestaUntil = FIESTA_UNTIL.of(values);
         settings.get(MILESTONE_CHAT);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_gem"));
@@ -195,6 +200,12 @@ public final class GemProfit implements Feature {
                 PRICE_SOURCE, SELL_TIER, POWDER_COINS, HUD_ROWS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
+        // The event value holds one event, and a short one may start during a Fiesta.
+        context.own(triggers.listen(Id.of("mining.event"), event -> {
+            if (!MiningEvents.FIESTA.equals(event.get("name")) || "soon".equals(event.get("state"))) return;
+            fiestaUntil[0] = "started".equals(event.get("state"))
+                    ? clock.millis() + MiningEvents.FIESTA_MINUTES * 60_000 : 0;
+        }));
         context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> {
             tracker.resetSession();
             tracker.add("powder_start", powderSession());
@@ -263,7 +274,7 @@ public final class GemProfit implements Feature {
 
     /** Announced here, or due by the mayor and the calendar. Unknown counts as not running. */
     private boolean fiesta() {
-        return values.get(MiningEvents.EVENT).filter(PristineSizes.FIESTA::equals).isPresent()
+        return clock.millis() < fiestaUntil[0]
                 || PristineSizes.scheduled(election.snapshot(), clock.instant());
     }
 

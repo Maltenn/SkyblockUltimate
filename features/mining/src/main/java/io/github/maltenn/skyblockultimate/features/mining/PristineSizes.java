@@ -11,8 +11,6 @@ import java.util.stream.Stream;
 
 /** The Pristine sizes the player listens for. A list replaces the lower bound; no readable size means the bound alone. */
 record PristineSizes(Set<Long> sizes) {
-    static final String FIESTA = "Mining Fiesta";
-
     PristineSizes {
         sizes = Set.copyOf(sizes);
     }
@@ -39,7 +37,7 @@ record PristineSizes(Set<Long> sizes) {
         if (election.isEmpty()) return false;
         var term = election.get();
         if (Stream.concat(term.perks().stream(), term.minister().stream().map(Election.Minister::perk))
-                .noneMatch(perk -> perk.name().equals(FIESTA))) return false;
+                .noneMatch(perk -> perk.name().equals(MiningEvents.FIESTA))) return false;
         var date = SkyblockCalendar.at(now).date();
         return date.day() <= 7 && date.season().compareTo(Season.SUMMER) >= 0
                 && date.season().compareTo(Season.LATE_AUTUMN) <= 0;

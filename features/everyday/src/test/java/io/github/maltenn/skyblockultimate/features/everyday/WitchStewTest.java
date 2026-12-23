@@ -180,6 +180,22 @@ class WitchStewTest {
         assertEquals(0L, value(WitchStew.MISSING));
     }
 
+    @Test void givenIngredientsLeaveTheCountWhileTheMenuIsOpen() {
+        sack("Moss", 0);
+        var held = new ArrayList<SkyblockItem>();
+        game.services().setInventory(match -> held.stream().anyMatch(match));
+        held.add(ItemReader.read(ItemReader.parseJson("{\"id\":\"SKYBLOCK_MENU\"}"), "SkyBlock Menu", List.of(), 1).orElseThrow());
+        held.add(ItemReader.read(ItemReader.parseJson("{\"id\":\"MOSS\"}"), "Moss", List.of(), 5).orElseThrow());
+        open(needs(10, "Moss x5"), needs(11, "Moss x5"));
+        assertTrue(panel().contains("Moss5/10"), panel());
+        // No snapshot is sent before the menu closes, and the slots may follow the menu a moment later.
+        game.accept(new Facts.MenuContents(1, List.of(stew(10, EATEN), needs(11, "Moss x5"))));
+        held.removeLast();
+        game.ticks(10);
+        assertTrue(panel().contains("Moss0/5"), panel());
+        assertEquals(1L, value(WitchStew.MISSING));
+    }
+
     @Test void roundedAndOldSacksAreRough() {
         carry("", "", 0);
         for (var entry : List.of(new SackStock.Entry("Moss", Optional.of("MOSS"), 1100, false, NOW - 1000),

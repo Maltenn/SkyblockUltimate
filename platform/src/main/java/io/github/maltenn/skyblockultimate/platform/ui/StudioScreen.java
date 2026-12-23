@@ -89,8 +89,12 @@ public final class StudioScreen extends PageScreen<StudioPage> {
     }
 
     @Override
-    public void removed() {
+    void keep() {
         page().commit();
+    }
+
+    @Override
+    public void removed() {
         bridge.alerts.stopPreview();
         super.removed();
     }

@@ -109,6 +109,9 @@ public final class StudioPage extends Component {
     private RuleDraft rule;
     private Map<String, Component> controls = new HashMap<>();
     private String message = "";
+    /** The keys of the rows the list shows. */
+    private List<String> shownKeys = List.of();
+    private int seen;
     private boolean sure;
     private Rect sheet = Rect.EMPTY;
     private Rect right = Rect.EMPTY;
@@ -123,9 +126,7 @@ public final class StudioPage extends Component {
         this.memory = memory;
         if (rules != null) memory.rules = rules;
         names.learn(values.published(), id -> values.get(id).orElse(null));
-        // A command may have changed or removed one meanwhile. Then the old edit is not worth more than that.
-        memory.widgets.values().removeIf(d -> d.saved != null && !content.widgets().contains(d.saved));
-        memory.ruleDrafts.values().removeIf(d -> d.saved != null && !content.rules().contains(d.saved));
+        meanwhile();
         tabs = adopt(new Segmented("Show", List.of("widgets", "rules"), v -> v.equals("rules") ? "Rules" : "Widgets",
                 memory.rules ? "rules" : "widgets", v -> tab(v.equals("rules"))));
         done = adopt(new Button("Done", host::close));
@@ -159,6 +160,53 @@ public final class StudioPage extends Component {
         refresh();
     }
 
+    /**
+     * A command may have changed or removed entries. An edit that waits here stays, on top of what the command
+     * made of the other fields. One whose entry was removed goes with it.
+     */
+    private void meanwhile() {
+        seen = content.revision();
+        memory.widgets.values().removeIf(d -> d.saved != null && !still(d));
+        memory.ruleDrafts.values().removeIf(d -> d.saved != null && !still(d));
+    }
+
+    private boolean still(WidgetDraft draft) {
+        var now = content.widgets().stream().filter(w -> w.id().equals(draft.saved.id())).findFirst();
+        if (now.isPresent() && now.get() != draft.saved) draft.rebase(now.get());
+        return now.isPresent();
+    }
+
+    private boolean still(RuleDraft draft) {
+        var now = content.rules().stream().filter(r -> r.name().equals(draft.saved.name())).findFirst();
+        if (now.isPresent() && now.get() != draft.saved) draft.rebase(now.get());
+        return now.isPresent();
+    }
+
+    /** The same for the entry on the page, when something changed while it is open. */
+    private void catchUp() {
+        if (seen == content.revision()) return;
+        meanwhile();
+        if (rule == null && widget == null) {
+            refresh();
+            return;
+        }
+        boolean there = rule != null ? rule.saved == null || still(rule) : widget.saved == null || still(widget);
+        if (view == View.PICK) {
+            // It refers to the entry, which may be gone.
+            view = View.EDIT;
+            picker = null;
+        }
+        if (!there) {
+            rule = null;
+            widget = null;
+            open();
+            return;
+        }
+        controls = new HashMap<>();
+        build();
+        refresh();
+    }
+
     private void tab(boolean rules) {
         if (rules == memory.rules) return;
         commit();
@@ -168,10 +216,13 @@ public final class StudioPage extends Component {
     }
 
     private void select(int index) {
-        var keys = keys();
-        String to = keys.get(index);
+        String to = shownKeys.get(index);
         if (view == View.EDIT && to.equals(key())) return;
         commit();
+        if (!to.isEmpty() && !keys().contains(to)) {
+            open();
+            return;
+        }
         // A new entry that was just finished has its own key now.
         show(to.isEmpty() && !keys().contains("") ? key() : to);
         refresh();
@@ -217,6 +268,7 @@ public final class StudioPage extends Component {
                         : new Rows.Item(byId.get(key).title(), "", "", false));
             }
         }
+        shownKeys = keys;
         list.set(items, view == View.EXAMPLES ? -1 : keys.indexOf(key()));
         relayout();
     }
@@ -233,18 +285,20 @@ public final class StudioPage extends Component {
 
     /** Saves what was changed, if it can be. What cannot stays here and is marked in the list. */
     public void commit() {
+        catchUp();
         if (rule == null && widget == null) return;
-        String problem = problem();
         String before = key();
+        boolean waited = rule != null ? memory.ruleDrafts.containsKey(before) : memory.widgets.containsKey(before);
+        // First: what nobody touched is never in the way, however it was written.
+        if (rule != null ? !rule.changed() : !widget.changed()) {
+            if (waited) forget(before);
+            return;
+        }
+        String problem = problem();
         if (!problem.isEmpty()) {
             if (rule != null) memory.ruleDrafts.put(before, rule);
             else memory.widgets.put(before, widget);
             refresh();
-            return;
-        }
-        boolean waited = rule != null ? memory.ruleDrafts.containsKey(before) : memory.widgets.containsKey(before);
-        if (rule != null ? !rule.changed() : !widget.changed()) {
-            if (waited) forget(before);
             return;
         }
         try {
@@ -268,6 +322,7 @@ public final class StudioPage extends Component {
             refresh();
             return;
         }
+        seen = content.revision();
         forget(before);
     }
 
@@ -296,6 +351,8 @@ public final class StudioPage extends Component {
             repaint();
             return;
         }
+        catchUp();
+        if (!sure || rule == null && widget == null) return;
         String key = key();
         int at = keys().indexOf(key);
         if (memory.rules) {
@@ -305,6 +362,7 @@ public final class StudioPage extends Component {
             if (widget.saved != null) content.removeWidget(widget.saved.id());
             memory.widgets.remove(key);
         }
+        seen = content.revision();
         rule = null;
         widget = null;
         var left = keys();
@@ -392,7 +450,7 @@ public final class StudioPage extends Component {
             host.openHud();
             return;
         }
-        if (!problem().isEmpty()) return;
+        if (rule == null || !problem().isEmpty()) return;
         var made = rule.build();
         var fields = rule.example(names, rule.start == RuleDraft.Start.EVENT ? content.lastFields(Id.of(rule.event)) : Map.of());
         var notes = new ArrayList<String>();
@@ -499,6 +557,20 @@ public final class StudioPage extends Component {
         return rule != null ? rule.condition : widget.showIf;
     }
 
+    private String keptCondition() {
+        return rule != null ? rule.before : widget.before;
+    }
+
+    private void keepCondition(String source, Condition picked) {
+        if (rule != null) {
+            rule.before = source;
+            rule.beforePicked = picked;
+        } else {
+            widget.before = source;
+            widget.beforePicked = picked;
+        }
+    }
+
     private Condition picked() {
         return rule != null ? rule.picked : widget.picked;
     }
@@ -531,8 +603,14 @@ public final class StudioPage extends Component {
         rows.add(row(label, new Cell(keep("only", () -> new Segmented(label, List.of("always", "when"),
                 v -> v.equals("when") ? "Only when" : "Always", source == null ? "always" : "when", v -> {
             dropCondition();
-            if (v.equals("when")) condition(Condition.blank());
-            else condition(null, null);
+            if (v.equals("always")) {
+                keepCondition(condition(), picked());
+                condition(null, null);
+            } else if (keptCondition() != null) {
+                condition(keptCondition(), rule != null ? rule.beforePicked : widget.beforePicked);
+            } else {
+                condition(Condition.blank());
+            }
             rebuilt();
         })), -1)));
         if (source == null) return rows;
@@ -562,7 +640,7 @@ public final class StudioPage extends Component {
                 changed();
                 commit();
             }, true)), 74));
-            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : "Number", now.to(), 200, text -> {
+            cells.add(new Cell(keep("to", () -> new PlainField("Compare with", now.kind() == Kind.TEXT ? "Text" : now.kind() == Kind.TIME ? "Such as 5m" : "Number", now.to(), 200, text -> {
                 condition(simple().orElseThrow().to(text));
                 changed();
             }, this::commit)), 72));
@@ -576,6 +654,8 @@ public final class StudioPage extends Component {
     }
 
     private void compare(Entry entry) {
+        // Taken again: what it is compared with stays.
+        if (simple().filter(c -> c.value().equals(entry.id()) && c.kind() == entry.kind()).isPresent()) return;
         Object now = now(entry);
         String to = switch (entry.kind()) {
             case YESNO -> "true";
@@ -704,12 +784,13 @@ public final class StudioPage extends Component {
         return now != null ? Samples.text(now, format) : entry.group().equals(Names.THIS_EVENT) ? "" : "-";
     }
 
+    /** @param formats whether it goes into a text; else it is compared */
     private void pickValue(String title, String button, boolean formats, String at, java.util.function.BiConsumer<Entry, String> use, Component field) {
         names.learn(values.published(), id -> values.get(id).orElse(null));
         var groups = new ArrayList<Picker.Group>();
-        groups.add(new Picker.Group(Names.THIS_EVENT, fields().stream().map(Names::field).toList()));
+        groups.add(new Picker.Group(Names.THIS_EVENT, fields().stream().filter(f -> formats || Condition.nameable(f)).map(Names::field).toList()));
         groups.add(new Picker.Group(Names.COMMON, names.commonValues()));
-        groups.addAll(grouped(names.values()));
+        groups.addAll(grouped(names.values().stream().filter(v -> formats || names.comparable(v)).toList()));
         var page = new Picker(title, button, groups, formats, this::nowText, (entry, format) -> {
             unpick();
             use.accept(entry, format);
@@ -858,12 +939,14 @@ public final class StudioPage extends Component {
         if (!problem.isEmpty()) return problem;
         String empty = rule == null ? "" : rule.unknown(names);
         if (!empty.isEmpty()) return "\"" + valueName(empty) + "\" may be empty here";
+        if (!content.notice().isEmpty()) return content.notice();
         int lost = content.unreadable();
         return lost == 0 ? "" : lost + " not readable, kept in custom.json";
     }
 
     /** Values move on while the page is open. Called a few times a second. */
     public void tick() {
+        catchUp();
         if (view != View.EDIT || widget != null) repaint();
     }
 
@@ -910,31 +993,40 @@ public final class StudioPage extends Component {
     protected void arrange(UiContext ctx) {
         Rect b = bounds();
         float w = Math.round(Math.min(MAX_W, b.width() - 16)), h = Math.round(Math.min(MAX_H, b.height() - 12));
-        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
+        sheet = Form.rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2), w, h);
         float x = sheet.x() + PAD, top = sheet.y() + PAD, end = sheet.right() - PAD, bottom = sheet.bottom() - PAD;
         if (view == View.PICK) {
-            picker.setBounds(new Rect(x, top, end - x, bottom - top), ctx);
+            picker.setBounds(Form.rect(x, top, end - x, bottom - top), ctx);
             return;
         }
-        tabs.setBounds(new Rect(x, top, LIST_W, 18), ctx);
-        done.setBounds(new Rect(end - 44, top, 44, FOOT), ctx);
+        // At the smallest windows the fields need the room more than the names.
+        float side = Math.clamp(Math.round(w * 0.302f), 90, (int) LIST_W);
+        tabs.setBounds(Form.rect(x, top, side, 18), ctx);
+        done.setBounds(Form.rect(end - 44, top, 44, FOOT), ctx);
         float body = top + 26;
         boolean alone = view == View.EXAMPLES && keys().isEmpty();
-        list.setBounds(new Rect(x, body, LIST_W, bottom - FOOT - 6 - body), ctx);
-        create.setBounds(new Rect(x, bottom - FOOT, LIST_W, FOOT), ctx);
-        float from = alone ? x : x + LIST_W + 10;
-        right = new Rect(from, body, end - from, bottom - body);
-        starts.setBounds(new Rect(from + 1, body + 1, right.width() - 2, right.height() - 2), ctx);
-        delete.setBounds(new Rect(end - 50, bottom - FOOT, 50, FOOT), ctx);
-        extra.setBounds(new Rect(end - 50 - 4 - 44, bottom - FOOT, 44, FOOT), ctx);
+        list.setBounds(Form.rect(x, body, side, bottom - FOOT - 6 - body), ctx);
+        create.setBounds(Form.rect(x, bottom - FOOT, side, FOOT), ctx);
+        float from = alone ? x : x + side + 10;
+        right = Form.rect(from, body, end - from, bottom - body);
+        starts.setBounds(Form.rect(from + 1, body + 1, right.width() - 2, right.height() - 2), ctx);
+        delete.setBounds(Form.rect(end - 50, bottom - FOOT, 50, FOOT), ctx);
+        extra.setBounds(Form.rect(end - 50 - 4 - 44, bottom - FOOT, 44, FOOT), ctx);
         extra.setEnabled(widget == null || widget.saved != null);
-        well = memory.rules ? Rect.EMPTY : new Rect(from, body, right.width(), WELL);
+        well = memory.rules ? Rect.EMPTY : Form.rect(from, body, right.width(), WELL);
         float formTop = memory.rules ? body : well.bottom() + 6;
-        form.setBounds(new Rect(from, formTop, right.width(), bottom - FOOT - 6 - formTop), ctx);
+        form.setBounds(Form.rect(from, formTop, right.width(), bottom - FOOT - 6 - formTop), ctx);
+    }
+
+    /** Typing searches also after a click beside everything, when nothing has the focus. */
+    @Override
+    public boolean onChar(int codePoint) {
+        return view == View.PICK && uiRoot() != null && uiRoot().focused() == null && picker.onChar(codePoint);
     }
 
     @Override
     public boolean onKey(KeyEvent event) {
+        if (view == View.PICK && uiRoot() != null && uiRoot().focused() == null && picker.onKey(event)) return true;
         if (event.key() == Key.ESCAPE) {
             if (view == View.PICK) unpick();
             else if (view == View.EXAMPLES && !keys().isEmpty()) {
@@ -1032,7 +1124,7 @@ public final class StudioPage extends Component {
 
         @Override
         public void paint(DrawList out, UiContext ctx) {
-            Picker.text(out, ctx, text, bounds().x(), bounds().y() + 5, 300, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
+            Picker.text(out, ctx, text, bounds().x(), bounds().y() + 5, bounds().width() + 1, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
         }
     }
 }

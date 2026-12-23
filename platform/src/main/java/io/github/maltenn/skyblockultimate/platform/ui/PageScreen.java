@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** A screen that shows one page of {@code core} and hands it the input. The page is tested there. */
-abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.widget.Component> extends Screen {
+public abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.widget.Component> extends Screen {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
 
     private final HudHost host;
@@ -73,6 +73,21 @@ abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.w
     protected void init() {
         root.resize(new Rect(0, 0, width, height));
         if (root.focused() == null && first() != null) root.focus(first());
+    }
+
+    /** Keeps what is still being typed. When the screen goes, and when the game quits with it open. */
+    void keep() {
+    }
+
+    /** For the start of quitting: the game closes the open screen only after everything was saved. */
+    public static void keepOpen(Screen open) {
+        if (open instanceof PageScreen<?> page) page.keep();
+    }
+
+    @Override
+    public void removed() {
+        keep();
+        super.removed();
     }
 
     @Override

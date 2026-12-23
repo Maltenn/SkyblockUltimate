@@ -31,10 +31,18 @@ final class TemplateText {
                 out.append(add(source.substring(i, end)));
                 i = end;
             } else {
-                out.append(source.charAt(i++));
+                i = plain(source, i, out);
             }
         }
         return out.toString();
+    }
+
+    /** One character as it is. One of ours that stood in the text already becomes a value that says itself. */
+    private int plain(String text, int i, StringBuilder out) {
+        int c = text.codePointAt(i);
+        String same = Character.toString(c);
+        out.append(isValue(c) ? add(same) : same);
+        return i + same.length();
     }
 
     /** The character that stands for {@code {name:format}}. */
@@ -78,7 +86,7 @@ final class TemplateText {
                 out.append(add(text.substring(i, end)));
                 i = end;
             } else {
-                out.append(text.charAt(i++));
+                i = plain(text, i, out);
             }
         }
         return out.toString();
@@ -86,7 +94,7 @@ final class TemplateText {
 
     private static boolean valid(String placeholder) {
         try {
-            return Template.parse(placeholder).names().getFirst().matches("[a-z0-9_.]+");
+            return Template.parse(placeholder).names().getFirst().matches("[a-z0-9_.]*[a-z0-9][a-z0-9_.]*");
         } catch (IllegalArgumentException wrong) {
             return false;
         }
