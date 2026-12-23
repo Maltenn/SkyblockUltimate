@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.function.Supplier;
 import static io.github.maltenn.skyblockultimate.features.items.MuseumBook.Status.*;
 
 @RegisterFeature(id = "items.museum")
@@ -31,7 +32,8 @@ public final class Museum implements Feature {
     private Prices prices;
     private CraftCosts crafts;
     private ItemUpgrades items;
-    private Tracker tracker, storage;
+    private Tracker tracker;
+    private Supplier<StorageStore> storage;
     private Settings settings;
     private InstantSource clock;
     private Triggers triggers;
@@ -64,7 +66,7 @@ public final class Museum implements Feature {
         clock = ctx.service(InstantSource.class);
         triggers = ctx.service(Triggers.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
-        storage = ctx.service(Trackers.class).tracker(Id.of("items.storage_preview"));
+        storage = () -> StorageStore.lookUp(ctx);
         var values = ctx.service(Values.class);
         for (String key : List.of("donated", "total", "special", "milestone", "xp", "xp_total", "missing")) {
             counts.put(key, ctx.own(values.publish(ValueKey.of("items.museum_" + key, Long.class))));
@@ -235,7 +237,7 @@ public final class Museum implements Feature {
     private void rank(String category) {
         Set<String> owned = new HashSet<>();
         for (var item : inventory) owned.add(chains.base(item.id()));
-        for (var page : StorageCache.load(storage).pages()) {
+        for (var page : storage.get().pages()) {
             for (var slot : page.slots()) slot.skyblockId().map(chains::base).ifPresent(owned::add);
         }
         ranked.clear();

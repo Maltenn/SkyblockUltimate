@@ -5,10 +5,12 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 final class RoomMarkBook {
-    static final int MAX = 600;
+    static final int MAX = 600, PACKS = 20;
     static final Set<String> ROOMS = RoomCatalog.CORES.values().stream().map(RoomCatalog.Room::name)
             .collect(Collectors.toUnmodifiableSet());
     private final List<RoomMark> marks = new ArrayList<>();
+    private final Set<String> off = new TreeSet<>();
+    private String current = RoomMark.MINE;
 
     List<RoomMark> all() { return List.copyOf(marks); }
 
@@ -18,44 +20,136 @@ final class RoomMarkBook {
 
     void load(String text) {
         marks.clear();
+        off.clear();
+        current = RoomMark.MINE;
+        var packs = new HashSet<String>();
         var seen = new HashSet<RoomMark.Spot>();
         for (String row : text.split(";")) {
             if (marks.size() == MAX) break;
             String[] f = row.split("\\|", -1);
-            if (f.length != 8 || !ROOMS.contains(f[0])) continue;
+            // No room is called "pack".
+            if (f.length == 3 && f[0].equals("pack")) state(f[1], f[2]);
+            if (f.length != 8 && f.length != 12 || !ROOMS.contains(f[0])) continue;
             try {
-                var m = new RoomMark(f[0], f[1], Integer.parseInt(f[2]), Integer.parseInt(f[3]),
-                        Integer.parseInt(f[4]), f[7], Integer.parseInt(f[5]), f[6]);
-                if (seen.add(m.spot()) && !full(m.room())) marks.add(m);
+                int x = Integer.parseInt(f[2]), y = Integer.parseInt(f[3]), z = Integer.parseInt(f[4]), hits = Integer.parseInt(f[5]);
+                var m = f.length == 8 ? new RoomMark(f[0], f[1], x, y, z, f[7], hits, f[6])
+                        : new RoomMark(f[0], f[1], x, y, z, f[7], hits, f[6],
+                                new RoomMarkLook(RoomMarkLook.color(f[9]), f[10], f[11]), f[8]);
+                if (!m.learned() && !packs.contains(m.pack()) && packs.size() >= PACKS) continue;
+                if (full(m.room()) || !seen.add(m.spot())) continue;
+                marks.add(m);
+                if (!m.learned()) packs.add(m.pack());
             } catch (IllegalArgumentException damaged) {
                 // Keep unrelated rooms and intact rows.
             }
         }
     }
 
+    private void state(String name, String state) {
+        try {
+            String pack = RoomMark.packName(name);
+            if (state.equals("off") && off.size() < PACKS) off.add(pack);
+            if (state.equals("use")) current = pack;
+        } catch (IllegalArgumentException damaged) {
+            // The pack stays on.
+        }
+    }
+
     String save() {
-        return marks.stream().map(m -> m.room() + "|" + m.kind() + "|" + m.x() + "|" + m.y() + "|"
-                + m.z() + "|" + m.hits() + "|" + m.source() + "|" + m.label()).collect(Collectors.joining(";"));
+        var rows = new ArrayList<String>();
+        for (var m : marks) {
+            String row = m.room() + "|" + m.kind() + "|" + m.x() + "|" + m.y() + "|" + m.z() + "|" + m.hits() + "|" + m.source() + "|" + m.label();
+            rows.add(m.plain() ? row : row + "|" + m.pack() + "|" + m.look().hex() + "|" + m.look().shape() + "|" + m.look().size());
+        }
+        for (String pack : off) if (packs().containsKey(pack)) rows.add("pack|" + pack + "|off");
+        if (!current.equals(RoomMark.MINE)) rows.add("pack|" + current + "|use");
+        return String.join(";", rows);
+    }
+
+    /** Marks per pack, over all rooms, by name. */
+    SortedMap<String, Integer> packs() {
+        var packs = new TreeMap<String, Integer>();
+        for (var m : marks) if (!m.learned()) packs.merge(m.pack(), 1, Integer::sum);
+        return packs;
+    }
+
+    /** The saved spelling of a pack, whatever the case typed. */
+    Optional<String> pack(String name) {
+        return packs().keySet().stream().filter(name.strip()::equalsIgnoreCase).findFirst();
+    }
+
+    List<RoomMark> inPack(String pack) {
+        return marks.stream().filter(m -> !m.learned() && m.pack().equals(pack)).toList();
+    }
+
+    String current() { return current; }
+
+    /** New marks go here from now on. */
+    String use(String name) {
+        String pack = pack(name).orElseGet(() -> RoomMark.packName(name));
+        room(pack);
+        current = pack;
+        off.remove(pack);
+        return pack;
+    }
+
+    private void room(String pack) {
+        if (!packs().containsKey(pack) && packs().size() >= PACKS) throw new IllegalArgumentException("At most " + PACKS + " packs");
+    }
+
+    boolean shown(RoomMark m) { return m.learned() || !off.contains(m.pack()); }
+
+    boolean on(String pack) { return !off.contains(pack); }
+
+    void show(String pack, boolean shown) {
+        if (shown) off.remove(pack);
+        else off.add(pack);
+    }
+
+    int removePack(String pack) {
+        int before = marks.size();
+        marks.removeIf(m -> !m.learned() && m.pack().equals(pack));
+        off.remove(pack);
+        if (current.equals(pack)) current = RoomMark.MINE;
+        return before - marks.size();
+    }
+
+    /** Puts a changed mark where the old one was. False when the old one is gone. */
+    boolean replace(RoomMark old, RoomMark next) {
+        int at = marks.indexOf(old);
+        if (at < 0) return false;
+        if (!old.pack().equals(next.pack())) room(next.pack());
+        marks.set(at, next);
+        return true;
     }
 
     private boolean full(String room) {
         return marks.size() >= MAX || inRoom(room).size() >= 24;
     }
 
-    boolean place(String room, Vec3 p, String label) {
+    boolean place(String room, Vec3 p, String label) { return place(room, p, label, "mark"); }
+
+    boolean place(String room, Vec3 p, String label, String kind) {
         for (var m : inRoom(room)) {
             if (!m.learned() && m.position().equals(p)) {
-                rename(m, label);
+                if (!shown(m)) throw new IllegalArgumentException("A mark of " + m.pack() + " is here, and that pack is off");
+                if (kind.equals(RoomMark.WARP) && !m.warp()) {
+                    replace(m, m.as(kind));
+                    m = m.as(kind);
+                }
+                if (!label.isEmpty()) rename(m, label);
                 return false;
             }
         }
         if (full(room)) throw new IllegalArgumentException("This room is full");
-        marks.add(new RoomMark(room, "mark", (int) p.x(), (int) p.y(), (int) p.z(), label, 0, "own"));
+        room(current);
+        off.remove(current);
+        marks.add(new RoomMark(room, kind, (int) p.x(), (int) p.y(), (int) p.z(), label, 0, "own", RoomMarkLook.PLAIN, current));
         return true;
     }
 
     void rename(RoomMark m, String label) {
-        marks.set(marks.indexOf(m), new RoomMark(m.room(), m.kind(), m.x(), m.y(), m.z(), label, m.hits(), "own"));
+        marks.set(marks.indexOf(m), m.labelled(label));
     }
 
     void remove(RoomMark m) { marks.remove(m); }
@@ -68,17 +162,33 @@ final class RoomMarkBook {
 
     record Find(RoomMark mark, boolean fresh) {}
 
-    /** Empty for loot, a repeat this run or a find we cannot store. */
-    Optional<Find> learn(String room, String type, Vec3 p, Set<RoomMark.Spot> taken, boolean learning) {
-        String kind = type.equals("trapped_chest") ? "chest" : type;
-        double limit = switch (kind) {
+    private static double reach(String kind) {
+        return switch (kind) {
             case "chest" -> 1;
             case "item" -> 3;
             case "bat" -> 8;
             default -> 0;
         };
+    }
+
+    /** Placed secrets near a find count as taken with it. True when one is new. */
+    boolean take(String room, String type, Vec3 p, Set<RoomMark.Spot> taken) {
+        String kind = type.equals("trapped_chest") ? "chest" : type;
+        boolean fresh = false;
+        for (var m : inRoom(room)) {
+            if (!m.learned() && m.kind().equals(kind) && m.position().distanceTo(p) <= reach(kind)
+                    && (!kind.equals("chest") || p.y() == m.y())) fresh |= taken.add(m.spot());
+        }
+        return fresh;
+    }
+
+    /** Empty for loot, a repeat this run or a find we cannot store. */
+    Optional<Find> learn(String room, String type, Vec3 p, Set<RoomMark.Spot> taken, boolean learning) {
+        String kind = type.equals("trapped_chest") ? "chest" : type;
+        double limit = reach(kind);
         RoomMark nearest = null;
         for (var m : inRoom(room)) {
+            if (!m.learned()) continue;
             double distance = m.position().distanceTo(p);
             if (kind.equals("item") && m.kind().equals("chest") && distance <= 3) return Optional.empty();
             if (!kind.equals(m.kind()) || distance > limit || (kind.equals("chest") && p.y() != m.y())) continue;
@@ -103,9 +213,25 @@ final class RoomMarkBook {
         return Optional.of(new Find(mark, true));
     }
 
+    /**
+     * Someone else's pack never mixes with one that holds the player's own marks: it gets a number, so
+     * that removing it leaves those alone. A second copy of an imported pack joins the first.
+     */
+    private String importName(String name) {
+        if (name.equals(RoomMark.MINE)) name = RoomMark.IMPORTED;
+        String next = name;
+        for (int n = 2; ; n++) {
+            String known = pack(next).orElse(next);
+            if (inPack(known).stream().noneMatch(m -> m.source().equals("own"))) return known;
+            next = RoomMark.packName(name.substring(0, name.offsetByCodePoints(0, Math.min(13, name.codePointCount(0, name.length()))))) + " " + n;
+        }
+    }
+
     /** Stage the entire change, including duplicates within the code, before touching the book. */
     int merge(List<RoomMark> incoming, boolean apply) {
         var staged = new ArrayList<RoomMark>();
+        var names = new HashMap<String, String>();
+        var packs = new HashSet<>(packs().keySet());
         var counts = new HashMap<String, Integer>();
         record Block(String room, Vec3 position) {}
         var occupied = new HashSet<Block>();
@@ -119,7 +245,10 @@ final class RoomMarkBook {
                 throw new IllegalArgumentException(m.room() + " would exceed 24 marks");
             if (marks.size() + staged.size() >= MAX)
                 throw new IllegalArgumentException("Would exceed 600 marks");
-            staged.add(new RoomMark(m.room(), "mark", m.x(), m.y(), m.z(), m.label(), 0, "imported"));
+            String pack = names.computeIfAbsent(m.pack(), this::importName);
+            staged.add(new RoomMark(m.room(), m.kind(), m.x(), m.y(), m.z(), m.label(), 0, "imported", m.look(), pack));
+            packs.add(pack);
+            if (packs.size() > PACKS) throw new IllegalArgumentException("Would exceed " + PACKS + " packs");
         }
         if (apply) marks.addAll(staged);
         return staged.size();

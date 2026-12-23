@@ -1,0 +1,277 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
+import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
+import io.github.maltenn.skyblockultimate.features.items.StoragePage.Details;
+import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.NavigableMap;
+import java.util.NavigableSet;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+/**
+ * The one memory of Backpack, Ender Chest and Rift Storage pages, shared by every feature that shows them.
+ * It holds the pages of one profile, stays through warps and is saved under the tracker of the storage
+ * previews, where earlier versions kept it.
+ */
+final class StorageStore {
+    private static final AcrossWarps<StorageStore> GAMES = new AcrossWarps<>(StorageStore::new);
+    private static final Id TRACKER = Id.of("items.storage_preview");
+    private static final Id SAVED = Id.of("items.storage_page_saved");
+    /** When each page was last open, also when nothing in it had changed; 0 for a page never opened. */
+    private static final String VISITS = "visits";
+    private static final long VISIT_STEP = 60_000;
+
+    private final List<Runnable> listeners = new ArrayList<>();
+    private final NavigableMap<PageId, StoragePage> pages = new TreeMap<>();
+    private final NavigableSet<PageId> unseen = new TreeSet<>();
+    private final Map<PageId, Long> visits = new HashMap<>();
+    private Tracker tracker;
+    private Triggers triggers;
+    private InstantSource clock;
+    private SkyblockState game;
+    private Prices prices;
+    private String profile;
+    private boolean ready;
+    private Menu last;
+    private long version;
+
+    private StorageStore() {}
+
+    /** Reads every page the player opens while the feature is on, and tells it after each reading. */
+    static StorageStore open(FeatureContext context, Runnable changed) {
+        var store = lookUp(context);
+        Values values = context.service(Values.class);
+        store.listeners.add(changed);
+        context.own(() -> store.listeners.remove(changed));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) store.hide();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(store::identify, store::hide)));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), store::details));
+        context.on(MenuChanged.class, event -> event.menu().ifPresent(store::read));
+        store.game.menu().ifPresent(store::read);
+        return store;
+    }
+
+    /** The memory without reading anything into it. */
+    static StorageStore lookUp(FeatureContext context) {
+        Values values = context.service(Values.class);
+        var store = GAMES.of(values);
+        store.tracker = context.service(Trackers.class).tracker(TRACKER);
+        store.triggers = context.service(Triggers.class);
+        store.clock = context.service(InstantSource.class);
+        store.game = context.service(SkyblockState.class);
+        store.prices = context.service(Prices.class);
+        values.get(SkyblockValues.PROFILE_ID).ifPresentOrElse(store::identify, store::hide);
+        return store;
+    }
+
+    /** Whether it is known whose pages these are. */
+    boolean ready() { return ready; }
+
+    /** Changes with the pages and what they hold, not with their age. */
+    long version() { return version; }
+
+    Collection<StoragePage> pages() {
+        return ready ? Collections.unmodifiableCollection(pages.values()) : List.of();
+    }
+
+    Optional<StoragePage> get(PageId id) {
+        return ready ? Optional.ofNullable(pages.get(id)) : Optional.empty();
+    }
+
+    /** Pages the Storage menu showed but nobody opened yet. */
+    Collection<PageId> unseen() {
+        return ready ? Collections.unmodifiableCollection(unseen) : List.of();
+    }
+
+    /** Pages saved before tooltips were kept: their lore cannot be searched until they are opened again. */
+    int namesOnly() {
+        return (int) pages().stream().filter(page -> page.used() > 0
+                && page.slots().stream().allMatch(slot -> slot.tip().isEmpty())).count();
+    }
+
+    private void tell() {
+        for (var listener : List.copyOf(listeners)) listener.run();
+    }
+
+    private void hide() {
+        if (!ready) return;
+        ready = false;
+        last = null;
+        version++;
+        tell();
+    }
+
+    private void identify(String id) {
+        if (ready && id.equals(profile)) return;
+        if (!id.equals(profile)) load();
+        profile = id;
+        ready = true;
+        last = null;
+        version++;
+        tell();
+    }
+
+    private void load() {
+        pages.clear();
+        unseen.clear();
+        visits.clear();
+        for (String entry : tracker.label(VISITS).orElse("").split(";")) {
+            int split = entry.indexOf('=');
+            if (split < 0) continue;
+            PageId.of(entry.substring(0, split)).ifPresent(id -> {
+                try {
+                    visits.put(id, Long.parseLong(entry.substring(split + 1)));
+                } catch (NumberFormatException damaged) {
+                    // The page itself still says when it last changed.
+                }
+            });
+        }
+        for (Kind kind : Kind.values()) {
+            for (int n = 1; n <= kind.limit; n++) {
+                PageId id = new PageId(kind, n);
+                var page = tracker.label(id.key()).flatMap(text -> StorageCodec.decode(id, text));
+                long visit = visits.getOrDefault(id, -1L);
+                if (page.isPresent()) pages.put(id, page.get().seenAt(Math.max(page.get().seenMillis(), visit)));
+                else if (visit >= 0) unseen.add(id);
+            }
+        }
+    }
+
+    private void visited(PageId id) {
+        if (pages.get(id).seenMillis() - visits.getOrDefault(id, 0L) >= VISIT_STEP) saveVisits();
+    }
+
+    private void saveVisits() {
+        visits.clear();
+        unseen.forEach(id -> visits.put(id, 0L));
+        pages.forEach((id, page) -> visits.put(id, page.seenMillis()));
+        var text = new StringBuilder();
+        new TreeMap<>(visits).forEach((id, millis) -> text.append(text.isEmpty() ? "" : ";").append(id.key()).append('=')
+                .append(millis));
+        tracker.setLabel(VISITS, text.toString());
+    }
+
+    private void read(Menu menu) {
+        // Every feature hands in the same menu; the first one is enough.
+        if (!ready || menu == last || menu.items().isEmpty()) return;
+        last = menu;
+        if (StorageLayout.overview(menu.title())) {
+            overview(menu);
+            tell();
+        } else {
+            StorageLayout.page(menu.title()).ifPresent(id -> capture(menu, id, Map.of()));
+        }
+    }
+
+    private void overview(Menu menu) {
+        boolean changed = false;
+        for (MenuItem icon : menu.items()) {
+            var id = StorageLayout.pageAt(icon.slot()).orElse(null);
+            if (id == null) continue;
+            if (!StorageLayout.noPage(icon)) {
+                changed |= !pages.containsKey(id) && unseen.add(id);
+            } else if (pages.remove(id) != null) {
+                tracker.removeLabel(id.key());
+                changed = true;
+            } else {
+                changed |= unseen.remove(id);
+            }
+        }
+        if (!changed) return;
+        version++;
+        saveVisits();
+    }
+
+    /** The full items say what a pet or a rune sells as, and which of two equal items this one is. */
+    private Element details(MenuContents contents) {
+        if (!ready || contents.menu().isEmpty()) return Element.EMPTY;
+        Menu menu = contents.menu().get();
+        StorageLayout.page(menu.title()).ifPresent(id -> {
+            // Asked every second while the page is open, so its age counts from the moment it closed.
+            if (pages.computeIfPresent(id, (same, page) -> page.seenAt(clock.millis())) != null) visited(id);
+            var known = new HashMap<Integer, Details>();
+            // Full items omit empty slots and buttons. Pair in slot order and skip a menu that is half changed.
+            var full = contents.items().iterator();
+            for (var slot : menu.items()) {
+                if (slot.skyblockId().isEmpty()) continue;
+                if (!full.hasNext()) return;
+                var item = full.next();
+                if (!slot.skyblockId().get().equals(item.id())) return;
+                String key = prices.priceKey(item);
+                if (!key.isBlank()) known.put(slot.slot(), new Details(key,
+                        item.uuid().filter(uuid -> !uuid.isBlank()).map(StorageStock::fingerprint)));
+            }
+            if (full.hasNext() || known.isEmpty()) return;
+            var before = get(id).map(StoragePage::details).orElse(Map.of());
+            known.keySet().removeIf(slot -> slot < StorageLayout.CONTENT_FIRST_SLOT);
+            if (!before.equals(known)) capture(menu, id, known);
+        });
+        return Element.EMPTY;
+    }
+
+    private void capture(Menu menu, PageId id, Map<Integer, Details> details) {
+        int first = StorageLayout.CONTENT_FIRST_SLOT;
+        int size = menu.slots() - first;
+        if (!StorageLayout.validSize(size)) return;
+        var slots = menu.items().stream().filter(item -> item.slot() >= first && item.slot() < menu.slots())
+                .sorted(Comparator.comparingInt(MenuItem::slot))
+                .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name(),
+                        item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate()),
+                        Optional.ofNullable(details.get(item.slot())), tip(item)))
+                .toList();
+        StoragePage page = new StoragePage(id, menu.title(), size, slots, clock.millis());
+        StoragePage old = pages.get(id);
+        if (old != null) page = page.keepDetails(old);
+        pages.put(id, page);
+        unseen.remove(id);
+        boolean moved = old == null || !old.sameItems(page);
+        if (moved || !old.slots().equals(page.slots())) {
+            version++;
+            tracker.setLabel(id.key(), StorageCodec.encode(page));
+        }
+        visited(id);
+        tell();
+        if (moved) {
+            triggers.fire(SAVED, Map.of("kind", id.kind().id, "page", (long) id.number(),
+                    "used", (long) page.used(), "free", (long) page.free(), "full", page.full()));
+        }
+    }
+
+    private List<String> tip(MenuItem item) {
+        var lines = game.menuTooltip(item.slot());
+        if (!lines.isEmpty()) return lines;
+        var plain = new ArrayList<>(List.of(item.name()));
+        plain.addAll(item.lore());
+        return plain;
+    }
+}

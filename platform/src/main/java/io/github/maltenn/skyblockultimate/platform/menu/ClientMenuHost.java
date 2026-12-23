@@ -3,12 +3,15 @@ package io.github.maltenn.skyblockultimate.platform.menu;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -21,8 +24,12 @@ public final class ClientMenuHost implements ClientMenus {
     private Handle active;
     private final Function<String, Optional<ItemAppearance>> icons;
 
-    public ClientMenuHost(Function<String, Optional<ItemAppearance>> icons, HudHost hud) {
+    private final Predicate<String> sender;
+
+    /** @param sender the shared way out for one command of a click, false when it did not go out */
+    public ClientMenuHost(Function<String, Optional<ItemAppearance>> icons, HudHost hud, Predicate<String> sender) {
         this.icons = icons;
+        this.sender = sender;
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof ClientMenuScreen menu) {
                 ScreenEvents.afterForeground(screen).register((current, graphics) -> menu.drawSearch(graphics, hud));
@@ -79,7 +86,17 @@ public final class ClientMenuHost implements ClientMenus {
 
         void search(String text) { update(() -> model.search(text)); }
         void tick() { update(model::tick); }
-        void click(int slot, int button) { update(() -> model.click(slot, button)); }
+        void click(int slot, int button) {
+            update(() -> {
+                var command = button == 0 ? model.command(slot) : Optional.<MenuButton>empty();
+                if (command.isEmpty()) {
+                    model.click(slot, button);
+                } else if (command.get().state() == MenuButtons.State.NORMAL && sender.test(command.get().command())) {
+                    model.sent(slot);
+                    close();
+                }
+            });
+        }
 
         private void update(Runnable action) {
             if (active != this) return;

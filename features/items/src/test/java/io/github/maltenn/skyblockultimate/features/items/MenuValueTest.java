@@ -64,6 +64,14 @@ class MenuValueTest {
         assertEquals("HYPERION", item("HYPERION", "Hyperion", 1).iconId());
     }
 
+    @Test
+    void labelsStayShortEnoughForTheLargestScale() {
+        assertEquals("Enchanted Diamond", MenuValue.label(new MenuValue.Line("", "Enchanted Diamond", 1, 1, false)));
+        assertEquals("Heroic Aspect o\u2026 \u00D76",
+                MenuValue.label(new MenuValue.Line("", "Heroic Aspect of the Void", 6, 1, false)));
+        assertEquals("Hyperion \u00D72", MenuValue.label(new MenuValue.Line("", "Hyperion", 2, 1, false)));
+    }
+
     private static Optional<Menu> menu(String title) {
         return Optional.of(new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of()));
     }

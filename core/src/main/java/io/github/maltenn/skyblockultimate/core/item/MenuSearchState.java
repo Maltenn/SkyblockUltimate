@@ -1,18 +1,55 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
+import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
 /**
  * The text and focus of the menu search box, kept between menus. The platform feeds it typed
  * characters and keys while the box has focus; {@link #menuOpen} and {@link #menuClosed} keep the
  * query while the player moves between menus and drop it once no menu has been open for the keep
  * time.
  */
-public final class MenuSearchState {
+public final class MenuSearchState implements MenuSearch {
     public static final int MAX_LENGTH = 48;
 
     private final StringBuilder text = new StringBuilder();
     private boolean focused;
     private long closedAtNanos = -1;
     private ItemSearch search = ItemSearch.parse("");
+    private BooleanSupplier shown = () -> true;
+    private Runnable listener = () -> { };
+
+    /** @param change runs when the words change */
+    public void onChange(Runnable change) {
+        listener = change;
+    }
+
+    /** @param on whether the box is on, else features read no words */
+    public void shownWhile(BooleanSupplier on) {
+        shown = on;
+    }
+
+    @Override
+    public String query() {
+        return shown.getAsBoolean() ? search.text() : "";
+    }
+
+    @Override
+    public void show(String words) {
+        closedAtNanos = -1;
+        set(words);
+    }
+
+    @Override
+    public Filter filter(String words) {
+        return ItemSearch.parse(words);
+    }
+
+    @Override
+    public Text text(String name, String id, List<String> lore) {
+        return new SearchText(name, id, lore);
+    }
 
     public String text() {
         return text.toString();
@@ -85,6 +122,8 @@ public final class MenuSearchState {
     }
 
     private void changed() {
+        String before = search.text();
         search = ItemSearch.parse(text.toString());
+        if (!search.text().equals(before)) listener.run();
     }
 }

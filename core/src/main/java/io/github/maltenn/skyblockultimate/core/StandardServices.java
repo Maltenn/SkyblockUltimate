@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.api.world.MarkEditor;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraViews;
@@ -74,6 +75,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.MenuSearch;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
@@ -106,6 +108,7 @@ import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
@@ -187,8 +190,10 @@ public final class StandardServices {
     private final ShareRegistry shareOffers;
     private final PromptRegistry promptKeys;
     private final ModCommandRegistry modCommands;
+    private MarkEditor markEditor;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
+    private final MenuSearchState menuSearch = new MenuSearchState();
     private final SignSuggestionRegistry signSuggestions;
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
@@ -317,6 +322,11 @@ public final class StandardServices {
             @Override
             public boolean blinded() {
                 return available() && position.blinded();
+            }
+
+            @Override
+            public boolean sneaking() {
+                return available() && position.sneaking();
             }
 
             @Override
@@ -500,11 +510,17 @@ public final class StandardServices {
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         services.register(ClipboardText.class, modCommands.clipboard());
+        services.register(MarkEditor.class, list -> {
+            kernel.clientThread().check("MarkEditor.open");
+            return markEditor != null && markEditor.open(list);
+        });
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
         services.register(Recipes.class, recipes);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
+        menuSearch.onChange(menuPanels::refresh);
+        services.register(MenuSearch.class, menuSearch);
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
         services.register(SignSuggestions.class, signSuggestions);
         textInputs = new TextInputRegistry(kernel.clientThread(), errors);
@@ -686,6 +702,10 @@ public final class StandardServices {
     public PromptRegistry promptKeys() { return promptKeys; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
+
+    /** The screen for saved marks, which only the game window has. */
+    public void installMarkEditor(MarkEditor editor) { markEditor = editor; }
+
     public void registerPrices(Kernel kernel, Prices prices) {
         kernel.services().register(Prices.class, prices);
         var graph = new CraftGraph(recipes, prices);
@@ -701,6 +721,10 @@ public final class StandardServices {
     }
 
     public RecipeRegistry recipes() { return recipes; }
+
+    public MenuSearchState menuSearch() {
+        return menuSearch;
+    }
 
     public MenuPanelRegistry menuPanels() {
         return menuPanels;

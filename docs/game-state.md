@@ -1785,10 +1785,12 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 | `menu.storage.overview` | observed | Skyblocker BackpackPreview.java · `Storage` exactly. |
 | `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
 | `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+| `menu.storage.rift_page` | observed | SkyHanni StorageApi.kt · `Rift Storage (1/2)` captures `page` and `pages`. Bare `Rift Storage` means page 1. |
 
-The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
+The page commands are `/backpack 3` (the icon's own lore in the 2026-12-14 recording: "Also accessible via
+/backpack 3") and `/enderchest 2` (Skyblocker StorageOverlayScreen.java). The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
 backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
-The three keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
+The four keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
 in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
 
 ## Enigma Souls (#382)
