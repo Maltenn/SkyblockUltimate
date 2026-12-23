@@ -1102,7 +1102,7 @@ The ready badge uses the cooldown. The ↺ count tracks observed revivals.
 
 A living teammate you can see gets an outline in their class colour. Walls hide it: it never
 shows where someone is behind one. The card adds whole metres, for example `· 12 m`, only
-while there is a clear line from your eyes to theirs. Real players are matched by name with
+while there is a clear line from your eyes to theirs, and then shows health as a percentage alone. Real players are matched by name with
 the team, so strangers and NPCs get nothing. Bodies are read only while a living teammate
 exists, distances on every second read, and a distance change never wakes a resting card.
 

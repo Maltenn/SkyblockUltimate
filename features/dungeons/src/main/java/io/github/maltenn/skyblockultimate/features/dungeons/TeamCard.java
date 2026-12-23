@@ -103,7 +103,9 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             long hp = m.health().getAsLong();
             String amount = hp >= 1_000_000 ? String.format(Locale.ROOT, "%.1fM", hp / 1e6)
                     : hp >= 1000 ? String.format(Locale.ROOT, "%.1fk", hp / 1000.0) : Long.toString(hp);
-            if (m.percent().isPresent()) amount += " · " + m.percent().getAsInt() + "%";
+            amount += " HP";
+            // The percentage says enough beside a distance; both would make the widest card of a dungeon wider.
+            if (m.percent().isPresent()) amount = (metres < 0 ? amount + " · " : "") + m.percent().getAsInt() + "%";
             spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
         }
         if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
