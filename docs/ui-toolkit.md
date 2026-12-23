@@ -222,6 +222,24 @@ Not built yet: the quiet Preview row on screens narrower than 640 gp, a persiste
 when saving fails, the knob stretch while a switch is pressed, the caret blink, the hover glow,
 keyboard help, a colour picker, a keybind field and a multi-line text area.
 
+### Widgets and rules of the player's own
+
+`core.studio.StudioPage`, platform `StudioScreen` (`/sbu widget edit`, `/sbu rule edit`, a button in the settings). It is
+a page of its own because a list editor field cannot hold a value picker, a live card or a condition.
+
+- `Form` holds named rows of controls, scrolls to the one in use and lets Up and Down go through the rows.
+- `TemplateField` is a text field with values in it. Each value is one character in the edit state, shown as a word on
+  a block, so the caret, Backspace and selection treat it as one. Copying gives `{id:format}` and pasting reads it.
+- `Picker` chooses one of thousands: only the rows in view exist, and it asks for current values when it draws.
+- `Rows` is a list that takes the focus as one control. `StudioPage.Host` is what the game does for the page: draw the
+  real card, open the sound picker or the HUD editor, clear the view for **Try it**.
+- `WidgetDraft` and `RuleDraft` hold what is being edited. `CustomContent` keeps the read JSON of every entry and
+  writes only the fields that changed.
+
+Tests: `StudioPageTest` (clicks and keys only, `custom.json` byte for byte, 100 widgets, 200 rules and 3,600 values),
+`StudioExamplesTest` in `bench` (each example against the features and the pattern catalogue), `StudioNamesTest` in
+`platform`, and `StudioGameTest` in the slots game test.
+
 ### Editor for the player's own lists
 
 One screen (`core.ui.page.ListPage`, platform `ListScreen`) edits every list the player keeps. A feature
