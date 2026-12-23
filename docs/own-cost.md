@@ -359,6 +359,17 @@ Dropped item size reuses the model bounds and one scratch pose. A known drop
 needs a primitive entity-ID lookup and a stack identity check. Unknown rarities
 are cached too. The cache clears above 2,048 entries. Frame cost is unmeasured.
 
+Dropped item outlines use only the items Minecraft extracts. No world scan,
+sort or sight checks while off or without candidates. Eligible drops share
+the size cache and sort by distance each frame. Sight records cap at 2,048.
+At most 24 new corridor checks per client tick across all frames, each up to
+48 one-block segments plus rounding at the endpoint. Clear results last three
+ticks within the checked corridor, blocked ones 24 ticks. Block changes
+invalidate affected corridors. In the synthetic 500-blocked-drop test, three
+frames per tick share the budget and the first pass takes 21 ticks. At most
+40 extra outlined items by default, 64 at the highest setting. Live frame
+time and GPU cost remain unmeasured.
+
 ### Rendering results
 
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).

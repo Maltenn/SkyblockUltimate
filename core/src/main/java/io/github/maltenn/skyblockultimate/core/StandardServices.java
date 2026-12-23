@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
+import io.github.maltenn.skyblockultimate.api.render.DropOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.HeldItems;
 import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
@@ -62,6 +63,7 @@ import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
+import io.github.maltenn.skyblockultimate.core.render.DropOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.HeldItemRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
@@ -221,6 +223,7 @@ public final class StandardServices {
     private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
     private final BlockOutlineRegistry blockOutlines;
+    private final DropOutlineRegistry dropOutlines;
     private final DropSizeRegistry dropSizes;
     private final HeldItemRegistry heldItems;
     private final SmoothSwapRegistry smoothSwaps;
@@ -559,6 +562,7 @@ public final class StandardServices {
         screenEffects = new ScreenEffectRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
+        dropOutlines = new DropOutlineRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         heldItems = new HeldItemRegistry(kernel.clientThread());
         smoothSwaps = new SmoothSwapRegistry(kernel.clientThread());
@@ -583,6 +587,7 @@ public final class StandardServices {
         services.register(ScreenEffects.class, screenEffects);
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(BlockOutlines.class, blockOutlines);
+        services.register(DropOutlines.class, dropOutlines);
         services.register(DropSizes.class, dropSizes);
         services.register(HeldItems.class, heldItems);
         services.register(SmoothSwaps.class, smoothSwaps);
@@ -813,6 +818,8 @@ public final class StandardServices {
     }
 
     public SmoothSwapRegistry smoothSwaps() { return smoothSwaps; }
+
+    public DropOutlineRegistry dropOutlines() { return dropOutlines; }
 
     public DropSizeRegistry dropSizes() {
         return dropSizes;

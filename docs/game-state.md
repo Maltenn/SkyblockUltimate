@@ -278,6 +278,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
 | `sidebar.footer` | verified | testkit recordings/live · `www.hypixel.net` |
+| `sidebar.combat.magma_boss` | observed | SkyHanni ScoreboardPattern.kt · Boss percentage |
+| `sidebar.combat.magma_soaked` | observed | SkyHanni ScoreboardPattern.kt · Damage Soaked header |
+| `sidebar.combat.magma_magmas` | observed | SkyHanni ScoreboardPattern.kt · Kill the Magmas header |
+| `sidebar.combat.magma_bar` | observed | SkyHanni ScoreboardPattern.kt · coloured segments |
+| `sidebar.combat.magma_forming` | observed | SkyHanni ScoreboardPattern.kt · forming or reforming |
+| `sidebar.combat.magma_health` | observed | SkyHanni ScoreboardPattern.kt · Boss Health header |
+| `sidebar.combat.magma_last` | observed | SkyHanni ScoreboardPattern.kt · remaining health out of 10M |
 | `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
 | `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
@@ -1440,6 +1447,7 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `foraging.critter.name` (Lotum) | observed | Skysoft LotumHelper.kt and Bazaar recording 2026-12-14_09-51-05 | Whole name `Lotum` or `Lotum Shard` with the usual plural support |
 | `foraging.critter.lotum_tag` | observed | Skysoft LotumHelper.kt | Word `Lotum` inside a tag, excluding shard names. Full format unknown. |
 | `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
+| `foraging.critter.name` (local species) | observed | Skyblocker en_us.json hunting.moongladeMobs, SkyHanni ModernIslandExceptions.kt, Skysoft SkyBlockMobEntityMatcher.kt | Shellwise, Coralot and Blue Jay with the shared optional shard suffix |
 | `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
 | `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
 
@@ -1776,6 +1784,7 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
 | Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
 | Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |
+| Orange and brown shulkers, blue parrots in Torrhus Canyon, turtles and axolotls on Galatea | unverified | Skyblocker TorrhusCanyonGlowAdder and GalateaGlowAdder. Check other uses of those bodies. |
 | Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
 | Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
 
@@ -1871,6 +1880,7 @@ The import string and CSV are local formats defined by SBU.
 | `chat.abiphone.hoppity` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.init.colorless · `✆ Hoppity ✆ ` |
 | `chat.abiphone.other` | unverified | no reference · `✆ Maddox ✆ ` |
 | `chat.abiphone.hoppity_pickup` | observed | SkyHanni HoppityCallWarning.kt hoppity.call.pickup.colorless · `[NPC] Hoppity: ✆ What's up, oBlazin?` |
+| `chat.everyday.hoppity_visitor` | observed | SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted · shared with the factory wait |
 | `menu.hoppity.meal_egg` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.name · `Chocolate Lunch Egg` |
 | `item.hoppity.rabbit_the_fish` | observed | SkyHanni HoppityRabbitTheFishChecker.kt item.rabbitthefish · `Rabbit the Fish` |
 | `lore.hoppity.factory` | observed | SkyHanni HoppityRabbitTheFishChecker.kt inventory.mealegg.continue · `Click to open Chocolate Factory!` |
@@ -1882,6 +1892,16 @@ including slot 22 and whether a fish can be taken later. The optional Spring pla
 MenuChanged.reset distinguishes discarded menus on disconnect from normal closes.
 
 ## Hoppity eggs
+
+The jingle uses `menu.hoppity.meal_egg` and positional `block.note_block.bit` at volume 1
+under two blocks away (SkyHanni HoppityMuteEggSounds.kt). The Egglocator reads local
+`ItemUsed`, the Hunt clock, server id and live `PetReading`. Pets menu evidence uses
+the existing `pet.label` and `pet.rarity` patterns. The rarity lore still needs a recording.
+Ownership evidence lasts only for the current profile in memory.
+
+The factory wait shares `chat.hoppity.egg_found`, `chat.hoppity.hitman_egg` and
+`chat.everyday.hoppity_visitor`. The existing stray and caught slot readings clear it.
+No saved countdown is restored after a warp.
 
 | Pattern | Confidence | Source and plain example |
 | --- | --- | --- |
@@ -4113,6 +4133,17 @@ Observed `effects.gummy` from SkyHanni NonGodPotEffect.SMOLDERING and `item.comb
 
 The End (`combat_3` or `the_end`) uses positional `minecraft:entity.enderman.` sounds from Skyblocker MuteEndermenSounds.java. Relative playback bypasses filtering. Whether Hypixel uses it here needs a live check.
 
+### Magma Chamber sidebar
+
+SkyHanni ScoreboardPattern.kt supplies seven OBSERVED keys under `sidebar.combat.magma_`
+(`boss`, `soaked`, `magmas`, `bar`, `forming`, `health`, `last`). Both the live mode and data
+id are `crimson_isle`. Cleaned lines identify the headers and final health even when
+the private-use heart disappears. `Sidebar.barPercent()` indexes whole segment rows by
+line number. It counts explicitly coloured segments other than grey (§7) as filled,
+rejects missing colours and makes colour-only changes observable. Only the very next
+line can supply a bar or health reading. A missing phase or fallback to just Boss gets
+one update of grace, capped at six ticks. A chamber exit clears immediately.
+
 ### Party outlines
 
 Player tags read the official party snapshot and PartyChanged replies. Activation and changes to the Party widget request a refresh. A changed widget clears the old roster pending a reply. Only UUIDs from PartyInfo.others() and real loaded player profiles are compared.
@@ -4130,3 +4161,17 @@ Pocket Sacks use the existing numeric `sack_pss` attribute. No additional lore i
 Calendar annotations use the menu snapshot time. Each changed cell gets a new reading. Other cells
 keep their original targets. SkyBlock dates use the epoch in `SkyblockCalendar`. Duration lines
 such as `Event lasts for 1d 7h!` have no target time and receive no annotation.
+
+### Piggy Bank damage and opened minions
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.piggy.damage` | observed | SkyHanni GFSPiggyBank.kt and SkyOcean PiggyBankRepairHelper.kt · `You died and your piggy bank cracked!`, `You died, lost 50,000 coins and your piggy bank broke!` |
+
+`chat.piggy.damage` matches the whole line after stripping colors. The loss accepts decimals.
+`Piggy:` identifies the purse label only. Health drops, local player replacement and attacks
+delay the line. Without health readings, elapsed quiet time is the fallback.
+
+On `dynamic` (`private_island`), the first menu after an `EntityUsed` must have the existing
+`minion` type within one second. A block use cancels the pending match. Server and island
+changes discard the positions. Check both features in the optional **Opened minions and Piggy Bank** step.

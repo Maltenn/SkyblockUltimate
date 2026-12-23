@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
@@ -26,6 +27,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -100,6 +103,7 @@ final class SlotMarksGameTest {
             previews();
             narrowPanels();
             shops();
+            egglocator();
             commands();
         } finally {
             context.runOnClient(c -> {
@@ -111,6 +115,22 @@ final class SlotMarksGameTest {
                 mod.kernel().features().refresh();
             });
         }
+    }
+
+    private void egglocator() {
+        context.runOnClient(c -> {
+            var hand = InteractionHand.MAIN_HAND;
+            var original = c.player.getItemInHand(hand);
+            var uses = new java.util.ArrayList<String>();
+            try (var _ = mod.kernel().events().subscribe(Id.of("test.egglocator"), ItemUsed.class,
+                    EventPriority.NORMAL, use -> uses.add(use.item().id()))) {
+                c.player.setItemInHand(hand, SbuClientGameTest.skyblockItem(Items.COMPASS, "EGGLOCATOR", "Egglocator"));
+                UseItemCallback.EVENT.invoker().interact(c.player, c.level, hand);
+                check.accept("Right click reports the Egglocator once", uses.equals(List.of("EGGLOCATOR")));
+            } finally {
+                c.player.setItemInHand(hand, original);
+            }
+        });
     }
 
     private void commands() {

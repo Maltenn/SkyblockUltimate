@@ -984,6 +984,19 @@ Brood name-tag hiding, chat hiding outside the Sanctuary, Keeper fragment counti
 tracking, party sharing and aligning BossClock's separate 20/40 second estimates with the
 learned countdown remain follow-ups.
 
+### Magma Boss phases (`combat.magma_boss`)
+
+In the Magma Chamber on the Crimson Isle, one card takes the area boss slot ahead of the
+miniboss timer. It reads the fight from the sidebar. Boss health can appear alongside
+Soaked or Magmas. Each bar shows its coloured fraction as a percentage. Empty bars
+add no number. During a split the card says **Kill the magmas**. Forming and reforming
+share one phase. The last phase shows the server's remaining health out of 10M.
+
+**Boss return alert** starts off. Turn it on for one local line when the boss becomes
+active after forming, provided you saw a fight phase before formation on this visit.
+Walking out or warping clears the visit. The separate miniboss timer still handles respawns.
+Use the optional Magma Boss phases playtest to check the bars and transition order live.
+
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by
@@ -3856,6 +3869,16 @@ The optional ping sounds once per egg. Both features start on and keep no saved 
 See [rule values and triggers](customization.md#hoppity-egg-rules).
 
 ## Hoppity eggs (`world.hoppity_eggs`)
+
+**Egg jingle** keeps the game sound by default. Mute stops nearby meal notes. Soft
+plays the same notes locally at one fifth volume and keeps their pitch. Both apply
+through two seconds after the menu closes.
+
+**Mythic Rabbit reminder** starts off because the current chocolate bonus still needs
+confirmation. First show the Mythic Rabbit in Pets or summon it with its rarity visible.
+During the Hunt, use an Egglocator with another pet summoned to see “Mythic Rabbit is
+not out”. The line needs a live pet reading and a known server. It appears once per
+server per game, with at least ten minutes between reminders across warps.
 
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
 the game spawns Breakfast, Lunch and Dinner on odd days, Brunch, Déjeuner and Supper on even

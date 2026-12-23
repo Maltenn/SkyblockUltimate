@@ -4,12 +4,14 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.TermPractice.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -110,6 +112,28 @@ class TermPracticeTest {
         }
         assertNotEquals(title, model.title());
         return kind;
+    }
+
+    @Test
+    void customAudioWorksOutsideTheDungeon() {
+        var notes = new ArrayList<String>();
+        game.services().setOutput(new ClientOutput() {
+            public void chat(String text) {}
+            public void sound(Alerts.Sound cue) {
+                notes.add(cue.name());
+            }
+        });
+        open("");
+        order(3000);
+        assertTrue(notes.isEmpty());
+        settings.set(TermSounds.ENABLED, true);
+        settings.set(TermSounds.CLICK, "none");
+        settings.set(TermSounds.DONE, "bell");
+        order(4000);
+        assertEquals(List.of("BELL"), notes);
+        settings.set(TermSounds.VOLUME, 0L);
+        order(5000);
+        assertEquals(List.of("BELL"), notes);
     }
 
     @Test

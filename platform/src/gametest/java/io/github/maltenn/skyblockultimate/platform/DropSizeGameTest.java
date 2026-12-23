@@ -102,6 +102,7 @@ final class DropSizeGameTest {
             context.waitTicks(63);
             context.runOnClient(c -> check.accept("Legendary drop restored", scale(c, ids[0]) == 1f));
             context.takeScreenshot("sbu-drop-size-off");
+            DropOutlineGameTest.run(context, world, mod, check, ids);
         } finally {
             context.runOnClient(c -> {
                 mod.session().accept(previous);

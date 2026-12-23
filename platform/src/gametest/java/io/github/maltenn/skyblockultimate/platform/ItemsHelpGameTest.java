@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.AuctionSearch;
+import io.github.maltenn.skyblockultimate.features.items.MinionHelper;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
 import java.util.List;
@@ -59,6 +60,7 @@ final class ItemsHelpGameTest {
             close();
             context.runOnClient(c -> {
                 mod.kernel().settings().reset(AuctionSearch.SAVED);
+                mod.kernel().settings().reset(MinionHelper.MARK_OPENED);
                 previous.ifPresent(mod.session()::accept);
             });
             context.waitTicks(5);
@@ -152,6 +154,7 @@ final class ItemsHelpGameTest {
     }
 
     private void minions() {
+        context.runOnClient(c -> mod.kernel().settings().set(MinionHelper.MARK_OPENED, true));
         // A real armor stand on the server with a chest beside it, clicked by the player.
         int stand = world.getServer().computeOnServer(server -> {
             var player = server.getPlayerList().getPlayers().getFirst();
@@ -185,6 +188,8 @@ final class ItemsHelpGameTest {
         SbuClientGameTest.open(context, world, menu, 6, "Cobblestone Minion VIII");
         context.waitTicks(5);
         context.takeScreenshot("sbu-minion");
+        check.accept("one opened minion marked after the real click",
+                context.computeOnClient(c -> mod.session().values().get(MinionHelper.OPENED).orElse(0L) == 1));
         close();
 
         var crafted = new SimpleContainer(54);

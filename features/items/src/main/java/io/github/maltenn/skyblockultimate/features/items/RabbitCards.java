@@ -58,8 +58,17 @@ final class RabbitCards {
         return card("Hoppity", lines);
     }
 
+    private static Element waitRow(long seconds) {
+        return Ui.row("Stray wait", seconds < 10 ? "0:0" + seconds : "0:" + seconds, Tone.INFO);
+    }
+
+    static Element waitOnly(ValueReader r) {
+        return r.get(WAIT).map(s -> card("Hoppity", List.of(waitRow(s)))).orElse(Element.EMPTY);
+    }
+
     static Element factory(ValueReader r, Tracker tracker) {
         var lines = new ArrayList<Element>();
+        r.get(WAIT).ifPresent(s -> lines.add(waitRow(s)));
         long caught = r.get(STRAYS).orElse(0L);
         long escaped = r.get(ESCAPED).orElse(0L);
         if (caught + escaped > 0) lines.add(Ui.row("Strays", caught + " · " + escaped + " ran", Tone.NEUTRAL));

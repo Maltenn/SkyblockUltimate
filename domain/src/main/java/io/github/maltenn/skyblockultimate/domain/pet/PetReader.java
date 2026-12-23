@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.pet;
 
+import static io.github.maltenn.skyblockultimate.api.skyblock.PetPatterns.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
@@ -22,9 +23,6 @@ import java.util.regex.Matcher;
 /** Read only changed widgets and explicitly active slots. An absent widget or another page says nothing. */
 public final class PetReader {
     private static final Id OWNER = Id.of("domain.pet");
-    private static final String LEVEL = "\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] ";
-    private static final String NAME = "(?:\\[\\d+✦] )?(?<name>[\\p{L}0-9.'’ &-]{1,64}?)(?: ✦)?";
-    private static final String PET = "(?:" + LEVEL + ")?" + NAME + "!";
     /**
      * A repeated line can carry a count after the button. Source: Skyblocker AutopetFilterTest.java,
      * SkyHanni PetStoragePatterns.kt; OBSERVED
@@ -38,10 +36,6 @@ public final class PetReader {
     /** Source: SBO PetReader.kt; OBSERVED */
     private static final TextPattern DESPAWN = TextPattern.anchored("chat.pet.despawn", "You despawned your ",
             "You despawned your " + PET, "You despawned your Rabbit!");
-    /** A pet's name in the tab widget and on a Pets menu stack. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
-    private static final TextPattern LABEL = TextPattern.of("pet.label", LEVEL + NAME,
-            "[Lvl 8] Squid", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 67] T-Rex", "[Lvl 100] Chicken ✦",
-            "[Lvl 100] Wither Skeleton");
     /** The pet widget's header, {@code Pet:}, without its colon. Source: SkyHanni TabWidget.kt; live recording 2026-12-14; VERIFIED */
     private static final TextPattern HEADER = TextPattern.of("tab.pet.header", "(?i)Pet", "Pet");
     /**
@@ -56,12 +50,6 @@ public final class PetReader {
     private static final TextPattern ITEM = TextPattern.of("pet.item", "(?:Equip: .+ )?Held Item: (?<item>.+)",
             "Held Item: Poignant Lucky Clover", "Equip: [Lvl 200] Rose Dragon Held Item: Poignant Lucky Clover",
             "Held Item: Dwarf Turtle Shelmet");
-    /**
-     * A rarity line on a pet; no reference mod reads one (they take the rarity from petInfo or the name colour).
-     * Source: no reference; UNVERIFIED
-     */
-    private static final TextPattern TIER = TextPattern.of("pet.rarity",
-            "(?<tier>[A-Z ]+) PET", "LEGENDARY PET");
     /** Source: SkyHanni PetStoragePatterns.kt, Skyblocker ItemUtilsTest.java; OBSERVED */
     private static final TextPattern MAX = TextPattern.of("pet.max", "MAX LEVEL", "MAX LEVEL");
     private static final String NUMBER = "[0-9][0-9,]{0,15}(?:\\.\\d{1,6})?[kKmMbB]?";

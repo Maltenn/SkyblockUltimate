@@ -78,17 +78,29 @@ public final class DropSizeHook {
             if (!(state instanceof State target)) return;
             target.sbu$dropSize(1f);
             if (scales == null) return;
-            int id = entity.getId();
-            ItemStack stack = entity.getItem();
-            Drop drop = CACHE.get(id);
-            if (drop == null || drop.stack() != stack) {
-                drop = new Drop(stack, rarity(stack));
-                CACHE.put(id, drop);
-                if (CACHE.size() > 2048) CACHE.clear();
-            }
-            if (drop.rarity() != null) target.sbu$dropSize(scales[drop.rarity().ordinal()]);
+            Rarity rarity = cachedRarity(entity);
+            if (rarity != null) target.sbu$dropSize(scales[rarity.ordinal()]);
         } catch (RuntimeException | LinkageError | AssertionError error) {
             fail(error);
+        }
+    }
+
+    static Rarity cachedRarity(ItemEntity entity) {
+        int id = entity.getId();
+        ItemStack stack = entity.getItem();
+        Drop drop = CACHE.get(id);
+        if (drop == null || drop.stack() != stack) {
+            drop = new Drop(stack, rarity(stack));
+            CACHE.put(id, drop);
+            if (CACHE.size() > 2048) CACHE.clear();
+        }
+        return drop.rarity();
+    }
+
+    static void releaseCache() {
+        if (scales == null) {
+            CACHE.clear();
+            items = null;
         }
     }
 

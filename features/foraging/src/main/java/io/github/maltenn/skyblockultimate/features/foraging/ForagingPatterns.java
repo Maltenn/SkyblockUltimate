@@ -27,10 +27,7 @@ final class ForagingPatterns {
     /** Source: SkyHanni HuntrapMisclickPrevention.kt; OBSERVED */
     static final TextPattern TRAP_EMPTY = TextPattern.of("menu.hunting_toolkit.trap_empty",
             ".*\\bStatus: *EMPTY\\b.*", "Status: EMPTY", "• Status: EMPTY");
-    /** Source: SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt, Skysoft LotumHelper.kt; OBSERVED */
-    static final TextPattern CRITTER = TextPattern.of("foraging.critter.name",
-            "(?i)(?<kind>Birries|Hideonleaf|Hideonsun|Lotum)(?: Shards?)?",
-            "Birries", "Hideonleaf", "Hideonsun Shards", "Lotum", "Lotum Shard");
+    static final TextPattern CRITTER = io.github.maltenn.skyblockultimate.api.world.CritterPatterns.NAME;
     /** Source: Skysoft LotumHelper.kt (word only); OBSERVED */
     static final TextPattern LOTUM_TAG = TextPattern.of("foraging.critter.lotum_tag",
             ".*\\bLotum\\b(?!\\s+Shards?\\b).*", "Lotum");

@@ -95,6 +95,7 @@ menu too small > items.gui_scale
 gui scale for chests > items.gui_scale
 bigger head icons > items.head_size
 skull size > items.head_size
+stray timer > items.hoppity_rabbits
 golden rabbit sound > items.hoppity_rabbits
 stray rabbit alert > items.hoppity_rabbits
 rabbit hitman > items.hoppity_rabbits
@@ -225,3 +226,7 @@ pet gear initials > items.slot_text
 pocket sack stitches > items.slot_text
 highlight active pet > items.pet_active
 calendar events local time > items.calendar_time
+piggy bank repair > items.piggy_bank
+last clicked minion > items.minion_helper
+minion outline color > items.minion_helper
+minion mark duration > items.minion_helper

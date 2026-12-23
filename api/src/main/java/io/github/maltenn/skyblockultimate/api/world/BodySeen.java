@@ -6,7 +6,8 @@ import java.util.OptionalDouble;
 
 /**
  * Visible body. The variant is real or npc for minecraft:player, own, npc or empty for
- * minecraft:fishing_bobber (both health fields empty), the dye for shulkers and empty otherwise.
+ * minecraft:fishing_bobber (both health fields empty), the dye for shulkers, or the parrot
+ * variant (red_blue, blue, green, yellow_blue, gray). Empty otherwise or if unreadable.
  * Unknown bobber owners and other players both have an empty variant.
  * Client health may differ from the name tag. The client can clamp its max-health attribute,
  * so do not rely on that maximum for large bosses.

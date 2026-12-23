@@ -8,7 +8,9 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Matcher;
 
@@ -41,11 +43,19 @@ public final class SidebarParser {
         List<List<String>> sections = new ArrayList<>();
         List<String> section = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
+        Map<Integer, Integer> bars = null;
         boolean objectiveNext = false;
         boolean areaNext = false;
         for (GameText raw : fact.lines()) {
             String line = CleanText.clean(raw.plain()).strip();
             lines.add(line);
+            if (line.startsWith("▎") && matches(SidebarPatterns.SEGMENTS, line) != null) {
+                int percent = barPercent(raw.formatted(), line.length());
+                if (percent >= 0) {
+                    if (bars == null) bars = new HashMap<>();
+                    bars.put(lines.size() - 1, percent);
+                }
+            }
             if (line.isEmpty()) {
                 if (!section.isEmpty()) {
                     sections.add(section);
@@ -87,7 +97,25 @@ public final class SidebarParser {
         if (out.profileMode == null && mode != null) {
             out.profileMode = Objects.requireNonNullElse(mode.group("mode"), "Ironman");
         }
-        return out.build(new Sidebar(title, lines, sections, unparsed));
+        return out.build(new Sidebar(title, lines, sections, unparsed, bars == null ? Map.of() : bars));
+    }
+
+    // Plain text validates the whole row without team fillers. Only formatted text knows the fill.
+    private static int barPercent(String formatted, int length) {
+        int colour = -1, filled = 0, count = 0;
+        for (int i = 0; i < formatted.length(); i++) {
+            char c = formatted.charAt(i);
+            if (c == '§' && i + 1 < formatted.length()) {
+                char code = Character.toLowerCase(formatted.charAt(++i));
+                if (code == 'r') colour = -1;
+                else if (Character.digit(code, 16) >= 0) colour = Character.digit(code, 16);
+            } else if (c == '▎') {
+                if (colour < 0) return -1;
+                if (colour != 7) filled++;
+                count++;
+            }
+        }
+        return count == length ? Math.round(100f * filled / length) : -1;
     }
 
     /** True if the line is one of the value lines, so it is never taken for an area name. */

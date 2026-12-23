@@ -828,6 +828,31 @@ Check **Smooth teleport** in `/sbu diagnostics`. Missing hooks leave vanilla dra
 in place and a hook error disables smoothing for the session. Live checks remain
 for chained jumps, thin walls, chunk edges and crowds with Smart skip enabled.
 
+## Dropped item outlines (`performance.drop_outline`)
+
+Off by default. On SkyBlock, the closest visible ground items get their exact
+SkyBlock rarity colour. Existing glow wins. Unknown rarities, invisible drops
+and item displays stay unchanged. The reader shares the tooltip style and
+lore cache described under dropped item size.
+
+| Setting | Default | Choices |
+| --- | --- | --- |
+| `min_rarity` | Rare | Common through Admin, inclusive |
+| `range` | 24 blocks | 8 to 48 from the camera |
+| `max_items` | 40 | 1 to 64, nearest first |
+
+Only items in the vanilla render pass qualify. The client checks a corridor
+of loaded air from the camera to the drop. Moving outside that corridor or
+changing a block along it withdraws the outline immediately. Grass, water,
+tight corners and fast movement can hide a valid outline. A blocked sight
+line can take up to 24 ticks to retry, longer in a crowd. The server's own
+glow can still show through walls. No entity flags or packets change.
+
+The experimental `DropOutlines` service merges colours by rarity in opening
+order. The newest handle sets the shared limits. Closing it restores earlier
+rules. Diagnostics report availability after both extraction hooks fire.
+Check real drops, rapid movement, wall placement and shader compatibility live.
+
 ## Dropped item size (`performance.drop_size`)
 
 Off by default. On any SkyBlock island, resize the item model on the ground

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.sidebar;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.skyblock.MagmaPatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
@@ -15,6 +16,11 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
  */
 public final class SidebarPatterns {
     private static final String REFERENCE = "SkyHanni ScoreboardPattern.kt";
+
+    static final TextPattern SEGMENTS = TextPattern.of("sidebar.combat.magma_bar",
+            "(?:▎|§[0-9a-fk-orA-FK-OR])+", "▎".repeat(25),
+            "§a" + "▎".repeat(5) + "§7" + "▎".repeat(20), "§a§7" + "▎".repeat(25),
+            "§e" + "▎".repeat(20) + "§7" + "▎".repeat(5));
 
     /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern SERVER = TextPattern.of(
@@ -100,6 +106,8 @@ public final class SidebarPatterns {
             "sidebar.footer_alpha", "alpha\\.hypixel\\.net", "alpha.hypixel.net");
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed(REFERENCE, SEGMENTS, MagmaPatterns.BOSS, MagmaPatterns.SOAKED, MagmaPatterns.MAGMAS,
+                MagmaPatterns.FORMING, MagmaPatterns.HEALTH, MagmaPatterns.LAST);
         catalog.observed("SkyHanni RiftApi.kt inWestVillage",
                 io.github.maltenn.skyblockultimate.api.skyblock.RiftRacePatterns.AREA);
         catalog.observed("SkyHanni ScoreboardPattern.kt footer; Feesh WorldUtils.kt readIsOnAlpha", FOOTER_ALPHA);
