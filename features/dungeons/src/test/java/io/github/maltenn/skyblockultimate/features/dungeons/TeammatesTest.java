@@ -204,7 +204,7 @@ class TeammatesTest {
         assertEquals("healer", values.get(MY_CLASS).orElseThrow());
         assertEquals(4L, values.get(ALIVE).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("500/1000\uE010"), true));
-        assertTrue(card().contains("500 HP · 50%"), card());
+        assertTrue(card().contains("500 · 50%"), card());
         hp("2200");
         assertEquals(1L, values.get(LOW).orElseThrow());
         assertEquals("Ash", values.get(LOWEST).orElseThrow());

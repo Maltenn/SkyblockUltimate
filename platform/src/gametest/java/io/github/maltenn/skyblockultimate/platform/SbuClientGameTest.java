@@ -5014,7 +5014,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(4);
             check("guide line targets the block 20 south", context.computeOnClient(c ->
                     mod.session().values().get(active).orElse(false) && mod.services().worldShapes().shapes().stream()
-                            .anyMatch(s -> s instanceof Shape.Line line && line.to().equals(expected))));
+                            .anyMatch(s -> s instanceof Shape.Guide line && line.to().equals(expected))));
             context.runOnClient(c -> {
                 c.keyboardHandler.setClipboard("x: 10, y: 70, z: 10");
                 c.getConnection().sendCommand("sbu line clipboard");
@@ -5023,14 +5023,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var pasted = new io.github.maltenn.skyblockultimate.api.world.Vec3(10.5, 70.5, 10.5);
             check("clipboard replaces the guide line", context.computeOnClient(c -> {
                 var shapes = mod.services().worldShapes().shapes();
-                return shapes.stream().anyMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))
-                        && shapes.stream().noneMatch(s -> s instanceof Shape.Line line && line.to().equals(expected));
+                return shapes.stream().anyMatch(s -> s instanceof Shape.Guide line && line.to().equals(pasted))
+                        && shapes.stream().noneMatch(s -> s instanceof Shape.Guide line && line.to().equals(expected));
             }));
             context.runOnClient(c -> c.getConnection().sendCommand("sbu line off"));
             context.waitTicks(4);
             check("line off removes guidance", context.computeOnClient(c ->
                     !mod.session().values().get(active).orElse(true) && mod.services().worldShapes().shapes().stream()
-                            .noneMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))));
+                            .noneMatch(s -> s instanceof Shape.Guide line && line.to().equals(pasted))));
         } finally {
             context.runOnClient(c -> {
                 c.keyboardHandler.setClipboard(clipboard);
