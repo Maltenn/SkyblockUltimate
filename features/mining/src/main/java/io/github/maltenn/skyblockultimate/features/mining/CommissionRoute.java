@@ -51,7 +51,7 @@ public final class CommissionRoute implements Feature {
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 6);
     public static final Setting<Boolean> HAND_IN = Setting.toggle(ID + ".hand_in", true);
     public static final Setting<Boolean> PIGEON = Setting.toggle(ID + ".pigeon", false);
-    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".arrive_radius", 12, 4, 48);
     public static final Setting<String> COLOR = Setting.text(ID + ".color", "FF7FB2FF");
     public static final Setting<String> COLOR_HAND_IN = Setting.text(ID + ".color_hand_in", "FF66FF99");

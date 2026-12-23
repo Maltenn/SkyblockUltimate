@@ -4004,6 +4004,7 @@
           "title": "Zone borders",
           "where": "Crystal Hollows",
           "todo": [
+            "Show the Zone border card in /sbu hud",
             "Cross from one zone to another, wait 3 s each side",
             "Go down into the Magma Fields and back up",
             "Walk in and out of the Nucleus on all four sides",
@@ -4187,6 +4188,7 @@
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
           "todo": [
+            "Set Gems to mark to All of them in /sbu settings tunnel gems",
             "Go into the Glacite Tunnels",
             "Mine Umber and Tungsten for a minute each",
             "Stay until Cold climbs",
@@ -4254,7 +4256,7 @@
             "Talk to him again"
           ],
           "judge": [
-            "Panel row named the right item before you talked",
+            "Row after midnight ET names the right item with a ?",
             "Our line after his riddle has item, amount and your count",
             "Row goes away after the hand-in",
             "His second answer is the come-back line"
@@ -4300,6 +4302,7 @@
           "title": "Mining weight",
           "where": "Any island, then the Dwarven Mines",
           "todo": [
+            "Show the Mining weight card in /sbu hud",
             "Record with /sbu record",
             "Open SkyBlock Menu › Your Skills",
             "Open Collections › Mining Collections, then the Mithril page",
@@ -4362,6 +4365,7 @@
           "title": "Suspicious Scrap",
           "where": "Glacite Mineshaft",
           "todo": [
+            "Turn on Chat line in /sbu settings scrap",
             "Enter a Glacite Mineshaft",
             "Inside, run /sbu status and note the island mode",
             "Mine ores, metal and gems until a Suspicious Scrap drops",
@@ -4486,7 +4490,7 @@
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
           "todo": [
-            "Enter the Dwarven Mines and read the King row",
+            "Enter the Dwarven Mines: no King row before the first",
             "Talk to the King in the Royal Palace",
             "Wait near a Star Cult meeting start, or note the countdown",
             "During Mithril Gourmand, carry and deliver Tasty Mithril"
@@ -7135,9 +7139,9 @@
             "Walk around for a minute"
           ],
           "judge": [
+            "Small line at 1 minute, banner at 20 seconds",
             "Rift time card matches the action bar",
-            "Compare with the sidebar timer if visible",
-            "Low time warning fires"
+            "Compare with the sidebar timer if visible"
           ],
           "features": [
             "rift-time"
@@ -7678,6 +7682,7 @@
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
           "todo": [
+            "Show the Magic Find card in /sbu hud",
             "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
             "Follow the burrow markers",
@@ -7888,6 +7893,7 @@
           "title": "Diana odds",
           "where": "Hub, while Diana is mayor, Griffin out",
           "todo": [
+            "Show the Diana odds card in /sbu hud",
             "Open Stats & Equipment, hover Miscellaneous",
             "Note Tracking there with and without Fleece",
             "Dig burrows with the spade",
@@ -7954,6 +7960,7 @@
           "title": "Diana loot",
           "where": "Hub, while Diana is mayor, spade in hand",
           "todo": [
+            "Show the Diana loot card in /sbu hud",
             "Dig 20 burrows",
             "Kill the mobs you dig up",
             "Note a coin burrow and a treasure item"
@@ -7974,6 +7981,7 @@
           "title": "Diana history",
           "where": "Hub, while Diana is mayor",
           "todo": [
+            "Show the Diana loot card in /sbu hud",
             "Dig 10 burrows, then type /sbu diana",
             "Hold the details key and read the rows",
             "Open chat and click the card a few times",

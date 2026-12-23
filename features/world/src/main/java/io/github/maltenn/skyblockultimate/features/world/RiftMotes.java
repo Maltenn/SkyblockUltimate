@@ -53,7 +53,7 @@ public final class RiftMotes implements Feature {
     public static final Setting<Long> MENU_ROWS = Setting.wholeNumber(PREFIX + "menu_rows", 5, 0, 12);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> SUMMARY = Setting.toggle(PREFIX + "summary", true);
-    public static final Setting<Boolean> LEARN_BONUS = Setting.toggle(PREFIX + "learn_bonus", true);
+    public static final Setting<Boolean> LEARN_BONUS = Setting.toggle(PREFIX + "learn_bonus", true).more();
     public static final Setting<Double> BONUS_PERCENT = Setting.number(PREFIX + "bonus_percent", 0, 0, 100);
 
     public static final ValueKey<Long> EARNED = ValueKey.of("world.motes_earned_visit", Long.class);

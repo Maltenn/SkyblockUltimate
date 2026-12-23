@@ -43,11 +43,11 @@ public final class SpreadMap implements Feature {
     private static final String ID = "mining.spread_map";
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "umber_tungsten",
             "umber_tungsten", "umber", "tungsten");
-    public static final Setting<String> COUNT = Setting.choice(ID + ".count", "touching", "touching", "faces");
+    public static final Setting<String> COUNT = Setting.choice(ID + ".count", "touching", "touching", "faces").more();
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 6, 3, 8);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 40, 5, 120);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 30, 10, 80);
-    public static final Setting<Boolean> SHOW_REST = Setting.toggle(ID + ".show_rest", false);
+    public static final Setting<Boolean> SHOW_REST = Setting.toggle(ID + ".show_rest", false).more();
     public static final Setting<Boolean> PICK = Setting.toggle(ID + ".pick", true);
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(ID + ".linger_seconds", 10, 2, 60);
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
@@ -99,7 +99,7 @@ public final class SpreadMap implements Feature {
         metal = context.own(values.publish(METAL));
         card = context.own(values.publish(CARD));
         context.own((Subscription) this::stop);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spread map")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Spread map")
                 .show(Show.WHEN_ACTIVE).activity(CARD).rows(2)
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 264))
                 .content(r -> r.get(CARD).map(SpreadMapCard::render).orElse(Element.EMPTY))
@@ -110,7 +110,10 @@ public final class SpreadMap implements Feature {
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
-        context.own(values.observe(Hotm.TREE, ignored -> draw()));
+        context.own(values.observe(Hotm.TREE, ignored -> {
+            location();
+            draw();
+        }));
         for (Setting<?> s : List.of(MAX, COUNT, OPACITY, SHOW_REST, PICK)) {
             context.own(settings.onChange(s, ignored -> draw()));
         }
@@ -137,11 +140,17 @@ public final class SpreadMap implements Feature {
         location();
     }
 
+    private int level() {
+        return values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Efficient Miner")))
+                .map(HotmPerk::level).orElse(-1);
+    }
+
     private void location() {
         island = values.get(SkyblockValues.ISLAND).orElse("");
         area = values.get(SkyblockValues.AREA).orElse("");
-        eligible = island.equals("mineshaft") || island.equals("mining_3")
-                && MiningPatterns.GLACITE.compiled().matcher(area).matches();
+        // Without the Efficient Miner perk nothing spreads, and the tint would only puzzle a new miner.
+        eligible = level() > 0 && (island.equals("mineshaft") || island.equals("mining_3")
+                && MiningPatterns.GLACITE.compiled().matcher(area).matches());
         if (!eligible) stop();
     }
 
@@ -233,8 +242,7 @@ public final class SpreadMap implements Feature {
 
     private void draw() {
         if (feet == null) return;
-        int level = values.get(Hotm.TREE).map(tree -> tree.perks().get(HotmCosts.key("Efficient Miner")))
-                .map(HotmPerk::level).orElse(-1);
+        int level = level();
         var view = SpreadMapScore.rank(blocks, settings.get(COUNT).equals("faces"), level,
                 feet.add(0, 1.62, 0), look, pick, settings.get(MAX).intValue());
         pick = view.pick();

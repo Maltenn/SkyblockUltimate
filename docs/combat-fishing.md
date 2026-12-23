@@ -3716,9 +3716,9 @@ this visit or the saved profile maximum, whichever is larger. Fire `world.rift_r
 changing gear to clear the `world_rift` tracker label `max` and start again from the current reading.
 
 Under `world.rift_time`, `thresholds` accepts comma-separated positive seconds (default and
-fallback `300, 120, 60, 20`). Each downward crossing fires a rule trigger, including on low
-entry. Only the lowest crossed threshold alerts. The lowest two use a warning sound, the rest
-ping. Recover 10 seconds above a threshold to arm it again. The card turns warning at the
+fallback `60, 20`, #1118). Each downward crossing fires a rule trigger, including on low
+entry. Only the lowest crossed threshold alerts. The last one is a banner with a warning sound,
+the ones before are a small line without a sound. Recover 10 seconds above a threshold to arm it again. The card turns warning at the
 highest threshold and danger at the second lowest. All four switches default on. `title` and
 `sound` control alerts independently, `changes` shows jumps for four seconds and `real_time`
 shows real time during slow drain when the difference reaches ten seconds.
@@ -3922,6 +3922,7 @@ The name or SkyBlock id must contain `crux` and the lore must include a progress
 line. A crafting drop such as Scribe Crux alone cannot replace the book. Changed lore replaces
 the estimates. Identical lore leaves them intact. Each profile remembers confirmed counts,
 the sync time and the kind last killed in each sidebar area, even with the accessory put away.
+Nothing shows until a Crux has been read once.
 
 The card shows maxed kinds, the local kind's remaining kills and the closest unfinished
 tiers first. A tilde marks estimates from deaths credited by a recent player hit. At the
@@ -4145,7 +4146,7 @@ bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu o
 * Under `world.rift_vermin`, `hud` and the local goal `alert` start on. `show_everywhere` (in the
   Rift) and `sound` start off. `goal` ranges from 0 (off) to 100,000. `recent_minutes` defaults
   to 10 and accepts 1–60.
-* Under `world.mcgrubber`, `hud` starts on and the local count-change `alert` starts off.
+* The card starts hidden in the HUD editor (#1118). Under `world.mcgrubber`, `hud` starts on and the local count-change `alert` starts off.
   `override` defaults to -1 for automatic readings. A value from 0 to 5 pins the count.
 
 ### Values and triggers
@@ -4435,8 +4436,8 @@ wiki transcription. Never use another mod's coordinates. The feature reads the b
 ### Settings
 
 Under `world.rift_effigies.`, `hud`, `markers` and the local back `alert` start on.
-`sound` adds a ping to that alert. `soon_seconds` warns once when crossing 60 seconds by
-default (0 disables it, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
+`sound` adds a ping to that alert. `soon_seconds` warns once when crossing that many
+seconds (0, off, by default since #1118, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
 `forget` clears only learned positions and switches itself off.
 
 Markers appear only in Stillgore. Outlines and distance labels respect walls. Optional
@@ -4873,6 +4874,10 @@ Ritual, hold an Ancestral, Archaic or Deific Spade to scan. An unknown mayor per
 allows scanning. A known inactive perk stops it. The markers show places the client
 has seen, never mobs. The feature sends nothing to the server.
 
+**Only for people who hunt (#1118).** Rare mobs of others, the mob info card, the lobby alert,
+shared spots and the gear panel stay silent until this profile has held one of the spades or had
+a Griffin out once. A walk through the Hub during the event shows nothing.
+
 ### How it finds burrows
 
 We see individual particles before our render limits. Within 40 blocks we average
@@ -4970,8 +4975,8 @@ inside the Hub changes server. There is no terrain penalty map.
 
 ### Settings
 
-Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers`, `line` and
-`hud` start on. `filled` and `through_walls` start off. Beams appear beyond
+Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers` and
+`hud` start on. `line`, `filled` and `through_walls` start off. Beams appear beyond
 `beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
 `color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
 AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
@@ -5374,7 +5379,7 @@ All settings start with `world.diana_info.` and apply immediately.
 | --- | --- |
 | `hud`, `labels`, `range` | Card and labels on, 32 blocks (8–64). |
 | `phases`, `alert_phase` | Track King counters and announce phase changes, both on. |
-| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning and notice on, 16 blocks (4–64). |
+| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning off (since #1118), its notice on once the warning is, 16 blocks (4–64). |
 | `shuriken_kinds` | `minos_inquisitor,sphinx,manticore,king_minos`. |
 | `low_percent`, `low_health` | 0–99 percent and 0–1,000,000,000 HP. Both default to 0 (off). |
 | `low_alert`, `low_title`, `sound` | Low notice, title instead of line and ping for enabled notices all off. |
@@ -5432,7 +5437,7 @@ Only confirmed own kills measured from an undamaged baseline enter averages and 
 Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
 count only. Both profile and election histories update together. Under `world.diana_times`,
 `scope` selects profile (default) or term for comparison, `hud` controls the live card,
-`line` controls local results and `record_alert` celebrates improvements from the third
+`line` controls local results and `record_alert` (off by default) celebrates improvements from the third
 timed kill onward. Optional `others` counts nearby kills separately. Hit credit is unknown.
 
 Rules can read `diana.time_kind`, `diana.time_tenths`, `diana.time_state` (ready, fight,
@@ -5471,6 +5476,7 @@ change your readings. Each reward saves totals and the latest ten timed samples 
 both this election term and the profile. A new term clears only the term figures.
 `/sbu tracker reset` clears session counters and leaves this saved history intact.
 
+The card starts hidden in the HUD editor and `record_line` off (#1118).
 Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
 first, up to `rows` (5 by default, 1–10). Enable `show_missing` to include unseen rewards.
 Hold HUD details for the average, own and shared counts and, after six readings,
@@ -5621,8 +5627,8 @@ changing server or losing the ritual clears the session.
 
 ### Settings
 
-Under `world.diana_share`, `share`, `notify`, `receive`, `title`, `sound`, `labels` and
-`hud` default on. `channel` is where the Share key sends: `party` (default), `guild`, `co-op` or `all`.
+Under `world.diana_share`, `share`, `receive`, `title`, `sound`, `labels` and
+`hud` default on. `notify`, a chat line about your own mob, is off because the card says it. `channel` is where the Share key sends: `party` (default), `guild`, `co-op` or `all`.
 `token` defaults to `!inq` (2–8 characters without spaces or
 formatting codes). `share_others` defaults off. Turn it on to offer the closest
 visible rare within 32 blocks from available mob reads when you have no target
@@ -5719,7 +5725,7 @@ of an Inquisitor, Sphinx and, at Mythic, Manticore and King Minos. Hold HUD deta
 for sources, dry streaks and drops per kill and per loot share. There are no alerts.
 
 **Inputs and settings.** Under `world.diana_rates`, `enabled`, `hud` and `streak`
-start on. Changes apply immediately. Open Stats & Equipment once on any island.
+start on. The card itself starts hidden in the HUD editor (#1118). Changes apply immediately. Open Stats & Equipment once on any island.
 The latest changed reading from Miscellaneous Stats or the Stats tab widget
 persists per profile, independently for each stat.
 
@@ -5852,6 +5858,8 @@ Add comma-separated IDs to `extra_items` for new drops. Prices follow the profil
 valuation and refresh with the price service. Unpriced items stay visible and
 contribute no estimate. LS marks shared items.
 
+The card starts hidden in the HUD editor (#1118); counting runs either way.
+
 **Settings** under `world.diana_loot` include `hud` (on), `rows` (6, range 1–15),
 `scope` (term by default, session or profile), and `pause_after` (2 minutes since
 activity). The session resets on restart or tracker reset. Term labels change at
@@ -5964,7 +5972,7 @@ All settings use `world.warp_suggest.` as the prefix.
 | `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
 | `landings` | empty | Separate `id x y z` entries with semicolons. Invalid entries are ignored |
 | `chat_hint` | on | Offer a local chat-field edit |
-| `hud`, `hud_learning` | on, on | Show the card and a learning hint when a target has no known landings on its island |
+| `hud`, `hud_learning` | on, off | Show the card and a learning hint when a target has no known landings on its island |
 | `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
 
 The hidden `learned` setting stores observations and access. The shortest walk wins,

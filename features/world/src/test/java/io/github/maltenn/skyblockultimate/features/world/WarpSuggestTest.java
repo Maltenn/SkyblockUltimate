@@ -166,6 +166,7 @@ class WarpSuggestTest {
 
     @Test
     void manualLandingRespectsBothMenusRefusalAndSettings() {
+        settings.set(WarpSuggest.HUD_LEARNING, true);
         game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
         game.ticks(10);
         assertTrue(game.hud().widgets().contains(CARD));

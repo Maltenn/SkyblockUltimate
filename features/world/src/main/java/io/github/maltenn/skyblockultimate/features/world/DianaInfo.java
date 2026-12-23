@@ -27,18 +27,18 @@ public final class DianaInfo implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 64);
     public static final Setting<Boolean> PHASES = Setting.toggle(PREFIX + "phases", true);
-    public static final Setting<Boolean> ALERT_PHASE = Setting.toggle(PREFIX + "alert_phase", true);
-    public static final Setting<Boolean> SHURIKEN = Setting.toggle(PREFIX + "shuriken", true);
+    public static final Setting<Boolean> ALERT_PHASE = Setting.toggle(PREFIX + "alert_phase", true).more();
+    public static final Setting<Boolean> SHURIKEN = Setting.toggle(PREFIX + "shuriken", false);
     public static final Setting<String> SHURIKEN_KINDS = Setting.text(PREFIX + "shuriken_kinds", "minos_inquisitor,sphinx,manticore,king_minos");
     public static final Setting<Long> SHURIKEN_RANGE = Setting.wholeNumber(PREFIX + "shuriken_range", 16, 4, 64);
-    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true);
-    public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99);
+    public static final Setting<Boolean> SHURIKEN_ALERT = Setting.toggle(PREFIX + "shuriken_alert", true).more();
+    public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber(PREFIX + "low_percent", 0, 0, 99).main();
     public static final Setting<Long> LOW_HEALTH = Setting.wholeNumber(PREFIX + "low_health", 0, 0, 1_000_000_000);
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(PREFIX + "low_alert", false);
-    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false);
+    public static final Setting<Boolean> LOW_TITLE = Setting.toggle(PREFIX + "low_title", false).more();
     public static final Setting<Boolean> FREEZE = Setting.toggle(PREFIX + "freeze", true);
     public static final Setting<String> FREEZE_SKIP = Setting.text(PREFIX + "freeze_skip", "manticore");
-    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true);
+    public static final Setting<Boolean> FREEZE_ALERT = Setting.toggle(PREFIX + "freeze_alert", true).more();
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<String> COLOR_HITS = Setting.text(PREFIX + "color_hits", "");
     public static final Setting<String> COLOR_FROZEN = Setting.text(PREFIX + "color_frozen", "");
@@ -75,6 +75,7 @@ public final class DianaInfo implements Feature {
     }
 
     private FeatureContext context;
+    private DianaHunter hunter;
     private Settings settings;
     private Values values;
     private InstantSource clock;
@@ -107,6 +108,7 @@ public final class DianaInfo implements Feature {
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        hunter = new DianaHunter(context, this::refresh);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         name = output(NAME);
         kind = output(KIND);
@@ -141,7 +143,8 @@ public final class DianaInfo implements Feature {
     }
 
     private void refresh() {
-        if (values.get(SkyblockValues.ISLAND).filter("hub"::equals).isEmpty() || !values.get(RITUAL).orElse(true)) {
+        if (values.get(SkyblockValues.ISLAND).filter("hub"::equals).isEmpty() || !values.get(RITUAL).orElse(true)
+                || !hunter.present()) {
             stop();
         } else if (demand == null) {
             configure();

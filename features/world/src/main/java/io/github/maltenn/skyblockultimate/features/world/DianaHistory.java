@@ -51,8 +51,8 @@ public final class DianaHistory implements Feature, ModCommands.Command {
                 "average_per_hour", "last_profit", "last_per_hour"))
             outputs.put(key, context.own(values.publish(number(key))));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID)
-                .name("Diana history").placement(Placement.below(Id.of("world.diana_crown"), 4))
-                .takesTurns("world.diana_loot", 1).activity(CARD).happening(r -> r.get(CARD).isPresent())
+                .name("Diana history").placement(Placement.below(Id.of("world.diana_loot"), 4))
+                .activity(CARD).happening(r -> r.get(CARD).isPresent())
                 .onClick(this::older)
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))

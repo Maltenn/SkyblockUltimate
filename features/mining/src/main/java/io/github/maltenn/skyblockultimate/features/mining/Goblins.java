@@ -40,18 +40,18 @@ import java.util.Set;
         MiningTab.MINESHAFT})
 public final class Goblins implements Feature {
     private static final String ID = "mining.goblins";
-    static final Setting<Boolean> ALERTS = Setting.toggle(ID + ".alerts", true);
-    static final Setting<Boolean> SUMMARY = Setting.toggle(ID + ".summary", true);
-    static final Setting<Long> GOAL_KILLS = Setting.wholeNumber(ID + ".goal_kills", 25, 0, 500);
-    static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending_seconds", 30, 0, 120);
-    static final Setting<Boolean> SUPERPROTECTRON = Setting.toggle(ID + ".superprotectron", true);
-    static final Setting<String> SUPERPROTECTRON_COLOR = Setting.text(ID + ".superprotectron_color", "FFFFD54F");
-    static final Setting<Boolean> OWN_GOBLIN = Setting.toggle(ID + ".own_goblin", true);
-    static final Setting<String> GOBLIN_COLOR = Setting.text(ID + ".goblin_color", "FF4CAF50");
-    static final Setting<String> DIAMOND_COLOR = Setting.text(ID + ".diamond_color", "FF4DD0E1");
-    static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
-    static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(ID + ".despawn_seconds", 30, 10, 120);
-    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> ALERTS = Setting.toggle(ID + ".alerts", true);
+    public static final Setting<Boolean> SUMMARY = Setting.toggle(ID + ".summary", false);
+    public static final Setting<Long> GOAL_KILLS = Setting.wholeNumber(ID + ".goal_kills", 25, 0, 500);
+    public static final Setting<Long> ENDING_SECONDS = Setting.wholeNumber(ID + ".ending_seconds", 30, 0, 120);
+    public static final Setting<Boolean> SUPERPROTECTRON = Setting.toggle(ID + ".superprotectron", true);
+    public static final Setting<String> SUPERPROTECTRON_COLOR = Setting.text(ID + ".superprotectron_color", "FFFFD54F");
+    public static final Setting<Boolean> OWN_GOBLIN = Setting.toggle(ID + ".own_goblin", true);
+    public static final Setting<String> GOBLIN_COLOR = Setting.text(ID + ".goblin_color", "FF4CAF50");
+    public static final Setting<String> DIAMOND_COLOR = Setting.text(ID + ".diamond_color", "FF4DD0E1");
+    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", false);
+    public static final Setting<Long> DESPAWN_SECONDS = Setting.wholeNumber(ID + ".despawn_seconds", 30, 10, 120);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
 
     public static final ValueKey<Boolean> RAID_ACTIVE = ValueKey.of("mining.raid_active", Boolean.class);
     public static final ValueKey<Boolean> RAID_SHOW = ValueKey.of("mining.raid_show", Boolean.class);
@@ -251,7 +251,7 @@ public final class Goblins implements Feature {
                     String zone = raid.zone().isEmpty() ? "" : " · " + raid.zone();
                     String time = raid.midRaid() && raid.secondsLeft().isPresent()
                             ? " · " + duration(raid.secondsLeft().getAsLong()) + " left" : "";
-                    title("Goblin Raid" + zone + time, Alerts.Sound.PING);
+                    if (settings.get(ALERTS)) alerts.line("Goblin Raid" + zone + time, 3);
                     state("started", kills);
                 }
                 case GOAL -> {

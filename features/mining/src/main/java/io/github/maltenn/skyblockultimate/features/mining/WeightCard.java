@@ -16,7 +16,7 @@ record WeightCard(String score, WeightHistory.Gains gains, List<String> details)
     static final ValueKey<WeightCard> KEY = ValueKey.of("mining.weight_card", WeightCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("mining.weight").name("Mining weight").settings("mining.weight")
+        return HudWidget.builder("mining.weight").hiddenByDefault().name("Mining weight").settings("mining.weight")
                 .placement(Placement.below(Id.of("mining.hud"), 4))
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(card -> card.render(v.get(HudWidget.EXPANDED).orElse(false)))

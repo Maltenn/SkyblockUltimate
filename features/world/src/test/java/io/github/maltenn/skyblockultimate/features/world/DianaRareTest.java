@@ -58,6 +58,7 @@ class DianaRareTest {
         game.services().triggers().listen(SEEN, seen::add);
         game.services().triggers().listen(DECIDED, owners::add);
         game.services().triggers().listen(DUG, digs::add);
+        DianaHunter.remember(values);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("mini1A", "hub");
         scan();

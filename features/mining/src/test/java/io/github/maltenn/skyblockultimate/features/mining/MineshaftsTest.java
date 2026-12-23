@@ -213,6 +213,7 @@ class MineshaftsTest {
     void entranceAndExit() {
         var edges = listen("mineshaft_cave_in");
         var left = listen("mineshaft_left");
+        harness.kernel().services().get(Settings.class).set(Mineshafts.CAVE_IN_ALERT, true);
         location("mineshaft");
         later(45);
         location("mineshaft");

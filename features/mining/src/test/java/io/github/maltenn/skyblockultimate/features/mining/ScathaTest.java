@@ -42,6 +42,7 @@ class ScathaTest {
         game = ReplayHarness.withServices(folder, (InstantSource) () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.kernel().services().get(Values.class);
+        game.kernel().settings().set(Scatha.PET_TITLE, true);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island(MiningTab.CRYSTAL_HOLLOWS);
     }

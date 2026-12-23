@@ -189,6 +189,7 @@ class DianaMagicFindTest {
         setup(false);
         profile("Apple", 1);
         settings.set(SOUND, true);
+        settings.set(DianaMagicFind.RECORD_LINE, true);
         for (long mf : List.of(450L, 500L, 541L)) drop("Chimera", mf);
         assertTrue(values.get(MESSAGE).isEmpty());
         assertTrue(game.alerts().isEmpty());

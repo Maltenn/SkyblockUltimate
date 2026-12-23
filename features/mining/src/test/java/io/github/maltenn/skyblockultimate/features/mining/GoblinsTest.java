@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.mining.CommissionTarge
 import static io.github.maltenn.skyblockultimate.features.mining.Goblins.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class GoblinsTest {
+    private static final ValueKey<String> LINE_SHOWN = ValueKey.of("sbu.alert.line", String.class);
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
     private Values values;
@@ -47,6 +49,7 @@ class GoblinsTest {
         });
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         island(MiningTab.DWARVEN_MINES);
+        game.kernel().settings().set(SUMMARY, true);
     }
 
     @AfterEach
@@ -111,8 +114,7 @@ class GoblinsTest {
         sidebar("Kill goblins!", "Your kills: 26 ☠");
         chat("   GOBLIN RAID ENDED!");
         chat("GOBLIN RAID ENDED!");
-        assertEquals(List.of("title Goblin Raid · Goblin Burrows", "sound PING",
-                "title Raid ends in 30s · 8 kills to bonus", "sound WARNING",
+        assertEquals(List.of("title Raid ends in 30s · 8 kills to bonus", "sound WARNING",
                 "title Raid bonus reached · 25 kills", "sound BELL",
                 "chat [SBU] Goblin Raid over · 26 kills · 26/min · bonus ✓"), game.alerts());
         assertEquals(2, states.size());
@@ -164,7 +166,8 @@ class GoblinsTest {
     void midRaidCapsAndCleanup() {
         tab("Ends in: 3m");
         sidebar("Zone: Goblin Burrows");
-        assertEquals("title Goblin Raid · Goblin Burrows · 3m left", game.alerts().getFirst());
+        assertEquals("Goblin Raid · Goblin Burrows · 3m left", values.get(LINE_SHOWN).orElseThrow());
+        assertEquals(List.of(), game.alerts());
         read(IntStream.rangeClosed(1, 23).mapToObj(i -> mob(i, "Superprotectron", false, false, true))
                 .toArray(Mob[]::new));
         assertEquals(23L, values.get(RAID_SUPERPROTECTRONS).orElseThrow());
@@ -174,7 +177,7 @@ class GoblinsTest {
         chat("GOBLIN RAID ENDED!");
         assertTrue(shapes().isEmpty());
         assertFalse(game.session().mobs().wanted());
-        assertEquals(2, game.alerts().size());
+        assertEquals(List.of(), game.alerts());
     }
 
     @Test
@@ -225,8 +228,8 @@ class GoblinsTest {
         sidebar("12/18/26 m12A", "Event: GOBLIN RAID", "Zone: Goblin Burrows", "Your kills: 12 ☠");
         sidebar("12/18/26 m15B", "Event: GOBLIN RAID", "Zone: Royal Mines");
         assertTrue(values.get(RAID_KILLS).isEmpty());
-        assertEquals(List.of("title Goblin Raid · Goblin Burrows", "sound PING",
-                "title Goblin Raid · Royal Mines", "sound PING"), game.alerts());
+        assertEquals(List.of(), game.alerts());
+        assertEquals("Goblin Raid · Royal Mines", values.get(LINE_SHOWN).orElseThrow());
         now = now.plusSeconds(30);
         game.ticks(20);
         assertTrue(values.get(RAID_ACTIVE).isEmpty());

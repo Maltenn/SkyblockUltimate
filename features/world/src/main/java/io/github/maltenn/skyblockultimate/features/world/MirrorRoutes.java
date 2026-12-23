@@ -40,13 +40,13 @@ import java.util.Map;
 public final class MirrorRoutes implements Feature {
     private static final String PREFIX = "world.mirror_routes.";
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 3, 0, 10);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 3, 0, 10).main();
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 2, 1, 4);
-    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
-    public static final Setting<Boolean> BUNDLED = Setting.toggle(PREFIX + "bundled", true);
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true).more();
+    public static final Setting<Boolean> BUNDLED = Setting.toggle(PREFIX + "bundled", true).more();
     public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off",
-            "lava_maze", "upside_down", "tubulator");
+            "lava_maze", "upside_down", "tubulator").more();
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF5B8CFF");
