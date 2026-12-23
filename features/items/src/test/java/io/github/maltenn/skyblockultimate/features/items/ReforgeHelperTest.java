@@ -111,6 +111,25 @@ class ReforgeHelperTest {
         assertEquals(0, values.get(ROLLS).orElseThrow());
     }
 
+    @Test void hoverFollowsSettingsAndMiningOnTheSameStack() {
+        var tools = game.services().tooltips();
+        var stack = sword("gentle");
+        var first = tools.lines(stack);
+        assertTrue(first.getFirst().text().contains("Withered"));
+        assertEquals(first, tools.lines(stack));
+        assertEquals(4, tools.lines(stack, true).size());
+        assertEquals(1, tools.lines(stack, false).size());
+        var level = values.publish(MINING);
+        level.set(5L);
+        assertTrue(tools.lines(stack).getFirst().text().contains("Spicy"));
+        level.close();
+        assertEquals(first, tools.lines(stack));
+        game.kernel().settings().set(FOCUS, "ehp");
+        assertNotEquals(first, tools.lines(stack));
+        game.kernel().settings().set(TOOLTIP, false);
+        assertTrue(tools.lines(stack).isEmpty());
+    }
+
     @Test void warningAndHex() {
         open("Reforge Item");
         var card = show(sword("fabled"), false);

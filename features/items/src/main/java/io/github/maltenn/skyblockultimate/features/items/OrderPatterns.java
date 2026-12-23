@@ -18,6 +18,7 @@ public final class OrderPatterns {
     static final TextPattern MENU = TextPattern.of("menu.items.bazaar_orders",
             "(?<kind>Your|Co-op|\\(Co-op\\)) Bazaar Orders",
             "Your Bazaar Orders", "Co-op Bazaar Orders", "(Co-op) Bazaar Orders");
+    static final TitleMatch MENU_TITLE = new TitleMatch(MENU);
     /** Source: SkyHanni BazaarOrderApi.kt; OBSERVED */
     static final TextPattern NAME = TextPattern.of("items.bazaar_order_name",
             "(?<side>BUY|SELL) (?<product>.+)", "BUY Magma Slug Shard", "BUY Wither Essence", "BUY Wheat", "SELL Enchanted Clay");

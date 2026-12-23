@@ -71,6 +71,8 @@ public final class HoppityEggs implements Feature {
     private PlayerPosition position;
     private EggBook book;
     private EggSpots spots;
+    /** What {@link #spots} was read from, or null once a find changed it. */
+    private String readLearned, readMarks;
     private EggMarkers markers;
     private String island;
     private List<EggSpots.Spot> here;
@@ -157,8 +159,17 @@ public final class HoppityEggs implements Feature {
     }
 
     private void readSpots() {
+        String learned = settings.get(LEARNED), marks = tracker.label("spots").orElse("");
+        // Profile and island facts of one warp all come here, mostly with the same two texts.
+        if (learned.equals(readLearned) && marks.equals(readMarks)) {
+            updateIsland();
+            return;
+        }
+        readLearned = readMarks = null;
         try {
-            spots = EggSpots.load(settings.get(LEARNED), tracker.label("spots").orElse(""));
+            spots = EggSpots.load(learned, marks);
+            readLearned = learned;
+            readMarks = marks;
             invalidImport = false;
         } catch (IllegalArgumentException invalid) {
             invalidImport = true;
@@ -285,6 +296,7 @@ public final class HoppityEggs implements Feature {
         cancelSearch();
         boolean approx = exact == null;
         Vec3 p = approx ? request.feet.add(.5, .5, .5) : exact;
+        readLearned = readMarks = null;
         var change = spots.learn(new EggSpots.Spot(island, (int) Math.floor(p.x()), (int) Math.floor(p.y()),
                 (int) Math.floor(p.z()), request.note, approx));
         tracker.setLabel("spots", spots.marks());

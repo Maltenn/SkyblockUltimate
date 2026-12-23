@@ -28,8 +28,9 @@ final class EvolvingItems {
         if (id.equals("MOBY_DUCK") || id.equals("MOBY_DUCK_COLLECTOR_EDITION")
                 || id.equals("BOTTLE_OF_JYRRE")) return Optional.empty();
         Counter counter = SPECIAL.getOrDefault(id, DEFAULT);
-        return item.number(counter.field()).map(n ->
-                new Progress(id, item.name().strip(), Math.max(0, n.longValue()), counter.span()));
+        // Nearly every stack ends here, on every inventory change.
+        if (!(item.attributes().get(counter.field()) instanceof Number held)) return Optional.empty();
+        return Optional.of(new Progress(id, item.name().strip(), Math.max(0, held.longValue()), counter.span()));
     }
 
     static String label(long held, long span) {

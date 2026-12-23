@@ -182,25 +182,36 @@ final class SlotLabels {
         };
     }
 
+    // Asked for every slot of every unknown menu.
+    private static final TitleMatch BESTIARY_FAMILY_TITLE = new TitleMatch(BESTIARY_FAMILY);
+    private static final TitleMatch UPGRADE_MENU_TITLE = new TitleMatch(UPGRADE_MENU);
+    private static final TitleMatch DUNGEON_MENU_TITLE = new TitleMatch(DUNGEON_MENU);
+    private static final TitleMatch CHIP_MENU_TITLE = new TitleMatch(CHIP_MENU);
+    private static final TitleMatch ESSENCE_MENU_TITLE = new TitleMatch(ESSENCE_MENU);
+    private static final TitleMatch ESSENCE_SHOP_TITLE = new TitleMatch(EssencePatterns.TITLE);
+    private static final TitleMatch CHOOSE_PET_TITLE = new TitleMatch(CHOOSE_PET);
+    private static final TitleMatch BINGO_CARD_TITLE = new TitleMatch(BINGO_CARD);
+    private static final TitleMatch GUIDE_TITLE = new TitleMatch(GUIDE);
+
     private static Optional<SlotDecoration> byTitle(MenuItem slot, String title, Settings settings) {
         if (settings.get(SlotText.BESTIARY_TIER)
-                && match(BESTIARY_FAMILY, title) != null) return family(slot);
+                && BESTIARY_FAMILY_TITLE.anchored(title)) return family(slot);
         if (settings.get(SlotText.UPGRADE_TIER)
-                && match(UPGRADE_MENU, title) != null) return upgrade(slot);
+                && UPGRADE_MENU_TITLE.anchored(title)) return upgrade(slot);
         if (settings.get(SlotText.GUIDE_MARKS)) {
-            Matcher guide = match(GUIDE, title);
+            Matcher guide = GUIDE_TITLE.anchored(title) ? match(GUIDE, title) : null;
             if (guide != null) return guide(slot, guide.start("stones") >= 0);
         }
         if (settings.get(SlotText.DUNGEON_LEVELS)
-                && match(DUNGEON_MENU, title) != null) return dungeon(slot);
-        if (settings.get(SlotText.CHIP_LEVELS) && match(CHIP_MENU, title) != null) return chip(slot);
-        if (settings.get(SlotText.ESSENCE_AMOUNT) && match(ESSENCE_MENU, title) != null) {
+                && DUNGEON_MENU_TITLE.anchored(title)) return dungeon(slot);
+        if (settings.get(SlotText.CHIP_LEVELS) && CHIP_MENU_TITLE.anchored(title)) return chip(slot);
+        if (settings.get(SlotText.ESSENCE_AMOUNT) && ESSENCE_MENU_TITLE.anchored(title)) {
             return slot.name().contains("Essence") ? essence(slot) : Optional.empty();
         }
         if ((settings.get(SlotText.ESSENCE_PERKS) || settings.get(SlotText.ESSENCE_AMOUNT))
-                && match(EssencePatterns.TITLE, title) != null) return perk(slot, settings);
-        if (settings.get(SlotText.AUTOPET_LEVEL) && match(CHOOSE_PET, title) != null) return pet(slot);
-        if (settings.get(SlotText.BINGO_PLACE) && match(BINGO_CARD, title) != null) return bingo(slot);
+                && ESSENCE_SHOP_TITLE.anchored(title)) return perk(slot, settings);
+        if (settings.get(SlotText.AUTOPET_LEVEL) && CHOOSE_PET_TITLE.anchored(title)) return pet(slot);
+        if (settings.get(SlotText.BINGO_PLACE) && BINGO_CARD_TITLE.anchored(title)) return bingo(slot);
         return Optional.empty();
     }
 

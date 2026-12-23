@@ -59,6 +59,13 @@ public final class DianaGear implements Feature {
     private ValuePublisher<Long> unknown, missing, mythos, cost;
     private ValuePublisher<Double> gain;
     private ValuePublisher<DianaGearCard> card;
+    /** What the last refresh worked out. The panel and the cards wait until a menu asks for them. */
+    private record Advice(DianaGearPlan plan, DianaGearMath math, AttributeLevels attrs, Set<String> hide, long at) {}
+    private Advice waiting;
+    private boolean loading;
+    private record Carried(SkyblockItem item, Piece piece, String key) {}
+    /** One reading per inventory slot. Most snapshots repeat the same items, and a warp starts over. */
+    private final Map<Integer, Carried> carried = new HashMap<>();
     private Element panel = Element.EMPTY;
     private final Map<String, Element> hovers = new HashMap<>();
     private final Set<String> pages = new HashSet<>();
@@ -119,9 +126,15 @@ public final class DianaGear implements Feature {
             if (inRift()) return;
             boolean update = false;
             Set<String> current = new HashSet<>();
-            for (var item : snapshot.slots().values()) if (relevant(item)) {
-                var p = piece(item);
-                String key = "carried/" + p.identity();
+            for (var slot : snapshot.slots().entrySet()) if (relevant(slot.getValue())) {
+                var seen = carried.get(slot.getKey());
+                if (seen == null || !seen.item.equals(slot.getValue())) {
+                    var read = piece(slot.getValue());
+                    seen = new Carried(slot.getValue(), read, "carried/" + read.identity());
+                    carried.put(slot.getKey(), seen);
+                }
+                var p = seen.piece;
+                String key = seen.key;
                 current.add(key);
                 if (!p.equals(book.get(key))) {
                     read(key, p);
@@ -168,7 +181,18 @@ public final class DianaGear implements Feature {
         return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("the_rift");
     }
 
+    /** One save and one plan, however many pieces are known already. */
     private void load() {
+        loading = true;
+        try {
+            restore();
+        } finally {
+            loading = false;
+        }
+        changed();
+    }
+
+    private void restore() {
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         book = identified ? DianaGearBook.load(tracker) : new DianaGearBook();
         reset();
@@ -178,7 +202,6 @@ public final class DianaGear implements Feature {
         for (var slot : SLOTS.subList(4, 8))
             values.get(equipmentKey(slot)).ifPresent(name -> equipmentName(slot, name));
         values.get(SkyblockValues.HELD_ITEM).ifPresent(this::held);
-        changed();
     }
 
     private void read(String key, Piece p) {
@@ -202,6 +225,7 @@ public final class DianaGear implements Feature {
     }
 
     private void changed() {
+        if (loading) return;
         if (identified) book.save(tracker);
         refresh();
     }
@@ -225,7 +249,7 @@ public final class DianaGear implements Feature {
         if (!equipment(menu) && !menu.type().equals("pets") && !menu.type().equals("wardrobe")
                 && !menu.title().contains("Equipment Sets")
                 && !DianaGearPatterns.STORAGE.compiled().matcher(menu.title()).matches()) {
-            return visible() && settings.get(PANEL) && panel(menu) ? panel : Element.EMPTY;
+            return shown(menu);
         }
         if (!contents.equals(previous)) {
             previous = contents;
@@ -234,7 +258,13 @@ public final class DianaGear implements Feature {
                 if (previous != null) scan(previous);
             });
         }
-        return visible() && settings.get(PANEL) && panel(menu) ? panel : Element.EMPTY;
+        return shown(menu);
+    }
+
+    private Element shown(Menu menu) {
+        if (!visible() || !settings.get(PANEL) || !panel(menu)) return Element.EMPTY;
+        build();
+        return panel;
     }
 
     private void scan(MenuContents contents) {
@@ -294,6 +324,7 @@ public final class DianaGear implements Feature {
     }
 
     private void refresh() {
+        if (loading) return;
         var math = new DianaGearMath(values.get(DianaRates.FIND).orElse(null), values.get(DianaRates.TOTAL).orElse(null),
                 values.get(DianaRates.TIER).flatMap(DianaRateInputs::rarity).orElse(null));
         var attrs = values.get(ATTR).orElse(null);
@@ -311,9 +342,20 @@ public final class DianaGear implements Feature {
         boolean show = settings.get(HUD) && active() && values.get(DianaCreatures.SPADE).orElse(false)
                 && values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("hub");
         set(card, show && first != null ? DianaGearCard.of(first) : null);
+        waiting = new Advice(plan, math, attrs, hide, clock.millis());
+    }
+
+    /** Everything these read refreshes the advice when it changes, so building late shows the same. */
+    private void build() {
+        if (waiting == null) return;
+        var plan = waiting.plan;
+        var math = waiting.math;
+        var attrs = waiting.attrs;
+        var hide = waiting.hide;
+        long now = waiting.at;
+        waiting = null;
         long oldest = attrs == null ? Long.MAX_VALUE : attrs.readAtMillis();
         oldest = Math.min(oldest, book.oldestInUse());
-        long now = clock.millis();
         String age = oldest == Long.MAX_VALUE ? "" : DianaRateCard.age(now, oldest);
         if (now - oldest > settings.get(STALE) * 3600000L) age += " · stale";
         var cloak = book.worn("cloak");
@@ -382,8 +424,9 @@ public final class DianaGear implements Feature {
     }
 
     private Element hover(Menu menu, MenuItem item) {
-        var title = DianaGearPatterns.TITLE.compiled().matcher(menu.title());
-        if (title.matches()) {
+        build();
+        var title = LineMatch.of(DianaGearPatterns.TITLE, menu.title());
+        if (title != null) {
             var view = hovers.get(title.group(1) + "/" + sourceName(item));
             if (view != null) return view;
         }

@@ -117,6 +117,7 @@ public final class DianaCreatures implements Feature {
 
     private void reload() {
         page = 0;
+        counted = null;
         recent.clear();
         catalog = new CreatureCatalog(RareKind.extras(settings.get(DianaRare.EXTRA_NAMES)));
         tracker.label("learned").ifPresent(names -> names.lines().forEach(catalog::resolve));
@@ -147,6 +148,7 @@ public final class DianaCreatures implements Feature {
         if (!catalog.bundled(species) && tracker.total("creature." + species.key()) == 0)
             tracker.setLabel("learned", tracker.label("learned").map(s -> s + "\n").orElse("") + species.name());
         var result = book.dug(species, griffin(), now);
+        counted = null;
         tracker.setLabel("last", species.key());
         tracker.setLabel("dug_at", Long.toString(now));
         refresh();
@@ -179,6 +181,7 @@ public final class DianaCreatures implements Feature {
         Species species = catalog.resolve(match.group("name"));
         if (!tracker.label("last").filter(species.key()::equals).isPresent()) return;
         book.hatched(species, now);
+        counted = null;
         tracker.setLabel("dug_at", Long.toString(now));
         refresh();
         context.service(Triggers.class).fire(HATCHED, Map.of("species", species.key(), "name", species.name(),
@@ -274,9 +277,15 @@ public final class DianaCreatures implements Feature {
 
     private record Count(String name, long amount) {}
 
-    private Card snapshot(String scope, long total, double hourly, long now) {
+    /** What the count rows depend on besides new digs, which start them over. A session reset shows in the total. */
+    private record Counted(String scope, String term, long total, long rows, boolean percent) {}
+    private Counted counted;
+    private List<Row> counts = List.of();
+
+    private List<Row> counts(String scope, long total, long now) {
+        var next = new Counted(scope, StreakBook.term(now), total, settings.get(ROWS), settings.get(PERCENT));
+        if (next.equals(counted)) return counts;
         var rows = new ArrayList<Row>();
-        rows.add(new Row("Total", total + Ui.perHour(Math.round(hourly), Long.toString(Math.round(hourly))), Tone.ACCENT));
         catalog.all().stream().map(s -> new Count(s.name(), book.count(s, scope, now)))
                 .filter(c -> c.amount > 0).sorted(Comparator.comparingLong(Count::amount).reversed()
                         .thenComparing(Count::name)).limit(settings.get(ROWS)).forEach(c -> {
@@ -284,6 +293,14 @@ public final class DianaCreatures implements Feature {
                             ? String.format(Locale.ROOT, " · %.1f%%", 100.0 * c.amount / total) : "";
                     rows.add(new Row(c.name, c.amount + share, Tone.ACCENT));
                 });
+        counted = next;
+        return counts = rows;
+    }
+
+    private Card snapshot(String scope, long total, double hourly, long now) {
+        var rows = new ArrayList<Row>();
+        rows.add(new Row("Total", total + Ui.perHour(Math.round(hourly), Long.toString(Math.round(hourly))), Tone.ACCENT));
+        rows.addAll(counts(scope, total, now));
         long hatched = book.cocoons(scope, now);
         if (hatched > 0) rows.add(new Row("From cocoons", Long.toString(hatched), Tone.ACCENT));
         Optional<String> pet = griffin();

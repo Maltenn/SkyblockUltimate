@@ -1,6 +1,6 @@
 # Online backend: plan
 
-Status: **decided (section 14); phase 1 built, not deployed yet** (section 15). Researched 2026-12-14
+Status: **decided (section 14); phase 1 built, server and mod side, no public address yet** (section 15). Researched 2026-12-14
 with four parallel research passes (hosting, identity and anti-cheat, cosmetics and party finder,
 privacy and rules). Prices and limits change; re-check before building. Not legal advice.
 
@@ -156,7 +156,7 @@ for Hypixel, not a plan. Players can hide API data, so "not visible" means "unve
   manifest at start and daily.
 - **Who wears what:** `POST /v1/equipped {uuids: [≤100]}` returns ids for mod users only.
   The mod calls it when players come into view, debounced about 2 s; caches positives 5 min,
-  negatives 10 min; clears on server switch; backs off on 429. The answer is cached at the edge,
+  negatives 10 min; keeps its answers when the player warps, since every island is a new connection; backs off on 429. The answer is cached at the edge,
   so most calls never reach D1 (this is the biggest cost lever).
 - **Unlocks:** from mod level and achievements, checked against the server's account record, so a
   client cannot equip what it has not unlocked (although the level itself is only as honest as
@@ -330,8 +330,37 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
 - **Admin:** grants, bans and shadow flags, the voice pool, an audit log (`ADMIN_TOKEN`).
 - **Off switch:** `BACKEND_ENABLED`.
 
-Not built yet (follow-up issues): the mod side (`BackendClient` in `platform`, `/sbu privacy`, the
-cosmetics renderer, the finder screen), Discord slash commands for the admin API, unlocking
+### The mod side (2026-12-23, issue #99)
+
+Code: `platform/net`, one `BackendClient`; what features see is in `api.online`. Tested over real HTTP against a
+fake server on the same PC (`BackendClientTest`), never yet against the Worker or Mojang.
+
+- **Off by default** (`online.account`, "Online features"). The setting, `/sbu pause` and the data repository's kill
+  switch (target `online.account`) all stop it, also in the middle of a sign-in. Off, or without an address, it
+  makes no request and starts no thread. The address is a constant in `BackendAddress`, empty for now: remote data
+  may never add a host. For a test server start the game with `-Dsbu.backend.address=http://localhost:8787`
+  (HTTPS only, except to this PC).
+- **Never in the way:** one background thread for all requests, 10 seconds at most for each, no redirects. After an
+  error, requests nobody typed wait 30 seconds, doubling up to 30 minutes; a `Retry-After` counts for typed ones too.
+  One log line when the kind of trouble changes.
+- **Signs in only when something is asked**, not at start: no feature that needs it, no sign-in. The session lives in
+  memory, is renewed 5 minutes before its end and once when the server answers 401. A wrong PC clock cannot cause more
+  than one sign-in per 5 minutes.
+- **The Minecraft access token** is read and handed to the game's session service in one place
+  (`SessionServiceJoin`). Failures become one of a few fixed sentences without a cause, so neither that token nor our
+  own session token can reach a log, file, message or `/sbu diagnostics`.
+- **`/sbu privacy`**: `export` saves a JSON file in `.minecraft/skyblockultimate/privacy`; `delete` asks for
+  `delete confirm` within a minute and then switches online features off, because the next request would make a new
+  account; `leaderboard [on|off]`. They need online features on, as nothing is sent while they are off.
+- **For features:** `Cosmetics.equipped(uuid)` and `Cosmetics.watch()` (players in view are looked up only while a
+  feature watches, on SkyBlock, never invisible players or NPCs, and not with "See others' cosmetics" off), and
+  `PartyFinder.load(activity)` with the value `party.listings` (one snapshot; live updates come with #100).
+
+To turn it on: deploy (tools/backend/README.md), the privacy notice and #102, then put the address in
+`BackendAddress.ADDRESS` and take "Not open yet" out of the feature's description.
+
+Not built yet (follow-up issues): the cosmetics renderer, the finder screen with its WebSocket (#100),
+progress sync from the mod, Discord slash commands for the admin API, unlocking
 cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
 rate-limiting rules, a word list for notes, and the privacy notice.
 

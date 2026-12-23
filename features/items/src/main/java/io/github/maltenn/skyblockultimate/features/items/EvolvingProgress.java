@@ -107,7 +107,7 @@ public final class EvolvingProgress implements Feature {
         SlotOverlays slots = context.service(SlotOverlays.class);
         context.own(slots.addPlayerSlots(context.featureId(), (slot, item, surface) ->
                 (surface == SlotSurface.INVENTORY || surface == SlotSurface.HOTBAR) && settings.get(SLOT)
-                        ? item.flatMap(EvolvingItems::read).flatMap(this::text) : Optional.empty()));
+                        ? mark(item) : Optional.empty()));
         cachedProvider(context, slots);
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.own(() -> {
@@ -159,6 +159,13 @@ public final class EvolvingProgress implements Feature {
 
     private static int color(EvolvingItems.Progress p) {
         return p.ready() ? TooltipLine.GREEN : TooltipLine.AQUA;
+    }
+
+    /** Asked for every slot in every frame, so nothing is allocated for an ordinary stack. */
+    private Optional<SlotDecoration> mark(Optional<SkyblockItem> item) {
+        if (item.isEmpty()) return Optional.empty();
+        var progress = EvolvingItems.read(item.get());
+        return progress.isEmpty() ? Optional.empty() : text(progress.get());
     }
 
     private Optional<SlotDecoration> text(EvolvingItems.Progress p) {

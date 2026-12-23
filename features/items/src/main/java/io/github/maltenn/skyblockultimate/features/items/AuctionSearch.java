@@ -55,6 +55,9 @@ public final class AuctionSearch implements Feature {
     private SearchPlace place = SearchPlace.AUCTION;
     private Optional<SearchPlace> open = Optional.empty();
     private final LinkedHashMap<String, String> learned = new LinkedHashMap<>();
+    /** The last display name read per id, valid for one version of the item list. */
+    private final Map<String, String> heard = new HashMap<>();
+    private long heardVersion;
     private static final Duration OPENS = Duration.ofSeconds(3), TYPING = Duration.ofMinutes(5);
     private Instant closed, drafted;
     private boolean typing;
@@ -119,7 +122,10 @@ public final class AuctionSearch implements Feature {
             books.put(each, new SearchBook(each == SearchPlace.AUCTION ? settings.get(SAVED) : "",
                     settings.get(each.recent)));
         }
-        if (!settings.get(NAMES)) learned.clear();
+        if (!settings.get(NAMES)) {
+            learned.clear();
+            heard.clear();
+        }
         if (!settings.get(SIGN)) draft = "";
         card = null;
         previous = null;
@@ -128,12 +134,24 @@ public final class AuctionSearch implements Feature {
 
     private void learn(String id, String display) {
         if (!settings.get(NAMES)) return;
+        long version = prices.catalogVersion();
+        if (version != heardVersion) {
+            heard.clear();
+            heardVersion = version;
+        }
+        // The whole inventory comes with every change of one stack.
+        if (display.equals(heard.get(id))) return;
+        if (heard.size() >= 3000) heard.clear();
+        heard.put(id, display);
         String name = prices.idForName(display).filter(id::equals).isPresent()
                 ? display : prices.nameForId(id).orElse("");
         name = SearchBook.plain(name);
         if (name.isEmpty() || name.equals(learned.get(id))) return;
         learned.put(id, name);
-        if (learned.size() > 3000) learned.pollFirstEntry();
+        if (learned.size() > 3000) {
+            learned.pollFirstEntry();
+            heard.clear();
+        }
         previous = null;
     }
 

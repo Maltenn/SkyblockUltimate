@@ -26,6 +26,7 @@ import java.util.List;
 
 @RegisterFeature(id = "items.fame")
 public final class Fame implements Feature, Tooltips.ShiftProvider {
+    private static final TitleMatch TITLE = new TitleMatch(FamePatterns.TITLE);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.fame.tooltip", true);
     public static final Setting<Boolean> LADDER = Setting.toggle("items.fame.ladder", true);
     public static final Setting<Boolean> TRACK = Setting.toggle("items.fame.track_spending", true);
@@ -123,7 +124,7 @@ public final class Fame implements Feature, Tooltips.ShiftProvider {
 
     private void menu(Menu menu) {
         boolean open = menu != null && (menu.type().equals("community_shop")
-                || FamePatterns.TITLE.compiled().matcher(menu.title()).matches());
+                || TITLE.test(menu.title()));
         if (shop && !open) closedUntil = clock.millis() + 10000;
         shop = open;
         var reading = FameReading.read(menu);

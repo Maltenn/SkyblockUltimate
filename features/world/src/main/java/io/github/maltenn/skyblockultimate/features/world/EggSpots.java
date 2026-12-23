@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Shared coordinates. Each profile stores only the positions it has visited. */
@@ -17,7 +18,22 @@ final class EggSpots {
     private final List<Spot> spots = new ArrayList<>();
     private final Set<String> visited = new TreeSet<>();
 
+    private static final Pattern ISLAND = Pattern.compile("[a-z0-9_]+");
+
+    /** Parsed once. A warp restarts the feature, and every restart loads. */
+    private static final class Bundled {
+        static final List<Spot> SPOTS = List.copyOf(bundled().spots);
+    }
+
     static EggSpots load(String setting, String marks) {
+        EggSpots result = new EggSpots();
+        result.spots.addAll(Bundled.SPOTS);
+        result.read(setting);
+        if (!marks.isBlank()) result.visited.addAll(List.of(marks.split(";")));
+        return result;
+    }
+
+    private static EggSpots bundled() {
         EggSpots result = new EggSpots();
         try (var stream = EggSpots.class.getResourceAsStream("/data/world/hoppity_eggs.csv")) {
             for (String line : new String(Objects.requireNonNull(stream).readAllBytes(), StandardCharsets.UTF_8)
@@ -29,8 +45,6 @@ final class EggSpots {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        result.read(setting);
-        if (!marks.isBlank()) result.visited.addAll(List.of(marks.split(";")));
         return result;
     }
 
@@ -41,7 +55,7 @@ final class EggSpots {
             if (line.isBlank()) continue;
             String[] f = line.strip().split(",", 5);
             try {
-                if (f.length != 5 || !f[0].matches("[a-z0-9_]+")) throw new IllegalArgumentException();
+                if (f.length != 5 || !ISLAND.matcher(f[0]).matches()) throw new IllegalArgumentException();
                 boolean approx = f[4].startsWith("~");
                 Spot spot = new Spot(f[0], Integer.parseInt(f[1]), Integer.parseInt(f[2]),
                         Integer.parseInt(f[3]), approx ? f[4].substring(1) : f[4], approx);
@@ -53,8 +67,18 @@ final class EggSpots {
     }
 
     private Spot near(Spot s) {
-        return spots.stream().filter(p -> p.island.equals(s.island) && p.point().distanceTo(s.point()) <= 3)
-                .min(Comparator.comparingDouble(p -> p.point().distanceTo(s.point()))).orElse(null);
+        Spot nearest = null;
+        double best = 9;
+        for (Spot p : spots) {
+            if (!p.island.equals(s.island)) continue;
+            double x = (double) p.x - s.x, y = (double) p.y - s.y, z = (double) p.z - s.z;
+            double d = x * x + y * y + z * z;
+            if (d < best || nearest == null && d == best) {
+                best = d;
+                nearest = p;
+            }
+        }
+        return nearest;
     }
 
     Change learn(Spot s) {

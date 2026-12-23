@@ -128,6 +128,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.net.OnlineFeatures;
+import io.github.maltenn.skyblockultimate.platform.net.OnlineHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
@@ -237,6 +239,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private final ValuationPolicy valuation = new ValuationPolicy();
     private ValuePublisher<String> valuationValue;
     private ElectionService election;
+    /** Our own online backend: off unless the player switches it on, and without an address for now. */
+    private OnlineHost online;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
     private SignChoices signChoices;
@@ -286,6 +290,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        online = new OnlineHost(FabricLoader.getInstance().getModContainer(MOD_ID)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0"),
+                problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         // Fabric runs client entrypoints on the thread that becomes the client thread.
         kernel = new Kernel(loadModules(), this::reportFeatureError);
         settingsFile = new SettingsPersistence(kernel.settings(),
@@ -295,6 +302,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     LOG.warn("Skyblock Ultimate: {}", problem);
                 });
         LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
+        kernel.services().register(io.github.maltenn.skyblockultimate.api.online.Cosmetics.class, online.backend());
+        kernel.services().register(io.github.maltenn.skyblockultimate.api.online.PartyFinder.class, online.backend());
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
@@ -503,6 +512,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             stopping("recording", recorder::shutdown);
             stopping("Discord status", () -> services.richPresence().shutdown());
             stopping("features", () -> kernel.features().shutdown());
+            stopping("online features", online::shutdown);
             stopping("settings", settingsFile::flush);
             stopping("styles", () -> Styles.flush(kernel.settings()));
             stopping("HUD layout", hud::flush);
@@ -515,6 +525,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 dispatcher.register(SbuCommands.build(this)));
         UpdateCommand.register(notifier, kernel.services().get(Links.class));
         DiagnosticsCommand.register(this);
+        PrivacyCommand.register(online.privacy(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("privacy"),
+                text -> services.alerts().chat(text), () -> {
+                    kernel.settings().set(OnlineFeatures.SWITCH, false);
+                    kernel.features().refresh();
+                }));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
@@ -680,6 +695,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
         modules.add(ChatCopy.module());
         modules.add(CursorKeeper.module());
+        modules.add(OnlineFeatures.module(online::backend));
         FabricLoader loader = FabricLoader.getInstance();
         var environment = new UpdateNotifier.Environment(
                 loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),
@@ -800,6 +816,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("valuation", this::tickValuation);
         safely("prices", () -> prices.tick(session.context().onSkyblock()));
         safely("election", () -> election.tick(session.context().onSkyblock()));
+        safely("online", () -> online.tick(client, session.context().onSkyblock()));
         safely("HUD", () -> hud.tick(client));
         safely("diagnostics", diagnostics::tick);
         safely("dungeon map", () -> dungeonMaps.tick(client));
@@ -1080,6 +1097,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     MenuExtras menuExtras() {
         return menuExtras;
+    }
+
+    OnlineHost online() {
+        return online;
     }
 
     Kernel kernel() {

@@ -21,7 +21,14 @@ final class OrderLore {
     }
 
     static Optional<OrderLine> read(SkyblockItem item) {
+        // Asked for every stack in every menu.
+        if (!named(item.name().strip())) return Optional.empty();
         return read(item.name(), Optional.of(item.id()).filter(id -> !id.isBlank()), item.lore());
+    }
+
+    /** False only where the built-in wording cannot match; a remote correction may start differently. */
+    private static boolean named(String title) {
+        return title.startsWith("BUY ") || title.startsWith("SELL ") || !NAME.compiled().pattern().equals(NAME.regex());
     }
 
     private static Optional<OrderLine> read(String title, Optional<String> id, List<String> lore) {

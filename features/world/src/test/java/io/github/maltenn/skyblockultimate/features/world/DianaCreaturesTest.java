@@ -263,4 +263,29 @@ class DianaCreaturesTest {
         assertEquals(1, hatched.size());
         assertEquals(1L, tracker.total("cocoon.minos_inquisitor"));
     }
+
+    @Test
+    void countRowsFollowDigsResetsSettingsAndProfiles() {
+        start(false);
+        values.publish(SPADE).set(true);
+        settings.set(SCOPE, "session");
+        dig("Gaia Construct");
+        assertTrue(hud().contains("Gaia Construct"));
+        // The same total as before the reset, with another creature behind it.
+        tracker.resetSession();
+        now += 1000;
+        dig("Minos Hunter");
+        assertTrue(hud().contains("Minos Hunter"));
+        assertFalse(hud().contains("Gaia Construct"));
+        settings.set(SCOPE, "profile");
+        assertTrue(hud().contains("50.0%"));
+        settings.set(PERCENT, false);
+        assertFalse(hud().contains("50.0%"));
+        settings.set(ROWS, 1L);
+        assertFalse(hud().contains("Minos Hunter"));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Banana"), false, List.of()));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false, List.of()));
+        assertEquals(0L, value("creatures_profile"));
+        assertFalse(hud().contains("Gaia Construct"));
+    }
 }

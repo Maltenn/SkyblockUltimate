@@ -118,15 +118,19 @@ public final class Superpairs implements Feature {
         changed(new MenuChanged(game.menu(), Optional.empty()));
     }
 
+    private static final TitleMatch BOARD_TITLE = new TitleMatch(SuperpairsPatterns.TITLE);
+
     private boolean active(Menu menu) {
         return board != null && menu.equals(game.menu().orElse(null))
-                && SuperpairsPatterns.TITLE.compiled().matcher(menu.title()).matches();
+                && BOARD_TITLE.test(menu.title());
     }
 
     private void changed(MenuChanged change) {
         Menu menu = change.menu().orElse(null);
-        var title = SuperpairsPatterns.TITLE.compiled().matcher(menu == null ? "" : menu.title());
-        if (!title.matches()) {
+        if (menu == null && board == null) return;
+        var title = menu != null && BOARD_TITLE.test(menu.title())
+                ? SuperpairsPatterns.TITLE.compiled().matcher(menu.title()) : null;
+        if (title == null || !title.matches()) {
             if (board != null) {
                 if (menu == null || SuperpairsPatterns.OVER.compiled().matcher(menu.title()).matches()) finish();
                 reset();

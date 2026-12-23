@@ -28,10 +28,10 @@ final class BurrowRoute {
 
     private static final int EXACT = 9;
     static final int LIMIT = 65; // 64 clusters and the guess
-    private final double[] legs = new double[(LIMIT + 1) * LIMIT];
+    // Almost 100 KB together. Made at the first route of two stops, since most Hub visits have none.
+    private double[] legs, dp;
+    private int[] next;
     private final String[] warps = new String[LIMIT];
-    private final double[] dp = new double[EXACT << EXACT];
-    private final int[] next = new int[dp.length];
     private final int[] path = new int[LIMIT], fixed = new int[LIMIT], trial = new int[LIMIT];
     private final boolean[] ends = new boolean[LIMIT];
     private List<Burrow> stops = List.of();
@@ -117,6 +117,7 @@ final class BurrowRoute {
             return last = new Plan(order, null, length, rules.flight(player.distanceTo(order.getFirst().centre())));
         }
 
+        if (legs == null) legs = new double[(LIMIT + 1) * LIMIT];
         int held = -1;
         for (int i = 0; i < n; i++) {
             if (last != null && last.order.size() >= 2 && stops.get(i).id().equals(previous)) held = i;
@@ -207,6 +208,10 @@ final class BurrowRoute {
 
     // dp[remaining, from] excludes the arrival at from. Every remaining arrival pays the next leg.
     private void buildTable() {
+        if (dp == null) {
+            dp = new double[EXACT << EXACT];
+            next = new int[dp.length];
+        }
         Arrays.fill(dp, 0, n, 0);
         for (int mask = 1; mask < (1 << n); mask++) {
             double count = subsets[mask] = subsets[mask & (mask - 1)] + weights[Integer.numberOfTrailingZeros(mask)];

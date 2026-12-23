@@ -20,23 +20,23 @@ final class DianaGearPatterns {
             "✔ Diana's Favor (3/3)", "✖ Elusive Hunter (0/2)", "✖ Storied Stinger (3/5)",
             "✓ Diana's Favor", "✗ Elusive Hunter");
     // Skysoft item_list/items.json and live 2026-12-14 and 17. SBO GearScan reads the standalone total.
-    static final TextPattern FIND = TextPattern.of("lore.diana.mythological_find",
+    static final TextPattern FIND = TextPattern.anchored("lore.diana.mythological_find", "Magic Find on",
             ".*?" + VALUE + "\uE01A Magic Find on \uE07E Mythological mobs(?:[.,].*| and .+|$)",
             "+5\uE01A Magic Find on \uE07E Mythological mobs,",
             "+10\uE01A Magic Find on \uE07E Mythological mobs,",
             "Grants +5\uE01A Magic Find on \uE07E Mythological mobs.",
             "Grants +9.2\uE01A Magic Find on \uE07E Mythological mobs.",
             "Grants +5\uE01A Magic Find on \uE07E Mythological mobs and causes Griffin");
-    static final TextPattern BURROW = TextPattern.of("lore.diana.burrow_tracking",
+    static final TextPattern BURROW = TextPattern.anchored("lore.diana.burrow_tracking", "Tracking on Griffin Burrows",
             ".*?" + VALUE + "\uE077 Tracking on Griffin Burrows\\..*",
             "Grants +15\uE077 Tracking on Griffin Burrows.");
-    static final TextPattern TIERS = TextPattern.of("lore.diana.bestiary_tiers",
+    static final TextPattern TIERS = TextPattern.anchored("lore.diana.bestiary_tiers", "Mythological Bestiary Tiers:",
             "\\s*\uE07E Mythological Bestiary Tiers: ([0-9,]+)\\s*", "\uE07E Mythological Bestiary Tiers: 129",
             "\uE07E Mythological Bestiary Tiers: 0");
-    static final TextPattern CHAIN = TextPattern.of("lore.diana.chain_length",
+    static final TextPattern CHAIN = TextPattern.anchored("lore.diana.chain_length", "Maximum Burrow Chain Length:",
             ".*Maximum Burrow Chain Length: (\\d+).*", "Maximum Burrow Chain Length: 8",
             "Maximum Burrow Chain Length: 4", "Maximum Burrow Chain Length: 6");
-    static final TextPattern SET = TextPattern.of("lore.diana.tiered",
+    static final TextPattern SET = TextPattern.anchored("lore.diana.tiered", "Tiered Bonus: Unearthed",
             ".*Tiered Bonus: Unearthed \\((\\d+)/8\\).*", "Tiered Bonus: Unearthed (0/8)");
     static final java.util.regex.Pattern IDS = java.util.regex.Pattern.compile("[,\\s]+");
     // SkyHanni StorageApi.kt pages and ChestValue.kt Personal Vault.

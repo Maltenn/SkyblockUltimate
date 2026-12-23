@@ -96,4 +96,15 @@ class DianaArchiveTest {
         reader.read(NOW, false, 0);
         assertEquals("t221.loot", keys.getLast());
     }
+
+    @Test
+    void aNewTermMovesTheWindow() {
+        labels.put("t421.loot", "v1,2,999,0,600000");
+        labels.put("t221.loot", "v1,2,70,0,600000");
+        assertEquals(List.of(421, 221), reader(false).read(NOW, false, 0).events().stream().map(DianaEvent::year).toList());
+        var next = reader(false).read(election(422), false, 0);
+        assertEquals(List.of(421), next.events().stream().map(DianaEvent::year).toList());
+        assertFalse(next.events().getFirst().running());
+        assertEquals(2, reader(false).read(NOW, false, 0).events().size());
+    }
 }

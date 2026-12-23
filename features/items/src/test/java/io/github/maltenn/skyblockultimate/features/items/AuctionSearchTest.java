@@ -175,6 +175,21 @@ class AuctionSearchTest {
     }
 
     @Test
+    void namesAreLearnedAgainAfterSwitchingBack() {
+        var page = new Facts.MenuContents(1, List.of(
+                new SlotItem(12, "paper", "H", 1, GameText.of("Hyperion"), List.of())));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Auctions Browser"), 54));
+        game.accept(page);
+        settings.set(NAMES, false);
+        assertTrue(sign("hyp").isEmpty());
+        settings.set(NAMES, true);
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Auctions Browser"), 54));
+        game.accept(page);
+        assertEquals("Hyperion", sign("hyp").orElseThrow().replacement().orElseThrow());
+    }
+
+    @Test
     void panelCommandsAndDisable() {
         open("Auctions Browser");
         assertFalse(panel().contains("Hyperion"), "off by default: the auction deals have this side");

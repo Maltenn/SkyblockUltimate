@@ -12,6 +12,10 @@ enum SearchPlace {
     BAZAAR("Bazaar", AuctionSearch.RECENT_BAZAAR),
     MUSEUM("Museum", AuctionSearch.RECENT_MUSEUM);
 
+    private static final TitleMatch AUCTION_TITLE = new TitleMatch(SEARCH_TITLE);
+    private static final TitleMatch BAZAAR_TITLE = new TitleMatch(SearchPatterns.BAZAAR_TITLE);
+    private static final TitleMatch MUSEUM_TITLE = new TitleMatch(SearchPatterns.MUSEUM_TITLE);
+
     final String label;
     final Setting<String> recent;
 
@@ -22,10 +26,10 @@ enum SearchPlace {
 
     static Optional<SearchPlace> of(Menu menu) {
         if (menu.type().equals("auction_house") || menu.type().equals("auctions_browser")
-                || SEARCH_TITLE.compiled().matcher(menu.title()).matches()) return Optional.of(AUCTION);
+                || AUCTION_TITLE.test(menu.title())) return Optional.of(AUCTION);
         if (menu.type().equals("bazaar_category")
-                || SearchPatterns.BAZAAR_TITLE.compiled().matcher(menu.title()).matches()) return Optional.of(BAZAAR);
-        if (SearchPatterns.MUSEUM_TITLE.compiled().matcher(menu.title()).matches()) return Optional.of(MUSEUM);
+                || BAZAAR_TITLE.test(menu.title())) return Optional.of(BAZAAR);
+        if (MUSEUM_TITLE.test(menu.title())) return Optional.of(MUSEUM);
         return Optional.empty();
     }
 }

@@ -314,7 +314,8 @@ public final class TooltipRegistry implements Tooltips {
                 List<TooltipLine> added = read.apply(entry.provider());
                 if (added != null) {
                     int count = Math.min(added.size(), MAX_LINES_PER_PROVIDER);
-                    for (var line : added.subList(0, count)) lines.add(new OwnedLine(entry.owner(), line));
+                    // By index: a sublist would allocate for every provider without lines, which is nearly all of them.
+                    for (int i = 0; i < count; i++) lines.add(new OwnedLine(entry.owner(), added.get(i)));
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "tooltip for " + label, e);

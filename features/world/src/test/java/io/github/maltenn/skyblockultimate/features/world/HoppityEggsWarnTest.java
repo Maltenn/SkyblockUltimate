@@ -183,4 +183,24 @@ class HoppityEggsWarnTest {
         game.ticks(41);
         assertTrue(game.kernel().settings().get(LEARNED).startsWith("hub,0,70,0,~"));
     }
+
+    @Test void spotsFollowTheProfileTheImportAndNewFinds() {
+        game.kernel().settings().set(LEARNED, "hub,1,70,1,Stairs\nhub,30,70,1,Roof");
+        chat(SPAWN);
+        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        assertTrue(values.get(VISITED).isEmpty());
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("world_hoppity"));
+        tracker.setLabel("spots", "hub,1,70,1");
+        island("mining_3");
+        island("hub");
+        assertEquals(1L, values.get(VISITED).orElseThrow());
+        profile(2);
+        assertTrue(values.get(VISITED).isEmpty());
+        assertEquals(2L, values.get(KNOWN).orElseThrow());
+        profile(1);
+        assertEquals(1L, values.get(VISITED).orElseThrow());
+        game.kernel().settings().set(LEARNED, "hub,1,70,1,Stairs");
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+    }
 }

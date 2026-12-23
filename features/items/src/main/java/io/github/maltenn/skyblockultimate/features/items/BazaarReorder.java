@@ -45,6 +45,7 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
     public static final ValueKey<Double> PRICE = ValueKey.of("items.bazaar_cancelled_price", Double.class);
     public static final ValueKey<Long> SIGN = ValueKey.of("items.bazaar_reorder_sign", Long.class);
 
+    private static final TitleMatch OFFER_TITLE = new TitleMatch(ReorderPatterns.OFFER);
     private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     private static final AcrossWarps<ReorderBook> KEPT = new AcrossWarps<>(ReorderBook::new);
     private ReorderBook book = new ReorderBook();
@@ -129,8 +130,8 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
     }
 
     private static boolean bazaar(Menu menu) {
-        return menu.type().startsWith("bazaar") || OrderPatterns.MENU.compiled().matcher(menu.title()).matches()
-                || BazaarMenus.view(menu).page() != Page.NONE || ReorderPatterns.OFFER.compiled().matcher(menu.title()).matches();
+        return menu.type().startsWith("bazaar") || OrderPatterns.MENU_TITLE.test(menu.title())
+                || BazaarMenus.view(menu).page() != Page.NONE || OFFER_TITLE.test(menu.title());
     }
 
     private List<MenuButton> search(Optional<Menu> menu) {
@@ -154,7 +155,7 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
             var menu = event.menu().orElseThrow();
             var view = BazaarMenus.view(menu);
             page = view.page();
-            sellPrice = ReorderPatterns.OFFER.compiled().matcher(menu.title()).matches();
+            sellPrice = OFFER_TITLE.test(menu.title());
             pageUntil = Long.MAX_VALUE;
             if (page == Page.PRODUCT) {
                 product = view.product().orElseThrow();

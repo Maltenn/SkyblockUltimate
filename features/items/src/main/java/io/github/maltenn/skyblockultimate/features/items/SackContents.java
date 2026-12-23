@@ -320,10 +320,13 @@ public final class SackContents implements Feature {
         card.set(SackCard.hud(total, SackCard.rows(book, matches, stacks, settings.get(ROWS)), age, read.size(), sourceLabel()));
     }
 
+    private static final TitleMatch HUB_TITLE = new TitleMatch(SackContentPatterns.HUB);
+    private static final TitleMatch SACK_TITLE = new TitleMatch(SackContentPatterns.SACK);
+
     private void menu(Menu menu) {
         icons.clear();
-        hub = menu != null && SackContentPatterns.HUB.compiled().matcher(menu.title()).matches() ? menu : null;
-        inside = menu != null && SackContentPatterns.SACK.compiled().matcher(menu.title()).matches();
+        hub = menu != null && HUB_TITLE.test(menu.title()) ? menu : null;
+        inside = menu != null && SACK_TITLE.test(menu.title());
         if (hub != null) {
             for (var icon : hub.items()) {
                 if (!icon.itemId().endsWith("_pane") && SackContentPatterns.SACK.compiled().matcher(icon.name()).matches())

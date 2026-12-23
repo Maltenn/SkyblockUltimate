@@ -96,18 +96,22 @@ public final class Chronomatron implements Feature {
         changed(new MenuChanged(context.service(SkyblockState.class).menu(), Optional.empty()));
     }
 
+    private static final TitleMatch ADDON_TITLE = new TitleMatch(ExperimentPatterns.ADDON);
+    private static final TitleMatch STAKES_TITLE = new TitleMatch(ChronomatronPatterns.STAKES);
+
     private void changed(MenuChanged change) {
         Menu menu = change.menu().orElse(null);
         String title = menu == null ? "" : menu.title();
-        var addon = ExperimentPatterns.ADDON.compiled().matcher(title);
-        if (!addon.matches() || !addon.group("task").equals("Chronomatron")) {
+        if (menu == null && board == null) return;
+        var addon = ADDON_TITLE.test(title) ? ExperimentPatterns.ADDON.compiled().matcher(title) : null;
+        if (addon == null || !addon.matches() || !addon.group("task").equals("Chronomatron")) {
             if (board != null) {
                 if ((menu == null && finished > 0) || SuperpairsPatterns.OVER.compiled().matcher(title).matches()) {
                     fire("finished", Map.of("tier", stake.id(), "rounds", (long) finished));
                 }
                 reset();
             }
-            if (ChronomatronPatterns.STAKES.compiled().matcher(title).matches()) stakes = new ChronoGoal(menu);
+            if (STAKES_TITLE.test(title)) stakes = new ChronoGoal(menu);
             return;
         }
         if (change.opened() || board == null) {

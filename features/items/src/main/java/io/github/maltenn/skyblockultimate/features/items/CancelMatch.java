@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 final class CancelMatch {
+    private static final TitleMatch OPTIONS_TITLE = new TitleMatch(ReorderPatterns.OPTIONS);
     private List<OrderLine> snapshot = List.of();
     private long missing, readAt;
     private Pending pending;
@@ -22,11 +23,11 @@ final class CancelMatch {
     }
 
     Optional<CancelledOrder> menu(Menu menu, long now) {
-        if (ReorderPatterns.OPTIONS.compiled().matcher(menu.title()).matches()) {
+        if (OPTIONS_TITLE.test(menu.title())) {
             missing = CancelRead.read(menu).filter(CancelRead::buy).map(CancelRead::amount).orElse(0L);
             readAt = now;
         }
-        if (!OrderPatterns.MENU.compiled().matcher(menu.title()).matches() || menu.items().isEmpty())
+        if (!OrderPatterns.MENU_TITLE.test(menu.title()) || menu.items().isEmpty())
             return Optional.empty();
         var lines = menu.items().stream().map(CancelMatch::line).flatMap(Optional::stream)
                 .limit(OrderBook.LIMIT + 1).toList();

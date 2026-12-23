@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -27,5 +28,23 @@ class CreatureCatalogTest {
         assertSame(learned, catalog.resolve("new  visitor"));
         assertNotNull(catalog.resolve(""));
         assertNotNull(catalog.resolve("???"));
+    }
+
+    @Test
+    void aSpeciesWithoutAGriffinRankFitsEveryGriffin() {
+        var manticore = catalog.resolve("Manticore");
+        assertEquals("", manticore.minGriffin());
+        for (String rank : new String[]{"common", "MYTHIC", "???"}) assertTrue(manticore.eligible(Optional.of(rank)));
+        assertFalse(catalog.resolve("Sphinx").eligible(Optional.of("epic")));
+        assertTrue(catalog.resolve("Sphinx").eligible(Optional.of("legendary")));
+        assertTrue(catalog.resolve("Sphinx").eligible(Optional.empty()));
+    }
+
+    @Test
+    void whatOneCatalogueLearnsStaysOutOfTheNext() {
+        catalog.resolve("New Visitor");
+        var fresh = new CreatureCatalog(Set.of());
+        assertEquals(7, fresh.all().size());
+        assertFalse(fresh.resolve("New Beast").rare());
     }
 }

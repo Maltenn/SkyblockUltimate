@@ -19,6 +19,7 @@ import java.util.*;
 
 @RegisterFeature(id = "items.hoppity_rabbits")
 public final class HoppityRabbits implements Feature {
+    private static final TitleMatch TITLE = new TitleMatch(RabbitPatterns.HITMAN_TITLE);
     private static final String ID = "items.hoppity_rabbits";
     public static final Setting<String> STRAY_ALERT = Setting.choice(ID + ".stray_alert", "all", "off", "golden", "all");
     public static final Setting<String> STRAY_SOUND = Setting.text(ID + ".stray_sound", "ping");
@@ -148,7 +149,7 @@ public final class HoppityRabbits implements Feature {
     }
 
     private static boolean isHitman(Menu menu) {
-        return RabbitPatterns.HITMAN_TITLE.compiled().matcher(menu.title()).matches();
+        return TITLE.test(menu.title());
     }
 
     private void startWait() {

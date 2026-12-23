@@ -56,9 +56,15 @@ public final class ReforgeHelper implements Feature {
     private boolean warned;
     private long count;
     private double paid;
+    /** The last tooltip, until a setting, a price, the Mining level or the item list changes. */
+    private List<TooltipLine> tips;
+    private SkyblockItem tipItem;
+    private boolean tipShift;
+    private long tipVersion;
 
     @Override
     public void activate(FeatureContext context) {
+        tips = null;
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
@@ -87,9 +93,17 @@ public final class ReforgeHelper implements Feature {
         });
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) -> {
             if (!settings.get(TOOLTIP)) return List.of();
-            var lines = ReforgeCard.tooltip(item, settings.get(FOCUS), prices,
-                    shift ? settings.get(ROWS).intValue() : 0, mining);
-            return lines.isEmpty() ? List.of() : lines.stream().map(TooltipLine::asDetail).toList();
+            // The game asks again every frame the pointer rests on the item.
+            long version = prices.catalogVersion();
+            if (tips == null || tipItem != item || tipShift != shift || tipVersion != version) {
+                var lines = ReforgeCard.tooltip(item, settings.get(FOCUS), prices,
+                        shift ? settings.get(ROWS).intValue() : 0, mining);
+                tips = lines.isEmpty() ? List.of() : lines.stream().map(TooltipLine::asDetail).toList();
+                tipItem = item;
+                tipShift = shift;
+                tipVersion = version;
+            }
+            return tips;
         }));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (slot, menu) ->
                 settings.get(HIGHLIGHT) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
@@ -122,6 +136,7 @@ public final class ReforgeHelper implements Feature {
     }
 
     private void refresh(FeatureContext context) {
+        tips = null;
         if (reading == null) return;
         panel.close();
         register(context);

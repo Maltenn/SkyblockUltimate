@@ -20,6 +20,12 @@ final class CompactorReading {
         }
     }
 
+    /** False only where the built-in id pattern cannot match; a remote correction may name other ids. */
+    static boolean device(SkyblockItem item) {
+        return item.id().startsWith("PERSONAL_")
+                || !CompactorPatterns.ID.compiled().pattern().equals(CompactorPatterns.ID.regex());
+    }
+
     static Optional<Device> read(SkyblockItem item) {
         var id = CompactorPatterns.ID.compiled().matcher(item.id());
         if (!id.matches()) return Optional.empty();

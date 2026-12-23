@@ -200,7 +200,7 @@ public final class BazaarFlip implements Feature {
     }
 
     private static boolean bazaar(Menu menu) {
-        return menu.type().startsWith("bazaar") || OrderPatterns.MENU.compiled().matcher(menu.title()).matches()
+        return menu.type().startsWith("bazaar") || OrderPatterns.MENU_TITLE.test(menu.title())
                 || BazaarMenus.view(menu).page() != BazaarMenus.Page.NONE;
     }
 

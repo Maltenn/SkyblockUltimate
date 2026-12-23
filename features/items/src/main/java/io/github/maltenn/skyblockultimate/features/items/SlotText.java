@@ -66,6 +66,8 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> TOOLKIT_MARK = Setting.toggle("items.slot_text.toolkit", true).more();
     public static final Setting<Boolean> BREWING = Setting.toggle("items.slot_text.brewing", true).more();
 
+    private static final TitleMatch SACK_TITLE = new TitleMatch(SackContentPatterns.SACK);
+
     static final int GOLD = 0xFFAA00;
     static final int RED = 0xFF5555;
     static final int WHITE = 0xFFFFFF;
@@ -188,7 +190,7 @@ public final class SlotText implements Feature {
                 }
             }
         }
-        if (settings.get(SACK_FILL) && SackContentPatterns.SACK.compiled().matcher(menu.title()).matches()) {
+        if (settings.get(SACK_FILL) && SACK_TITLE.test(menu.title())) {
             return sackFill(lore);
         }
         return Optional.empty();

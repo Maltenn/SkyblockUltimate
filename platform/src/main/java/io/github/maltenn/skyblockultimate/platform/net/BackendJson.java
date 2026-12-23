@@ -1,0 +1,106 @@
+package io.github.maltenn.skyblockultimate.platform.net;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import io.github.maltenn.skyblockultimate.api.online.PartyFinder.Listing;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Reads the backend's answers. A part that is not what it should be is left out, never passed on. */
+final class BackendJson {
+    private static final int MOST_LISTINGS = 500;
+
+    private BackendJson() {
+    }
+
+    static String text(JsonObject from, String key, String pattern) {
+        JsonElement value = from.get(key);
+        String text = value != null && value.isJsonPrimitive() ? value.getAsString() : "";
+        return text.matches(pattern) ? text : "";
+    }
+
+    static long number(JsonObject from, String key) {
+        JsonElement value = from.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() ? value.getAsLong() : 0;
+    }
+
+    static String plain(UUID id) {
+        return id.toString().replace("-", "");
+    }
+
+    static Optional<UUID> uuid(String plain) {
+        return plain.matches("[0-9a-f]{32}")
+                ? Optional.of(new UUID(Long.parseUnsignedLong(plain, 0, 16, 16), Long.parseUnsignedLong(plain, 16, 32, 16)))
+                : Optional.empty();
+    }
+
+    static Map<UUID, Map<String, String>> worn(JsonObject answer) {
+        var out = new HashMap<UUID, Map<String, String>>();
+        if (answer.get("players") instanceof JsonObject players) {
+            for (var player : players.entrySet()) {
+                if (uuid(player.getKey()).isEmpty() || !(player.getValue() instanceof JsonObject slots)) {
+                    continue;
+                }
+                var worn = new HashMap<String, String>();
+                for (String slot : slots.keySet()) {
+                    String id = text(slots, slot, "[a-z0-9_.]{1,64}");
+                    if (slot.matches("[a-z_]{1,24}") && !id.isEmpty() && worn.size() < 16) {
+                        worn.put(slot, id);
+                    }
+                }
+                out.put(uuid(player.getKey()).get(), Map.copyOf(worn));
+            }
+        }
+        return out;
+    }
+
+    static List<Listing> listings(JsonObject answer) {
+        var out = new ArrayList<Listing>();
+        if (answer.has("listings") && answer.get("listings").isJsonArray()) {
+            for (JsonElement each : answer.getAsJsonArray("listings")) {
+                if (each instanceof JsonObject listing && out.size() < MOST_LISTINGS) {
+                    listing(listing).ifPresent(out::add);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static Optional<Listing> listing(JsonObject from) {
+        String id = text(from, "id", "[0-9a-f]{1,32}");
+        var leader = uuid(text(from, "leaderUuid", "[0-9a-f]{32}"));
+        // The name ends up in a party command, so it must be a Minecraft name and nothing else.
+        String name = text(from, "leaderName", "[A-Za-z0-9_]{1,16}");
+        if (id.isEmpty() || leader.isEmpty() || name.isEmpty() || !(from.get("slots") instanceof JsonObject slots)) {
+            return Optional.empty();
+        }
+        var tags = new ArrayList<String>();
+        if (from.has("tags") && from.get("tags").isJsonArray()) {
+            for (JsonElement tag : from.getAsJsonArray("tags")) {
+                if (tag.isJsonPrimitive() && tag.getAsString().matches("[a-z_]{1,24}")) {
+                    tags.add(tag.getAsString());
+                }
+            }
+        }
+        var needs = new HashMap<String, Double>();
+        if (from.get("requirements") instanceof JsonObject requirements) {
+            for (var need : requirements.entrySet()) {
+                if (need.getKey().matches("[a-z0-9_.]{1,32}") && need.getValue().isJsonPrimitive()
+                        && need.getValue().getAsJsonPrimitive().isNumber()) {
+                    needs.put(need.getKey(), need.getValue().getAsDouble());
+                }
+            }
+        }
+        String invite = from.get("voice") instanceof JsonObject voice
+                ? text(voice, "invite", "https://discord\\.(gg|com/invite)/[A-Za-z0-9-]{1,64}") : "";
+        return Optional.of(new Listing(id, leader.get(), name, text(from, "tier", "[A-Za-z0-9_ .-]{1,24}"),
+                (int) number(slots, "max"), (int) number(slots, "filled"), tags, needs,
+                text(from, "note", "[^\\p{Cc}\u00a7]{0,80}"), Optional.of(invite).filter(link -> !link.isEmpty()),
+                Instant.ofEpochMilli(number(from, "created")), Instant.ofEpochMilli(number(from, "expires"))));
+    }
+}

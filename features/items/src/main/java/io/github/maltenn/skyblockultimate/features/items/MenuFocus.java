@@ -48,6 +48,11 @@ public final class MenuFocus implements Feature {
 
     private final SkyblockItem[] items = new SkyblockItem[36];
     private final Reason[] reasons = new Reason[36];
+    // Verdicts outlive a repaint of the same kind of menu: the game sends one for every ticking countdown.
+    private final SkyblockItem[] judged = new SkyblockItem[36];
+    private final Reason[] verdicts = new Reason[36];
+    private Group judgedFor = Group.OTHER;
+    private long judgedVersion;
     // Only player snapshots that actually received a tint, never equal copies in the menu.
     private final IdentityHashMap<SkyblockItem, Reason> dimmed = new IdentityHashMap<>();
     private Settings settings;
@@ -82,6 +87,10 @@ public final class MenuFocus implements Feature {
             return prices.nameForId(id).isPresent();
         }
 
+        @Override public long version() {
+            return prices.catalogVersion();
+        }
+
         @Override public OptionalDouble npc(String id) {
             return prices.npcSell(id);
         }
@@ -106,7 +115,7 @@ public final class MenuFocus implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(STRENGTH, ignored -> refresh()));
-        context.on(MenuChanged.class, event -> refresh());
+        context.on(MenuChanged.class, event -> repaint());
         context.on(GameContextChanged.class, event -> refresh());
         context.own(values.observe(SkyblockValues.SERVER, ignored -> refresh()));
         context.on(PricesUpdated.class, event -> {
@@ -121,6 +130,12 @@ public final class MenuFocus implements Feature {
     }
 
     private void refresh() {
+        Arrays.fill(judged, null);
+        Arrays.fill(verdicts, null);
+        repaint();
+    }
+
+    private void repaint() {
         Arrays.fill(items, null);
         Arrays.fill(reasons, null);
         dimmed.clear();
@@ -157,7 +172,7 @@ public final class MenuFocus implements Feature {
             return OptionalInt.empty();
         }
         if (items[slot] != item) {
-            Reason reason = MenuFocusRules.reason(item, active, prices).orElse(null);
+            Reason reason = reason(slot, item);
             SkyblockItem previous = items[slot];
             items[slot] = item;
             // A moved stack may already have been drawn in its new slot this frame.
@@ -166,6 +181,20 @@ public final class MenuFocus implements Feature {
             if (reason != null) dimmed.put(item, reason);
         }
         return reasons[slot] == null ? OptionalInt.empty() : colour;
+    }
+
+    private Reason reason(int slot, SkyblockItem item) {
+        long version = prices.version();
+        if (judgedFor != active || judgedVersion != version) {
+            Arrays.fill(judged, null);
+            judgedFor = active;
+            judgedVersion = version;
+        }
+        if (judged[slot] != item) {
+            judged[slot] = item;
+            verdicts[slot] = MenuFocusRules.reason(item, active, prices).orElse(null);
+        }
+        return verdicts[slot];
     }
 
     private boolean stillPresent(SkyblockItem previous) {

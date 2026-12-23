@@ -4,10 +4,12 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.regex.Pattern;
 
 final class CreatureCatalog {
     record Species(String key, String name, boolean rare, String minGriffin) {
         boolean eligible(Optional<String> griffin) {
+            if (minGriffin.isEmpty()) return true; // reading no rarity throws inside, once a second per species
             return griffin.flatMap(Rarity::parse)
                     .map(rank -> Rarity.parse(minGriffin).map(min -> rank.compareTo(min) >= 0).orElse(true))
                     .orElse(true);
@@ -18,7 +20,14 @@ final class CreatureCatalog {
         }
     }
 
-    private static final List<String> ROWS = load();
+    /** A bundled species with its other names in lower case and their keys. */
+    private record Row(Species species, List<String> aliases, List<String> aliasKeys) {}
+
+    private static final Pattern OTHER = Pattern.compile("[^a-z0-9]+");
+    private static final Pattern EDGE = Pattern.compile("^_|_$");
+    private static final Pattern SPACE = Pattern.compile("\\s+");
+    private static final List<Row> ROWS = load().stream().filter(row -> !row.isBlank() && !row.startsWith("#"))
+            .map(CreatureCatalog::row).toList();
     private final Map<String, Species> names = new HashMap<>();
     private final Map<String, Species> cache = new HashMap<>();
     private final Map<String, Species> species = new LinkedHashMap<>();
@@ -29,16 +38,10 @@ final class CreatureCatalog {
 
     CreatureCatalog(Set<String> extras) {
         this.extras = extras;
-        for (String row : ROWS) {
-            if (row.isBlank() || row.startsWith("#")) continue;
-            String[] fields = row.split(",", -1);
-            var entry = new Species(fields[0], fields[1], Boolean.parseBoolean(fields[2]), fields[3]);
-            register(entry);
-            for (String alias : fields[4].split("\\|")) {
-                if (alias.isBlank()) continue;
-                names.put(alias.toLowerCase(Locale.ROOT), entry);
-                aliases.get(entry.key).add(key(alias));
-            }
+        for (Row row : ROWS) {
+            register(row.species);
+            for (String alias : row.aliases) names.put(alias, row.species);
+            aliases.get(row.species.key).addAll(row.aliasKeys);
         }
         bundled = Set.copyOf(species.keySet());
         for (String name : new TreeSet<>(extras)) {
@@ -46,6 +49,14 @@ final class CreatureCatalog {
                 register(new Species(key(name), name, true, ""));
         }
         rares = species.values().stream().filter(Species::rare).toList();
+    }
+
+    private static Row row(String text) {
+        String[] fields = text.split(",", -1);
+        var others = Arrays.stream(fields[4].split("\\|")).filter(alias -> !alias.isBlank()).toList();
+        return new Row(new Species(fields[0], fields[1], Boolean.parseBoolean(fields[2]), fields[3]),
+                others.stream().map(alias -> alias.toLowerCase(Locale.ROOT)).toList(),
+                others.stream().map(CreatureCatalog::key).toList());
     }
 
     private static List<String> load() {
@@ -69,7 +80,7 @@ final class CreatureCatalog {
     Set<String> keys(Species entry) { return aliases.getOrDefault(entry.key, Set.of(entry.key)); }
 
     private static String key(String name) {
-        String slug = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        String slug = EDGE.matcher(OTHER.matcher(name.toLowerCase(Locale.ROOT)).replaceAll("_")).replaceAll("");
         return slug.isEmpty() ? "unknown" : slug.equals("all") ? "creature_all" : slug;
     }
 
@@ -78,7 +89,7 @@ final class CreatureCatalog {
     }
 
     private Species identify(String raw) {
-        String name = raw.strip().replaceAll("\\s+", " ");
+        String name = SPACE.matcher(raw.strip()).replaceAll(" ");
         String candidate = name;
         for (int i = 0; i <= 2; i++) {
             Species known = names.get(candidate.toLowerCase(Locale.ROOT));

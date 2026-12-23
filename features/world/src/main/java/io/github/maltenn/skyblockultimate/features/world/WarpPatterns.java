@@ -17,7 +17,7 @@ public final class WarpPatterns {
             "Warp not unlocked!", "Scroll bought in Dark Auction!", "Scroll crafted from recipe!",
             "Scrolls drops from boss!", "Scroll found on Crimson Isle!");
     /** Source: SkyHanni BurrowWarpHelper.kt; OBSERVED */
-    public static final TextPattern LOCKED = TextPattern.of("world.warp.locked",
+    public static final TextPattern LOCKED = TextPattern.anchored("world.warp.locked", "ock",
             "(?i)(?:You (?:don't|do not) have (?:this |that )?(?:fast travel destination|warp) unlocked"
                     + "|You (?:have not|haven't|must|need to) (?:yet )?unlock(?:ed)? (?:this |the |that )?"
                     + "(?:fast travel destination|warp)|(?:This |That |The )?(?:fast travel destination|warp)"

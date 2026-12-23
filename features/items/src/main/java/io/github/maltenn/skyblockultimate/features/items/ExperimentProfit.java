@@ -228,16 +228,23 @@ public final class ExperimentProfit implements Feature {
 
     private boolean session() { return menu != null || clock.millis() < sessionEnd; }
 
+    private static final Set<String> HOME = Set.of("dynamic", "private_island");
+    private static final TitleMatch BOARD_TITLE = new TitleMatch(SuperpairsPatterns.TITLE);
+    private static final TitleMatch ADDON_TITLE = new TitleMatch(ADDON);
+    private static final TitleMatch OVER_TITLE = new TitleMatch(SuperpairsPatterns.OVER);
+    private static final TitleMatch TABLE_TITLE = new TitleMatch(TABLE);
+    private static final TitleMatch BOTTLES_TITLE = new TitleMatch(BOTTLES);
+
     private void changed(MenuChanged event) {
-        if (!Set.of("dynamic", "private_island").contains(values.get(SkyblockValues.ISLAND).orElse(""))) return;
+        if (!HOME.contains(values.get(SkyblockValues.ISLAND).orElse(""))) return;
         expire();
         var next = event.menu().orElse(null);
+        if (menu == null && next == null) return;
         String title = next == null ? "" : next.title();
-        var board = SuperpairsPatterns.TITLE.compiled().matcher(title);
-        var addon = ADDON.compiled().matcher(title);
-        boolean over = SuperpairsPatterns.OVER.compiled().matcher(title).matches();
-        if (!over && !board.matches() && !addon.matches() && !TABLE.compiled().matcher(title).matches()
-                && !BOTTLES.compiled().matcher(title).matches()) next = null;
+        boolean onBoard = BOARD_TITLE.test(title);
+        boolean onAddon = ADDON_TITLE.test(title);
+        boolean over = OVER_TITLE.test(title);
+        if (!over && !onBoard && !onAddon && !TABLE_TITLE.test(title) && !BOTTLES_TITLE.test(title)) next = null;
         if (menu == null && next == null) return;
         if (menu != null && (event.opened() || next == null)) {
             sessionEnd = clock.millis() + 600000;
@@ -249,7 +256,9 @@ public final class ExperimentProfit implements Feature {
             consumed = false;
         }
         menu = next;
-        if (board.matches()) {
+        var board = SuperpairsPatterns.TITLE.compiled().matcher(title);
+        var addon = ADDON.compiled().matcher(title);
+        if (onBoard && board.matches()) {
             if (event.opened()) {
                 if (pending != null && pending.task() == ExperimentTask.SUPERPAIRS) supersede();
                 seen.clear();
@@ -262,7 +271,7 @@ public final class ExperimentProfit implements Feature {
                 lore.stream().skip(1).filter(s -> SuperpairsPatterns.BOOK.compiled().matcher(s).matches())
                         .findFirst().ifPresent(this::rare);
             }
-        } else if (addon.matches()) {
+        } else if (onAddon && addon.matches()) {
             tier = SuperpairsTier.of(addon.group("tier"));
         } else if (over && !consumed) {
             var read = RewardScreen.read(menu).orElse(null);

@@ -26,7 +26,8 @@ public final class DianaHistory implements Feature, ModCommands.Command {
     public static final Setting<Long> MINUTES = Setting.wholeNumber(ID + ".min_minutes", 10, 0, 120);
     static final ValueKey<DianaHistoryCard> CARD = ValueKey.of("diana.history_card", DianaHistoryCard.class);
 
-    private final Map<String, ValuePublisher<Long>> outputs = new HashMap<>();
+    private record Output(ValueKey<Long> key, ValuePublisher<Long> publisher) {}
+    private final Map<String, Output> outputs = new HashMap<>();
     private FeatureContext context;
     private ValuePublisher<DianaHistoryCard> card;
     private Values values;
@@ -48,8 +49,10 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         prices = context.service(Prices.class);
         card = context.own(values.publish(CARD));
         for (String key : List.of("events", "best_profit", "best_year", "average_profit",
-                "average_per_hour", "last_profit", "last_per_hour"))
-            outputs.put(key, context.own(values.publish(number(key))));
+                "average_per_hour", "last_profit", "last_per_hour")) {
+            var number = ValueKey.of("diana.history_" + key, Long.class);
+            outputs.put(key, new Output(number, context.own(values.publish(number))));
+        }
         context.own(context.service(Hud.class).add(HudWidget.builder(ID)
                 .name("Diana history").placement(Placement.below(Id.of("world.diana_loot"), 4))
                 .activity(CARD).happening(r -> r.get(CARD).isPresent())
@@ -71,15 +74,12 @@ public final class DianaHistory implements Feature, ModCommands.Command {
         rebuild();
     }
 
-    private static ValueKey<Long> number(String key) {
-        return ValueKey.of("diana.history_" + key, Long.class);
-    }
-
     private void publish(String key, OptionalLong value) {
         Long next = value.isPresent() ? value.getAsLong() : null;
-        if (Objects.equals(values.get(number(key)).orElse(null), next)) return;
-        if (next == null) outputs.get(key).clear();
-        else outputs.get(key).set(next);
+        var output = outputs.get(key);
+        if (Objects.equals(values.get(output.key).orElse(null), next)) return;
+        if (next == null) output.publisher.clear();
+        else output.publisher.set(next);
     }
 
     private void rebuild() {

@@ -70,6 +70,36 @@ each feature's allocations by all events of that kind. Total tooltip allocations
 13,127 to 5,747 B. Concurrent builds made timings noisy. The literal checks apply only to
 built-in expressions, so remote corrections can still change the wording.
 
+### Item results, second review (Windows, JDK 25, 2026-12-23)
+
+Allocated bytes per event, #1231. The replay rows divide each feature's bytes by all events of that kind. Rows
+marked \* come from a local probe, because the replay sends no inventory and draws no player slots: 36 stacks
+with 16 lore lines, one of them changing per event, 2,000 warmups and 2,000 measured calls. Other builds ran on
+the machine, so no time gain is claimed.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Every tooltip, all features | 5,113 B | 1,719 B | A provider without lines cost 56 B for an empty sublist (`TooltipRegistry`), plus the rows below. The game asks again every frame of a hover. |
+| Reforge advice, tooltip | 1,051 B | 85 B | Keep the last stack's lines until a price, setting, Mining level or the item list changes |
+| Bazaar orders, tooltip | 256 B | 24 B | Check for `BUY ` or `SELL ` before matching |
+| Slot marks after a tick, all features | 2,572 B | 542 B | The rows below |
+| Slot text, slots after tick | 1,989 B | 185 B | Match the menu title once, not once per slot (`TitleMatch`) |
+| Bazaar orders / Dungeon salvage, slots after tick | 147 / 100 B | 18 / 22 B | Literal check; title matched once |
+| Menu focus, menu contents | 8,056 B | 228 B | Match the title once, one matcher for all lore of a possible NPC shop |
+| Menu focus, 36 tints after a repaint\* | 82,944 B | 0 B | Keep each stack's verdict while the kind of menu and the item list stay the same |
+| Auction search, menu contents | 1,435 B | 210 B | Title once, skip names already learned |
+| Pets page, menu contents | 1,087 B | 340 B | One matcher per page |
+| Bazaar quantity / reorder / flips, menu contents | 933 / 912 / 378 B | 40 / 46 / 32 B | Match the title once |
+| Experiment profit, menu contents | 719 B | 16 B | Match the title once |
+| Chronomatron, Ultrasequencer, Superpairs, menu contents | 296 / 296 / 152 B | 0 B | Match the title once, return early without a board |
+| Compactors, inventory change\* | 3,498 B | 1,256 B | Only devices are looked up; hashing a stack hashes its lore |
+| Evolving items, inventory change\* | 3,801 B | 1,800 B | Read the counter without optionals |
+| Auction search, inventory change\* | 3,488 B | 944 B | Skip names already learned |
+| Evolving items, 36 player slots a frame\* | 576 B | 0 B | No method reference per slot |
+
+A menu that opens with a new title still matches it, and storing the answer adds about 20 B per pattern, so
+Experiment profit went from 678 to 780 B per opened menu. All features together went from 13,500 to 12,867 B.
+
 ### Fishing results (Windows, JDK 25, 2026-12-21)
 
 Mean microseconds / allocated bytes per work item from the expanded owner report. Both
@@ -256,6 +286,38 @@ In the standalone all-feature replay, the only world owner listed in both runs w
 from 188 to 36 bytes per busy line. The replay reports worst times for the whole
 workload only. The party-line probe above includes dispatch and uses a different mix.
 
+### World results, second review (Windows, JDK 25, 2026-12-23)
+
+The recordings hold no Diana event, so a local probe added one: every world feature on, in the Hub with a
+spade in hand and a Griffin out, items with 17 lore lines, 300 warm-up rounds and 100 measured. The warp rows
+switch on one feature at a time and take the same warp with none on away from it. The last three rows are the
+expanded owner report of `:bench:run`. Allocated bytes repeated between runs. Times moved with other builds on
+the machine by up to three times, so none are given.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Creatures card, each second | 16,366 B | 6,120 B | Manticore and King Minos have no Griffin rank, and reading none threw two exceptions a second. Keep the count rows until the next dig |
+| Diana gear, inventory update | 50,208 B | 544 B | Keep the reading of a slot while its item is equal |
+| Diana gear, switch between spade and blade | 61,992 B | 16,318 B | Build the panel and the item cards when a menu asks for them, skip expressions on lore without their literal |
+| Diana gear, crown gains coins (crown included) | 66,733 B | 21,219 B | same |
+| Diana gear, price update | 37,058 B | 5,416 B | same |
+| Diana history, price update | 46,447 B | 9,244 B | Keep the names of 200 years of entries and the value keys |
+| Hoppity eggs, warp | 133,664 B | 27,960 B | Read the bundled spots once, and yours once per warp instead of per profile and island fact |
+| Diana history, warp | 131,704 B | 20,160 B | as for a price update |
+| Diana burrows, warp to the Hub | 126,792 B | 37,128 B | Make the route planner's tables at the first route of two stops |
+| Sphinx, warp to the Hub | 91,912 B | 15,248 B | Take each expression from its pattern. Asking the catalogue threw an exception per answer |
+| Diana gear, warp | 69,296 B | 39,960 B | One save and one plan per load |
+| Diana creatures, warp to the Hub | 56,987 B | 38,256 B | Prepare the bundled names once |
+| Diana loot, warp to the Hub | 51,940 B | 29,783 B | same |
+| Ordered route, warp | 36,445 B | 16,192 B | Compile the colour expression once (`HexColor`) |
+| Refused warp, each chat line | 183 B | 22 B | A literal in front of the expression |
+| Diana gear, menu contents | 3,249 B | 1,636 B | Look at a menu's perks only on ticked lines with a level |
+| Hoppity eggs, tab list | 1,069 B | 103 B | as for a warp |
+
+Two lessons: `Rarity.parse` and `SkyblockState.compiled` throw inside when they know nothing, which costs far
+more than the answer, so ask only with something to read. And a warp builds every feature again: large arrays and
+bundled data do not belong in a field that is filled at construction.
+
 ### Screen results
 
 ### Combat results (Windows, JDK 25, 2026-12-21)
@@ -441,6 +503,8 @@ only on change. No per-frame feature scan. FPS not measured.
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.
+- **A menu title is matched once.** It comes back with every repaint and for every slot. In `features/items` use
+  `TitleMatch`, which also follows remote pattern corrections.
 - **`MobsUpdated` arrives five times a second** with every mob nearby. Check the cheap things first
   (island, distance, setting), then the text.
 - **Bundled data is parsed once** and kept in a static holder: a feature is activated again on every
