@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Arachne countdown, fight card, target outlines and Keeper tracking in the Spider's Den. Read-only. */
-@RegisterFeature(id = "combat.arachne", islands = {"combat_1"})
+@RegisterFeature(id = "combat.arachne", islands = {"combat_1", "spiders_den"})
 public final class Arachne implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("combat.arachne.hud", true);
     public static final Setting<Boolean> ALTAR_LABEL = Setting.toggle("combat.arachne.altar_label", true).more();
@@ -38,6 +38,7 @@ public final class Arachne implements Feature {
     public static final Setting<Boolean> KEEPERS = Setting.toggle("combat.arachne.keepers", true);
     public static final Setting<Boolean> OUTLINE_ARACHNE = Setting.toggle("combat.arachne.outline_arachne", true);
     public static final Setting<Boolean> OUTLINE_BROOD = Setting.toggle("combat.arachne.outline_brood", true).more();
+    public static final Setting<Boolean> HIDE_BROOD_TAGS = Setting.toggle("combat.arachne.hide_brood_tags", false);
     public static final Setting<Boolean> OUTLINE_KEEPERS = Setting.toggle("combat.arachne.outline_keepers", true).more();
     public static final Setting<String> ARACHNE_COLOR = Setting.text("combat.arachne.arachne_color", "FFFF5555");
     public static final Setting<String> BROOD_COLOR = Setting.text("combat.arachne.brood_color", "FFFFAA00");
@@ -78,6 +79,8 @@ public final class Arachne implements Feature {
     private Particles particles;
     private Subscription watch;
     private Subscription filter;
+    private NameTagText.Handle broodTags;
+    private Map<Integer, String> hidden = Map.of();
     private WorldShapes.Handle targets;
     private WorldShapes.Handle altar;
     private ArachneBook book;
@@ -118,6 +121,8 @@ public final class Arachne implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(settings.onChange(COMPACT_VENOM, enabled -> compact(context, enabled)));
         compact(context, settings.get(COMPACT_VENOM));
+        context.own(settings.onChange(HIDE_BROOD_TAGS, ignored -> refreshBroodTags(context)));
+        context.own(this::showBroodTags);
         context.own(() -> {
             if (filter != null) filter.close();
             stopWatching();
@@ -128,7 +133,10 @@ public final class Arachne implements Feature {
                 update();
             }));
         }
-        context.on(MobsUpdated.class, event -> scan(event.mobs()));
+        context.on(MobsUpdated.class, event -> {
+            scan(event.mobs());
+            if (fight.running() && settings.get(HIDE_BROOD_TAGS)) refreshBroodTags(context);
+        });
         context.on(MobDied.class, this::death);
         context.on(ParticleSeen.class, event -> {
             if (watch == null || !DUST.equals(event.type())) return;
@@ -360,6 +368,26 @@ public final class Arachne implements Feature {
         }
     }
 
+    private void showBroodTags() {
+        if (broodTags != null) broodTags.close();
+        broodTags = null;
+        hidden = Map.of();
+    }
+
+    private void refreshBroodTags(FeatureContext context) {
+        if (!fight.running() || !settings.get(HIDE_BROOD_TAGS) || fight.brood < 2 || mobs.player().isEmpty()) {
+            showBroodTags();
+            return;
+        }
+        var next = BroodTags.hidden(mobs.nearby(), mobs.nameTags(), mobs.player().get(), settings.get(RANGE));
+        if (hidden.equals(next)) return;
+        hidden = next;
+        if (hidden.isEmpty()) showBroodTags();
+        else if (broodTags != null) broodTags.refresh();
+        else broodTags = context.service(NameTagText.class).add(context.featureId(), tag ->
+                tag.plain().equals(hidden.get(tag.entityId())) ? BroodTags.HIDE : Optional.empty());
+    }
+
     private void update() {
         now = time.millis();
         range = fight.state == SUMMONING ? timer.remaining(now).orElse(null) : null;
@@ -378,6 +406,7 @@ public final class Arachne implements Feature {
                 newBest = false;
             }
         }
+        if (!fight.running() && broodTags != null) showBroodTags();
         best = fight.kind == Kind.UNKNOWN ? null : seconds(book.best(fight.kind, fight.runic));
         publishers.forEach(Runnable::run);
         if (range != null && settings.get(ALTAR_LABEL) && (area("Arachne's Sanctuary")

@@ -3,6 +3,7 @@ fire veil range > combat.ability_areas
 gyro wand radius > combat.ability_areas
 wisp pet pool heal > combat.ability_areas
 arachne crystal boss > combat.arachne
+hide brood name tags > combat.arachne
 when does arachne spawn > combat.arachne
 broodmother spawn timer > combat.area_bosses
 eyes placed dragon > combat.area_bosses
