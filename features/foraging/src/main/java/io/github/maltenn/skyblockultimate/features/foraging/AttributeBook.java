@@ -67,6 +67,8 @@ final class AttributeBook {
     private Map<String, AttributeLevels.Level> levels;
     /** The oldest reading, or -1 until it is worked out again. */
     private long oldest = -1;
+    /** From the save: every shard was seen at or after this. Its own saved time may be an hour behind. */
+    private long seenSince;
     private final Map<Integer, Long> reads = new TreeMap<>();
     private int pages, unmapped;
     private Advanced advanced = Advanced.UNKNOWN;
@@ -89,7 +91,7 @@ final class AttributeBook {
         }
         if (oldest < 0) {
             oldest = Long.MAX_VALUE;
-            for (var saved : entries.values()) oldest = Math.min(oldest, saved.time);
+            for (var saved : entries.values()) oldest = Math.min(oldest, Math.max(saved.time, seenSince));
         }
         return new AttributeLevels(levels, complete, oldest);
     }
@@ -266,6 +268,8 @@ final class AttributeBook {
                     book.missed();
                 }
             }
+            // With every page read, no shard was last seen before the oldest page.
+            if (book.pages > 0 && book.reads.size() == book.pages) book.seenSince = Collections.min(book.reads.values());
             return book;
         } catch (RuntimeException damagedIndex) {
             return new AttributeBook();

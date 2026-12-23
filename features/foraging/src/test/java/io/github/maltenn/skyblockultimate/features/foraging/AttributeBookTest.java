@@ -137,4 +137,18 @@ class AttributeBookTest {
         assertTrue(AttributeBook.decode(k -> Optional.ofNullable(again.get(k))).preferLead(9));
         assertEquals(1000, savedAt(book, a));
     }
+
+    @Test void aWarpKeepsTheTimeOfTheLastLook() {
+        book.merge(page(1, 2, false, a), 0);
+        book.merge(page(2, 2, false, b), 1000);
+        book.merge(page(1, 2, false, a), HOUR - 2000);
+        book.merge(page(2, 2, false, b), HOUR - 1000);
+        assertEquals(HOUR - 2000, book.levels(true).readAtMillis());
+        var labels = book.encode();
+        var again = AttributeBook.decode(k -> Optional.ofNullable(labels.get(k)));
+        assertEquals(HOUR - 2000, again.levels(true).readAtMillis(), "Diana's gear panel shows this age");
+        assertEquals(labels, again.encode(), "and nothing is saved anew for it");
+        again.merge(page(1, 2, false, a), HOUR);
+        assertEquals(HOUR, savedAt(again, a), "an hour counts from what was saved");
+    }
 }

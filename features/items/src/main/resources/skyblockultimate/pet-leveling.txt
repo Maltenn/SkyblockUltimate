@@ -1,4 +1,4 @@
-# game facts; add any pet/rarity; multiplier = pet XP factor from docs/game
+# game facts; add any pet/rarity; no XP factors: since 0.28 bonuses are Pet Growth, and how its sources add up is unknown
 BLUE_WHALE LEGENDARY
 FLYING_FISH LEGENDARY
 FLYING_FISH MYTHIC
@@ -13,4 +13,4 @@ DOLPHIN LEGENDARY
 HERMIT_CRAB LEGENDARY
 HERMIT_CRAB MYTHIC
 SEAL LEGENDARY
-REINDEER LEGENDARY 2
+REINDEER LEGENDARY

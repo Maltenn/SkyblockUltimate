@@ -137,7 +137,8 @@ class PetLevelProfitTest {
         var sections = text.split("Picks");
         assertEquals(2, sections.length, text);
         assertTrue(sections[0].contains("Blue Whale L") && sections[0].indexOf("Blue Whale") < sections[0].indexOf("Reindeer"));
-        assertTrue(sections[1].contains("Reindeer L") && sections[1].indexOf("Reindeer") < sections[1].indexOf("Blue Whale"));
+        // Patch 0.28 took Reindeer's doubled pet XP away: the same pet has the same rate in both lists.
+        assertTrue(sections[1].contains("Blue Whale L") && sections[1].indexOf("Blue Whale") < sections[1].indexOf("Reindeer"));
         assertFalse(panel("unknown", whale).contains("Pet leveling"));
         settings.set(PetLevelProfit.PICKS, false);
         assertFalse(panel("pets", whale).contains("Picks"));

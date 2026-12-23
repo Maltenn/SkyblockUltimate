@@ -14,6 +14,7 @@ final class StatColors {
             Map.entry("Speed", 0xF), Map.entry("Intelligence", 0xB), Map.entry("Crit Chance", 0x9),
             Map.entry("Crit Damage", 0x9), Map.entry("Bonus Attack Speed", 0xE), Map.entry("Attack Speed", 0xE),
             Map.entry("Swing Range", 0xE), Map.entry("Magic Find", 0xB), Map.entry("Pet Luck", 0xD),
+            Map.entry("Pet Growth", 0xD), // Pet Luck until patch 0.28; colour: SkyHanni SkyblockStat.kt
             Map.entry("Sea Creature Chance", 0x3), Map.entry("Fishing Speed", 0xB), Map.entry("Pristine", 0x5),
             Map.entry("Mining Speed", 0x6), Map.entry("Mining Fortune", 0x6), Map.entry("Farming Fortune", 0x6),
             Map.entry("Foraging Fortune", 0x6), Map.entry("Bonus Pest Chance", 0x2));

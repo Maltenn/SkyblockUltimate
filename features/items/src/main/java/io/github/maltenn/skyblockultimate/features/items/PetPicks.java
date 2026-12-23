@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 record PetPicks(List<Pick> picks, int skipped) {
-    record Pick(String type, Rarity tier, double multiplier) {}
+    record Pick(String type, Rarity tier) {}
 
     static PetPicks load() {
         try (var input = PetPicks.class.getResourceAsStream("/skyblockultimate/pet-leveling.txt")) {
@@ -26,14 +26,11 @@ record PetPicks(List<Pick> picks, int skipped) {
             if (entry.isEmpty()) continue;
             String[] parts = entry.split("\\s+");
             try {
-                if (parts.length < 2 || parts.length > 3 || !parts[0].matches("[A-Z]+(?:_[A-Z]+)*")) {
+                if (parts.length != 2 || !parts[0].matches("[A-Z]+(?:_[A-Z]+)*")) {
                     skipped++;
                     continue;
                 }
-                double factor = parts.length == 3 ? Double.parseDouble(parts[2]) : 1;
-                if (factor > 0 && Double.isFinite(factor)) {
-                    picks.add(new Pick(parts[0], Rarity.valueOf(parts[1]), factor));
-                } else skipped++;
+                picks.add(new Pick(parts[0], Rarity.valueOf(parts[1])));
             } catch (IllegalArgumentException ignored) {
                 skipped++;
             }

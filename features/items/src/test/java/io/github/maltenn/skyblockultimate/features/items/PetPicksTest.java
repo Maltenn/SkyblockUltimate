@@ -13,13 +13,12 @@ class PetPicksTest {
         for (var pick : list.picks()) {
             assertTrue(pick.type().matches("[A-Z_]+"));
             assertNotNull(pick.tier());
-            assertEquals(pick.type().equals("REINDEER") ? 2 : 1, pick.multiplier());
         }
     }
 
     @Test
     void skipsBrokenEntries() {
-        var list = PetPicks.parse("bad\nBEE WRONG\nBEE EPIC NaN\nBEE EPIC 0\nBEE COMMON # ok");
+        var list = PetPicks.parse("bad\nBEE WRONG\nBEE EPIC 2\nBEE\nBEE COMMON # ok");
         assertEquals(4, list.skipped());
         assertEquals(1, list.picks().size());
     }

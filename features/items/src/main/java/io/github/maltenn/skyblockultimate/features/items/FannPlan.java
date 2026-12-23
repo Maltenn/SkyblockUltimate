@@ -20,7 +20,7 @@ record FannPlan(int before, int level, double useful, double wasted, double coin
             useful = Math.min(useful, start.xpToMax());
             level = curve.levelAt(pet.exp() + useful).level();
             if (useful > 0 && offer.coins() > 0) {
-                var quote = PetLevelQuote.step(pet.type(), pet.tier(), 1, curve.cap(), prices, 1);
+                var quote = PetLevelQuote.step(pet.type(), pet.tier(), 1, curve.cap(), prices);
                 if (quote.coinsPerXp().isPresent()) {
                     net = OptionalDouble.of(useful * quote.coinsPerXp().getAsDouble() - offer.coins());
                     rough = quote.rough();

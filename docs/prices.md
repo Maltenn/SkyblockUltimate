@@ -1082,7 +1082,8 @@ leaves 42.65M, or 1.68 coins per XP for a Legendary Blue Whale.
 The Pets card ranks unfinished pets on this page by return per remaining XP. Prorating gain
 over the remaining fraction gives the same rate as full gain divided by the rarity's full XP
 curve. More accumulated XP wins ties. Picks ranks priced entries from `pet-leveling.txt`
-by coins per skill XP. Only Picks applies pet XP factors such as Reindeer's 2×.
+by coins per pet XP too. No pet gets an XP factor: patch 0.28 (2026-12-08) replaced Reindeer's 2× and
+Diana's +35% with Pet Growth, and how its sources add up is not confirmed yet.
 
 ### Settings
 
