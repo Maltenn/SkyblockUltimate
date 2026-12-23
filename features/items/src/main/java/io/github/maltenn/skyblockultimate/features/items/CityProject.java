@@ -46,6 +46,10 @@ public final class CityProject implements Feature {
     private CityProjectReading reading;
     private Map<Integer, SkyblockItem> inventory;
     private CityProjectPanel panel;
+    /** What was open when the inventory was last read, and what has been handed in since. */
+    private String seenTitle = "";
+    private final Map<Integer, Set<String>> seenOpen = new HashMap<>();
+    private final Set<String> spent = new HashSet<>();
 
     @Override public void activate(FeatureContext context) {
         values = context.service(Values.class);
@@ -77,6 +81,7 @@ public final class CityProject implements Feature {
                         ? Optional.of(SlotDecoration.text("✔", SlotText.GREEN)) : Optional.empty()));
         context.on(InventorySnapshot.class, e -> {
             inventory = e.slots();
+            forgetSpent();
             refresh();
         });
         context.on(PricesUpdated.class, e -> refresh());
@@ -94,6 +99,7 @@ public final class CityProject implements Feature {
     private void identify(boolean known) {
         if (deadline != null) {
             inventory = null;
+            forgetSpent();
             read(null);
         }
         seconds.clear();
@@ -129,12 +135,30 @@ public final class CityProject implements Feature {
         if (parsed == null && reading == null) return;
         reading = parsed;
         menu = parsed == null ? null : next;
+        if (reading != null) findSpent();
         if (reading != null && deadline != null) remember();
         if (reading == null) {
             panel = null;
             missing.clear();
             panels.refresh();
         } else refresh();
+    }
+
+    /** The inventory is read only while no screen is open, so what was just handed in still counts there. */
+    private void findSpent() {
+        if (!seenTitle.equals(menu.title())) seenOpen.clear();
+        seenTitle = menu.title();
+        seenOpen.forEach((slot, names) -> {
+            if (!reading.open().containsKey(slot)) spent.addAll(names);
+        });
+        seenOpen.clear();
+        seenOpen.putAll(reading.open());
+    }
+
+    private void forgetSpent() {
+        seenOpen.clear();
+        spent.clear();
+        if (reading != null) seenOpen.putAll(reading.open());
     }
 
     private void remember() {
@@ -190,7 +214,7 @@ public final class CityProject implements Feature {
 
     private void refresh() {
         if (reading == null) return;
-        panel = CityProjectPanel.build(reading, inventory, values.get(SackStock.STOCK).orElse(null),
+        panel = CityProjectPanel.build(reading, inventory, spent, values.get(SackStock.STOCK).orElse(null),
                 prices, settings, clock.millis(), deadline != null);
         if (panel.count() == null) missing.clear();
         else missing.set(panel.count());

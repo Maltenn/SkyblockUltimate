@@ -315,4 +315,21 @@ class CityProjectTest {
         pass(61);
         assertEquals(1, lines());
     }
+
+    /** The inventory is not read again before the menu closes, so what was just handed in is still counted. */
+    @Test void handedInMaterialsAreNotCountedForTheNextComponent() {
+        stock();
+        var second = slot(12, "Contribute this component!", "Cost: 7 Coal");
+        open("Town", MARKER, slot(11, "Contribute this component!", "Cost: 7 Coal"), second);
+        assertEquals(Optional.of(7L), missing());
+        open("Town", MARKER, cooling(11, "23h 59m"), second);
+        assertTrue(missing().isEmpty(), "" + missing());
+        assertTrue(draw().contains("Up to 7"), draw());
+        game.accept(new Facts.MenuClosed(1));
+        game.kernel().events().post(new InventorySnapshot(Map.of()));
+        open("Town", MARKER, cooling(11, "23h 58m"), second);
+        assertEquals(Optional.of(4L), missing());
+        open("Village", MARKER, OPEN);
+        assertEquals(Optional.of(7L), missing(), "another project is not a contribution");
+    }
 }

@@ -4301,6 +4301,7 @@ estimate, as in Minion Helper. Lowest BIN uses the cheapest listing. Each price 
 the missing quantity. A missing quote leaves the total unknown. Approximate, unread or
 stale sacks give an upper bound and no exact total. Open the sack again to refresh it.
 The age limit comes from Sack contents (24 hours by default).
+Materials you just handed in are unknown until the menu closes.
 
 Click **+ Shopping list** to add identified shortages with exact counts as local goals.
 Goals include held units because the list subtracts them itself. Existing goals stay

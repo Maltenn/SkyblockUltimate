@@ -10,8 +10,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.*;
 
 record CityProjectPanel(Element card, Long count, long expires, Element button, String before, String after) {
-    static CityProjectPanel build(CityProjectReading project, Map<Integer, SkyblockItem> inventory, SackStock sacks,
-                                  Prices prices, Settings settings, long now, boolean identified) {
+    static CityProjectPanel build(CityProjectReading project, Map<Integer, SkyblockItem> inventory,
+                                  Set<String> spent, SackStock sacks, Prices prices, Settings settings, long now, boolean identified) {
         var rows = new ArrayList<Element>();
         var targets = new LinkedHashMap<String, Long>();
         long missing = 0;
@@ -29,12 +29,13 @@ record CityProjectPanel(Element card, Long count, long expires, Element button, 
                     .or(() -> sacks.forName(name)).orElse(null);
             String id = resolved.orElseGet(() -> sack == null ? null : sack.itemId().orElse(null));
             long need = entry.getValue();
-            if (inventory != null) {
+            boolean stale = spent.contains(name);
+            if (inventory != null && !stale) {
                 for (var item : inventory.values()) {
                     if (id == null ? name.equalsIgnoreCase(item.name()) : id.equals(item.id())) need -= item.count();
                 }
             }
-            boolean exact = sack != null && sack.exact() && sack.amount() >= 0 && sack.readMillis() >= 0
+            boolean exact = !stale && sack != null && sack.exact() && sack.amount() >= 0 && sack.readMillis() >= 0
                     && sack.readMillis() <= now && now - sack.readMillis() < age;
             if (exact) {
                 expires = Math.min(expires, sack.readMillis() + age);
