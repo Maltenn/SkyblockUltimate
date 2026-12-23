@@ -218,17 +218,17 @@ Hot Potato lore: item-name suffix unknown; the stat lines show `(+N)` in yellow 
 
 | Source | Multiplier |
 | --- | --- |
-| Taming level | x1.01 to x1.6 |
-| Diana pet XP buff perk | x1.35 |
-| Pet items | x1.1 to x1.5 (skill specific; see below) |
-| Beastmaster Crest | x1.001 to x1.05 |
-| Reindeer Pet | x2 |
+| Taming level | +1 to +60 Pet Growth |
+| Diana pet XP perk | +25 Pet Growth (x1.35 before 0.28) |
+| Pet items | +10 to +60 Pet Growth (x1.1 to x1.5 before 0.28; mostly for one skill) |
+| Beastmaster Crest | +0.1 to +5 Pet Growth |
+| Reindeer Pet | +1 to +100 Pet Growth by level (x2 before 0.28) |
 | Fishing and Mining XP | x1.5 |
-| Battle Experience X attribute | x1.1 (combat) |
+| Battle Experience attribute | +1 to +10 Pet Growth (combat) |
 | Different skill than the pet's | x0.33 (Owl always, Bingo never) |
 | Alchemy/Enchanting XP when pet is not that skill | x0.08333 |
 
-Carpentry, Taming, Dungeoneering, Runecrafting and Social XP never give pet XP. Highest quoted overall multiplier: 10.206x (Reindeer + fishing). Wisdom stats boost pet XP gain from that skill.
+Carpentry, Taming, Dungeoneering, Runecrafting and Social XP never give pet XP. Since patch 0.28 (2026-12-08) each point of Pet Growth is +1% pet XP; how the sources add up is not confirmed (see [guides/pets.md](guides/pets.md), open question 1), so the old "10.206x" total no longer holds. Wisdom stats boost pet XP gain from that skill.
 
 **Exp Share:** 1 slot by default, 2 more while Diana's "Sharing is Caring" perk is active. Share percent: 0.2 percent per Taming level (up to 12 percent), Exp Share item +15 percent, +10 percent from Sharing is Caring and +10 percent from the Why Not More attribute, total 37 percent. The shared XP still applies the 0.33 wrong-skill factor and the 1.5 fishing/mining factor; only works while a pet is summoned.
 
@@ -265,13 +265,13 @@ The first-pass candy values (Great 100k, Superb 500k, Ultimate 1M) were wrong.
 | Stats | Big Teeth +5 crit chance, Bigger Teeth +10; Iron Claws/Gold Claws +40/+50 percent crit stats; Sharpened Claws +15 crit damage, Serrated Claws +25; Hardened Scales +25 defense, Reinforced Scales +40; Spooky Cupcake +30 strength +20 speed; Lucky Clover +7 MF; Yellow Bandana +30 Farming Fortune; Quick Claw (Legendary) +1 mining speed and fortune per 2 pet levels; Dwarf Turtle Shelmet +10 true defense and knockback immunity (Hephaestus +20); Crochet Tiger Plushie +35 attack speed (Hephaestus Plushie +50); Washed-up Souvenir +5 SCC (Hephaestus Souvenir +10); Edible Seaweed +10 fishing speed; Burnt Texts (see wiki) |
 | Others | Tier Boost, Exp Share, Textbook, Minos Relic, Antique Remedies, Reaper Gem, Bubblegum etc. exist on the page (not all values read) |
 
-Pet Luck (revamped in 0.28, 2026-12-08: Taming now gives Pet Growth instead; see guides/skills.md): stat that boosts pet drop chance: `Chance = BaseChance x (1 + (MagicFind + PetLuck)/100)`. Pets with Pet Luck include Black Cat Omen (0 to +15), Endermite (0 to +10).
+Pet Luck is gone since 0.28 (2026-12-08); Pet Growth, which raises pet XP, took its place (see [guides/pets.md](guides/pets.md)). Before, it boosted pet drop chance: `Chance = BaseChance x (1 + (MagicFind + PetLuck)/100)`. Pets with Pet Luck were Black Cat Omen (0 to +15), Endermite (0 to +10).
 
 **Autopet:** needs at least one Autopet Rules 2-Pack (21,000 Bits each), max 28 rules. Rules (triggers): On login; On gain [Skill] XP; On enter [Island]; On enter combat (any damage dealt or taken); On gain [Collection]; On kill a [Mob] (vanilla form, Mythological Mob, Sea Creature); On select dungeon [class]; On [event] start; On equip wardrobe slot [#]; On [boss] spawn; On starting a slayer quest; On clicking the experimentation table; On going AFK; On digging a griffin burrow; On opening a winter gift; On throw fishing hook; When you enter Catacombs Floor [floor]. Up to 5 exceptions per rule (except if in/not in island, already has pet, during event, active slayer quest, day of week, slayer boss spawned). A 2-tick swap cooldown blocks pet stacking.
 
 Pet skins: cosmetic (texture + particle trail), permanent once applied, fire-sale items; list by year pages 2020-2026.
 
-**Pet-related stats a mod would care about:** Chimera enchant copies active pet stats, Black Cat/Endermite Pet Luck, Blaze pet doubles HPB/FPB, Golden Dragon is the dungeon pet.
+**Pet-related stats a mod would care about:** Chimera enchant copies active pet stats, Blaze pet doubles HPB/FPB, Golden Dragon is the dungeon pet.
 
 ### Accessories, Magical Power and Powers
 
