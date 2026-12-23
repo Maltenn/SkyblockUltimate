@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
+import io.github.maltenn.skyblockultimate.platform.render.HeldItemHook;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
 import java.util.ArrayList;
@@ -169,6 +170,7 @@ final class DiagnosticsGather {
         flag(result, "Shulker colours", ShulkerLookHook::available);
         flag(result, "Block outline", () -> mod.services().blockOutlines().available());
         flag(result, "Dropped item size", DropSizeHook::available);
+        flag(result, "First-person held item", HeldItemHook::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);
         flag(result, "Head icon size", HeadSizeHook::available);
