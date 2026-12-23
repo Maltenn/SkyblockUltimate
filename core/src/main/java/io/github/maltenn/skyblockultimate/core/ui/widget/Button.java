@@ -18,7 +18,7 @@ public final class Button extends Component {
     static final float PAD_X = 6;
     static final float PAD_Y = 4;
 
-    private final String text;
+    private String text;
     private final Runnable action;
     private boolean pressed;
     private Feel feel;
@@ -26,6 +26,10 @@ public final class Button extends Component {
     public Button(String text, Runnable action) {
         this.text = text;
         this.action = action;
+    }
+
+    public void setText(String value) {
+        text = value;
     }
 
     @Override

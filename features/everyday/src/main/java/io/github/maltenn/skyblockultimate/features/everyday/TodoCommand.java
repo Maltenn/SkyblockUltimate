@@ -45,7 +45,7 @@ public final class TodoCommand {
             case "move" -> book.move(id, number(text));
             case "add" -> book.add(new TodoTask(id, text, "daily", 0, 0, 1, "", "", "", "", List.of()));
             case "label", "reset", "count", "on", "chat", "off", "only" -> book.replace(edit(book.find(id), op, text));
-            default -> throw new IllegalArgumentException("Use /sbu todo list, add, label, reset, count, on, chat, off, "
+            default -> throw new IllegalArgumentException("Use /sbu todo edit, list, add, label, reset, count, on, chat, off, "
                     + "only, move, remove, clear, template, share, import, done or undo");
         }
         return new Result(reply, book.save(), null, null, false);
@@ -59,7 +59,7 @@ public final class TodoCommand {
         }
     }
 
-    private static TodoTask edit(TodoTask task, String op, String text) {
+    static TodoTask edit(TodoTask task, String op, String text) {
         String reset = task.reset(), trigger = task.trigger(), field = task.field(), value = task.value(), chat = task.chat();
         int hour = task.hour(), hours = task.hours();
         if (text.isEmpty() && !op.equals("only") && !op.equals("off"))

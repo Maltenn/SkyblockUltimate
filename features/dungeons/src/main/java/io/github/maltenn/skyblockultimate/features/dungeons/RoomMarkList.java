@@ -1,12 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
-import io.github.maltenn.skyblockultimate.api.world.MarkList;
+import io.github.maltenn.skyblockultimate.api.ui.EditList;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /** One room's marks for the editor: a heading per pack, then the secrets found here. */
-final class RoomMarkList implements MarkList {
+final class RoomMarkList implements EditList {
     private static final String FOUND = "Found";
     private static final List<Option> SHAPES = List.of(new Option("edges", "Edges"), new Option("box", "Box"),
             new Option("flat", "Flat"), new Option("name", "Name"));
@@ -66,21 +66,17 @@ final class RoomMarkList implements MarkList {
     @Override public void set(String id, String field, String value) {
         var old = find(id).filter(m -> live.getAsBoolean() && !m.learned()).orElse(null);
         if (old == null) return;
-        try {
-            var look = old.look();
-            var next = switch (field) {
-                case "label" -> old.labelled(value);
-                case "kind" -> old.as(value);
-                case "shape" -> old.looking(new RoomMarkLook(look.rgb(), value, look.size()));
-                case "size" -> old.looking(new RoomMarkLook(look.rgb(), look.shape(), value));
-                case "color" -> old.looking(new RoomMarkLook(RoomMarkLook.color(value), look.shape(), look.size()));
-                case "pack" -> old.in(value);
-                default -> old;
-            };
-            if (!next.equals(old) && book.replace(old, next)) save.run();
-        } catch (IllegalArgumentException invalid) {
-            // The mark stays as it was.
-        }
+        var look = old.look();
+        var next = switch (field) {
+            case "label" -> old.labelled(value);
+            case "kind" -> old.as(value);
+            case "shape" -> old.looking(new RoomMarkLook(look.rgb(), value, look.size()));
+            case "size" -> old.looking(new RoomMarkLook(look.rgb(), look.shape(), value));
+            case "color" -> old.looking(new RoomMarkLook(RoomMarkLook.color(value), look.shape(), look.size()));
+            case "pack" -> old.in(value);
+            default -> old;
+        };
+        if (!next.equals(old) && book.replace(old, next)) save.run();
     }
 
     @Override public void remove(String id) {

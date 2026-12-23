@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -33,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongFunction;
 
 @RegisterFeature(id = "everyday.cooldowns")
 public final class AbilityCooldowns implements Feature {
@@ -44,6 +46,7 @@ public final class AbilityCooldowns implements Feature {
     public static final Setting<Long> MAX_ROWS = Setting.wholeNumber(PREFIX + "max_rows", 5, 1, 10);
     public static final Setting<Boolean> INCLUDE_PICKAXE = Setting.toggle(PREFIX + "include_pickaxe", true);
     public static final Setting<Boolean> CLICK_DETECTION = Setting.toggle(PREFIX + "click_detection", true);
+    public static final Setting<Boolean> HIDE_EGG_CHAT = Setting.toggle(PREFIX + "hide_egg_chat", false);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 
     public static final ValueKey<Long> ACTIVE = ValueKey.of("cooldowns.active", Long.class);
@@ -52,6 +55,11 @@ public final class AbilityCooldowns implements Feature {
     private static final ValueKey<String> PICK = ValueKey.of("mining.ability", String.class);
     private static final ValueKey<Long> PICK_LEFT = ValueKey.of("mining.ability_left", Long.class);
     private static final ValueKey<Card> CARD = ValueKey.of("cooldowns.card", Card.class);
+
+    private static final String CHICKEN_HEAD = "CHICKEN_HEAD";
+    private static final String EGG = "Egg";
+    /** From the hat's lore, which names no ability that {@link AbilityLore} could read. */
+    private static final double EGG_SECONDS = 5;
 
     private final CooldownBook book = new CooldownBook();
     private final List<Entry> ready = new ArrayList<>();
@@ -107,6 +115,13 @@ public final class AbilityCooldowns implements Feature {
                     values.get(SkyblockValues.HELD_ITEM).ifPresent(item ->
                             correct(item, Double.parseDouble(m.group("seconds"))))));
         }
+        context.own(chat.on(context.featureId(), CooldownPatterns.EGG, ignored -> {
+            if (wearsChickenHead()) begin(EGG, now -> book.confirm(EGG, CHICKEN_HEAD, EGG_SECONDS, now));
+        }));
+        // Hidden lines still reach the pattern above, so the timer runs either way.
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+                settings.get(HIDE_EGG_CHAT) && CooldownPatterns.EGG.compiled().matcher(line).matches()
+                        && wearsChickenHead() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.own(values.observe(PICK, ignored -> updatePickaxe()));
         context.own(values.observe(PICK_LEFT, ignored -> updatePickaxe()));
         context.own(settings.onChange(INCLUDE_PICKAXE, ignored -> updatePickaxe()));
@@ -127,16 +142,25 @@ public final class AbilityCooldowns implements Feature {
         pickaxe = null;
     }
 
+    /** False while the helmet has not been read yet: an unknown hat starts and hides nothing. */
+    private boolean wearsChickenHead() {
+        return values.get(SkyblockValues.ARMOR_HELMET).filter(item -> item.id().equals(CHICKEN_HEAD)).isPresent();
+    }
+
     private void use(SkyblockItem item, AbilityLore.Ability ability, CooldownBook.Source source) {
+        begin(ability.name(), now -> book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source));
+    }
+
+    private void begin(String ability, LongFunction<Entry> start) {
         long now = clock.millis();
         book.dungeon(values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon"));
-        Entry previous = book.current(ability.name());
+        Entry previous = book.current(ability);
         if (previous != null && previous.readyMillis() <= now) {
             // Settle a cycle that ended between scheduler ticks before replacing it.
             refresh(false);
             previous = null;
         }
-        Entry started = book.start(ability.name(), item.id(), ability.cooldownSeconds(), now, source);
+        Entry started = start.apply(now);
         if (started == null) return;
         if (previous != null) {
             // A confirmed early reuse closes the previous cycle without a stale Ready row.

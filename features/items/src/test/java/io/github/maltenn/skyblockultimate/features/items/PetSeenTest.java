@@ -21,10 +21,22 @@ class PetSeenTest {
         see("BEE", Rarity.EPIC, 100000);
         see("BEE", Rarity.RARE, 0);
         assertEquals("BEE=EPIC", book.save());
-        book.load(book.save());
+        book.load(book.save(), book.saveMixed());
         assertEquals(Rarity.EPIC, book.tier("BEE").orElseThrow());
-        book.load("");
+        assertTrue(book.onlyTier("BEE").isEmpty(), "two rarities seen, so not certain");
+        book.load("", "BEE");
         assertTrue(book.tier("BEE").isEmpty());
+    }
+
+    @Test
+    void oneRarityIsCertainUntilAnotherIsSeen() {
+        see("BEE", Rarity.EPIC, 100000);
+        see("BEE", Rarity.EPIC, 0);
+        assertEquals(Rarity.EPIC, book.onlyTier("BEE").orElseThrow());
+        assertTrue(book.remember(new PetInfo("BEE", Rarity.RARE, OptionalInt.empty(), 0,
+                Optional.empty(), Optional.empty())), "a lower copy changes what is saved");
+        assertTrue(book.onlyTier("BEE").isEmpty());
+        assertEquals("BEE", book.saveMixed());
     }
 
     @Test

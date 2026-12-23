@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
+import io.github.maltenn.skyblockultimate.features.items.StoragePlaces.Elsewhere;
 import io.github.maltenn.skyblockultimate.features.items.StorageSearch.Found;
 import io.github.maltenn.skyblockultimate.features.items.StorageSearch.Hit;
 import java.util.ArrayList;
@@ -61,7 +62,8 @@ final class StoragePanel {
         return Optional.ofNullable(parts.get(element));
     }
 
-    Element found(Found found, int most) {
+    /** @param elsewhere what the same words find outside the storage pages, without what the player holds */
+    Element found(Found found, Elsewhere elsewhere, int most) {
         var rows = new ArrayList<Element>();
         int shown = Math.min(found.pages().size(), most / 2);
         int each = shown == 0 ? 0 : Math.max(1, most / shown - 1);
@@ -79,6 +81,16 @@ final class StoragePanel {
                 rows.add(part(Ui.itemRow(slot.icon(), cut(slot.name(), (LINE - 7 * value.length()) / 6), value.strip()),
                         new ItemTip(slot.icon(), slot.title(), slot.lore()), id));
             }
+        }
+        if (!elsewhere.isEmpty()) {
+            Element row = Ui.row("Elsewhere", StorageMenu.count(elsewhere.items(), elsewhere.exact()));
+            var lines = new ArrayList<String>();
+            for (var section : elsewhere.sections()) {
+                lines.add(section.kind().label + " " + StorageMenu.count(section.count(), section.exact()));
+            }
+            lines.add("/sbu storage shows where");
+            parts.put(row, new PanelPart(Optional.of(new ItemTip("minecraft:chest", "Elsewhere", lines)), Optional.empty()));
+            rows.add(row);
         }
         int hidden = found.pages().size() - shown;
         if (hidden > 0) rows.add(Ui.hint("+" + hidden + " more: /sbu storage"));

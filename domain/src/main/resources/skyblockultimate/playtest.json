@@ -8,6 +8,24 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "chicken_egg",
+          "title": "Chicken Head egg",
+          "where": "Anywhere, with a Chicken Head",
+          "todo": [
+            "Add the Ability cooldowns card, wear the head and sneak",
+            "Sneak again when it says Ready",
+            "Turn on Hide the egg message, lay one more, then warp"
+          ],
+          "judge": [
+            "Egg counts down five seconds, then the row leaves",
+            "The next egg works as soon as it says Ready",
+            "The message is gone, and the warp starts no timer"
+          ],
+          "features": ["hud-chicken"],
+          "enable": ["everyday.cooldowns"],
+          "optional": true
+        },
+        {
           "id": "city_project",
           "title": "City Project",
           "where": "Elizabeth during an active project",
@@ -803,6 +821,23 @@
           ]
         },
         {
+          "id": "island_npcs",
+          "title": "Island NPCs",
+          "where": "Your island, on a Stranded profile",
+          "todo": [
+            "Open the Island NPCs menu and hover some NPCs",
+            "Place one, then open the menu again"
+          ],
+          "judge": [
+            "Only NPCs not placed yet have a green plus",
+            "The count beside the menu is right and drops",
+            "No line or mark when all are placed"
+          ],
+          "features": ["item-stranded-npcs"],
+          "enable": ["items.island_npcs"],
+          "optional": true
+        },
+        {
           "id": "island_chests",
           "title": "Find items at home",
           "where": "Private island",
@@ -855,7 +890,7 @@
             "Open two backpacks, press another page's number",
             "Ctrl+F, type an enchant and level: sharpness 6",
             "Press a line of the list beside the menu",
-            "Type /sbu storage and an item, click it",
+            "Type /sbu storage and an item you also have in a sack",
             "In the Rift: open Rift Storage, both pages"
           ],
           "judge": [
@@ -1944,12 +1979,14 @@
             "Settings: Best pets beside the Pets menu, on",
             "Hover a pet below level 100, then hold Shift",
             "Open /pets and look at the Pet leveling card",
-            "Hover a level 100 pet if you have one"
+            "Hover a level 100 pet if you have one",
+            "Settings: Line when a pet levels up, on, from 2; level a pet"
           ],
           "judge": [
             "Shift shows profit and coins per XP, or a no-price line",
             "Card ranks your pets and lists picks",
-            "XP to 100 matches the pet XP line"
+            "XP to 100 matches the pet XP line",
+            "A level is one small line with the pet, level and XP left"
           ],
           "features": [
             "price-pet-leveling"
@@ -4788,7 +4825,8 @@
             "Record with /sbu record, start an excavation",
             "Dig the blue tile each time until the end",
             "Close and reopen the menu halfway, if it lets you",
-            "On a second dig, waste charges on corners"
+            "On a second dig, waste charges on corners",
+            "Turn on No tooltip on dirt, hover dirt and dug tiles"
           ],
           "judge": [
             "One blue tile, never one already dug",
@@ -4796,7 +4834,8 @@
             "After the first fossil tile the card names one",
             "The named fossil is the one you get",
             "Not possible shows once charges are too few",
-            "Nothing shows before the start or after the end"
+            "Nothing shows before the start or after the end",
+            "Dirt has no tooltip, the card shows Progress"
           ],
           "features": [
             "mine-fossil"

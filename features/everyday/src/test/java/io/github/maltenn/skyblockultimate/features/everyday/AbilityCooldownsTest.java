@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -160,6 +162,131 @@ class AbilityCooldownsTest {
         settings.set(AbilityCooldowns.INCLUDE_PICKAXE, false);
         assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
         assertTrue(used.isEmpty());
+    }
+
+    private static final String EGG = "You laid an egg!";
+
+    private ValuePublisher<SkyblockItem> helmet;
+
+    private ValuePublisher<SkyblockItem> wear(String id) {
+        if (helmet == null) helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        helmet.set(ItemReader.read(Map.of("id", id), "Hat", List.of(), 1).orElseThrow());
+        return helmet;
+    }
+
+    private void say(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private ChatFilter.Decision shown(String line) {
+        return game.services().chatFilter().decide(line);
+    }
+
+    @Test
+    void eggRunsFiveSecondsAndIsReadyOnce() {
+        settings.set(AbilityCooldowns.TITLE, true);
+        wear("CHICKEN_HEAD");
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        say(EGG);
+        assertEquals(List.of(Map.of("ability", "Egg", "item", "CHICKEN_HEAD", "seconds", 5.0)), used);
+        assertEquals("Egg", values.get(AbilityCooldowns.NEXT_NAME).orElseThrow());
+        assertEquals(5.0, values.get(AbilityCooldowns.NEXT_SECONDS).orElseThrow());
+        assertTrue(AbilityCooldowns.content(values).toString().contains("Egg"));
+        advance(4900);
+        assertTrue(ready.isEmpty());
+        advance(100);
+        assertEquals(List.of(Map.of("ability", "Egg", "item", "CHICKEN_HEAD")), ready);
+        advance(1000);
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        advance(20000);
+        assertEquals(1, ready.size());
+        assertEquals("", settings.get(AbilityCooldowns.LEARNED));
+        // Five seconds is below alert_min_seconds (10), so title and sound stay out of it.
+        assertEquals(List.of(), game.alerts());
+    }
+
+    @Test
+    void eggAlertsOnceThePlayerLowersTheMinimum() {
+        settings.set(AbilityCooldowns.ALERT_MIN_SECONDS, 5L);
+        wear("CHICKEN_HEAD");
+        say(EGG);
+        advance(5000);
+        assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test
+    void eggCountsOnlyWithTheHeadKnownToBeWorn() {
+        say(EGG);
+        wear("FROG_MASK");
+        say(EGG);
+        helmet.clear();
+        say(EGG);
+        assertTrue(used.isEmpty());
+        assertEquals(0L, values.get(AbilityCooldowns.ACTIVE).orElseThrow());
+    }
+
+    @Test
+    void anotherEggStartsOver() {
+        wear("CHICKEN_HEAD");
+        say(EGG);
+        advance(6000);
+        say(EGG);
+        assertEquals(2, used.size());
+        assertEquals(1, ready.size());
+        // The line is proof, so an egg that comes early restarts the timer too.
+        advance(3000);
+        say(EGG);
+        assertEquals(3, used.size());
+        assertEquals(2, ready.size());
+        assertEquals(5.0, values.get(AbilityCooldowns.NEXT_SECONDS).orElseThrow());
+        advance(5000);
+        assertEquals(3, ready.size());
+        assertEquals("", settings.get(AbilityCooldowns.LEARNED));
+    }
+
+    @Test
+    void quotedEggIsNeitherTimedNorHidden() {
+        settings.set(AbilityCooldowns.HIDE_EGG_CHAT, true);
+        wear("CHICKEN_HEAD");
+        for (String line : List.of("[MVP+] Pear: You laid an egg!", "Party > Pear: You laid an egg!",
+                "From Pear: You laid an egg!", "You laid an egg! nice")) {
+            say(line);
+            assertEquals(ChatFilter.Decision.KEEP, shown(line), line);
+        }
+        assertTrue(used.isEmpty());
+    }
+
+    @Test
+    void hidesTheEggLineOnlyWhenAskedAndWorn() {
+        wear("CHICKEN_HEAD");
+        assertEquals(ChatFilter.Decision.KEEP, shown(EGG));
+        settings.set(AbilityCooldowns.HIDE_EGG_CHAT, true);
+        assertEquals(ChatFilter.Decision.HIDE, shown(EGG));
+        say(EGG);
+        assertEquals(1, used.size());
+        helmet.clear();
+        assertEquals(ChatFilter.Decision.KEEP, shown(EGG));
+        wear("CHICKEN_HEAD");
+        assertEquals(ChatFilter.Decision.HIDE, shown(EGG));
+        settings.set(AbilityCooldowns.HIDE_EGG_CHAT, false);
+        assertEquals(ChatFilter.Decision.KEEP, shown(EGG));
+    }
+
+    @Test
+    void warpStartsNoEggTimer() {
+        wear("CHICKEN_HEAD");
+        game.warp("mini2", "hub", "Apple", "11111111-2222-3333-4444-555555555555");
+        advance(100);
+        assertEquals(0L, values.get(AbilityCooldowns.ACTIVE).orElseThrow());
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        wear("CHICKEN_HEAD");
+        say(EGG);
+        assertEquals(1, used.size());
+        game.warp("mini3", "garden", "Apple", "11111111-2222-3333-4444-555555555555");
+        advance(6000);
+        assertEquals(1, used.size());
+        assertTrue(ready.isEmpty());
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
     }
 
     @Test

@@ -167,7 +167,7 @@ the title and size only. Check the optional Harp step in The Park.
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
-| `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
+| `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
 | [Fann pet training](#fann-pet-training) | Training offer and comparison beside an open slot | `items.pet_leveling.fann` and `items.pet_leveling.fann_compare` (both on) |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
@@ -191,7 +191,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
-| [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus or with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
+| [`items.storage`](#storage-search-946) | Search every remembered Backpack, Ender Chest and Rift Storage page beside the storage menus, or everything you own with `/sbu storage`, and a button for each page | `storage.panel`, `storage.buttons`, `storage.rows` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
@@ -1087,7 +1087,23 @@ by coins per skill XP. Only Picks applies pet XP factors such as Reindeer's 2×.
 
 Under `items.pet_leveling.`, `enabled`, `tooltip` (its lines wait for Shift), `picks` and `maxed_chat`
 default on. `panel` defaults off: Menu value has that side of the Pets menu. Each section shows up to `rows` (6 by default, 1–12). `maxed_title` defaults off.
+`levels` (off) adds the line below for levels from `levels_from` (80 by default, 2–199).
 This is a SAFE, display-only SkyBlock feature.
+
+### Level lines
+
+Hypixel already prints each level in chat. With `levels` on, a level from `levels_from` up is also one
+small line above the action bar for three seconds, which adds what the chat line leaves out:
+`Blue Whale 90 · 13.7M XP to 100 · 4h 34m`.
+
+- **XP left** counts from the start of the new level, so it may be slightly high after a big gain. It
+  needs a certain rarity: the active pet's, or that of a pet seen in one rarity only (inventory or Pets).
+  A type seen in two rarities, also after a Kat upgrade, shows no XP unless it is the active pet.
+- **Time** appears for the active pet once its XP rate is measured.
+- **Several gains** within three seconds (Exp Share, fast leveling) share the line, newest last and one
+  entry per pet type: `Bee 12 · Blue Whale 41`. XP left returns when one pet is alone on it.
+- **The maximum** never gets this line. It stays with `maxed_chat` and `maxed_title`. Golden, Jade and Rose
+  Dragons end at 200, so their 100 is an ordinary level, also under the name "Golden Dragon Egg".
 
 ### Values and triggers
 
@@ -1098,13 +1114,15 @@ This is a SAFE, display-only SkyBlock feature.
   `net` and `gain`. Unknown tier is empty and unknown amounts are zero. The local chat line
   shows net proceeds when known and gain over level 1 when available. The plain level-up line
   must name the active pet or a type seen in inventory or Pets. Active rarity takes priority,
-  then the highest-level copy seen. Up to 200 tiers persist per profile in the `seen` label.
+  then the highest-level copy seen. Up to 200 tiers persist per profile in the `seen` label, and
+  the types seen in more than one rarity in `mixed`.
 
 ### Not verified yet
 
 Use `/sbu record` for a level-up and one reaching 100. Check plain text, a skinned pet's ✦
 and other mods' rewrites. Record /pets to check slot `petInfo` for `exp` and `tier` and check
-the card beside tooltips. After the data release, verify Picks' `+100` keys against level 100
+the card beside tooltips. Check the wording for an unhatched dragon (with or without "Egg") and
+for pets leveled by Exp Share. After the data release, verify Picks' `+100` keys against level 100
 Auction House listings.
 
 ### Not done yet
@@ -1968,8 +1986,7 @@ without a new title. Check tooltip clearance and head, pet and enchanted item ic
 2, 3 and auto on 1920 × 1080 and in a narrow window.
 
 The first three values and `items.storage_stock` leave Rift Storage out. Searching the pages is
-[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, sacks, vaults, island chests and page-arrow
-previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
+[Storage search](#storage-search-946). Outside this release are inventory backpack item previews, vaults and page-arrow previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
 enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
 
 ## Storage search (#946)
@@ -1997,6 +2014,34 @@ words in the search box, so the item is outlined there. Names in your storage ar
 Three pages stand side by side at 480 x 270 (GUI scale 4 at 1920 x 1080), five at scale 2, and all 27 are in view
 at scale 1. Keys: type to search, Tab, Down or Enter goes to the first match, Tab to the next page, arrows from slot to slot, Enter opens the page, Shift+Tab goes back to the box and the
 button, Page Up and Down scroll, Escape closes. The narrator reads the page, the slot and the item.
+
+**Every other place (#1188).** With words, the view also searches what else the mod remembers and shows each place
+that has a match as its own section of lines above the pages (six at first, "more" opens the rest). Without words
+nothing changes.
+
+| Section | Where the contents come from | A press |
+| --- | --- | --- |
+| With you | the inventory, worn armor and the last read of `/equipment` | equipment: `/equipment`; the rest: nothing |
+| Sacks | Sack contents, with the sack's name; a count that is not sure shows as `~` | `/sacks` |
+| Wardrobe | Wardrobe, by page and set; the worn set is counted under With you when that is known | `/wd <page>` |
+| Accessory Bag | the Accessory helper, by page | `/accessories` |
+| Island chests | Island chests, at home and away; guest islands are never read | at home: closes the view and outlines that chest, as `/sbu find` does; away: nothing |
+
+Each line says what, how many, where and how old. Old is amber: `items.island_chests.stale_days` for chests, `items.storage_preview.stale_hours`
+for the rest, "age unknown" for a wardrobe or bag page saved before ages were kept. The top line has the total over all places.
+An item with its own id (gear and accessories) that was seen in two places counts once, at the latest sighting. Stacks have no
+id: if you or a co-op member moved one since, both sightings count until one is opened again. A place whose feature
+is switched off is missing. Streamer mode hides chest coordinates. In the Rift no line sends a command.
+
+Not searched, because the contents are not remembered today: Personal Vault, minions, Forge slots and the Hunting Box.
+Museum donations and compactor filters are left out on purpose, since the item does not lie there. Chests keep only the
+name and id of an item, so an enchantment does not find a book in a chest.
+
+Accessory Bag pages nobody has looked at stand at the end, like unopened storage pages, since the item could be there.
+
+Cost: a key press over 27 full pages, 256 chests and 600 sack items takes 2 to 3 ms (`StoragePlacesTest`). Only the lines in
+view are drawn: a frame with every place on screen takes 0.1 ms at GUI scale 4 and about 1 ms at scale 1 (software
+renderer, `StorageGameTest`).
 
 **List** (the button beside the search box, remembered as `items.storage.grid`) shows the results merged over pages
 instead, with the count and age for each place, or the inside of one page (right click). There a left click opens the
@@ -4255,6 +4300,7 @@ a match removes its mark. The answer lists the same 16 chests and how many more 
 Elsewhere it gives island coordinates. Old sightings
 stay searchable and only the age dims after seven days by default. Use `/sbu find clear`
 to remove marks or `/sbu find forget all` to erase this profile's island chest history.
+[`/sbu storage`](#storage-search-946) with words finds the same chests beside every other place; a press there outlines one.
 
 The profile tracker stores one versioned ASCII label, up to 256 chests or 524,288 bytes.
 It discards the oldest sightings first and mentions the limit once on the next search.
@@ -4314,3 +4360,22 @@ for rounding. “Soon!” means about five seconds.
 
 The first lore line in slot 4 identifies the menu. Its variable title and exact component
 cost wording still need a recording. Use the optional City Project step in the Hub playtest.
+
+## Island NPCs (items.island_npcs)
+
+On a Stranded profile, the **Island NPCs** menu tints each NPC you can still place green and adds a
+**+**. One small line beside the menu says how many are left ("3 NPCs to place"). Marks and count
+follow the menu, so an NPC you place loses its mark at once. With none left, nothing shows.
+
+An NPC counts as placeable when its last line is `Click to set the location of this NPC!` or
+`location!`, and as placed when any line gives its `Location: [x, y, z]`, negative numbers included.
+
+Any other profile mode in the sidebar (Ironman, Bingo) keeps the menu plain. The last mode seen is
+remembered for the profile through warps, until the game closes. A normal profile has no mode line,
+which looks the same as a line not read yet. In that case the exact menu title and lore decide,
+because the only known reader of this menu uses it on Stranded profiles.
+
+The feature and **Count beside the menu** start on: both appear only in this one menu, only while
+there is something to do, and without a sound or banner. The lore wording comes from SkyHanni's
+patterns, which have no example strings, so it needs a recording from a Stranded profile. Use the
+optional Island NPCs step of the playtest.

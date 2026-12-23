@@ -58,6 +58,7 @@ why am i lagging > everyday.connection
 lag > everyday.connection
 ability cooldown > everyday.cooldowns
 when can i use my ability again > everyday.cooldowns
+chicken head egg timer > everyday.cooldowns
 legion > everyday.distance_enchants
 bobbin time > everyday.distance_enchants
 god potion > everyday.effects
@@ -146,6 +147,7 @@ stopwatch > everyday.timers
 countdown > everyday.timers
 to do list > everyday.todos
 daily reminder > everyday.todos
+edit to do list > everyday.todos
 short warp > everyday.warp_alias
 /crypt > everyday.warp_alias
 rain > everyday.weather

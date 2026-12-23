@@ -296,4 +296,59 @@ class ItemPagesPageTest {
         }
         assertTrue(best < 8_000_000, best / 1000 + " µs");
     }
+
+    private static Page list(int slot, int rows, boolean opens) {
+        return Page.list(slot, "Place " + slot, "×" + rows, Tone.NEUTRAL, IntStream.range(0, rows).mapToObj(i ->
+                new ItemPages.Row(slot * 100 + i, "ROW_" + slot, "Thing " + i, "×64", "Spot " + i, "3h", Tone.WARNING,
+                        opens ? "Open place" : "")).toList(), opens ? "" : "You have it", "outline");
+    }
+
+    @Test
+    void aPlaceWithoutSlotsIsAListWhoseLinesArePressedOneByOne() {
+        open(480, 270, pages(List.of(list(1, 2, false), list(2, 4, true), full(3, Optional.of(Set.of(7))), unseen(4))));
+        assertEquals(page.pageRect(0).y(), page.pageRect(1).y(), "lists side by side");
+        assertTrue(page.pageRect(2).y() >= page.pageRect(1).bottom(), "pages of slots below them");
+        assertTrue(draw().stream().anyMatch(call -> call.contains("Spot 3")));
+        point(page.pageRect(1), 30, 12 + 20 + 5);
+        assertEquals("§bItem 2/1", page.tip().orElseThrow().name());
+        assertEquals("Click · Open place", page.hint());
+        assertEquals("Place 2, ×4. Thing 1 ×64, Spot 1, 3h. Enter: Open place", page.label());
+        click(page.pageRect(1), 140, 12 + 20 + 5);
+        click(page.pageRect(0), 30, 15);
+        click(page.pageRect(1), 30, 4);
+        assertEquals(List.of("press 201", "press 2"), asked, "the line, nothing, the title");
+        point(page.pageRect(1), 30, 4);
+        assertTrue(draw().stream().anyMatch(call -> call.contains("Click to outline")));
+        point(page.pageRect(0), 30, 15);
+        assertEquals("You have it", page.hint());
+    }
+
+    @Test
+    void theKeysGoLineByLineAndUpToATitleThatDoesSomething() {
+        open(480, 270, pages(List.of(list(1, 2, false), list(2, 40, true), full(3, Optional.of(Set.of(7))))));
+        key(Key.TAB);
+        assertEquals("§bItem 1/0", page.tip().orElseThrow().name());
+        key(Key.DOWN);
+        key(Key.RIGHT);
+        assertEquals("§bItem 2/1", page.tip().orElseThrow().name(), "the line beside it");
+        key(Key.UP);
+        key(Key.UP);
+        assertTrue(page.tip().isEmpty());
+        assertEquals("Place 2, ×40. Enter to outline", page.label());
+        key(Key.ENTER);
+        for (int i = 0; i < 40; i++) key(Key.DOWN);
+        assertEquals("§bItem 2/39", page.tip().orElseThrow().name());
+        Rect ring = page.keyRect().orElseThrow();
+        assertTrue(ring.y() > 24 && ring.bottom() <= 270, "a list longer than the view follows its line " + ring);
+        assertTrue(draw().stream().filter(call -> call.contains("ROW_2")).count() <= 13, "only lines in view");
+        key(Key.ENTER);
+        assertEquals(List.of("press 2", "press 239"), asked);
+        key(Key.DOWN);
+        assertEquals("§bItem 3/0", page.tip().orElseThrow().name());
+        key(Key.UP);
+        assertEquals("§bItem 1/1", page.tip().orElseThrow().name(), "the last line of the list above");
+        key(Key.UP);
+        key(Key.UP);
+        assertTrue(page.field().isFocused(), "a title that does nothing is no stop");
+    }
 }
