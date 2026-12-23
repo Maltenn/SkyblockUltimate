@@ -712,6 +712,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new PromptKeyGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new StorageGameTest(context, world, mod, this::check).run();
+            new WardrobeGameTest(context, world, mod, this::check).run();
             new SightGameTest(context, world, mod, this::check).run();
             new LeashGameTest(context, world, mod, this::check).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();

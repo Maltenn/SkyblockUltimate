@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages;
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import io.github.maltenn.skyblockultimate.features.items.StoragePage.Slot;
@@ -14,24 +18,33 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import java.util.stream.Collectors;
 
 /**
- * {@code /sbu storage}: every remembered page without opening one, all pages at first, then what the words
- * find or the inside of one page. A left click asks the platform to open the real page with one command.
+ * {@code /sbu storage}: every remembered page without opening one. Either all of them at once as item grids,
+ * where the words dim what they do not mean, or as a list: the pages, the results merged over pages, or the
+ * inside of one page. A left click asks the platform to open the real page with one command.
  */
 final class StorageMenu implements ClientMenus.Model {
     private static final int PAGE = 45;
     private static final int PLACES = 6;
     private static final long MINUTE = 60_000;
+    /** The button for the other view. */
+    private static final int VIEW = 53;
 
     private record Group(List<Hit> hits, long count, double worth, boolean named) {}
 
+    /** A page's items as pictures, kept until the page holds something else. */
+    private record Pictures(List<Slot> slots, List<ItemPages.Item> items) {}
+
     private final StorageStore store;
     private final StorageSearch finder;
+    private final Settings settings;
     private final LongSupplier clock;
     private final BooleanSupplier rift;
     private final Consumer<String> opened;
@@ -40,6 +53,8 @@ final class StorageMenu implements ClientMenus.Model {
     private final List<MenuItem> items = new ArrayList<>();
     private final Map<Integer, PageId> targets = new HashMap<>();
     private final Map<Integer, Runnable> actions = new HashMap<>();
+    private final Map<PageId, Pictures> pictures = new HashMap<>();
+    private Optional<ItemPages> all = Optional.empty();
     private String words;
     private PageId inside;
     private int offset;
@@ -53,10 +68,11 @@ final class StorageMenu implements ClientMenus.Model {
      * @param close closes the screen
      * @param closed told that it closed
      */
-    StorageMenu(StorageStore store, StorageSearch finder, LongSupplier clock, BooleanSupplier rift, String words,
-                Consumer<String> opened, Runnable close, Runnable closed) {
+    StorageMenu(StorageStore store, StorageSearch finder, Settings settings, LongSupplier clock, BooleanSupplier rift,
+                String words, Consumer<String> opened, Runnable close, Runnable closed) {
         this.store = store;
         this.finder = finder;
+        this.settings = settings;
         this.clock = clock;
         this.rift = rift;
         this.words = words;
@@ -67,10 +83,11 @@ final class StorageMenu implements ClientMenus.Model {
     }
 
     @Override public int rows() { return 6; }
-    @Override public String title() { return inside == null ? "Stored items" : inside.label(); }
+    @Override public String title() { return grid() ? "Storage" : inside == null ? "Stored items" : inside.label(); }
     @Override public long version() { return version; }
     @Override public List<MenuItem> items() { return List.copyOf(items); }
     @Override public Optional<String> searchText() { return Optional.of(words); }
+    @Override public Optional<ItemPages> pages() { return all; }
     @Override public void closed() { closed.run(); }
 
     @Override public void search(String text) {
@@ -98,10 +115,18 @@ final class StorageMenu implements ClientMenus.Model {
     @Override public void click(int slot, int button) {
         var action = button == 0 ? actions.get(slot) : null;
         if (action != null) action.run();
-        else if (targets.containsKey(slot) && inside == null && store.get(targets.get(slot)).isPresent()) {
+        else if (!grid() && targets.containsKey(slot) && inside == null && store.get(targets.get(slot)).isPresent()) {
             inside = targets.get(slot);
         } else return;
         render();
+    }
+
+    private boolean grid() { return settings.get(StorageBrowser.GRID); }
+
+    private void view(boolean grid) {
+        settings.set(StorageBrowser.GRID, grid);
+        inside = null;
+        offset = 0;
     }
 
     private void render() {
@@ -112,35 +137,113 @@ final class StorageMenu implements ClientMenus.Model {
         items.clear();
         targets.clear();
         actions.clear();
+        all = Optional.empty();
         if (inside != null && store.get(inside).isEmpty()) inside = null;
-        if (inside != null) inside(store.get(inside).get());
-        else if (words.isBlank()) pages();
+        if (grid()) all = Optional.of(everything());
+        else if (inside != null) inside(store.get(inside).get());
+        else if (words.isBlank()) icons();
         else results();
     }
 
-    /** Ender Chest, Backpacks and Rift Storage in rows of nine, as the Storage menu has them. */
-    private void pages() {
+    /** Every known page with its items, only those with a match while there are words; unopened ones last. */
+    private ItemPages everything() {
+        var pages = new ArrayList<ItemPages.Page>();
+        String summary;
+        if (words.isBlank()) {
+            store.pages().forEach(page -> pages.add(page(page, Optional.empty())));
+            summary = pages.isEmpty() ? "Nothing seen yet" : StoragePanel.pages(pages.size()) + " · "
+                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " free";
+        } else {
+            var found = finder.find(words.strip());
+            for (var hits : found.pages()) {
+                pages.add(page(store.get(hits.page()).orElseThrow(), Optional.of(hits.hits().stream()
+                        .map(hit -> hit.slot().index()).collect(Collectors.toSet()))));
+            }
+            double worth = found.hits().stream().mapToDouble(hit -> finder.worth(hit.slot()).orElse(0)).sum();
+            summary = found.isEmpty() ? "Not found" : Format.shortNumber(found.items()) + " in "
+                    + StoragePanel.pages(found.pages().size()) + (worth > 0 ? " · " + Format.coins(worth) : "");
+            if (store.namesOnly() > 0) summary += " · " + StoragePanel.pages(store.namesOnly()) + " by name only";
+        }
+        if (!store.unseen().isEmpty()) summary += " · " + store.unseen().size() + " never opened";
+        for (var id : store.unseen()) {
+            targets.put(place(id), id);
+            pages.add(new ItemPages.Page(place(id), id.label(), "Never opened", Tone.NEUTRAL, 0, List.of(),
+                    Optional.empty(), closed(id)));
+        }
+        actions.put(VIEW, () -> view(false));
+        return new ItemPages(summary, words.isBlank() ? "Open your storage once" : "Not found", pages,
+                Optional.of(new ItemPages.Action(VIEW, "List")));
+    }
+
+    private ItemPages.Page page(StoragePage page, Optional<Set<Integer>> found) {
+        var id = page.id();
+        targets.put(place(id), id);
+        var known = pictures.get(id);
+        if (known == null || known.slots != page.slots()) {
+            known = new Pictures(page.slots(), List.copyOf(page.slots().stream()
+                    .map(slot -> new ItemPages.Item(slot.index(), slot.icon(), slot.count())).toList()));
+            pictures.put(id, known);
+        }
+        long age = Math.max(0, drawnAt - page.seenMillis());
+        String about = found.map(places -> places.size() + " found")
+                .orElseGet(() -> page.full() ? "Full" : page.free() + " free");
+        return new ItemPages.Page(place(id), id.label(), about + " · " + StorageCard.age(age),
+                age > StorageBrowser.stale(settings) ? Tone.WARNING : Tone.NEUTRAL, page.size(), known.items, found,
+                closed(id));
+    }
+
+    /** Why no press opens it, or nothing. */
+    private String closed(PageId id) {
+        return id.open().isPresent() && !drawnRift ? "" : id.kind() == Kind.RIFT ? "Opens in the Rift" : "Not from the Rift";
+    }
+
+    @Override public Optional<ItemTip> tip(int page, int place) {
+        return Optional.ofNullable(targets.get(page)).flatMap(store::get)
+                .flatMap(at -> at.slots().stream().filter(slot -> slot.index() == place).findFirst())
+                .map(slot -> new ItemTip(slot.icon(), slot.title(), lore(slot)));
+    }
+
+    /** What the item says, and what it is worth. */
+    private List<String> lore(Slot slot) {
+        var lore = new ArrayList<>(slot.lore());
+        finder.worth(slot).ifPresent(worth -> {
+            lore.add("");
+            lore.add("§7Worth §6" + Format.coins(worth));
+        });
+        return lore;
+    }
+
+    /** Its place in the list: Ender Chest, Backpacks and Rift Storage in rows of nine, as the Storage menu has them. */
+    private static int place(PageId id) {
+        return id.number() - 1 + switch (id.kind()) {
+            case ENDER -> 0;
+            case BACKPACK -> 9;
+            case RIFT -> 27;
+        };
+    }
+
+    /** One picture a page. */
+    private void icons() {
         var known = new TreeMap<PageId, Optional<StoragePage>>();
         store.unseen().forEach(id -> known.put(id, Optional.empty()));
         store.pages().forEach(page -> known.put(page.id(), Optional.of(page)));
         known.forEach((id, page) -> {
-            int row = switch (id.kind()) {
-                case ENDER -> 0;
-                case BACKPACK -> 9;
-                case RIFT -> 27;
-            };
             var lore = new ArrayList<>(grey(StoragePanel.about(page, id, drawnAt, false)));
             lore.add("");
             hints(lore, id, page.isPresent());
             String icon = StoragePanel.icon(page, id);
             boolean plain = icon.startsWith("minecraft:");
-            items.add(new MenuItem(row + id.number() - 1, plain ? icon : "minecraft:chest",
+            items.add(new MenuItem(place(id), plain ? icon : "minecraft:chest",
                     plain ? Optional.empty() : Optional.of(icon), id.number(), "§f" + id.label(), lore));
-            targets.put(row + id.number() - 1, id);
+            targets.put(place(id), id);
         });
-        if (known.isEmpty()) button(22, "paper", "§fNothing seen yet", List.of("§7Open your storage once"), null);
-        else about(List.of("§7" + StoragePanel.pages(store.pages().size()) + " · "
-                + store.pages().stream().mapToInt(StoragePage::free).sum() + " slots free"));
+        if (known.isEmpty()) {
+            button(22, "paper", "§fNothing seen yet", List.of("§7Open your storage once"), null);
+            everyPage();
+        } else {
+            about(List.of("§7" + StoragePanel.pages(store.pages().size()) + " · "
+                    + store.pages().stream().mapToInt(StoragePage::free).sum() + " slots free"));
+        }
     }
 
     private void hints(List<String> lore, PageId id, boolean seen) {
@@ -204,12 +307,7 @@ final class StorageMenu implements ClientMenus.Model {
 
     private void inside(StoragePage page) {
         for (Slot slot : page.slots()) {
-            var lore = new ArrayList<>(slot.lore());
-            finder.worth(slot).ifPresent(worth -> {
-                lore.add("");
-                lore.add("§7Worth §6" + Format.coins(worth));
-            });
-            item(slot.index(), slot, slot.count(), slot.title(), lore);
+            item(slot.index(), slot, slot.count(), slot.title(), lore(slot));
         }
         var all = store.pages().stream().map(StoragePage::id).toList();
         int at = all.indexOf(page.id());
@@ -231,6 +329,11 @@ final class StorageMenu implements ClientMenus.Model {
         if (!store.unseen().isEmpty()) lore.add("§6" + StoragePanel.pages(store.unseen().size()) + " never opened");
         if (store.namesOnly() > 0) lore.add("§6" + StoragePanel.pages(store.namesOnly()) + " known by names only");
         button(49, "clock", "§fAs last seen", lore, null);
+        everyPage();
+    }
+
+    private void everyPage() {
+        button(VIEW, "ender_chest", "§fEvery page at once", List.of(), () -> view(true));
     }
 
     private static List<String> grey(List<String> lines) {

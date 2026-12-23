@@ -12,7 +12,7 @@ braid, Elementa, Skyblocker's `PositionRule`, Odin and SBA were studied for idea
 
 | Layer | What lives there |
 | --- | --- |
-| `api/ui` | What features describe: `Element` (text, box, row/column flow, flex, stack, bar, item icon, spacer), `Span`, `ColorRef` (fixed colour or theme token), `ThemeTokens`, `Anchor`, `Rect`, `Size`, `Insets`, `BoxStyle`, `TextShadow`, `Align` |
+| `api/ui` | What features describe: `Element` (text, box, row/column flow, flex, stack, bar, item icon, worn set, spacer), `Span`, `ColorRef` (fixed colour or theme token), `ThemeTokens`, `Anchor`, `Rect`, `Size`, `Insets`, `BoxStyle`, `TextShadow`, `Align` |
 | `api/hud` | `Hud` (the service), `HudWidget` (id, name, settings link, default placement, content function, preview values), `Placement` (target + two anchors + offset + scale), `VanillaElement` |
 | `api/value` | `ValueReader`, which `Values` now extends; HUD content functions read values through it |
 | `core/ui` | Layout (`ElementLayout`, `Constraints`, `LayoutNode`), `DrawList`, the `Painter` and `TextMeasurer` interfaces, themes (`Theme`, `Themes`, `ThemeCodec`), `LegacyText` (§ codes to spans), `TextCanvas` (ASCII painter for tests) |
@@ -27,6 +27,23 @@ Features see only `api`. Everything that can be tested without the game is in `c
 tests; only the drawing calls and input plumbing are left for `platform`.
 
 Experimental `api.text.DisplayMasks` applies equal-length replacements to display copies of sidebar, Tab, chat and local output. `ChatFilter` runs earlier. The platform wraps a temporary chat message and refreshes scrollback from originals when masks change. Own mask and overlay registrations through the feature context.
+
+## Armor on the player's model
+
+`Ui.worn(pieces)` (`Element.WornSet`) shows four `WornPiece`s on the player's own model. A piece is a
+SkyBlock id plus an optional `WornPiece.Look`, an opaque copy of the real item that only `platform` can
+read; get it from the `WornLooks` service while the menu is open (`menuSlot(slot, id)`), and keep it as
+long as the game runs. Without a look the piece is drawn from the item list. `WornLooks.available()` is
+false where there is no model (tests, tools): show icons then. A `Painter` that cannot draw the model
+draws the icons.
+
+`platform/ui/WornFigure` builds a render state of its own (the player's skin and layers, a fixed pose)
+and never touches the player. It is rebuilt only when the pieces, the skin or the world change, and
+costs one entity draw per frame. The game has one texture for entities in the GUI, so a second set in the
+same frame would show the wrong armor: show one at a time.
+
+A row of a menu panel can open a card beside the menu: return `PanelPart.card(shift -> ...)` from the
+panel's `PartProvider`. It shares its place with the card of a hovered slot.
 
 ## How a feature shows a HUD widget
 
@@ -441,7 +458,13 @@ The vanilla container skin applies as configured. These screens bypass live menu
 and have no server inventory actions. A model that returns `searchText()` gets a search box above
 the menu and hears each change through `search(text)`. A model that returns `command(slot)` lets a left
 click there send that one command: the platform checks it like a menu button, sends it through the shared
-rate limit, calls `sent(slot)` and closes the screen.
+rate limit, calls `sent(slot)` and closes the screen. A model that returns `pages()` (`ItemPages`) is shown as many
+item grids in one scrolling sheet instead of a chest, with the same search, clicks and commands; `tip(page, place)`
+is asked for the item pointed at. The sheet is `core.item.ItemPagesPage`: it lays out only when the pages or the
+window change, records only pages in view, and draws one kind of thing after the other (wells, icons, veils,
+numbers) with a new `Painter.layer()` every three pages, because the game compares every element with those before it
+on its layer. An item id may name a
+stand-in after a bar (`NEW_SWORD|minecraft:iron_sword`).
 
 Experimental `api.item.MenuSearch` gives features the words in the search box over menus and the same
 reading of words for items they remember. Panels are asked again when the words change.

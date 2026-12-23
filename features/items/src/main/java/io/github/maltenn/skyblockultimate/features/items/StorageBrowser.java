@@ -31,6 +31,8 @@ import java.util.Locale;
 public final class StorageBrowser implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle("items.storage.panel", true);
     public static final Setting<Boolean> BUTTONS = Setting.toggle("items.storage.buttons", true);
+    /** What {@code /sbu storage} opens with: every page's items, or the list of pages and results. */
+    public static final Setting<Boolean> GRID = Setting.toggle("items.storage.grid", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.storage.rows", 8, 4, 16);
     private static final long HOUR = 3_600_000L;
     private static final int SUGGESTIONS = 20;
@@ -68,13 +70,18 @@ public final class StorageBrowser implements Feature {
         String title = contents.menu().map(Menu::title).orElse("");
         var open = StorageLayout.page(title).orElse(null);
         if (!store.ready() || open == null && !StorageLayout.overview(title)) return panel.empty();
-        panel.at(open, rift(), clock.millis(), settings.get(StoragePreview.STALE_HOURS) * HOUR);
+        panel.at(open, rift(), clock.millis(), stale(settings));
         String words = search.query();
         if (!words.isEmpty()) {
             return settings.get(PANEL) ? panel.found(finder.find(words), settings.get(ROWS).intValue()) : panel.empty();
         }
         // The Storage menu is itself a button for each page.
         return open != null && settings.get(BUTTONS) ? panel.buttons() : panel.empty();
+    }
+
+    /** From this age on a page's reading is old. */
+    static long stale(Settings settings) {
+        return settings.get(StoragePreview.STALE_HOURS) * HOUR;
     }
 
     private boolean rift() {
@@ -86,8 +93,8 @@ public final class StorageBrowser implements Feature {
         // Let the chat finish closing before the screen opens.
         context.scheduler().after(1, () -> {
             if (screen != null || !store.ready()) return;
-            var menu = new StorageMenu(store, finder, clock::millis, this::rift, words, search::show, this::close,
-                    () -> screen = null);
+            var menu = new StorageMenu(store, finder, settings, clock::millis, this::rift, words, search::show,
+                    this::close, () -> screen = null);
             context.service(ClientMenus.class).open(context.featureId(), menu).ifPresent(handle -> screen = handle);
         });
         return "";

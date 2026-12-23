@@ -111,6 +111,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
@@ -582,6 +583,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.values().get(DisplayMasks.STREAMER).orElse(false),
                 hud.clock()::reducedMotion);
         hud.painter().setSeenSkins(itemHooks.bridge().skins());
+        services.setWornLooks(new io.github.maltenn.skyblockultimate.api.item.WornLooks() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.ui.WornPiece.Look> menuSlot(int slot, String skyblockId) {
+                var player = Minecraft.getInstance().player;
+                if (player == null || slot < 0 || slot >= player.containerMenu.slots.size()) return Optional.empty();
+                var from = player.containerMenu.getSlot(slot);
+                if (from.container instanceof net.minecraft.world.entity.player.Inventory) return Optional.empty();
+                return itemHooks.bridge().read(from.getItem()).filter(item -> item.id().equals(skyblockId))
+                        .map(item -> MinecraftPainter.look(from.getItem()));
+            }
+        });
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;
             if (player == null) return false;

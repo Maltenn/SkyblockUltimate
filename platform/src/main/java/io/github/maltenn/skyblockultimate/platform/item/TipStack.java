@@ -11,11 +11,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 
 /** A stack that looks like a remembered item. It has no SkyBlock id, so nothing prices or protects it. */
-final class TipStack {
+public final class TipStack {
     private TipStack() {
     }
 
-    static ItemStack of(ItemTip tip, ItemStack picture) {
+    public static ItemStack of(ItemTip tip, ItemStack picture) {
         ItemStack stack = picture.isEmpty() ? new ItemStack(Items.PAPER) : picture.copyWithCount(1);
         stack.remove(DataComponents.ATTRIBUTE_MODIFIERS); // the lore already says what the item does
         stack.set(DataComponents.CUSTOM_NAME, line(tip.name()));

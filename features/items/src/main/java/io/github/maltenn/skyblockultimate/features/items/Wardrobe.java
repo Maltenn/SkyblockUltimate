@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
 import java.util.*;
@@ -28,6 +29,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true).more();
     public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false);
     public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
+    public static final Setting<Boolean> MODEL = Setting.toggle(ID + ".model", true);
     public static final Setting<Boolean> STATS = Setting.toggle(ID + ".stats", true).more();
     public static final Setting<Boolean> VALUES = Setting.toggle(ID + ".values", true);
     public static final Setting<Boolean> PAGE_BUTTONS = Setting.toggle(ID + ".page_buttons", true);
@@ -41,7 +43,12 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
     private static final List<ValueKey<SkyblockItem>> ARMOR_KEYS =
             List.of(ARMOR_HELMET, ARMOR_CHESTPLATE, ARMOR_LEGGINGS, ARMOR_BOOTS);
 
+    /** What the pieces of each armor set look like, by set number: only as the game sent them, so never saved. */
+    private static final Kept<Map<Integer, List<WornPiece>>> SEEN = new Kept<>(HashMap::new);
+
     private Settings settings;
+    private WornLooks looks;
+    private Map<Element, WardrobeBook.StoredSet> rows = Map.of();
     private Values values;
     private Tracker tracker;
     private Triggers triggers;
@@ -71,6 +78,8 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
+        looks = context.service(WornLooks.class);
+        SEEN.open(context);
         upgrades = ItemValue.upgrades(context);
         controls = context.service(MenuButtons.class);
         sets = context.own(values.publish(SETS));
@@ -107,12 +116,15 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
         }
         context.own(settings.onChange(PANEL_ROWS, ignored -> invalidate()));
         panels = context.service(MenuPanels.class);
+        for (var setting : List.of(HOVER, MODEL, STATS, VALUES)) {
+            context.own(settings.onChange(setting, ignored -> panels.refresh())); // the card under the pointer follows
+        }
         context.own(this::closeHover);
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         context.own(settings.onChange(ItemValue.STARS, ignored -> priced = null));
         context.on(PricesUpdated.class, ignored -> priced = null);
         context.service(SkyblockState.class).menu().ifPresent(this::read);
-        context.own(panels.add(context.featureId(), this::panel));
+        context.own(panels.add(context.featureId(), this::panel, this::part));
         context.own(controls.add(context.featureId(), this));
     }
 
@@ -221,16 +233,55 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
             hoverRegistration = panels.addHover(Id.of(ID), this::hover);
             priced = contents.items();
             book.enrich(kind, current, contents, this::estimate);
+            see();
             changed();
         }
-        if (panel == null) panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings);
+        if (panel == null) {
+            rows = new IdentityHashMap<>();
+            panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings, rows);
+        }
         return panel;
+    }
+
+    /** Notes how the armor on this page looks. */
+    private void see() {
+        if (kind != ARMOR || !looks.available()) return;
+        for (int col = 0; col < WardrobeBook.WIDTH; col++) {
+            var set = book.column(kind, col);
+            if (set == null) continue;
+            List<WornPiece> worn = new ArrayList<>();
+            for (var piece : set.pieces()) {
+                int slot = col + WardrobeBook.WIDTH * worn.size();
+                worn.add(piece.empty() ? WornPiece.NONE
+                        : new WornPiece(piece.skyblockId(), looks.menuSlot(slot, piece.skyblockId())));
+            }
+            SEEN.of(values).put(set.number(), worn);
+        }
+    }
+
+    /** The set to draw on the player's model, or empty for icons. A set not seen since the start is drawn from the item list. */
+    private List<WornPiece> worn(WardrobeBook.StoredSet set) {
+        if (kind != ARMOR || set == null || !settings.get(MODEL) || !looks.available()) return List.of();
+        var seen = SEEN.of(values).get(set.number());
+        var ids = set.pieces().stream().map(WardrobeBook.Piece::skyblockId).toList();
+        return seen != null && seen.stream().map(WornPiece::itemId).toList().equals(ids) ? seen
+                : ids.stream().map(id -> new WornPiece(id, Optional.empty())).toList();
+    }
+
+    private Optional<PanelPart> part(Element element) {
+        var set = rows.get(element);
+        return set == null || !set.usable() || !settings.get(HOVER) ? Optional.empty()
+                : Optional.of(PanelPart.card(shift -> card(set, shift)));
+    }
+
+    private Element card(WardrobeBook.StoredSet set, boolean shift) {
+        return WardrobePanel.hover(set, book.equipped(kind), shift, settings, worn(set));
     }
 
     Element hover(Menu menu, MenuItem item, boolean shift) {
         if (!menu.equals(current) || item.slot() < 0 || item.slot() >= WardrobeBook.NAV) return Element.EMPTY;
         var set = book.column(kind, item.slot() % WardrobeBook.WIDTH);
-        return WardrobePanel.hover(set, book.equipped(kind), shift, settings);
+        return card(set, shift);
     }
 
     @Override public String layout() { return "side"; }

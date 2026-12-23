@@ -1,0 +1,219 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemPages;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages.Item;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages.Page;
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.Modifiers;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+class ItemPagesPageTest {
+    private final List<String> asked = new ArrayList<>();
+    private final AnimationClock clock = new AnimationClock();
+    private ItemPagesPage page;
+    private UiRoot root;
+
+    private void open(float width, float height, ItemPages pages) {
+        clock.setReducedMotion(true);
+        page = new ItemPagesPage(new ItemPagesPage.Source() {
+            @Override public void press(int slot) { asked.add("press " + slot); }
+            @Override public void search(String words) { asked.add("search " + words); }
+            @Override public Optional<ItemTip> tip(int at, int place) {
+                return Optional.of(new ItemTip("DIAMOND", "§bItem " + at + "/" + place, List.of()));
+            }
+        }, pages, "");
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock,
+                new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, width, height));
+        draw();
+        root.focus(page.field());
+    }
+
+    private static Page full(int slot, Optional<Set<Integer>> found) {
+        return new Page(slot, "Page " + slot, "Full · 2h", Tone.NEUTRAL, 45,
+                IntStream.range(0, 45).mapToObj(i -> new Item(i, "ITEM_" + slot, 64)).toList(), found, "");
+    }
+
+    private static Page unseen(int slot) {
+        return new Page(slot, "Page " + slot, "Never opened", Tone.NEUTRAL, 0, List.of(), Optional.empty(), "");
+    }
+
+    private static ItemPages pages(List<Page> pages) {
+        return new ItemPages(pages.size() + " pages", "Nothing", pages, Optional.of(new ItemPages.Action(99, "List")));
+    }
+
+    private static ItemPages storage(int count) {
+        return pages(IntStream.range(0, count).mapToObj(slot -> full(slot, Optional.empty())).toList());
+    }
+
+    private List<String> draw() {
+        var painter = new RecordingPainter();
+        root.render(painter);
+        return painter.calls;
+    }
+
+    private void point(Rect at, float x, float y) {
+        root.pointerMove(new PointerEvent(at.x() + x, at.y() + y, -1, 0));
+        draw();
+    }
+
+    private void click(Rect at, float x, float y) {
+        var event = new PointerEvent(at.x() + x, at.y() + y, PointerEvent.LEFT, 0);
+        root.pointerDown(event);
+        root.pointerUp(event);
+    }
+
+    private void key(Key key) {
+        root.key(new KeyEvent(key, 0));
+        draw();
+    }
+
+    private long icons() {
+        return draw().stream().filter(call -> call.contains("ITEM_")).count();
+    }
+
+    @Test
+    void everyPageFitsAndNoneOverlapsOnEveryScreen() {
+        for (float[] size : new float[][] {{480, 270}, {640, 360}, {960, 540}, {1920, 1080}, {320, 240}}) {
+            var list = new ArrayList<>(IntStream.range(0, 27).mapToObj(slot -> full(slot, Optional.empty())).toList());
+            list.add(unseen(27));
+            list.add(unseen(28));
+            open(size[0], size[1], pages(list));
+            for (int i = 0; i < list.size(); i++) {
+                Rect at = page.pageRect(i);
+                assertTrue(at.x() >= 0 && at.right() <= size[0], size[0] + " " + at);
+                for (int j = 0; j < i; j++) assertFalse(page.pageRect(j).intersects(at), i + " on " + j);
+            }
+        }
+    }
+
+    @Test
+    void threePagesSideBySideAt480By270AndOnlyThoseInViewAreDrawn() {
+        open(480, 270, storage(27));
+        assertEquals(page.pageRect(0).y(), page.pageRect(2).y());
+        assertTrue(page.pageRect(3).y() > page.pageRect(0).y());
+        assertTrue(icons() >= 7 * 45 - 9 * 9 && icons() <= 9 * 45, icons() + " icons");
+        assertEquals(0, draw().stream().filter(call -> call.contains("ITEM_26")).count());
+        root.scroll(240, 150, -1000);
+        assertTrue(draw().stream().anyMatch(call -> call.contains("ITEM_26")));
+        assertTrue(page.pageRect(26).bottom() <= 270);
+    }
+
+    @Test
+    void aStillScreenIsNotRecordedAgain() {
+        open(960, 540, storage(27));
+        int paints = root.paintCount();
+        for (int i = 0; i < 10; i++) draw();
+        point(page.pageRect(0), 20, 20);
+        int hovered = root.paintCount();
+        point(page.pageRect(0), 21, 21);
+        assertEquals(hovered, root.paintCount(), "the same slot");
+        assertTrue(hovered <= paints + 2, paints + " to " + hovered);
+    }
+
+    @Test
+    void pointingShowsTheTipAndAPressOpensThePage() {
+        open(480, 270, storage(5));
+        point(page.pageRect(1), 16 * 2 + 5, 12 + 16 + 5);
+        assertEquals("§bItem 1/11", page.tip().orElseThrow().name());
+        assertTrue(page.keyRect().isEmpty());
+        assertEquals("Page 1, Full, 2h. Slot 12, 64 Item 1/11. Enter opens the page", page.label());
+        assertTrue(asked.isEmpty(), "nothing by itself");
+        click(page.pageRect(1), 40, 40);
+        assertEquals(List.of("press 1"), asked);
+        point(page.pageRect(0), 3, 3);
+        assertTrue(page.tip().isEmpty(), "the title line has no item");
+    }
+
+    @Test
+    void aPageThatCannotOpenIgnoresThePress() {
+        var closed = new Page(3, "Rift Storage 1", "44 free · 1d", Tone.WARNING, 45, List.of(new Item(0, "DIAMOND", 1)),
+                Optional.empty(), "Opens in the Rift");
+        open(480, 270, pages(List.of(closed)));
+        click(page.pageRect(0), 5, 20);
+        assertTrue(asked.isEmpty());
+        point(page.pageRect(0), 5, 20);
+        assertTrue(draw().stream().anyMatch(call -> call.contains("Opens in the Rift")));
+    }
+
+    @Test
+    void theKeysReachEverySlotTheSearchAndTheButton() {
+        open(480, 270, storage(27));
+        root.typed('a');
+        assertEquals(List.of("search a"), asked);
+        key(Key.TAB);
+        assertEquals("§bItem 0/0", page.tip().orElseThrow().name());
+        assertTrue(page.keyRect().isPresent());
+        key(Key.DOWN);
+        key(Key.RIGHT);
+        assertEquals("§bItem 0/10", page.tip().orElseThrow().name());
+        for (int i = 0; i < 8; i++) key(Key.RIGHT);
+        assertEquals("§bItem 1/9", page.tip().orElseThrow().name(), "over the edge into the next page");
+        for (int i = 0; i < 4; i++) key(Key.DOWN);
+        assertEquals("§bItem 4/0", page.tip().orElseThrow().name(), "and into the one below");
+        key(Key.UP);
+        assertEquals("§bItem 1/36", page.tip().orElseThrow().name());
+        key(Key.END);
+        assertTrue(page.scroll() > 0, "it stays in view");
+        assertTrue(page.pageRect(26).bottom() <= 270);
+        key(Key.ENTER);
+        assertEquals("press 26", asked.getLast());
+        root.typed('b');
+        assertEquals("search ab", asked.getLast());
+        root.key(new KeyEvent(Key.TAB, Modifiers.SHIFT));
+        key(Key.ENTER);
+        assertEquals("press 99", asked.getLast());
+    }
+
+    @Test
+    void searchingDimsTheRestAndTheKeysStartAtTheMatch() {
+        open(480, 270, storage(27));
+        long veils = draw().stream().filter(call -> call.matches("fill .* 16x16 #C0.*")).count();
+        page.show(pages(List.of(full(4, Optional.of(Set.of(7, 20))), unseen(9))));
+        assertEquals(43, draw().stream().filter(call -> call.matches("fill .* 16x16 #C0.*")).count() - veils);
+        key(Key.ENTER);
+        assertEquals("§bItem 4/7", page.tip().orElseThrow().name());
+        page.show(storage(27));
+        draw();
+        assertEquals("§bItem 4/7", page.tip().orElseThrow().name(), "the same page, wherever it is now");
+        page.show(pages(List.of()));
+        assertTrue(draw().stream().anyMatch(call -> call.contains("Nothing")));
+        key(Key.DOWN);
+        key(Key.TAB);
+    }
+
+    @Test
+    void recordingAFullScreenIsCheap() {
+        open(1920, 1080, storage(27));
+        assertEquals(27 * 45, icons());
+        long best = Long.MAX_VALUE;
+        for (int i = 0; i < 60; i++) {
+            page.repaint();
+            long begin = System.nanoTime();
+            root.render(new RecordingPainter());
+            best = Math.min(best, System.nanoTime() - begin);
+        }
+        assertTrue(best < 8_000_000, best / 1000 + " µs");
+    }
+}

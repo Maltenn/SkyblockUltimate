@@ -80,6 +80,7 @@ final class HudCards {
             case Element.Flow f -> f.children().forEach(c -> inline(c, line));
             case Element.Stack s -> s.children().forEach(c -> inline(c, line));
             case Element.Bar _, Element.Ring _ -> line.append("—");
+            case Element.WornSet set -> line.append("[worn set] ");
             case Element.ItemIcon i -> line.append('[').append(i.itemId()).append("] ");
             case Element.Spacer _ -> line.append("  ");
             case Element.Empty _ -> { }

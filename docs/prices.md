@@ -176,7 +176,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". It steps aside where Accessories, Wardrobe overview or Minion storage show a card (`every_menu` keeps it). Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
-| [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
+| [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `model`, `stats`, `values`, `page_buttons`, `worn_check` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; initials of three letters or more stand for a name (`aotv`, `hpb`); a number is the level of the word before it (`sharpness 7` or `sharp vii` finds Sharpness VII only); `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
@@ -387,6 +387,17 @@ Hold Shift for all stats. Signed lore values already include bonuses. NPC valuat
 Ironman, Stranded and Bingo. A trailing + means a partial estimate. A lone + means no quote.
 Revisit other pages to refresh stored prices.
 
+The card shows your own character in the armor (#1161, `model`, on): your skin and skin layers, leather
+dye, trims, head skins and glint, as the game sent them. The set's name stands in the title and its
+pieces are "Helmet", "Boots", also with icons; pieces of different sets keep their own names. Point at
+a row of the side list to see that set the same way, also one on another page. Each armor set seen since
+the game started keeps its real look, across warps too; a set only known from an earlier start is drawn
+from the item list, without its dye and trim, until you open its page. Equipment does not show on a
+character, so Equipment Sets keep their icons, as does a set with an item the game cannot draw. The
+model is a picture: nothing is equipped and nothing is sent. `performance.armor` does not strip it.
+
+At GUI scale 4 on a 1080p screen the side list may find no room (#1130); the hover card fits.
+
 Armor page buttons use the platform rate limit. One deliberate left click sends at most one
 `wd <n>`. The current page sends nothing. Nothing clicks a menu slot or moves gear.
 Equipment Sets has no known page command.
@@ -399,13 +410,13 @@ appears only for a partial match. Zero and unknown readings stay absent.
 `wardrobe.worn_changed` reports `from`, `to` and `label` between known sets, ignoring
 intermediate mixes and establishing a fresh baseline after activation, profile or island changes.
 
-Under `items.wardrobe`, `panel`, `hide_empty`, `hide_locked`, `hover`, `stats`, `values`,
+Under `items.wardrobe`, `panel`, `hide_empty`, `hide_locked`, `hover`, `model`, `stats`, `values`,
 `page_buttons` and `worn_check` default on. `panel_rows` defaults to 12 (4–27).
 `favourites_first` defaults off and uses `items.loadouts.favourites.armor` and
 `items.loadouts.favourites.equipment`.
 
 **Not verified yet.** Check direct page commands, Empty and Locked names, Equipment Sets contents,
-price and stat accuracy, hand swaps and tooltip clearance in the Hub wardrobe playtest.
+price and stat accuracy, custom heads on the model, hand swaps and tooltip clearance in the Hub wardrobe playtest.
 
 ## Equipment beside the inventory (#445, `items.equipment`)
 
@@ -1952,16 +1963,28 @@ Storage menu lists that nobody has looked into, so "Not found" is never more cer
 menu: amber means full, pale means never opened. The Storage menu itself gets no buttons, since its icons are
 the buttons.
 
-**`/sbu storage [words]`** shows the same from anywhere: all pages, results merged over pages with the count and
-age for each place, or the inside of one page (right click). A left click opens the page with the most of it and
-leaves the words in the search box, so the item is outlined there. Names in your storage are suggested.
+**`/sbu storage [words]`** shows every page at once from anywhere: one scrolling view with each Ender Chest page,
+backpack and Rift Storage page as its real item grid, with its free slots and age (amber from
+`items.storage_preview.stale_hours` on). Pages never opened stand at the end as a title line that says so, also
+while searching, since the item could be in one. Typing searches: pages without a match go, the other items on the
+rest are dimmed. Pointing at an item shows its tooltip with its worth. A press on a page opens it and leaves the
+words in the search box, so the item is outlined there. Names in your storage are suggested.
+
+Three pages stand side by side at 480 x 270 (GUI scale 4 at 1920 x 1080), five at scale 2, and all 27 are in view
+at scale 1. Keys: type to search, Tab, Down or Enter goes to the first match, Tab to the next page, arrows from slot to slot, Enter opens the page, Shift+Tab goes back to the box and the
+button, Page Up and Down scroll, Escape closes. The narrator reads the page, the slot and the item.
+
+**List** (the button beside the search box, remembered as `items.storage.grid`) shows the results merged over pages
+instead, with the count and age for each place, or the inside of one page (right click). There a left click opens the
+page with the most of it. *Every page at once* switches back.
 
 One press sends one command, `/enderchest <n>` or `/backpack <n>`, through the shared sender. No menu slot is ever
-clicked. Rift Storage has no known command and the Rift allows none of the others: there a left click looks inside
-the remembered page instead. The words are those of the search box: see `items.search` above.
+clicked. Rift Storage has no known command and the Rift allows none of the others: there a page says so when it is
+pointed at, and in the list a left click looks inside the remembered page instead. The words are those of the search box: see `items.search` above.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
+| `items.storage.grid` | on | `/sbu storage` shows every page at once; off: the list |
 | `items.storage.panel` | on | What the search box finds, beside the menu |
 | `items.storage.buttons` | on | Page buttons beside an open page |
 | `items.storage.rows` | 8 (4 to 16) | Lines of pages and items at most |

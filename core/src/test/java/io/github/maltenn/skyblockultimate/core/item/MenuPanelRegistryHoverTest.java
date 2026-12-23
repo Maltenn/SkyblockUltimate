@@ -41,6 +41,36 @@ class MenuPanelRegistryHoverTest {
     }
 
     @Test
+    void aRowsCardIsBuiltOnceAndGivesWayToASlots() {
+        var row = new Element.Spacer(30, 10);
+        panels.add(owner, contents -> row, element -> element == row ? Optional.of(PanelPart.card(shift -> {
+            calls++;
+            return new Element.Spacer(shift ? 40 : 20, 20);
+        })) : Optional.empty());
+        panels.addHover(owner, (m, i, s) -> new Element.Spacer(16, 16));
+        panels.update(new MenuContents(Optional.empty(), List.of()), Themes.MODERN, layout);
+        var part = panels.partAt(5, 5).orElseThrow();
+        assertEquals(new Size(20, 20), panels.card(part, false, Themes.MODERN, layout));
+        assertEquals(new Size(20, 20), panels.card(part, false, Themes.MODERN, layout));
+        assertEquals(1, calls);
+        assertEquals(new Size(40, 20), panels.card(part, true, Themes.MODERN, layout));
+        assertEquals(new Size(16, 16), hover(9));
+        assertEquals(new Size(20, 20), panels.card(part, false, Themes.MODERN, layout));
+        assertEquals(new Size(16, 16), hover(9));
+        assertEquals(new Size(0, 0), panels.card(new PanelPart(Optional.empty(), Optional.empty()), false, Themes.MODERN, layout));
+    }
+
+    @Test
+    void aBrokenCardIsReportedToItsOwner() {
+        panels.add(owner, contents -> new Element.Spacer(30, 10), element -> Optional.of(PanelPart.card(shift -> {
+            throw new IllegalStateException();
+        })));
+        panels.update(new MenuContents(Optional.empty(), List.of()), Themes.MODERN, layout);
+        assertEquals(Size.ZERO, panels.card(panels.partAt(5, 5).orElseThrow(), false, Themes.MODERN, layout));
+        assertEquals(List.of("menu panel card"), errors);
+    }
+
+    @Test
     void cachesFirstAnswerUntilSlotOrRefreshChanges() {
         panels.addHover(owner, (m, i, s) -> Element.EMPTY);
         panels.addHover(owner, (m, i, s) -> {

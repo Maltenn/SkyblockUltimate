@@ -893,6 +893,7 @@
           "todo": [
             "Type /wardrobe and visit every page once",
             "Hover a set's dye and one of its pieces",
+            "Point at another page's set in the side list",
             "Click page button 2, then 1",
             "Equip a different set, close, reopen",
             "Swap one armor piece by hand, then put it back",
@@ -903,6 +904,7 @@
             "All sets on all pages have the right icons and number",
             "Values look right (NPC prices on Ironman)",
             "Hover card stats and +/− match the sets",
+            "The card's model wears the hovered set, dye and trim too",
             "Page buttons open the right page with wd <page>",
             "Equipped set highlighted after reopening",
             "Worn set and mixed state right after the hand swap",

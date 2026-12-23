@@ -35,7 +35,11 @@ public final class MenuPanelRegistry implements MenuPanels {
     private record Entry(Id owner, Provider provider, PartProvider parts) {
     }
 
-    private record Part(Rect area, PanelPart part) {
+    private static final Id CARD = Id.of("core.menu_panels");
+    /** The part whose card {@link #hoverList} holds, or null. */
+    private PanelPart cardPart;
+
+    private record Part(Id owner, Rect area, PanelPart part) {
     }
 
     private List<Part> parts = List.of();
@@ -112,6 +116,7 @@ public final class MenuPanelRegistry implements MenuPanels {
             return hoverSize;
         }
         hoverItem = hovered;
+        cardPart = null;
         hoverTitle = menu.title();
         hoverShift = shiftDown;
         hoverTheme = theme;
@@ -131,6 +136,37 @@ public final class MenuPanelRegistry implements MenuPanels {
             }
         }
         return hoverSize;
+    }
+
+    /** Lays out the card of the part under the pointer; draw it with {@link #hoverDrawList}. Zero for none. */
+    public Size card(PanelPart part, boolean shiftDown, Theme theme, ElementLayout layout) {
+        if (part == cardPart && shiftDown == hoverShift && theme == hoverTheme) {
+            return hoverSize;
+        }
+        hoverItem = null; // the two share one draw list
+        cardPart = part;
+        hoverShift = shiftDown;
+        hoverTheme = theme;
+        hoverList.clear();
+        hoverSize = Size.ZERO;
+        if (part.card().isPresent()) {
+            try {
+                Element card = part.card().get().show(shiftDown);
+                if (card != null && !(card instanceof Element.Empty)) {
+                    LayoutNode node = layout.layout(card, Constraints.UNBOUNDED);
+                    layout.paint(node, 0, 0, theme, hoverList);
+                    hoverSize = new Size(node.width(), node.height());
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                hoverList.clear();
+                errors.report(owner(part), "menu panel card", e);
+            }
+        }
+        return hoverSize;
+    }
+
+    private Id owner(PanelPart part) {
+        return parts.stream().filter(p -> p.part() == part).findFirst().map(Part::owner).orElse(CARD);
     }
 
     public DrawList hoverDrawList() {
@@ -203,7 +239,7 @@ public final class MenuPanelRegistry implements MenuPanels {
         for (int i = 0; i < shown.size(); i++) {
             Entry entry = shown.get(i);
             try {
-                parts(node.children().get(i), node.childX()[i], node.childY()[i], entry.parts(), found);
+                parts(entry.owner(), node.children().get(i), node.childX()[i], node.childY()[i], entry.parts(), found);
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu panel parts", e);
             }
@@ -213,14 +249,14 @@ public final class MenuPanelRegistry implements MenuPanels {
         return size;
     }
 
-    private static void parts(LayoutNode node, float x, float y, PartProvider provider, List<Part> out) {
+    private static void parts(Id owner, LayoutNode node, float x, float y, PartProvider provider, List<Part> out) {
         Optional<PanelPart> part = provider.part(node.element());
         if (part.isPresent()) {
-            out.add(new Part(new Rect(x, y, node.width(), node.height()), part.get()));
+            out.add(new Part(owner, new Rect(x, y, node.width(), node.height()), part.get()));
             return;
         }
         for (int i = 0; i < node.children().size(); i++) {
-            parts(node.children().get(i), x + node.childX()[i], y + node.childY()[i], provider, out);
+            parts(owner, node.children().get(i), x + node.childX()[i], y + node.childY()[i], provider, out);
         }
     }
 

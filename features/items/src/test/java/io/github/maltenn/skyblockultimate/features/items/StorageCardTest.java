@@ -30,7 +30,7 @@ class StorageCardTest {
         assertEquals(9, cells.size());
         assertEquals(new Element.Spacer(16, 16), cells.get(1));
         var stack = (Element.Stack) cells.getFirst();
-        assertEquals(new Element.ItemIcon("DIAMOND", 16), stack.children().getFirst());
+        assertEquals(new Element.ItemIcon("DIAMOND|minecraft:diamond", 16), stack.children().getFirst());
         assertEquals(Element.text("32").withScale(0.75f), stack.children().getLast());
         assertEquals(1, ((Element.Stack) cells.get(2)).children().size());
     }

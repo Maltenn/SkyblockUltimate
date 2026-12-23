@@ -5,6 +5,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +38,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.joml.Matrix3x2fStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Draws the toolkit's draw lists with the game's GUI renderer (26.4 {@link GuiGraphicsExtractor}).
@@ -70,6 +74,9 @@ public final class MinecraftPainter implements Painter {
     /** UI font text over the world: a 1 device-pixel shadow in black 60 % (section 3.3). */
     private static final int SMOOTH_SHADOW_ALPHA = 153;
 
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    private final WornFigure figure = new WornFigure();
+    private boolean figureBroken;
     private final Map<String, ItemStack> items = new HashMap<>();
     /** Reused for every rounded shape, so drawing one allocates nothing. */
     private final RoundedRect.Sink sink = this::fillCovered;
@@ -344,17 +351,22 @@ public final class MinecraftPainter implements Painter {
         items.clear();
     }
 
+    private void refreshCatalog() {
+        if (catalog != null && catalog.revision() != catalogRevision) {
+            // A new item list arrived: stacks built from the old one (or placeholders) are stale.
+            catalogRevision = catalog.revision();
+            items.clear();
+            figure.clear();
+        }
+    }
+
     @Override
     public void item(String itemId, float x, float y, float size) {
         if (skins.revision() != skinsRevision) {
             skinsRevision = skins.revision();
             items.keySet().removeIf(id -> id.startsWith(PET));
         }
-        if (catalog != null && catalog.revision() != catalogRevision) {
-            // A new item list arrived: stacks built from the old one (or placeholders) are stale.
-            catalogRevision = catalog.revision();
-            items.clear();
-        }
+        refreshCatalog();
         ItemStack stack = items.get(itemId);
         if (stack == null && Minecraft.getInstance().level != null) {
             // Item stacks can only be made once the game has bound item components, which happens
@@ -374,6 +386,38 @@ public final class MinecraftPainter implements Painter {
         pose.popMatrix();
     }
 
+    @Override
+    public void worn(List<WornPiece> pieces, float x, float y, float width, float height) {
+        if (!figureBroken) {
+            try {
+                if (figure.draw(graphics, pieces, x, y, width, height, this::known)) {
+                    return;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                figureBroken = true;
+                LOG.warn("Skyblock Ultimate cannot draw armor on the player's model; the icons stay", e);
+            }
+        }
+        Painter.super.worn(pieces, x, y, width, height);
+    }
+
+    private ItemStack known(String itemId) {
+        refreshCatalog();
+        return items.computeIfAbsent(itemId, this::lookup);
+    }
+
+    /** How often a worn set was prepared and drawn, for the client game test. */
+    public long[] figureCounts() {
+        return new long[] {figure.builds(), figure.draws()};
+    }
+
+    /** An item of the open menu as it is worn, for {@link #worn}. */
+    public static WornPiece.Look look(ItemStack stack) {
+        ItemStack copy = stack.copyWithCount(1);
+        copy.remove(DataComponents.LORE);
+        return new WornFigure.StackLook(copy);
+    }
+
     /** The picture's stack, to copy; never empty while a world is open and the id is known. */
     public ItemStack stack(String itemId) {
         return lookup(itemId);
@@ -381,6 +425,11 @@ public final class MinecraftPainter implements Painter {
 
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
+        int other = itemId.indexOf('|');
+        if (other >= 0) {
+            ItemStack known = lookup(itemId.substring(0, other));
+            return known.isEmpty() ? lookup(itemId.substring(other + 1)) : known;
+        }
         if (itemId.startsWith(PET)) {
             Optional<String> skin = skins.skin(itemId);
             return skin.isPresent()
@@ -650,6 +699,11 @@ public final class MinecraftPainter implements Painter {
             graphics.disableScissor();
             clipDepth--;
         }
+    }
+
+    @Override
+    public void layer() {
+        graphics.nextStratum();
     }
 
     @Override

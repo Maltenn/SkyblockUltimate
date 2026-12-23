@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.item.ItemPages;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
@@ -65,7 +67,118 @@ class StorageBrowserTest {
                 closing.closed();
             });
         });
+        // The list has the most to say; the tests of every page at once switch it on.
+        game.kernel().settings().set(StorageBrowser.GRID, false);
         warp("hub", 1);
+    }
+
+    private void grid() {
+        game.kernel().settings().reset(StorageBrowser.GRID);
+    }
+
+    private ItemPages all() {
+        return screen.pages().orElseThrow();
+    }
+
+    private ItemPages.Page page(String title) {
+        return all().pages().stream().filter(page -> page.title().equals(title)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theCommandShowsEveryPageAtOnce() {
+        grid();
+        three();
+        open("Storage", icon(10, "Ender Chest Page 2"), icon(30, "Backpack Slot 4"), icon(31, "Backpack Slot 5"));
+        close();
+        command("");
+        assertEquals("Storage", screen.title());
+        assertEquals("3 pages · 129 free · 1 never opened", all().summary());
+        assertEquals(List.of("Ender Chest 2", "Backpack 4", "Rift Storage 1", "Backpack 5"),
+                all().pages().stream().map(ItemPages.Page::title).toList(), "never opened ones last");
+        var ender = page("Ender Chest 2");
+        assertEquals("42 free · 1d", ender.note());
+        assertEquals(Tone.WARNING, ender.tone());
+        assertEquals(List.of(new ItemPages.Item(0, "DIAMOND|minecraft:diamond", 32), new ItemPages.Item(1, "DIAMOND|minecraft:diamond", 32),
+                new ItemPages.Item(11, "ASPECT_OF_THE_VOID|minecraft:diamond_shovel", 1)), ender.items());
+        assertTrue(ender.found().isEmpty());
+        assertEquals(Tone.NEUTRAL, page("Rift Storage 1").tone());
+        var unseen = page("Backpack 5");
+        assertEquals("Never opened", unseen.note());
+        assertEquals(0, unseen.size());
+
+        var tip = screen.tip(ender.slot(), 11).orElseThrow();
+        assertEquals("§6Heroic Aspect of the Void", tip.name());
+        has(tip.lore().toString(), "§9Sharpness VI", "Worth §610M");
+        assertTrue(screen.tip(ender.slot(), 5).isEmpty());
+        assertTrue(screen.tip(unseen.slot(), 0).isEmpty());
+
+        assertEquals("enderchest 2", screen.command(ender.slot()).orElseThrow().command());
+        assertEquals("backpack 5", screen.command(unseen.slot()).orElseThrow().command());
+        assertTrue(screen.command(page("Rift Storage 1").slot()).isEmpty());
+        assertFalse(page("Rift Storage 1").opens());
+        long version = screen.version();
+        screen.click(page("Rift Storage 1").slot(), 0);
+        screen.click(ender.slot(), 1);
+        assertEquals(version, screen.version(), "nothing else to click");
+    }
+
+    @Test
+    void wordsKeepPagesWithMatchesAndSayWhichItemsThoseAre() {
+        grid();
+        three();
+        open("Storage", icon(10, "Ender Chest Page 2"), icon(30, "Backpack Slot 4"), icon(31, "Backpack Slot 5"));
+        close();
+        command("");
+        var before = page("Backpack 4").items();
+        screen.search("sharp 7");
+        assertEquals(List.of("Backpack 4", "Backpack 5"), all().pages().stream().map(ItemPages.Page::title).toList(),
+                "it could be in the one never opened");
+        assertEquals("1 found · 1d", page("Backpack 4").note());
+        assertEquals(Optional.of(Set.of(2)), page("Backpack 4").found());
+        assertSame(before, page("Backpack 4").items(), "the pictures are kept");
+        has(all().summary(), "1 in 1 page", "10M");
+        screen.sent(page("Backpack 4").slot());
+        assertEquals("sharp 7", game.services().menuSearch().query());
+        screen.search("terminator");
+        assertEquals("Not found · 1 never opened", all().summary());
+        assertEquals(1, all().pages().size());
+    }
+
+    @Test
+    void theButtonSwitchesTheViewForGood() {
+        grid();
+        three();
+        command("diamond");
+        screen.click(all().other().orElseThrow().slot(), 0);
+        assertTrue(screen.pages().isEmpty());
+        assertEquals("Stored items", screen.title());
+        has(slot(0).name(), "Diamond", "×129");
+        close(screen);
+        command("");
+        assertTrue(screen.pages().isEmpty(), "remembered");
+        screen.click(53, 0);
+        assertEquals(3, all().pages().size());
+        assertTrue(game.kernel().settings().get(StorageBrowser.GRID));
+    }
+
+    private void close(ClientMenus.Model open) {
+        screen = null;
+        open.closed();
+    }
+
+    @Test
+    void everyPageSaysSoWhenNothingIsKnownOrTheRiftIsAround() {
+        grid();
+        command("");
+        assertEquals("Open your storage once", all().empty());
+        assertTrue(all().pages().isEmpty());
+        close(screen);
+        three();
+        warp("rift", 1);
+        command("");
+        assertFalse(page("Backpack 4").opens());
+        assertEquals("Not from the Rift", page("Backpack 4").closed());
+        assertTrue(screen.command(page("Backpack 4").slot()).isEmpty());
     }
 
     @AfterEach
@@ -245,6 +358,12 @@ class StorageBrowserTest {
             open(page <= 9 ? "Ender Chest (" + page + "/9)" : "Jumbo Backpack (Slot #" + (page - 9) + ")", items);
         }
         close();
+    }
+
+    @Test
+    void aKeyPressOnEveryPageAtOnceStaysWithinATick() {
+        grid();
+        aKeyPressOnFullStorageStaysWithinATick();
     }
 
     @Test

@@ -11,6 +11,9 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.List;
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.ui.WornPiece;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -79,5 +82,22 @@ class ThemeAndDrawListTest {
         RecordingPainter rec2 = new RecordingPainter();
         copy.replay(rec2);
         assertEquals(rec.calls, rec2.calls);
+    }
+
+    @Test
+    void wornSetReachesThePainterAndFallsBackToIcons() {
+        var pieces = List.of(new WornPiece("HELM", Optional.empty()), WornPiece.NONE,
+                new WornPiece("LEGS", Optional.empty()), new WornPiece("BOOTS", Optional.empty()));
+        DrawList list = new DrawList();
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        var node = layout.layout(new Element.WornSet(pieces, 20, 80), Constraints.UNBOUNDED);
+        assertEquals(20, node.width());
+        assertEquals(80, node.height());
+        layout.paint(node, 10, 0, Themes.MODERN, list);
+        list.item("AFTER", 0, 0, 16);
+        RecordingPainter rec = new RecordingPainter();
+        list.replay(rec);
+        assertEquals(List.of("item HELM 12,2", "item LEGS 12,42", "item BOOTS 12,62", "item AFTER 0,0"), rec.calls);
+        assertThrows(IllegalArgumentException.class, () -> new Element.WornSet(List.of(), 1, 1));
     }
 }
