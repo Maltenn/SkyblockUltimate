@@ -4,7 +4,7 @@
 > **Checked:** 2026-12-17 · **Current as of:** patch 0.28 (2026-12-08): Gold Mine rebuilt as the Golemforge, Deep Caverns souls moved, new souls in the Golemforge, Deep Caverns, Hub and Moonglade Marsh (counts disputed, see Open questions).
 > **Sources:**
 > - Minecraft Wiki: [Fairy Souls](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls) (oldid 899674, edited 2026-12-14) and its list pages, read 2026-12-17 with the page's last edit date in brackets:
->   [Hub](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls/List/Hub) (2026-12-12),
+>   [Hub](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls/List/Hub) (2026-12-12; re-read 2026-12-23, edited 2026-12-18),
 >   [Farming Islands](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls/List/The_Farming_Islands) (2026-11-03),
 >   [Golemforge](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls/List/Golemforge) (2026-12-11),
 >   [Deep Caverns](https://hypixelskyblock.minecraft.wiki/w/Fairy_Souls/List/Deep_Caverns) (2026-12-09),
@@ -92,7 +92,7 @@ Collect an island's souls the first time you are there for something else; the o
 trips are the Hub, the Mountain and the Ruins. Suggested order by when a new player can reach each:
 
 1. **Hub (81)**: Village (1-9), Colosseum and Rabbit House (10-12), Graveyard and Crypts (14-18),
-   Mining District and Coal Mine (19-22), Fishing Outpost (23-25), Farm (26-31), Foraging Camp and
+   Mining District and Coal Mine (19-22), Fishing Outpost (23-25), Alchemist's Spire (26), Farm (27-31), Foraging Camp and
    Forest (32-34), Wizard Tower (35-39), Wilderness (13, 40-49, 81; Tia is here), Ruins (50-66),
    Mountain (67-80). The Ruins castle and the Mountain are the long climbs.
 2. **Dungeon Hub (7)** on the way to the Catacombs.
@@ -138,9 +138,9 @@ soul is not reachable on foot). Hints are ours. `P` = parkour, pearl or grapplin
 | 21 | -11 73 -164 | Coal Mine, rails |
 | 22 | -3 79 -147 | Coal Mine crane (big hitbox, click from below) |
 | 23 | 127 81 -32 | Fishing Outpost, right building upstairs |
-| 24 | 106 64 -62 | Fishing Outpost, under a lily pad |
+| 24 | 92 58 -38 | Fishing Outpost, basement of Gavin's hut (via 105 61 -49) |
 | 25 | 145 84 -67 | Fisherman's Hut, upstairs |
-| 26 | 77 102 -88 | Farm, Alchemist's spire |
+| 26 | 89 91 -3 | Village, Alchemist's Spire (not walkable) |
 | 27 | 82 97 -139 | Farm, windmill |
 | 28 | 87 68 -154 | Farm, under the Farming Islands jump pad |
 | 29 | 136 74 -105 | Farm, chicken coop |
@@ -473,6 +473,10 @@ only way to hunt them on purpose.
 
 ## What changed when (keep this current)
 
+- **Wiki correction, 2026-12-18** (found 2026-12-23): the Minecraft Wiki's Hub list moved two souls. #24 went
+  from 106 64 -62 to 92 58 -38 (its Fishing Outpost page agrees), #26 from 77 102 -88 to 89 91 -3.
+  The other 79 Hub souls, the Golemforge and the Deep Caverns are unchanged. The 0.28 notes do not
+  mention the moves, so the date they happened in the game is unknown.
 - **Patch 2026-12-15** ([notes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15),
   [forum](https://hypixel.net/threads/6182349)): one fishing Fairy Soul can now be obtained on some
   profiles where a bug had blocked it. The notes do not say which of the 5 fishing souls; no count
@@ -520,6 +524,7 @@ only way to hunt them on purpose.
   fishing soul that never came, the fix may now let them get it; check in game.
 - **The new Moonglade Marsh soul** has no coordinates; that list page was last edited in July.
 - **Which Hub soul is new in 0.28** (81 on the list vs 80 before) is not marked.
+- **Hub #24 and #26** rest on the Minecraft Wiki alone; check both places in game.
 - **Area file is out of date**: skills-collections-progression.md says 267 souls (Fandom snapshot)
   and backpack slots ending at exchange 41; the Minecraft Wiki now says 295 and slots at
   exchanges 40 and 44 (17 slots). The area file's list of places also lacks Golemforge, Torrhus
@@ -527,5 +532,5 @@ only way to hunt them on purpose.
   in dungeons.md is old. Not edited here; for the organizer.
 - **skyblock-level.md** puts the 0.28 Fairy Souls maximum at 580 or 590; at 295 souls it is 590.
 - **Rift soul**: the list says the Fairylosopher must be killed; the Rift's own pages were not
-  read to confirm how.
+  read to confirm how. He also sells an *Enigma* Soul, which is a different thing ([rift.md](rift.md)).
 - **Fandom and video** not read this run; chat lines on finding a soul are still unverified.
