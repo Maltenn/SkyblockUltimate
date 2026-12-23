@@ -1931,6 +1931,28 @@ would always require a player action.
 - Confirm that `[SBU]` alert lines never reach `ChatReceived`.
 - Confirm that a live server swap keeps the feature active.
 
+## Inventory HUD
+
+Turn on `everyday.inventory_hud` in settings. Move or hide Inventory, Armor and Equipment
+independently in `/sbu hud`. Each has a preview. The vanilla hotbar and bars stay in place.
+
+- Inventory shows the main three rows in slot order, with stack counts and free space.
+  It appears at three free slots or fewer by default. Change the threshold, choose Always,
+  or hold HUD details (Left Alt by default) in details mode. Compact keeps the count and
+  fill meter. An empty bag stays hidden. Changes settle in batches of five ticks.
+- Armor runs from helmet to boots. Equipment runs from necklace through cloak and belt
+  to gloves or bracelet. Each card defaults to showing a gap while a known slot is empty
+  and showing swaps for five seconds. Choose Always separately for each. A fully empty
+  card stays hidden. The first reading after a warp sets a baseline.
+- Keep `items.equipment` on and open Stats & Equipment or the equipped set in Equipment
+  Sets. These are the last menu readings, so reopen after a change. Unknown slots never
+  count as missing. Readings follow the equipment island settings and clear on profile
+  change. The HUD ignores equipment inferred from chat.
+
+Only stacks identified by the SkyBlock item reader count. The hotbar, offhand and armor
+never affect the 27-slot count. The separate [full inventory warning](#full-inventory-515)
+counts 36 slots including the hotbar. This HUD adds no alerts or server actions.
+
 ## Full inventory (#515)
 
 Inventory space shows the number of free slots near the hotbar while space is low. Move the

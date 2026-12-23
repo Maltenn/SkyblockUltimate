@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.WornSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
@@ -829,6 +830,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void tickInventory(Minecraft client) {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
+            boolean worn = kernel.events().hasSubscribers(WornSnapshot.class);
+            inventoryWatch.watchWorn(worn);
+            snapshots |= worn;
             inventoryWatch.tick(client, session.context().onSkyblock()
                             && (snapshots || kernel.events().hasSubscribers(ItemGained.class)
                             || kernel.events().hasSubscribers(ItemLost.class)

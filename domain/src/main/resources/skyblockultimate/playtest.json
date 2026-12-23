@@ -8,6 +8,26 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "inventory_hud",
+          "title": "Inventory HUD",
+          "where": "Hub, with armor and equipment",
+          "todo": [
+            "Set the three cards to Always and close the menu",
+            "Open Stats & Equipment, then close it",
+            "Check a stack of 64 at GUI scale 2 and try compact mode",
+            "Restore Missing or changed, swap a helmet and warp"
+          ],
+          "judge": [
+            "Grid matches all 27 slots, hotbar unchanged",
+            "Equipment matches the last menu",
+            "Compact count matches empty main slots",
+            "Full armor shows briefly on swap, stays quiet after warp"
+          ],
+          "features": ["hud-inventory"],
+          "enable": ["everyday.inventory_hud", "items.equipment"],
+          "optional": true
+        },
+        {
           "id": "bits_gain",
           "title": "Bits gained and local time",
           "where": "Hub, with a Booster Cookie active",

@@ -434,6 +434,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Waypoint look](combat-fishing.md#waypoint-look-worldwaypoint_style) | Opacity, fade, distance, beam, box and labels for waypoints, per category | `world.waypoint_style` with `.opacity`, `.fade_near`, `.fade_far`, `.max_distance`, `.beam`, `.beam_height`, `.beam_hide_near`, `.box`, `.labels`, `.distance_text`, `.label_size`, `.label_far`, `.label_hide_near`, `.label_opacity`, `.label_shadow`, `.line_width`, `.through_walls` and one override per category (`.personal`, `.route`, `.race`, `.diana`, `.shared`, `.helpers`) |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 | [Flowstate](mining.md#flowstate-miningflowstate) | Streak, estimated Mining Speed, countdown and best per mode | `mining.flowstate` with `.hud`, `.count_spread`, `.warn`, `.warn_seconds`, `.warn_from`, `.sound`, `.best_alert` and `.best_from` |
+| [Inventory HUD](everyday.md#inventory-hud) | Three movable cards for main storage, armor and last-seen equipment | `everyday.inventory_hud` (off) with `.mode` (low, always, details), `.threshold`, `.compact`, `.armor` and `.equipment` (quiet or always) |
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
 | [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
 | [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
@@ -663,6 +664,14 @@ Both are Long values, unset when unknown and cleared on close. The countdown is 
 and unset during a download. Turning off `refresh` hides only the row. Neither value fires an alert.
 
 Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
+
+[Inventory HUD](everyday.md#inventory-hud) supplies `inventory.main_free` (0 to 27, excluding
+the hotbar) and `inventory.helmet_id`, `inventory.chestplate_id`, `inventory.leggings_id`,
+`inventory.boots_id` even when the cards are quiet. Empty slots have no ID.
+With `items.equipment` enabled, use `items.equipment_necklace_id` and
+`items.equipment_necklace_seen_ms` for the last menu ID and observation time in Unix
+milliseconds. Replace `necklace` with `cloak`, `belt` or `gloves` (includes bracelets).
+An empty slot keeps its observation time. An unknown slot has neither value.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
