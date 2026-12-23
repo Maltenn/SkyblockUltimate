@@ -385,7 +385,7 @@ public final class DianaBurrows implements Feature {
     private boolean guessing() { return settings.get(GUESS) && particles.sentAvailable(); }
 
     private void counted(int index, int length, Vec3 at, long now) {
-        if (index < 1 || index > length || (length != 4 && length != 8)) return;
+        if (index < 1 || index > length || length < 2) return;
         var dig = chains.dug(index, length, at, now);
         Triggers triggers = context.service(Triggers.class);
         triggers.fire(CHAIN_DUG, Map.of("index", index, "length", length, "active", dig.active(), "started", dig.started()));

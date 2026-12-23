@@ -276,4 +276,36 @@ class SpadeReminderTest {
         ticks(4);
         assertTrue(events.isEmpty());
     }
+
+    @Test void tieredMobsAndLynxesKeepItWaiting() {
+        for (var fight : Map.of("a Gaia Construct", "Exalted Gaia Construct", "a Minotaur", "Stalwart Minotaur",
+                "Siamese Lynxes", "Bagheera").entrySet()) {
+            chat(FINISH);
+            chat("Uh oh! You dug out " + fight.getKey() + "!");
+            game.accept(new Facts.Entities("Me", 0, 70, 0, List.of(
+                    new SeenEntity(1, SeenEntity.MOB, "", 3, 70, 0, .6, 2),
+                    new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv90] \uE07E " + fight.getValue() + " 12.4M/40M\uE010",
+                            3, 72, 0, .5, 1))));
+            ticks(40);
+            assertTrue(events.isEmpty(), fight.getValue());
+            game.accept(new Facts.Entities("Me", 0, 70, 0, List.of()));
+            ticks(4);
+            assertEquals(1, events.size(), fight.getValue());
+            events.clear();
+            now += 60_000;
+        }
+    }
+
+    @Test void archaicAndEruditeChainsCount() {
+        for (int length : List.of(6, 10)) {
+            chat("You dug out a Griffin Burrow! (1/" + length + ")");
+            assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+            for (int i = 2; i < length; i++) chat("You dug out a Griffin Burrow! (" + i + "/" + length + ")");
+            chat("You finished the Griffin burrow chain! (" + length + "/" + length + ")");
+            assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+            ticks(30);
+            assertEquals(Map.of("length", length), events.getLast());
+        }
+        assertEquals(2, events.size());
+    }
 }
