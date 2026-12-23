@@ -280,7 +280,7 @@ public final class MagicalPower implements Feature {
             triggers.fire(Id.of("accessory.tuning_unassigned"), Map.of("points", remaining));
             if (settings.get(UNASSIGNED_ALERT)) {
                 alerts.notice("minecraft:ender_pearl", remaining + " tuning points unassigned", 2);
-                alerts.sound(Alerts.Sound.WARNING);
+                alerts.sound(Alerts.Sound.BELL);
             }
         }
     }

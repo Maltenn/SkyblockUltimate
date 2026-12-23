@@ -25,19 +25,19 @@ public final class ChatFormat implements Feature {
     private static final String KEY = "everyday.chat_format.";
     private static final String SAMPLE = "[302] ♫ [MVP+] Name: hello";
     public static final Setting<String> ORDER = Setting.text(KEY + "order",
-            "level, emblem, island, rank, name, badge, guild_rank");
-    public static final Setting<Boolean> LEVEL_BRACKETS = Setting.toggle(KEY + "level_brackets", true);
+            "level, emblem, island, rank, name, badge, guild_rank").main();
+    public static final Setting<Boolean> LEVEL_BRACKETS = Setting.toggle(KEY + "level_brackets", true).more();
     public static final Setting<String> NAME_COLOUR = Setting.choice(KEY + "name_colour", "hypixel",
             "hypixel", "level", "white", "gray");
-    public static final Setting<Boolean> KEEP_YOUTUBE = Setting.toggle(KEY + "keep_youtube", true);
-    public static final Setting<Boolean> PUBLIC = Setting.toggle(KEY + "public", true);
-    public static final Setting<Boolean> PARTY = Setting.toggle(KEY + "party", true);
-    public static final Setting<Boolean> GUILD = Setting.toggle(KEY + "guild", true);
-    public static final Setting<Boolean> COOP = Setting.toggle(KEY + "coop", true);
-    public static final Setting<Boolean> PRIVATE = Setting.toggle(KEY + "private", true);
+    public static final Setting<Boolean> KEEP_YOUTUBE = Setting.toggle(KEY + "keep_youtube", true).more();
+    public static final Setting<Boolean> PUBLIC = Setting.toggle(KEY + "public", true).more();
+    public static final Setting<Boolean> PARTY = Setting.toggle(KEY + "party", true).more();
+    public static final Setting<Boolean> GUILD = Setting.toggle(KEY + "guild", true).more();
+    public static final Setting<Boolean> COOP = Setting.toggle(KEY + "coop", true).more();
+    public static final Setting<Boolean> PRIVATE = Setting.toggle(KEY + "private", true).more();
     public static final Setting<String> PREFIX = Setting.choice(KEY + "prefix", "full", "full", "short", "hidden", "icon");
-    public static final Setting<Boolean> FRIEND = Setting.toggle(KEY + "friend", true);
-    public static final Setting<Boolean> NPC = Setting.toggle(KEY + "npc", true);
+    public static final Setting<Boolean> FRIEND = Setting.toggle(KEY + "friend", true).more();
+    public static final Setting<Boolean> NPC = Setting.toggle(KEY + "npc", true).more();
     public static final Setting<String> TIME = Setting.choice(KEY + "time", "off",
             "off", "24h", "24h_seconds", "12h", "12h_seconds");
     public static final Setting<Boolean> PREVIEW = Setting.toggle(KEY + "preview", true);

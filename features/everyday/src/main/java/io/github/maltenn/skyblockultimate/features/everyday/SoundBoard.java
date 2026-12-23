@@ -24,7 +24,7 @@ import java.util.Map;
 public final class SoundBoard implements Feature, SoundLibrary.Listener {
     private static final String PREFIX = "everyday.sounds.";
     public static final Setting<String> MODE = Setting.choice(PREFIX + "mode", "normal", "normal", "built_in", "off");
-    public static final Setting<Long> VOLUME = Setting.wholeNumber(PREFIX + "volume", 100, 0, 100);
+    public static final Setting<Long> VOLUME = Setting.wholeNumber(PREFIX + "volume", 100, 0, 100).main();
     public static final Setting<String> PING = Setting.text(PREFIX + "ping", "");
     public static final Setting<String> LEVEL_UP = Setting.text(PREFIX + "level_up", "");
     public static final Setting<String> BELL = Setting.text(PREFIX + "bell", "");

@@ -182,17 +182,16 @@ public final class Auctions implements Feature {
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
         alerts.notice("minecraft:gold_ingot", "Outbid on " + item, 3);
-        String detail = bidder + " +" + coins(by);
+        // Hypixel's own line names the bidder. Ours only speaks when it knows how the price compares.
         if (bid.top > 0) {
-            detail += " · top " + coins(bid.top);
             String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
             double bin = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
             if (bin > 0 && Double.isFinite(bin)) {
                 long percent = Math.round((bid.top / bin - 1) * 100);
-                detail += " · " + Math.abs(percent) + (percent < 0 ? "% under" : "% over") + " lowest BIN";
+                alerts.chat(bidder + " +" + coins(by) + " · top " + coins(bid.top) + " · " + Math.abs(percent)
+                        + (percent < 0 ? "% under" : "% over") + " lowest BIN");
             }
         }
-        alerts.chat(detail);
         alerts.sound(bid.end > 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);
     }
 
@@ -268,8 +267,7 @@ public final class Auctions implements Feature {
         for (Row row : warnings) {
             triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
             if (settings.get(ENDING_SOON)) {
-                alerts.title("Leading on " + row.item + " · " + row.seconds + "s", 3);
-                alerts.sound(Alerts.Sound.PING);
+                alerts.notice("minecraft:gold_ingot", "Leading on " + row.item + " · " + row.seconds + "s", 3);
             }
         }
     }

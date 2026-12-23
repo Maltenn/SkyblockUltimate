@@ -33,6 +33,10 @@ class WeatherTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().settings().set(Weather.TITLE, true);
+        game.kernel().settings().set(Weather.SOUND, true);
+        game.kernel().settings().set(Weather.START_ALERT, true);
+        game.kernel().settings().set(Weather.END_ALERT, true);
         island("combat_1");
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("weather.")) {

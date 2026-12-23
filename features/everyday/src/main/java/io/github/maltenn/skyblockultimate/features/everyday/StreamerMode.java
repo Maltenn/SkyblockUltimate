@@ -13,11 +13,11 @@ import java.util.random.RandomGenerator;
 @RegisterFeature(id = "everyday.streamer_mode", enabledByDefault = false, where = RegisterFeature.Where.HYPIXEL)
 public final class StreamerMode implements Feature {
     private static final String KEY = "everyday.streamer_mode.";
-    static final Setting<String> LOBBY = Setting.choice(KEY + "lobby", "scramble", "scramble", "hide", "off");
-    static final Setting<String> TAB = Setting.choice(KEY + "tab", "server", "server", "hide");
-    static final Setting<String> DEBUG = Setting.choice(KEY + "debug", "coords", "coords", "hide", "off");
-    static final Setting<Boolean> COORDS = Setting.toggle(KEY + "chat_coords", true);
-    static final Setting<Boolean> BOSS = Setting.toggle(KEY + "boss_bar", false);
+    public static final Setting<String> LOBBY = Setting.choice(KEY + "lobby", "scramble", "scramble", "hide", "off");
+    public static final Setting<String> TAB = Setting.choice(KEY + "tab", "server", "server", "hide");
+    public static final Setting<String> DEBUG = Setting.choice(KEY + "debug", "coords", "coords", "hide", "off");
+    public static final Setting<Boolean> COORDS = Setting.toggle(KEY + "chat_coords", true);
+    public static final Setting<Boolean> BOSS = Setting.toggle(KEY + "boss_bar", false);
     static final ValueKey<Long> MASKED = ValueKey.of("privacy.masked", Long.class);
 
     @Override

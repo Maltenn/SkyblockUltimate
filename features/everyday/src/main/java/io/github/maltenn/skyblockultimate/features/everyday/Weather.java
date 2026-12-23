@@ -49,18 +49,18 @@ public final class Weather implements Feature {
     private static final String ID = "everyday.weather";
     private static final String PREFIX = ID + ".";
     public static final Setting<String> TYPES = Setting.text(PREFIX + "types", "thunderstorm,tropical_rain,blizzard");
-    public static final Setting<Boolean> START_ALERT = Setting.toggle(PREFIX + "start_alert", true);
+    public static final Setting<Boolean> START_ALERT = Setting.toggle(PREFIX + "start_alert", false);
     public static final Setting<Long> START_MINUTES = Setting.wholeNumber(PREFIX + "start_minutes", 2, 0, 30);
-    public static final Setting<Boolean> ALERT_LEARNED = Setting.toggle(PREFIX + "alert_learned", false);
+    public static final Setting<Boolean> ALERT_LEARNED = Setting.toggle(PREFIX + "alert_learned", false).more();
     public static final Setting<Boolean> STARTED_ALERT = Setting.toggle(PREFIX + "started_alert", true);
-    public static final Setting<Boolean> END_ALERT = Setting.toggle(PREFIX + "end_alert", true);
+    public static final Setting<Boolean> END_ALERT = Setting.toggle(PREFIX + "end_alert", false);
     public static final Setting<Long> END_MINUTES = Setting.wholeNumber(PREFIX + "end_minutes", 1, 0, 10);
-    public static final Setting<Boolean> ENDED_ALERT = Setting.toggle(PREFIX + "ended_alert", false);
-    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
-    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
-    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false);
+    public static final Setting<Boolean> ENDED_ALERT = Setting.toggle(PREFIX + "ended_alert", false).more();
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", false).more();
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
-    public static final Setting<Boolean> WARP_HINT = Setting.toggle(PREFIX + "warp_hint", true);
+    public static final Setting<Boolean> WARP_HINT = Setting.toggle(PREFIX + "warp_hint", true).more();
     public static final Setting<Long> WARP_MINUTES = Setting.wholeNumber(PREFIX + "warp_minutes", 5, 0, 30);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
 

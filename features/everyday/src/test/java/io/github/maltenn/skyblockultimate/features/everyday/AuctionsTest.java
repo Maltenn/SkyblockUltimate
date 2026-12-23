@@ -119,7 +119,7 @@ class AuctionsTest {
     void unknownBidDoesNotInventAPriceAndCardSleepsAfterOneMinute() {
         chat(OUT);
         assertEquals(0L, events.getFirst().fields.get("top_bid"));
-        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex +100,000", "sound PING"), game.alerts());
+        assertEquals(List.of("title Outbid on Hyperion", "sound PING"), game.alerts());
         assertEquals(true, value("happening"));
         advance(60);
         assertEquals(false, value("happening"));
@@ -146,13 +146,13 @@ class AuctionsTest {
         advance(1);
         chat(OUT);
         assertEquals(3, events.size());
-        assertEquals(3, game.alerts().size());
+        assertEquals(2, game.alerts().size());
         chat(OUT.replace("Hyperion", "Book"));
-        assertEquals(6, game.alerts().size());
+        assertEquals(4, game.alerts().size());
         advance(25);
         chat(OUT);
         assertEquals(5L, value("outbid"));
-        assertEquals(9, game.alerts().size());
+        assertEquals(6, game.alerts().size());
     }
 
     @Test

@@ -47,6 +47,7 @@ class AbilityCooldownsTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         settings = game.kernel().services().get(Settings.class);
+        settings.set(AbilityCooldowns.SOUND, true);
         held = values.publish(SkyblockValues.HELD_ITEM);
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listen(Id.of("cooldowns.used"), used::add);

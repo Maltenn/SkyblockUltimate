@@ -43,6 +43,9 @@ public final class ChatFilters implements Feature {
         }
     }
 
+    /** The kinds most players want gone. The settings screen shows these, the others wait under "more". */
+    private static final Set<String> IN_SIGHT = Set.of("lobby_joins", "logins", "warping", "kill_combo",
+            "ability_damage", "autopet", "ads");
     public static final Category WARPING = category("warping", true,
             FilterPatterns.WARPING,
             FilterPatterns.SENDING);
@@ -83,51 +86,52 @@ public final class ChatFilters implements Feature {
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
-    public static final Setting<Boolean> WARPING_ON = WARPING.setting();
-    public static final Setting<String> ROUTE_WARPING = WARPING.route();
-    public static final Setting<Boolean> PROFILE_ON = PROFILE.setting();
-    public static final Setting<String> ROUTE_PROFILE = PROFILE.route();
-    public static final Setting<Boolean> ABILITY_DAMAGE_ON = ABILITY_DAMAGE.setting();
-    public static final Setting<String> ROUTE_ABILITY_DAMAGE = ABILITY_DAMAGE.route();
-    public static final Setting<Boolean> COOLDOWNS_ON = COOLDOWNS.setting();
-    public static final Setting<String> ROUTE_COOLDOWNS = COOLDOWNS.route();
+    // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
     public static final Setting<Boolean> LOBBY_JOINS_ON = LOBBY_JOINS.setting();
-    public static final Setting<String> ROUTE_LOBBY_JOINS = LOBBY_JOINS.route();
     public static final Setting<Boolean> LOGINS_ON = LOGINS.setting();
-    public static final Setting<String> ROUTE_LOGINS = LOGINS.route();
+    public static final Setting<Boolean> WARPING_ON = WARPING.setting();
     public static final Setting<Boolean> KILL_COMBO_ON = KILL_COMBO.setting();
-    public static final Setting<String> ROUTE_KILL_COMBO = KILL_COMBO.route();
-    public static final Setting<Boolean> TRANSACTIONS_ON = TRANSACTIONS.setting();
-    public static final Setting<String> ROUTE_TRANSACTIONS = TRANSACTIONS.route();
+    public static final Setting<Boolean> ABILITY_DAMAGE_ON = ABILITY_DAMAGE.setting();
     public static final Setting<Boolean> AUTOPET_ON = AUTOPET.setting();
-    public static final Setting<String> ROUTE_AUTOPET = AUTOPET.route();
-    public static final Setting<Boolean> HEALS_ON = HEALS.setting();
-    public static final Setting<String> ROUTE_HEALS = HEALS.route();
-    public static final Setting<Boolean> TELEPORT_PADS_ON = TELEPORT_PADS.setting();
-    public static final Setting<String> ROUTE_TELEPORT_PADS = TELEPORT_PADS.route();
-    public static final Setting<Boolean> SHOW_OFF_ON = SHOW_OFF.setting();
-    public static final Setting<String> ROUTE_SHOW_OFF = SHOW_OFF.route();
-    public static final Setting<Boolean> GUILD_EXP_ON = GUILD_EXP.setting();
-    public static final Setting<String> ROUTE_GUILD_EXP = GUILD_EXP.route();
-    public static final Setting<Boolean> SKY_MALL_ON = SKY_MALL.setting();
-    public static final Setting<String> ROUTE_SKY_MALL = SKY_MALL.route();
-    public static final Setting<Boolean> ANNOUNCEMENTS_ON = ANNOUNCEMENTS.setting();
-    public static final Setting<String> ROUTE_ANNOUNCEMENTS = ANNOUNCEMENTS.route();
-    public static final Setting<Boolean> WATCHDOG_ON = WATCHDOG.setting();
-    public static final Setting<String> ROUTE_WATCHDOG = WATCHDOG.route();
-    public static final Setting<Boolean> DEATHS_ON = DEATHS.setting();
-    public static final Setting<String> ROUTE_DEATHS = DEATHS.route();
-    public static final Setting<Boolean> DUNGEON_CLASS_ON = DUNGEON_CLASS.setting();
-    public static final Setting<String> ROUTE_DUNGEON_CLASS = DUNGEON_CLASS.route();
-    public static final Setting<Boolean> DUNGEON_NOISE_ON = DUNGEON_NOISE.setting();
-    public static final Setting<String> ROUTE_DUNGEON_NOISE = DUNGEON_NOISE.route();
-    public static final Setting<Boolean> ACHIEVEMENTS_ON = ACHIEVEMENTS.setting();
-    public static final Setting<String> ROUTE_ACHIEVEMENTS = ACHIEVEMENTS.route();
-    public static final Setting<Boolean> BLANK_LINES_ON = BLANK_LINES.setting();
-    public static final Setting<String> ROUTE_BLANK_LINES = BLANK_LINES.route();
     public static final Setting<Boolean> ADS_ON = ADS.setting();
+    public static final Setting<Boolean> PROFILE_ON = PROFILE.setting();
+    public static final Setting<Boolean> COOLDOWNS_ON = COOLDOWNS.setting();
+    public static final Setting<Boolean> TRANSACTIONS_ON = TRANSACTIONS.setting();
+    public static final Setting<Boolean> HEALS_ON = HEALS.setting();
+    public static final Setting<Boolean> TELEPORT_PADS_ON = TELEPORT_PADS.setting();
+    public static final Setting<Boolean> SHOW_OFF_ON = SHOW_OFF.setting();
+    public static final Setting<Boolean> GUILD_EXP_ON = GUILD_EXP.setting();
+    public static final Setting<Boolean> SKY_MALL_ON = SKY_MALL.setting();
+    public static final Setting<Boolean> ANNOUNCEMENTS_ON = ANNOUNCEMENTS.setting();
+    public static final Setting<Boolean> WATCHDOG_ON = WATCHDOG.setting();
+    public static final Setting<Boolean> DEATHS_ON = DEATHS.setting();
+    public static final Setting<Boolean> DUNGEON_CLASS_ON = DUNGEON_CLASS.setting();
+    public static final Setting<Boolean> DUNGEON_NOISE_ON = DUNGEON_NOISE.setting();
+    public static final Setting<Boolean> ACHIEVEMENTS_ON = ACHIEVEMENTS.setting();
+    public static final Setting<Boolean> BLANK_LINES_ON = BLANK_LINES.setting();
+    public static final Setting<String> ROUTE_LOBBY_JOINS = LOBBY_JOINS.route();
+    public static final Setting<String> ROUTE_LOGINS = LOGINS.route();
+    public static final Setting<String> ROUTE_WARPING = WARPING.route();
+    public static final Setting<String> ROUTE_KILL_COMBO = KILL_COMBO.route();
+    public static final Setting<String> ROUTE_ABILITY_DAMAGE = ABILITY_DAMAGE.route();
+    public static final Setting<String> ROUTE_AUTOPET = AUTOPET.route();
     public static final Setting<String> ROUTE_ADS = ADS.route();
-    public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false);
+    public static final Setting<String> ROUTE_PROFILE = PROFILE.route();
+    public static final Setting<String> ROUTE_COOLDOWNS = COOLDOWNS.route();
+    public static final Setting<String> ROUTE_TRANSACTIONS = TRANSACTIONS.route();
+    public static final Setting<String> ROUTE_HEALS = HEALS.route();
+    public static final Setting<String> ROUTE_TELEPORT_PADS = TELEPORT_PADS.route();
+    public static final Setting<String> ROUTE_SHOW_OFF = SHOW_OFF.route();
+    public static final Setting<String> ROUTE_GUILD_EXP = GUILD_EXP.route();
+    public static final Setting<String> ROUTE_SKY_MALL = SKY_MALL.route();
+    public static final Setting<String> ROUTE_ANNOUNCEMENTS = ANNOUNCEMENTS.route();
+    public static final Setting<String> ROUTE_WATCHDOG = WATCHDOG.route();
+    public static final Setting<String> ROUTE_DEATHS = DEATHS.route();
+    public static final Setting<String> ROUTE_DUNGEON_CLASS = DUNGEON_CLASS.route();
+    public static final Setting<String> ROUTE_DUNGEON_NOISE = DUNGEON_NOISE.route();
+    public static final Setting<String> ROUTE_ACHIEVEMENTS = ACHIEVEMENTS.route();
+    public static final Setting<String> ROUTE_BLANK_LINES = BLANK_LINES.route();
+    public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
             Setting.wholeNumber("everyday.chat_filter.route_line_seconds", 3, 1, 10);
@@ -150,8 +154,9 @@ public final class ChatFilters implements Feature {
 
     private static Category category(String id, boolean preset, Set<String> onlyOn, Set<String> notOn,
                                      TextPattern... patterns) {
-        return new Category(id, Setting.toggle("everyday.chat_filter." + id, false),
-                Setting.choice("everyday.chat_filter.route_" + id, "hide", "hide", "action_bar", "toast"),
+        Setting<Boolean> hide = Setting.toggle("everyday.chat_filter." + id, false);
+        return new Category(id, IN_SIGHT.contains(id) ? hide.main() : hide.more(),
+                Setting.choice("everyday.chat_filter.route_" + id, "hide", "hide", "action_bar", "toast").more(),
                 List.of(patterns),
                 onlyOn, notOn, preset);
     }
