@@ -762,8 +762,8 @@ observed start.
 
 The card shows your island's weather, intensity if known and time left, then the next change.
 Wanted weather is accented. The card is on the HUD by default (since #763) and appears for ten
-seconds when you arrive somewhere with weather running or forecast, for any weather on your
-island, shortly before any starts there (`start_minutes`), and for a wanted start soon on
+seconds when you arrive somewhere with weather running (a clear sky with only a forecast is no news),
+for any weather on your island, shortly before any starts there (`start_minutes`), and for a wanted start soon on
 another island. Otherwise it stays away; alerts are still only for wanted types. Hold the details key for up to three upcoming entries and the nearest wanted
 forecast elsewhere, within the four-row limit. Click with chat open to cycle through islands.
 Pin the card to keep it visible. After 30 seconds without a reading on a previously seen
