@@ -243,12 +243,84 @@ class CrittersTest {
         assertEquals(1L, values.get(Critters.SESSION).orElseThrow());
     }
 
+    private static final SeenEntity TURTLE = new SeenEntity(7, SeenEntity.BODY, "minecraft:turtle", 7, 64, 0, 1, .5);
+    private static final SeenEntity AXOLOTL = new SeenEntity(8, SeenEntity.BODY, "minecraft:axolotl", 8, 64, 0, .5, .3);
+    private static final SeenEntity JAY = new SeenEntity(9, SeenEntity.BODY, "minecraft:parrot", 9, 64, 0, .5, .9, "blue", 1L);
+
+    @Test void localSpeciesShareMarksCardAndSpotsAndCanBeSwitchedOff() {
+        read(FISH, LEAF, TURTLE, AXOLOTL, JAY);
+        assertEquals(4L, values.get(Critters.NEARBY).orElseThrow());
+        assertEquals(4L, values.get(Critters.KNOWN).orElseThrow());
+        assertEquals("Shellwise", values.get(Critters.NEAREST).orElseThrow());
+        assertTrue(CritterCard.render(values).toString().contains("Coralot"));
+        game.kernel().settings().set(Critters.SHELLWISE, false);
+        assertEquals("Coralot", values.get(Critters.NEAREST).orElseThrow());
+        game.kernel().settings().set(Critters.CORALOT, false);
+        assertEquals(2L, values.get(Critters.NEARBY).orElseThrow());
+        location("foraging_3");
+        game.kernel().settings().set(Critters.COLOR, "blue_jay=123456");
+        read(TURTLE, AXOLOTL, JAY);
+        assertEquals("Blue Jay", values.get(Critters.NEAREST).orElseThrow());
+        assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Outline o && o.argb() == 0xFF123456));
+        game.kernel().settings().set(Critters.BLUE_JAY, false);
+        assertTrue(marks().isEmpty());
+        assertFalse(game.session().mobs().watchedBodies().contains("minecraft:parrot"));
+    }
+
+    @Test void aNameCannotTurnAnotherVariantIntoABlueJay() {
+        location("foraging_3");
+        var mob = new SeenEntity(9, SeenEntity.MOB, null, 9, 64, 0, .5, .9);
+        var tag = new SeenEntity(12, SeenEntity.NAME_TAG, "Blue Jay", 9, 65, 0, 0, 0);
+        for (String color : List.of("", "red_blue", "yellow_blue", "gray", "green")) {
+            read(mob, tag, new SeenEntity(9, SeenEntity.BODY, "minecraft:parrot", 9, 64, 0, .5, .9, color, 1L));
+            assertTrue(marks().isEmpty());
+        }
+        read(mob, tag, JAY);
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        read();
+        assertFalse(CritterCard.render(values).toString().contains("0 near"));
+        game.services().triggers().fire(Id.of("foraging.shard_gained"), Map.of("name", "Blue Jay", "count", 2));
+        assertTrue(CritterCard.render(values).toString().contains("2 Blue Jay"));
+    }
+
+    @Test void conflictingTagsRidersAndLeashesWin() {
+        var mob = new SeenEntity(7, SeenEntity.MOB, null, 7, 64, 0, 1, .5);
+        var tag = new SeenEntity(12, SeenEntity.NAME_TAG, "[Lv90] Zombie 2,000/2,000\u2764", 7, 65, 0, 0, 0);
+        read(TURTLE, mob, tag);
+        assertTrue(marks().isEmpty());
+        read(TURTLE, tag);
+        assertTrue(marks().isEmpty());
+        read(TURTLE, AXOLOTL, new SeenEntity(7, SeenEntity.RIDE, "minecraft:turtle", 7, 64, 0, 1, .5, "rider:20", 1L),
+                new SeenEntity(8, SeenEntity.LEASH, "own", 8, 64, 0, .5, .3));
+        assertTrue(marks().isEmpty());
+        assertEquals(0L, values.get(Critters.KNOWN).orElseThrow());
+        read(TURTLE, mob, new SeenEntity(12, SeenEntity.NAME_TAG, "Shellwise", 7, 65, 0, 0, 0));
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+    }
+
+    @Test void arrivalAndWarpBackAreQuiet() {
+        var alerts = new ArrayList<Object>();
+        values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(alerts::add));
+        read(AXOLOTL);
+        assertTrue(alerts.isEmpty());
+        read(AXOLOTL, TURTLE);
+        assertEquals(1, alerts.size());
+        now += 12_000;
+        game.warp("mini1", "foraging_2", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b1");
+        read();
+        read(TURTLE);
+        assertEquals("Shellwise", values.get(Critters.NEAREST).orElseThrow());
+        assertEquals(1, alerts.size());
+    }
+
     @Test void liveShapesAlertsAndSwitches() {
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("foraging.critter_seen"), events::add);
         var alerts = new ArrayList<Object>();
         values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(alerts::add));
         assertEquals(Element.EMPTY, CritterCard.render(values));
+        read();
         read(FISH, LEAF, new SeenEntity(3, SeenEntity.BODY, "minecraft:shulker", 5, 64, 0, 1, 1, "purple", 1L));
         assertEquals(4, marks().size());
         assertEquals(2, marks().stream().filter(s -> s instanceof Shape.Outline o && !o.throughWalls() && !o.filled()).count());
@@ -262,7 +334,7 @@ class CrittersTest {
         assertEquals(List.of("Birries · 10m", "Hideonleaf · 14m"), alerts);
         game.kernel().settings().set(Critters.HIDEONLEAF, false);
         assertEquals(2, marks().size());
-        assertEquals(Set.of("minecraft:tadpole"), game.session().mobs().watchedBodies());
+        assertEquals(Set.of("minecraft:tadpole", "minecraft:turtle", "minecraft:axolotl"), game.session().mobs().watchedBodies());
         game.kernel().settings().set(Critters.COLOR, "broken,birries=123456");
         assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Outline o && o.argb() == 0xFF123456));
         game.kernel().settings().set(ENABLED, false);
@@ -295,7 +367,7 @@ class CrittersTest {
         assertEquals("Hideonleaf", values.get(Critters.NEAREST).orElseThrow());
         location("foraging_3");
         assertTrue(marks().isEmpty());
-        assertEquals(Set.of("minecraft:shulker"), game.session().mobs().watchedBodies());
+        assertEquals(Set.of("minecraft:shulker", "minecraft:parrot"), game.session().mobs().watchedBodies());
         read(new SeenEntity(6, SeenEntity.BODY, "minecraft:shulker", 8, 64, 0, 1, 1, "yellow", 1L));
         assertEquals("Hideonsun", values.get(Critters.NEAREST).orElseThrow());
         location("hub");

@@ -19,6 +19,11 @@ public final class HoppityEggPatterns {
     public static final TextPattern TAKEN = TextPattern.anchored("chat.hoppity.rabbit_the_fish", "HOPPITY'S HUNT ",
             "HOPPITY'S HUNT You found Rabbit the Fish!.*", "HOPPITY'S HUNT You found Rabbit the Fish!");
 
+    /** Source: SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted; OBSERVED */
+    public static final TextPattern VISITOR = TextPattern.anchored("chat.everyday.hoppity_visitor", "[NPC] Hoppity:",
+            "^\\[NPC\\] Hoppity: Simply exquisite.*$",
+            "[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.");
+
     private static final String FROM = "(?:(?:Party|Guild|All) > )?(?:\\[[^\\]]+] )*(?<sender>\\w{1,16})(?: \\[[^\\]]+])?: ";
 
     /** Source: SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear; OBSERVED. */

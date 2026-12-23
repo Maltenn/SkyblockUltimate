@@ -133,3 +133,4 @@ water puzzle levers > dungeons.water_board
 three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter
+terminal click sound > dungeons.term_sounds

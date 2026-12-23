@@ -23,6 +23,18 @@ class CritterSpotsTest {
         assertEquals(saved, spots.encode());
     }
 
+    @Test void oldModesAndUnknownKindsDoNotLoseOtherRows() {
+        assertEquals(1, spots.decode("foraging_2|birries|1,64,0|2|4\ngalatea|future|0,64,0|1|5\n"
+                + "torrhus_canyon|hideonsun|3,64,0|1|6"));
+        spots.learn(WORLD, SHELLWISE, HERE, 7);
+        spots.learn(WORLD, CORALOT, HERE, 8);
+        spots.learn("torrhus_canyon", BLUE_JAY, HERE, 9);
+        assertEquals(0, spots.decode(spots.encode()));
+        assertEquals(3, spots.count(WORLD));
+        assertEquals(2, spots.count("torrhus_canyon"));
+        assertTrue(spots.encode().contains("galatea|birries|1,64,0|2|4"));
+    }
+
     @Test void dropLeastRecentlySeenOnlyInFullGroup() {
         spots.learn(WORLD, HIDEONLEAF, HERE, 0);
         spots.learn("foraging_2", BIRRIES, HERE, 0);

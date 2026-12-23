@@ -75,7 +75,8 @@ public final class SidebarState {
             values.set(SkyblockValues.AREA, lastArea);
             events.post(new AreaChanged(previous, lastArea));
         }
-        if (!read.sidebar().lines().equals(sidebar.lines()) || !read.sidebar().title().equals(sidebar.title())) {
+        if (!read.sidebar().lines().equals(sidebar.lines()) || !read.sidebar().title().equals(sidebar.title())
+                || !read.sidebar().barPercent().equals(sidebar.barPercent())) {
             sidebar = read.sidebar();
             events.post(new SidebarChanged(sidebar));
         }

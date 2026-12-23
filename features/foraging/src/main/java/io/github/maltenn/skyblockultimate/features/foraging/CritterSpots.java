@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 import java.util.function.Predicate;
@@ -99,7 +100,7 @@ final class CritterSpots {
                 int seen = Integer.parseInt(parts[3]);
                 long time = Long.parseLong(parts[4]);
                 if (kind == CritterKind.LOTUM || !kind.livesOn(parts[0]) || xyz.length != 3 || seen < 1 || time < 0) throw new IllegalArgumentException();
-                insert(new Spot(parts[0], kind, Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
+                insert(new Spot(Islands.id(parts[0]), kind, Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
                         Integer.parseInt(xyz[2]), seen, time));
             } catch (IllegalArgumentException invalid) {
                 bad++;

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.HoppityEggPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
@@ -60,10 +61,7 @@ final class HoppityCollectionPatterns {
             "You bought Heidie for 194,000 Coins!",
             "You bought Bubbles!");
 
-    /** Source: SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted; OBSERVED */
-    static final TextPattern VISITOR = TextPattern.anchored("chat.everyday.hoppity_visitor", "[NPC] Hoppity:",
-            "^\\[NPC\\] Hoppity: Simply exquisite.*$",
-            "[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.");
+    static final TextPattern VISITOR = HoppityEggPatterns.VISITOR;
 
     /** Source: SkyHanni HoppityCollectionStats.kt page.current; OBSERVED */
     static final TextPattern COLLECTION_TITLE = TextPattern.of("menu.everyday.hoppity_collection_title",

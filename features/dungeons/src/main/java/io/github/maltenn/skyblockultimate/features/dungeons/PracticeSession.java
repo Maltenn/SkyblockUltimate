@@ -14,6 +14,7 @@ final class PracticeSession {
     private final int ping;
     private final PracticePing queue;
     private final Consumer<Run> finish;
+    private final Consumer<TermReaction> feedback;
     private final Deque<PracticeKind> remaining = new ArrayDeque<>();
     private PracticeBoard board;
     private boolean section;
@@ -23,7 +24,9 @@ final class PracticeSession {
     private long start;
     private long version;
 
-    PracticeSession(LongSupplier clock, RandomGenerator random, int speed, int ping, int jitter, Consumer<Run> finish) {
+    PracticeSession(LongSupplier clock, RandomGenerator random, int speed, int ping, int jitter,
+                    Consumer<Run> finish, Consumer<TermReaction> feedback) {
+        this.feedback = feedback;
         this.clock = clock;
         this.random = random;
         this.speed = speed;
@@ -65,8 +68,13 @@ final class PracticeSession {
             timing = true;
         }
         queue.submit(() -> {
-            if (board.click(slot, button) == PracticeBoard.Result.IGNORED) return;
+            var result = board.click(slot, button);
+            if (result == PracticeBoard.Result.IGNORED) return;
             version++;
+            if (result == PracticeBoard.Result.HIT) {
+                if (board.solved()) feedback.accept(TermReaction.DONE);
+                else if (board.kind() != PracticeKind.MELODY) feedback.accept(TermReaction.CLICK);
+            }
             if (!board.solved()) return;
             queue.clear();
             clicks += board.clicks();

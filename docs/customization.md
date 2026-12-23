@@ -183,6 +183,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Held item](performance.md#held-item-performanceheld_item) | First-person size, position and swing | `performance.held_item` (off by default) with `size`, `sideways`, `height`, `depth`, `speed`, `ability` and `steady` |
 | [Smooth teleport](performance.md#smooth-teleport-performancesmooth_teleport) | First-person glide after a confirmed jump. Reduce motion keeps jumps instant. | `performance.smooth_teleport` (off), `duration` (40–200 ms, default 80), `etherwarp` (on) |
 | [Dropped item size](performance.md#dropped-item-size-performancedrop_size) | Ground models by rarity, 50 to 300% | `performance.drop_size` (off by default) with `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`, `divine`, `special` (includes Very Special) and `ultimate` (includes Admin) |
+| [Dropped item outlines](performance.md#dropped-item-outlines-performancedrop_outline) | Visible ground loot in rarity colours | `performance.drop_outline` (off by default), `min_rarity` (Rare), `range` (24 blocks, 8–48), `max_items` (40 nearest, 1–64) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces, hidden sides of models and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
 | [Sludge crowds](performance.md#sludge-crowds-performancesludge) | Hide distant Sludges and their tags in Crystal Hollows crowds | `performance.sludge` (off by default) |
@@ -294,6 +295,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
 | [Critters · Lotum](foraging.md#lotum-frogs) | `foraging.critters.lotum` enables frog marks. `range`, `labels` and `color` (`lotum=55D6A0`) apply. | `foraging.critters.lotum_line` defaults to `clicked`, also `nearest` or `off` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
+| [Local species](foraging.md#local-species) | Under `foraging.critters.`, `shellwise`, `coralot` and `blue_jay` start on. Set `color` with e.g. `blue_jay=56B6FF`. | Share range, labels, optional alerts and learned spots |
 | [Shulker colours](foraging.md#shulker-colours-foragingshulker_colors) | Boolean `foraging.shulker_colors_active` (rule applies here) and `foraging.shulker_colors_available` (renderer support) | `foraging.shulker_colors.enabled` defaults off. Under the same prefix, `hideonleaf` and `hideonsun` each take `off` or any vanilla dye and default to `magenta`. |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
@@ -444,6 +446,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Spring Boots](dungeons.md#spring-boots-dungeonsspring_boots) | Charge steps and your measured jump height while charging. Ready call during Maxor | `dungeons.spring_boots.enabled`, `.hud`, `.alert_where`, `.ready_steps`, `.ready_height`, `.title`, `.sound`, `.gap_ms`, `.forget` |
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
 | [Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) | Runs, times, trend, unfinished attempts and paid chest offers per tier | `dungeons.kuudra_records` with `enabled`, `hud`, `on_isle`, `result_seconds`, `chest` |
+| [Terminal sounds](dungeons.md#terminal-sounds-dungeonsterm_sounds) | Live and practice feedback. Try `game:block.note_block.chime 80% 1.6`, `file:finish.ogg` or `none` for either cue. | `dungeons.term_sounds.enabled` off, `.click` ping, `.done` level_up, `.volume` 0–100% (100), `.keep_server` off |
 | [Terminal times](dungeons.md#terminal-times-dungeonsterm_times) | F7/M7 personal times, median and section bests | `dungeons.term_times.enabled`, `.hud`, `.line`, `.sections`, `.ticks`, `.best_sound` |
 | [Terminal practice](dungeons.md#terminal-practice-dungeonsterm_practice) | `/sbu practice` opens six local boards or a four-board section | `dungeons.term_practice.enabled`, `.ping`, `.jitter`, `.melody_speed`, `.best_line` |
 | [Goldor tasks](dungeons.md#goldor-tasks-dungeonsterminal_hud-758) | Section, counter, device, gate, nearest open task and player tally | `dungeons.terminal_hud.enabled`, `.hud`, `.compact`, `.tally`, `.nearest`, `.marks`, `.mark_terminals`, `.mark_levers`, `.mark_devices`, `.max_marks`, `.alert_last`, `.sound` |
@@ -1778,9 +1781,14 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 
 ### Hoppity egg rules
 
+`world.hoppity_eggs.jingle` accepts `keep` (default), `soft` or `mute`.
+`world.hoppity_eggs.pet_line` opts into a quiet Egglocator reminder.
+`items.hoppity_rabbits.stray_wait` starts on and works independently of the statistics panel.
+
 | Value | Meaning |
 | --- | --- |
 | `world.hoppity_call_seconds` | Remaining seconds in the configured window, only while ringing |
+| `items.stray_wait_seconds` | Whole seconds left (30 to 1) while waiting in the open factory, otherwise absent |
 | `world.hoppity_eggs_ready` | Known ready meals |
 | `world.hoppity_next_egg_seconds` | Seconds until the next spawn |
 | `world.hoppity_next_meal` | Next meal name |
@@ -2359,6 +2367,14 @@ Use `effects.smoldering_seconds_left` for the known countdown. `slayer.no_smolde
 
 `enderman_sounds.available` reports playback filter support and `enderman_sounds.active` reports a supported filter in force in the End.
 
+### Magma Boss phases
+
+`combat.magma_boss_phase` reads `boss`, `soaked`, `magmas`, `forming` or `last`. The trigger
+of the same name supplies `previous` and `phase` once per change after the first reading.
+`combat.magma_boss_percent`, `combat.magma_boss_soaked` and `combat.magma_boss_magmas`
+are whole percentages from 0 to 100, absent when their readings disappear. The optional
+line uses `combat.magma_boss.return_line`.
+
 ### Party outlines
 
 `combat.party_nearby` counts visible roster matches outside Dungeons, including tagged members. It disappears at zero. Party membership alone never changes the three saved tag values.
@@ -2370,6 +2386,14 @@ All four controls start on. In Slot text, open More for Held pet item
 Equipped pet (`items.pet_active`) controls the Pets menu outline. Local calendar times
 (`items.calendar_time`) uses the computer's time zone and regional clock format.
 These controls add no HUD cards, alerts or input actions.
+
+### Piggy Bank and opened minions
+
+`items.piggy_bank.enabled` starts on for one delayed repair line. Under `items.minion_helper`,
+`mark_opened` starts off, `mark_seconds` defaults to 60 (10–600), and `mark_color` takes six
+hex digits (default `55BBFF`). `items.minions_opened` counts distinct places still marked.
+It is absent when no marks remain.
+
 ### Quieter mining sounds
 
 Enable `mining.quiet` for `mining.heat` (zero for IMMUNE, absent without the line), `mining.quiet_available` (playback support) and `mining.quiet_active` (a filter is armed). `mining.muted` counts suppressed plays this session and `mining.muted_total` keeps the profile total. `mining.mineshaft_corpses_left` now reports zero on confirmed completion and disappears when the count is unknown.

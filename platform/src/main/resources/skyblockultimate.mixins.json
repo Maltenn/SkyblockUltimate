@@ -115,6 +115,8 @@
     "GlidePacketMixin",
     "GlideFrameMixin",
     "ShulkerLookMixin",
+    "DropOutlineMixin",
+    "DropSightMixin",
     "DropSizeMixin",
     "HeldItemMixin",
     "DropSizeStateMixin",

@@ -46,6 +46,7 @@ record CritterCard(long count, List<Row> rows, String hint) {
         }
         reader.get(Invisibugs.DISTANCE).ifPresent(d -> lines.add(Ui.row("Invisibug", Math.round(d) + " m")));
         if (!card.hint.isEmpty()) lines.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Critters", Ui.value(card.count + " near")), lines);
+        var header = card.count > 0 ? Ui.header("Critters", Ui.value(card.count + " near")) : Ui.header("Critters");
+        return Ui.card(header, lines);
     }
 }

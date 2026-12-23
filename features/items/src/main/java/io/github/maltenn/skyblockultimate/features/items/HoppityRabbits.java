@@ -25,6 +25,8 @@ public final class HoppityRabbits implements Feature {
     public static final Setting<String> GOLDEN_SOUND = Setting.text(ID + ".golden_sound", "rare");
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(ID + ".highlight", true);
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(ID + ".slot_text", true);
+    public static final Setting<Boolean> STRAY_WAIT = Setting.toggle(ID + ".stray_wait", true);
+    public static final ValueKey<Long> WAIT = ValueKey.of("items.stray_wait_seconds", Long.class);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
     public static final Setting<Boolean> HITMAN_LINE = Setting.toggle(ID + ".hitman_line", true);
     public static final Setting<Boolean> MILESTONE_LINE = Setting.toggle(ID + ".milestone_line", true);
@@ -67,6 +69,8 @@ public final class HoppityRabbits implements Feature {
     private MilestoneBook book = new MilestoneBook();
     private final Set<String> announced = new HashSet<>();
     private MilestoneBook.Goal target;
+    private boolean waiting;
+    private Instant waitUntil;
     private Instant readyAt, lastClaim;
     private long burst;
     private boolean insideHitman, factory, readMilestones;
@@ -80,7 +84,7 @@ public final class HoppityRabbits implements Feature {
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        for (var key : List.of(STRAYS, TOTAL, GOLDEN, ESCAPED, CHOCOLATE, SECONDS, EGGS, SLOTS, MAX,
+        for (var key : List.of(WAIT, STRAYS, TOTAL, GOLDEN, ESCAPED, CHOCOLATE, SECONDS, EGGS, SLOTS, MAX,
                 OPEN, NEXT_SLOT, ALL_SLOTS, ALL_TIME, CLAIMABLE, NEXT, ETA, SHOP_LEFT)) {
             numbers.put(key, context.own(values.publish(key)));
         }
@@ -97,7 +101,9 @@ public final class HoppityRabbits implements Feature {
                 .preview(ALL_SLOTS, 1280L).preview(ETA, 320L).build()));
         context.own(context.service(MenuPanels.class).add(owner, contents -> {
             var menu = contents.menu().orElse(null);
-            if (menu == null || !settings.get(PANEL)) return Element.EMPTY;
+            if (menu == null) return Element.EMPTY;
+            if (!settings.get(PANEL)) return menu.type().equals("chocolate_factory")
+                    ? RabbitCards.waitOnly(values) : Element.EMPTY;
             if (menu.type().equals("chocolate_factory")) return RabbitCards.factory(values, tracker);
             return isHitman(menu) ? RabbitCards.hitman(hitman) : Element.EMPTY;
         }));
@@ -111,13 +117,22 @@ public final class HoppityRabbits implements Feature {
         context.own(() -> marks.close());
         context.own(settings.onChange(HIGHLIGHT, ignored -> refresh.run()));
         context.own(settings.onChange(SLOT_TEXT, ignored -> refresh.run()));
-        context.own(context.service(ChatPatterns.class).on(owner, RabbitPatterns.HITMAN_EGG, m -> claim()));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, RabbitPatterns.HITMAN_EGG, m -> {
+            claim();
+            startWait();
+        }));
+        context.own(chat.on(owner, HoppityEggPatterns.FOUND, m -> startWait()));
+        context.own(chat.on(owner, HoppityEggPatterns.VISITOR, m -> startWait()));
+        context.own(settings.onChange(STRAY_WAIT, enabled -> { if (!enabled) endWait(); }));
+        context.on(ServerChanged.class, ignored -> endWait());
         context.on(MenuChanged.class, event -> {
             if (event.opened() || event.menu().isEmpty()) close();
             event.menu().ifPresent(m -> read(m, true));
         });
         context.on(GameContextChanged.class, event -> {
             close();
+            endWait();
             baseline();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
@@ -136,7 +151,30 @@ public final class HoppityRabbits implements Feature {
         return RabbitPatterns.HITMAN_TITLE.compiled().matcher(menu.title()).matches();
     }
 
+    private void startWait() {
+        if (!settings.get(STRAY_WAIT)) return;
+        waiting = true;
+        waitUntil = null;
+        if (factory) updateWait(clock.instant());
+    }
+
+    private void updateWait(Instant now) {
+        if (waitUntil == null) waitUntil = now.plusSeconds(30);
+        long millis = Duration.between(now, waitUntil).toMillis();
+        if (millis <= 0) endWait();
+        else numbers.get(WAIT).set((millis + 999) / 1000);
+    }
+
+    private void endWait() {
+        waiting = false;
+        waitUntil = null;
+        numbers.get(WAIT).clear();
+    }
+
     private void close() {
+        if (waitUntil != null && !clock.instant().isBefore(waitUntil)) waiting = false;
+        waitUntil = null;
+        numbers.get(WAIT).clear();
         watch.reset();
         insideHitman = factory = false;
     }
@@ -145,6 +183,7 @@ public final class HoppityRabbits implements Feature {
         if (Objects.equals(profile, id)) return;
         if (profile != null) {
             close();
+            endWait();
             burst = 0;
             wallet = null;
             hitman = null;
@@ -184,6 +223,7 @@ public final class HoppityRabbits implements Feature {
     private void read(Menu menu, boolean live) {
         factory = menu.type().equals("chocolate_factory");
         insideHitman = isHitman(menu);
+        if (factory && waiting && waitUntil == null) updateWait(clock.instant());
         if (menu.items().isEmpty()) return;
         Instant now = clock.instant();
         if (factory) {
@@ -201,6 +241,7 @@ public final class HoppityRabbits implements Feature {
     }
 
     private void handle(StrayWatch.Event event, double rate) {
+        if (waiting && (event instanceof StrayWatch.Seen || event instanceof StrayWatch.Caught)) endWait();
         switch (event) {
             case StrayWatch.Seen seen -> {
                 String mode = settings.get(STRAY_ALERT);
@@ -271,6 +312,7 @@ public final class HoppityRabbits implements Feature {
     private void tick() {
         var now = clock.instant();
         flush(now);
+        if (waiting && factory) updateWait(now);
         if (factory) for (var event : watch.expire(now.toEpochMilli())) handle(event, 0);
         publish(now, true);
     }

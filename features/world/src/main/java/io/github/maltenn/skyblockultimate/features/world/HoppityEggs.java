@@ -21,6 +21,8 @@ import java.util.*;
 @RegisterFeature(id = "world.hoppity_eggs")
 public final class HoppityEggs implements Feature {
     private static final String PREFIX = "world.hoppity_eggs.";
+    public static final Setting<String> JINGLE = Setting.choice(PREFIX + "jingle", "keep", "keep", "mute", "soft");
+    public static final Setting<Boolean> PET_LINE = Setting.toggle(PREFIX + "pet_line", false);
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15).main();
@@ -97,6 +99,10 @@ public final class HoppityEggs implements Feature {
         triggers = context.service(Triggers.class);
         mobs = context.service(Mobs.class);
         position = context.service(PlayerPosition.class);
+        new EggExtras(context, () -> {
+            EggClock clock = EggClock.at(time.instant());
+            return clock != null && !disabled(clock);
+        });
         markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
         ready = context.own(values.publish(READY));
         next = context.own(values.publish(NEXT));
