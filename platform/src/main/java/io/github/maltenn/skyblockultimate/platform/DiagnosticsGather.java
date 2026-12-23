@@ -195,6 +195,7 @@ final class DiagnosticsGather {
                 + RenderLimitHook.stats().particlesDropped() + " particles dropped, "
                 + RenderLimitHook.stats().blockEffectsDropped() + " block effects dropped")), false);
         detail(result, "Smart skip", UnseenWork::status);
+        detail(result, "Marks through walls", io.github.maltenn.skyblockultimate.platform.world.ThroughWalls::status);
         detail(result, "Name tags", () -> NameTagTextHook.status());
         detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
         detail(result, "Tooltip scroll", TooltipScrollHost::status);

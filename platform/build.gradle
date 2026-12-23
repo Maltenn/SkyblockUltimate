@@ -263,6 +263,15 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         def jars = file(project.property('sbuMods')).listFiles().findAll { it.name.endsWith('.jar') }
         vmArg "-Dfabric.addMods=${jars.join(File.pathSeparator)}"
     }
+    // `-PsbuShaders`: Smart skip's shadows and our marks with a shader pack, against the same without it; `=shadows` or
+    // `=marks` for one part. Needs `-PsbuMods` with Sodium and Iris, and `-PsbuShaderPack` (docs/testing.md).
+    if (project.hasProperty('sbuShaders')) {
+        vmArg '-Dsbu.gametest.shaders=true'
+        vmArg "-Dsbu.gametest.shaders.part=${project.property('sbuShaders')}"
+    }
+    if (project.hasProperty('sbuShaderPack')) {
+        vmArg '-Dsbu.gametest.shaderpack=true'
+    }
     // `-PsbuWebsite`: one farm in vanilla, Classic, Lite and Overhaul, for skyblockultimate.com (round 10).
     if (project.hasProperty('sbuWebsite')) {
         vmArg '-Dsbu.gametest.website=true'
@@ -270,4 +279,35 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuHeads')) {
         vmArg "-Dsbu.gametest.heads=${project.property('sbuHeads')}"
     }
+}
+
+// `-PsbuShaderPack=<zip>`: any game test with this shader pack. The run's folder is emptied before every run, so the pack
+// is copied in after that and chosen in Iris's own settings. It stays in build/ and never goes into the repository.
+// The options beside it make heads and signs cast shadows and stop what moves by itself (waving, clouds, smoothing over
+// several frames); they are Complementary's, other packs ignore them. `-PsbuShaderOptions=default` leaves them out.
+if (project.hasProperty('sbuShaderPack')) {
+    def pack = file(project.property('sbuShaderPack'))
+    def plain = project.findProperty('sbuShaderOptions') == 'default'
+    def runDir = layout.buildDirectory.dir('run/clientGameTest').get().asFile
+    def place = tasks.register('placeShaderPack') {
+        mustRunAfter 'deleteGameTestRunDir'
+        doLast {
+            if (!pack.isFile()) throw new GradleException("No shader pack at ${pack}")
+            def packs = new File(runDir, 'shaderpacks')
+            packs.mkdirs()
+            java.nio.file.Files.copy(pack.toPath(), new File(packs, pack.name).toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            if (!plain) {
+                new File(packs, "${pack.name}.txt").setText(['ENTITY_SHADOW=2', 'TAA_DEFINE=0', 'CLOUD_STYLE_DEFINE=0',
+                        'LIGHTSHAFT_QUALI_DEFINE=0', 'WAVING_FOLIAGE=false', 'WAVING_LEAVES=false', 'WAVING_LAVA=false',
+                        'WAVING_WATER_VERTEX=false', 'WAVING_RAIN=false'].join('\n') + '\n', 'UTF-8')
+            }
+            def config = new File(runDir, 'config')
+            config.mkdirs()
+            def chosen = new Properties()
+            chosen.putAll([shaderPack: pack.name, enableShaders: 'true', disableUpdateMessage: 'true'])
+            new File(config, 'iris.properties').withOutputStream { chosen.store(it, null) }
+        }
+    }
+    tasks.matching { it.name == 'runClientGameTest' }.configureEach { dependsOn place }
 }

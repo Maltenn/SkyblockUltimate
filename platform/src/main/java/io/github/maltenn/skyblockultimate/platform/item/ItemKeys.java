@@ -104,8 +104,9 @@ public final class ItemKeys {
 
     private void registerSlot(KeyMapping.Category category) {
         try {
+            // Iris turns its shader pack on and off with K, and picks and reloads packs with O and R.
             lock = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.slot_lock",
-                    InputConstants.KEY_K, category));
+                    InputConstants.KEY_H, category));
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 try {
                     while (slotAvailable() && lock.consumeClick()) {

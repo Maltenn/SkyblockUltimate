@@ -80,6 +80,7 @@
     "AvatarLookMixin",
     "ItemFacesMixin",
     "LevelFacesMixin",
+    "ThroughWallsMixin",
     "BlockViewMixin",
     "BlockEntityViewMixin",
     "SignLinesMixin",
