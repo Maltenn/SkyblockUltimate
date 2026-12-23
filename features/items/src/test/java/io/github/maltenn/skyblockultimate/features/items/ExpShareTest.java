@@ -67,7 +67,7 @@ class ExpShareTest {
     }
 
     private void mayor(boolean on, boolean minister) {
-        game.election(Optional.of(new Election.Snapshot(on ? "Diana" : "Jerry", "", on ? List.of(PERK) : List.of(),
+        game.election(Optional.of(new Election.Snapshot(on ? "Diana" : "Cole", "", on ? List.of(PERK) : List.of(),
                 minister ? Optional.of(new Election.Minister("Diana", PERK)) : Optional.empty(),
                 1, Instant.EPOCH, List.of(), false)));
     }
@@ -160,6 +160,27 @@ class ExpShareTest {
         mayor(false, false);
         mayor(false, true);
         assertTrue(game.alerts().stream().anyMatch(s -> s.endsWith("Sharing is Caring started: Lion and Monkey started sharing.")));
+    }
+
+    @Test void jerrysBorrowedPerksStayUnknownUntilRead() {
+        menu("Exp Sharing", FIRST, LION, MONKEY);
+        var jerry = values.publish(ExpShare.JERRY_MAYOR);
+        var borrowed = values.publish(BORROWED);
+        jerry.set("");
+        borrowed.set(false);
+        game.election(Optional.of(new Election.Snapshot("Jerry", "", List.of(new Election.Perk("Perkpocalypse", "")),
+                Optional.empty(), 1, Instant.EPOCH, List.of(), false)));
+        assertTrue(values.get(DIANA).isEmpty());
+        assertEquals(WAITING, view().rows().getLast().state());
+        jerry.set("Diana");
+        borrowed.set(true);
+        assertEquals(true, values.get(DIANA).orElseThrow());
+        jerry.set("");
+        borrowed.set(false);
+        assertTrue(values.get(DIANA).isEmpty());
+        jerry.set("Paul");
+        assertEquals(false, values.get(DIANA).orElseThrow());
+        assertTrue(changes.isEmpty(), "opening the calendar is not a perk starting");
     }
 
     @Test void rateComponents() {

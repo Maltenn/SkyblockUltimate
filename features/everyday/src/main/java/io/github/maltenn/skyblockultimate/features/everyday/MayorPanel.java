@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -98,6 +99,14 @@ public final class MayorPanel implements Feature {
         }
     }
 
+    /** What the calendar said about Jerry's rotation. True on every server until the next step. */
+    private static final class Borrowed {
+        Instant learnedAt;
+        String mayor = "";
+    }
+
+    private static final AcrossWarps<Borrowed> BORROWED = new AcrossWarps<>(Borrowed::new);
+
     /** One activation. The HUD observes formatted data so long countdowns do not rebuild every second. */
     private static final class Session {
         private final FeatureContext context;
@@ -117,8 +126,7 @@ public final class MayorPanel implements Feature {
         private Term term;
         private boolean wasOpen, closing;
         private long step = -1;
-        private Instant learnedAt;
-        private String rotating = "";
+        private final Borrowed borrowing;
         private String perkNames = "";
         private String ministerName = "";
         private String ministerPerk = "";
@@ -128,6 +136,7 @@ public final class MayorPanel implements Feature {
         Session(FeatureContext context) {
             this.context = context;
             Values values = context.service(Values.class);
+            borrowing = BORROWED.of(values);
             election = context.service(Election.class);
             clock = context.service(InstantSource.class);
             triggers = context.service(Triggers.class);
@@ -156,8 +165,8 @@ public final class MayorPanel implements Feature {
 
         void learn(String mayor) {
             // The menu can arrive before the initial HTTP response. Keep only this step's evidence.
-            learnedAt = clock.instant();
-            rotating = mayor;
+            borrowing.learnedAt = clock.instant();
+            borrowing.mayor = mayor;
             dirty = true;
             update();
         }
@@ -180,9 +189,9 @@ public final class MayorPanel implements Feature {
             long elapsed = now.getEpochSecond() - term.start().getEpochSecond();
             long nextStep = jerry ? elapsed / STEP : -1;
             boolean rotated = !handover && step >= 0 && nextStep >= 0 && nextStep != step;
-            if (learnedAt != null && learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP))) {
-                rotating = "";
-                learnedAt = null;
+            if (borrowing.learnedAt != null && borrowing.learnedAt.isBefore(term.start().plusSeconds(elapsed / STEP * STEP))) {
+                borrowing.mayor = "";
+                borrowing.learnedAt = null;
                 dirty = true;
             }
             if (handover || step != nextStep) {
@@ -209,7 +218,7 @@ public final class MayorPanel implements Feature {
                 displayed = data;
             }
             int predicted = (term.year() + 7) / 8 * 8;
-            String rotation = jerry ? (rotating.isEmpty() ? "Perks" : rotating) + " "
+            String rotation = jerry ? (borrowing.mayor.isEmpty() ? "Perks" : borrowing.mayor) + " "
                     + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
@@ -252,7 +261,7 @@ public final class MayorPanel implements Feature {
             perks.set(perkNames);
             minister.set(ministerName);
             perk.set(ministerPerk);
-            String extra = step >= 0 ? rotating : "";
+            String extra = step >= 0 ? borrowing.mayor : "";
             borrowed.set(extra);
             flags.update(data, extra);
             var shares = voting ? ElectionReadings.leaders(data == null ? List.of() : data.candidates(), tab)

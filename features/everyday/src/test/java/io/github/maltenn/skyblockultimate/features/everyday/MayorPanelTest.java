@@ -149,6 +149,20 @@ class MayorPanelTest {
     }
 
     @Test
+    void borrowedMayorSurvivesAWarpButNotItsStep() {
+        start(term.start().plusSeconds(1000));
+        incumbent("Jerry");
+        calendar("Perkpocalypse: Diana");
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("Diana", value("mayor.jerry_mayor"));
+        assertEquals(true, value("mayor.perk.sharing_is_caring.active"));
+        now = term.start().plusSeconds(21600);
+        game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("", value("mayor.jerry_mayor"));
+        assertEquals(false, value("mayor.perk.sharing_is_caring.active"));
+    }
+
+    @Test
     void jerryStepsForgetLoreAndFinalStepIsOnlyFourHours() {
         start(term.start().plusSeconds(21599));
         incumbent("Jerry");
