@@ -86,7 +86,7 @@ final class TemplateText {
 
     private static boolean valid(String placeholder) {
         try {
-            return Template.parse(placeholder).names().getFirst().matches("[a-z0-9_.]+");
+            return Template.parse(placeholder).names().getFirst().matches("[a-z0-9_.]*[a-z0-9][a-z0-9_.]*");
         } catch (IllegalArgumentException wrong) {
             return false;
         }

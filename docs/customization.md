@@ -570,7 +570,8 @@ both. Nothing in it needs a command or a code word.
   list you choose how a number is written. The card above shows what you get. *Example values* names each value that
   has nothing now and is made up in that picture. **Show: Only when** compares one value with something.
 - **Rule.** **When** is a part of a chat line, an event from a list, or a pattern (a regular expression). **Runs: Only
-  when** adds a condition. Below it is what to do: big text, a small line, a card, a note in chat, a sound, or hide or
+  when** adds a condition. A time is compared as `90s`, `5m` or `1h 30m`; a number alone is seconds. A pattern that
+  could hold up the game is refused. Below it is what to do: big text, a small line, a card, a note in chat, a sound, or hide or
   change the chat line. **Wait** is the time between two runs.
 - **Try it** clears the screen for three seconds and shows the texts and plays the sound with example data. It changes
   nothing and the wait time does not start. A click or a key ends it.

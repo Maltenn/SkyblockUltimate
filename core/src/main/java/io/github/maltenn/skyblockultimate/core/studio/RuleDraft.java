@@ -45,6 +45,8 @@ final class RuleDraft {
     Line line = Line.SHOW;
     String replace = "";
     String wait = "0";
+    private String timed;
+    private boolean slow;
 
     RuleDraft(String name) {
         this.name = name;
@@ -99,6 +101,8 @@ final class RuleDraft {
             }
         }
         if (chatRule() && line == Line.CHANGE && replace.isBlank()) return "Write the new chat text";
+        if (TEXTS.stream().anyMatch(t -> text(t).length() > Template.MAX_LENGTH)
+                || chatRule() && line == Line.CHANGE && replace.length() > Template.MAX_LENGTH) return "A text is too long";
         if (TEXTS.stream().allMatch(t -> text(t).isEmpty()) && sound == null && !(chatRule() && line != Line.SHOW)) {
             return "Pick something for it to do";
         }
@@ -116,13 +120,21 @@ final class RuleDraft {
                 if (pattern.isEmpty()) yield "Write the pattern";
                 if (pattern.length() > 300) yield "The pattern is too long";
                 try {
-                    Pattern.compile(pattern);
-                    yield "";
+                    yield slow(Pattern.compile(pattern)) ? "This pattern is too slow. Use fewer .* and + in it" : "";
                 } catch (PatternSyntaxException e) {
                     yield "Pattern: " + e.getDescription();
                 }
             }
         };
+    }
+
+    /** Asked for on every drawing, so the answer is kept. */
+    private boolean slow(Pattern compiled) {
+        if (!pattern.equals(timed)) {
+            timed = pattern;
+            slow = SlowPattern.is(compiled);
+        }
+        return slow;
     }
 
     Rule build() {

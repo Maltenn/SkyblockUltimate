@@ -47,6 +47,23 @@ class StudioTextTest {
     }
 
     @Test
+    void aTimeIsWrittenAsItIsShown() {
+        assertEquals("300", Condition.seconds("5m").orElseThrow());
+        assertEquals("5400", Condition.seconds("1h 30m").orElseThrow());
+        assertEquals("90", Condition.seconds("90").orElseThrow());
+        assertEquals("187200", Condition.seconds("2d 4h").orElseThrow());
+        assertEquals("1.5", Condition.seconds("1.5s").orElseThrow());
+        for (String wrong : List.of("", "m", "5m x", "5x")) assertTrue(Condition.seconds(wrong).isEmpty(), wrong);
+    }
+
+    @Test
+    void aDateIsNotComparedAsText() {
+        var names = new Names(List.of("v\tskyblock.date\tSkyblockDate\t", "v\tclock.date\tString\t"), id -> "");
+        assertFalse(names.comparable(names.value("skyblock.date").orElseThrow()));
+        assertTrue(names.comparable(names.value("clock.date").orElseThrow()));
+    }
+
+    @Test
     void idsBecomeWords() {
         assertEquals("Purse", NAMES.name("skyblock.purse"));
         assertEquals("Piles left", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().name());
