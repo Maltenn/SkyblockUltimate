@@ -15,6 +15,8 @@
 | [Settings engine, world, mining, Tia's relays](eighth-settings-world.md) | PRs 1131 and 1138 |
 | [Etherwarp, Rift race, RNG meter, perk goals](ninth-1144-combat-world.md) | PR 1144 |
 | [Starlyn contests, NPC limit, stash, air](ninth-1144-items-everyday.md) | PR 1144 |
+| [Storage browser and menu search](tenth-1149-storage.md) | PR 1149, items |
+| [Fossils, Hollows map, room marks, the shared mark editor](tenth-1149-mining-marks.md) | PR 1149, mining and dungeons |
 | [Kept letters, names behind walls](tenth-1158.md) | PR 1158 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
