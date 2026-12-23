@@ -86,7 +86,7 @@ figure rests on: below about 50 hours treat it as a hint, not a rate *(ours)*.
 | Method | Needs | Gross per hour | Basis | Notes |
 | --- | --- | --- | --- | --- |
 | Dungeon M7 | Combat 15, Catacombs 36, M6 cleared | 33M to 37M | SkyCofl 190 h | The best-measured late figure. |
-| Kuudra Infernal (T5) | Combat 22, Fiery cleared, 12,000 reputation | 42M (NEC) to 80M (SkyCofl) | SkyCofl only 4 h | Each key about 3M plus materials, not subtracted. Kuudra deaths cost no coins. |
+| Kuudra Infernal (T5) | Combat 22, Fiery cleared, 12,000 reputation | 42M (NEC) to 80M (SkyCofl) | SkyCofl only 4 h | Each key 2.4M coins plus materials and 2 Nether Stars (3M list price less the 20% discount that 12,000 reputation gives, see [crimson-isle.md](crimson-isle.md)), not subtracted. Kuudra deaths cost no coins. |
 | Blaze Slayer | Combat 22, Voidgloom III | 18M to 27M | SkyCofl 206 h | Skyblockopedia's 76M has no basis. |
 | X, Y and Z (Mystic Marsh) | Combat 22 | about 34M | SkyCofl 6 h | Small sample. |
 | Moonglade sea creatures | Foraging 12 | about 34M | SkyCofl 31 h | |
