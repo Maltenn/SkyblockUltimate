@@ -657,6 +657,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new InputGameTest(context, world, mod, this::check, report::add).chatMarks(true);
             new PromptKeyGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new SightGameTest(context, world, mod, this::check).run();

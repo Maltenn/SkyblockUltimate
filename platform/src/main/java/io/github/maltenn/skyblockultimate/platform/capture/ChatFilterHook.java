@@ -1,9 +1,14 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
+import com.google.common.collect.MapMaker;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Effect;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,8 +17,11 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +33,24 @@ import org.slf4j.LoggerFactory;
  */
 public final class ChatFilterHook {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+
+    // A reordered sender may no longer match a server pattern. Keep provenance only for the
+    // lifetime of that exact component. Repeat chips wrap it as their first child.
+    private static final java.util.Map<Component, String> SOURCES = new MapMaker().weakKeys().makeMap();
+
+    static String beforeLayout(Component message, String plain) {
+        String source = SOURCES.get(message);
+        if (source != null) return source;
+        if (message.getSiblings().size() == 2) {
+            Component first = message.getSiblings().getFirst();
+            source = SOURCES.get(first);
+            if (source != null) {
+                String prefix = GameTexts.plain(first);
+                if (plain.startsWith(prefix)) return source + plain.substring(prefix.length());
+            }
+        }
+        return plain;
+    }
 
     private final ChatFilterRegistry filter;
     private final BooleanSupplier onSkyblock;
@@ -50,7 +76,7 @@ public final class ChatFilterHook {
             ChatFilter.Decision decision = decide(message);
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
-                    if (decision.decorates()) return decorate(message, lastPlain, decision);
+                    if (decision.decorates()) return arriving(message, lastPlain, decision);
                     return styled(message, decision);
                 } catch (RuntimeException | LinkageError e) {
                     if (!failed) {
@@ -86,7 +112,18 @@ public final class ChatFilterHook {
                 Style.EMPTY).orElse(null);
     }
 
+    static Component arriving(Component message, String plain, ChatFilter.Decision decision) {
+        Component result = decorate(message, plain, decision);
+        if (result != message) SOURCES.put(result, plain);
+        return result;
+    }
+
     static Component decorate(Component message, String plain, ChatFilter.Decision decision) {
+        // Re-evaluate on each wrap, including old messages after a font change.
+        return decorate(message, plain, decision, !decision.inline().isEmpty() && ChatStyle.smooth());
+    }
+
+    static Component decorate(Component message, String plain, ChatFilter.Decision decision, boolean smooth) {
         var texts = new ArrayList<String>();
         var styles = new ArrayList<Style>();
         // Hypixel puts legacy codes inside literal text (live action bar and sidebar recordings,
@@ -98,16 +135,19 @@ public final class ChatFilterHook {
             return Optional.empty();
         }, Style.EMPTY);
         if (!String.join("", texts).equals(plain)) return message;
-        if (!decision.layout().isEmpty()) {
+        if (!decision.layout().isEmpty() || !decision.inline().isEmpty()) {
             var plan = ChatLayout.plan(texts, decision.layout(), decision.inserts(), plain.length());
             if (plan.isEmpty()) return message;
             Style[] original = new Style[plain.length()];
+            int[] bases = new int[texts.size()];
             int offset = 0;
             for (int i = 0; i < texts.size(); i++) {
+                bases[i] = offset;
                 int end = offset + texts.get(i).length();
                 java.util.Arrays.fill(original, offset, end, styles.get(i));
                 offset = end;
             }
+            var inline = decision.inline().isEmpty() ? null : new InlineRenderer(plain, original, decision.inline());
             var line = Component.empty();
             for (var piece : plan) {
                 switch (piece) {
@@ -118,7 +158,9 @@ public final class ChatFilterHook {
                         var colour = colourOf < 0 ? null : original[colourOf].getColor();
                         if (colour != null) style = style.withColor(colour);
                         else if (rgb >= 0) style = style.withColor(rgb);
-                        line.append(Component.literal(texts.get(index).substring(start, end)).setStyle(style));
+                        if (inline == null) {
+                            line.append(Component.literal(texts.get(index).substring(start, end)).setStyle(style));
+                        } else inline.append(line, bases[index] + start, bases[index] + end, style, smooth);
                     }
                     case ChatLayout.Addition(var insert) -> {
                         for (var span : insert.spans()) {
@@ -152,6 +194,73 @@ public final class ChatFilterHook {
             }
         }
         return result;
+    }
+
+    /** Overlay only at draw time. The text here already includes any streamer masks. */
+    private static final class InlineRenderer {
+        private static final FontDescription UNICODE =
+                new FontDescription.Resource(Identifier.withDefaultNamespace("uniform"));
+        private final String plain;
+        private final ChatLayout.Ink[] ink;
+        private final java.util.Map<ChatFilter.Inline, HoverEvent> spoilers = new java.util.HashMap<>();
+
+        InlineRenderer(String plain, Style[] original, List<ChatFilter.Inline> runs) {
+            this.plain = plain;
+            ink = ChatLayout.overlay(plain.length(), runs, i -> original[i].getClickEvent() != null,
+                    i -> original[i].getClickEvent() instanceof ClickEvent.OpenUrl);
+        }
+
+        void append(MutableComponent line, int start, int end, Style base, boolean smooth) {
+            while (start < end) {
+                int from = start;
+                var run = ink[start++];
+                while (start < end && ink[start] == run) start++;
+                var effects = run.effects();
+                if (effects.contains(Effect.REMOVE)) continue;
+
+                Style style = base;
+                if (effects.contains(Effect.BOLD)) style = style.withBold(true);
+                if (effects.contains(Effect.ITALIC)) style = style.withItalic(true);
+                if (effects.contains(Effect.STRIKE)) style = style.withStrikethrough(true);
+                if (effects.contains(Effect.UNDERLINE)) style = style.withUnderlined(true);
+                String text;
+                if (run.spoiler() == null) {
+                    text = plain.substring(from, start);
+                } else {
+                    text = "█".repeat(plain.codePointCount(from, start));
+                    style = style.withHoverEvent(spoilers.computeIfAbsent(run.spoiler(), this::reveal));
+                }
+                if (smooth && effects.contains(Effect.BOLD) && FontDescription.DEFAULT.equals(style.getFont())) {
+                    appendSmoothBold(line, text, style);
+                } else {
+                    line.append(Component.literal(text).setStyle(style));
+                }
+            }
+        }
+
+        // StyledText converts default-font bold to the same cut as plain chat. Explicit fonts
+        // keep Minecraft's bold stroke and advance, including on the vanilla Unicode fallback.
+        private static void appendSmoothBold(MutableComponent line, String text, Style style) {
+            var medium = UiFonts.font(TextStyle.MEDIUM, UiFonts.guiScale());
+            for (int start = 0; start < text.length();) {
+                boolean covered = UiFonts.covers(text.codePointAt(start));
+                int end = start;
+                do {
+                    end += Character.charCount(text.codePointAt(end));
+                } while (end < text.length() && UiFonts.covers(text.codePointAt(end)) == covered);
+                line.append(Component.literal(text.substring(start, end))
+                        .setStyle(style.withFont(covered ? medium : UNICODE)));
+                start = end;
+            }
+        }
+
+        private HoverEvent reveal(ChatFilter.Inline run) {
+            var text = new StringBuilder();
+            for (int i = run.start(); i < run.end(); i++) {
+                if (!ink[i].effects().contains(Effect.REMOVE)) text.append(plain.charAt(i));
+            }
+            return new HoverEvent.ShowText(Component.literal(text.toString()));
+        }
     }
 
     /**
