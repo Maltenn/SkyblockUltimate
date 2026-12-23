@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
+import io.github.maltenn.skyblockultimate.api.item.EquipmentSnapshot;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
 import io.github.maltenn.skyblockultimate.api.item.ItemTip;
@@ -61,6 +63,14 @@ public final class Equipment implements Feature {
     private final Map<WornKind, ValuePublisher<String>> names = new EnumMap<>(WornKind.class);
     private final Map<String, EnumSet<WornKind>> observed = new HashMap<>();
     private ValuePublisher<Long> known;
+    // The panel can infer pieces from chat. Keep menu evidence separate for read-only HUD consumers.
+    private static final Kept<WornBook> MENUS = new Kept<>(WornBook::new);
+    private WornBook menus;
+    private Values values;
+    private boolean menuSeen;
+    private ValuePublisher<EquipmentSnapshot> snapshot;
+    private final Map<WornKind, ValuePublisher<String>> ids = new EnumMap<>(WornKind.class);
+    private final Map<WornKind, ValuePublisher<Long>> times = new EnumMap<>(WornKind.class);
     private final Map<Element, WornSlot> parts = new IdentityHashMap<>();
     private SkyblockState game;
     private WornBook book = new WornBook();
@@ -81,11 +91,16 @@ public final class Equipment implements Feature {
         game = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        menus = MENUS.open(context);
+        snapshot = context.own(values.publish(EquipmentSnapshot.KEY));
         known = context.own(values.publish(KNOWN));
         for (var kind : WornKind.values()) {
             var key = ValueKey.of("items.equipment_" + kind.name().toLowerCase(Locale.ROOT), String.class);
             names.put(kind, context.own(values.publish(key)));
+            String prefix = key.id().value();
+            ids.put(kind, context.own(values.publish(ValueKey.of(prefix + "_id", String.class))));
+            times.put(kind, context.own(values.publish(ValueKey.of(prefix + "_seen_ms", Long.class))));
         }
         Settings settings = context.service(Settings.class);
         panel = settings.get(PANEL);
@@ -113,6 +128,9 @@ public final class Equipment implements Feature {
             if (event.previous().isPresent()) {
                 save();
                 profile = null;
+                MENUS.forget(values);
+                menus = MENUS.of(values);
+                menuSeen = false;
                 observed.clear();
                 book = new WornBook();
                 inventory = new EquipCatch();
@@ -145,6 +163,7 @@ public final class Equipment implements Feature {
         String next = !island.isEmpty() && separate.contains(Islands.id(island)) ? island : "main";
         if (next.equals(active)) return;
         active = next;
+        menuSeen = false;
         inventory = new EquipCatch();
         publish();
     }
@@ -158,6 +177,9 @@ public final class Equipment implements Feature {
             inventory = new EquipCatch();
         }
         profile = id;
+        var current = MENUS.of(values);
+        if (current != menus) menuSeen = false;
+        menus = current;
         book = stored;
         if (!observed.isEmpty()) save();
         publish();
@@ -185,9 +207,13 @@ public final class Equipment implements Feature {
 
     private void apply(WornReading reading) {
         var seen = observed.computeIfAbsent(active, ignored -> EnumSet.noneOf(WornKind.class));
-        var changes = book.apply(active, reading, clock.millis());
+        long now = clock.millis();
+        var changes = book.apply(active, reading, now);
+        boolean menu = !reading.source().equals("chat");
+        if (menu) menus.apply(active, reading, now);
         save(); // Even an unchanged piece gets a fresh observation time.
         publish();
+        if (menu) menuSeen = true;
         for (var change : changes) {
             if (!seen.contains(change.kind())) continue;
             triggers.fire(CHANGED, Map.of("slot", change.kind().name().toLowerCase(Locale.ROOT),
@@ -208,6 +234,20 @@ public final class Equipment implements Feature {
             }
         }
         known.set(count);
+        var pieces = new HashMap<String, String>();
+        for (var kind : WornKind.values()) {
+            var piece = menus.slot(active, kind);
+            if (piece.state() == WornSlot.State.UNKNOWN) {
+                ids.get(kind).clear();
+                times.get(kind).clear();
+                continue;
+            }
+            pieces.put(kind.name().toLowerCase(Locale.ROOT), piece.skyblockId().orElse(""));
+            piece.skyblockId().ifPresentOrElse(ids.get(kind)::set, ids.get(kind)::clear);
+            times.get(kind).set(piece.seenMillis());
+        }
+        if (pieces.isEmpty()) snapshot.clear();
+        else snapshot.set(new EquipmentSnapshot(pieces, !menuSeen));
     }
 
     Element panel(MenuContents contents) {

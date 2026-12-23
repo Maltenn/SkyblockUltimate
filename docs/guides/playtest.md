@@ -18,6 +18,29 @@ For a remark while just playing, without a playtest, use [in-game notes](notes.m
 The mod only shows the way. It never moves, clicks or sends a command for you, so this is safe
 under Hypixel's rules. Nothing is uploaded.
 
+## Short on time: the quick run
+
+`/sbu playtest start quick` is one run of about an hour that holds what unblocks the most, best first
+(issue #1112). **Stop whenever you like:** every step stands on its own, and the first three (27 minutes)
+settle the most. It only asks for views; the log and the video do the rest.
+
+| Step | Minutes | What it settles |
+| --- | --- | --- |
+| 1 Menus | 8 | Lore no reference mod reads: accessory bag (9 texts), Farming Fortune (10), Heart of the Forest and Mountain, Hunting Box, Attributes, Loadouts |
+| 2 One dungeon run (F7, else F5) | 12 | The largest open area: 54 rows in [better-than.md](../better-than.md) wait for a run. Score formula, rejoin, Livid, early devices, Goldor's cycle, chests |
+| 3 Garden round | 7 | 33 rows: visitors, plots, composter, SkyMart, Anita and Phillip |
+| 4 Hub round | 8 | Bazaar coins before or after tax, Museum clicks and Armor Sets, power stones (6 texts), tuning |
+| 5 Crimson Isle and one Kuudra run | 10 | What the supply Giant holds (#837), the drop tag, build progress, faction quests, Dojo menu |
+| 6 One slayer boss | 6 | Maddox menus (5 texts), rewards, kill time and profit |
+| 7 The Rift | 5 | Rift Guide chapters (7 texts), Crux names |
+| 8 Galatea | 5 | Both coupon shops, tree and wood cards |
+| 9 Dwarven Mines | 5 | Commissions, Forge, gem veins |
+| 10 Limbo and one warp | 2 | Time away, and whether the chat tab survives a warp |
+
+"Rows" and "texts" are counts of 2026-12-23: rows marked as waiting for a live check, and text patterns
+marked `UNVERIFIED`. The minutes are estimates; nobody has played it yet. Diana, Hoppity, the winter island and other events are not in it: they
+depend on the calendar and have their own steps in `events`.
+
 ## How long it takes
 
 You can split it by area, over several days or between Marc and Lucas. Progress is saved in
@@ -34,6 +57,7 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 18 to 35 |
 | `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 10 to 20 |
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
+| `quick`: the short run above; not part of the whole route | all over | 68 |
 | `events`: Diana, Chocolate Factory, Strays and Hitman, Hidden Jerry, Frozen Treasure, Island Beacon, effects, winter gifts (all optional) | depends | 0 to 20 |
 
 That is about **2.3 hours** for the required steps (41 of the 172 steps) and **4.0 hours** with every optional one.

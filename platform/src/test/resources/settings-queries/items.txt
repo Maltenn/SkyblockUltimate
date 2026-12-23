@@ -206,3 +206,5 @@ wardorbe > items.wardrobe
 wiki key > items.wiki
 open wiki page of item > items.wiki
 bigger text > items.gui_scale
+rename my sword > items.custom_look
+custom item skin > items.custom_look

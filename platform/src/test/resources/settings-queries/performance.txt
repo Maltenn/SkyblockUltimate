@@ -36,3 +36,5 @@ hide potion icons > performance.status_icons
 effect icons top right > performance.status_icons
 stereo pants > performance.stereo
 annoying music pants > performance.stereo
+smooth aotv > performance.smooth_teleport
+smooth teleport > performance.smooth_teleport

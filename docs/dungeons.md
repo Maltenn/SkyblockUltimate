@@ -1820,8 +1820,9 @@ such as Target Practice and a layout table in the data repo are outside #545.
 Safe and on by default. Livid's entry or clone dialogue starts the watch on F5 and M5,
 including when the floor is still unknown. On a known fifth floor a Livid tag in an
 existing mob read can also start it. The feature watches server changes to dyed wool and
-terracotta. It uses no fixed position or nearby block scan. A visible Livid tag colour
-can confirm a change for five seconds. Two different dyes at the same spot within that
+terracotta. The ceiling blocks that SkyHanni, Skyblocker and Odin read (6 109 43, 5 110 42, 5 108 43)
+win over any other block and end the search. Until one of them changed, any changed block may give
+the colour, but nobody is hidden. A visible Livid tag colour can confirm a change for five seconds. Two different dyes at the same spot within that
 window also confirm it if no other spot changed. Further changes at that position
 immediately replace the signal, including during Master mode.
 
@@ -1848,11 +1849,12 @@ cancels that hold. Unresolved matches show **Unsure** with a count and no body m
 Only a reported body gets an outline, a Real Livid label and a distance. Both marks
 respect walls.
 
-**Wrong clones disappear** once the ceiling and one body agree. Clones are the bodies
+**Wrong clones disappear** once the ceiling itself (one of the three blocks above) and one body agree. Clones are the bodies
 whose own name ends in Livid ("Hockey Livid") and that Hypixel made (their account id is
 no real player's). A teammate is never a candidate, whatever their name. While the match is
 unsure, waiting or done, everybody is drawn. A short hold keeps the clones hidden only for
-the body that was already certain. It is on by default: it only takes
+the body that was already certain. That body stays the certain one while it is there, and a clone in the
+ceiling's colour is never hidden. It is on by default: it only takes
 away what you must not hit, and only when certain. Hits still land on hidden clones.
 
 **Can be hit in 12s** counts down his protection: 340 server ticks after his welcome line

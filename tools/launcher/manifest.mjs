@@ -75,11 +75,13 @@ export async function build({ set, channel, modJar, modUrl, modVersion, serial, 
     files.push({ ...entry, kind, ...extra });
     included.add(projectId);
     included.add(entry.id);
+    if (extra.optional) optional.push({ entry: files.at(-1), projectId, needs });
     wanted.push(...needs.map((d) => ({ ...d, by: entry.id })));
   };
   // Libraries a chosen mod requires on Modrinth (cloth-config for More Culling, ...): always
   // installed, since a missing one stops the game at start.
   const included = new Set();
+  const optional = [];
   const wanted = [];
   for (const slug of set.dependencies) await add(slug, 'dependency', {});
   for (const p of set.performance) await add(p.slug, 'performance', { optional: true, defaultOn: p.default !== false });
@@ -93,6 +95,11 @@ export async function build({ set, channel, modJar, modUrl, modVersion, serial, 
     if (included.has(r.id)) continue;
     warnings.push(`${r.id}: added, required by ${d.by}`);
     await add(project, 'dependency', {});
+  }
+  // The launcher leaves an optional mod out while one of these is switched off.
+  for (const { entry, needs } of optional) {
+    const ids = optional.filter((o) => needs.some((d) => d.project_id === o.projectId)).map((o) => o.entry.id);
+    if (ids.length) entry.needs = ids;
   }
   const manifest = {
     schema: 1,

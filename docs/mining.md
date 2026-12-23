@@ -1785,6 +1785,37 @@ Mines or Glacite borders. Reconcile the one-block disagreement between
 `CompassSolver` and `commission_places.csv` separately after recording.
 See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for the learned boundaries.
 
+## Hollows gemstone veins
+
+Enable `mining.hollows_veins` to remember your own gemstone breaks. It starts empty.
+By default a vein needs breaks in two different lobbies before it gets a label. Turn on
+**Show single finds** for a question mark after the first visit. Returning to the same
+server, even after a warp, contributes only once. The five nearest matching veins within
+48 blocks get coloured labels that fade with distance. Walls hide them by default.
+
+The book groups same-gem breaks within three blocks, including bridges across groups,
+up to a 9 × 9 × 9 box. It saves the distinct mined cells (observed size), their bounds
+for the centre, server IDs and last break time. It uses the local Minecraft account name
+across SkyBlock profiles. A rename starts a separate book. Changed books go to the
+background settings writer every ten seconds and on leaving. At 1,000 veins the oldest
+single find goes first. A damaged book starts empty.
+
+Only the five ordinary Hollows zones qualify. The Nucleus, structure areas, unknown
+areas and breaks within 16 blocks of a known structure location are excluded. The seven
+Hollows glass and pane colours come from BlockTable. Breaks are client predictions.
+Stained-glass use on a support excludes adjacent cells in that lobby because the client
+doesn't confirm placement or the clicked face. Identical decorative glass outside known
+structures can still produce a single find.
+
+Within 12 blocks, one nearby vein at a time gets a line-of-sight check and a complete
+loaded block read. An empty vein in clear view hides for that lobby. Missing reads leave
+the mark alone. The wall option shows remembered positions only. No scan adds a vein.
+
+Use `/sbu veins count`, `forget nearest` (within range, regardless of filters), or
+`clear` followed by `/sbu veins clear confirm`. `/sbu veins copy` copies all centres
+and gem names, including single finds. Import the text with `/sbu waypoint import`
+in the Crystal Hollows. Nothing is sent automatically.
+
 ## Crystal Hollows map (`mining.hollows_map`)
 
 North is up, or your heading with `rotate`. The summary shows your zone, facing and a missing crystal when known.

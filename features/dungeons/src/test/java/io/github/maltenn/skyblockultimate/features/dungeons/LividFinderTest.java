@@ -82,9 +82,13 @@ class LividFinderTest {
 
     private void clones() { mobs("ff5555", "5555ff", "ffff55"); }
 
-    private void signal(String dye) {
-        game.kernel().events().post(new BlockChanged("minecraft:stone", "minecraft:" + dye + "_wool",
-                new Vec3(17, 111, 25), now));
+    private void signal(String dye) { block(dye, new Vec3(17, 111, 25)); }
+
+    /** The ceiling block that SkyHanni reads. */
+    private void ceiling(String dye) { block(dye, new Vec3(6, 109, 43)); }
+
+    private void block(String dye, Vec3 at) {
+        game.kernel().events().post(new BlockChanged("minecraft:stone", "minecraft:" + dye + "_wool", at, now));
     }
 
     private List<Map<String, Object>> listen(String suffix) {
@@ -282,7 +286,7 @@ class LividFinderTest {
         var all = Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid", 7, "Livid", 8, "Bystander Bob");
         named(all);
         assertTrue(hidden().isEmpty());
-        signal("blue");
+        ceiling("blue");
         marked(8, 0xff5555ff);
         assertEquals("found", values.get(STATE).orElseThrow());
         assertEquals(Set.of(1, 3), hidden());
@@ -310,9 +314,9 @@ class LividFinderTest {
         game.services().renderLimits().reportProps(true, 0, 0);
         game.accept(chat(ENTRY));
         named(Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid"));
-        signal("red");
+        ceiling("red");
         assertEquals(Set.of(2, 3), hidden());
-        signal("blue");
+        ceiling("blue");
         marked(8, 0xff5555ff);
         assertTrue(hidden().isEmpty());
         // The same body took the new colour.
@@ -321,12 +325,86 @@ class LividFinderTest {
     }
 
     @Test
+    void anotherBlockThanTheCeilingHidesNobody() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        var all = Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid");
+        named(all);
+        signal("blue");
+        assertTrue(hidden().isEmpty());
+        ceiling("red");
+        marked(4, 0xffff5555);
+        assertEquals("red", values.get(LIVID_COLOR).orElseThrow());
+        assertEquals(Set.of(2, 3), hidden());
+        // From here on only the ceiling counts.
+        signal("yellow");
+        named(all);
+        marked(4, 0xffff5555);
+        assertEquals(Set.of(2, 3), hidden());
+    }
+
+    @Test
+    void theCeilingWithTheSameColourMakesAnEarlierBlockCertain() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        named(Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid"));
+        signal("blue");
+        assertTrue(hidden().isEmpty());
+        ceiling("blue");
+        assertEquals(1L, values.get(SIGNAL_CHANGES).orElseThrow());
+        assertEquals(Set.of(1, 3), hidden());
+    }
+
+    @Test
+    void manyCeilingBlocksBeforeTheFirstReadStillCount() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        signal("blue");
+        ceiling("blue");
+        block("blue", new Vec3(5, 108, 43));
+        named(Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid"));
+        marked(8, 0xff5555ff);
+        assertEquals(Set.of(1, 3), hidden());
+    }
+
+    /** Names that change a moment before the ceiling must not make a wrong body the certain one. */
+    @Test
+    void theCertainBodyNeverMovesWhileItIsThere() {
+        source();
+        floor("M5", 1);
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        named(Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid"));
+        ceiling("red");
+        assertEquals(Set.of(2, 3), hidden());
+        named(Map.of(1, "Scream Livid", 2, "Hockey Livid", 3, "Arcade Livid"));
+        assertTrue(hidden().isEmpty());
+        ceiling("blue");
+        assertEquals(Set.of(2, 3), hidden());
+    }
+
+    @Test
+    void aSecondBodyInTheCeilingsColourStaysVisible() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        named(Map.of(1, "Hockey Livid", 3, "Arcade Livid"));
+        ceiling("red");
+        assertEquals(Set.of(3), hidden());
+        named(Map.of(1, "Hockey Livid", 2, "Hockey Livid", 3, "Arcade Livid"));
+        assertEquals(Set.of(3), hidden());
+    }
+
+    @Test
     void twoOfOneColourHideNobody() {
         source();
         game.services().renderLimits().reportProps(true, 0, 0);
         game.accept(chat(ENTRY));
         named(Map.of(1, "Hockey Livid", 2, "Hockey Livid", 3, "Arcade Livid"));
-        signal("red");
+        ceiling("red");
         assertEquals("unsure", values.get(STATE).orElseThrow());
         assertTrue(hidden().isEmpty());
     }

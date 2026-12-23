@@ -89,6 +89,22 @@ class EquipmentTest {
     }
 
     @Test
+    void onlyMenuEvidenceFollowsTheProfileAcrossWarps() {
+        start();
+        profile("Apple", 1);
+        now = 12345;
+        open(stats());
+        assertEquals("MOLTEN_NECKLACE", value("necklace_id"));
+        assertEquals(now, value("necklace_seen_ms"));
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("MOLTEN_NECKLACE", value("necklace_id"));
+        profile("Banana", 2);
+        assertNull(value("necklace_id"));
+        assertNull(value("necklace_seen_ms"));
+        assertNull(value("snapshot"));
+    }
+
+    @Test
     void inventoryOnlyAndOldestReadingControlsAge() {
         start();
         profile("Apple", 1);
@@ -134,6 +150,7 @@ class EquipmentTest {
         game.kernel().events().post(EquipCatchTest.snapshot("NEW", "Ice Cape", "DUNGEON CLOAK"));
         chat("You equipped an Ice Cape!");
         assertEquals("Ice Cape", value("cloak"));
+        assertEquals("DAVIDS_CLOAK", value("cloak_id"), "HUD evidence stays menu-only");
         assertEquals(1, swaps.size());
         assertEquals("chat", swaps.getFirst().get("source"));
         game.kernel().events().post(EquipCatchTest.snapshot("OTHER", "Other Cloak", ""));

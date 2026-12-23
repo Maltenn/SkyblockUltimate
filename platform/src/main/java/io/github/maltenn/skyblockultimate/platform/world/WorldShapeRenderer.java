@@ -78,14 +78,17 @@ public final class WorldShapeRenderer {
     private void ghosts(LevelSubmitContext context) {
         if (ghosts == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
         try {
+            boolean any = false;
             for (var group : shapes.tagged()) {
                 for (Shape shape : group.shapes()) {
                     if (shape instanceof Shape.Ghost ghost) {
+                        any = true;
                         ghosts.submit(ghost, context.levelState().cameraRenderState.pos, context.poseStack(),
                                 context.submitNodeCollector());
                     }
                 }
             }
+            if (!any) ghosts.forget();
         } catch (RuntimeException | LinkageError e) {
             noGhosts(e);
         }

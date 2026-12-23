@@ -15,6 +15,9 @@ import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.everyday.HudLayerFeature;
+import io.github.maltenn.skyblockultimate.features.everyday.InventoryHud;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,6 +37,7 @@ final class HudLayerGameTest {
     private static final Id HELD = Id.of("gametest.held");
     private static final Id NORMAL = Id.of("gametest.normal");
     private static final int K = InputConstants.KEY_K;
+    private static final Setting<Boolean> INVENTORY = Setting.toggle("everyday.inventory_hud.enabled", false);
     private static final Setting<Boolean> ENABLED = Setting.toggle("everyday.hud_layer.enabled", true);
     private final ClientGameTestContext context;
     private final SkyblockUltimateClient mod;
@@ -62,6 +66,7 @@ final class HudLayerGameTest {
         var settings = mod.kernel().settings();
         var restore = context.computeOnClient(c -> List.of(restoreOverride(settings, ENABLED),
                 restoreOverride(settings, HudLayerFeature.KEY), restoreOverride(settings, HudLayerFeature.MODE),
+                restoreOverride(settings, INVENTORY), restoreOverride(settings, InventoryHud.MODE),
                 restoreOverride(settings, HudEditorScreen.HINT_SEEN)));
         var widgets = new ArrayList<Subscription>();
         try {
@@ -159,9 +164,14 @@ final class HudLayerGameTest {
                 context.waitTicks(3);
                 check.accept("held command sets shown to " + expected, shown() == expected);
             }
+            inventoryCards(settings);
         } finally {
+            context.getInput().releaseKey(InputConstants.KEY_LALT);
             context.getInput().releaseKey(K);
             context.runOnClient(c -> {
+                // The showcase cards the later editor steps click.
+                mod.hud().runtime().preview(java.util.Set.of(Id.of("everyday.event_timers"),
+                        Id.of("everyday.skill_tracker"), Id.of("garden.hud")));
                 layout.replaceWith(saved);
                 c.gui.setScreen(screen);
                 widgets.forEach(Subscription::close);
@@ -175,6 +185,35 @@ final class HudLayerGameTest {
             });
             context.waitTicks(5);
         }
+    }
+
+    private void inventoryCards(SettingsStore settings) {
+        var bag = Id.of("everyday.inventory_hud");
+        var armor = InventoryHud.ARMOR.id();
+        var gear = InventoryHud.EQUIPMENT.id();
+        context.runOnClient(c -> {
+            settings.override(INVENTORY, true);
+            settings.override(InventoryHud.MODE, "details");
+            mod.kernel().features().refresh();
+            mod.hud().runtime().preview(java.util.Set.of(armor, gear));
+            var stack = new SkyblockItem("DIAMOND", java.util.Optional.empty(), "Diamond", List.of(), 64,
+                    java.util.Optional.empty(), "", false, java.util.Optional.empty(), 0, 0, false,
+                    java.util.Map.of(), java.util.Map.of(), List.of(), java.util.Optional.empty(), java.util.Map.of());
+            mod.kernel().events().post(new InventorySnapshot(java.util.Map.of(9, stack, 17, stack, 35, stack)));
+        });
+        context.waitTicks(10);
+        check.accept("inventory waits for details while both gear previews draw", !visible(bag) && visible(armor) && visible(gear));
+        context.getInput().holdKey(InputConstants.KEY_LALT);
+        context.waitTicks(8);
+        check.accept("details shows separated inventory, armor and equipment", context.computeOnClient(c -> {
+            var cards = mod.hud().runtime().drawnRects();
+            return List.of(bag, armor, gear).stream().allMatch(id -> cards.containsKey(id)
+                    && cards.entrySet().stream().noneMatch(e -> !id.equals(e.getKey()) && cards.get(id).intersects(e.getValue())));
+        }));
+        context.takeScreenshot("sbu-gametest-inventory-hud");
+        context.getInput().releaseKey(InputConstants.KEY_LALT);
+        context.waitTicks(8);
+        check.accept("inventory folds on release", !visible(bag));
     }
 
     private static HudWidget sample(Id id, String text) {

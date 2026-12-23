@@ -681,5 +681,6 @@
   "skyblockultimate.setting.everyday.zoom.remember": "Remember how close",
   "skyblockultimate.choice.everyday.zoom.remember.island": "For each island",
   "skyblockultimate.choice.everyday.zoom.remember.session": "Until I close the game",
-  "skyblockultimate.choice.everyday.zoom.remember.off": "No"
+  "skyblockultimate.choice.everyday.zoom.remember.off": "No",
+  "skyblockultimate.feature.everyday.inventory_hud.words": "show items on screen storage slots free full armor status durability gear card"
 }

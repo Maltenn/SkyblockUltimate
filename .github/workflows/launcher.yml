@@ -1,10 +1,10 @@
 name: launcher
 on:
   pull_request:
-    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+    paths: ["launcher/**", "tools/launcher/**", ".github/workflows/launcher.yml"]
   push:
     branches: [main]
-    paths: ["launcher/**", ".github/workflows/launcher.yml"]
+    paths: ["launcher/**", "tools/launcher/**", ".github/workflows/launcher.yml"]
 permissions:
   contents: read
 defaults:
@@ -23,6 +23,12 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # The page in the runner's own Chrome.
+      - run: npm install --prefix "$RUNNER_TEMP/page" --ignore-scripts playwright@1.56.1
+      - run: node --test ../tools/launcher/test/ui.test.mjs
+        env:
+          PLAYWRIGHT: ${{ runner.temp }}/page/node_modules
+          PLAYWRIGHT_CHANNEL: chrome
   windows:
     runs-on: windows-latest
     steps:

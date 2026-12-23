@@ -156,54 +156,57 @@ pub fn install_official_profile(
     }
     fs::create_dir_all(game_dir).map_err(io(game_dir))?;
 
-    let mut wrote = false;
+    // Read both first: one that cannot be read stops the install before anything is changed.
+    let mut found = Vec::new();
     for name in ["launcher_profiles.json", "launcher_profiles_microsoft_store.json"] {
         let path = minecraft_dir.join(name);
-        let exists = path.is_file();
-        if !exists && name != "launcher_profiles.json" {
-            continue;
-        }
-        let mut root: Value = if exists {
-            let bytes = fs::read(&path).map_err(io(&path))?;
-            serde_json::from_slice(&bytes).unwrap_or_else(|_| json!({}))
-        } else {
-            json!({})
+        let root = match fs::read(&path) {
+            Ok(bytes) => player_profiles(&bytes)
+                .ok_or_else(|| InstallError::Unreadable { file: name.into(), program: "Minecraft Launcher".into() })?,
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(io(&path)(e)),
+            Err(_) if name == "launcher_profiles.json" => json!({}),
+            Err(_) => continue,
         };
+        found.push((path, root));
+    }
+    for (path, mut root) in found {
         upsert_profile(&mut root, &id, game_dir, now_iso);
         write_atomic(&path, &serde_json::to_vec_pretty(&root).unwrap())?;
-        wrote = true;
     }
-    debug_assert!(wrote);
     Ok(id)
 }
 
-fn upsert_profile(root: &mut Value, version_id: &str, game_dir: &Path, now_iso: &str) {
-    if !root.is_object() {
-        *root = json!({});
+/// The official launcher's profile file. `None` when it is damaged: all the player's profiles are in it, so it
+/// is never replaced by a fresh one. An empty file holds nothing to lose.
+fn player_profiles(bytes: &[u8]) -> Option<Value> {
+    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+    if bytes.trim_ascii().is_empty() {
+        return Some(json!({}));
     }
+    let root: Value = serde_json::from_slice(bytes).ok()?;
+    let usable = root.is_object() && root.get("profiles").is_none_or(Value::is_object);
+    usable.then_some(root)
+}
+
+fn upsert_profile(root: &mut Value, version_id: &str, game_dir: &Path, now_iso: &str) {
     let obj = root.as_object_mut().unwrap();
     obj.entry("version").or_insert(json!(3));
     obj.entry("settings").or_insert(json!({}));
     let profiles = obj.entry("profiles").or_insert(json!({}));
-    if !profiles.is_object() {
-        *profiles = json!({});
+    let entry = &mut profiles[PROFILE_KEY];
+    if !entry.is_object() {
+        *entry = json!({});
     }
-    let created = profiles.get(PROFILE_KEY).and_then(|p| p.get("created")).cloned().unwrap_or_else(|| json!(now_iso));
-    let java_args = profiles
-        .get(PROFILE_KEY)
-        .and_then(|p| p.get("javaArgs"))
-        .cloned()
-        .unwrap_or_else(|| json!(format!("-Xmx{}M -Xms1024M", DEFAULT_MAX_MEMORY_MB)));
-    profiles[PROFILE_KEY] = json!({
-        "name": PROFILE_NAME,
-        "type": "custom",
-        "created": created,
-        "lastUsed": now_iso,
-        "icon": "Grass",
-        "lastVersionId": version_id,
-        "gameDir": game_dir.to_string_lossy(),
-        "javaArgs": java_args,
-    });
+    let profile = entry.as_object_mut().unwrap();
+    // The player's to change: name, icon, memory, window size, Java. Ours: the rest.
+    profile.entry("name").or_insert(json!(PROFILE_NAME));
+    profile.entry("icon").or_insert(json!("Grass"));
+    profile.entry("created").or_insert(json!(now_iso));
+    profile.entry("javaArgs").or_insert(json!(format!("-Xmx{DEFAULT_MAX_MEMORY_MB}M -Xms1024M")));
+    profile.insert("type".into(), json!("custom"));
+    profile.insert("lastUsed".into(), json!(now_iso));
+    profile.insert("lastVersionId".into(), json!(version_id));
+    profile.insert("gameDir".into(), json!(game_dir.to_string_lossy()));
 }
 
 /// Creates or updates our Prism instance: `instance.cfg` and `mmc-pack.json` (Minecraft,
@@ -216,11 +219,21 @@ pub fn install_prism_instance(prism_dir: &Path, minecraft: &str, loader: &str) -
     fs::create_dir_all(&game_dir).map_err(io(&game_dir))?;
 
     let cfg_path = inst.join("instance.cfg");
-    let existing = fs::read_to_string(&cfg_path).unwrap_or_default();
-    let mut lines: Vec<String> = existing.lines().map(str::to_string).collect();
-    if !lines.iter().any(|l| l.trim() == "[General]") {
-        lines.insert(0, "[General]".into());
-    }
+    let existing = match fs::read(&cfg_path) {
+        // Not UTF-8 means an old Prism wrote it; guessing would garble the player's paths.
+        Ok(bytes) => String::from_utf8(bytes)
+            .map_err(|_| InstallError::Unreadable { file: "instance.cfg".into(), program: "Prism Launcher".into() })?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => return Err(io(&cfg_path)(e)),
+    };
+    let mut lines: Vec<String> = existing.trim_start_matches('\u{feff}').lines().map(str::to_string).collect();
+    let start = match lines.iter().position(|l| l.trim() == "[General]") {
+        Some(i) => i + 1,
+        None => {
+            lines.insert(0, "[General]".into());
+            1
+        }
+    };
     let defaults = [
         ("ConfigVersion", "1.2".to_string()),
         ("InstanceType", "OneSix".to_string()),
@@ -232,23 +245,34 @@ pub fn install_prism_instance(prism_dir: &Path, minecraft: &str, loader: &str) -
     ];
     for (key, value) in defaults {
         let forced = key == "InstanceType";
-        match lines.iter().position(|l| l.split_once('=').is_some_and(|(k, _)| k.trim() == key)) {
-            Some(i) if forced => lines[i] = format!("{key}={value}"),
+        // Only [General] counts; another section may follow it.
+        let end = lines[start..].iter().position(|l| l.trim().starts_with('[')).map_or(lines.len(), |i| start + i);
+        let found = lines[start..end].iter().position(|l| l.split_once('=').is_some_and(|(k, _)| k.trim() == key));
+        match found {
+            Some(i) if forced => lines[start + i] = format!("{key}={value}"),
             Some(_) => {}
-            None => lines.push(format!("{key}={value}")),
+            None => {
+                let blank = lines[start..end].iter().rev().take_while(|l| l.trim().is_empty()).count();
+                lines.insert(end - blank, format!("{key}={value}"));
+            }
         }
     }
     write_atomic(&cfg_path, (lines.join("\n") + "\n").as_bytes())?;
 
-    let pack = json!({
-        "formatVersion": 1,
-        "components": [
-            { "uid": "net.minecraft", "version": minecraft, "important": true },
-            { "uid": "net.fabricmc.intermediary", "version": minecraft, "dependencyOnly": true },
-            { "uid": "net.fabricmc.fabric-loader", "version": loader },
-        ]
+    let pack_path = inst.join("mmc-pack.json");
+    let ours = [
+        json!({ "uid": "net.minecraft", "version": minecraft, "important": true }),
+        json!({ "uid": "net.fabricmc.intermediary", "version": minecraft, "dependencyOnly": true }),
+        json!({ "uid": "net.fabricmc.fabric-loader", "version": loader }),
+    ];
+    // Components the player added in Prism stay, after ours. LWJGL is Prism's: it adds the right one again.
+    let old: Option<Value> = fs::read(&pack_path).ok().and_then(|b| serde_json::from_slice(&b).ok());
+    let theirs = old.as_ref().and_then(|p| p["components"].as_array()).into_iter().flatten().filter(|c| {
+        c["uid"].as_str().is_some_and(|uid| !uid.starts_with("org.lwjgl") && ours.iter().all(|o| o["uid"] != uid))
     });
-    write_atomic(&inst.join("mmc-pack.json"), &serde_json::to_vec_pretty(&pack).unwrap())?;
+    let components: Vec<Value> = ours.iter().chain(theirs).cloned().collect();
+    let pack = json!({ "formatVersion": 1, "components": components });
+    write_atomic(&pack_path, &serde_json::to_vec_pretty(&pack).unwrap())?;
     Ok(game_dir)
 }
 
@@ -322,5 +346,65 @@ mod tests {
         let pack: Value = serde_json::from_slice(&fs::read(inst.join("mmc-pack.json")).unwrap()).unwrap();
         assert_eq!(pack["components"][2]["uid"], "net.fabricmc.fabric-loader");
         assert_eq!(pack["components"][2]["version"], "0.20.1");
+    }
+
+    #[test]
+    fn a_damaged_profile_file_is_never_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let mc = dir.path().join(".minecraft");
+        fs::create_dir_all(&mc).unwrap();
+        let file = mc.join("launcher_profiles.json");
+        let install = || install_official_profile(&mc, FABRIC.as_bytes(), &dir.path().join("g"), "t");
+        for damaged in [r#"{"profiles":{"abc":{"name":"Vani"#, "[]", r#"{"profiles":[]}"#] {
+            fs::write(&file, damaged).unwrap();
+            assert!(install().unwrap_err().to_string().contains("launcher_profiles.json"));
+            assert_eq!(fs::read_to_string(&file).unwrap(), damaged);
+        }
+        // Notepad's byte order mark is no damage, and an empty file holds nothing.
+        fs::write(&file, "\u{feff}{\"profiles\":{\"abc\":{\"name\":\"Vanilla\"}}}").unwrap();
+        install().unwrap();
+        let root: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        assert_eq!(root["profiles"]["abc"]["name"], "Vanilla");
+        fs::write(&file, "").unwrap();
+        install().unwrap();
+    }
+
+    #[test]
+    fn our_profile_keeps_what_the_player_set() {
+        let mut root = json!({"profiles":{PROFILE_KEY:{"name":"Mine","resolution":{"width":1280},"javaDir":"C:/j"}}});
+        upsert_profile(&mut root, "v2", Path::new("g"), "now");
+        let p = &root["profiles"][PROFILE_KEY];
+        assert_eq!(
+            (&p["name"], &p["resolution"]["width"], &p["javaDir"]),
+            (&json!("Mine"), &json!(1280), &json!("C:/j"))
+        );
+        assert_eq!(p["lastVersionId"], "v2");
+    }
+
+    #[test]
+    fn prism_sections_and_added_components_survive() {
+        let dir = tempfile::tempdir().unwrap();
+        let inst = dir.path().join("instances").join(PRISM_INSTANCE_DIR);
+        fs::create_dir_all(&inst).unwrap();
+        fs::write(inst.join("instance.cfg"), "[General]\r\nname=Mine\r\n\r\n[UI]\r\nname=x\r\n").unwrap();
+        fs::write(
+            inst.join("mmc-pack.json"),
+            r#"{"components":[{"uid":"org.lwjgl3","version":"3.3.3"},{"uid":"net.minecraft","version":"26.3"},
+                {"uid":"custom.agent","version":"1"}]}"#,
+        )
+        .unwrap();
+        install_prism_instance(dir.path(), "26.4", "0.20.1").unwrap();
+        let cfg = fs::read_to_string(inst.join("instance.cfg")).unwrap();
+        let (general, ui) = cfg.split_once("[UI]").unwrap();
+        assert!(general.contains("name=Mine") && general.contains("InstanceType=OneSix"), "{cfg}");
+        assert_eq!(ui.trim(), "name=x");
+        let pack: Value = serde_json::from_slice(&fs::read(inst.join("mmc-pack.json")).unwrap()).unwrap();
+        let uids: Vec<_> = pack["components"].as_array().unwrap().iter().map(|c| c["uid"].as_str().unwrap()).collect();
+        assert_eq!(uids, ["net.minecraft", "net.fabricmc.intermediary", "net.fabricmc.fabric-loader", "custom.agent"]);
+        assert_eq!(pack["components"][0]["version"], "26.4");
+
+        fs::write(inst.join("instance.cfg"), b"name=J\xf6rg\n").unwrap();
+        assert!(install_prism_instance(dir.path(), "26.4", "0.20.1").is_err());
+        assert_eq!(fs::read(inst.join("instance.cfg")).unwrap(), b"name=J\xf6rg\n");
     }
 }

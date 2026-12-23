@@ -170,5 +170,6 @@
   "skyblockultimate.setting.performance.status_icons.keep": "Effects to always show",
   "skyblockultimate.setting.performance.status_icons.inventory": "Also beside the inventory",
   "skyblockultimate.setting.performance.status_icons.inventory.desc": "Needs the Potion effects switch on.",
-  "skyblockultimate.feature.performance.stereo.words": "annoying music noise disco note block sound song silence trousers"
+  "skyblockultimate.feature.performance.stereo.words": "annoying music noise disco note block sound song silence trousers",
+  "skyblockultimate.feature.performance.smooth_teleport.words": "aotv etherwarp instant transmission aspect of the void end animation tp glide"
 }

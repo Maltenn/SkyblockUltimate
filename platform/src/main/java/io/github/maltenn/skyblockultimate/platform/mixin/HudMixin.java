@@ -38,6 +38,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Hud.class)
 abstract class HudMixin implements ItemHooks.HotbarApplied, DisplayMaskHook.Sidebar {
+    @WrapOperation(method = "extractSelectedItemName", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;getHoverName()Lnet/minecraft/network/chat/Component;"),
+            require = 0)
+    private Component sbu$heldName(ItemStack stack, Operation<Component> original) {
+        return io.github.maltenn.skyblockultimate.platform.item.ItemLookHook.name(stack, original.call(stack));
+    }
+
     // Enclose both our cancellable HEAD and vanilla, including exceptions and early returns.
     @WrapMethod(method = "displayScoreboardSidebar", require = 0)
     private void sbu$scope(GuiGraphicsExtractor graphics, Objective objective, Operation<Void> original) {

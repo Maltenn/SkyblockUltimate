@@ -347,5 +347,6 @@
   "skyblockultimate.setting.mining.weight.history_days": "Keep history for, days",
   "skyblockultimate.setting.mining.weight.islands": "Islands with the card",
   "skyblockultimate.setting.mining.weight.bestiary_names": "Bestiary names, Scatha then Worm",
-  "skyblockultimate.setting.mining.weight.costs": "Own points per item"
+  "skyblockultimate.setting.mining.weight.costs": "Own points per item",
+  "skyblockultimate.feature.mining.hollows_veins.words": "crystal hollows ruby sapphire jade amber topaz amethyst gems remember route map"
 }

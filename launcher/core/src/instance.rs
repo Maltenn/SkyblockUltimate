@@ -17,11 +17,16 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::fetch::{FetchError, Fetcher, Request};
+use crate::files;
 use crate::hash::sha512_hex;
+use crate::manifest::safe_file_name;
 use crate::modules::{Selected, Selection};
 
 const STATE_DIR: &str = ".sbu-launcher";
 const STATE_FILE: &str = "managed.json";
+/// The same list again, for when the first one is damaged: without it we would no longer know which
+/// jars are ours, and old ones would stay beside the new.
+const STATE_COPY: &str = "managed.json.bak";
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Managed {
@@ -64,11 +69,13 @@ impl Plan {
 
 #[derive(Debug, thiserror::Error)]
 pub enum InstallError {
-    #[error("{path}: {source}")]
+    #[error("{}", files::explain(.path, .source))]
     Io { path: PathBuf, source: io::Error },
-    #[error("download of {id} failed: {source}")]
+    #[error("{file} can't be read, so it was left alone. Open the {program} once, close it and try again.")]
+    Unreadable { file: String, program: String },
+    #[error("{id}: {source}")]
     Fetch { id: String, source: FetchError },
-    #[error("{id}: downloaded file does not match the manifest ({what}); nothing was changed")]
+    #[error("{id}: the download arrived damaged ({what}). Nothing was changed; try again.")]
     Mismatch { id: String, what: String },
 }
 
@@ -96,19 +103,29 @@ impl GameDir {
     }
 
     pub fn managed(&self) -> Result<Managed, InstallError> {
-        let path = self.state_path();
-        match fs::read(&path) {
-            Ok(bytes) => Ok(serde_json::from_slice(&bytes).unwrap_or_default()),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Managed::default()),
-            Err(e) => Err(io_err(&path)(e)),
+        for path in [self.state_path(), self.root.join(STATE_DIR).join(STATE_COPY)] {
+            match fs::read(&path) {
+                Ok(bytes) => {
+                    if let Ok(mut managed) = serde_json::from_slice::<Managed>(&bytes) {
+                        // These names are deleted later; nothing outside `mods/` may be among them.
+                        managed.files.retain(|name, _| safe_file_name(name));
+                        return Ok(managed);
+                    }
+                }
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                Err(e) => return Err(io_err(&path)(e)),
+            }
         }
+        Ok(Managed::default())
     }
 
     fn save_managed(&self, managed: &Managed) -> Result<(), InstallError> {
         let path = self.state_path();
         let dir = path.parent().unwrap();
         fs::create_dir_all(dir).map_err(io_err(dir))?;
-        write_atomic(&path, &serde_json::to_vec_pretty(managed).unwrap())
+        let bytes = serde_json::to_vec_pretty(managed).unwrap();
+        write_atomic(&path, &bytes)?;
+        write_atomic(&dir.join(STATE_COPY), &bytes)
     }
 
     /// Compares what is on disk with what the selection wants. Reads files, writes nothing.
@@ -124,11 +141,12 @@ impl GameDir {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => None,
                 Err(e) => return Err(io_err(&path)(e)),
             };
-            let ours = managed.files.contains_key(&f.file);
+            let known = managed.files.iter().find(|(name, _)| same_file(name, &f.file));
+            let ours = known.is_some();
             let matches = on_disk.as_deref().is_some_and(|h| h.eq_ignore_ascii_case(&f.sha512));
             actions.push(match (on_disk.is_some(), ours, matches) {
                 (true, true, true) => {
-                    if managed.files[&f.file].sha512.eq_ignore_ascii_case(&f.sha512) {
+                    if known.is_some_and(|(name, k)| *name == f.file && k.sha512.eq_ignore_ascii_case(&f.sha512)) {
                         Action::Keep { file: f.file.clone() }
                     } else {
                         Action::Adopt { selected: sel.clone() }
@@ -140,7 +158,7 @@ impl GameDir {
             });
         }
         for file in managed.files.keys() {
-            if !selection.install.iter().any(|s| &s.file.file == file) {
+            if !selection.install.iter().any(|s| same_file(&s.file.file, file)) {
                 actions.push(Action::Remove { file: file.clone() });
             }
         }
@@ -156,85 +174,119 @@ impl GameDir {
     ) -> Result<Managed, InstallError> {
         let mods = self.mods();
         fs::create_dir_all(&mods).map_err(io_err(&mods))?;
-        let mut managed = self.managed()?;
+        for entry in fs::read_dir(&mods).map_err(io_err(&mods))?.filter_map(Result::ok) {
+            // Left by a launcher that was closed in the middle of a download.
+            if entry.file_name().to_str().is_some_and(|n| n.starts_with('.') && n.ends_with(".jar.part")) {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+        let before = self.managed()?;
         let total = plan.downloads();
         let mut done = 0;
 
         // 1. Download and verify everything into hidden temporary files (Fabric ignores them).
-        let mut staged: Vec<(PathBuf, PathBuf, &Selected)> = Vec::new();
-        let result = (|| {
-            for action in &plan.actions {
-                if let Action::Download { selected } = action {
-                    let f = &selected.file;
-                    let request = Request::Get { url: f.url.clone(), bearer: selected.bearer.clone() };
-                    let bytes =
-                        fetcher.send(&request).map_err(|source| InstallError::Fetch { id: f.id.clone(), source })?;
-                    if bytes.len() as u64 != f.size {
-                        return Err(InstallError::Mismatch {
-                            id: f.id.clone(),
-                            what: format!("size {} != {}", bytes.len(), f.size),
-                        });
-                    }
-                    if !f.expected().matches(&bytes) {
-                        return Err(InstallError::Mismatch { id: f.id.clone(), what: "sha512".into() });
-                    }
-                    let tmp = mods.join(format!(".{}.part", f.file));
-                    fs::write(&tmp, &bytes).map_err(io_err(&tmp))?;
-                    staged.push((tmp, mods.join(&f.file), selected));
-                    done += 1;
-                    progress(done, total);
+        let mut staged = Staged::default();
+        for action in &plan.actions {
+            if let Action::Download { selected } = action {
+                let f = &selected.file;
+                let request = Request::Get { url: f.url.clone(), bearer: selected.bearer.clone() };
+                let bytes =
+                    fetcher.send(&request).map_err(|source| InstallError::Fetch { id: f.id.clone(), source })?;
+                if bytes.len() as u64 != f.size {
+                    return Err(InstallError::Mismatch {
+                        id: f.id.clone(),
+                        what: format!("size {} != {}", bytes.len(), f.size),
+                    });
                 }
+                if !f.expected().matches(&bytes) {
+                    return Err(InstallError::Mismatch { id: f.id.clone(), what: "sha512".into() });
+                }
+                let tmp = mods.join(format!(".{}.part", f.file));
+                staged.0.push((tmp.clone(), mods.join(&f.file)));
+                fs::write(&tmp, &bytes).map_err(io_err(&tmp))?;
+                done += 1;
+                progress(done, total);
             }
-            Ok(())
-        })();
-        if let Err(e) = result {
-            for (tmp, _, _) in &staged {
-                let _ = fs::remove_file(tmp);
-            }
-            return Err(e);
         }
 
-        // 2. Move new files into place.
-        for (tmp, dest, selected) in &staged {
-            fs::rename(tmp, dest).map_err(io_err(dest))?;
-            record(&mut managed, selected);
-        }
+        // 2. Write down what becomes ours, then move the new files into place. In this order a
+        //    launcher that dies in between never forgets a jar it wrote.
+        let mut managed = before.clone();
         for action in &plan.actions {
-            if let Action::Adopt { selected } = action {
+            if let Action::Download { selected } | Action::Adopt { selected } = action {
                 record(&mut managed, selected);
             }
         }
-        // 3. Only now remove what the new set no longer has.
+        self.save_managed(&managed)?;
+        let mut added = Vec::new();
+        for (tmp, dest) in &staged.0 {
+            let is_new = !dest.exists();
+            if let Err(e) = files::replace(tmp, dest) {
+                // Back to the old set: new jars beside their old versions would not start.
+                for path in &added {
+                    let _ = fs::remove_file(path);
+                }
+                let _ = self.save_managed(&before);
+                return Err(io_err(dest)(e));
+            }
+            if is_new {
+                added.push(dest);
+            }
+        }
+        // 3. Only now remove what the new set no longer has. What cannot go now stays on the list.
+        let mut stuck = None;
         for action in &plan.actions {
             if let Action::Remove { file } = action {
                 let path = mods.join(file);
                 match fs::remove_file(&path) {
-                    Ok(()) => {}
-                    Err(e) if e.kind() == io::ErrorKind::NotFound => {}
-                    Err(e) => return Err(io_err(&path)(e)),
+                    Err(e) if e.kind() != io::ErrorKind::NotFound => {
+                        stuck.get_or_insert(InstallError::Io { path, source: e });
+                    }
+                    _ => {
+                        managed.files.remove(file);
+                    }
                 }
-                managed.files.remove(file);
             }
         }
-        managed.serial = managed.serial.max(plan.serial);
+        if stuck.is_none() {
+            managed.serial = managed.serial.max(plan.serial);
+        }
         self.save_managed(&managed)?;
-        Ok(managed)
+        stuck.map_or(Ok(managed), Err)
     }
+}
+
+/// Downloads waiting to be moved, as (temporary file, its place). What is still there at the end,
+/// whatever went wrong, is removed.
+#[derive(Default)]
+struct Staged(Vec<(PathBuf, PathBuf)>);
+
+impl Drop for Staged {
+    fn drop(&mut self) {
+        for (tmp, _) in &self.0 {
+            let _ = fs::remove_file(tmp);
+        }
+    }
+}
+
+/// Whether two names are one file here. Windows and macOS do not tell `Sodium.jar` from
+/// `sodium.jar`, so a release that only changes the case must not remove what it just wrote.
+fn same_file(a: &str, b: &str) -> bool {
+    if cfg!(any(windows, target_os = "macos")) { a.eq_ignore_ascii_case(b) } else { a == b }
 }
 
 fn record(managed: &mut Managed, selected: &Selected) {
     let f = &selected.file;
+    managed.files.retain(|name, _| !same_file(name, &f.file));
     managed.files.insert(
         f.file.clone(),
         ManagedFile { id: f.id.clone(), version: f.version.clone(), sha512: f.sha512.to_ascii_lowercase() },
     );
 }
 
-/// Writes through a temporary file and a rename, so a crash never leaves half a file.
+/// [`files::write_atomic`] with the path in the error.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), InstallError> {
-    let tmp = path.with_extension("tmp");
-    fs::write(&tmp, bytes).map_err(io_err(&tmp))?;
-    fs::rename(&tmp, path).map_err(io_err(path))
+    files::write_atomic(path, bytes).map_err(io_err(path))
 }
 
 #[cfg(test)]
@@ -258,6 +310,7 @@ mod tests {
                 default_on: true,
                 access: Access::Public,
                 requires: Default::default(),
+                needs: Default::default(),
             },
             bearer: None,
         }
@@ -349,5 +402,138 @@ mod tests {
                 bearer: Some("session".into())
             }
         );
+    }
+
+    fn names(game: &GameDir) -> Vec<String> {
+        let mut names: Vec<_> =
+            fs::read_dir(game.mods()).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_damaged_list_does_not_leave_old_jars_beside_the_new() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/sodium-1.1.0.jar", b"s2".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        for damage in [&b""[..], b"\0\0\0\0", b"{\"serial\":"] {
+            fs::write(game.state_path(), damage).unwrap();
+            assert_eq!(game.managed().unwrap().serial, 1);
+        }
+        let second = selection(vec![sel("sodium", "1.1.0", b"s2")]);
+        game.apply(&game.plan(&second, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game), ["sodium-1.1.0.jar"]);
+    }
+
+    #[test]
+    fn the_list_cannot_name_files_outside_mods() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path().join("game"));
+        fs::create_dir_all(game.root().join(STATE_DIR)).unwrap();
+        fs::write(dir.path().join("diary.txt"), b"mine").unwrap();
+        fs::write(
+            game.state_path(),
+            r#"{"serial":1,"files":{"../../diary.txt":{"id":"x","version":"1","sha512":"0"}}}"#,
+        )
+        .unwrap();
+        game.apply(&game.plan(&selection(vec![]), 2).unwrap(), &MemoryFetcher::new(), &mut |_, _| {}).unwrap();
+        assert!(dir.path().join("diary.txt").is_file());
+    }
+
+    #[test]
+    fn a_move_that_fails_puts_the_old_set_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/sodium-1.1.0.jar", b"s2".to_vec())
+            .with("https://example.invalid/lithium-1.0.0.jar", b"l1".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+
+        let next = selection(vec![sel("sodium", "1.1.0", b"s2"), sel("lithium", "1.0.0", b"l1")]);
+        let plan = game.plan(&next, 2).unwrap();
+        // Something that cannot be replaced sits in lithium's place.
+        fs::create_dir_all(game.mods().join("lithium-1.0.0.jar").join("x")).unwrap();
+        assert!(game.apply(&plan, &fetcher, &mut |_, _| {}).is_err());
+        assert_eq!(names(&game), ["lithium-1.0.0.jar", "sodium-1.0.0.jar"], "no second Sodium, no .part files");
+        let managed = game.managed().unwrap();
+        assert_eq!((managed.serial, managed.files.len()), (1, 1));
+    }
+
+    #[test]
+    fn a_jar_that_cannot_be_removed_stays_ours() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/sodium-1.1.0.jar", b"s2".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        let next = selection(vec![sel("sodium", "1.1.0", b"s2")]);
+        let plan = game.plan(&next, 2).unwrap();
+        // A folder cannot be removed as a file, like a jar the running game holds on Windows.
+        fs::remove_file(game.mods().join("sodium-1.0.0.jar")).unwrap();
+        fs::create_dir(game.mods().join("sodium-1.0.0.jar")).unwrap();
+        assert!(game.apply(&plan, &fetcher, &mut |_, _| {}).is_err());
+        let managed = game.managed().unwrap();
+        assert_eq!(managed.files.keys().collect::<Vec<_>>(), ["sodium-1.0.0.jar", "sodium-1.1.0.jar"]);
+
+        fs::remove_dir(game.mods().join("sodium-1.0.0.jar")).unwrap();
+        fs::write(game.mods().join("sodium-1.0.0.jar"), b"s1").unwrap();
+        game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game), ["sodium-1.1.0.jar"], "removed on the next try");
+    }
+
+    #[test]
+    fn leftovers_of_a_closed_launcher_go() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        fs::create_dir_all(game.mods()).unwrap();
+        fs::write(game.mods().join(".sodium-0.9.0.jar.part"), b"half").unwrap();
+        fs::write(game.mods().join("mine.part"), b"the player's").unwrap();
+        game.apply(&game.plan(&selection(vec![]), 1).unwrap(), &MemoryFetcher::new(), &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game), ["mine.part"]);
+    }
+
+    #[test]
+    fn a_name_that_only_changes_its_case_keeps_the_jar() {
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/Sodium-1.0.0.jar", b"s1".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        let next = selection(vec![sel("Sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game).len(), 1);
+        assert_eq!(fs::read(game.mods().join("Sodium-1.0.0.jar")).unwrap(), b"s1");
+        assert_eq!(game.managed().unwrap().files.keys().collect::<Vec<_>>(), ["Sodium-1.0.0.jar"]);
+    }
+
+    /// What an update meets while the game runs in another launcher: Java holds its jars open.
+    #[cfg(windows)]
+    #[test]
+    fn a_jar_the_game_holds_open_stops_the_update_and_goes_next_time() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let game = GameDir::new(dir.path());
+        let fetcher = MemoryFetcher::new()
+            .with("https://example.invalid/sodium-1.0.0.jar", b"s1".to_vec())
+            .with("https://example.invalid/sodium-1.1.0.jar", b"s2".to_vec());
+        let first = selection(vec![sel("sodium", "1.0.0", b"s1")]);
+        game.apply(&game.plan(&first, 1).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        let next = selection(vec![sel("sodium", "1.1.0", b"s2")]);
+        let held = fs::OpenOptions::new().read(true).share_mode(1).open(game.mods().join("sodium-1.0.0.jar")).unwrap();
+        let error = game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap_err().to_string();
+        assert!(error.contains("sodium-1.0.0.jar is in use"), "{error}");
+        drop(held);
+        game.apply(&game.plan(&next, 2).unwrap(), &fetcher, &mut |_, _| {}).unwrap();
+        assert_eq!(names(&game), ["sodium-1.1.0.jar"]);
     }
 }

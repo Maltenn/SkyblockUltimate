@@ -259,6 +259,37 @@ class WalkedPathBookTest {
     }
 
     @Test
+    void treadingWaterForAnHourKeepsTheWay() {
+        teleport(0, 70, 0);
+        walk(20, 0);
+        for (int i = 0; i < 72_000; i++) tick(20, 70 + Math.sin(i * 0.15) * 0.8, 0, Kind.HELD);
+        // Out of the water with a hop, after a wait that filled the memory for one stretch.
+        tick(20.3, 70.4, 0, Kind.AIR);
+        tick(20.6, 70.2, 0, Kind.AIR);
+        tick(20.9, 70, 0, Kind.GROUND);
+        y = 70;
+        walk(40, 0);
+        assertFalse(route(0, 0).isEmpty());
+        assertTrue(route(0, 0).points().getLast().x() < 1);
+        assertTrue(book.known() < 45, "" + book.known());
+    }
+
+    @Test
+    void aBoostedJumpGoesUpToTheLedgeNotIntoIt() {
+        teleport(0, 70, 0);
+        walk(8, 0);
+        // Two blocks up onto a ledge that starts at 10.
+        for (double[] at : new double[][] {{8.4, 70.6}, {8.8, 71.2}, {9.2, 71.7}, {9.6, 72.1}, {10, 72.3}, {10.4, 72.4},
+                {10.8, 72.3}, {11.2, 72.1}}) tick(at[0], at[1], 0, Kind.AIR);
+        tick(11.5, 72, 0, Kind.GROUND);
+        walk(30, 0);
+        teleport(0, 70, 0);
+        Route up = book.trail().to(feet(), new Vec3(30, 72, 0));
+        assertTrue(up.points().getLast().x() > 29, "" + up);
+        assertTrue(up.points().stream().noneMatch(p -> p.x() > 10 && p.y() < 71.9), "inside the ledge " + up);
+    }
+
+    @Test
     void loopsTakeTheShorterSide() {
         teleport(0, 70, 0);
         walk(0, 40);
@@ -391,6 +422,22 @@ class WalkedPathBookTest {
         teleport(0, 70, 0);
         walk(30, 0);
         assertTrue(book.known() > 25);
+    }
+
+    @Test
+    void aFileThatCannotBeReadIsNeverReplaced() throws IOException {
+        // A folder in its place fails the same way as a file another program holds.
+        Path file = folder.resolve("the_end.bin");
+        Files.createDirectory(file);
+        warp("combat_3", "mini2B");
+        assertEquals(1, problems.size());
+        teleport(0, 70, 0);
+        walk(30, 0);
+        assertTrue(book.known() > 25, "still learns for now");
+        book.flush();
+        assertTrue(Files.isDirectory(file));
+        assertEquals(1, problems.size(), "" + problems);
+        assertTrue(book.forget(), "the player may still throw it away");
     }
 
     @Test

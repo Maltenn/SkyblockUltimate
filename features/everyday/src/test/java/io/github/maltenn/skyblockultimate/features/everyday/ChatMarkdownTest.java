@@ -61,6 +61,24 @@ class ChatMarkdownTest {
         });
     }
 
+    /** Whatever another player types: no error, nothing outside the message, only marks ever disappear. */
+    @Test
+    void oddMarkupNeverLosesWords() {
+        var random = new java.util.Random(1088);
+        String[] bits = {"*", "**", "***", "_", "__", "~~", "~", "||", "|", "\\", " ", "a", "b1", "😀", "\n", "(", "/", "www.x"};
+        for (int i = 0; i < 200_000; i++) {
+            var text = new StringBuilder();
+            for (int n = random.nextInt(14); n >= 0; n--) text.append(bits[random.nextInt(bits.length)]);
+            String line = "To Al: " + text;
+            var runs = ALL.parse(text.toString(), 7);
+            assertTrue(runs.stream().allMatch(run -> run.start() >= 7 && run.end() <= line.length()), line);
+            var ink = ChatLayout.overlay(line.length(), runs, at -> false, at -> false);
+            for (int at = 0; at < line.length(); at++) {
+                if (ink[at].effects().contains(REMOVE)) assertTrue("*_~|\\".indexOf(line.charAt(at)) >= 0, line);
+            }
+        }
+    }
+
     private static ReplayHarness start(Path folder) {
         var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));

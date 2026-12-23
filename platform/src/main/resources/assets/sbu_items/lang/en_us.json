@@ -739,5 +739,6 @@
   "skyblockultimate.choice.items.wiki.destination.official": "Official (closed)",
   "skyblockultimate.choice.items.wiki.destination.custom": "Own address",
   "skyblockultimate.choice.items.wiki.destination.fandom": "Fandom",
-  "skyblockultimate.setting.prices.valuation.words": "ironman stranded bingo npc prices value"
+  "skyblockultimate.setting.prices.valuation.words": "ironman stranded bingo npc prices value",
+  "skyblockultimate.feature.items.custom_look.words": "rename item skin glint texture model cosmetic custom name change look sword"
 }

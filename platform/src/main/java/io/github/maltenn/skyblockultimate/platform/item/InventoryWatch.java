@@ -12,6 +12,11 @@ public final class InventoryWatch {
     private final SkyblockItem[] slots = new SkyblockItem[SlotNetting.SIZE];
     private final SlotNetting netting = new SlotNetting();
     private boolean failed;
+    private boolean worn;
+
+    public void watchWorn(boolean enabled) {
+        worn = enabled;
+    }
 
     public void refreshSnapshot() {
         netting.refreshSnapshot();
@@ -33,7 +38,7 @@ public final class InventoryWatch {
             for (int i = 0; i < slots.length; i++) {
                 slots[i] = bridge.read(inventory.getItem(i)).orElse(null);
             }
-            netting.update(client.player, slots, prices::priceKey, snapshots, post);
+            netting.update(client.player, slots, prices::priceKey, snapshots, worn, post);
         } catch (RuntimeException | LinkageError e) {
             failed = true;
             LoggerFactory.getLogger("skyblockultimate").error("Inventory tracking disabled", e);

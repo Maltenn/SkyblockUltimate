@@ -53,12 +53,16 @@ final class LividBodies {
 
     /**
      * Every other Livid body, once the picked one is certain: its own name has the ceiling's colour, and
-     * after a Master mode change it is either still the same body or its tag agrees too.
+     * after a Master mode change it is either still the same body or its tag agrees too. The certain body
+     * stays the same one while it is there, because names and ceiling need not change at the same moment.
+     *
+     * @param changes colours read from the ceiling itself, zero when the colour came from another block
      */
     Set<Integer> wrong(LividPick pick, Signal signal, long changes) {
         var picked = pick.picked();
-        if (picked == null || signal == null) return Set.of();
+        if (picked == null || signal == null || changes == 0) return Set.of();
         int id = picked.id();
+        if (id != sure && now.containsKey(sure)) return Set.of();
         var color = now.get(id);
         boolean certain = pick.state() == State.HELD ? id == sure
                 : pick.state() == State.FOUND && color != null && signal.accepted().contains(color)
@@ -67,6 +71,7 @@ final class LividBodies {
         sure = id;
         var others = new HashSet<>(now.keySet());
         others.remove(id);
+        others.removeIf(other -> signal.accepted().contains(now.get(other)));
         return others;
     }
 

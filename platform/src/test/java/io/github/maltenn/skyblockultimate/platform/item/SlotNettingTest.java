@@ -40,6 +40,29 @@ class SlotNettingTest {
         assertEquals(List.of(new InventorySnapshot(Map.of(0, slots[0], 1, slots[1]))), events);
     }
 
+    @Test void wornChangesHaveTheirOwnBaselineAndNeverEnterStorage() {
+        Runnable read = () -> watch.update(this, slots, SkyblockItem::id, true, true, events::add);
+        read.run();
+        assertEquals(List.of(), events);
+        slots[8] = stack("MENU", 1);
+        slots[36] = stack("BOOTS", 1);
+        slots[40] = stack("OFFHAND", 1);
+        read.run();
+        assertEquals(new InventorySnapshot(Map.of(8, slots[8])), events.getFirst());
+        assertEquals(new WornSnapshot(Map.of(36, slots[36], 40, slots[40])), events.get(1));
+        events.clear();
+        slots[36] = stack("BOOTS", 1);
+        read.run();
+        assertEquals(List.of(), events);
+        slots[36] = null;
+        read.run();
+        assertEquals(new WornSnapshot(Map.of(40, slots[40])), events.getFirst());
+        events.clear();
+        watch.pause();
+        read.run();
+        assertEquals(List.of(new InventorySnapshot(Map.of(8, slots[8]))), events);
+    }
+
     @Test void stackDeltaAndDrop() {
         slots[2] = stack("A", 5);
         tick();

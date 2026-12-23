@@ -1,0 +1,182 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static io.github.maltenn.skyblockultimate.features.mining.HollowsVeins.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class HollowsVeinsTest {
+    private static final Vec3 P = new Vec3(300, 100, 300);
+    private static final String RED = "minecraft:red_stained_glass";
+    private static final String MODE = "crystal_hollows";
+    private ReplayHarness game;
+    private Settings settings;
+    private String clipboard, name = "Miner";
+    private boolean blocked;
+
+    @BeforeEach void start(@TempDir Path folder) {
+        assertEquals(MODE, Islands.id(MiningTab.CRYSTAL_HOLLOWS));
+        assertEquals(MiningTab.CRYSTAL_HOLLOWS, Islands.id(MODE));
+        var module = new GeneratedModule().modules().getFirst();
+        var feature = module.features().stream().filter(f -> f.id().equals(Id.of(ID))).findFirst().orElseThrow();
+        assertFalse(feature.enabledByDefault());
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+        settings = game.kernel().settings();
+        game.services().setParty(new Party() {
+            @Override public Optional<String> localName() { return Optional.of(name); }
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { throw new AssertionError(); }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String player) { return Optional.empty(); }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(P.add(-3, 0, 0)); }
+        });
+        game.services().modCommands().installClipboard(() -> clipboard, text -> clipboard = text);
+        enter("mini1A");
+        mine(RED, 0);
+        assertTrue(shapes().isEmpty());
+        settings.set(Setting.toggle(ID + ".enabled", false), true);
+        game.kernel().features().refresh();
+        assertEquals("0 veins, 0 known", command("count"));
+    }
+
+    private void enter(String server) {
+        game.warp(server, MODE, "Apple", "12345678123412341234123456789abc");
+        area(server, "Jungle");
+    }
+
+    private void area(String server, String area) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m" + server.substring(4)), GameText.of("⏣ " + area))));
+    }
+
+    private void mine(String id, int x) {
+        game.kernel().events().post(new BlockBroken(id, P.add(x, 0, 0), 1));
+    }
+
+    private List<Shape> shapes() {
+        game.ticks(11);
+        return game.services().worldShapes().shapes();
+    }
+
+    private String command(String input) { return game.services().modCommands().run("veins " + input).text(); }
+
+    @AfterEach void quiet() {
+        assertEquals(List.of(), game.errors());
+        assertEquals(List.of(), game.alerts());
+    }
+
+    @Test void warpsAndCommands() {
+        mine(RED, 0);
+        enter("mini1A");
+        mine(RED + "_pane", 1);
+        assertEquals("1 vein, 0 known", command("count"));
+        assertTrue(shapes().isEmpty());
+        settings.set(SINGLES, true);
+        assertEquals("Ruby ?", ((Shape.Label) shapes().getFirst()).text());
+        enter("mini2A");
+        mine(RED, 0);
+        assertEquals("1 vein, 1 known", command("count"));
+        Shape.Label mark = (Shape.Label) shapes().getFirst();
+        assertFalse(mark.throughWalls());
+        assertEquals("Ruby", mark.text());
+        name = "Other";
+        enter("mini1A");
+        assertEquals("0 veins, 0 known", command("count"));
+        name = "Miner";
+        enter("mini1A");
+        mine(RED, 12);
+        command("forget nearest");
+        command("clear");
+        assertEquals("Copied 1 waypoint", command("copy"));
+        assertEquals("312 100 300 Ruby", clipboard);
+        command("clear confirm");
+        enter("mini2A");
+        assertEquals("0 veins, 0 known", command("count"));
+    }
+
+    @Test void structuresDecorationsAndPlacement() {
+        for (HollowsPlace place : HollowsPlace.values()) {
+            if (!place.area) continue;
+            area("mini1A", place.name);
+            mine(RED, 0);
+        }
+        area("mini1A", "Jungle");
+        mine("minecraft:black_stained_glass", 0);
+        mine("minecraft:glass", 0);
+        var item = new SkyblockItem("STAINED_GLASS:14", Optional.empty(), "", List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        game.kernel().events().post(new BlockUsed("minecraft:stone", P.add(0, -1, 0), 1));
+        game.kernel().events().post(new ItemUsed(item, P, P, 1));
+        mine(RED, 0);
+        HollowsBook.of(game.session().values()).learn("m1A", HollowsPlace.JUNGLE_TEMPLE,
+                P.add(30, 0, 0), HollowsBook.Evidence.NPC, 1);
+        mine(RED, 31);
+        assertEquals("0 veins, 0 known", command("count"));
+    }
+
+    @Test void distanceLimitAndCommission() {
+        settings.set(SINGLES, true);
+        for (int i = 0; i < 60; i += 8) mine(RED, i);
+        mine("minecraft:lime_stained_glass_pane", 4);
+        var marks = shapes();
+        assertEquals(5, marks.size());
+        assertTrue((((Shape.Label) marks.getFirst()).argb() >>> 24) > (((Shape.Label) marks.getLast()).argb() >>> 24));
+        settings.set(FILTER, "jade");
+        settings.set(WALLS, true);
+        assertTrue(((Shape.Label) shapes().getFirst()).throughWalls());
+        settings.set(FILTER, "commission");
+        assertTrue(shapes().isEmpty());
+        var lines = List.of("               Info", "Area: Crystal Hollows", "Commissions:", " Jade Gemstone Collector: 40%",
+                " Ruby Gemstone Collector: DONE");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
+        assertEquals(1, shapes().size());
+        assertEquals("Jade ?", ((Shape.Label) shapes().getFirst()).text());
+    }
+
+    @Test void onlyClearSightAndCompleteReadHideInThisLobby() {
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<PathHit> pathHit(List<Vec3> path) {
+                return blocked ? Optional.of(new PathHit(0, P, P.add(-2, 0, 0))) : Optional.empty();
+            }
+        });
+        mine(RED, 0);
+        settings.set(SINGLES, true);
+        assertEquals(1, shapes().size());
+        var ids = new ArrayList<>(Collections.nCopies(27, "minecraft:air"));
+        ids.set(14, RED + "_pane");
+        Vec3 min = P.add(-1, -1, -1);
+        game.accept(new Facts.Entities(name, 297, 100, 300, List.of(AreaFact.encode(new BlockArea(min, 3, 3, 3, ids)))));
+        assertEquals(1, shapes().size());
+        blocked = true;
+        ids.set(14, "minecraft:air");
+        var box = new BlockArea(min, 3, 3, 3, ids);
+        game.accept(new Facts.Entities(name, 297, 100, 300, List.of(AreaFact.encode(box))));
+        assertEquals(1, shapes().size());
+        blocked = false;
+        assertTrue(shapes().isEmpty());
+        enter("mini2A");
+        assertEquals(1, shapes().size());
+        enter("mini1A");
+        assertTrue(shapes().isEmpty());
+        assertEquals("1 vein, 0 known", command("count"));
+    }
+}

@@ -82,3 +82,4 @@ where is aquamarine > mining.tunnel_gems
 glacite tunnels map > mining.tunnels_map
 way back to base camp > mining.tunnels_map
 wishing compass solver > mining.compass
+gemstone locations crystal hollows > mining.hollows_veins
