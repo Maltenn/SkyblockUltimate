@@ -247,3 +247,5 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+pets for taming 60 > items.george
+shared pet xp per hour > items.exp_share

@@ -14,6 +14,9 @@ final class ExpSharePatterns {
     static final TextPattern EMPTY = literal("empty", "No pet in slot");
     // OBSERVED: SkyHanni MayorData.kt and ElectionReadings.BORROWED.
     static final TextPattern PERK = literal("perk", "Sharing is Caring");
+    // OBSERVED: SkyHanni MayorData.kt (Pet XP Buff) and ElectionReadings (Frenzied Growth, its name since patch 0.28).
+    static final TextPattern BUFF = TextPattern.of("menu.exp_share.buff", "Pet XP Buff|Frenzied Growth",
+            "Pet XP Buff", "Frenzied Growth");
     // OBSERVED: Marc's Pets menu recordings, including the button in slot 7.
     static final TextPattern PET = TextPattern.of("menu.exp_share.pet",
             "\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] (?:\\[\\d+✦] )?"
