@@ -1244,7 +1244,7 @@ about ten seconds (#1358). It was always false before.
 `api.world.KillCredited` tells the player's own kills, once each. Proof `HIT` arrives with the
 `MobDied`. Proof `COMBAT_XP` covers bows and abilities: Combat XP is on the action bar one read
 before the death to three reads after it, the mob was within 48 blocks and no other visible
-player stood closer. Count kills with this event. `MobDied` is every death in sight.
+player stood closer (Goblins and other mobs with a player's shape do not count as one). Count kills with this event. `MobDied` is every death in sight.
 Two features stay on left clicks (#1360): secret bats, where a room's Combat XP would credit a teammate's
 bat, and the Rift's Crux kills, since nothing we have shows Combat XP for Rift mobs.
 

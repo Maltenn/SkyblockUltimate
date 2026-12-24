@@ -7212,7 +7212,8 @@ What is special about some:
 - A feature that is switched off, paused or broken gives the line back at once, and so does a warp.
 
 Not part of this are lines that do not follow the ground: `/sbu route`, races, Diana's burrows (the spade only points there), the piles
-in the Belly and the stops of a rescue route. `/sbu area` measures ways to compare entrances and draws nothing with that.
+in the Belly and the stops of a rescue route. The line of a [dungeon role](dungeons.md#speedrun-roles-dungeonsroles) goes from door to door,
+but waits for a line you asked for. `/sbu area` measures ways to compare entrances and draws nothing with that.
 
 **For features:** `context.own(context.service(GuideLines.class).join(id, rank, this::update))`. Look for a way only while `waits()` is false, say
 what came out with `lead(found)` before drawing, and call `rest()` when there is nothing to lead to. `OneLineTest` in `bench` has every

@@ -130,6 +130,17 @@ class KillCreditsTest {
         assertTrue(kills.isEmpty());
     }
 
+    /** Goblins, Outlaws and Barbarians have a player's body. One beside the dead one is no player who killed it. */
+    @Test
+    void aMobWithAPlayersShapeTakesNoCredit() {
+        var goblin = new SeenEntity(90, SeenEntity.PLAYER, null, 12, 64, 0, 0.6, 1.8);
+        var tag = new SeenEntity(91, SeenEntity.NAME_TAG, "[Lv25] Goblin 800/800❤", 12, 66, 0, 0.5, 2);
+        alive(1, 10);
+        read(dead(1, 10), goblin, tag);
+        state.combatXpShown();
+        assertEquals(1, kills.size());
+    }
+
     @Test
     void aNewWorldForgetsHitsAndWaitingDeaths() {
         alive(1, 5);
