@@ -95,11 +95,14 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 70 | crimson-guarded-ways | Way from the Undercover Agent to the mission start around the guards (`WalkedPaths` closes places); core and api, then combat. | #1312 | done: PR #1315 |
 | 71 | fish-spot-data | Fishing hotspot (107) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. | #1313 | done: PR #1315 |
 | 72 | hive-ways | Honeyhives leads along known ways to the next hive, in walking order | #1314 | done: PR #1315 |
-| 73 | lotus-ways | Known ways on Lotus Atoll from SkyHanni-REPO's graph (`WalkedPathBook.SHARED` leaves the island out), so the hotspot line works there. |  | blocked: not confirmed that every lobby has the same map (docs/combat-fishing.md); needs a live visit |
+| 73 | lotus-ways | Known ways on Lotus Atoll from SkyHanni-REPO's graph (`WalkedPathBook.SHARED` leaves the island out), so the hotspot line works there. | #1320 | with safari-ways: three soul lists (wiki, NotEnoughUpdates-REPO, SkyHanni-REPO) agree on its places |
 | 74 | critter-ways | Critters picks the next place in walking order instead of a straight line; shares `HiveLead` | #1316 | done: PR #1319 |
 | 75 | race-routes | Ready-made routes for the three Dungeon Hub races (SkyHanni-REPO, MIT) | #1317 | done: PR #1319 |
 | 76 | crimson-quest-ways | Way to the next open faction quest and the Town Board (SkyHanni-REPO places, MIT) | #1318 | done: PR #1319 |
-| 77 | floor-drop-places | Safari floor drop places from the first visit (SkyHanni-REPO graph nodes, 113 counted on 2026-12-24) for `FloorDrops` (features/foraging). Check first whether they show anything a player would miss without them, then write the brief |  | next |
+| 77 | floor-drop-places | Safari floor drop places from the first visit (SkyHanni-REPO, 113 nodes) for `FloorDrops`; done together with safari-ways | #1320 | claude 2026-12-24 08:42 |
+| 78 | safari-ways | Known ways on the Safari and Lotus Atoll, Hideyho search in walking order | #1320 | claude 2026-12-24 08:42 |
+| 79 | head-skins | Nukekubi, live flares and Summoning Souls known by their skin (SkyHanni-REPO `Skulls.json`, MIT) | #1321 | claude 2026-12-24 08:42 |
+| 80 | minion-xp | Minion XP before the first collection (`MinionXP.json`, MIT) and Menu focus lists (`HideNotClickableItems.json`, MIT) | #1322 | claude 2026-12-24 08:42 |
 
 ## Milestones
 
