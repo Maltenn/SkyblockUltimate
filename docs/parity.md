@@ -89,6 +89,11 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 64 | nav-graph-round | Fairy Soul, relic and Enigma Soul rounds ordered by walking distance, not in a straight line | #1304 | done: PR #1307 |
 | 65 | nav-graph-crimson | Rescue missions lead to the agent and the Matriarch helper to the way out, along known ways | #1305 | done: PR #1307 |
 | 66 | nav-graph-park | Park quest givers the player has not met yet, along known ways | #1306 | done: PR #1307 |
+| 67 | hunt-spots | Critter, honeyhive and Hideyho places known from the first visit (SkyHanni-REPO, MIT) | #1308 | claude |
+| 68 | mine-tunnel-spots | Glacite gems known from the first visit, and one gem to follow without a commission | #1309 | claude |
+| 69 | nav-places | `/sbu area` leads to areas and NPCs the player has not visited | #1310 | claude |
+| 70 | crimson-guarded-ways | Way from the Undercover Agent to the mission start around the guards (`WalkedPaths` closes places); core and api, then combat. Brief to write |  | next |
+| 71 | fish-spot-data | Fishing hotspot (about 125) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. Brief to write |  | next |
 
 ## Milestones
 
