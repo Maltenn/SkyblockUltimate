@@ -214,6 +214,21 @@ class GardenTest {
                 .orElseThrow().pest());
     }
 
+    @Test
+    void theCropsOfARunningContestAreNotTheNextOnes() {
+        enterGarden();
+        try (var running = values.publish(ContestWatch.RUNNING)) {
+            running.set(false);
+            harness.accept(contest("Jacob's Contest:", " Starts in: 2m", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
+            assertTrue(plain(GardenHud.content(values)).contains("Next contest Carrot, Cactus, Wheat"));
+            running.set(true);
+            harness.accept(contest("Jacob's Contest: 19m left", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
+            String panel = plain(GardenHud.content(values));
+            assertTrue(panel.contains("Contest crops Carrot, Cactus, Wheat"), panel);
+            assertFalse(panel.contains("Next contest"), panel);
+        }
+    }
+
     private static Facts.TabList contest(String... widget) {
         List<String> entries = new ArrayList<>(List.of("               Info", "Area: Garden"));
         entries.addAll(List.of(widget));
