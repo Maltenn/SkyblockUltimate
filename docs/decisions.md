@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-24**: **Credits to other mods stay at an absolute minimum** (Marc: "keep credits to an absolute minimum"). New work
+  adds only the notices a licence requires, in a licence file beside the data or code, not on in-game screens. Every required
+  notice stays, because it is what allows the use, and we never claim to have collected others' data. Finished work stays as it is.
 - **2026-12-24**: **Bobby's feature goes into our own mod** (Marc: "also worth integrating that bobby mod into our own"). This
   reverses the scoping of 2026-12-23. Our own code, off by default, drawn only: features and other mods never see
   remembered ground as loaded. An exception to architecture 18.2, rule 3, noted there.

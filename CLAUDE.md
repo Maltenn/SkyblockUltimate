@@ -56,6 +56,8 @@ Read the last one before picking up anything the other side started.
    **Data too (Marc, 2026-12-24):** lists and positions from MIT, BSD, Apache-2.0 or LGPL-3.0 projects are welcome, with
    project, commit, licence and notice beside the file. SkyHanni-REPO (its data) is MIT. Never GPL or AGPL data
    (Skyblocker's dungeon rooms come from a GPL project). Say what is not checked live; never claim a list is complete.
+   **Credits stay minimal (Marc, 2026-12-24):** new work adds only the notices a licence requires, in the licence file
+   beside the data or code, never on in-game screens. Keep every required notice; never claim we collected others' data.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
 6. **Keep the GitHub issues in sync with the work** (they are the to-do board in Discord). When you
    start something, find its issue (or open one) and claim it (`node tools/todo.mjs claim <n>`:
