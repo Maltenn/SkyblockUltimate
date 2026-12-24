@@ -38,7 +38,7 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
-| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
+| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when another pest trap is full or out of bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
@@ -138,7 +138,7 @@ Open **Configure Plots** to learn names, presets, locked plots and the Greenhous
 The 2026-12-14 menus recording shows 19 unlocked plots, including the Greenhouse, and
 plot 5 named CLEARED. A cost line marks a locked plot. A named plot without a cost or
 Greenhouse line counts as open, even without a preset. The sidebar can also teach the
-grid a name when you're at least three blocks inside a plot. Tracker labels keep the
+grid a name when you're at least three blocks inside a plot (not on a Garden you visit). Tracker labels keep the
 results per profile across restarts. This uses the pest finder's self-correcting grid logic.
 Each feature still learns its own map.
 
@@ -278,7 +278,7 @@ for pest counts alongside costs.
 Hold the details key on the Garden card to check the current plot and Pest Repellent.
 The card shows the next plot to expire. Hover it with chat open for all plots in expiry order.
 A spray that just ended moves up for ten seconds. The tab timer corrects the estimate from
-chat for the plot you stand in. A Portable Washer clears sprays across the Garden.
+chat for the plot you stand in, never on a Garden you visit. A Portable Washer clears sprays across the Garden.
 The estimate uses the Sprayonator in hand or one put away in the last five seconds
 (basic 30 minutes, Juicy 45, Salty 60, fallback 30). Timers save per known profile.
 Repellent normally lasts an hour. Regular halves spawns and MAX quarters them. MAX takes precedence.
