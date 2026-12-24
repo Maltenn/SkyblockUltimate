@@ -176,7 +176,8 @@ public final class Sprays implements Feature {
 
     private void area() {
         var match = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
-        plot = match.matches() ? match.group("plot") : "";
+        // The timers are for the player's own plots, not for the same plot of somebody else's Garden.
+        plot = match.matches() && !values.get(SkyblockValues.GUEST).orElse(false) ? match.group("plot") : "";
         lastSpray = "";
         publish(clock.instant());
     }
