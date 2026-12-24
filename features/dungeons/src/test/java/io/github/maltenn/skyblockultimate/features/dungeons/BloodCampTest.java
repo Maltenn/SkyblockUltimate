@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -19,13 +20,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class BloodCampTest {
-    private static final String HISTORY = "2000,3000,6,4,8000,12000,12";
+    private static final String HISTORY = "2000,3000,6,4,8000,12000,12,20,20;2000,3000,6,4,8000,12000,12,20,20";
     private static final String OPEN = "Ah, we meet again...";
     private static final String MOVE = "Let's see how you can handle this.";
     private static final String DONE = "You have proven yourself. You may pass.";
@@ -51,7 +53,11 @@ class BloodCampTest {
     }
 
     private void sidebar(int elapsed) {
-        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+        sidebar(elapsed, "m1DV");
+    }
+
+    private void sidebar(int elapsed, String server) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 " + server),
                 GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: " + elapsed + "s"))));
     }
 
@@ -110,24 +116,6 @@ class BloodCampTest {
         assertEquals(3.0, values.get(KILL_IN).orElseThrow());
         assertEquals("learned", moves.getFirst().get("source"));
         assertEquals("server", moves.getFirst().get("timing"));
-        scan(head(1, 1), head(2, 3));
-        assertTrue(shapes().isEmpty());
-        now += 200;
-        scan(head(1, 2), head(2, 3));
-        assertEquals(3, shapes().size());
-        var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
-        assertFalse(outline.throughWalls());
-        assertEquals(7, outline.box().center().x());
-        assertFalse(assertInstanceOf(Shape.Line.class, shapes().get(1)).throughWalls());
-        var label = assertInstanceOf(Shape.Label.class, shapes().getLast());
-        assertFalse(label.throughWalls());
-        assertFalse(label.showDistance());
-        assertEquals("2.8s", label.text());
-        settings.set(MARKS, false);
-        assertTrue(shapes().isEmpty());
-        settings.set(MARKS, true);
-        settings.set(COLOR_STOP, "123456");
-        assertEquals(0xff123456, ((Shape.Outline) shapes().getFirst()).argb());
         now = 6749;
         game.ticks(2);
         assertTrue(kills.isEmpty());
@@ -137,18 +125,17 @@ class BloodCampTest {
         now = 7100;
         game.ticks(10);
         assertEquals(1, kills.size());
+        assertEquals("Now", values.get(CARD).orElseThrow().chip());
         assertEquals(1, game.alerts().stream().filter("title Kill blood"::equals).count());
         assertTrue(values.get(KILL_IN).isEmpty());
-        scan(new SeenEntity(10, SeenEntity.NAME_TAG, "[Lv90] Zombie 10/20❤", 1, 66, 0, .5, 1),
-                new SeenEntity(11, SeenEntity.NAME_TAG, "[Lv90] The Watcher 10/20❤", 6, 66, 0, .5, 1));
-        assertTrue(shapes().isEmpty());
+        scan(tag(10, "[Lv90] Zombie 10/20❤", 1), tag(11, "[Lv90] The Watcher 10/20❤", 6));
         watcher("That will be enough for now.");
         assertEquals(1L, values.get(LEFT).orElseThrow());
         assertEquals("spawned", values.get(PHASE).orElseThrow());
+        assertEquals("Kill the rest", values.get(CARD).orElseThrow().chip());
         watcher(DONE);
         watcher(DONE);
         assertEquals(1, clears.size());
-        assertEquals(100L, clears.getFirst().get("predicted_error"));
         assertFalse(game.session().mobs().wanted());
         assertTrue(values.get(CARD).isPresent());
         now += 5000;
@@ -156,43 +143,97 @@ class BloodCampTest {
         assertTrue(values.get(CARD).isEmpty());
     }
 
+    private SeenEntity tag(int id, String name, double x) {
+        return new SeenEntity(id, SeenEntity.NAME_TAG, name, x, 66, 0, .5, 1);
+    }
+
     @Test
-    void learnsOnClearAndResetsOnlyNamedFloor() {
-        var events = listen("move");
+    void marksOnTheStops() {
         watcher(OPEN);
-        now = 2000;
+        now = 18000;
         watcher(MOVE);
-        assertEquals("client", events.getFirst().get("timing"));
-        assertEquals("default", events.getFirst().get("source"));
-        assertEquals("Kill in about 19s", values.get(CARD).orElseThrow().chip());
-        assertNotNull(values.get(CARD).orElseThrow().render());
-        scan(head(1, 1));
-        now = 2400;
-        scan(head(1, 4));
-        now = 3000;
+        scan(head(1, 1), head(2, 3));
+        assertTrue(shapes().isEmpty(), "a head at rest is no mark");
+        now += 200;
+        scan(head(1, 2), head(2, 3));
+        assertEquals(3, shapes().size());
+        var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertFalse(outline.throughWalls());
+        assertEquals(12.9, outline.box().center().x(), 1e-9);
+        assertFalse(assertInstanceOf(Shape.Line.class, shapes().get(1)).throughWalls());
+        var label = assertInstanceOf(Shape.Label.class, shapes().getLast());
+        assertFalse(label.throughWalls());
+        assertFalse(label.showDistance());
+        assertEquals("1.7s ±0.5s", label.text());
+        settings.set(MARKS, false);
+        assertTrue(shapes().isEmpty());
+        settings.set(MARKS, true);
+        settings.set(COLOR_STOP, "123456");
+        assertEquals(0xff123456, ((Shape.Outline) shapes().getFirst()).argb());
+        now += 200;
+        scan(head(1, 3), head(2, 4));
+        assertEquals(6, shapes().size());
+        var labels = shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
+        assertTrue(labels.getFirst().startsWith("1 · 1.") && labels.getLast().startsWith("2 · 1."), labels.toString());
+        assertEquals(2, values.get(CARD).orElseThrow().next().size());
+        assertEquals(2L, values.get(SUMMONS).orElseThrow(), "one line, two heads");
+        assertEquals(14L, values.get(CARD).orElseThrow().total());
         scan();
-        watcher(DONE);
-        assertTrue(game.alerts().isEmpty());
+        assertTrue(shapes().isEmpty());
+        now = 21000;
+        game.ticks(4);
+        assertTrue(game.alerts().isEmpty(), "he is at work again, so nothing to call: " + game.alerts());
+    }
+
+    /** He stands still, says his line at 18 s and sets off at {@code away}. */
+    private void room(long away) {
+        now += 60_000;
+        long start = now;
         sidebar(1);
         watcher(OPEN);
-        now += 2000;
+        for (long at = 200; at <= away + 400; at += 200) {
+            now = start + at;
+            if (at == 18000) watcher(MOVE);
+            scan(tag(11, "[Lv90] The Watcher 10/20❤", at <= away ? 0 : 4));
+        }
+        watcher(DONE);
+    }
+
+    @Test
+    void learnsWhenHeSetsOffAndResetsOnlyNamedFloor() {
+        var events = listen("move");
+        var clears = listen("cleared");
+        game.warp("mini1", "dungeon", "Apple", "one");
+        room(22000);
+        assertEquals("client", events.getFirst().get("timing"));
+        assertEquals("default", events.getFirst().get("source"));
+        assertEquals(2.5, events.getFirst().get("predicted"));
+        assertEquals(1600L, clears.getFirst().get("predicted_error"));
+        game.warp("mini2", "dungeon", "Apple", "one");
+        now += 60_000;
+        sidebar(1);
+        watcher(OPEN);
+        assertEquals(22.1, values.get(KILL_IN).orElseThrow(), 1e-9, "counts to this floor's own time from the greeting on");
+        assertEquals("Kill in about 23s", values.get(CARD).orElseThrow().chip());
+        now += 19000;
         watcher(MOVE);
-        assertEquals(1.0, values.get(KILL_IN).orElseThrow(), "the measured room replaces the starting value");
         assertEquals("learned", events.getLast().get("source"));
-        assertEquals("Kill in 1.0s", values.get(CARD).orElseThrow().chip());
+        assertEquals("Kill in 3.1s", values.get(CARD).orElseThrow().chip());
+        assertNotNull(values.get(CARD).orElseThrow().render());
+        tracker = game.services().trackers().tracker(Id.of("dungeons.blood"));
         tracker.setLabel("M5.history", HISTORY);
         settings.set(RESET_FLOOR, "F5");
         assertEquals("", settings.get(RESET_FLOOR));
         assertTrue(tracker.label("F5.history").isEmpty());
         assertEquals(HISTORY, tracker.label("M5.history").orElseThrow());
-        assertTrue(values.get(KILL_IN).isEmpty());
+        assertEquals(1.5, values.get(KILL_IN).orElseThrow(), 1e-9);
     }
 
     @Test
     void theFirstRoomOfAProfileUsesStartingValues() {
         var kills = listen("kill_now");
         chat("The BLOOD DOOR has been opened!");
-        assertEquals("Learning", values.get(CARD).orElseThrow().chip(), "nothing to count from yet");
+        assertEquals("Wait for the Watcher", values.get(CARD).orElseThrow().chip());
         now = 1000;
         watcher(OPEN);
         assertEquals(20.5, values.get(KILL_IN).orElseThrow());
@@ -200,30 +241,87 @@ class BloodCampTest {
         now += 200;
         scan(head(1, 2));
         assertEquals(17.1, ((Shape.Outline) shapes().getFirst()).box().center().x(), 1e-9);
-        assertEquals("~3.9s", ((Shape.Label) shapes().getLast()).text());
-        now += 3900;
-        scan(head(1, 14));
-        assertEquals("Now", ((Shape.Label) shapes().getLast()).text());
         now = 18000;
-        watcher(MOVE);
         scan();
-        now += 200;
-        scan(head(2, 1));
-        now += 200;
-        scan(head(2, 2));
-        assertEquals(12.9, ((Shape.Outline) shapes().getFirst()).box().center().x(), 1e-9);
-        assertEquals("~1.9s", ((Shape.Label) shapes().getLast()).text());
+        watcher(MOVE);
         now = 21240;
         game.ticks(2);
         assertTrue(kills.isEmpty());
         now = 21260;
         game.ticks(2);
         assertEquals("default", kills.getFirst().get("source"));
-        now = 30000;
+        now = 25000;
         game.ticks(4);
         assertEquals(1, kills.size());
-        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+        assertEquals("", values.get(CARD).orElseThrow().chip(), "the moment is over");
         assertEquals(List.of("title Kill blood"), game.alerts());
+    }
+
+    /** On floors where he talks longer the first mobs must live until his line. */
+    @Test
+    void aLateLineHoldsTheCall() {
+        var kills = listen("kill_now");
+        watcher(OPEN);
+        now = 25000;
+        game.ticks(2);
+        assertTrue(kills.isEmpty());
+        assertEquals("Wait for his line", values.get(CARD).orElseThrow().chip());
+        watcher(MOVE);
+        assertEquals(1, kills.size());
+        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+    }
+
+    @Test
+    void withoutHisLineTheCallComesInTheEnd() {
+        var kills = listen("kill_now");
+        watcher(OPEN);
+        now = 35900;
+        game.ticks(2);
+        assertTrue(kills.isEmpty());
+        now = 36100;
+        game.ticks(2);
+        assertEquals(1, kills.size());
+    }
+
+    @Test
+    void aDisconnectKeepsTheRoom() {
+        now = 100_000;
+        game.warp("mini1DV", "dungeon", "Apple", "one");
+        sidebar(20);
+        watcher(OPEN);
+        now += 5000;
+        game.warp("hub1", "dungeon_hub", "Apple", "one");
+        now += 5000;
+        game.warp("mini1DV", "dungeon", "Apple", "one");
+        assertTrue(values.get(PHASE).isEmpty());
+        sidebar(30);
+        assertEquals("open", values.get(PHASE).orElseThrow());
+        assertEquals(10.5, values.get(KILL_IN).orElseThrow(), 1e-9);
+        assertTrue(game.session().mobs().wanted());
+        now += 60_000;
+        game.warp("mini2DV", "dungeon", "Apple", "one");
+        sidebar(1, "m2DV");
+        assertTrue(values.get(PHASE).isEmpty(), "another run");
+    }
+
+    /** The room is known once the player stood in it, wherever the Watcher is and whoever opened the door from afar. */
+    @Test
+    void theRoomItselfDecidesWhatBelongsToIt() {
+        try (var info = values.publish(DungeonRooms.INFO)) {
+            int cell = RoomGrid.cell(new Vec3(-20, 64, -20));
+            watcher(OPEN);
+            info.set(new RoomInfo("Blood", "blood", "1x1", Set.of(cell), null));
+            info.clear();
+            SeenEntity[] first = {place(1, -28), place(2, -60)}, then = {place(1, -26), place(2, -58)};
+            scan(first);
+            now += 200;
+            scan(then);
+            assertEquals(3, shapes().size(), "only the head in the room");
+        }
+    }
+
+    private SeenEntity place(int id, double x) {
+        return new SeenEntity(id, SeenEntity.HEAD, "texture:fixture", x, 70, -20, .5, 1, "fixture", 10L);
     }
 
     @Test
