@@ -118,7 +118,7 @@ class FusionTest {
         box();
         confirm();
         String view = draw(-1, false);
-        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit", "Repeats")) {
+        for (String part : List.of("Cinderbat", "5 of 37", "Birries", "2 of 16", "Bolt", "Profit", "Can repeat")) {
             assertTrue(view.contains(part), view);
         }
         assertEquals(1, reads.size());
@@ -143,7 +143,7 @@ class FusionTest {
         assertEquals(4, values.get(SHARDS_SESSION).orElseThrow());
         assertEquals("5", mark(7).orElseThrow().text().orElseThrow());
         assertTrue(mark(9).isEmpty());
-        assertTrue(draw(-1, false).contains("1 not learned yet"));
+        assertTrue(draw(-1, false).contains("1 with no known fusion cost yet"));
         confirm();
         assertTrue(draw(-1, false).contains("5 of 27"));
         chat("FUSION! You obtained a Dreadwing Shard!");
@@ -229,7 +229,7 @@ class FusionTest {
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
         assertTrue(values.get(PROFIT_SESSION).isEmpty());
         assertTrue(values.get(PROFIT).isEmpty());
-        assertTrue(draw(-1, false).contains("no market"));
+        assertTrue(draw(-1, false).contains("No Bazaar on this profile"));
         assertEquals(1, reads.size());
         open("Fusion Box", icon(7, "Cinderbat", "Owned: 5,000 Shards"), icon(8, "Birries", "Owned: 1 Shard"));
         assertEquals("999+", mark(7).orElseThrow().text().orElseThrow());
@@ -244,10 +244,10 @@ class FusionTest {
         assertFalse(draw(-1, false).contains("Fusion"));
         confirm();
         assertTrue(values.get(REPEATS).isEmpty());
-        assertTrue(draw(-1, false).contains("owned ?"));
+        assertTrue(draw(-1, false).contains("needed"));
         open("Confirm Fusion", icon(8, "Birries", "Owned: 7 Shards", "Required to fuse: 2"));
         assertEquals(3, values.get(REPEATS).orElseThrow());
-        assertTrue(draw(-1, false).contains("output not read"));
+        assertTrue(draw(-1, false).contains("Result not read yet"));
     }
 
     @Test void repeatAcrossWorldsAndLateDouble() {

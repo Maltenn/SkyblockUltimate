@@ -209,7 +209,7 @@ class HoneyhivesTest {
         collect(2);
         chat(QUEEN);
         assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
-        assertTrue(output.contains("Honeyhive refilled"));
+        assertTrue(output.contains("Queen Bee · honeyhive full again"));
         assertEquals(1L, values.get(Honeyhives.QUEENS).orElseThrow());
         advance(10);
         collect(2);
@@ -285,7 +285,7 @@ class HoneyhivesTest {
         read(nest(3, "minecraft:air"), nest(6, Honeyhives.FENCE));
         assertEquals(2, marks().size());
         assertTrue(marks().contains(new Shape.Outline(Box.block(3, 64, 0), 0xFF123ABC, false, false)));
-        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("?")));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("Not checked")));
         game.session().mobs().blockAboveAvailable(false);
         read(nest(9, "minecraft:air"));
         assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
@@ -392,7 +392,7 @@ class HoneyhivesTest {
         game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
         game.ticks(20);
         assertTrue(marks().contains(new Shape.Outline(Box.block((int) PLACE.x(), (int) PLACE.y(), (int) PLACE.z()), 0xFFAAAAAA, false, false)));
-        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("?"))));
+        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("Not checked"))));
         assertEquals(Element.EMPTY, HiveCard.render(values));
     }
 

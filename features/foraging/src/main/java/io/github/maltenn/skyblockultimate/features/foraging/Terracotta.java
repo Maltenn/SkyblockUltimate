@@ -179,7 +179,7 @@ public final class Terracotta implements Feature {
             for (int i = 0; i < PAIRS; i++) {
                 int turns = board.turns(i);
                 if (turns == 0) continue;
-                String text = turns < 0 ? "L1" : turns == 2 ? "R2" : "R1";
+                String text = turns < 0 ? "Left ×1" : turns == 2 ? "Right ×2" : "Right ×1";
                 labels.add(new Shape.Label(floor(i).add(.5, 1.2, .5), text,
                         turns < 0 ? WHITE : BLUE, false, false));
             }

@@ -64,7 +64,7 @@ class ContestTest {
             if (miria) game.warp("mini2", "foraging_3", "Apple", A);
             assertTrue(values.get(BEST).isEmpty());
             String text = block(sister, RANK, NEW, OLD, PLACE);
-            assertTrue(text.contains("PB +117213") && text.contains("Murkwater Loch"), text);
+            assertTrue(text.contains("personal best, +117213") && text.contains("Murkwater Loch"), text);
             assertTrue(text.contains("45 coupons + " + (miria ? 90 : 80)), text);
             assertEquals(Map.of("sister", sister, "points", 123700L, "bracket", "SPECIAL", "personal_best", true),
                     events.getLast());
@@ -72,7 +72,7 @@ class ContestTest {
             assertEquals(123700L, values.get(BEST).orElseThrow());
             assertEquals(2506L, values.get(POINTS).orElseThrow());
             assertFalse(values.get(PB).orElseThrow());
-            assertEquals("2506 SPECIAL · 123700 SPECIAL PB", values.get(HISTORY).orElseThrow());
+            assertEquals("2506 SPECIAL · 123700 SPECIAL · personal best", values.get(HISTORY).orElseThrow());
         }
         game.warp("mini3", "foraging_2", "Pear", B);
         assertTrue(values.get(BEST).isEmpty());

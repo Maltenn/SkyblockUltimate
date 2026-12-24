@@ -134,11 +134,11 @@ class HuntingBoxTest {
         assertEquals(1L, values.get(READY).orElseThrow());
         assertEquals(0L, values.get(PAGES_UNREAD).orElseThrow());
         assertEquals(1500L, values.get(READ_AGE_MINUTES).orElseThrow());
-        assertTrue(BoxCard.render(values).toString().contains("Stale"));
+        assertTrue(BoxCard.render(values).toString().contains("Old count"));
         String panel = draw(-1, false);
-        assertTrue(panel.contains("120+") && panel.contains("Birries") && panel.contains("3 unpriced"), panel);
+        assertTrue(panel.contains("120+") && panel.contains("Birries") && panel.contains("3 without a price"), panel);
         String hover = draw(10, false);
-        assertTrue(hover.contains("10/10") && hover.contains("Stack value") && hover.contains("100"), hover);
+        assertTrue(hover.contains("10/10") && hover.contains("Worth of all") && hover.contains("100"), hover);
         assertEquals("4", mark(10).orElseThrow().text().orElseThrow());
         assertNotEquals(mark(10).orElseThrow().highlight(), mark(11).orElseThrow().highlight());
         assertTrue(mark(12).isEmpty());
