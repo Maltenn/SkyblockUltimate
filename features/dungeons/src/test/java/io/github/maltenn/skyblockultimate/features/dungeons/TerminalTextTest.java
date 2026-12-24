@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalText.
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuClick;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -121,5 +122,66 @@ class TerminalTextTest {
         contents(3);
         inactive();
         assertTrue(overlay(10).isEmpty());
+    }
+
+    private void star(int glinting, String kind) {
+        var items = new ArrayList<SlotItem>();
+        items.add(new SlotItem(10, "minecraft:nether_star", null, 1, GameText.of("Star"), List.of(), true));
+        for (int i = 0; i < 3; i++) {
+            items.add(new SlotItem(11 + i, "minecraft:stone", null, 1, GameText.of(kind), List.of(), i < glinting));
+        }
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    private void click(int slot) {
+        game.kernel().events().post(new MenuClick(slot, 0, now.toEpochMilli()));
+    }
+
+    private void reopen() {
+        game.accept(new Facts.MenuClosed(1));
+        now = now.plusMillis(50);
+        open();
+    }
+
+    @Test
+    void anItemThatAlwaysGlintsIsDoneOnceItsClickWasAnswered() {
+        open();
+        star(0, "Stone");
+        assertTrue(overlay(10).isPresent());
+        now = now.plusSeconds(1);
+        click(10);
+        reopen();
+        star(0, "Stone");
+        assertTrue(overlay(10).isEmpty());
+        assertEquals(3L, values.get(LEFT).orElseThrow());
+        reopen();
+        star(3, "Stone");
+        assertEquals(0L, values.get(LEFT).orElseThrow());
+        assertEquals(1, opened.size());
+        assertEquals(1.1, cleared.getFirst().get("seconds"));
+        reopen();
+        star(0, "Stone");
+        assertEquals(4L, values.get(LEFT).orElseThrow());
+    }
+
+    @Test
+    void anUnansweredClickAndAResetKeepTheGlintingItem() {
+        open();
+        star(0, "Stone");
+        click(10);
+        star(0, "Stone");
+        assertEquals(4L, values.get(LEFT).orElseThrow());
+        click(11);
+        reopen();
+        star(1, "Stone");
+        // The stone was the click that counted.
+        assertEquals(3L, values.get(LEFT).orElseThrow());
+        click(10);
+        reopen();
+        star(1, "Stone");
+        assertEquals(2L, values.get(LEFT).orElseThrow());
+        reopen();
+        star(0, "Stone");
+        assertEquals(4L, values.get(LEFT).orElseThrow());
     }
 }
