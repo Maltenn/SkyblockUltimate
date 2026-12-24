@@ -105,7 +105,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      green (the repository is public since 2026-12-17, so Actions minutes are free again; if CI
      cannot start at all, the local gate alone is enough). Never merge red CI. Delete branches and worktrees only after `gh pr view`
      says MERGED. Then per feature: `node tools/todo.mjs done <n> "PR #<pr>"`, row `done` with the
-     PR, `git worktree remove G:\sbu-manager\wt\<id>`. A red gate: drop the failing feature from the
+     PR, `git worktree remove G:\sbu-manager\wt\<id>`. Before any removal, check that no
+     process has the folder in its command line, and leave folders of another run alone: a run releases the lock while
+     its last game test may still be going (2026-12-24, a forced removal took files from under one). A red gate: drop the failing feature from the
      batch (fix or relaunch it), never skip or disable tests.
 3. **Fill the slots.** Up to 4 workers running at once (the number in parity.md's header wins).
    Pick rows with state `next` from the top of the queue; never two workers on the same feature
