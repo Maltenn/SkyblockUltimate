@@ -2991,7 +2991,7 @@ it closes, and only if listed or worth at least the threshold. Island and server
 changes clear the window, recent matches and floor. The first matching line wins
 for two seconds per item. A party announcement for the same item within three
 seconds of your claim is treated as an echo. This can suppress a teammate's
-simultaneous find.
+simultaneous find. An announcement that names you is yours, whichever line comes first.
 
 Under `dungeons.rare_rewards.`, `own` defaults to a three-second icon `notice`
 with a rare sound (`sound`), with `line` and `off` alternatives. `party` defaults
@@ -3014,8 +3014,8 @@ banner. This feature never fires `drop.rare` or credits the log.
 ### Not verified yet
 
 Record claim indentation, which items get a prefix, headers, separators and
-glyphs. Compare Croesus claims in the Dungeon Hub. Check for your own party
-echo, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
+glyphs. Compare Croesus claims in the Dungeon Hub. Check whether your own
+announcement reaches you, before or after the personal line, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
 
 ### Not in this run
 
