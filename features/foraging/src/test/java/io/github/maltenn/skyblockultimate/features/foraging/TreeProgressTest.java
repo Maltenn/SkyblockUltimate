@@ -244,4 +244,16 @@ class TreeProgressTest {
         chat("TREE GIFT");
         assertEquals(1L, values.get(TreeProgress.SESSION).orElseThrow());
     }
+
+    @Test
+    void theResetCommandShowsOnTheNextTree() {
+        read(1, 94);
+        gone();
+        assertEquals(1L, values.get(TreeProgress.SESSION).orElseThrow());
+        game.services().trackers().tracker(Id.of("foraging_trees")).resetSession();
+        read(2, 20);
+        game.ticks(5);
+        assertEquals(0L, values.get(TreeProgress.SESSION).orElseThrow());
+        assertTrue(values.get(TreeProgress.LAST).isEmpty());
+    }
 }
