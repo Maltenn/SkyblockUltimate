@@ -9,6 +9,9 @@ import java.util.*;
 record MapLayout(int x, int y, int size) {
     static final int SIDE = 6;
     int pitch() { return size + 4; }
+    /** The grid sits in the middle of the map: 4x4 on the Entrance up to 6x6 on F5 and above. */
+    int columns() { return Math.clamp((132 - 2 * x) / pitch(), 1, SIDE); }
+    int rows() { return Math.clamp((132 - 2 * y) / pitch(), 1, SIDE); }
     int left(int tile) { return x + tile % SIDE * pitch(); }
     int top(int tile) { return y + tile / SIDE * pitch(); }
 
@@ -22,7 +25,11 @@ record MapLayout(int x, int y, int size) {
         return x >= 0 && y >= 0 && x < 128 && y < 128 ? p.color(x, y) : 0;
     }
 
+    /** The score after the run is drawn on the same map, over its whole surface (OBSERVED Odin MapScan). */
+    static boolean showsRooms(MapPicture p) { return p.color(0, 0) == 0; }
+
     static Optional<MapLayout> find(MapPicture p, String floor) {
+        if (!showsRooms(p)) return Optional.empty();
         var layout = entrance(p);
         if (layout == null) layout = guess(floor);
         if (layout == null) return Optional.empty();
