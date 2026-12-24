@@ -32,6 +32,7 @@ class RiftBerberisTest {
     private Settings settings;
     private ValuePublisher<SkyblockItem> held;
     private long now = 1000;
+    private Vec3 at = new Vec3(.5, 70.5, .5);
     private int packets, blocks, quiet, scans;
     private final List<String> lines = new ArrayList<>();
     private final List<Map<String, Object>> orders = new ArrayList<>(), gains = new ArrayList<>();
@@ -80,7 +81,7 @@ class RiftBerberisTest {
         });
         game.services().setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
-            public Optional<Vec3> feet() { return Optional.of(p(0).add(.5, .5, .5)); }
+            public Optional<Vec3> feet() { return Optional.of(at); }
         });
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
@@ -306,5 +307,37 @@ class RiftBerberisTest {
         area("West Village");
         idle();
         assertTrue(values.get(GATHERED).isEmpty());
+    }
+
+    @Test
+    void firstVisitShowsTheListedSizeUntilTheFieldIsLearned() {
+        assertEquals(6, BerberisSizes.ALL.size());
+        at = new Vec3(-60, 71, -130);
+        wand();
+        assertEquals(21L, values.get(FIELD).orElseThrow());
+        assertTrue(BerberisDisplay.card(values).toString().contains("~21 bushes"));
+        at = new Vec3(-60, 90, -130);
+        waitFor(300);
+        assertTrue(values.get(FIELD).isEmpty(), "The village above is not the field");
+        at = new Vec3(-60, 71, -130);
+        waitFor(300);
+        for (int i = 0; i < 4; i++) {
+            now += 500;
+            game.kernel().events().post(new BlockChanged(AIR, BUSH, new Vec3(-70 + i, 71, -134), now));
+        }
+        waitFor(3100);
+        assertTrue(values.get(FIELD).isEmpty());
+        assertEquals(4L, values.get(SPOTS).orElseThrow());
+        // A warp starts the feature again. What was learned still wins.
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(values.get(FIELD).isEmpty());
+        game.warp("mini3C", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        area("Dreadfarm");
+        waitFor(300);
+        assertTrue(values.get(ACTIVE).orElse(false));
+        assertTrue(values.get(FIELD).isEmpty());
+        at = new Vec3(-65, 72, -184);
+        waitFor(300);
+        assertEquals(15L, values.get(FIELD).orElseThrow());
     }
 }
