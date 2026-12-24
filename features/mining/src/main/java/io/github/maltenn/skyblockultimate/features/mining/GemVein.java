@@ -5,6 +5,9 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 
 record GemVein(Gem.Type gem, int minX, int minY, int minZ, int maxX, int maxY, int maxZ,
                Vec3 anchor, int blocks) {
+    /** A bundled place to go to, not a vein the player has seen ({@link TunnelSpots}). */
+    boolean place() { return blocks == 0; }
+
     double distance(Vec3 feet) { return anchor.distanceTo(feet); }
 
     Box box() {

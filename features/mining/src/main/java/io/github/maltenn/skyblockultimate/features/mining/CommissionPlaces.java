@@ -129,6 +129,11 @@ final class CommissionPlaces {
         return errors;
     }
 
+    /** The places that come with the mod, whatever the player taught or set. */
+    static List<Spot> bundled(String island, String place) {
+        return List.copyOf(TABLE.getOrDefault(island + "|" + place, List.of()));
+    }
+
     List<String> names() {
         String prefix = island + "|";
         return TABLE.keySet().stream().filter(k -> k.startsWith(prefix)).map(k -> k.substring(prefix.length())).toList();
@@ -139,7 +144,7 @@ final class CommissionPlaces {
         String key = island + "|" + place;
         Mean mean = learned.get(key);
         if (mean != null) return List.of(new Spot(mean.pos(), Source.LEARNED));
-        return List.copyOf(TABLE.getOrDefault(key, List.of()));
+        return bundled(island, place);
     }
 
     void override(String place, Vec3 pos) {

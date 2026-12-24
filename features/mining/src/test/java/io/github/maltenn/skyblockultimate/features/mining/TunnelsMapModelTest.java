@@ -42,6 +42,19 @@ class TunnelsMapModelTest {
         assertEquals(7, LANDMARKS.size());
     }
 
+    @Test void aBundledPlaceIsFainterAndGivesWay() {
+        places.add(pin(2, null));
+        veins.add(pin(3, Gem.Type.RUBY));
+        for (int i = 2; i < 7; i++) {
+            var type = i < 5 ? Gem.Type.RUBY : Gem.Type.ONYX;
+            veins.add(new Pin(type.label(), new Vec3(6 * i, 100, 0), type, true));
+        }
+        assertEquals(List.of(Tone.ACCENT.color(), ColorRef.argb(0x66000000 | TunnelGems.rgb(Gem.Type.RUBY)),
+                ColorRef.argb(0x33000000 | TunnelGems.rgb(Gem.Type.RUBY)),
+                ColorRef.argb(0x7f000000 | TunnelGems.rgb(Gem.Type.ONYX))), model(false).local().colors().subList(338, 342));
+        assertEquals(30, model(false).caption().meters());
+    }
+
     @Test void fitAndCaption() {
         map.mark(-40, -10, Area.CAMP, 120);
         map.mark(39, 37, Area.LAKE, 90);

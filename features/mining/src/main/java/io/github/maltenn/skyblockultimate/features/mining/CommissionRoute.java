@@ -65,6 +65,7 @@ public final class CommissionRoute implements Feature {
 
     private Settings settings;
     private Triggers triggers;
+    private Values values;
     private Waypoints waypoints;
     private Tracker finished;
     private PlayerPosition player;
@@ -102,7 +103,7 @@ public final class CommissionRoute implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         route = context.own(values.publish(ROUTE));
         next = context.own(values.publish(NEXT));
         distance = context.own(values.publish(DISTANCE));
@@ -132,6 +133,7 @@ public final class CommissionRoute implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
+        context.own(values.observe(TunnelGems.LEADS, ignored -> lead(feet())));
         context.scheduler().every(10, this::sample);
     }
 
@@ -235,6 +237,8 @@ public final class CommissionRoute implements Feature {
         var next = wanted ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
         leads.set(!plan.isEmpty() && !(next.isEmpty() && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA
                 && plan.getFirst().place().startsWith("Glacite ")));
+        // The gem the player chose to farm goes first. LEADS above stays what it is without one.
+        if (values.get(TunnelGems.LEADS).orElse(false)) next = WalkedPaths.Route.NONE;
         int color = next.isEmpty() ? 0 : color(plan.getFirst().place().equals(RETURN) ? COLOR_HAND_IN : COLOR);
         if (next == way && color == wayColor) return;
         way = next;

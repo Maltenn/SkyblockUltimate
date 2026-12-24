@@ -46,6 +46,9 @@ public final class TunnelGems implements Feature {
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
     public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(ID + ".through_walls", false);
     public static final Setting<String> SHOW = Setting.choice(ID + ".show", "commission", "all", "commission");
+    /** The ten gems of the Tunnels. */
+    public static final Setting<String> GEM = Setting.choice(ID + ".gem", "none", "none", "onyx", "aquamarine",
+            "citrine", "peridot", "ruby", "amethyst", "jade", "sapphire", "amber", "topaz");
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 6, 1, 20);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 96, 16, 256);
     public static final Setting<Long> RECENT_SECONDS = Setting.wholeNumber(ID + ".recent_seconds", 60, 0, 600);
@@ -58,10 +61,24 @@ public final class TunnelGems implements Feature {
     public static final ValueKey<Long> DISTANCE = ValueKey.of(ID + "_next_distance", Long.class);
     public static final ValueKey<String> WANTED = ValueKey.of(ID + "_wanted", String.class);
     public static final ValueKey<String> MISSING = ValueKey.of(ID + "_missing", String.class);
+    /**
+     * The line leads to the chosen gem, so the commission route draws none. Only set from what is known here, never
+     * from {@link CommissionRoute#LEADS}: the two would wait for each other.
+     */
+    static final ValueKey<Boolean> LEADS = ValueKey.of(ID + "_leads", Boolean.class);
+    /** How long the line stays ours while no way is found, such as a step beside the known ground. */
+    private static final long PATIENCE = 2000;
     static final ValueKey<VeinCard> CARD = ValueKey.of(ID + "_card", VeinCard.class);
 
     private final VeinBook book = new VeinBook();
+    private final Set<Gem.Type> asked = new LinkedHashSet<>();
+    /** What commissions ask for and the gem the player chose. */
     private final Set<Gem.Type> wanted = new LinkedHashSet<>();
+    private Gem.Type chosen;
+    /** Where the player is being led for the chosen gem. */
+    private Vec3 goal;
+    /** When the player was last at a bundled place. */
+    private final Map<Vec3, Long> visits = new HashMap<>();
     private final Map<Vec3, Mining> mining = new HashMap<>();
     private final Set<Vec3> arrived = new HashSet<>();
     private Settings settings;
@@ -71,13 +88,16 @@ public final class TunnelGems implements Feature {
     private Triggers triggers;
     private Waypoints waypoints;
     private WorldShapes.Handle shapes, path;
-    private WalkedPaths.Trail trail;
+    private WalkedPaths.Trail trail, ownTrail, chosenTrail, chosenOwnTrail;
+    private boolean leading;
+    private long lastWay;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private boolean wayWalls;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, distance;
     private ValuePublisher<String> next, commissions, missing;
     private ValuePublisher<VeinCard> card;
+    private ValuePublisher<Boolean> leads;
     private VeinCard previous;
     private String area;
     private TargetBlock last;
@@ -94,6 +114,9 @@ public final class TunnelGems implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
+        ownTrail = context.service(WalkedPaths.class).trail();
+        chosenTrail = context.service(WalkedPaths.class).trail();
+        chosenOwnTrail = context.service(WalkedPaths.class).trail();
         values = context.service(Values.class);
         known = context.own(values.publish(KNOWN));
         distance = context.own(values.publish(DISTANCE));
@@ -101,6 +124,7 @@ public final class TunnelGems implements Feature {
         commissions = context.own(values.publish(WANTED));
         missing = context.own(values.publish(MISSING));
         card = context.own(values.publish(CARD));
+        leads = context.own(values.publish(LEADS));
         saved = settings.get(LEARNED);
         book.load(saved);
         context.own((Subscription) this::save);
@@ -113,20 +137,26 @@ public final class TunnelGems implements Feature {
         for (Setting<?> option : List.of(MARKERS, LABELS, THROUGH_WALLS, SHOW, MAX, RANGE, RECENT_SECONDS, HUD, LEARN)) {
             context.own(settings.onChange(option, ignored -> refresh()));
         }
+        context.own(settings.onChange(GEM, ignored -> {
+            want();
+            refresh();
+        }));
+        want();
         context.own(values.observe(SkyblockValues.SERVER, ignored -> resetVisit()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(waypoints.onChange(this::refresh));
         MiningTab.watch(context, "Commissions", widget -> {
-            var asked = new LinkedHashSet<Gem.Type>();
+            var gems = new LinkedHashSet<Gem.Type>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
                 String name = CommissionPlaces.gem(job.commission()).orElse("");
-                for (Gem.Type gem : Gem.Type.values()) if (gem.label().equals(name)) asked.add(gem);
+                for (Gem.Type gem : Gem.Type.values()) if (gem.label().equals(name)) gems.add(gem);
             }
             // Progress alone changes nothing here, and the veins are looked at twice a second anyway.
-            if (List.copyOf(asked).equals(List.copyOf(wanted))) return;
-            wanted.clear();
-            wanted.addAll(asked);
+            if (List.copyOf(gems).equals(List.copyOf(asked))) return;
+            asked.clear();
+            asked.addAll(gems);
+            want();
             refresh();
         });
         context.on(BlockBroken.class, event -> {
@@ -146,6 +176,16 @@ public final class TunnelGems implements Feature {
         location();
     }
 
+    private void want() {
+        String name = settings.get(GEM);
+        chosen = null;
+        goal = null;
+        for (Gem.Type gem : Gem.Type.values()) if (gem.id().equals(name)) chosen = gem;
+        wanted.clear();
+        if (chosen != null) wanted.add(chosen);
+        wanted.addAll(asked);
+    }
+
     private void location() {
         String name = values.get(SkyblockValues.AREA).orElse("");
         area = MiningTab.DWARVEN_MINES.equals(values.get(SkyblockValues.ISLAND).orElse(""))
@@ -156,6 +196,8 @@ public final class TunnelGems implements Feature {
 
     private void resetVisit() {
         mining.clear();
+        visits.clear();
+        goal = null;
         arrived.clear();
         last = null;
         refresh();
@@ -187,9 +229,12 @@ public final class TunnelGems implements Feature {
                         && block.y() >= v.minY() && block.y() <= v.maxY()
                         && block.z() >= v.minZ() && block.z() <= v.maxZ()) {
                     recordBreak(v.anchor());
-                    break;
+                    return;
                 }
             }
+            int x = (int) block.x(), y = (int) block.y(), z = (int) block.z();
+            GemVein place = TunnelSpots.nearest(new GemVein(gem, x, y, z, x, y, z, block, 1));
+            if (place != null) recordBreak(place.anchor());
             return;
         }
         var result = book.see(gem, block, feet.add(0, 1.62, 0), broken);
@@ -243,6 +288,48 @@ public final class TunnelGems implements Feature {
         return ages;
     }
 
+    /** What comes last, with the seconds since the player was there: mined veins, and places that had none. */
+    private Map<Vec3, Long> done(Map<Vec3, Long> ages, List<GemVein> places, Vec3 feet) {
+        long now = clock.millis();
+        Map<Vec3, Long> done = new HashMap<>(ages);
+        for (GemVein place : places) {
+            Vec3 at = place.anchor();
+            if (at.distanceTo(feet) <= 6) visits.put(at, now);
+            Long last = visits.get(at);
+            Mining mined = mining.get(at);
+            // A place where the player mined a whole vein comes back like any other vein.
+            if (last != null && at.distanceTo(feet) > 8 && (mined == null || mined.breaks < 5)) {
+                done.put(at, (now - last) / 1000);
+            }
+        }
+        return done;
+    }
+
+    /**
+     * Keeps the way to one vein of the chosen gem. Without this the vein mined last would become the nearest again
+     * once {@link #RECENT_SECONDS} are over, and turn the player round halfway to the next.
+     */
+    private List<GemVein> hold(List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
+        int first = 0;
+        while (first < ranked.size() && ranked.get(first).gem() != chosen) first++;
+        if (first == ranked.size()) {
+            goal = null;
+            return ranked;
+        }
+        Vec3 best = ranked.get(first).anchor();
+        if (goal != null && !goal.equals(best) && !done.containsKey(goal) && goal.distanceTo(feet) > 6
+                && mining.containsKey(best)) {
+            for (int i = first + 1; i < ranked.size(); i++) {
+                if (!ranked.get(i).anchor().equals(goal)) continue;
+                var kept = new ArrayList<>(ranked);
+                kept.add(first, kept.remove(i));
+                return kept;
+            }
+        }
+        goal = best;
+        return ranked;
+    }
+
     private void refresh() {
         Vec3 feet = area == null ? null : player.feet().orElse(null);
         if (feet == null) {
@@ -252,24 +339,32 @@ public final class TunnelGems implements Feature {
             updateNext(null, null);
             publish(null);
             display(List.of());
-            lead(null, null);
+            lead(null, List.of(), Map.of(), null);
             return;
         }
+        boolean onlyWanted = settings.get(SHOW).equals("commission");
+        var own = book.known();
+        var places = TunnelSpots.unseen(own).stream().filter(v -> !onlyWanted || wanted.contains(v.gem())).toList();
+        var veins = new ArrayList<>(own);
+        veins.addAll(places);
         var ages = ages(feet);
-        var ranked = VeinPicks.pick(book.known(), feet, wanted, ages.keySet(), Double.MAX_VALUE, VeinBook.LIMIT);
+        var done = done(ages, places, feet);
+        var ranked = hold(
+                VeinPicks.pick(veins, feet, chosen, wanted, done, Double.MAX_VALUE, Integer.MAX_VALUE), done, feet);
         var gaps = wanted.stream().filter(g -> ranked.stream().noneMatch(v -> v.gem() == g)).toList();
-        known.set((long) ranked.size());
+        known.set((long) own.size());
         commissions.set(names(wanted));
         missing.set(names(gaps));
-        boolean onlyWanted = settings.get(SHOW).equals("commission");
         long range = settings.get(RANGE);
         var picks = ranked.stream().filter(v -> !onlyWanted || wanted.contains(v.gem()))
-                .filter(v -> v.distance(feet) <= range).limit(settings.get(MAX)).toList();
+                // The next vein of the chosen gem counts from anywhere: it may lie across the Tunnels.
+                .filter(v -> v.distance(feet) <= range || v.gem() == chosen && v.anchor().equals(goal))
+                .limit(settings.get(MAX)).toList();
         updateNext(picks.isEmpty() ? null : picks.getFirst(), feet);
         draw(picks);
-        lead(picks.isEmpty() ? null : picks.getFirst(), feet);
-        publish(settings.get(HUD) && (!ranked.isEmpty() || !wanted.isEmpty())
-                ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look()) : null);
+        lead(picks.isEmpty() ? null : picks.getFirst(), ranked, done, feet);
+        publish(settings.get(HUD) && (!own.isEmpty() || !wanted.isEmpty())
+                ? VeinCard.make(ranked, wanted, gaps, ages, feet, player.look(), own.size()) : null);
     }
 
     private static String names(Collection<Gem.Type> gems) {
@@ -309,6 +404,16 @@ public final class TunnelGems implements Feature {
         for (GemVein v : picks) {
             if (points.stream().anyMatch(w -> v.distance(w.center()) <= 8)) continue;
             int color = rgb(v.gem()) | (wanted.contains(v.gem()) ? 0xff000000 : 0x88000000);
+            if (v.place()) {
+                // Where to go, not what is there: a faint disc to stand on instead of a vein's outline.
+                color = WalkedPaths.Route.faint(color);
+                marks.add(new Shape.Round(v.anchor().add(0, .05, 0), 1.5, color, false));
+                if (settings.get(LABELS)) {
+                    marks.add(new Shape.Label(v.anchor().add(0, 1.6, 0), v.gem().label() + " spot",
+                            rgb(v.gem()) | 0xaa000000, walls, true));
+                }
+                continue;
+            }
             marks.add(new Shape.Outline(v.box().grow(.05), color, false, walls));
             if (settings.get(LABELS)) {
                 marks.add(new Shape.Label(v.anchor().add(0, .6, 0), v.gem().label(), color, walls, true));
@@ -317,17 +422,57 @@ public final class TunnelGems implements Feature {
         display(marks);
     }
 
-    /** The walked way to the first vein a commission asks for, unless the commission route already leads somewhere. */
-    private void lead(GemVein first, Vec3 feet) {
-        boolean wants = first != null && wanted.contains(first.gem()) && settings.get(MARKERS) && first.distance(feet) > 6
-                && !values.get(CommissionRoute.LEADS).orElse(false)
-                && waypoints.on(MiningTab.DWARVEN_MINES).stream().noneMatch(w -> first.distance(w.center()) <= 8);
-        var next = wants ? trail.to(feet, first.anchor()) : WalkedPaths.Route.NONE;
+    /** One line: to the chosen gem, or else to a commission gem while the commission route leads nowhere. */
+    private void lead(GemVein first, List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
+        GemVein to = first != null && first.gem() == chosen && settings.get(MARKERS) ? first : null;
+        var next = WalkedPaths.Route.NONE;
+        boolean ours = false;
+        if (to != null) {
+            // At the vein, or where the known ground ends beside it, there is no way left to draw.
+            boolean there = leading && to.distance(feet) <= 12;
+            if (to.distance(feet) > 6) next = chosenTrail.to(feet, to.anchor());
+            if (next.isEmpty() && to.place() && !there) {
+                to = ranked.stream().filter(v -> !v.place() && v.gem() == chosen && !done.containsKey(v.anchor())
+                        && v.distance(feet) > 6).findFirst().orElse(null);
+                if (to != null) next = chosenOwnTrail.to(feet, to.anchor());
+            }
+            long now = clock.millis();
+            if (!next.isEmpty() || there) lastWay = now;
+            ours = !next.isEmpty() || leading && now - lastWay < PATIENCE;
+        }
+        if (!ours && !values.get(CommissionRoute.LEADS).orElse(false)) {
+            long range = settings.get(RANGE);
+            var near = ranked.stream().filter(v -> asked.contains(v.gem()) && v.distance(feet) <= range).toList();
+            to = near.isEmpty() ? null : near.getFirst();
+            next = way(trail, to, feet);
+            // A bundled place without a known way does not count: the nearest vein the player saw is better.
+            if (next.isEmpty() && to != null && to.place() && to.distance(feet) > 6
+                    && trail.to(feet, to.anchor()).isEmpty()) {
+                to = near.stream().filter(v -> !v.place()).findFirst().orElse(null);
+                next = way(ownTrail, to, feet);
+            }
+        }
+        // The route takes its line away before ours comes, and draws it again after ours is gone.
+        if (ours && !leading) {
+            leading = true;
+            leads.set(true);
+        }
         boolean walls = settings.get(THROUGH_WALLS);
-        if (next == way && walls == wayWalls) return;
-        way = next;
-        wayWalls = walls;
-        path.set(next.isEmpty() ? List.of() : next.lines(rgb(first.gem()) | 0xff000000, walls));
+        if (next != way || walls != wayWalls) {
+            way = next;
+            wayWalls = walls;
+            path.set(next.isEmpty() ? List.of() : next.lines(rgb(to.gem()) | 0xff000000, walls));
+        }
+        if (!ours && leading) {
+            leading = false;
+            leads.clear();
+        }
+    }
+
+    private WalkedPaths.Route way(WalkedPaths.Trail trail, GemVein to, Vec3 feet) {
+        boolean wants = to != null && settings.get(MARKERS) && to.distance(feet) > 6
+                && waypoints.on(MiningTab.DWARVEN_MINES).stream().noneMatch(w -> to.distance(w.center()) <= 8);
+        return wants ? trail.to(feet, to.anchor()) : WalkedPaths.Route.NONE;
     }
 
     private void display(List<Shape> marks) {

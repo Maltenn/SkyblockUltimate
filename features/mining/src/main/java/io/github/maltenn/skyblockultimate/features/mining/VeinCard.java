@@ -18,23 +18,24 @@ record VeinCard(List<Row> rows, int known) {
             new Row("Peridot", "58 m ←", Tone.NEUTRAL)), 12);
 
     static VeinCard make(List<GemVein> ranked, Set<Gem.Type> wanted, List<Gem.Type> missing,
-                         Map<Vec3, Long> ages, Vec3 feet, Optional<Look> look) {
+                         Map<Vec3, Long> ages, Vec3 feet, Optional<Look> look, int known) {
         List<Row> rows = new ArrayList<>();
-        var nearest = VeinPicks.perGem(ranked);
-        for (GemVein v : nearest) {
+        for (GemVein v : VeinPicks.perGem(ranked)) {
             if (wanted.contains(v.gem())) rows.add(row(v, Tone.ACCENT, ages, feet, look));
         }
         for (Gem.Type gem : missing) rows.add(new Row(gem.label(), "not seen yet", Tone.WARNING));
-        for (GemVein v : nearest) {
+        // Bundled places only for a gem somebody asked for: the rest is what the player has seen.
+        for (GemVein v : VeinPicks.perGem(ranked.stream().filter(v -> !v.place()).toList())) {
             if (rows.size() >= 6) break;
             if (!wanted.contains(v.gem())) rows.add(row(v, Tone.NEUTRAL, ages, feet, look));
         }
-        return new VeinCard(List.copyOf(rows), ranked.size());
+        return new VeinCard(List.copyOf(rows), known);
     }
 
     private static Row row(GemVein v, Tone tone, Map<Vec3, Long> ages, Vec3 feet, Optional<Look> look) {
         String detail = Math.round(v.distance(feet)) + " m" + look.map(l -> arrow(feet, v.anchor(), l)).orElse("");
         Long age = ages.get(v.anchor());
+        if (age == null && v.place()) detail += " · not seen yet";
         if (age != null) detail += " · mined " + (age < 60 ? age + "s" : age / 60 + "m") + " ago";
         return new Row(v.gem().label(), detail, tone);
     }
@@ -47,7 +48,7 @@ record VeinCard(List<Row> rows, int known) {
     Element render() {
         List<Element> lines = new ArrayList<>();
         for (Row row : rows) lines.add(Ui.row(row.name(), row.detail(), row.tone()));
-        lines.add(Ui.hint(known == VeinBook.LIMIT ? "List full" : known + (known == 1 ? " vein known" : " veins known")));
+        lines.add(Ui.hint(known == VeinBook.LIMIT ? "List full" : known + (known == 1 ? " vein seen" : " veins seen")));
         return Ui.card(Element.EMPTY, lines);
     }
 }

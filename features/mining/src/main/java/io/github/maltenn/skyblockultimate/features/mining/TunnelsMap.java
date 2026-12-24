@@ -58,7 +58,8 @@ public final class TunnelsMap implements Feature {
     private ValuePublisher<TunnelsMapModel> card;
     private TunnelsFootprint map;
     private TunnelsMapModel previous;
-    private List<Pin> veins, places;
+    private List<Pin> seen = List.of(), veins = List.of(), places = List.of();
+    private List<GemVein> unseen = List.of();
     private List<Waypoint> overrides;
     private Pin opening;
     private String saved, wanted = "";
@@ -151,8 +152,19 @@ public final class TunnelsMap implements Feature {
     private void loadVeins(String text) {
         var book = new VeinBook();
         book.load(text);
-        veins = new ArrayList<>();
-        for (var v : book.known()) veins.add(new Pin(v.gem().label(), v.anchor(), v.gem()));
+        seen = book.known().stream().map(v -> new Pin(v.gem().label(), v.anchor(), v.gem())).toList();
+        unseen = TunnelSpots.unseen(book.known());
+        joinVeins();
+    }
+
+    /** Bundled places after the player's own veins, without those a commission mark already stands for. */
+    private void joinVeins() {
+        veins = new ArrayList<>(seen);
+        for (var v : unseen) {
+            if (places.stream().noneMatch(p -> p.pos().distanceTo(v.anchor()) <= TunnelSpots.NEAR)) {
+                veins.add(new Pin(v.gem().label(), v.anchor(), v.gem(), true));
+            }
+        }
         dirty = true;
     }
 
@@ -180,7 +192,7 @@ public final class TunnelsMap implements Feature {
                 }
             }
         }
-        dirty = true;
+        joinVeins();
     }
 
     private void clear() {

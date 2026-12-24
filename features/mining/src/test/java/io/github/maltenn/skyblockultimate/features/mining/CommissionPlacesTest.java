@@ -38,7 +38,7 @@ class CommissionPlacesTest {
     void bundledMinesPlaces() {
         assertNotNull(CommissionPlaces.class.getResource("/data/mining/commission_places.LICENSE.txt"));
         var places = new CommissionPlaces(MINES, "");
-        assertEquals(24, places.names().size());
+        assertEquals(30, places.names().size());
         assertEquals(List.of("Dwarven Base Camp", "Glacite Glacite", "Royal Palace"),
                 places.names().stream().filter(n -> places.spots(n).isEmpty()).toList());
         for (String name : places.names()) {

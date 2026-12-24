@@ -5110,7 +5110,8 @@
             "Walk a tunnel above another one",
             "Stand at Dulin, Dr. Stone and Grandpa Wolf",
             "Mine until Cold passes 50, then read the card",
-            "Leave to the Dwarven Mines, come back, rejoin"
+            "Leave to the Dwarven Mines, come back, rejoin",
+            "Set Gem to farm to Jade, follow the line to two spots"
           ],
           "judge": [
             "Dot and arrow match where you face",
@@ -5118,9 +5119,10 @@
             "Other level is dimmed, yours is bright",
             "Landmark cells sit on the NPCs (wiki values)",
             "Camp distance points the right way home",
-            "Map is still there after a restart"
+            "Map is still there after a restart",
+            "Jade glass within 8 blocks of each spot"
           ],
-          "features": ["mine-glacite-map"],
+          "features": ["mine-glacite-map", "mine-tunnel-gems"],
           "enable": ["mining.tunnels_map", "mining.tunnel_gems", "mining.cold", "mining.mineshaft"],
           "optional": true
         },

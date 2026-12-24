@@ -289,7 +289,8 @@ The route updates on widget, area and spot changes and after moving over 16 bloc
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
 A line leads to the first stop around walls, solid over ground you have walked and dashed over ready-made paths
-([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. It hides on arrival and with `markers` off.
+([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. In the Tunnels a line to your
+[chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival and with `markers` off.
 
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
@@ -310,7 +311,7 @@ Tunnels places in `data/mining/commission_places.csv` come from the island graph
 - **Tunnels veins:** 4 Aquamarine, 4 Citrine, 4 Onyx, 5 Peridot, 43 Tungsten and 56 Umber spots, of which the
   nearest is the stop. Skyblocker's Onyx marks are the same within 4 blocks; it has some Citrine, Peridot and Aquamarine
   veins this list lacks, so there are more than we know. If you have seen a vein yourself and there is no known way to the
-  bundled one, the line leads to yours.
+  bundled one, the line leads to yours. The file's other six gems are for [gem veins](#glacite-gem-veins-miningtunnel_gems) only.
 - **Empty:** Glacite (not in the source), Royal Palace and Dwarven Base Camp (no job leads there).
 
 Emissaries only take commissions from Milestone I on (5 commissions). Bundled emissaries are therefore used
@@ -1616,30 +1617,46 @@ mining blocks per second, sharing bests and a reset command.
 
 ## Glacite gem veins (`mining.tunnel_gems`)
 
-Gem veins starts empty. We have no recorded coordinates to ship. In Glacite
-Tunnels and Great Glacite Lake, aim at three different glass blocks or panes
-of one gem, or mine one. Only the reachable crosshair target and your own
+Gem veins knows 46 places for ten gems from the first visit: 4 Onyx, 4 Aquamarine, 4 Citrine, 5 Peridot, 2 Ruby,
+6 Amethyst, 6 Jade, 7 Sapphire, 6 Amber and 2 Topaz. They are in the commission route's file (`commission_places.csv`,
+SkyHanni-REPO, MIT). Each is where the mapper stood, not the vein itself, and there are more veins than these. So a
+place is drawn as a faint disc to go to, labelled “Onyx spot”, and its row on the card ends in “not seen yet”. It is
+never saved, shared or counted as seen.
+
+To add your own in Glacite Tunnels and Great Glacite Lake, aim at three different glass blocks or panes
+of one gem, or mine one. Your vein replaces the nearest place of that gem within eight blocks. Only the reachable crosshair target and your own
 breaks count. The feature never scans behind stone or sends input.
 It groups observations within five blocks on each axis and merges neighbouring
 groups up to 24 blocks per side. Unconfirmed groups stay out of the saved list.
 
 The two-line card puts open gem collectors from Tab first. Use details for up
-to six gems and the total known. Each row gives distance and, when facing is
-available, direction to the best vein for that gem. An unknown commission
-gem says “not seen yet”. After five breaks and walking over eight blocks away,
-that vein ranks last within its priority group. “Mined” gives elapsed time
+to six gems and how many veins you have seen. Gems nobody asked for only show your own veins. Each row gives distance and, when facing is
+available, direction to the best vein for that gem. Without a commission, a chosen gem or a vein of
+your own there is no card. After five breaks and walking over eight blocks away,
+that vein ranks last within its priority group, the one mined longest ago first. A bundled place where you found
+nothing also comes last, until you change servers. “Mined” gives elapsed time
 since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.
 
+**Farm one gem:** set `gem` to one of the ten. Card, marks and line lead to
+the nearest vein of it, then on to the next when you have mined one and walked away. The next one is
+marked at any distance, and the way does not turn back when the first vein's time is over.
+
 When a commission asks for the nearest marked vein, a line leads there over ground you have walked or ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already leads
-somewhere. A bundled vein without a known way does not count.
+somewhere. A bundled vein without a known way does not count: the line then goes to the nearest one you saw.
+A ready-made path is not checked for dangers.
+
+The chosen gem goes before every commission, on the card, in the marks and for the line. While a way to it is known, the
+commission route draws no line and keeps its marks. The route has its line back outside the Tunnels, with
+Gem veins or its `markers` off, and after two seconds without a known way to the chosen gem.
 
 Settings under `mining.tunnel_gems.` apply immediately.
 
 - `markers`, `labels`, `hud` and `learn` start on. Turning learning off keeps
   the list. **Through walls is off by default** for both outlines and labels.
   Enable `through_walls` to see remembered marks through stone.
+- `gem` defaults to `none` (only commissions).
 - `show` defaults to `commission`, only wanted gems (#1118). Choose `all` to mark every gem.
   `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).
   The card can still guide you to distant veins. `recent_seconds` defaults
@@ -1650,13 +1667,15 @@ Settings under `mining.tunnel_gems.` apply immediately.
   restored bounds count as already seen.
 
 Values under `mining.tunnel_gems_` are `known`, `next`, `next_distance` in
-whole blocks, `wanted` and `missing` (comma-separated gem names). They clear
+whole blocks, `wanted` and `missing` (comma-separated gem names). `known` counts your own veins, `wanted` includes the
+chosen gem, and `missing` is a wanted gem without any place. They clear
 outside the area. Local triggers are `mining.tunnel_gem_learned` (gem, x, y,
 z, known) and `mining.tunnel_gem_arrived` (gem, wanted) within six blocks of
 the first pick, rearmed beyond twelve.
 
 ### Not verified yet
 
+No bundled place was checked in the game by us, nor how far the glass is from it (we assume eight blocks).
 Record a walk through every tunnel. Check each glass colour against drops,
 positions on two servers, the five-block gap and 24-block limit, decorative
 glass false positives, side tunnel sidebar names, crosshair reach versus drill
@@ -1665,7 +1684,7 @@ as the source for future data repository rows.
 
 ### Not in this run
 
-Shipped spots need a recording and a core loader change. See the
+See the
 [Tunnels map](#glacite-tunnels-map-miningtunnels_map) for your walk.
 Glacite, Umber, Tungsten, Mithril and Titanium spots,
 mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
@@ -1691,7 +1710,8 @@ Overlapping floors in one cell share a range.
 The bright player dot takes priority over the warning-coloured portal.
 The portal mark estimates your position at the first open sample and clears
 with the timer. Pale gold marks [wiki landmarks](game/guides/glacite-tunnels.md).
-Wanted veins use solid gem colours, other veins are faint. Accent marks show
+Wanted veins use solid gem colours, other veins are faint. Bundled places you have not seen a vein at are half as
+strong, and left out within eight blocks of a commission place. Accent marks show
 known commission places, including saved player overrides. The caption points to the nearest wanted vein.
 In the Tunnels or Lake at the first `mining.cold.thresholds` step (normally
 50), it points instead to the nearest walked camp cell at its midpoint
