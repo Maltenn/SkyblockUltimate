@@ -925,7 +925,8 @@ hive raises the lower bound. A repeat loot at least a minute later lowers the up
 With consistent bounds the timer uses the setting if it lies between them, else the upper one. A
 lone upper bound below the setting replaces it. A lone lower bound exceeding the setting
 adds a minute to that bound. Changing the setting resets both. A faster Beekeeper perk
-shortens timers started during the perk by its stated percentage, normally 20%. Learning
+shortens timers started during the perk by its stated percentage, normally 20%. The perk changes every
+SkyBlock day, so one last heard on an earlier day no longer counts. Learning
 converts those intervals back to ordinary time. Queen Bee immediately readies the most
 recent hive looted within five seconds and excludes its next loot interval from learning.
 
