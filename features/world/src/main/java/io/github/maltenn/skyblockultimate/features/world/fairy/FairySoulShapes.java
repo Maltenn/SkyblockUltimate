@@ -32,6 +32,7 @@ final class FairySoulShapes implements AutoCloseable {
         line.category(MarkerLook.ROUTE);
     }
 
+    /** @param island its live name, as waypoints are kept */
     void update(String island, Vec3 feet, List<Pos> points, Set<Pos> known, List<Pos> route, boolean force) {
         if (!force && feet.equals(previous)) return;
         previous = feet;
@@ -56,7 +57,11 @@ final class FairySoulShapes implements AutoCloseable {
                 shapes.add(new Shape.Outline(Box.around(p.center().add(0, -.3, 0), .6, .6),
                         color, false, mark.visible));
                 shapes.add(new Shape.Label(p.center().add(0, .8, 0), name, color, mark.visible, true));
-                if (!mark.done) targets.add(waypoints.temporary(island, new Waypoint(name, p.x(), p.y(), p.z(), color)));
+            }
+            // Warp suggestions follow the newest target: the nearest soul comes last.
+            for (Mark mark : next.reversed()) {
+                Pos p = mark.point;
+                if (!mark.done) targets.add(waypoints.temporary(island, new Waypoint("Fairy Soul", p.x(), p.y(), p.z(), COLOR)));
             }
             marks.set(List.copyOf(shapes));
         }

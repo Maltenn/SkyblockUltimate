@@ -130,6 +130,18 @@ class TerrainBookTest {
     }
 
     @Test
+    void aFullFilePlusThisVisitCanBeReadAgain() throws IOException {
+        var book = new TerrainBook(NOW);
+        for (int i = 0; i < TerrainBook.MOST; i++) book.put(chunk(i, 0, NOW - 1 - i % 5, 1));
+        var next = new TerrainBook(NOW + 1000);
+        for (int i = 0; i < 50; i++) next.put(chunk(i, 9, NOW + 2000, 1));
+        next.read(new ByteArrayInputStream(bytes(book)), "header");
+        assertEquals(TerrainBook.MOST, next.size());
+        assertNotNull(next.get(49, 9), "the newest stay");
+        assertEquals(TerrainBook.MOST, later(next, NOW + 5000).size());
+    }
+
+    @Test
     void nearestFirst() {
         var book = new TerrainBook(0);
         for (int x : new int[] {9, -2, 4, 0}) book.put(chunk(x, 0, 1, 1));

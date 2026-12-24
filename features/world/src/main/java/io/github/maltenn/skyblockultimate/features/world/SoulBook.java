@@ -237,7 +237,9 @@ final class SoulBook {
                 String[] row = SoulCatalog.split(line, "\\|", 4);
                 Source source = Source.valueOf(row[3]);
                 if (source == Source.BUNDLED) throw new IllegalArgumentException();
-                saved.add(new Soul(row[0], row[1], Optional.of(Pos.parse(row[2])), source));
+                Soul soul = new Soul(row[0], row[1], Optional.of(Pos.parse(row[2])), source);
+                // Where a player stood is no second place beside the soul itself, now that we have a list.
+                if (!soul.name().isEmpty() || book.beside(soul.pos().get()).isEmpty()) saved.add(soul);
             }
             book.merge(saved);
         } catch (IllegalArgumentException ignored) {
@@ -266,6 +268,14 @@ final class SoulBook {
             }
             decode(labels.getOrDefault("pending", ""), book.pending);
             decode(labels.getOrDefault("found_at", ""), book.positions);
+            for (Pos stood : List.copyOf(book.positions)) {
+                if (book.entries.stream().anyMatch(s -> s.pos().filter(stood::equals).isPresent())) continue;
+                book.beside(stood).ifPresent(soul -> {
+                    book.names.add(soul.key());
+                    book.positions.remove(stood);
+                    book.pending.remove(stood);
+                });
+            }
             // A different profile may have supplied the name since this profile last played.
             for (Soul soul : book.entries) {
                 if (!soul.name().isEmpty() && soul.pos().filter(book.positions::remove).isPresent()) {
@@ -277,6 +287,13 @@ final class SoulBook {
         } catch (IllegalArgumentException ignored) {
             return restore(bundled, global, Map.of());
         }
+    }
+
+    /** The soul found from a place no list had then: the closest named one in reach, first one not found yet. */
+    private Optional<Soul> beside(Pos stood) {
+        return entries.stream().filter(s -> !s.name().isEmpty() && s.pos().isPresent()
+                        && s.distance(stood.center()) <= MATCH_BLOCKS)
+                .min(Comparator.comparing(this::done).thenComparingDouble(s -> s.distance(stood.center())));
     }
 
     /** Saves from before December 2026 have the name alone. The saved Guide pages say which one it was. */

@@ -233,6 +233,12 @@ final class FarTerrainGameTest {
         context.runOnClient(c -> mod.services().farTerrain().forget());
         settle(40);
         check.accept("forgotten means gone " + status(), !Files.exists(file) && magenta(shot("sbu-far-forgotten")) < 50);
+        context.runOnClient(c -> mod.session().accept(new Facts.HypixelHello("ALPHA")));
+        settle(40);
+        check.accept("Alpha noticed late does not write the real island's ground " + size(file) + " " + status(),
+                !Files.exists(file) && status().state() == State.ON);
+        context.runOnClient(c -> mod.session().accept(new Facts.HypixelHello("PRODUCTION")));
+        settle(10);
     }
 
     /** Bobby sleeps in a single player world unless its settings name a view distance for the server. */

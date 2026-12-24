@@ -53,11 +53,19 @@ public final class TerrainBook {
 
     public synchronized void put(Chunk chunk) {
         chunks.put(chunk.key(), chunk);
-        if (chunks.size() > MOST) {
-            chunks.values().stream().min(Comparator.comparingLong(Chunk::seen)).ifPresent(c -> chunks.remove(c.key()));
-        }
+        trim();
         dirty = true;
         revision++;
+    }
+
+    /** A file with more than {@link #MOST} chunks could not be read again. */
+    private void trim() {
+        int over = chunks.size() - MOST;
+        if (over <= 0) return;
+        List<Chunk> oldest = over == 1
+                ? List.of(chunks.values().stream().min(Comparator.comparingLong(Chunk::seen)).orElseThrow())
+                : chunks.values().stream().sorted(Comparator.comparingLong(Chunk::seen)).limit(over).toList();
+        for (Chunk chunk : oldest) chunks.remove(chunk.key());
     }
 
     public synchronized Chunk get(int x, int z) {
@@ -164,6 +172,7 @@ public final class TerrainBook {
                 // A clock that was wrong must not make a chunk count as part of this visit.
                 if (chunk.seen < visit && visit - chunk.seen <= MAX_AGE) chunks.putIfAbsent(chunk.key(), chunk);
             }
+            trim();
             revision++;
         }
         return true;

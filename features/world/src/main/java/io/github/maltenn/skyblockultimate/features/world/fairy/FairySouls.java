@@ -355,7 +355,7 @@ public final class FairySouls implements Feature {
                 route = left == 0 ? List.of() : SoulRoute.plan(feet, ahead(known));
             }
             if (!draws) shapes.clear();
-            else shapes.update(island, feet, left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points,
+            else shapes.update(values.get(SkyblockValues.ISLAND).orElse(island), feet, left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points,
                     known, route, force);
         }
         Long meters = null;

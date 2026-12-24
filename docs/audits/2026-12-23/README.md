@@ -45,6 +45,9 @@
 | [Pet XP after patch 0.28](r21-pet-growth.md) | pet leveling, effects, mayors |
 | [Kept menu panels](r22-1269-menus.md) | PR 1269 |
 | [Shader packs and Reliable Recipe Viewer](../2026-12-24/r23-1273-shaders.md) | PR 1273; run again with Iris 1.12.5 on OpenGL |
+| [World places](../2026-12-24/r24-world.md) | PRs 1282, 1285, 1290: Fairy Souls, relics, Enigma Souls, eggs, Mirrorverse |
+| [Combat, mining and Garden places](../2026-12-24/r24-places.md) | PRs 1282, 1285 |
+| [Far terrain and price age](../2026-12-24/r24-terrain-prices.md) | PRs 1289, 1279 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before

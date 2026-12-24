@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -180,6 +181,17 @@ class KuudraSpotsTest {
 
     private List<String> labels() {
         return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
+    }
+
+    @Test
+    void noFarThrowingPlaceWhileOneIsUnderTheSafeMark() {
+        feet = new Vec3(-139.5, 78, -89.5);
+        held.set(PEARL);
+        scan();
+        assertEquals(List.of("Safe?"), labels().stream().filter(s -> s.endsWith("?")).distinct().toList());
+        settings.set(SAFE_SPOTS, false);
+        assertTrue(labels().contains("Throw here?"), "Without that mark the place gets its own");
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().equals(Box.block(-140, 78, -90))));
     }
 
     @Test

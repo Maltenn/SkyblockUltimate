@@ -44,7 +44,11 @@ final class RelicMarks implements AutoCloseable {
             if (mark.ticked) continue;
             next.add(new Shape.Label(r.center().add(0, 1.2, 0), "Relic", color, through, true));
             if (mark.beam) next.add(new Shape.Beam(r.center(), color));
-            if (mark.guide) targets.add(waypoints.temporary(island, new Waypoint("Relic", r.x(), r.y(), r.z(), color)));
+        }
+        // Warp suggestions follow the newest target: the nearest relic comes last.
+        for (Mark mark : marks.reversed()) {
+            Relic r = mark.relic;
+            if (mark.guide) targets.add(waypoints.temporary(island, new Waypoint("Relic", r.x(), r.y(), r.z(), COLOR)));
         }
         shapes.set(List.copyOf(next));
     }
