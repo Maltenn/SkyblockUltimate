@@ -1865,7 +1865,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 | `world.hoppity_wasted_soon_seconds` | Seconds to the earliest uncovered replacement of a ready egg |
 | `world.hoppity_found_hunt` | Finds recorded this Hunt, excluding repeat clicks |
 | `world.hoppity_spots_found_here` | Visited spots here |
-| `world.hoppity_spots_known_here` | Known spots here across profiles |
+| `world.hoppity_spots_known_here` | Known spots here, built in or found on any profile |
 | `world.hoppity_hunt_active` | True during the Hunt |
 
 Zero and unknown values are absent. Counts and seconds are Long.

@@ -8523,6 +8523,27 @@
           ]
         },
         {
+          "id": "effigies",
+          "title": "Blood Effigies",
+          "where": "Stillgore Château, Rift",
+          "optional": true,
+          "todo": [
+            "Walk past all six effigy marks",
+            "Break one that stands"
+          ],
+          "judge": [
+            "Each mark sits at the foot of its effigy",
+            "Numbers match the order of the sidebar symbols",
+            "Not seen until you are near, then Break or a countdown"
+          ],
+          "features": [
+            "rift-effigy"
+          ],
+          "enable": [
+            "world.rift_effigies"
+          ]
+        },
+        {
           "id": "kloon",
           "title": "Kloon terminals",
           "where": "West Village, Rift",
@@ -9263,9 +9284,11 @@
             "Find an egg, then click the same egg again",
             "Use the Egglocator once after finding all",
             "Ask a friend with SkyHanni or Skyblocker to share an egg",
+            "Visit three Egg spot marks, note any where none fits",
             "Warp to another island and back"
           ],
           "judge": [
+            "Marks sit where an egg can be, none counts as found yet",
             "Meal turns found on the line",
             "Exact spot learned at the egg",
             "Second click: already collected, no new spot",

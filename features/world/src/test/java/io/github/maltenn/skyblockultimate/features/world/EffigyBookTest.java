@@ -59,4 +59,20 @@ class EffigyBookTest {
         book.respawnMinutes(1);
         assertEquals(65000, slot.respawnAt);
     }
+
+    /** Places learned before there was a list were numbered as they were found. */
+    @Test
+    void ownPlaceWinsAndTakesTheRealNumber() {
+        var bundled = EffigyCatalog.load();
+        var restored = EffigyBook.restore(bundled, "241,121,119;900,60,900");
+        assertEquals(new Effigy(6, 241, 121, 119), restored.slots.getLast().position);
+        assertEquals("241,121,119", restored.learned());
+        assertEquals(6, restored.observe("Break it!", new Vec3(241.5, 123.2, 119.5), 1).slot().index);
+        for (var effigy : bundled)
+            assertEquals(effigy.index(), restored.observe("Break it!",
+                    new Vec3(effigy.x() + .5, effigy.y() + 2, effigy.z() + .5), 1).slot().index);
+        restored.forget();
+        assertEquals(bundled.getLast(), restored.slots.getLast().position);
+        assertEquals("", restored.learned());
+    }
 }

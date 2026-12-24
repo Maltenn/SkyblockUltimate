@@ -76,7 +76,7 @@ public final class HoppityEggs implements Feature {
     private EggMarkers markers;
     private String island;
     private List<EggSpots.Spot> here;
-    private Map<String, Long> counts;
+    private Map<String, String> counts;
     private long foundHere;
     private boolean eggIsland;
     private long activated;
@@ -367,7 +367,7 @@ public final class HoppityEggs implements Feature {
         if (upcoming == null) meal.clear();
         else meal.set(upcoming.label);
         if (total > 0 && settings.get(CARD)) {
-            String progress = here.isEmpty() ? "" : "Spots " + foundHere + "/" + settings.get(SPOTS_PER_ISLAND) + " here";
+            String progress = here.isEmpty() ? "" : "Spots " + foundHere + "/" + Math.max(settings.get(SPOTS_PER_ISLAND), here.size()) + " here";
             var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
             if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
         } else display.clear();

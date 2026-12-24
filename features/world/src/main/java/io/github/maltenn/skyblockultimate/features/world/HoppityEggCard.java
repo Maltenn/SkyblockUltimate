@@ -13,7 +13,7 @@ record HoppityEggCard(List<String> rows, List<String> details) {
     }
 
     static HoppityEggCard create(EggClock clock, EggBook book, EggMeal next, long slots,
-                                  Map<String, Long> counts, String progress) {
+                                  Map<String, String> counts, String progress) {
         List<String> rows = new ArrayList<>();
         List<String> details = new ArrayList<>();
         for (var meal : EggMeal.values()) {
@@ -29,7 +29,7 @@ record HoppityEggCard(List<String> rows, List<String> details) {
         details.add("Hunt ends in " + time(clock.end() - clock.now()));
         details.add(slots > 0 ? "Hitman catches missed eggs (" + slots + (slots == 1 ? " slot)" : " slots)")
                 : "Hitman · " + (slots == 0 ? "full" : "?"));
-        counts.forEach((id, count) -> details.add(id.replace('_', ' ') + " · " + count + " known"));
+        counts.forEach((id, count) -> details.add(id.replace('_', ' ') + " · " + count + " found"));
         return new HoppityEggCard(rows, details);
     }
 

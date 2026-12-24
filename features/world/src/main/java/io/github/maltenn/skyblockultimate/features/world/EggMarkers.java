@@ -38,7 +38,7 @@ final class EggMarkers {
                 } else if (out.size() <= 13) {
                     out.add(new Shape.Outline(Box.block(p.x(), p.y(), p.z()), 0xFF74B9FF, false, walls));
                     out.add(new Shape.Label(p.point().add(.5, 2, .5),
-                            p.name().isBlank() ? "Egg spot" : p.name(), 0xFF74B9FF, walls, true));
+                            p.name().isBlank() ? "Egg spot" : "Egg spot · " + p.name(), 0xFF74B9FF, walls, true));
                 }
             });
         }

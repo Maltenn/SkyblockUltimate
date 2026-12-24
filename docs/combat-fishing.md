@@ -3949,18 +3949,25 @@ The card appears anywhere on SkyBlock once a meal is known ready. A spawn announ
 one meal. A find or repeat click confirms collection, and an empty Egglocator reply clears all six.
 After that first collection evidence, later scheduled spawns count as ready. The profile remembers
 finds and warnings across warps and restarts. Details show unknown meals as `?`, the next spawns,
-Hunt end, Hitman coverage and learned counts. A server rejection suspends the clock for this session.
+Hunt end, Hitman coverage and found places per island (`hub · 3/18 found`). A server rejection suspends the clock for this session.
 
 A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
 Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
 of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
 and `warn_sound` (off).
 
+**Built-in places.** `data/world/hoppity_eggs.csv` holds 228 places on 15 islands (15 each, 18 in the Hub)
+from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with `tools/world/build_places.py`). They are places where an egg may be: nothing on the
+mark, card or list says which one holds an egg now, and a place you have not found an egg at
+never counts as found. Outside the Hunt nothing shows. The names are Hypixel's own internal ones.
+
 On eligible islands a find or repeat opens a two-second capture. A single matching nearby
 head gives its block plus two up. Otherwise the rounded player position is approximate.
-An exact observation within three blocks refines it. Positions are shared locally across profiles.
-Visits belong to one profile. While hunting a ready egg, unseen spots get a depth-tested outline
-and hint. Visited spots get only “Found here before” within eight blocks. Rule 3 applies throughout.
+An exact observation within three blocks replaces the known place, a built-in one too. An
+approximate one within six blocks of a known place marks that place. Your own finds are saved in
+`learned` and shared locally across profiles; built-in places are not copied there, so a later
+correction reaches you. Visits belong to one profile. While hunting a ready egg, unseen spots get
+a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found here before” within eight blocks. Rule 3 applies throughout.
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
@@ -3971,8 +3978,10 @@ spawns, finds, replacement warnings and new locations.
 
 **Not verified yet.** Record the plain chat lines and prefixes, both Déjeune spellings, Skyblocker
 shares, the stand’s visibility, name, hash and offset before and after a repeat, the island list
-and 15-spot estimate, day parity and reset hours, a Hitman catch and its chat, and the off-season
-rejection. The bundled list starts empty.
+and place counts, day parity and reset hours, a Hitman catch and its chat, and the off-season
+rejection. No built-in place was checked by us. 224 of the 228 lie at a `hoppity` node of the same project's
+island graphs; the Park's Race and Nyko, the Farming Islands' Oasis (on top of the Desert Mountain) and
+the Crimson Isle's Forgotten skull have no node, and its Colosseum is 13 blocks from one.
 
 
 ## Fairy Souls (world.fairy_souls)
@@ -4707,7 +4716,7 @@ No heart chat reader.
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
 shows how many of the six effigies were last seen standing. Each row shows **Break**,
-a countdown, **Back?** when the timer expires, or a dash for unknown. The card also appears
+a countdown, **Back?** when the timer expires, or **Not seen**. The count is `?` until one was seen. The card also appears
 when the Effigies sidebar line is present or a timer is running elsewhere in the Rift.
 Leaving sight keeps the countdown running. Changing island or server clears observations
 and timers but keeps positions. Everything is local. The feature never clicks or sends anything.
@@ -4716,20 +4725,24 @@ and timers but keeps positions. Everything is local. The feature never clicks or
 
 We read nearby name tags in Stillgore or within 64 blocks of a known effigy. We estimate the
 base two blocks below the tag and round down to block coordinates. The nearest match within
-six blocks horizontally and eight vertically wins. New discoveries fill free numbers in order
-and persist as `x,y,z` triples separated by semicolons in the hidden `learned` setting.
-Numbers are local until a catalogue establishes them.
+six blocks horizontally and eight vertically wins.
 
-`data/world/blood_effigies.csv` ships empty. Its indexed rows take priority over discoveries.
-Future data updates can supply positions from our own recording (`RECORDED`) or an attributed
-wiki transcription. Never use another mod's coordinates. The feature reads the bundled copy.
+`data/world/blood_effigies.csv` holds the six positions from SkyHanni-REPO (MIT, commit `cf1cf3a7`, notice beside the file, rebuilt with `tools/world/build_places.py`),
+numbered as the sidebar's symbols are: SkyHanni and Skyblocker both read symbol n as effigy n. On a
+first visit the Château shows all six as `Effigy n ?`, because a position says nothing about its
+state. Skyblocker's `EffigyWaypoints.java` has the same six in the same order, six blocks higher (the
+top of the column).
+
+A place you learned before (the hidden `learned` setting, `x,y,z` triples separated by
+semicolons) wins over the built-in one beside it and takes its number. `forget` goes back to the
+built-in ones.
 
 ### Settings
 
 Under `world.rift_effigies.`, `hud`, `markers` and the local back `alert` start on.
 `sound` adds a ping to that alert. `soon_seconds` warns once when crossing that many
 seconds (0, off, by default since #1118, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
-`forget` clears only learned positions and switches itself off.
+`forget` clears learned positions and switches itself off.
 
 Markers appear only in Stillgore. Outlines and distance labels respect walls. Optional
 `beam` for standing effigies and `hide_broken` both start off. The AARRGGBB defaults are
@@ -4750,7 +4763,7 @@ no countdown remains. These values are integers. `world.effigies_line` reports s
 
 Run `/sbu record` in the Château while breaking effigies. Check the exact standing and broken
 texts, number of tags per effigy, height above the block, read range, countdown format, actual
-respawn interval and sidebar wording. Use the capture to populate the CSV.
+respawn respawn interval and sidebar wording. The six positions were not checked by us.
 
 The plain sidebar loses the glyph colours that rivals use to identify individual states.
 A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
@@ -4921,8 +4934,8 @@ colour and `next_distance` updates at half-block changes or on a new target.
 `aligned` (row 1–5, after the first populated snapshot), `terminal` (color, done,
 left) and `all_done` (no fields).
 
-Positions are never copied from other mods. `data/world/kloon_terminals.csv` starts
-empty. On confirmation we save the first available feet position for that colour
+`data/world/kloon_terminals.csv` is empty. SkyHanni-REPO (MIT) names no terminal in its Rift graph (checked
+2026-12-24, commit `cf1cf3a7`), and the eight positions in SkyHanni's own code are LGPL-2.1, which we do not take. On confirmation we save the first available feet position for that colour
 to 0.1 block when the area is West Village or unavailable. These are approximate
 interaction points. The file takes precedence. Unknown points give no picker hint
 or world marker.
@@ -4975,7 +4988,7 @@ donkey signals come from SkyHanni's RiftWiltedBerberisHelper.kt.
   over it up to one second earlier never creates a second spot. Group bushes
   within 24 horizontal blocks of the first. After three quiet seconds, keep
   bursts of 3–40 distinct bushes. The latest burst sets the order and size.
-  A repeat confirms it. These positions are our own capture, never copied from other mods.
+  A repeat confirms it. These positions are our own capture.
 - Within 30 blocks, follow green, yellow and red in sequence. A break anywhere
   in that order moves the guide to the following bush. A settled spark can
   correct the current target. Clearing the field pauses guidance until regrowth.
@@ -5005,9 +5018,10 @@ Check the server sends dead bush to air and the item reaches inventory as
 
 **Not done yet**
 
-First visits rely on sparks until a burst is seen. No shipped field data:
-the only known positions are in SkyHanni's data repository, which we do not copy. No Agaricus Cap or
-wooden button helper.
+First visits rely on sparks until a burst is seen. No shipped field data: SkyHanni-REPO (MIT) has
+`rift/WiltedBerberisLocations.json`, but only the middle and the number of bushes of six fields. The order
+is what guides you, and the first burst gives that with the exact size. A size without an order would only
+add a number to the card. No wooden button helper.
 
 ## Timite mining (world.rift_timite)
 
@@ -5136,7 +5150,9 @@ All 23 rows in `features/world/src/main/resources/data/world/treasure_hunter.csv
 start with blank positions. Fill all three block coordinates together. Use
 `WIKI` for hand transcription from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter)
 (Hypixel SkyBlock Wiki contributors, CC BY-SA) or `RECORDED` for our own
-capture. Never import another mod's coordinates.
+capture. SkyHanni-REPO's Farming Islands graph (checked 2026-12-24, commit `cf1cf3a7`) names people and
+areas but none of these places, so nothing was filled from it. Skyblocker's `TreasureHunter.java`
+(LGPL-3.0-or-later) has a position for all 23 hints: a possible source.
 
 When a position is available, a temporary waypoint, beam, label and block
 outline appear automatically. The card shows rounded distance. Within four
