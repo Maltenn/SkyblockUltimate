@@ -50,6 +50,7 @@ public final class PestWarp implements Feature {
     private Subscription expiry;
     private long scheduled = Long.MAX_VALUE;
     private String server;
+    private String profile;
     private PestWarpChoice last;
 
     @Override
@@ -75,7 +76,14 @@ public final class PestWarp implements Feature {
             if (!server.isEmpty()) reset();
             server = id.orElse("");
         }));
-        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // The first id comes seconds after the tab list and the offline spawn line. Both belong to it,
+            // and with eight pests the widget may not change again all visit.
+            if (id.isEmpty()) return;
+            if (!profile.isEmpty() && !profile.equals(id.get())) reset();
+            profile = id.get();
+        }));
         ctx.own(values.observe(Pests.ALIVE, count -> {
             if (count.orElse(-1L) == 0) reset();
         }));

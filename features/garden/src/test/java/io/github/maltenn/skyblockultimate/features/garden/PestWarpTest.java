@@ -176,6 +176,7 @@ class PestWarpTest {
 
     @Test
     void contextChanges() {
+        chat("Profile ID: 12345678-1234-1234-1234-123456789abb");
         tab(1, "3");
         spawn("3");
         chat("Profile ID: 12345678-1234-1234-1234-123456789abc");
@@ -190,5 +191,16 @@ class PestWarpTest {
         target("14");
         game.accept(new Facts.Location("mini72CE", "SKYBLOCK", null, "hub", null));
         target(null);
+    }
+
+    /** Live recording 2026-12-14: the tab list came 48 ticks before the id, and with eight pests it never changed again. */
+    @Test
+    void theFirstProfileIdKeepsWhatCameBeforeIt() {
+        chat("GROSS! While you were offline,  Pest spawned in Plots 11 and 13!");
+        tab(8, "3, 11, 13");
+        target("11");
+        chat("Profile ID: 12345678-1234-1234-1234-123456789abc");
+        move(0);
+        target("11");
     }
 }
