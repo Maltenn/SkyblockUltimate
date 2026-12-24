@@ -20,7 +20,7 @@ final class RescueRoutes {
 
     private static Map<String, List<Vec3>> bundled() {
         var routes = new LinkedHashMap<String, List<Vec3>>();
-        for (var row : RescuePlaces.rows("routes")) {
+        for (var row : RescuePlaces.rows("rescue_routes")) {
             String key = row[0] + "_" + row[1];
             if (!KEYS.contains(key.replaceFirst("_S[12]$", "_S")) || !RescuePlaces.OPEN_SOURCES.contains(row[6])) continue;
             var stops = routes.computeIfAbsent(key, ignored -> new ArrayList<>());

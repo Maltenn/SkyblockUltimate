@@ -1492,7 +1492,31 @@ name such as Rescue Mission comes back.
 The reset time, both board area names, Dojo and Kuudra wording, miniboss
 quantity and Hero widget still need recordings.
 
-All five switches under `combat.crimson_quests.` default on. Use `hud` for the card,
+**The way to the next quest** (`lead`). One place at a time gets a beam, its name and, with
+[walked paths](#walked-paths-worldwalked_paths) on, a line along known ground. Arriving on the Isle draws nothing. It begins with:
+
+- **A quest that got ready** while you are on the Isle: to the Town Board of your own faction. A Kuudra quest finished in the Hollow
+  counts when you come back within 10 minutes.
+- **A page of the board** for one of today's quests, opened in Community Center or Dragontail: to an open quest. With several, a round by walking
+  distance picks the next, and the choice stays while you walk. Without known ways it is the nearest one.
+
+Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
+miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
+without coming nearer. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
+rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
+
+**This is not a safe way.** Boards stand in the factions' towns, and we do not know where guards or hostile mobs are.
+
+| Known places (`quest_places.csv`) | Not known, so no guide |
+| --- | --- |
+| Both Quest Boards, Dojo, Kuudra Party Finder, the five minibosses; Volcanic Stonefish, Steaming-Hot Flounder, Flyfish and Moldfin | Fetch items, the other trophy fish. Rescue missions have [their own guide](#rescue-missions-combatrescue) |
+
+The places are path nodes of SkyHanni-REPO's Crimson Isle graph (MIT) at foot height, chosen with its `CrimsonIsleReputation.json`.
+That file's x and z are one more than the graph's; its y is a node's eye height for some places and one lower for others, so the
+height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
+but none was walked live. Built by `tools/combat/build_places.py`.
+
+All six switches under `combat.crimson_quests.` default on. `lead` is the way above. Use `hud` for the card,
 `hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
 sources, and `ready_line` and `title_line` for the two short alerts.
 

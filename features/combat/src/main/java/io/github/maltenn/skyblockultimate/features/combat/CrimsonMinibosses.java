@@ -306,10 +306,15 @@ public final class CrimsonMinibosses implements Feature {
         });
     }
 
+    /** The state of a boss on this server, such as {@code waiting} for one that is dead. */
+    static ValueKey<String> state(CrimsonBoss boss) {
+        return ValueKey.of(PREFIX + boss.id() + "_state", String.class);
+    }
+
     private void registerValues(FeatureContext context) {
         for (var boss : BOSSES) {
             String base = PREFIX + boss.id();
-            bind(context, ValueKey.of(base + "_state", String.class),
+            bind(context, state(boss),
                     now -> clock.reading(boss, now).state().name().toLowerCase(Locale.ROOT));
             bind(context, ValueKey.of(base + "_seconds", Long.class), now -> {
                 var r = clock.reading(boss, now);

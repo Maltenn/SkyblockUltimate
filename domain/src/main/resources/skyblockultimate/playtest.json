@@ -8001,13 +8001,16 @@
           "title": "Faction reputation and quests",
           "todo": [
             "Turn on Reputation and Faction Quests in /tab",
-            "Finish one quest and claim it at the Town Board",
+            "Finish one quest and follow the line to the Town Board",
+            "Claim it, then follow the line to the next quest",
             "Hover the Miniboss page"
           ],
           "judge": [
             "Faction, title and reputation match Tab",
             "Quest rows and progress match the board",
             "Ready line once, not after a warp",
+            "No line on arrival, one place at a time, gone once there",
+            "Note where the line ends: board, Dojo, boss, fish",
             "Note Town Board area name and Dojo and Kuudra quest lines"
           ],
           "features": ["crimson-reputation"],

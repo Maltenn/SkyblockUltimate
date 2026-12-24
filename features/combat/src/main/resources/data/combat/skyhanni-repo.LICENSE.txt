@@ -1,4 +1,4 @@
-The rescue mission routes in rescue_routes.csv and the zone anchors in trevor_zones.csv come from the SkyHanni data
+The rescue mission routes in rescue_routes.csv, the zone anchors in trevor_zones.csv and the places in quest_places.csv come from the SkyHanni data
 repository (https://github.com/SkyHanniStudios/SkyHanni-REPO), under this licence:
 
 MIT License
