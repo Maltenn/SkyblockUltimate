@@ -50,8 +50,8 @@ class CommissionPlacesTest {
             }
             assertTrue(name.startsWith("Glacite ") || places.spots(name).size() <= 1, name);
         }
-        assertEquals(new Vec3(129, 196, 194), places.spots("King").getFirst().pos());
-        assertEquals(new Vec3(12, 129, 39), places.spots("Cliffside Veins").getFirst().pos());
+        assertEquals(new Vec3(129, 195, 194), places.spots("King").getFirst().pos());
+        assertEquals(new Vec3(12, 128, 39), places.spots("Cliffside Veins").getFirst().pos());
         assertEquals(4, places.spots("Glacite Aquamarine").size());
         assertEquals(5, places.spots("Glacite Peridot").size());
         Vec3 own = new Vec3(1, 130, 2);

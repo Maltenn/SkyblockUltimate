@@ -60,7 +60,9 @@ def zones(graph):
     for name in ZONES:
         inside = {key: point(graph[key]["Position"]) for key, found in zone.items() if found == name}
         middle = min(inside, key=lambda key: (sum(math.dist(inside[key], p) for p in inside.values()), int(key)))
-        yield ",".join(map(str, (name, *(round(n) for n in inside[middle]), "SKYHANNI_REPO", f"node {middle}")))
+        # A node is the block of the mapper's eyes. Ours are the blocks the feet are in, like the places a player teaches.
+        x, y, z = (round(n) for n in inside[middle])
+        yield ",".join(map(str, (name, x, y - 1, z, "SKYHANNI_REPO", f"node {middle}")))
 
 
 def write(name, comment, header, rows):
@@ -85,6 +87,7 @@ def main(folder, commit):
     write("trevor_zones.csv", [
         "Trevor hunt zone anchors. SKYHANNI_REPO rows:", *credit(GRAPH),
         "Changed: one path node per zone, the most central of those whose nearest area node has the zone's name.",
+        "y - 1: the block the feet are in, not the mapper's eyes.",
         "RECORDED rows are our own recordings."],
         "zone,x,y,z,source,note", zones(read(GRAPH)))
 

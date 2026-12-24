@@ -299,7 +299,8 @@ unlocked NPCs.
 The five Hollows zones start with approximate centres derived from the island bounds. The Mines and
 Tunnels places in `data/mining/commission_places.csv` come from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, notice beside the file), built by
-`tools/mining/build_places.py`. **Not verified yet** in the game by us:
+`tools/mining/build_places.py`. The graph's points are where the mapper's eyes were, so our heights are one lower: the feet
+(#1300; five of the six emissaries then stand at the height Skyblocker has for them, Ceanna one above it). **Not verified yet** in the game by us:
 
 - **Areas:** one ore spot inside the area with the shortest average walk to the rest of it (a Glacite Walker
   or Goblin spot for those slayer jobs). Large areas have more ore elsewhere. Skyblocker marks other points for

@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -21,6 +23,8 @@ final class FairySoulShapes implements AutoCloseable {
     private List<Mark> last = List.of();
     private List<Shape> segments = List.of();
     private Vec3 previous;
+    private Route way = Route.NONE;
+    private List<Pos> order = List.of();
 
     FairySoulShapes(FeatureContext context) {
         waypoints = context.service(Waypoints.class);
@@ -32,8 +36,11 @@ final class FairySoulShapes implements AutoCloseable {
         line.category(MarkerLook.ROUTE);
     }
 
-    /** @param island its live name, as waypoints are kept */
-    void update(String island, Vec3 feet, List<Pos> points, Set<Pos> known, List<Pos> route, boolean force) {
+    /**
+     * @param island its live name, as waypoints are kept
+     * @param held the soul a known way leads to: marked first, also when others are nearer. Null without one
+     */
+    void marks(String island, Vec3 feet, List<Pos> points, Set<Pos> known, Pos held, boolean force) {
         if (!force && feet.equals(previous)) return;
         previous = feet;
         long range = settings.get(FairySouls.THROUGH_WALLS_RANGE);
@@ -41,7 +48,7 @@ final class FairySoulShapes implements AutoCloseable {
         if (settings.get(FairySouls.MARKERS)) {
             boolean show = settings.get(FairySouls.SHOW_FOUND);
             next = points.stream().filter(p -> show || !known.contains(p))
-                    .sorted(Comparator.comparingDouble(p -> p.squared(feet)))
+                    .sorted(Comparator.comparingDouble(p -> p.equals(held) ? -1 : p.squared(feet)))
                     .limit(settings.get(FairySouls.MAX_MARKERS))
                     .map(p -> new Mark(p, known.contains(p), range > 0 && p.squared(feet) <= range * range))
                     .toList();
@@ -65,13 +72,21 @@ final class FairySoulShapes implements AutoCloseable {
             }
             marks.set(List.copyOf(shapes));
         }
+    }
+
+    /** Along the known way to the first soul, else straight. The legs after it are straight. */
+    void line(Vec3 feet, List<Pos> route, Route next, boolean force) {
+        if (!force && !next.isEmpty() && next == way && route == order) return;
+        way = next;
+        order = route;
         var lines = new ArrayList<Shape>();
         Vec3 from = feet;
         if (settings.get(FairySouls.ROUTE)) {
             int legs = Math.min(route.size(), settings.get(FairySouls.ROUTE_LENGTH).intValue());
             for (int i = 0; i < legs; i++) {
                 Vec3 to = route.get(i).center();
-                lines.add(new Shape.Line(from, to, COLOR, false));
+                if (i == 0 && !next.isEmpty()) lines.addAll(LeadLine.shapes(next, COLOR));
+                else lines.add(new Shape.Line(from, to, COLOR, false));
                 from = to;
             }
         }
@@ -86,6 +101,8 @@ final class FairySoulShapes implements AutoCloseable {
         close();
         last = List.of();
         segments = List.of();
+        way = Route.NONE;
+        order = List.of();
         marks.set(List.of());
         line.set(List.of());
     }

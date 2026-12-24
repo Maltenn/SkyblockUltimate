@@ -21,6 +21,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
+import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import io.github.maltenn.skyblockultimate.features.world.relic.RelicCatalog.Relic;
 import io.github.maltenn.skyblockultimate.features.world.relic.RelicMarks.Mark;
 import java.time.Duration;
@@ -71,6 +74,8 @@ public final class Relics implements Feature {
     private PlayerPosition position;
     private String island;
     private RelicMarks marks;
+    private Lead<Relic> lead;
+    private LeadLine line;
     private RelicBook book;
     private Subscription timer;
     private Vec3 previous;
@@ -97,6 +102,8 @@ public final class Relics implements Feature {
         // Waypoints are kept under the live name of the island.
         island = values.get(SkyblockValues.ISLAND).orElse("combat_1");
         marks = context.own(new RelicMarks(context));
+        lead = new Lead<>(context.service(WalkedPaths.class), settings, Relic::center, Relic::distance, false);
+        line = new LeadLine(context);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
         left = context.own(values.publish(LEFT));
@@ -122,6 +129,7 @@ public final class Relics implements Feature {
 
     private void load() {
         until = UNTIL.of(values);
+        lead.clear();
         book = RelicBook.restore(RelicCatalog.BUNDLED, tracker.label("found").orElse(""), tracker.label("count").orElse(""));
         refresh(true);
     }
@@ -195,14 +203,28 @@ public final class Relics implements Feature {
             unknown.set((long) book.unknown());
             done.set(book.done());
             if (book.done()) stop();
-            else if (timer == null) timer = context.scheduler().every(20, () -> refresh(false));
+            else if (timer == null) {
+                var looks = context.scheduler().every(20, () -> refresh(false));
+                var steps = context.scheduler().every(10, this::follow);
+                timer = () -> {
+                    looks.close();
+                    steps.close();
+                };
+            }
         }
         boolean guided = guiding;
         guiding = book.started() && !book.done() && clock.millis() < until.get();
         Vec3 feet = book.done() ? null : position.feet().orElse(null);
         if (!force && guided == guiding && Objects.equals(feet, previous)) return;
         previous = feet;
-        List<Relic> ahead = feet == null ? List.of() : book.missing(feet, settings.get(MAX_MARKERS).intValue());
+        List<Relic> ahead = List.of();
+        if (feet == null) lead.rest();
+        else {
+            var missing = book.missing(feet, Integer.MAX_VALUE);
+            lead.choose(feet, missing, true);
+            ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
+        }
+        follow();
         Double away = ahead.isEmpty() ? null : ahead.getFirst().distance(feet);
         if (away == null) distance.clear();
         else distance.set(Math.round(away * 10) / 10.0);
@@ -210,6 +232,12 @@ public final class Relics implements Feature {
             card.set(new RelicCard(book.found(), book.total(), book.unknown(), away == null ? null : Math.round(away)));
         else card.clear();
         marks.show(island, settings.get(MARKERS) ? marks(feet, ahead) : List.of());
+    }
+
+    /** Also while the player stands still: ways load in the background. */
+    private void follow() {
+        Vec3 feet = guiding ? position.feet().orElse(null) : null;
+        line.show(lead.follow(feet, feet != null && settings.get(MARKERS)), RelicMarks.COLOR);
     }
 
     private List<Mark> marks(Vec3 feet, List<Relic> ahead) {

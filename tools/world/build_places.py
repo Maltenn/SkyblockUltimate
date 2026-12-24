@@ -59,7 +59,7 @@ def souls(source):
 
 
 def relics(graph):
-    """Path nodes, so each is a block to stand on beside the relic."""
+    """Path nodes, so each is a place beside the relic, at eye height: most relics are at that height too (#1300)."""
     nodes = sorted((int(key), node["Position"]) for key, node in graph.items() if "SPIDER_RELIC" in node.get("Tags", ()))
     for index, (key, position) in enumerate(nodes, 1):
         yield ",".join(map(str, (index, *point(position), "SKYHANNI_REPO", f"node {key}")))
