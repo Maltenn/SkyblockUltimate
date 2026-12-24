@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-24**: **Bobby's feature goes into our own mod** (Marc: "also worth integrating that bobby mod into our own"). This
+  reverses the scoping of 2026-12-23. Our own code, off by default, drawn only: features and other mods never see
+  remembered ground as loaded. An exception to architecture 18.2, rule 3, noted there.
+
 - **2026-12-24**: **We may use other mods' data** (Marc: "Yes you can use other mods data i encourage it"), when its
   licence allows it and we credit the source. Allowed: MIT, BSD, Apache-2.0 and LGPL-3.0(-or-later) projects, from their
   published repository, with project, commit, licence and notice in or beside the file. Not allowed: GPL and AGPL data

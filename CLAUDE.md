@@ -132,6 +132,10 @@ Read the last one before picking up anything the other side started.
 - **Batch #1230 (2026-12-23):** chosen Pristine sizes (in `mining.gem_profit`), the Archfiend Dice ledger (`everyday.dice_ledger`), Witches Stew
   (`everyday.witch_stew`), Coral's fish (`items.coral_fish`) and `/viewstash` in the command autocomplete. A new HUD card needs an icon in core `CardIcons`.
 
+- **Far terrain (#1278, 2026-12-24):** Bobby's feature in our own mod, `performance.far_terrain` (off by default). Remembered ground is
+  drawn only; it never enters the chunk store. **A feature that reads blocks asks `RealChunks`, never `hasChunk`:** with Bobby installed the game
+  calls outdated ground loaded. Test with `-PsbuTerrain`: [performance.md](docs/performance.md#far-terrain-performancefar_terrain).
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.

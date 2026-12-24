@@ -3,6 +3,10 @@
 Scoping only; nothing is built. Read from our code, SBO, Skysoft and Skyblocker, and the versions on Modrinth.
 Nothing here was run in the game. Sizes are estimates from the rivals' code and ours.
 
+**Reversed on 2026-12-24:** Marc asked for Bobby's feature in our own mod. It is built as `performance.far_terrain`, with
+the risks below designed out: [performance.md](../performance.md#far-terrain-performancefar_terrain). Bobby's licence is
+LGPL-3.0-or-later in its repository and jar; its Modrinth page says "only".
+
 ## Hub terrain caching (`perf-chunks`): do not build our own
 
 **What it is.** The server stops sending far chunks and the game forgets them. A cache keeps them, so the Hub stays
@@ -59,6 +63,12 @@ follows (`diana-bobby`). Results are added here and in docs/performance.md.
 The suspicion about Smart skip was wrong: shadows are the same with it on and off. Two other faults turned up and are
 fixed: marks through walls were hidden while a pack was on, and our slot lock key K also switched Iris's shaders. Details and
 what was not tested: [performance.md](../performance.md#shader-packs-iris-1272). Run with Iris 1.12.4, not 1.12.5.
+
+## Result of the Bobby test (`diana-bobby`, 2026-12-24)
+
+Our block reads did see Bobby's chunks, as guessed above, and that was the fault: the game answers "loaded" for ground from an
+earlier visit, so outdated ground could rule out a right Diana guess. Features now ask `RealChunks`, which counts such chunks as not
+loaded, and guesses behave as without Bobby. Tested with Bobby 5.2.18 in a local world (`-PsbuTerrain`).
 
 ## Recommendation
 

@@ -65,6 +65,8 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
   them. Cards beside a menu are handed to JEI, REI and Reliable Recipe Viewer (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.
+- **Far terrain:** `-PsbuTerrain` (3 min) compares remembered ground with the real one, pixel for pixel; repeat with `-PsbuMods` and
+  Sodium, Iris or Bobby after touching anything in `platform/terrain`. With Bobby it checks that ours steps aside.
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 
 ## With a shader pack

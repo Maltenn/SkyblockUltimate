@@ -668,6 +668,8 @@ Rules for this group:
    the render pipeline. Entity and particle decisions go through the same documented hooks that
    culling mods use, and are tested together with Sodium, Iris, Entity Culling and ImmediatelyFast
    in the client game tests. If a general mod already does a job, we detect it and step aside.
+   Exception (Marc, 2026-12-24): far terrain hands the renderer chunks the game has forgotten. It hooks only the
+   renderer's reads, switches off as a whole when one does not fit, and steps aside for Bobby.
 4. **Decisions are cached per entity**, made when the entity appears or its data changes, so the
    feature that saves frame time does not spend it deciding.
 5. **Measured before shipped.** Each one needs a before/after number from the replay benchmark or

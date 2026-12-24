@@ -2970,6 +2970,25 @@
           "enable": ["performance.smooth_teleport"]
         },
         {
+          "id": "far_terrain",
+          "title": "Far terrain",
+          "where": "Hub",
+          "todo": [
+            "Run or fly from the Village to the Graveyard and look back",
+            "Warp to another island, look around, warp back to the Hub",
+            "Type /sbu terrain",
+            "Walk towards ground that was far away and hit a block there"
+          ],
+          "judge": [
+            "Buildings behind you stay in view, without holes or dark spots",
+            "Each island shows only its own ground",
+            "FPS stay fine at 16 chunks"
+          ],
+          "optional": true,
+          "features": ["perf-chunks"],
+          "enable": ["performance.far_terrain"]
+        },
+        {
           "id": "drop_size",
           "title": "Dropped item size",
           "where": "Private island, then any dungeon or slayer",
