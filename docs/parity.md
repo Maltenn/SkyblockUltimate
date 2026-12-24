@@ -84,6 +84,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 59 | cost-shared | Costs in core, combat and foraging that the reviews measured and left (limits merged once per warp, icon marks, mob health; brief cost-shared.md) | #1259 | done: PR #1262 |
 | 60 | cost-menus | Menus that work everything out again when one icon changes: Heart of the Mountain (about 790 KB per repaint with its panels), Hunting Box, Attribute Menu, Heart of the Forest (brief cost-menus.md) | #1265 | done: PR #1269 |
 | 61 | price-pet-levels | Lowest BIN of level 100 and level 200 pets, published by the data repository, so pet leveling profit and Fann resale show money | #585 | done: data PR 4 merged 2026-12-24 with data PR 3; 143 level prices published |
+| 62 | nav-graph | Guide lines know the way from the first visit (island path graphs from SkyHanni-REPO, MIT; brief nav-graph.md) | #1296 | claude, 2026-12-24 03:15 |
 
 ## Milestones
 
@@ -998,6 +999,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-data-fill | Bundled positions for rescue routes, Kuudra spots and Trevor zones | SH/SB | done | med | M | done | PR #1282, #1281. Rescue routes except Mage S, six Trevor zones (SkyHanni-REPO), 3 safe and 8 throwing places (Skyblocker; Odin has the throwing places a block lower in x and z). Commission places went into mine-monolith-spots. No position checked live. |
 | nav-deep-caverns | Way down the Deep Caverns when a lift stop is locked | SH | done | med | M | done | PR #1293 (#1287). `world.races.descent` works on the map since patch 0.28, with built-in ways computed from SkyHanni-REPO's island graph (MIT). Not walked live; the locked-lift line and Lift menu are only known from before 0.28. |
 | nav-barn-data | Bundled places for the 23 Treasure Hunter riddles | SB | done | med | S | done | PR #1293 (#1291). From Skyblocker's `TreasureHunter.java` (LGPL-3.0-or-later). Not checked live. |
+| nav-graph | Ways around walls on islands you have not walked yet | SH | partial | high | M | claude | #1296. `world.walked_paths` with bundled ways from SkyHanni-REPO's island graphs (MIT). |
 | nav-area | Island and area navigation guide | SH | missing | high | L | done | #1051, PR #1062. `world.areas`, `/sbu area`, learned from the own walk; no path around walls. Needs recording. |
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
 | nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
