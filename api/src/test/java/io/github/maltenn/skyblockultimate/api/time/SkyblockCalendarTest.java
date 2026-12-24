@@ -62,11 +62,26 @@ class SkyblockCalendarTest {
                 SkyblockCalendar.at(SkyblockEvent.NEW_YEAR.current(now).start()).date());
         assertEquals(new SkyblockDate(Season.EARLY_SUMMER, 1),
                 SkyblockCalendar.at(SkyblockEvent.TRAVELING_ZOO.current(now).start()).date());
+        // Three SkyBlock months: 31 real hours.
+        SkyblockEvent.Window feast = SkyblockEvent.HARVEST_FEAST.current(now);
+        assertEquals(new SkyblockDate(Season.EARLY_AUTUMN, 1), SkyblockCalendar.at(feast.start()).date());
+        assertEquals(new SkyblockDate(Season.EARLY_WINTER, 1), SkyblockCalendar.at(feast.end()).date());
+        assertEquals(Duration.ofHours(31), Duration.between(feast.start(), feast.end()));
         // Early Winter 1st to 3rd: one real hour.
         Instant second = SkyblockCalendar.startOf(531, new SkyblockDate(Season.EARLY_WINTER, 2));
         assertTrue(SkyblockEvent.TRAVELING_ZOO.current(second).isActive(second));
         Instant fourth = SkyblockCalendar.startOf(531, new SkyblockDate(Season.EARLY_WINTER, 4));
         assertFalse(SkyblockEvent.TRAVELING_ZOO.current(fourth).isActive(fourth));
+    }
+
+    @Test
+    void theYearsOfTheSealWitchAndPigFillOneYearInTwelve() {
+        Instant now = Instant.parse("2026-12-24T17:00:00Z"); // Year 533
+        assertEquals(Instant.parse("2026-12-25T13:55:00Z"), SkyblockEvent.YEAR_OF_THE_SEAL.current(now).start());
+        assertEquals(Instant.parse("2026-12-30T17:55:00Z"), SkyblockEvent.YEAR_OF_THE_SEAL.current(now).end());
+        assertEquals(Instant.parse("2027-01-04T21:55:00Z"), SkyblockEvent.YEAR_OF_THE_WITCH.current(now).start());
+        assertEquals(Instant.parse("2027-01-20T09:55:00Z"), SkyblockEvent.YEAR_OF_THE_PIG.current(now).start());
+        assertEquals(546, SkyblockCalendar.at(SkyblockEvent.YEAR_OF_THE_SEAL.following(now).start()).year());
     }
 
     @Test

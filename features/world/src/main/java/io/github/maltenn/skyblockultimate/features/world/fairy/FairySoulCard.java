@@ -44,6 +44,11 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
                 book.unlisted(data), List.copyOf(details));
     }
 
+    /** The same with another distance: only that changes while no soul is found. */
+    FairySoulCard at(Long distance) {
+        return new FairySoulCard(island, progress, unlisted, distance, overall, unlistedOverall, details);
+    }
+
     private static String missing(int souls) { return souls + " not on our list"; }
 
     static HudWidget widget() {

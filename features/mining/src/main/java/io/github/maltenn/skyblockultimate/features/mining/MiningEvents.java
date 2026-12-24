@@ -90,12 +90,14 @@ public final class MiningEvents implements Feature {
             new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
+    /**
+     * Since patch 0.27.2 (2026-10-06) a Fiesta lasts the mayor's whole term, so it is no event to
+     * watch: it only fires its trigger, and the event running beside it keeps its place.
+     */
     static final String FIESTA = "Mining Fiesta";
-    /** Seven SkyBlock days (docs/game/islands-events-mayors.md). */
-    static final long FIESTA_MINUTES = 140;
 
     /** How long each event runs. Source: SkyHanni MiningEventsApi.kt. */
-    private static final Map<String, Long> MINUTES = Map.of(FIESTA, FIESTA_MINUTES, "Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
+    private static final Map<String, Long> MINUTES = Map.of("Goblin Raid", 5L, "Raffle", 3L, "Mithril Gourmand", 10L,
             "Better Together", 20L, "Gone With The Wind", 20L, "2x Powder", 15L);
 
     private String event;
@@ -132,12 +134,16 @@ public final class MiningEvents implements Feature {
             }
         }));
         context.own(chat.on(context.featureId(), STARTED, m -> {
-            event = MiningTab.titleCase(m.group("event"));
+            String name = MiningTab.titleCase(m.group("event"));
+            triggers.fire(eventTrigger, Map.of("name", name, "state", "started"));
+            soon.clear();
+            if (name.equals(FIESTA)) {
+                return;
+            }
+            event = name;
             startedAt = clock.instant().getEpochSecond();
             current.set(event);
             elapsed.set(0L);
-            soon.clear();
-            triggers.fire(eventTrigger, Map.of("name", event, "state", "started"));
         }));
         context.own(chat.on(context.featureId(), ENDED, m -> {
             String name = MiningTab.titleCase(m.group("event"));
@@ -177,7 +183,7 @@ public final class MiningEvents implements Feature {
             if (event == null) {
                 return;
             }
-            if (now - startedAt > MINUTES.getOrDefault(event, FIESTA_MINUTES) * 60 + 10) {
+            if (now - startedAt > MINUTES.getOrDefault(event, 20L) * 60 + 10) {
                 forget.run();
             } else {
                 elapsed.set(now - startedAt);
@@ -187,8 +193,6 @@ public final class MiningEvents implements Feature {
 
     /** Whether the tab list says that no event, or another one, is running. */
     private boolean over(TabList tab) {
-        // The widget names the short mining events only.
-        if (event.equals(FIESTA)) return false;
         for (var widget : tab.widgets()) {
             for (String row : Stream.concat(Stream.of(widget.header()), widget.lines().stream()).toList()) {
                 if (GoblinPatterns.EVENT_NONE.compiled().matcher(row.strip()).matches()) return true;

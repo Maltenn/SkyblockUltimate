@@ -2866,7 +2866,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             press.run();
             check("open inventory blocks pest key", sent.size() == 2);
-            context.runOnClient(client -> client.gui.setScreen(null));
+            // As the player closes it: only then is the creative inventory no longer the open container.
+            context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(3);
             press.run();
             check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
