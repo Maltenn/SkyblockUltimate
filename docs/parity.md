@@ -92,8 +92,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 67 | hunt-spots | Critter, honeyhive and Hideyho places known from the first visit (SkyHanni-REPO, MIT) | #1308 | done: PR #1311 |
 | 68 | mine-tunnel-spots | Glacite gems known from the first visit, and one gem to follow without a commission | #1309 | done: PR #1311 |
 | 69 | nav-places | `/sbu area` leads to areas and NPCs the player has not visited | #1310 | done: PR #1311 |
-| 70 | crimson-guarded-ways | Way from the Undercover Agent to the mission start around the guards (`WalkedPaths` closes places); core and api, then combat. Brief to write |  | next |
-| 71 | fish-spot-data | Fishing hotspot (about 125) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. Brief to write |  | next |
+| 70 | crimson-guarded-ways | Way from the Undercover Agent to the mission start around the guards (`WalkedPaths` closes places); core and api, then combat. | #1312 | claude: started 2026-12-24 07:22 |
+| 71 | fish-spot-data | Fishing hotspot (107) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. | #1313 | claude: started 2026-12-24 07:22 |
 
 ## Milestones
 
