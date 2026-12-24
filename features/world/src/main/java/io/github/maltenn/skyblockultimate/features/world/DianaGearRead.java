@@ -49,7 +49,16 @@ final class DianaGearRead {
     }
 
     private static boolean lootingBook(SkyblockItem item) {
-        return item.id().equals("ENCHANTED_BOOK") && item.enchantments().getOrDefault("looting", 0) >= 7;
+        return item.id().equals("ENCHANTED_BOOK") && looting(item) >= 7;
+    }
+
+    /**
+     * Its level of today's seven. An item keeps the old {@code looting} until Hypixel converts it, and the old top
+     * level 5 is worth 7 now. Source: SBO AchievementManager.kt.
+     */
+    static int looting(SkyblockItem item) {
+        int now = item.enchantments().getOrDefault("looting_new", 0), old = item.enchantments().getOrDefault("looting", 0);
+        return Math.max(now, old == 5 ? 7 : old);
     }
 
     static Piece piece(SkyblockItem item) {
@@ -92,7 +101,7 @@ final class DianaGearRead {
             // Negative lengths distinguish estimates from a measured chain length.
             if (base != null) length = -base.intValue() - DianaGearTable.amount("ERUDITE", "extra chain").intValue();
         }
-        return new Piece(id, item.name(), mf, tracking, tiers, item.enchantments().getOrDefault("looting", 0),
+        return new Piece(id, item.name(), mf, tracking, tiers, looting(item),
                 length, pet == null ? setPieces : pet.level().orElse(-1),
                 pet == null ? "" : pet.heldItem().orElse(""));
     }

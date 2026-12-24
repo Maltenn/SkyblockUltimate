@@ -25,9 +25,11 @@ final class GoldorSpots {
         return null;
     });
     private Vec3 player;
+    private long last;
 
     void read(List<NameTag> tags, Vec3 feet, long now) {
         player = feet;
+        last = now;
         Set<Vec3> present = new HashSet<>();
         kinds.begin(Kind.TERMINAL.tag.compiled(), Kind.LEVER.tag.compiled(), Kind.DEVICE.tag.compiled());
         for (var kind : Kind.values()) tagMatchers.put(kind, new LineMatcher(kind.tag));
@@ -56,6 +58,11 @@ final class GoldorSpots {
     List<Mark> open(int section) {
         return open.values().stream().map(Spot::mark).filter(m -> m.place != null && m.place.section() == section)
                 .sorted(Comparator.comparing(Mark::kind).thenComparing(m -> m.place.number())).toList();
+    }
+
+    /** Those whose tag the last reading still had, not the ones remembered from afar. */
+    List<Mark> inSight(int section) {
+        return open(section).stream().filter(m -> open.get(m.block).seen == last).toList();
     }
 
     /** The open task closest to the player that can be done now, or null. */

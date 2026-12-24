@@ -50,6 +50,8 @@ class AnvilPlanTest {
         var sword = item("SWORD", "syphon", 4);
         check(sword, book("champion", 1), NOT_COMBINABLE, 0, "Champion can't be combined");
         check(sword, book("life_steal", 3), CONFLICT, 3, "Life Steal conflicts with Syphon");
+        check(item("SWORD", "PROSECUTE", 5), book("execute", 5), CONFLICT, 5, "Execute conflicts with Prosecute");
+        check(book("looting_new", 4), book("looting_new", 4), UPGRADE, 5, "Looting IV + IV → V");
     }
 
     @Test

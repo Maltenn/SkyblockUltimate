@@ -166,7 +166,7 @@ public final class DianaLoot implements Feature {
 
     private void listenForChanges(FeatureContext context) {
         context.on(ItemGained.class, e -> {
-            String id = "ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id();
+            String id = DianaDrops.own("ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id());
             if (drops.ids.contains(id) && active() && window.pickup(clock.millis()))
                 drop(id, e.count(), window.shared(clock.millis()), "pickup");
         });
@@ -361,7 +361,7 @@ public final class DianaLoot implements Feature {
     }
 
     private OptionalDouble price(String id) {
-        return cache.computeIfAbsent(id, prices::worthOf);
+        return cache.computeIfAbsent(id, key -> DianaDrops.price(key, prices::worthOf));
     }
 
     private DianaLootBook.Summary summary(DianaLootBook book) {

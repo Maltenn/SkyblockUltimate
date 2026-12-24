@@ -72,4 +72,16 @@ class DianaGearPlanTest {
         assertEquals("SHARD_DODO", rows.getFirst().id());
         assertEquals(1500, rows.getFirst().cost());
     }
+
+    /** SBO ItemPrices.kt: the old id is a leftover without orders. */
+    @Test void lootingIsPricedUnderItsNewId() {
+        var sold = new java.util.HashMap<String, Double>(Map.of("ENCHANTMENT_LOOTING_7", 5d, "ENCHANTMENT_LOOTING_NEW_7", 9d));
+        java.util.function.Function<String, Optional<CraftQuote>> quotes = id -> Optional.ofNullable(sold.get(id))
+                .map(cost -> new CraftQuote(id, cost, CraftQuote.Route.INSTANT_BUY, Optional.empty(), List.of(), false,
+                        Optional.empty(), Optional.empty()));
+        assertEquals(9, DianaGear.quote(quotes, "ENCHANTMENT_LOOTING_7").orElseThrow().unitCost());
+        sold.remove("ENCHANTMENT_LOOTING_NEW_7");
+        assertEquals(5, DianaGear.quote(quotes, "ENCHANTMENT_LOOTING_7").orElseThrow().unitCost());
+        assertTrue(DianaGear.quote(quotes, "GOLDEN_FLEECE").isEmpty());
+    }
 }

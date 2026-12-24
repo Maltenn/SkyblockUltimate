@@ -1916,6 +1916,7 @@ Until you have crossed a side of the Nucleus its border is an estimate, 40 block
 “about here” and the card puts a ~ before the distance. The number comes from the area points in the Crystal Hollows graph of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`): inside at 476 and 550, outside at
 469 and 556, on all four corners. If the Nucleus has equal sides around the middle, the true border is at most three blocks away.
+SkyHanni’s own walls, Skyblocker and SkyOcean draw it 47 to 53 blocks out instead (460 to 565), so only the crossing settles it.
 Standing in a named zone inside the estimate pushes the line back at once.
 Walk across each side and pause on both sides to replace it.
 The map pairs the furthest inside point with a quadrant observation within four
