@@ -28,22 +28,42 @@ async function context(request, env, profileRaw) {
   const me = await requireSession(request, env);
   const profileId = normalizeUuid(profileRaw);
   if (!profileId) throw new HttpError(400, 'bad_profile_id');
-  const known = await env.DB.prepare('SELECT 1 AS x FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(me.uuid, profileId).first();
+  const known = await env.DB.prepare('SELECT game_mode FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(me.uuid, profileId).first();
   if (!known) throw new HttpError(404, 'no_profile', 'register the profile first (PUT /v1/profiles/:id)');
   const catalogue = await questCatalogue(env);
   if (!catalogue || catalogue.quests.size === 0) throw new HttpError(503, 'no_catalogue', 'no quests published yet');
-  return { me, profileId, catalogue };
+  return { me, profileId, catalogue, mode: known.game_mode };
 }
 
-/** Prerequisites: the quest's own list plus the step before it in its chain. */
-function prerequisites(catalogue, quest) {
-  const ids = new Set(quest.requires);
+/** The quest's own list plus the step before it in its chain. */
+function directly(catalogue, quest) {
+  const ids = [...quest.requires];
   if (quest.chain && quest.step > 1) {
     for (const q of catalogue.quests.values()) {
-      if (q.chain === quest.chain && q.step === quest.step - 1) ids.add(q.id);
+      if (q.chain === quest.chain && q.step === quest.step - 1) ids.push(q.id);
     }
   }
-  return [...ids];
+  return ids;
+}
+
+/**
+ * What must be stored before this quest. A quest that never can be (the player ticks it, or it is hidden in this
+ * profile's game mode) would block everything after it, so what it needs itself counts in its place.
+ */
+function prerequisites(catalogue, quest, mode) {
+  const needed = new Set();
+  const seen = new Set([quest.id]);
+  const visit = (q) => {
+    for (const id of directly(catalogue, q)) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const before = catalogue.quests.get(id);
+      if (before && (before.proof === 'self' || before.skipOn?.includes(mode))) visit(before);
+      else needed.add(id);
+    }
+  };
+  visit(quest);
+  return [...needed];
 }
 
 function summary(env, catalogue, rows) {
@@ -85,7 +105,7 @@ export async function get(request, env, profileRaw) {
  * live: the mod saw it happen. sync: the mod read it from current game state (only for proof "state").
  */
 export async function complete(request, env, profileRaw, questIdRaw) {
-  const { me, profileId, catalogue } = await context(request, env, profileRaw);
+  const { me, profileId, catalogue, mode } = await context(request, env, profileRaw);
   if (!QUEST_ID.test(questIdRaw)) throw new HttpError(404, 'unknown_quest');
   const quest = catalogue.quests.get(questIdRaw);
   if (!quest) throw new HttpError(404, 'unknown_quest');
@@ -99,7 +119,7 @@ export async function complete(request, env, profileRaw, questIdRaw) {
     .first();
   if (already) return json({ questId: quest.id, via: already.via, at: already.at });
 
-  const needed = prerequisites(catalogue, quest);
+  const needed = prerequisites(catalogue, quest, mode);
   if (needed.length) {
     const { results } = await env.DB.prepare(
       'SELECT quest_id FROM quest_done WHERE uuid = ?1 AND profile_id = ?2 AND quest_id IN (SELECT value FROM json_each(?3))',
@@ -120,7 +140,8 @@ export async function complete(request, env, profileRaw, questIdRaw) {
       .first('n');
     if (recent >= LIVE_PER_HOUR) throw new HttpError(429, 'too_fast');
   }
-  await env.DB.prepare('INSERT INTO quest_done (uuid, profile_id, quest_id, via, at) VALUES (?1, ?2, ?3, ?4, ?5)')
+  // The same completion can arrive twice at once (a retry after a slow answer): the first one stands.
+  await env.DB.prepare('INSERT INTO quest_done (uuid, profile_id, quest_id, via, at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT DO NOTHING')
     .bind(me.uuid, profileId, quest.id, via, t)
     .run();
   return json({ questId: quest.id, via, at: t }, 201);
