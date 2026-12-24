@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -73,6 +74,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private InstantSource clock;
     private PlayerPosition player;
     private WalkedPaths paths;
+    private GuideLines lines;
     private Alerts alerts;
     private AreaAtlas atlas;
     private ValuePublisher<Long> known, distance;
@@ -101,6 +103,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         player = context.service(PlayerPosition.class);
         waypoints = context.service(Waypoints.class);
         paths = context.service(WalkedPaths.class);
+        lines = context.service(GuideLines.class);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         known = context.own(values.publish(KNOWN));
@@ -248,7 +251,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             }
         }
         publish(name, name == null ? -1 : Math.round(best));
-        if (goal == null || feet == null) return;
+        // No ways are measured while the line waits for a way out of danger.
+        if (goal == null || feet == null || lines.outranked(GuideLines.Rank.ASKED)) return;
         if (round != null) advance(feet, destination);
         else if (!goal.each()) closer(feet);
     }
@@ -324,6 +328,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     /** Also while the player stands still: ways load in the background. */
     private void step(Vec3 feet) {
+        if (lines.outranked(GuideLines.Rank.ASKED)) return;
         round.follow(feet);
         if (pass(round, feet, destination) || round.news()) advance(feet, destination);
     }

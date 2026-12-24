@@ -53,6 +53,7 @@ public final class FloorDrops implements Feature {
     private Values values;
     private VisibleBlocks blocks;
     private FloorDropTour tour;
+    private GuideLines.Line ground;
     private Subscription touring;
     /** The line to the next place, and the sign over it. */
     private WorldShapes.Handle path, sign;
@@ -95,6 +96,8 @@ public final class FloorDrops implements Feature {
         path.category(MarkerLook.ROUTE);
         sign = context.own(context.service(WorldShapes.class).add(List.of()));
         tour = new FloorDropTour(context.service(WalkedPaths.class));
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.STARTED, this::guide));
         context.own(this::stop);
         context.on(MobsUpdated.class, ignored -> displays());
         context.own(settings.onChange(CONFIRM, ignored -> {
@@ -209,16 +212,26 @@ public final class FloorDrops implements Feature {
         if (!wanted) stopTouring();
         var here = player.feet();
         if (!wanted || here.isEmpty()) {
+            ground.rest();
             lead(null, WalkedPaths.Route.NONE);
             return;
         }
         Vec3 feet = here.get();
         tour.check(feet, place -> sees(feet, place.add(0, EYES, 0)));
-        Vec3 next = yields(feet) ? null : tour.next(feet);
-        lead(next, next == null ? WalkedPaths.Route.NONE : tour.follow(feet));
+        boolean waits = ground.waits();
+        if (waits) tour.pause(feet);
+        // A drop in sight is part of the tour: the line stays ours meanwhile.
+        if (yields(feet) || waits) {
+            lead(null, WalkedPaths.Route.NONE);
+            return;
+        }
+        Vec3 next = tour.next(feet);
+        var found = next == null ? WalkedPaths.Route.NONE : tour.follow(feet);
+        ground.lead(!found.isEmpty());
+        lead(next, found);
     }
 
-    /** A drop in sight comes first, and so does whatever else leads the player or needs their eyes. */
+    /** A drop in sight comes first, and so does what else needs the player's eyes. */
     private boolean yields(Vec3 feet) {
         var marked = new HashSet<Vec3>();
         for (var spot : spots.live(clock.millis(), lingerMs(), confirming())) {
@@ -228,8 +241,7 @@ public final class FloorDrops implements Feature {
         }
         sighted.retainAll(marked);
         return !sighted.isEmpty() || values.get(SafariHelper.HIDEYHO_SEARCHING).orElse(false)
-                || values.get(CapsuleHelper.STATE).filter("catching"::equals).isPresent()
-                || OtherLines.drawn(values, settings);
+                || values.get(CapsuleHelper.STATE).filter("catching"::equals).isPresent();
     }
 
     /** Whether nothing stands in between, or it cannot be told. The block of the point itself does not count. */

@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -77,6 +78,7 @@ public final class Relics implements Feature {
     private RelicMarks marks;
     private Lead<Relic> lead;
     private LeadLine line;
+    private GuideLines.Line ground;
     private RelicBook book;
     private Subscription timer;
     private Vec3 previous;
@@ -105,6 +107,8 @@ public final class Relics implements Feature {
         marks = context.own(new RelicMarks(context));
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Relic::center, Relic::distance, false);
         line = new LeadLine(context);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.STARTED, () -> refresh(true)));
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
         left = context.own(values.publish(LEFT));
@@ -118,7 +122,6 @@ public final class Relics implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         for (var setting : List.of(MARKERS, MAX_MARKERS, BEAM, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));
-        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh(true)));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RelicPatterns.FOUND, m -> find(m.number("found"), m.number("total"))));
         context.own(chat.on(context.featureId(), RelicPatterns.ALREADY, m -> confirm(false)));
@@ -223,8 +226,8 @@ public final class Relics implements Feature {
         if (feet == null) lead.rest();
         else {
             var missing = book.missing(feet, Integer.MAX_VALUE);
-            // A line the player asked for: the marks stay, ours waits.
-            if (values.get(GuideLine.ACTIVE).orElse(false)) lead.pause(feet, missing);
+            // Another guide leads: the marks stay, our line waits.
+            if (draws() && ground.waits()) lead.pause(feet, missing);
             else lead.choose(feet, missing, true);
             ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         }
@@ -240,9 +243,14 @@ public final class Relics implements Feature {
 
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
-        Vec3 feet = guiding ? position.feet().orElse(null) : null;
-        line.show(lead.follow(feet, feet != null && settings.get(MARKERS)), RelicMarks.COLOR);
+        Vec3 feet = draws() ? position.feet().orElse(null) : null;
+        var way = lead.follow(feet, feet != null);
+        if (feet == null) ground.rest();
+        else ground.lead(!way.isEmpty() || ground.leads() && lead.there(feet));
+        line.show(way, RelicMarks.COLOR);
     }
+
+    private boolean draws() { return guiding && settings.get(MARKERS); }
 
     private void step() {
         follow();

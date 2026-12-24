@@ -1300,7 +1300,7 @@ the ready-made way (dashed): over the ledges, up to the "tonsils" you punch and 
 way exists in the data from all 179 places there, from the floor at y 12 up; between ledges it dips by up to 3 blocks. A way
 that leads further down than 4 blocks is not shown. It belongs to `route` and ends when the sidebar leaves the Belly or you
 die. Without a known way there is only `Pearls done · exit`, as before. A pickup counts after the pile is gone for a second,
-so the bright line comes with those words. It also shows beside [a line you asked for](#one-line-at-a-time). Not checked live: where real piles lie, and how the ledges read in the acid.
+so the bright line comes with those words. It goes before [every other line](#one-line-at-a-time), also one you asked for. Not checked live: where real piles lie, and how the ledges read in the acid.
 
 The helper keeps the three lowest candidates. Once a visible slime appears, each
 pile needs a slime touching its pearl column. Without readable slimes, two or more
@@ -1502,7 +1502,7 @@ quantity and Hero widget still need recordings.
 
 Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
 miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
-without coming nearer. While [a line you asked for](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
+without coming nearer. While [another guide](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
 rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
 
 **The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
@@ -1549,10 +1549,10 @@ Missing information gets a short tab or menu hint.
 
 With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
 It belongs to `agent` and uses `color`. Without a known way the beam stands alone, as before.
-It waits while [a line you asked for](#one-line-at-a-time) leads.
+It waits while [another guide](#one-line-at-a-time) leads.
 
 **After the briefing a line leads on to the first stop** (`route`), and again after a capture. It ends once you are on the route,
-where the stops take over. It also shows beside a line you asked for. The first stop is that of the route in use, ready-made or learned; without a route there is no line.
+where the stops take over. It goes before a line you asked for, which is back afterwards. The first stop is that of the route in use, ready-made or learned; without a route there is no line.
 For Barbarians it keeps three blocks away from four guard places in and outside the Cathedral, on your own ground too. Only this line avoids them:
 `/sbu line` and every other guide go on as before. Where nothing leads around them there is no line, only the beam. If you stand in
 such a place, the line leads out and not back in.
@@ -3464,6 +3464,13 @@ the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 
 the next fish in that chain still needs the target rank's tier or better. Otherwise compare
 lowest BIN with Magmafish instant sell, before fees. Only fish recommended for filleting
 contribute to the Magmafish and coin totals. A missing Bazaar quote leaves coins absent.
+
+Where only NPC prices count ([`prices.valuation`](prices.md#item-values-pricesvaluation): Ironman,
+Stranded and Bingo by default) no fish is marked or listed for sale, and Magmafish count at their
+NPC price. Without an NPC price the coins are left out. A price setting switch changes marks,
+tooltip and panel within a second, a profile switch at the next inventory reading. Bait advice
+never depends on prices. Not checked live yet.
+
 Hover anywhere for one fish, or hold Shift for the stack. Inventory marks distinguish bait
 and sales near Odger. The panel uses the latest inventory snapshot, which refreshes outside menus.
 
@@ -3495,6 +3502,8 @@ The original tracker owns first-tier and Diamond titles.
 
 - Record both possible Trophy Fish titles, Odger's main menu, marks and tier lore, hidden fish,
   reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
+- On an Ironman profile, check that no fish is marked for sale and that the coins match what an NPC
+  pays for the Magmafish.
 - Check inventory names and IDs, `MAGMA_FISH`, each tier's yield, and whether bulk filleting
   includes Obfuscated bait. Check the Obfuscated and Steaming-Hot Flounder chat spellings.
   Spaced and hyphenated Flounder and Obfuscated names share counters, as do Lava Horse and Lavahorse.
@@ -4133,7 +4142,7 @@ off to see them always.
 **A Hideyho search goes first.** While one runs on the [Safari](foraging.md#critter-safari-foragingsafari), marks and line of the souls are hidden, also with `hunting_only`
 off. They come back by themselves when it ends. The card stays, without the metres.
 
-**A line you asked for goes first too.** During `/sbu line` or `/sbu area` the souls draw [no line](#one-line-at-a-time). Marks and card stay
+**A hunt goes before commissions, Park quests and a gem to farm,** and gives way to the [guides above it](#one-line-at-a-time), such as `/sbu area`. With `hunting_only` off and no hunt every other guide goes first. While the souls wait they draw no line. Marks and card stay
 and show the nearest soul.
 
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
@@ -4185,7 +4194,7 @@ the mod saw: if you found 30 before installing it, nobody knows which, so the ca
 **The way there.** A line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the soul with the beam, around walls, and
 [holds that soul](#which-place-a-guide-leads-to) on the way. The souls come in a round by walking distance. No line where no way is known: from 40 of the 52 places the ready-made
 paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves, so they come last. It ends with the marks, so `markers` off
-or a soul outside `range` or `zone_only` has no line. While [a line you asked for](#one-line-at-a-time) leads, this one is hidden.
+or a soul outside `range` or `zone_only` has no line. While [another guide](#one-line-at-a-time) leads, this one is hidden.
 
 A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
 so a second click never ticks its neighbour (Cake House #1 and #2 are six blocks apart).
@@ -4265,7 +4274,7 @@ another click brings them back. After the last relic everything goes away.
 
 **The way there.** While the card shows, a line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the relic with the beam, around
 walls, and [holds that relic](#which-place-a-guide-leads-to) on the way. The relics come in a round by walking distance. No line where no way is known: some places are on ledges the ready-made paths have no
-way up to. `markers` off also removes the line. While [a line you asked for](#one-line-at-a-time) leads, this one is hidden.
+way up to. `markers` off also removes the line. While [another guide](#one-line-at-a-time) leads, this one is hidden.
 
 **How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
 takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
@@ -7150,30 +7159,51 @@ With `world.walked_paths` off nothing is held.
 
 #### One line at a time
 
-While a line you asked for leads (`/sbu line`, `/sbu area`, or a chat marker with `follow_chat` on), the other guides draw no line along
-the ground. The value `world.guide_line_active` tells them. For Fairy Souls, relics and Enigma Souls:
+At most one guide draws a line along the ground, whichever module it is from. The others keep marks, cards, counts, values and alerts,
+ask for no ways, and draw their line again by themselves when the first one ends. There is nothing to set.
 
-- Marks, cards, counts and values stay, and go by the nearest place in a straight line, so one you pass is marked.
-- A place you stand at meanwhile does not count as visited in vain, and a find still counts.
-- The guide's line is back at once when yours ends by arrival, `off` or a warp. It goes on with its round, worked out again when
-  you are more than 15 blocks from where it stopped. Until then it asks for no ways.
-- With the guide line feature off or paused nothing waits.
-- The [Hideyho search](foraging.md#critter-safari-foragingsafari) and [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) wait as well. Straight lines that are something else stay: `/sbu route`,
-  races and Diana's burrows.
+**Who goes first**, from the top (`GuideLines.Rank` in the api):
 
-The guides outside this module wait too. Marks, cards, counts, values and alerts stay, they ask for no ways meanwhile, and the line is back from where
-you stand. Each was judged by what giving way would cost you:
-
-| Guide | Its line | Why, and what is special |
+| Rank | Guides | Why there |
 | --- | --- | --- |
-| [Rescue](#rescue-missions-combatrescue), to the agent | waits | The beam still shows where he is |
-| Rescue, from the briefing to the first stop | **stays** | The mission has a time limit, and your line knows no guard places |
-| [Matriarch](#matriarch-combatmatriarch), out of the Belly | **stays** | The acid rises, and your line does not know the way out |
-| [Next faction quest](#faction-reputation-and-quests-combatcrimson_quests) | waits | Its two minutes without coming nearer begin again afterwards. Being there still ends it |
-| [Hotspot Radar](#fishing-hotspots-fishinghotspots) | waits | The guess still ends after 90 seconds |
-| [Commission route](mining.md#commission-route-362), [gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | wait | The one of the two that led is back. Passing a gem place meanwhile is no visit |
-| [Park quests](foraging.md#park-access-quests-foragingquests) | waits | A giver you never met is marked only where a way is known, so that is asked until it is |
-| [Critters](foraging.md#critters-395), [Honeyhives](foraging.md#honeyhives-589) | wait | The nearest place of the round is marked. The round goes on, worked out again from more than 15 blocks away |
+| `ESCAPE` | [Matriarch](#matriarch-combatmatriarch), out of the Belly | The acid rises, and no other line knows the way out |
+| `GUARDED` | [Rescue](#rescue-missions-combatrescue), from the briefing to the first stop | A line that does not know the guard places would lead through them |
+| `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
+| `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
+| `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics` | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
+| `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
+| `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |
+| `COLLECTIBLE` | [Enigma Souls](#enigma-souls-382), Fairy Souls outside a hunt (`hunting_only` off) | There on every visit, whether you look for them now or not |
+
+**No flicker.** A guide keeps the line until it ends, until it has had no way for two seconds (a jump or a step beside the known ground is
+no end), or until a higher one has a way. A higher one without a way takes nothing. Guides of the same rank never take it from each
+other: with a soul hunt and a relic hunt in the Spider's Den, the one that led first goes on. At its goal a guide keeps the line while
+the next one is chosen, so a few steps back and forth change nothing.
+
+What is special about some:
+
+- **Your own line waits only for a way out of danger**, the first two ranks. Its marker, beam, distance and arrival stay, and so does the value
+  `world.guide_line_active`. Before #1347 both lines were drawn then.
+- **On the route of a rescue mission** the stops lead, not a line along the ground. What ranks lower still draws none until the mission
+  ends. Yours can be drawn there.
+- During a rescue mission and in the Belly the guide to the next quest hides its marks too, and during a Hideyho search the soul hunt does.
+- **Rounds** ([above](#which-place-a-guide-leads-to) and the foraging guides) go on where they were, worked out again when you are more than 15 blocks from there. While they wait
+  the nearest place is marked, and a place you stand at does not count as visited in vain. The Hideyho search keeps the place it marked first.
+- **Fairy Souls** have two places in the order. When a hunt begins they take the line from a commission at once; when it rests, the commission is back at
+  once. Where no way is known their line is straight and still counts as one, so a hunt keeps it until it ends.
+- The next quest: its two minutes without coming nearer begin again afterwards. Being there still ends it.
+- A Park quest giver you never met is marked only where a way is known, so that alone is asked until it is.
+- Critters with `spot_beam` off draw no line, so their marks do not wait either.
+- A feature that is switched off, paused or broken gives the line back at once, and so does a warp.
+
+Not part of this are lines that do not follow the ground: `/sbu route`, races, Diana's burrows (the spade only points there), the piles
+in the Belly and the stops of a rescue route. `/sbu area` measures ways to compare entrances and draws nothing with that.
+
+**For features:** `context.own(context.service(GuideLines.class).join(id, rank, this::update))`. Look for a way only while `waits()` is false, say
+what came out with `lead(found)` before drawing, and call `rest()` when there is nothing to lead to. `OneLineTest` in `bench` has every
+two guides that meet on one island: add a new one there. Nothing here was checked on the live server.
 
 **What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
 place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
@@ -8268,7 +8298,7 @@ known ground, dashed where you have not walked yet. For a guess it leads to the 
 bundled place within 15 blocks of it, where one can stand, else towards the guess itself.
 Its faint, straight last stretch always points at the beam. It has the same `radar`
 switch, ends with the beam or once you reach the end of known ground, and blocks hide it.
-While [a line you asked for](#one-line-at-a-time) leads, there is only the beam.
+While [another guide](#one-line-at-a-time) leads, there is only the beam.
 Where the mapped way ends in a steep fall of more than 4 blocks (some places in the
 Crimson lava), the solid part stops at the ledge above it. Lotus Atoll has no mapped
 ways, so there is only the beam. A line does not mean that the way is free of danger.

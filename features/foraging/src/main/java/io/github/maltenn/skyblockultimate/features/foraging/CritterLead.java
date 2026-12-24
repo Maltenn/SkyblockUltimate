@@ -33,7 +33,7 @@ final class CritterLead {
      * The places to mark, the next one first, then the rest of the round, then the nearest others.
      *
      * @param open nearest first, up to {@link #BEYOND} further than {@code range}
-     * @param waits whether a line the player asked for leads: the round waits, and the nearest are marked
+     * @param waits whether another guide leads: the round waits, and the nearest are marked
      */
     List<Spot> order(Vec3 feet, List<Spot> open, double range, int limit, long now, boolean waits) {
         int near = 0;

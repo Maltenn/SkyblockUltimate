@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
@@ -80,11 +81,13 @@ public final class FairySouls implements Feature {
     private List<Pos> round = List.of();
     /** Where the line leads. A place the player went to and left without a find comes last. */
     private Lead<Pos> lead;
+    /** While the player hunts, and for a line that is there on every visit because they want it so. */
+    private GuideLines.Line hunting, always;
     private Vec3 origin;
     private Vec3 previousFeet;
     private Subscription chat, timer;
     private SoulHunt hunt;
-    private boolean active, draws;
+    private boolean active, draws, hunts;
     private FairySoulCard shown;
     private ValuePublisher<Long> found, total, missing, overall;
     private ValuePublisher<String> next, status;
@@ -166,6 +169,7 @@ public final class FairySouls implements Feature {
         shapes.clear();
         if (points.isEmpty()) {
             stop();
+            rest();
             found.clear();
             total.clear();
             missing.clear();
@@ -202,6 +206,9 @@ public final class FairySouls implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("world_fairy_souls"));
         shapes = context.own(new FairySoulShapes(context));
         lead = new Lead<>(context.service(WalkedPaths.class), settings, Pos::center, (p, at) -> Math.sqrt(p.squared(at)), true);
+        var lines = context.service(GuideLines.class);
+        hunting = context.own(lines.join(context.featureId(), GuideLines.Rank.STARTED, () -> refresh(true)));
+        always = context.own(lines.join(context.featureId(), GuideLines.Rank.COLLECTIBLE, () -> refresh(true)));
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
         missing = context.own(values.publish(MISSING));
@@ -212,7 +219,6 @@ public final class FairySouls implements Feature {
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
         context.own(values.observe(SkyblockValues.FAIRY_SOULS, value -> value.ifPresent(this::tab)));
         context.own(values.observe(HIDEYHO, ignored -> refresh(false)));
-        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh(true)));
         context.on(MenuChanged.class, change -> {
             if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
         });
@@ -332,13 +338,19 @@ public final class FairySouls implements Feature {
         if (lead.news()) refresh(true);
     }
 
+    private void rest() {
+        hunting.rest();
+        always.rest();
+    }
+
     private void refresh(boolean force) {
         if (points.isEmpty()) return;
         long now = clock.millis();
-        boolean wasActive = active, drew = draws;
+        boolean wasActive = active, drew = draws, hunted = hunts;
         active = hunt.active(now);
-        draws = (!settings.get(HUNTING_ONLY) || hunt.draws(now)) && !values.get(HIDEYHO).orElse(false);
-        force |= active != wasActive || draws != drew;
+        hunts = hunt.draws(now);
+        draws = (!settings.get(HUNTING_ONLY) || hunts) && !values.get(HIDEYHO).orElse(false);
+        force |= active != wasActive || draws != drew || hunts != hunted;
         // Nobody looks for souls: nothing to measure.
         Vec3 feet = active || draws ? context.service(PlayerPosition.class).feet().orElse(null) : null;
         if (!force && Objects.equals(previousFeet, feet)) return;
@@ -350,13 +362,18 @@ public final class FairySouls implements Feature {
         missing.set((long) left);
         overall.set(book.overall());
         var known = book.known(island);
-        // A line the player asked for: the marks stay, ours waits.
-        boolean waits = values.get(GuideLine.ACTIVE).orElse(false);
+        // Another guide leads: the marks stay, our line waits.
+        boolean line = draws && settings.get(ROUTE);
+        // When a hunt ends, a guide that goes before our line without one takes it here, before we look.
+        if (!hunts) hunting.rest();
+        var ground = hunts ? hunting : always;
+        boolean waits = line && ground.waits();
         if (feet == null) {
             shapes.clear();
             origin = null;
             route = List.of();
             lead.rest();
+            rest();
         } else {
             boolean moved = origin == null || origin.distanceTo(feet) >= 24;
             List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
@@ -370,6 +387,9 @@ public final class FairySouls implements Feature {
                 round = lead.round();
                 route = SoulRoute.plan(feet, target, round, lead.ahead(ahead));
             }
+            // Without a known way the line is straight, so there is one as long as a soul is missing.
+            if (!line || route.isEmpty()) rest();
+            else ground.lead(true);
             if (!draws) {
                 lead.follow(feet, false);
                 shapes.clear();

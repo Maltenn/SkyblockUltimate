@@ -96,6 +96,7 @@ public final class Critters implements Feature {
     /** The line to the first place, under the same switch as its beam. */
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private WorldShapes.Handle path;
+    private GuideLines.Line ground;
     /** The first place while it is marked. */
     private Spot led;
     private Settings settings;
@@ -129,6 +130,8 @@ public final class Critters implements Feature {
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         lead = new CritterLead(context.service(WalkedPaths.class));
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.CHOSEN, () -> redraw(clock.millis())));
         nearby = context.own(values.publish(NEARBY));
         known = context.own(values.publish(KNOWN));
         session = context.own(values.publish(SESSION));
@@ -147,7 +150,6 @@ public final class Critters implements Feature {
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> redraw(clock.millis())));
         context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
         for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN, SHELLWISE, CORALOT, BLUE_JAY, LOTUM)) {
             context.own(settings.onChange(setting, ignored -> {
@@ -400,7 +402,7 @@ public final class Critters implements Feature {
         if (here.isPresent() && count > 0) {
             Vec3 feet = here.get();
             var first = sight.nearest(feet).orElseThrow();
-            // The round waits: the critter in sight comes first.
+            // The round waits: the critter in sight comes first. The line stays ours for the next place.
             follow(null);
             nearest.set(first.kind().display());
             distance.set(rounded(first.position().distanceTo(feet)));
@@ -422,7 +424,8 @@ public final class Critters implements Feature {
             distance.clear();
             int limit = settings.get(SPOT_MARKERS).intValue();
             long range = settings.get(SPOT_RANGE);
-            boolean waits = OtherLines.byHand(values);
+            // With the line switched off there is nothing to wait with.
+            boolean waits = settings.get(SPOT_BEAM) && ground.waits();
             var places = here.isPresent() && settings.get(SPOTS) && limit > 0
                     ? lead.order(here.get(), spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
                             range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now, waits)
@@ -430,6 +433,7 @@ public final class Critters implements Feature {
             if (places.isEmpty()) {
                 next.clear();
                 follow(null);
+                ground.rest();
                 if (here.isPresent() && !waits) lead.rest();
             } else {
                 Vec3 feet = here.orElseThrow();
@@ -464,7 +468,10 @@ public final class Critters implements Feature {
     private void follow(Spot first) {
         led = first;
         var next = first == null ? WalkedPaths.Route.NONE : feet().map(lead::follow).orElse(WalkedPaths.Route.NONE);
-        if (!settings.get(SPOT_BEAM)) next = WalkedPaths.Route.NONE;
+        if (!settings.get(SPOT_BEAM)) {
+            next = WalkedPaths.Route.NONE;
+            ground.rest();
+        } else if (first != null) ground.lead(!next.isEmpty());
         if (next == way) return;
         way = next;
         path.set(next.isEmpty() ? List.of()

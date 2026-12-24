@@ -51,6 +51,8 @@ import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.world.Footing;
 import io.github.maltenn.skyblockultimate.core.world.WalkedPathBook;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
+import io.github.maltenn.skyblockultimate.core.world.GuideLineOrder;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
@@ -615,6 +617,8 @@ public final class StandardServices {
         paths = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, clock,
                 configDir.resolve("paths"), io, problems);
         services.register(WalkedPaths.class, paths);
+        services.register(GuideLines.class, new GuideLineOrder(kernel.clientThread(), kernel.features(),
+                kernel.scheduler().scopedTo(OWNER)));
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();

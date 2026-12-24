@@ -1,7 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
-import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -16,31 +16,41 @@ import java.util.List;
 final class HotspotWay {
     /** A last fall of more than this ends the line above it: below may be lava. */
     private static final double FALL = 4;
-    private final Values values;
     private final WorldShapes.Handle shapes;
     private final WalkedPaths.Trail trail;
+    private final GuideLines.Line ground;
+    /** What was asked for last, for when another guide ends. */
+    private Vec3 player, shore, target;
     private final int argb;
     private Route drawn = Route.NONE;
     private Vec3 end;
 
     HotspotWay(FeatureContext context, int argb) {
         this.argb = argb;
-        values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.ROUTE);
         trail = context.service(WalkedPaths.class).trail();
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.SEARCH, () -> lead(player, shore, target)));
     }
 
     /**
-     * Ask often, also while the player stands still: ways load in the background, and a line the player asked for goes first.
+     * Ask often, also while the player stands still: ways load in the background, and another guide can go first.
      *
      * @param player null to hide the line
      * @param shore where to stand near the target, or null when only the target is known
      * @param target where the faint last stretch points, or null to hide the line
      */
     void lead(Vec3 player, Vec3 shore, Vec3 target) {
-        Route way = player == null || target == null || OtherLines.byHand(values) ? Route.NONE
-                : trail.to(player, shore == null ? target : shore);
+        this.player = player;
+        this.shore = shore;
+        this.target = target;
+        Route way = Route.NONE;
+        if (player == null || target == null) ground.rest();
+        else if (!ground.waits()) {
+            way = trail.to(player, shore == null ? target : shore);
+            ground.lead(!way.isEmpty());
+        }
         if (way == drawn && (way.isEmpty() || target.equals(end))) return;
         drawn = way;
         end = target;

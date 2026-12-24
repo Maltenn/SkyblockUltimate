@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -341,7 +342,7 @@ class RescueWaysTest {
         recruit("Barbarian", DRAGONTAIL);
         assertWay();
         var values = game.kernel().services().get(Values.class);
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         assertWay();
         var card = values.get(Rescue.CARD);
@@ -372,8 +373,8 @@ class RescueWaysTest {
     }
 
     @Test
-    void theWayToTheStartStaysBesideALineAskedFor() {
-        var guide = game.kernel().services().get(Values.class).publish(OtherLines.GUIDE);
+    void theWayToTheStartGoesBeforeALineAskedFor() {
+        var guide = new AskedLine(game);
         guide.set(true);
         brief("Barbarian", "Ⓒ");
         assertWay();

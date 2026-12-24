@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -43,6 +44,8 @@ final class QuestLead {
     private final WorldShapes.Handle mark, others;
     private final WayLine line;
     private final WalkedPaths.Trail trail;
+    /** To the board for a reward that is ready, and to a quest of the page the player read. */
+    private final GuideLines.Line ready, begun;
     private final WalkedPaths.Round round;
     private FactionQuestBook book;
     private Subscription timer;
@@ -71,7 +74,9 @@ final class QuestLead {
         // Their own guides take over at once.
         context.own(values.observe(Rescue.ACTIVE, ignored -> update()));
         context.own(values.observe(Matriarch.IN_BELLY, ignored -> update()));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> update()));
+        var lines = context.service(GuideLines.class);
+        ready = context.own(lines.join(context.featureId(), GuideLines.Rank.TIMED, this::update));
+        begun = context.own(lines.join(context.featureId(), GuideLines.Rank.STARTED, this::update));
         context.own(this::cancel);
     }
 
@@ -92,6 +97,16 @@ final class QuestLead {
         idle = 0;
         if (timer == null) timer = scheduler.every(SAMPLE_TICKS, this::sample);
         update();
+        (ground() == ready ? begun : ready).rest();
+    }
+
+    private GuideLines.Line ground() {
+        return aim == Aim.BOARD ? ready : begun;
+    }
+
+    private void rest() {
+        ready.rest();
+        begun.rest();
     }
 
     void end() {
@@ -99,6 +114,7 @@ final class QuestLead {
         aim(null);
         cancel();
         hide();
+        rest();
     }
 
     private void cancel() {
@@ -132,6 +148,7 @@ final class QuestLead {
         Vec3 feet = player.feet().orElse(null);
         if (feet == null || values.get(Rescue.ACTIVE).orElse(false) || values.get(Matriarch.IN_BELLY).orElse(false)) {
             hide();
+            rest();
             return;
         }
         var places = places();
@@ -144,9 +161,12 @@ final class QuestLead {
             aim(null);
             idle = 0;
         }
-        boolean waits = OtherLines.byHand(values);
+        var ground = ground();
+        boolean waits = ground.waits();
         if (target == null) target = waits ? nearest(places, feet) : choose(places, feet);
         if (target == null) {
+            // The next quest has its round in a moment: no other line comes in between.
+            ground.lead(false);
             hide();
             return;
         }
@@ -155,7 +175,10 @@ final class QuestLead {
             return;
         }
         if (waits) pause();
-        else follow(feet);
+        else {
+            follow(feet);
+            ground.lead(!way.isEmpty());
+        }
         if (target != marked) {
             marked = target;
             mark.set(List.of(new Shape.Beam(target.point(), COLOR),
@@ -229,7 +252,7 @@ final class QuestLead {
         return nearest;
     }
 
-    /** While a line the player asked for leads: mark and place stay, and the time to follow begins again afterwards. */
+    /** While another guide leads: mark and place stay, and the time to follow begins again afterwards. */
     private void pause() {
         way = Route.NONE;
         walked = false;

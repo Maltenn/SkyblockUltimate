@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -270,7 +271,7 @@ class HotspotPlacesTest {
         radar(TAG);
         var way = way();
         assertFalse(way.isEmpty());
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         game.ticks(2);
         assertEquals(way, way());

@@ -83,6 +83,7 @@ public final class Honeyhives implements Feature {
     private WorldShapes.Handle shapes;
     /** The line to the next hive while the player collects, under the same switch as the beam. */
     private WorldShapes.Handle path;
+    private GuideLines.Line ground;
     private RoundLead<Vec3> lead;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
@@ -127,6 +128,8 @@ public final class Honeyhives implements Feature {
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
         lead = new RoundLead<>(context.service(WalkedPaths.class), hive -> hive, Honeyhives::stand, HAND);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.STARTED, this::update));
         known = context.own(values.publish(KNOWN));
         ready = context.own(values.publish(READY));
         unknown = context.own(values.publish(UNKNOWN));
@@ -151,7 +154,6 @@ public final class Honeyhives implements Feature {
             update();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> update()));
         context.own(settings.onChange(REFILL_MINUTES, ignored -> {
             learning = RefillLearn.EMPTY;
             dirty = true;
@@ -426,10 +428,12 @@ public final class Honeyhives implements Feature {
         var listed = here == null || detached || !showUnknown && !collecting ? List.<Vec3>of() : places.left(book);
         // Beam, line, card and value all follow this one choice. Without a known way it is the nearest.
         Vec3 goal = null;
-        if (here == null || !collecting || !settings.get(BEAM)) lead.rest();
-        else {
+        if (here == null || !collecting || !settings.get(BEAM)) {
+            lead.rest();
+            ground.rest();
+        } else {
             var hives = open.isEmpty() ? listed : open.stream().map(t -> t.hive.position()).toList();
-            goal = OtherLines.byHand(values) ? lead.pause(here, hives) : lead.next(here, hives);
+            goal = ground.waits() ? lead.pause(here, hives) : lead.next(here, hives);
         }
         if (goal != null && closest != null) {
             for (var timer : open) if (timer.hive.position().equals(goal)) closest = timer;
@@ -502,6 +506,7 @@ public final class Honeyhives implements Feature {
         wayReady = ready;
         Vec3 feet = lead.target() == null ? null : feet().orElse(null);
         var next = feet == null ? WalkedPaths.Route.NONE : lead.follow(feet);
+        ground.lead(!next.isEmpty() || feet != null && ground.leads() && lead.there(feet));
         if (next.isEmpty() && way.isEmpty()) return;
         int argb = ready ? color(settings.get(READY_COLOR), 0xFF55FF55) : color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
         if (next == way && argb == wayColor) return;

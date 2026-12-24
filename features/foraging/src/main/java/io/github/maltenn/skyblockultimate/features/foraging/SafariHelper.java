@@ -81,6 +81,7 @@ public final class SafariHelper implements Feature {
     private WorldShapes.Handle shapes, path;
     /** The walking round over the places left. Where no known way leads to any, their own order stays. */
     private RoundLead<Vec3> lead;
+    private GuideLines.Line ground;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     /** The place marked first, the one the line leads to. */
     private Vec3 next;
@@ -112,6 +113,8 @@ public final class SafariHelper implements Feature {
         path.category(MarkerLook.ROUTE);
         // Places are checked off by SafariSearch.
         lead = new RoundLead<>(context.service(WalkedPaths.class), place -> place, place -> place, 0);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.SEARCH, this::redraw));
         values = context.service(Values.class);
         captured = context.own(values.publish(CAPTURED));
         capturesRun = context.own(values.publish(CAPTURES_RUN));
@@ -274,6 +277,7 @@ public final class SafariHelper implements Feature {
         Vec3 here = search == null || next == null ? null : feet();
         if (here == null) return false;
         var remaining = search.remaining();
+        if (ground.waits()) return !remaining.contains(next);
         Vec3 target = lead.next(here, remaining);
         if (target != null && target.distanceTo(here) <= ENDS && lead.follow(here).isEmpty()) {
             // Led as near as it gets. He is not in sight, or no place would be marked.
@@ -285,17 +289,27 @@ public final class SafariHelper implements Feature {
         return false;
     }
 
-    /** From here to the place marked first. Followed without a line too: that tells when the player goes somewhere else. */
+    /** From here to the place marked first. The line stays ours for the whole search, also while he is in sight. */
     private void line(Vec3 here) {
         var route = here == null || next == null ? WalkedPaths.Route.NONE : lead.follow(here);
-        if (OtherLines.byHand(values)) route = WalkedPaths.Route.NONE;
+        if (search == null) ground.rest();
+        else ground.lead(!route.isEmpty() || ground.leads());
         if (route == way) return;
         way = route;
         path.set(ParkQuests.line(route, HIDE));
     }
 
     /** The places left, in walking order as far as known ways lead to them, else as the search has them. */
-    private List<Vec3> inOrder(List<Vec3> remaining) {
+    private List<Vec3> inOrder(List<Vec3> remaining, Vec3 before) {
+        if (ground.waits()) {
+            lead.pause(drawnAt, remaining);
+            if (before == null || !remaining.contains(before)) return remaining;
+            // The place marked first stays until it is checked.
+            var kept = new LinkedHashSet<Vec3>();
+            kept.add(before);
+            kept.addAll(remaining);
+            return List.copyOf(kept);
+        }
         if (remaining.isEmpty() || lead.next(drawnAt, remaining) == null) return remaining;
         var order = new LinkedHashSet<>(lead.round());
         order.addAll(remaining);
@@ -330,11 +344,12 @@ public final class SafariHelper implements Feature {
             marks.add(new Shape.Outline(Box.around(tag.position().add(0, -1, 0), .8, 1), color, false, false));
             marks.add(new Shape.Label(tag.position(), tag.name(), color, false, true));
         }
+        Vec3 before = next;
         next = null;
         if (search == null) lead.rest();
         else if (drawnAt != null) {
             var places = search.visit(drawnAt, visible);
-            var remaining = liveDistance == null && settings.get(SPOT_MARKERS) > 0 ? inOrder(places) : List.<Vec3>of();
+            var remaining = liveDistance == null && settings.get(SPOT_MARKERS) > 0 ? inOrder(places, before) : List.<Vec3>of();
             if (!remaining.isEmpty()) next = remaining.getFirst();
             remaining.stream().limit(settings.get(SPOT_MARKERS)).forEach(p -> {
                 boolean walls = settings.get(SPOTS_THROUGH_WALLS), first = p == remaining.getFirst();

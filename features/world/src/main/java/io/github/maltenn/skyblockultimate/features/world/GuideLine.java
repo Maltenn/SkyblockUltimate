@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -40,7 +41,7 @@ public final class GuideLine implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> FOLLOW = Setting.toggle(PREFIX + "follow_chat", false);
 
-    /** Also stays true while one line replaces another. The guides to collectibles draw no line of their own meanwhile. */
+    /** Also stays true while one line replaces another, and while a way out of danger is drawn instead. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.guide_line_active", Boolean.class);
     static final ValueKey<String> TARGET = ValueKey.of("world.guide_line_target", String.class);
     static final ValueKey<String> NAME = ValueKey.of("world.guide_line_name", String.class);
@@ -68,6 +69,9 @@ public final class GuideLine implements Feature {
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
     private Route route = Route.NONE;
+    private GuideLines.Line ground;
+    /** Whether our line is drawn, and not a way out of danger. */
+    private boolean leads;
     private GuideLineShapes style;
     private GuideLineTrack track;
     private Vec3 lastFeet;
@@ -88,6 +92,10 @@ public final class GuideLine implements Feature {
         triggers = context.service(Triggers.class);
         player = context.service(PlayerPosition.class);
         trail = context.service(WalkedPaths.class).trail();
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.ASKED, () -> {
+                    if (track != null) player.feet().ifPresent(this::draw);
+                }));
         Values values = context.service(Values.class);
         active = context.own(values.publish(ACTIVE));
         coordinates = context.own(values.publish(TARGET));
@@ -180,6 +188,7 @@ public final class GuideLine implements Feature {
         var next = new GuideLineTrack(target, clock.millis());
         if (feet != null && next.distance(feet) <= settings.get(RADIUS)) {
             active.set(false);
+            ground.rest();
             if (quiet) return;
             if (!source.equals("chat")) reply("Already there");
             return;
@@ -188,6 +197,7 @@ public final class GuideLine implements Feature {
         coordinates.set(target.coordinates());
         if (!target.name().isBlank()) name.set(target.name());
         active.set(true);
+        leads = ground.lead(true);
         ticks = 0;
         timer = context.scheduler().every(1, this::tick);
         if (feet != null) update(feet, true);
@@ -259,14 +269,18 @@ public final class GuideLine implements Feature {
     private void draw(Vec3 feet) {
         Target target = track.target;
         double x = target.x() + .5, z = target.z() + .5;
-        Route next = target.y().isPresent() ? trail.to(feet, new Vec3(x, target.y().getAsInt() + .5, z)) : trail.to(feet, x, z);
+        boolean ours = ground.lead(true);
+        Route next = !ours ? Route.NONE : target.y().isPresent() ? trail.to(feet, new Vec3(x, target.y().getAsInt() + .5, z)) : trail.to(feet, x, z);
         // The renderer moves the near end. The rest stays put unless the target has no height of its own.
         double height = target.y().isPresent() ? 0 : feet.y() + 1;
-        boolean changed = Double.isNaN(drawnHeight) || next != route;
+        boolean changed = Double.isNaN(drawnHeight) || next != route || ours != leads;
         if (!changed && Math.abs(height - drawnHeight) < .05) return;
         drawnHeight = height;
         route = next;
-        shapes = show(shapes, style.draw(target, height, next));
+        leads = ours;
+        var drawing = style.draw(target, height, next);
+        // The first is the line from the player. Marks and arrival stay without it.
+        shapes = show(shapes, ours ? drawing : drawing.subList(1, drawing.size()));
         // The way itself only changes from place to place, not with every step.
         if (changed && (path != null || !next.isEmpty())) path = show(path, next.lines(style.color(), style.throughWalls()));
     }
@@ -293,7 +307,10 @@ public final class GuideLine implements Feature {
         metres = seconds = -1;
         track = null;
         silent = false;
-        if (!reason.equals("replaced")) active.set(false);
+        if (!reason.equals("replaced")) {
+            active.set(false);
+            ground.rest();
+        }
         coordinates.clear();
         name.clear();
         bearing.clear();

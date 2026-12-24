@@ -24,9 +24,11 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.List;
@@ -85,6 +87,8 @@ public final class Rescue implements Feature {
     private WorldShapes.Handle shapes;
     private WalkedPaths.Trail trail;
     private WayLine way;
+    /** Around the guards, and the rest of the mission: it has a time limit, so what can wait does. */
+    private GuideLines.Line guarded, mission;
     private Vec3 target;
     private Subscription timer;
     private final RescueBook book = new RescueBook();
@@ -103,6 +107,9 @@ public final class Rescue implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
         way = new WayLine(context);
+        var lines = context.service(GuideLines.class);
+        guarded = context.own(lines.join(context.featureId(), GuideLines.Rank.GUARDED, this::lead));
+        mission = context.own(lines.join(context.featureId(), GuideLines.Rank.TIMED, this::lead));
         active = context.own(values.publish(ACTIVE));
         phase = context.own(values.publish(PHASE));
         faction = context.own(values.publish(FACTION));
@@ -143,7 +150,6 @@ public final class Rescue implements Feature {
             context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
         }));
         reset();
-        context.own(values.observe(OtherLines.GUIDE, ignored -> lead(context.service(PlayerPosition.class).feet().orElse(null))));
         context.on(TabWidgetChanged.class, e -> {
             if (e.widget().isPresent()) tab(e.widget().get());
             else if (e.name().equals("Faction Quests")) quest(List.of());
@@ -269,6 +275,8 @@ public final class Rescue implements Feature {
         target = null;
         shapes.set(List.of());
         way.hide();
+        guarded.rest();
+        mission.rest();
         for (var value : List.of(active, phase, faction, tier, stop, stops, caught, source, distance, card)) value.clear();
     }
 
@@ -324,25 +332,37 @@ public final class Rescue implements Feature {
      * Known ground to the agent, and after the briefing to the first stop, around the places where that is known to go
      * wrong. Not a safe way: we do not know where guards walk.
      *
-     * <p>Only the way to the agent gives way to a line the player asked for. The way to the first stop stays: the mission
-     * has a time limit, and that other line knows no guard places.
+     * <p>The way to the agent gives way to a line the player asked for. The way to the first stop does not: that other
+     * line knows no guard places. On the route itself there is no line along the ground, but what can wait still does.
      */
+    private void lead() {
+        lead(context.service(PlayerPosition.class).feet().orElse(null));
+    }
+
     private void lead(Vec3 feet) {
         var place = agentPlace();
         Vec3 to = null;
         if (place != null) {
-            if (settings.get(AGENT) && !OtherLines.byHand(values)) to = place.point();
+            if (settings.get(AGENT)) to = place.point();
         } else if (book.approaching() && settings.get(ROUTE)) {
             to = book.target().add(.5, 0, .5);
             // Close enough to be on the route at the next look.
             if (feet != null && RescueBook.away(feet, book.target()) <= settings.get(RADIUS)) to = null;
         }
-        if (feet == null || to == null) {
-            way.hide();
-            return;
+        boolean route = book.phase() == RescueBook.Phase.ROUTE && settings.get(ROUTE);
+        Route next = Route.NONE;
+        if (feet != null && to != null && !(route ? guarded : mission).waits()) {
+            trail.avoid(route ? RescuePlaces.guards(side) : List.of());
+            next = trail.to(feet, to);
         }
-        trail.avoid(place != null ? List.of() : RescuePlaces.guards(side));
-        way.show(trail.to(feet, to), null, color());
+        if (route && !next.isEmpty()) guarded.lead(true);
+        else {
+            if (route) mission.lead(true);
+            else if (to == null) mission.rest();
+            else mission.lead(!next.isEmpty());
+            guarded.rest();
+        }
+        way.show(next, null, color());
     }
 
     private String sourceName() {
@@ -370,7 +390,7 @@ public final class Rescue implements Feature {
         else if (book.stop() > 0 && settings.get(ROUTE))
             shapes.set(RescueShapes.route(book, settings.get(AHEAD).intValue(), color()));
         else shapes.set(List.of());
-        lead(context.service(PlayerPosition.class).feet().orElse(null));
+        lead();
         Vec3 next = place == null ? book.target() : place.point();
         if (!Objects.equals(next, target)) distance.clear();
         target = next;

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.features.fishing.TrophyCatalog.Fish;
 import java.util.HashMap;
 import java.util.List;
@@ -70,8 +71,13 @@ final class TrophyInventory {
         }
     }
 
+    private boolean npcOnly() {
+        return prices.valuation() == Valuation.NPC;
+    }
+
+    /** What the Magmafish bring, empty when that is unknown. */
     private OptionalDouble coins(long magma) {
-        var price = prices.bazaarSell("MAGMA_FISH");
+        var price = npcOnly() ? prices.worthOf("MAGMA_FISH") : prices.bazaarSell("MAGMA_FISH");
         return price.isPresent() ? OptionalDouble.of(magma * price.getAsDouble()) : OptionalDouble.empty();
     }
 
@@ -80,7 +86,8 @@ final class TrophyInventory {
         int magma = fish.fillet().get(variant.tier().ordinal());
         var keep = book.keep(fish.key());
         var coins = coins(magma);
-        double bin = prices.lowestBin(prices.priceKey(item)).orElse(0);
+        // Without the Auction House there is nothing to sell the fish for.
+        double bin = npcOnly() ? 0 : prices.lowestBin(prices.priceKey(item)).orElse(0);
         boolean sell = keep.isEmpty() && coins.isPresent() && bin * 100 > coins.getAsDouble() * (100 + margin);
         return new Advice(variant, magma, coins, keep, sell ? bin : 0);
     }
