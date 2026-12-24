@@ -13,7 +13,17 @@ import java.util.regex.Pattern;
 /** A view over saved waypoints, in add order on input and numeric order on output. */
 final class RouteBook {
     record Stop(int number, Waypoint waypoint) {}
-    record Route(String key, String name, List<Stop> stops) {}
+    record Route(String key, String name, List<Stop> stops) {
+        /** Saved with best times, so it must be the same after a game restart. A hashCode is not: it covers an enum. */
+        int version() {
+            int version = key.hashCode();
+            for (Stop stop : stops) {
+                Waypoint at = stop.waypoint();
+                for (int part : new int[] {stop.number(), at.x(), at.y(), at.z()}) version = 31 * version + part;
+            }
+            return version;
+        }
+    }
     record Parsed(String key, String name, int number) {}
 
     private static final Pattern NUMBERED = Pattern.compile("(?:(.+?)[\\s#:]+)?([0-9]{1,3})");

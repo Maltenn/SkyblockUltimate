@@ -12,12 +12,26 @@ class RaceBookTest {
     private final Vec3 start = new Vec3(.5, 70, .5);
     private final RouteBook.Route route = RouteBook.from(List.of(
             new Waypoint("Race Test 1", 0, 69, 0, -1), new Waypoint("Race Test 2", 40, 69, 0, -1))).getFirst();
-    private final RaceBook.Best best = new RaceBook.Best(15000, route.hashCode(), Map.of(1, 14500L));
+    private final RaceBook.Best best = new RaceBook.Best(15000, route.version(), Map.of(1, 14500L));
 
     private List<RaceRecorder.Point> points(int step) {
         var recorder = new RaceRecorder();
         for (int i = 0; i <= 5; i++) recorder.sample(new Vec3(i * step, 70, 0), i * 2000, 6);
         return recorder.points();
+    }
+
+    @Test
+    void routeVersionIsTheSameInEveryGame() {
+        int expected = "race test".hashCode();
+        for (int part : new int[] {1, 0, 69, 0, 2, 40, 69, 0}) expected = 31 * expected + part;
+        assertEquals("race test", route.key());
+        assertEquals(expected, route.version(), "saved, so only text and numbers may count");
+        var marked = new RouteBook.Route(route.key(), route.name(), route.stops().stream().map(stop -> {
+            var at = stop.waypoint();
+            return new RouteBook.Stop(stop.number(),
+                    new Waypoint(at.name(), at.x(), at.y(), at.z(), 0xFF00FF00, Waypoint.Mark.BEAM));
+        }).toList());
+        assertEquals(route.version(), marked.version(), "a new look keeps the best splits");
     }
 
     @Test

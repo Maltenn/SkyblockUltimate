@@ -392,7 +392,7 @@ public final class Races implements Feature {
         if (sampling != null) sampling.close();
         route = next;
         book.routeChanged(history.read(historyKey, route));
-        source = route != null && Objects.equals(learned.get(historyKey), route.hashCode()) ? "learned"
+        source = route != null && Objects.equals(learned.get(historyKey), route.version()) ? "learned"
                 : builtIn() ? "built in" : "imported";
         walker = route == null ? null : new RouteWalker(route, rules());
         if (from > 0) walker.aim(from);
@@ -501,7 +501,7 @@ public final class Races implements Feature {
                 waypoints.put(island(), new Waypoint(group + " " + ++number, block.x(), block.y(), block.z(), color));
             }
             route = find();
-            learned.put(historyKey, route.hashCode());
+            learned.put(historyKey, route.version());
             source = "learned";
             walker = null;
         } finally {
