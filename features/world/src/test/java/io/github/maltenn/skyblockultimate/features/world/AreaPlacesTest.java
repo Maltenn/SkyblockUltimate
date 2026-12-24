@@ -310,6 +310,64 @@ class AreaPlacesTest {
         assertEquals(alerts, game.alerts().size());
     }
 
+    /** Walking into another entrance than the one the line leads to is an arrival, not the end of the line without a word. */
+    @Test
+    void anotherEntranceIsAnArrivalToo() {
+        run("mountain");
+        int first = game.services().waypoints().on("hub").getFirst().x();
+        var doors = place("hub", "Mountain").points();
+        int other = doors.getFirst().x() == first ? 1 : 0;
+        feet = at("hub", "Mountain", other);
+        tick(1000);
+        assertEquals(List.of("Arrived · Mountain"), lines);
+        assertEquals("", target());
+        assertTrue(game.services().waypoints().on("hub").isEmpty());
+        // The sidebar says otherwise: this entrance was wrong, not the one the line led to.
+        for (int i = 0; i < 34; i++) tick(1000);
+        String saved = settings.get(LEARNED);
+        assertTrue(saved.contains("hub|Mountain|e " + doors.get(other).x() + " "), saved);
+        assertFalse(saved.contains("e " + first + " "), saved);
+    }
+
+    /** The line can end sixteen blocks early. Stopping there says nothing about the entrance. */
+    @Test
+    void aWideArrivalDoesNotJudgeTheEntrance() {
+        settings.set(GuideLine.RADIUS, 16L);
+        settings.set(LEARNED, "hub|Forest|e -200 74 -20 Village|");
+        Vec3 village = feet;
+        run("forest");
+        feet = new Vec3(-187, 74.5, -19.5);
+        game.ticks(20);
+        assertEquals("", target());
+        for (int i = 0; i < 40; i++) tick(1000);
+        assertTrue(settings.get(LEARNED).contains("hub|Forest|e -200 74 -20 Village|"), settings.get(LEARNED));
+        // Walking on to it does.
+        feet = village;
+        run("forest");
+        feet = new Vec3(-187, 74.5, -19.5);
+        game.ticks(20);
+        feet = new Vec3(-199.5, 74, -19.5);
+        for (int i = 0; i < 40; i++) tick(1000);
+        assertFalse(settings.get(LEARNED).contains("hub|Forest|e -200"), settings.get(LEARNED));
+    }
+
+    /** The message about wrong entrances names the area to forget: a longer name of the player's own stays. */
+    @Test
+    void anExactNameIsThatPlaceAndNoLongerOne() {
+        var doors = new ArrayList<String>();
+        for (Point p : place("hub", "Farm").points()) doors.add(p.encode());
+        settings.set(LEARNED, "hub|Farmhouse|e 20 70 -80 Village|\nhub|Farm|" + String.join(";", doors));
+        assertEquals("Every known entrance of Farm was wrong. Try again: /sbu area forget Farm", error("farm"));
+        assertEquals("", target());
+        assertEquals("All entrances of Farm count again", run("forget farm"));
+        assertEquals("Farm comes with the mod, nothing of yours to forget", run("forget farm"));
+        run("farm");
+        assertEquals("Farm", target());
+        run("farmhouse");
+        assertEquals("Farmhouse", target());
+        assertEquals("Forgot Farmhouse", run("forget farmh"));
+    }
+
     @Test
     void withoutKnownWaysTheStraightLineCounts() {
         settings.set(Setting.toggle("world.walked_paths.enabled", true), false);

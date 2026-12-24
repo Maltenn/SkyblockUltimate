@@ -48,7 +48,14 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private record Wish(Goal goal, long expires) {}
     private static final class Memory { Wish wish; }
     private static final AcrossWarps<Memory> MEMORY = new AcrossWarps<>(Memory::new);
-    private record Check(Goal goal, Point point, long due) {}
+    /** @param there whether the player came close: the line can end sixteen blocks early, which proves nothing */
+    private record Check(Goal goal, Point point, long due, boolean there) {
+        static final double CLOSE = 3;
+
+        Check seen(Vec3 feet) {
+            return there || feet == null || point.distance(feet) > CLOSE ? this : new Check(goal, point, due, true);
+        }
+    }
     /** Entrances compared by the way to them, and the names in a list. */
     private static final int DOORS = 5, SHOWN = 5, NPCS = 3;
     private final List<Check> checks = new ArrayList<>();
@@ -109,7 +116,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         context.on(AreaChanged.class, this::entered);
         context.own(triggers.listen(GuideLine.CLEARED, data -> {
             if (goal != null && goal.named() && "arrived".equals(data.get("reason")) && !goal.is(current()))
-                checks.add(new Check(goal, destination, clock.millis() + 3000));
+                checks.add(new Check(goal, destination, clock.millis() + 3000, false).seen(player.feet().orElse(null)));
             release();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "area", this));
@@ -187,11 +194,12 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (!alpha()) {
             Point point = sampler.sample(island, here, feet, now, forgotten || atlas.names(island).contains(here));
             if (point != null) learn(here, point);
+            checks.replaceAll(check -> check.seen(feet));
             for (int i = checks.size() - 1; i >= 0; i--) {
                 Check check = checks.get(i);
                 if (now < check.due) continue;
                 checks.remove(i);
-                if (!check.goal.is(here) && (check.goal.own() ? atlas.remove(island, check.goal.name(), check.point)
+                if (check.there && !check.goal.is(here) && (check.goal.own() ? atlas.remove(island, check.goal.name(), check.point)
                         : atlas.setAside(island, check.goal.name(), check.point))) changed();
             }
             resume(here, feet, now);
@@ -228,7 +236,13 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             var other = reach.to(feet, point);
             if (other.beats(now) && other.cost() < best.cost()) best = other;
         }
-        if (best != now) guide(goal, best, feet, true, null);
+        if (best == now) return;
+        if (best.point().distance(feet) > settings.get(GuideLine.RADIUS)) guide(goal, best, feet, true, null);
+        else {
+            // Already at another entrance: that is the arrival.
+            destination = best.point();
+            triggers.fire(GuideLine.GUIDED_ARRIVAL, Map.of());
+        }
     }
 
     private void publish(String name, long blocks) {
@@ -356,6 +370,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var found = look(search, new AreaSearch.Query(input, "", false));
         if (found.isEmpty()) found = look(search, AreaSearch.Query.of(input));
         if (found.isEmpty()) throw unknown(search, input);
+        // Not a longer name instead of a place whose every entrance was wrong.
+        if (found.stream().noneMatch(g -> g.same(input)) && search.area(island, input) != null) throw unknown(search, input);
         if (found.size() > 1) throw ambiguous(found);
         Goal next = found.getFirst();
         if (!next.island().equals(island)) return elsewhere(search, next);
@@ -378,6 +394,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     /** Drops what the player taught about a place. What comes with the mod stays, and is trusted again. */
     private String forget(String query) {
         List<String> matches = atlas.find(island, query);
+        // The exact name of a bundled area is that area, not a longer name of the player's own.
+        if (search().area(island, query) != null) {
+            String key = AreaAtlas.fold(query);
+            matches = matches.stream().filter(name -> AreaAtlas.fold(name).equals(key)).toList();
+        }
         if (matches.size() > 1) throw which(matches);
         if (matches.isEmpty()) {
             var place = search().area(island, query);
