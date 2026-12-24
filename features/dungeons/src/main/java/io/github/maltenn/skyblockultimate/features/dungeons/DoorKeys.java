@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -34,6 +35,7 @@ import java.util.Set;
 public final class DoorKeys implements Feature {
     private static final int NEAR = 5;
     public static final Setting<Boolean> DOORS = Setting.toggle("dungeons.door_keys.doors", true);
+    public static final Setting<Boolean> MAP = Setting.toggle("dungeons.door_keys.map", true);
     public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.door_keys.keys", true);
     public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.door_keys.labels", true);
     public static final Setting<Boolean> GUIDE_LINE = Setting.toggle("dungeons.door_keys.guide_line", true);
@@ -49,9 +51,12 @@ public final class DoorKeys implements Feature {
     public static final ValueKey<String> NEAREST_DOOR = ValueKey.of("dungeon.nearest_door", String.class);
     public static final ValueKey<Double> NEAREST_DOOR_DISTANCE = ValueKey.of("dungeon.nearest_door_distance", Double.class);
 
+    public static final ValueKey<Boolean> NEAREST_DOOR_MAP = ValueKey.of("dungeon.nearest_door_map", Boolean.class);
+
     private final RunClock clock = new RunClock();
     private final List<Door> approached = new ArrayList<>();
     private DoorBook book = new DoorBook();
+    private MapDoors far = new MapDoors();
     private KeyLedger ledger = new KeyLedger();
     private List<KeyStand> stands = List.of();
     private boolean finished;
@@ -60,6 +65,7 @@ public final class DoorKeys implements Feature {
     private Subscription polling;
     private Subscription watching;
     private Mobs mobs;
+    private DungeonMaps maps;
     private Scheduler scheduler;
     private Settings settings;
     private Triggers triggers;
@@ -73,10 +79,12 @@ public final class DoorKeys implements Feature {
     private ValuePublisher<Long> known;
     private ValuePublisher<String> nearest;
     private ValuePublisher<Double> distance;
+    private ValuePublisher<Boolean> fromMap;
 
     @Override
     public void activate(FeatureContext context) {
         mobs = context.service(Mobs.class);
+        maps = context.service(DungeonMaps.class);
         scheduler = context.scheduler();
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -89,6 +97,7 @@ public final class DoorKeys implements Feature {
         known = context.own(values.publish(DOORS_KNOWN));
         nearest = context.own(values.publish(NEAREST_DOOR));
         distance = context.own(values.publish(NEAREST_DOOR_DISTANCE));
+        fromMap = context.own(values.publish(NEAREST_DOOR_MAP));
 
         context.own(this::reset);
         context.on(ProfileChanged.class, change -> reset());
@@ -163,12 +172,14 @@ public final class DoorKeys implements Feature {
         known.clear();
         nearest.clear();
         distance.clear();
+        fromMap.clear();
     }
 
     private void reset() {
         stop();
         finished = false;
         book = new DoorBook();
+        far = new MapDoors();
         ledger = new KeyLedger();
         approached.clear();
         wither.clear();
@@ -187,7 +198,9 @@ public final class DoorKeys implements Feature {
         if (watching == null) {
             var demand = mobs.need();
             var blocks = mobs.watchBlocks(Set.of(DoorScan.COAL, DoorScan.RED));
+            var picture = maps.watch();
             watching = () -> {
+                picture.close();
                 blocks.close();
                 demand.close();
             };
@@ -195,29 +208,36 @@ public final class DoorKeys implements Feature {
         var player = mobs.player().orElse(null);
         if (player == null) return;
         boolean available = mobs.blocksAvailable();
+        far.update(settings.get(MAP) && maps.available() ? maps.latest().orElse(null) : null,
+                clock.floor(), player);
         if (fresh) {
             fresh = false;
             book.update(available ? DoorScan.find(mobs.blocks()) : List.of(), player, available);
+            if (available) far.scanned(mobs.blocks(), player);
             stands = KeyStands.find(mobs.nameTags());
         }
-        var guide = new DoorGuide(available ? book.locked() : List.of(), stands, ledger.witherKeys(),
+        var near = available ? book.locked() : List.<Door>of();
+        var guide = new DoorGuide(near, far.beyond(near), stands, ledger.witherKeys(),
                 ledger.bloodKey(), player, options(), finished);
         if (guide.equals(previous) && previousAvailable == available) return;
         previousAvailable = available;
         previous = guide;
         draw(guide.shapes());
         step.set(guide.step());
-        if (available) known.set((long) guide.doors().size());
+        var doors = guide.doors();
+        if (available || !doors.isEmpty()) known.set((long) doors.size());
         else known.clear();
-        if (guide.doors().isEmpty()) {
+        if (doors.isEmpty()) {
             nearest.clear();
             distance.clear();
+            fromMap.clear();
             return;
         }
-        Door closest = book.nearest(player).orElseThrow();
+        Door closest = doors.stream().min(DoorBook.byDistance(player)).orElseThrow();
         nearest.set(name(closest.kind()));
         distance.set(Math.round(10 * player.distanceTo(closest.box().center())) / 10.0);
-        for (Door door : guide.doors()) {
+        fromMap.set(guide.mapped().contains(closest));
+        for (Door door : guide.scanned()) {
             if (player.distanceTo(door.box().center()) <= NEAR && approached.stream().noneMatch(door::overlaps)) {
                 approached.add(door);
                 triggers.fire(Id.of("dungeon.door_near"), Map.of("door", name(door.kind()),

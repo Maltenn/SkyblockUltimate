@@ -1190,7 +1190,7 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,
-`dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
+`dungeon.nearest_door`, `dungeon.nearest_door_distance` and `dungeon.nearest_door_map`. Rules can use
 `dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
 
 [Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`

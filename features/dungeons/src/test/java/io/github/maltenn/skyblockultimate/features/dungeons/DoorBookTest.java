@@ -53,6 +53,6 @@ class DoorBookTest {
         book.update(IntStream.rangeClosed(0, 32).mapToObj(i -> door(64 - i * 2)).toList(), here, true);
         assertEquals(32, book.locked().size());
         assertFalse(book.locked().contains(door(64)));
-        assertEquals(door(0), book.nearest(here).orElseThrow());
+        assertEquals(door(0), book.locked().stream().min(DoorBook.byDistance(here)).orElseThrow());
     }
 }
