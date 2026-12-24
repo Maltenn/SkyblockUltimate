@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
@@ -134,6 +135,7 @@ public final class WorldShapeRenderer {
             if (!drawAnywhere && !active.getAsBoolean()) {
                 return;
             }
+            shapes.setSafeColors(theme.get().safeColors());
             List<WorldShapeRegistry.Tagged> all = shapes.tagged();
             if (all.isEmpty()) {
                 return;
@@ -222,6 +224,11 @@ public final class WorldShapeRenderer {
         out.addText(at, text, style);
     }
 
+    /** Reduced motion shows a mark where it is going instead of on its way there. */
+    private static Box at(Shape.Slide slide) {
+        return HudHost.calm() ? slide.to() : slide.at(System.currentTimeMillis());
+    }
+
     private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
@@ -230,7 +237,7 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
                 onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
             }
-            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+            case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing);
             case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
@@ -364,7 +371,7 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(stroke, width);
                 onTop(Gizmos.cuboid(aabb(box), style), target == null && MarkerMath.throughWalls(look, o.throughWalls()));
             }
-            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+            case Shape.Slide s -> draw(new Shape.Outline(at(s), s.argb(), s.filled(), false),
                     camera, facing, look, target);
             case Shape.Beam b -> {
                 var base = b.base();
