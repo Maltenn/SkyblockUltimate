@@ -53,6 +53,7 @@
 | Share codes and widget editor: [core](../2026-12-24/r27-core.md), [areas, Diana gear](../2026-12-24/r27-world.md), [dungeon doors, Goldor, gems](../2026-12-24/r27-mines.md) | PRs 1332, 1333, 1336 |
 | [Events, profile prices, one guide line](../2026-12-24/r28-events.md) | PRs 1343, 1344, 1346 |
 | [One guide line across all areas](../2026-12-24/r29-one-line.md) | PR 1348 |
+| [Dungeon speedrun roles, own kills, sale fees](../2026-12-24/r30-roles.md) | PRs 1355, 1357, 1359, 1361, 1364, 1366 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before

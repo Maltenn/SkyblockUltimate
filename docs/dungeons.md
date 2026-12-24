@@ -97,13 +97,15 @@ A second player of a class gets `near`. Alone you rush. Everybody with the mod s
 the main path. What hangs off it is a branch. Locked doors are not walked through. A branch with a teammate in it comes
 last. A chosen room stays chosen until it is done, a Quiz comes first, and a cleared room you leave for 8 seconds is
 taken as skipped. Secrets are asked for only while they still raise the score. At the target score everybody but the
-Blood player is sent to Blood. A room nobody opened is called "next room", never named.
+Blood player is sent to Blood. With `dungeons.copilot.score_check` off, the way is the boss once Blood is done. A room nobody opened is called "next room", never named.
 
 The line shows only while the map and the ground agree on your room, and the line of
-[door keys](#doors-and-keys-dungeonsdoor_keys-372) rests meanwhile. Without the dungeon map the Next card works as before.
+[door keys](#doors-and-keys-dungeonsdoor_keys-372) rests meanwhile. A line you asked for by name (`/sbu line`, `/sbu area`) goes before it. Without the dungeon map the Next card works as before.
 
 **Floor VII and M7** (`boss_jobs`): one line for your class in Maxor and Storm, your own terminal, lever or device while
 it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names a job, nothing shows.
+
+`/sbu role` works on every island, so a party can settle it before the run.
 
 Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
 

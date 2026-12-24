@@ -856,6 +856,7 @@ public final class MobState implements Mobs {
             (Facts.SeenEntity.DEAD.equals(entity.kind()) ? dead : present).add(entity.id());
         }
         var player = new Vec3(seen.x(), seen.y(), seen.z());
+        HashSet<Integer> tagged = null;
         for (Mob mob : previous) {
             // Only bodies. A tag can linger after death or change id when it attaches to a body.
             if (mob.box().isEmpty() || present.contains(mob.id())) {
@@ -868,7 +869,11 @@ public final class MobState implements Mobs {
                 var death = new MobDied(mob.id(), mob.name(), mob.maxHealth(), mob.lines(),
                         credits.hit(mob.id()), dead.contains(mob.id()));
                 events.post(death);
-                credits.died(death, mob.position(), seen);
+                if (tagged == null) {
+                    tagged = new HashSet<>();
+                    for (Mob other : nearby) if (other.maxHealth().isPresent()) tagged.add(other.id());
+                }
+                credits.died(death, mob.position(), seen, tagged);
             }
         }
     }

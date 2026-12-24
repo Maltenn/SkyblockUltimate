@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -48,10 +49,11 @@ final class KillCredits {
         return hits.containsKey(id);
     }
 
-    void died(MobDied death, Vec3 place, Facts.Entities seen) {
+    /** @param mobs ids of the bodies with a health tag: Goblins and other mobs with a player's shape take no credit */
+    void died(MobDied death, Vec3 place, Facts.Entities seen, Set<Integer> mobs) {
         if (hits.remove(death.id()) != null) {
             credit.accept(new KillCredited(death, KillCredited.Proof.HIT));
-        } else if (closest(place, seen)) {
+        } else if (closest(place, seen, mobs)) {
             // Long arithmetic: xpRead starts at the smallest int.
             if ((long) read - xpRead <= XP_BEFORE) {
                 credit.accept(new KillCredited(death, KillCredited.Proof.COMBAT_XP));
@@ -76,11 +78,11 @@ final class KillCredits {
         read = 0;
     }
 
-    private static boolean closest(Vec3 place, Facts.Entities seen) {
+    private static boolean closest(Vec3 place, Facts.Entities seen, Set<Integer> mobs) {
         double mine = place.distanceTo(new Vec3(seen.x(), seen.y(), seen.z()));
         if (mine > RANGE) return false;
         for (var other : seen.entities()) {
-            if (Facts.SeenEntity.PLAYER.equals(other.kind())
+            if (Facts.SeenEntity.PLAYER.equals(other.kind()) && !mobs.contains(other.id())
                     && place.distanceTo(new Vec3(other.x(), other.y(), other.z())) < mine) {
                 return false;
             }

@@ -3,7 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
@@ -12,9 +12,10 @@ import java.util.*;
 
 /**
  * The job the player picked, or the usual one of their class, as the next room and the doors on the way there. The words
- * go on the Next card ({@link DungeonCopilot}), the target on the dungeon map ({@link DungeonMap}).
+ * go on the Next card ({@link DungeonCopilot}), the target on the dungeon map ({@link DungeonMap}). It runs on every
+ * island only for its command: the party agrees on the roles before the run starts.
  */
-@RegisterFeature(id = "dungeons.roles", islands = {"dungeon"})
+@RegisterFeature(id = "dungeons.roles")
 public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private static final String ID = "dungeons.roles";
     private static final String AUTO = "auto";
@@ -38,6 +39,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     private Values values;
     private InstantSource clock;
     private PlayerPosition player;
+    private GuideLines lines;
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private Output<String> role, job;
@@ -71,6 +73,7 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
         player = context.service(PlayerPosition.class);
+        lines = context.service(GuideLines.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         role = new Output<>(context, CURRENT);
         job = new Output<>(context, JOB);
@@ -89,7 +92,10 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
             if (server != null && !server.equals(id)) reset();
             server = id;
         })));
-        context.own(settings.onChange(ROLE, _ -> planner.reset()));
+        context.own(settings.onChange(ROLE, _ -> {
+            planner.reset();
+            planned = null;
+        }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "role", this));
         context.scheduler().every(4, this::update);
     }
@@ -101,6 +107,13 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
     }
 
     private void update() {
+        if (!values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("dungeon")) {
+            role.set(null);
+            job.set(null);
+            task.set(null);
+            show(null, null);
+            return;
+        }
         var team = values.get(MapMarks.ROSTER).map(MapMarks.Roster::mates).orElse(List.of());
         var self = team.stream().filter(TeamBook.Mate::self).findFirst().orElse(null);
         String floor = values.get(DungeonRun.FLOOR).orElse("");
@@ -141,7 +154,9 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
                 values.get(DoorKeys.WITHER_KEYS).orElse(0L) > 0 || values.get(DoorKeys.BLOOD_KEY).orElse(false),
                 doorman, opened ? clock.millis() - openedAt : -1, cleared,
                 values.get(DungeonRun.SECRETS_NEEDED).orElse(1L) > 0,
-                values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE));
+                values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE)
+                        // Who does not want to hear what the score lacks goes in once Blood is done, as without a role.
+                        || cleared && !settings.get(DungeonCopilot.SCORE_CHECK));
     }
 
     private void show(RoleStep next, RolePlanner.View view) {
@@ -149,11 +164,13 @@ public final class SpeedrunRoles implements Feature, ModCommands.Command {
         step.set(next);
         boolean away = next != null && !next.route().isEmpty();
         mark.set(away && settings.get(MAP_MARK) ? next.tile() : null);
-        var lines = away && settings.get(LINE) ? way(next, view) : List.<Shape>of();
-        line.set(lines.isEmpty() ? null : true);
-        if (lines.equals(drawn)) return;
-        drawn = lines;
-        shapes.set(lines);
+        var way = away && settings.get(LINE) ? way(next, view) : List.<Shape>of();
+        line.set(way.isEmpty() ? null : true);
+        // A line the player asked for by name goes first. The words and the mark on the map stay.
+        if (lines.outranked(GuideLines.Rank.SEARCH)) way = List.of();
+        if (way.equals(drawn)) return;
+        drawn = way;
+        shapes.set(way);
     }
 
     /** From door to door, only while the map and the ground agree on the room the player is in. */

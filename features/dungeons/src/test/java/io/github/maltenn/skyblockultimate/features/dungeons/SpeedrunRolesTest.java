@@ -137,6 +137,66 @@ class SpeedrunRolesTest {
         assertEquals(0, lines());
     }
 
+    /** The party agrees on roles before anybody is in the dungeon. */
+    @Test void aRoleCanBePickedOutsideADungeon() {
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "dungeon_hub", null));
+        wait(5);
+        assertEquals("Role: Doors. " + SpeedrunRole.DOOR.job + ".", command("door"));
+        assertEquals("Role: Doors. " + SpeedrunRole.DOOR.job + ".", command(""));
+        assertTrue(values.get(SpeedrunRoles.CURRENT).isEmpty());
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "dungeon", null));
+        team("Archer");
+        board("5s");
+        in(1, IN_ONE);
+        assertEquals("Wait at the Wither door", next());
+    }
+
+    /** Nothing of the old role is left, also while the map puts the player between two rooms. */
+    @Test void aNewRoleDropsTheOldStep() {
+        team("Archer");
+        board("5s");
+        in(1, IN_ONE);
+        assertEquals("Clear this room for the key", next());
+        // A step into the room nobody has opened yet.
+        in(2, new Vec3(-121, 70, -185));
+        assertEquals("Clear this room for the key", next(), "between two rooms the step holds");
+        command("small");
+        wait(50);
+        assertNotEquals("Clear this room for the key", next());
+    }
+
+    /** With the score check off nobody is kept in the dungeon once Blood is done, with a role or without. */
+    @Test void withoutTheScoreCheckBloodDoneMeansTheBoss() {
+        settings.set(DungeonCopilot.PUZZLES, false);
+        team("Berserk");
+        board("5s");
+        in(1, IN_ONE);
+        assertEquals("Clear this room", next());
+        game.accept(chat(DungeonCallouts.BLOOD_DONE.examples().getFirst()));
+        wait(50);
+        assertEquals("Clear this room", next(), "the score still lacks something");
+        settings.set(DungeonCopilot.SCORE_CHECK, false);
+        wait(50);
+        assertEquals("Enter the boss", next());
+    }
+
+    /** One line at a time: the one the player asked for by name. The door guide does not step in meanwhile. */
+    @Test void theLineWaitsForOneThePlayerAskedFor() {
+        team("Archer");
+        board("5s");
+        in(0, IN_ZERO);
+        assertEquals(1, lines());
+        var asked = game.kernel().services().get(GuideLines.class).join(Id.of("test.asked"), GuideLines.Rank.ASKED, () -> {});
+        asked.lead(true);
+        wait(5);
+        assertEquals(0, lines());
+        assertEquals("Key room: next", next());
+        assertTrue(values.get(SpeedrunRoles.MARK).isPresent());
+        asked.close();
+        wait(5);
+        assertEquals(1, lines());
+    }
+
     private String command(String input) {
         return game.services().modCommands().run("role " + input).text();
     }
