@@ -244,6 +244,22 @@ ui("an update that did not arrive is told, and the game runs", { notUpdated: "so
   assert.match(await text("#result"), /^Playing without the update\. sodium: Can't reach cdn\.modrinth\.com/);
 });
 
+ui("an update during Play or Repair reaches the Mods page", {}, async ({ page, text, set, settle }) => {
+  assert.equal(await text("#mods-count"), "3 on");
+  await set({ files: [["skyblockultimate", "mod"], ["fabric-api", "dependency"], ["sodium", "performance"], ["krypton", "performance"], ["iris", "performance", false]] });
+  await page.click("#play");
+  await settle();
+  assert.equal(await text("#mods-count"), "4 on");
+  // A server that is down afterwards does not take the list away.
+  await set({ running: false, fail: { load_manifest: "Can't reach github.com." } });
+  await page.evaluate(() => window.backend.emit("game-exit", { code: 0, diagnosis: null }));
+  await settle();
+  await page.click("#play");
+  await settle();
+  await page.click("#mods");
+  assert.match(await text("#files"), /Krypton/);
+});
+
 ui("a second click while the browser is open asks for the same page again", { account: null, hold: { sign_in_microsoft: true } }, async ({ page, text, count, go, settle }) => {
   await page.dblclick(PLAY);
   await settle();

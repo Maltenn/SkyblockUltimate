@@ -309,12 +309,14 @@ function fileRow(f) {
 }
 
 let loading = false;
-async function loadContent() {
-  if (content || loading) return;
+/** `again` after an update: the list may have changed since the launcher opened. */
+async function loadContent(again = false) {
+  if ((content && !again) || loading) return;
   loading = true;
   const list = $("files");
   try {
     const m = await invoke("load_manifest");
+    if (content && JSON.stringify(content) === JSON.stringify(m.files)) return;
     content = m.files;
     $("content-hint").textContent = `Minecraft ${m.minecraft}`;
     countMods();
@@ -328,6 +330,7 @@ async function loadContent() {
       list.append(head, ...files.map(fileRow));
     }
   } catch (e) {
+    if (content) return; // the list shown is still right
     $("content-hint").textContent = "";
     const empty = document.createElement("li");
     empty.className = "empty";
@@ -463,7 +466,7 @@ $("repair").addEventListener("click", async () => {
   } finally {
     busy = "";
     await refresh();
-    loadContent();
+    loadContent(true);
   }
 });
 $("folder").addEventListener("click", () => invoke("open_folder").catch(fail));
@@ -509,7 +512,7 @@ $("play").addEventListener("click", async () => {
     busy = "";
     $("progress").hidden = true;
     await refresh();
-    loadContent();
+    loadContent(true);
   }
 });
 
