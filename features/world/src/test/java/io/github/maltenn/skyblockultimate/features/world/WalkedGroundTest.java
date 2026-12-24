@@ -147,6 +147,18 @@ class WalkedGroundTest {
     }
 
     @Test
+    void waysThatComeLaterReachAPlayerWhoStandsStill() {
+        paths("forget");
+        game.kernel().settings().set(WalkedGround.MAPPED, false);
+        line("85 72 -152 farms");
+        game.ticks(20);
+        assertEquals(1, lines().size());
+        game.kernel().settings().set(WalkedGround.MAPPED, true);
+        game.ticks(20);
+        assertTrue(lines().size() > 20, "" + lines());
+    }
+
+    @Test
     void aWarpKeepsWhatWasLearned() {
         game.warp("mini7G", "garden", "Lemon", "1");
         assertEquals("Paths are not kept here", paths(""));
