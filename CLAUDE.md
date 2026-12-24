@@ -167,6 +167,9 @@ Read the last one before picking up anything the other side started.
   Menu focus lists, and known head skins (`HeadSkins` in `features/combat`). Before a feature waits for a recorded skin or table, look in SkyHanni-REPO's `constants/`.
 - **Batch #1332 (2026-12-24):** `/sbu area` on the Safari and Lotus Atoll, the edge of a deployable's reach (off by default) and its mana bonus, and
   Hypixel's own item flags in `ItemUpgrades` (`auctionable`, `tradeable`, `salvageable`, `soulbound`): ask those before a bundled list, and never for `ENCHANTED_BOOK` or `ATTRIBUTE_SHARD`.
+- **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and one guide line at a time: a guide that draws a line waits
+  while `world.guide_line_active` is true (`Lead.pause` keeps its round, its marks stay). `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
+  Before a constant or an owner is guessed, look in the live recordings: they settled both here.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
