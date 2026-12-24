@@ -6053,7 +6053,8 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
-            "Type /sbu area icy and walk there"
+            "Type /sbu area icy and walk there",
+            "Type /sbu area safari bell, visit two bells"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -6063,6 +6064,8 @@
             "Marked places are where he could hide; note where he was",
             "The line to the next place can be walked",
             "Note whether the sidebar names the biomes",
+            "One small line per bell, then on to the next",
+            "Ring a bell and note any chat line",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],

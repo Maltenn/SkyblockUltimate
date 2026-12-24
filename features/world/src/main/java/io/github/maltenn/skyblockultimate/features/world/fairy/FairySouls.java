@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.features.world.GuideLine;
 import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.time.InstantSource;
@@ -210,6 +211,7 @@ public final class FairySouls implements Feature {
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
         context.own(values.observe(SkyblockValues.FAIRY_SOULS, value -> value.ifPresent(this::tab)));
         context.own(values.observe(HIDEYHO, ignored -> refresh(false)));
+        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh(true)));
         context.on(MenuChanged.class, change -> {
             if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
         });
@@ -347,6 +349,8 @@ public final class FairySouls implements Feature {
         missing.set((long) left);
         overall.set(book.overall());
         var known = book.known(island);
+        // A line the player asked for: the marks stay, ours waits.
+        boolean waits = values.get(GuideLine.ACTIVE).orElse(false);
         if (feet == null) {
             shapes.clear();
             origin = null;
@@ -355,8 +359,11 @@ public final class FairySouls implements Feature {
         } else {
             boolean moved = origin == null || origin.distanceTo(feet) >= 24;
             List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
-            Pos target = lead.choose(feet, ahead, moved);
-            if (origin == null || moved && !lead.held() || round != lead.round()
+            Pos target = waits ? lead.pause(feet, ahead) : lead.choose(feet, ahead, moved);
+            if (waits) {
+                origin = null;
+                route = target == null ? List.of() : List.of(target);
+            } else if (origin == null || moved && !lead.held() || round != lead.round()
                     || !Objects.equals(target, route.isEmpty() ? null : route.getFirst())) {
                 origin = feet;
                 round = lead.round();
@@ -369,7 +376,7 @@ public final class FairySouls implements Feature {
                 var way = lead.follow(feet, settings.get(ROUTE));
                 shapes.marks(values.get(SkyblockValues.ISLAND).orElse(island), feet,
                         left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points, known, lead.held() ? target : null, force);
-                shapes.line(feet, route, way, force);
+                shapes.line(feet, waits ? List.of() : route, way, force);
             }
         }
         Long meters = null;

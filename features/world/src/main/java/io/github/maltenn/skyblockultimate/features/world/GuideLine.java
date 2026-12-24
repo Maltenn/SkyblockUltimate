@@ -40,7 +40,8 @@ public final class GuideLine implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<Boolean> FOLLOW = Setting.toggle(PREFIX + "follow_chat", false);
 
-    static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.guide_line_active", Boolean.class);
+    /** Also stays true while one line replaces another. The guides to collectibles draw no line of their own meanwhile. */
+    public static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.guide_line_active", Boolean.class);
     static final ValueKey<String> TARGET = ValueKey.of("world.guide_line_target", String.class);
     static final ValueKey<String> NAME = ValueKey.of("world.guide_line_name", String.class);
     static final ValueKey<Long> DISTANCE = ValueKey.of("world.guide_line_distance", Long.class);
@@ -178,6 +179,7 @@ public final class GuideLine implements Feature {
         clear("replaced");
         var next = new GuideLineTrack(target, clock.millis());
         if (feet != null && next.distance(feet) <= settings.get(RADIUS)) {
+            active.set(false);
             if (quiet) return;
             if (!source.equals("chat")) reply("Already there");
             return;
@@ -236,13 +238,15 @@ public final class GuideLine implements Feature {
     }
 
     private void checkArrival(Target target, double d, long radius) {
+        var arrived = track;
         if (track.reached(d, radius)) {
             if (settings.get(NOTIFY) && !silent) alerts.line("Arrived · " + target.label(), 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(REACHED, Map.of("x", target.x(), "y", target.y().orElse(-1), "z", target.z(),
                     "name", target.name(), "seconds", Math.max(0, clock.millis() - track.started) / 1000));
         }
-        if (d <= radius && settings.get(CLEAR)) clear("arrived");
+        // Who heard of the arrival may have led on already.
+        if (track == arrived && d <= radius && settings.get(CLEAR)) clear("arrived");
     }
 
     private void publishEta(long next) {
@@ -289,7 +293,7 @@ public final class GuideLine implements Feature {
         metres = seconds = -1;
         track = null;
         silent = false;
-        active.set(false);
+        if (!reason.equals("replaced")) active.set(false);
         coordinates.clear();
         name.clear();
         bearing.clear();

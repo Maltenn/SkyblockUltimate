@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world.collect;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -25,6 +26,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,11 +35,13 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The three collectible guides over the ways that come with the mod, as a player meets them on the first visit. */
 class CollectorWaysTest {
-    private static final int RELIC = 0xFFFF9F6B, FAIRY = 0xFFE08CFF, ENIGMA = 0xFFBB9AF7;
+    private static final int RELIC = 0xFFFF9F6B, FAIRY = 0xFFE08CFF, ENIGMA = 0xFFBB9AF7, HAND = 0xFF7AA2F7;
     private static final Vec3 DEN = new Vec3(-237.5, 50, -239.5), HUB = new Vec3(.5, 77, -1.5), WOODS = new Vec3(-44.5, 122, 69.5);
     /** The stretch to a way and 48 places of it: its end is not drawn yet. */
     private static final int LONG = 48;
     private static final Setting<Boolean> PATHS = Setting.toggle("world.walked_paths.enabled", true);
+
+    private static final Setting<Boolean> FOLLOW = Setting.toggle("world.guide_line.follow_chat", false);
 
     private ReplayHarness game;
     private Settings settings;
@@ -319,7 +323,140 @@ assertTrue(nearer > 0, "the Den has detours past other relics");
         switchOff("world.fairy_souls", FAIRY);
     }
 
-        /** Ways are kept where souls are, under Hypixel's own names. */
+    private void command(String text) {
+        var triggers = game.services().triggers();
+        if (text.startsWith("area ")) assertTrue(game.services().modCommands().run(text).done(), text);
+        else triggers.fire(Id.of("world.guide_line_command"), Map.of("text", text));
+    }
+
+    private List<Shape> labels(int color) {
+        return shapes().stream().filter(s -> s instanceof Shape.Label l && same(l.argb(), color)).toList();
+    }
+
+    /** One hunt, and lines the player asks for in between. */
+    private void oneLine(int color, String mode, Vec3 start) {
+        assertWay(color);
+        var way = lines(color);
+        var marks = labels(color);
+        assertFalse(marks.isEmpty());
+        int far = (int) feet.x() + 30, x = (int) feet.x(), y = (int) feet.y(), z = (int) feet.z();
+        String there = far + " " + y + " " + z;
+
+        // Hunt, then a line, and another one. Off brings the same way back at once.
+        command(there + " Mine");
+        assertEquals(List.of(), lines(color));
+        assertFalse(lines(HAND).isEmpty());
+        assertEquals(marks.size(), labels(color).size(), "the marks stay");
+        game.ticks(40);
+        assertEquals(List.of(), lines(color));
+        command((far + 5) + " " + z);
+        assertEquals(List.of(), lines(color));
+        command("off");
+        assertEquals(List.of(), lines(HAND));
+        assertEquals(way, lines(color));
+
+        // The line ends by arrival, and the hunt leads on from there.
+        Vec3 along = ((Shape.Line) way.get(8)).to();
+        command((int) Math.floor(along.x()) + " " + (int) Math.floor(along.y() - .6) + " " + (int) Math.floor(along.z()));
+        assertFalse(lines(HAND).isEmpty());
+        feet = along.add(0, -.6, 0);
+        game.ticks(1);
+        assertEquals(List.of(), lines(HAND));
+        game.ticks(40);
+        // Close to the first soul of the Hub little of the way is left.
+        assertFalse(lines(color).isEmpty());
+        assertTrue(((Shape.Guide) lines(color).getFirst()).to().distanceTo(feet) < 5, "from here");
+        feet = start;
+        game.ticks(40);
+
+        // Line, then hunt: a warp ends the line, not the hunt.
+        command(there);
+        game.ticks(20);
+        warp(mode, start);
+        assertEquals(List.of(), lines(HAND));
+        assertWay(color);
+
+        // Without the guide line feature nothing waits.
+        command(there);
+        assertEquals(List.of(), lines(color));
+        var feature = Setting.toggle("world.guide_line.enabled", true);
+        settings.set(feature, false);
+        game.kernel().features().refresh();
+        assertWay(color);
+        settings.set(feature, true);
+        game.kernel().features().refresh();
+        assertWay(color);
+
+        // The hunt restarts under a line and does not draw.
+        command(there);
+        warp("garden", start);
+        settings.set(FOLLOW, true);
+        warp(mode, start);
+        assertWay(color);
+        chat("Party > Bob: " + far + " " + y + " " + z);
+        assertFalse(lines(HAND).isEmpty(), "a line from chat is asked for too");
+        assertEquals(List.of(), lines(color));
+        command("off");
+        assertWay(color);
+    }
+
+    @Test
+    void oneLineAtATimeForRelics() {
+        relics();
+        oneLine(RELIC, "combat_1", DEN);
+        Double away = game.kernel().services().get(Values.class).get(ValueKey.of("world.relic_nearest_distance", Double.class)).orElseThrow();
+        command("area arachne's sanctuary");
+        assertEquals(List.of(), lines(RELIC));
+        assertTrue(game.kernel().services().get(Values.class).get(ValueKey.of("world.relic_nearest_distance", Double.class)).orElseThrow() <= away);
+        // A find still counts while the other line leads.
+        chat("+10,000 Coins! (2/28 Relics)");
+        game.ticks(20);
+        assertEquals(List.of(), lines(RELIC));
+        assertEquals(2L, game.kernel().services().get(Values.class).get(ValueKey.of("world.relics_found", Long.class)).orElseThrow());
+        command("off");
+        assertWay(RELIC);
+    }
+
+    @Test
+    void oneLineAtATimeForEnigmaSouls() {
+        enigma();
+        oneLine(ENIGMA, "rift", WOODS);
+    }
+
+    @Test
+    void oneLineAtATimeForFairySouls() throws Exception {
+        fairySouls();
+        oneLine(FAIRY, "hub", HUB);
+        // Line first, then the hunt begins: the marks come, the line waits.
+        settings.set(Setting.toggle("world.fairy_souls.enabled", true), false);
+        game.kernel().features().refresh();
+        command("area bank");
+        settings.set(Setting.toggle("world.fairy_souls.enabled", true), true);
+        game.kernel().features().refresh();
+        menu("Fairy Souls Guide", "Hub", "Fairy Souls: 0/81");
+        game.ticks(20);
+        assertFalse(labels(FAIRY).isEmpty());
+        assertEquals(List.of(), lines(FAIRY));
+        // Walking past souls: the nearest is marked, though no line leads there.
+        settings.set(FairySouls.MAX_MARKERS, 1L);
+        var mark = labels(FAIRY);
+        feet = feet.add(120, 0, 60);
+        game.ticks(20);
+        assertNotEquals(mark, labels(FAIRY));
+        command("off");
+        assertFalse(lines(FAIRY).isEmpty());
+        // Straight lines wait as well.
+        settings.set(PATHS, false);
+        game.kernel().features().refresh();
+        game.ticks(20);
+        assertEquals(1, lines(FAIRY).size());
+        command("area bank");
+        assertEquals(List.of(), lines(FAIRY));
+        command("off");
+        assertEquals(1, lines(FAIRY).size());
+    }
+
+    /** Ways are kept where souls are, under Hypixel's own names. */
     @Test
     void whereWaysAreKept() {
         for (String mode : List.of("hub", "farming_1", "mining_1", "mining_2", "mining_3", "combat_1", "combat_3", "crimson_isle",

@@ -78,6 +78,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private String island, mode, saved, closest;
     private Goal goal;
     private AreaReach reach;
+    /** While several things of one name are visited in turn. */
+    private AreaRound round;
+    private Subscription steps;
     private Point destination;
     private long metres = -1, nextSave;
     private boolean dirty, forgotten;
@@ -119,6 +122,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 checks.add(new Check(goal, destination, clock.millis() + 3000, false).seen(player.feet().orElse(null)));
             release();
         }));
+        // The line is still there now: leading on replaces it, so no other guide draws in between.
+        context.own(triggers.listen(GuideLine.REACHED, ignored -> {
+            if (round != null) player.feet().ifPresent(feet -> advance(feet, null));
+        }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "area", this));
         context.own(() -> {
             release();
@@ -138,7 +145,14 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         publish(null, -1);
     }
 
+    private void endRound() {
+        if (steps != null) steps.close();
+        steps = null;
+        round = null;
+    }
+
     private void release() {
+        endRound();
         if (marker != null) marker.close();
         marker = null;
         goal = null;
@@ -219,7 +233,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             }
         }
         publish(name, name == null ? -1 : Math.round(best));
-        if (goal != null && feet != null) closer(feet);
+        if (goal == null || feet == null) return;
+        if (round != null) advance(feet, destination);
+        else if (!goal.each()) closer(feet);
     }
 
     /** Another entrance can become the closer one on the way, and after a warp the ways load late. */
@@ -237,7 +253,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             if (other.beats(now) && other.cost() < best.cost()) best = other;
         }
         if (best == now) return;
-        if (best.point().distance(feet) > settings.get(GuideLine.RADIUS)) guide(goal, best, feet, true, null);
+        if (best.point().distance(feet) > settings.get(GuideLine.RADIUS)) guide(goal, best.point(), feet, true, null);
         else {
             // Already at another entrance: that is the arrival.
             destination = best.point();
@@ -268,12 +284,50 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (!wish.goal.island().equals(island) || here.isEmpty() || here.equalsIgnoreCase("None") || feet == null) return;
         memory.wish = null;
         if (wish.goal.is(here) || !settings.get(LINE)) return;
-        var best = new AreaReach(paths).best(feet, search().points(wish.goal), DOORS);
-        if (best != null) guide(wish.goal, best, feet, false, "arrived_by_warp");
+        begin(wish.goal, feet, "arrived_by_warp");
     }
 
-    private void guide(Goal next, Reach to, Vec3 feet, boolean quiet, String source) {
-        Point p = to.point();
+    private void begin(Goal next, Vec3 feet, String source) {
+        var points = search().points(next);
+        if (points.isEmpty()) return;
+        if (next.each()) {
+            var all = new AreaRound(next, points, paths, settings);
+            pass(all, feet, null);
+            lead(all, feet, source);
+        } else guide(next, new AreaReach(paths).best(feet, points, DOORS).point(), feet, false, source);
+    }
+
+    /** @param source null when the round goes on */
+    private void lead(AreaRound all, Vec3 feet, String source) {
+        Point to = all.next(feet);
+        if (to == null || source == null && to.equals(destination)) return;
+        guide(all.goal, to, feet, source == null, source);
+        if (goal == null) return;
+        round = all;
+        steps = context.scheduler().every(10, () -> player.feet().ifPresent(this::step));
+    }
+
+    /** Also while the player stands still: ways load in the background. */
+    private void step(Vec3 feet) {
+        round.follow(feet);
+        if (pass(round, feet, destination) || round.news()) advance(feet, destination);
+    }
+
+    /** @param led where the line leads, or null when that place was reached */
+    private void advance(Vec3 feet, Point led) {
+        pass(round, feet, led);
+        if (round.left() == 0) endRound();
+        else lead(round, feet, null);
+    }
+
+    private boolean pass(AreaRound all, Vec3 feet, Point led) {
+        if (!all.pass(feet, settings.get(GuideLine.RADIUS), led)) return false;
+        if (settings.get(GuideLine.NOTIFY)) alerts.line(all.goal.name() + (all.left() == 0
+                ? " · all " + all.total + " visited" : " " + all.visited() + " of " + all.total), 2);
+        return true;
+    }
+
+    private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source) {
         String name = next.name();
         // Replacing a line synchronously clears its old marker and target.
         triggers.fire(GuideLine.GUIDE, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "name", name, "quiet", quiet,
@@ -325,7 +379,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var parts = new ArrayList<String>();
         if (goal != null) {
             var to = reach.to(feet, destination);
-            parts.add("To " + goal.name() + " · " + metres(to));
+            parts.add("To " + goal.name() + " · " + metres(to)
+                    + (round == null ? "" : " · " + round.visited() + " of " + round.total + " visited"));
         }
         parts.addAll(nearest(near(search, goals, feet, true), feet, SHOWN));
         var npcs = nearest(near(search, goals, feet, false), feet, NPCS);
@@ -378,7 +433,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (next.is(here)) return "You are in " + next.name();
         requireLine();
         Vec3 feet = position();
-        guide(next, new AreaReach(paths).best(feet, search.points(next), DOORS), feet, false, "command");
+        begin(next, feet, "command");
+        if (round != null) return "All " + round.total + ", one after the other. /sbu area off ends it";
         return search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
     }
 

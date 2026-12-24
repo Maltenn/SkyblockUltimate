@@ -210,6 +210,34 @@ class GuideLineTest {
         assertEquals("island", events.getLast());
     }
 
+    /** Who waits for this line does not begin and stop again while one replaces another. */
+    @Test
+    void replacingKeepsTheLineActive() {
+        var seen = new ArrayList<Boolean>();
+        values.observe(ACTIVE, next -> seen.add(next.orElse(null)));
+        command("40 0");
+        command("20 0");
+        assertEquals(List.of(true), seen);
+        // Already there: the old line is gone and no new one came.
+        command("0 0");
+        assertEquals(List.of(true, false), seen);
+        empty();
+    }
+
+    /** Whoever hears of the arrival can lead on, and the new line is not cleared for the old one. */
+    @Test
+    void anArrivalCanLeadOn() {
+        triggers.listen(REACHED, data -> {
+            if (data.get("x").equals(20)) command("60 70 0 next");
+        });
+        command("20 70 0");
+        move(20);
+        assertEquals("next", values.get(NAME).orElseThrow());
+        assertTrue(values.get(ACTIVE).orElseThrow());
+        move(60);
+        empty();
+    }
+
     @Test
     void settingsGapAndDisable() {
         var enabled = Setting.toggle("world.guide_line.enabled", true);
