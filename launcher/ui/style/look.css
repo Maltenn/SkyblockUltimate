@@ -76,7 +76,7 @@
 .scene > .st { position: absolute; inset: 0; }
 .scene.pic { left: 50%; top: 50%; }
 .scene.pic.from-top { top: 2rem; }
-.pic .stats { width: 62px; } .pic .stats > :last-child { display: none; } .pic .pips .it:nth-child(n + 8) { display: none; }
+.pic .card.badge { margin-top: 6px; } .pic .stats { width: 62px; } .pic .stats > :last-child { display: none; } .pic .pips .it:nth-child(n + 8) { display: none; }
 .scene.pic > .st { position: static; width: max-content; }
 .st { font: 500 9px/11px "Oxanium", sans-serif; color: #edeeff; letter-spacing: 0; text-align: left; white-space: nowrap; text-shadow: none;
   --hi: #ffffff24; --lo: #00000066; --card: 28 31 62; --soft-c: #a9aed8; }
@@ -87,7 +87,7 @@
 .st .back { opacity: .34; }
 .st .left { left: 7px; top: 9px; } .st .right { right: 6px; top: 27%; }
 .st .chat-at { left: 3px; bottom: 49px; } .st .foot { left: 50%; bottom: 3px; translate: -50%; }
-.st .mid { left: 50%; top: 50%; translate: -50% -50%; } .st .top { left: 50%; top: 9px; translate: -50%; }
+.st .mid { left: 50%; top: 50%; translate: -50% -50%; } .st .aside { right: 8px; top: 50%; translate: 0 -50%; } .st .top { left: 50%; top: 9px; translate: -50%; }
 .st .npc-at { left: 8px; right: 8px; bottom: 7px; }
 .st .row { display: flex; align-items: center; gap: 6px; font-size: inherit; } .st .row > :last-child:not(:first-child):not(.it) { margin-left: auto; }
 .st .row.tight { gap: 3px; } .st .row.tight > * { margin-left: 0 !important; }

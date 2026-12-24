@@ -5,7 +5,7 @@
 //! serial number that never goes down (no rollback to an older, vulnerable set).
 
 use base64::Engine;
-use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use ed25519_dalek::{Signature, VerifyingKey};
 use serde::{Deserialize, Serialize};
 
 use crate::fetch::Fetcher;
@@ -128,13 +128,20 @@ impl TrustedKeys {
                 .decode(line)
                 .map_err(|_| ManifestError::Invalid(format!("bad key line: {line}")))?;
             let raw: [u8; 32] = raw.try_into().map_err(|_| ManifestError::Invalid("key is not 32 bytes".into()))?;
-            keys.push(VerifyingKey::from_bytes(&raw).map_err(|_| ManifestError::Invalid("not an Ed25519 key".into()))?);
+            let key =
+                VerifyingKey::from_bytes(&raw).map_err(|_| ManifestError::Invalid("not an Ed25519 key".into()))?;
+            // A small-order key accepts forged signatures for any text.
+            if key.is_weak() {
+                return Err(ManifestError::Invalid("weak Ed25519 key".into()));
+            }
+            keys.push(key);
         }
         Ok(Self(keys))
     }
 
+    /// Weak (small-order) keys are dropped: they would accept forged signatures.
     pub fn from_keys(keys: Vec<VerifyingKey>) -> Self {
-        Self(keys)
+        Self(keys.into_iter().filter(|k| !k.is_weak()).collect())
     }
 
     pub fn is_empty(&self) -> bool {
@@ -150,7 +157,12 @@ impl TrustedKeys {
             .decode(signature_b64.trim())
             .map_err(|_| ManifestError::MalformedSignature)?;
         let sig = Signature::from_slice(&raw).map_err(|_| ManifestError::MalformedSignature)?;
-        if self.0.iter().any(|k| k.verify(bytes, &sig).is_ok()) { Ok(()) } else { Err(ManifestError::BadSignature) }
+        // Strict: no malleable signatures, no small-order points.
+        if self.0.iter().any(|k| k.verify_strict(bytes, &sig).is_ok()) {
+            Ok(())
+        } else {
+            Err(ManifestError::BadSignature)
+        }
     }
 }
 
@@ -183,6 +195,13 @@ impl ContentManifest {
         last_serial: u64,
     ) -> Result<Self, String> {
         let sig_path = files::beside(cache, ".sig");
+        let saved = || {
+            let (bytes, sig) = std::fs::read(cache).ok().zip(std::fs::read_to_string(&sig_path).ok())?;
+            Self::verify_and_parse(&bytes, &sig, keys, last_serial).ok()
+        };
+        // The saved copy passed the same checks, so its serial is a floor too: a download older than it is a
+        // rollback even when `last_serial` lags (a list loaded but not yet installed).
+        let last_serial = saved().map_or(last_serial, |m| m.serial.max(last_serial));
         let fetched = (|| {
             let bytes = fetcher.get(url).map_err(|e| (e.to_string(), false))?;
             let sig = fetcher.get(&format!("{url}.sig")).map_err(|e| (e.to_string(), false))?;
@@ -201,12 +220,7 @@ impl ContentManifest {
                 Ok(manifest)
             }
             Err((message, true)) => Err(message),
-            Err((message, false)) => {
-                let saved = std::fs::read(cache).ok().zip(std::fs::read_to_string(&sig_path).ok());
-                saved
-                    .and_then(|(bytes, sig)| Self::verify_and_parse(&bytes, &sig, keys, last_serial).ok())
-                    .ok_or(message)
-            }
+            Err((message, false)) => saved().ok_or(message),
         }
     }
 
@@ -236,11 +250,14 @@ impl ContentManifest {
             if !names.insert(f.file.to_ascii_lowercase()) {
                 return Err(ManifestError::Invalid(format!("duplicate file name {}", f.file)));
             }
+            if !safe_id(&f.id) {
+                return Err(ManifestError::Invalid(format!("unsafe id {:?}", f.id)));
+            }
             if !safe_file_name(&f.file) {
                 return Err(ManifestError::Invalid(format!("unsafe file name {:?}", f.file)));
             }
-            if !(f.url.starts_with("https://") || (dev && f.url.starts_with("file://"))) {
-                return Err(ManifestError::Invalid(format!("{}: only https downloads are allowed", f.id)));
+            if !(safe_https_url(&f.url) || (dev && f.url.starts_with("file://"))) {
+                return Err(ManifestError::Invalid(format!("{}: only plain https downloads are allowed", f.id)));
             }
             if f.sha512.len() != 128 || !f.sha512.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Err(ManifestError::Invalid(format!("{}: sha512 must be 128 hex characters", f.id)));
@@ -273,19 +290,45 @@ impl ContentManifest {
     }
 }
 
-/// A plain file name: no directories, no `..`, no Windows-reserved characters, ends in `.jar`.
+/// A plain file name: no directories, no `..`, no Windows-reserved characters or device names
+/// (`nul.jar` is the null device on Windows), ends in `.jar`.
 pub fn safe_file_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or("").to_ascii_lowercase();
+    let device = matches!(stem.as_str(), "con" | "prn" | "aux" | "nul" | "conin$" | "conout$")
+        || ((stem.starts_with("com") || stem.starts_with("lpt"))
+            && stem.len() == 4
+            && stem.as_bytes()[3].is_ascii_digit());
     !name.is_empty()
         && name.len() <= 128
         && name.ends_with(".jar")
         && !name.starts_with('.')
+        && !device
         && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '+'))
+}
+
+/// An entry id: it names settings, skip reasons and the managed-files record, so letters, digits, `-`, `_`
+/// and `.` only, and never a path.
+pub fn safe_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && !id.starts_with('.')
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
+/// `https://host/path` with nothing that can make a host mean something else: no user info (`@`), no
+/// backslash, spaces or control characters, and a host of letters, digits, `-` and `.`.
+fn safe_https_url(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else { return false };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    !host.is_empty()
+        && host.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.'))
+        && url.chars().all(|c| c.is_ascii_graphic() && c != '\\')
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ed25519_dalek::{Signer, SigningKey};
+    use ed25519_dalek::{Signer, SigningKey, Verifier};
 
     pub(crate) fn sample() -> String {
         let h = "a".repeat(128);
@@ -364,6 +407,23 @@ mod tests {
     }
 
     #[test]
+    fn a_weak_key_accepts_nothing() {
+        // The identity point: with it, R = identity and s = 0 would pass a lax check for any text.
+        let mut identity = [0u8; 32];
+        identity[0] = 1;
+        let line = base64::engine::general_purpose::STANDARD.encode(identity);
+        assert!(TrustedKeys::parse(&line).is_err());
+        let weak = VerifyingKey::from_bytes(&identity).unwrap();
+        assert!(TrustedKeys::from_keys(vec![weak]).is_empty());
+        let mut forged = [0u8; 64];
+        forged[0] = 1;
+        assert!(weak.verify(sample().as_bytes(), &Signature::from_bytes(&forged)).is_ok(), "the lax check is fooled");
+        let forged = base64::engine::general_purpose::STANDARD.encode(forged);
+        let keys = TrustedKeys(vec![weak]);
+        assert_eq!(keys.verify(sample().as_bytes(), &forged), Err(ManifestError::BadSignature));
+    }
+
+    #[test]
     fn rejects_unsafe_entries() {
         for (from, to) in [
             ("sbu-cosmetics-0.1.0.jar", "../evil.jar"),
@@ -379,8 +439,22 @@ mod tests {
             Err(ManifestError::Schema(2))
         ));
         assert!(safe_file_name("sodium-fabric-0.7.0+mc26.4.jar"));
-        assert!(!safe_file_name("CON:.jar"));
-        assert!(!safe_file_name("a/b.jar"));
+        assert!(safe_file_name("console-1.0.jar") && safe_file_name("com10.jar"));
+        for bad in ["CON:.jar", "a/b.jar", "nul.jar", "NUL.x.jar", "com1.jar", "LPT9.jar", "aux.jar"] {
+            assert!(!safe_file_name(bad), "{bad}");
+        }
+        for (from, to) in [
+            ("\"id\":\"sbu-cosmetics\"", "\"id\":\"../cosmetics\""),
+            ("\"id\":\"sbu-cosmetics\"", "\"id\":\"\""),
+            ("https://example.invalid/c.jar", "https://user@evil.example/c.jar"),
+            ("https://example.invalid/c.jar", "https://example.invalid:8443/c.jar"),
+            ("https://example.invalid/c.jar", "https://example.invalid\\\\@evil/c.jar"),
+            ("https://example.invalid/c.jar", "https://example.invalid/c d.jar"),
+            ("https://example.invalid/c.jar", "https:///c.jar"),
+        ] {
+            let text = sample().replacen(from, to, 1);
+            assert!(matches!(ContentManifest::parse_unsigned(text.as_bytes()), Err(ManifestError::Invalid(_))), "{to}");
+        }
     }
 
     #[test]
@@ -410,8 +484,17 @@ mod tests {
         let future = MemoryFetcher::new().with(URL, future.as_bytes()).with(SIG, signed(&key, &future));
         assert!(load(&future, 7).unwrap_err().contains("too old"));
 
+        // An older signed list after a newer one was saved, while the install still says 7: refused.
+        let nine = text.replace("\"serial\":7", "\"serial\":9");
+        let up9 = MemoryFetcher::new().with(URL, nine.as_bytes()).with(SIG, signed(&key, &nine));
+        assert_eq!(load(&up9, 7).unwrap().serial, 9);
+        let old8 = MemoryFetcher::new().with(URL, newer.as_bytes()).with(SIG, signed(&key, &newer));
+        let back = load(&old8, 7);
+        assert_eq!(back.as_ref().map(|m| m.serial), Ok(9), "the saved newer list stays, the older one is not used");
+        assert_eq!(load(&down, 7).unwrap().serial, 9, "and the saved copy was not overwritten");
+
         // The copy is trusted no more than a download.
-        assert!(load(&down, 8).is_err(), "no way back to an older set");
+        assert!(load(&down, 10).is_err(), "no way back to an older set");
         std::fs::write(&cache, text.replace("0.2.0.jar", "0.2.1.jar")).unwrap();
         assert!(load(&down, 7).is_err());
     }
