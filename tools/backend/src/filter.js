@@ -1,31 +1,170 @@
-// Filters the only free text players write: party notes (docs/backend.md §10).
-// Many players are children, so contact details and links are blocked outright.
-// A multilingual word list comes later; this blocks the patterns that matter most for safety.
+// Filters the free text players write in the party finder (docs/backend.md §10): notes, and also the
+// tier and the names of requirements, which are typed text too.
+// Many players are children, so contact details and links are blocked outright, and a word list in
+// ten languages (words.json) keeps slurs, sexual words, insults and attempts to get close out.
+//
+// People disguise what a filter blocks. So a text is first folded to a plain form: invisible
+// characters go, look-alike letters (Cyrillic, fancy fonts) become Latin ones. Then every rule runs on
+// a few readings of it (digits as letters, split words joined). What the player wrote stays as it is.
+
+import words from './words.json';
 
 export const MAX_NOTE = 80;
 
+/** Letters that look like a Latin one. The word list goes through the same table, so Russian still matches. */
+const LOOKALIKES = new Map([
+  ...pairs('аaвbеeкkмmнhоoрpсcтtуyхxіiјjѕsԁdԛqԝwһhӏlґгєeғfиi'),
+  ...pairs('αaβbεeηnιiκkνvοoρpτtυuχxγyωw'),
+  ...pairs('ıiłløođdðdħhŋnɑaɡgɪiʟlʀrɴnʏyʙbɢgʜhᴀaᴄcᴅdᴇeᴊjᴋkᴍmᴏoᴘpᴛtᴜuᴠvᴡwᴢzꜰfꜱs'),
+  ['ß', 'ss'], ['æ', 'ae'], ['œ', 'oe'], ['þ', 'th'],
+]);
+
+function pairs(text) {
+  const chars = [...text];
+  return chars.flatMap((c, i) => (i % 2 ? [] : [[c, chars[i + 1]]]));
+}
+
+/** The plain lowercase form that all rules read. */
+function fold(text) {
+  const plain = text.normalize('NFKC').replace(/[\p{Cf}\u115f\u1160\u3164\u2800]/gu, '')
+    .normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return [...plain].map((c) => {
+    const p = c.codePointAt(0);
+    if (p >= 0x1f1e6 && p <= 0x1f1ff) return String.fromCharCode(97 + p - 0x1f1e6); // flag letters
+    if (p >= 0x1f150 && p <= 0x1f169) return String.fromCharCode(97 + p - 0x1f150); // letters in black circles
+    if (p >= 0x1f170 && p <= 0x1f189) return String.fromCharCode(97 + p - 0x1f170); // letters in black squares
+    return LOOKALIKES.get(c) ?? c;
+  }).join('').replace(/[。．․‧·•∙⋅●]/g, '.').replace(/[＠﹫]/g, '@').replace(/\s+/g, ' ').trim();
+}
+
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', '@': 'a', $: 's', '!': 'i', '|': 'l', '€': 'e', '+': 't' };
+
+/** Reads digits and signs as letters, only in chunks that have a letter: "a55" but never "455". */
+function unleet(text, one) {
+  return text.split(' ').map((chunk) => {
+    if (!/\p{L}/u.test(chunk)) return chunk;
+    // A sign counts only in front of a letter, so the "!" of "nice!" stays one.
+    return chunk.replace(/[013456789]|[@$!|€+](?=[@$!|€+]*[\p{L}\d])/gu, (c) => (c === '1' ? one : LEET[c]));
+  }).join(' ');
+}
+
+/** "f u c k" and "f.u.c.k" as one word. */
+const joinSingles = (text) =>
+  text.replace(/(?<!\p{L})\p{L}(?:[^\p{L}\p{N}]+\p{L}(?!\p{L}))+/gu, (run) => run.replace(/[^\p{L}]/gu, ''));
+/** "bi.tch" and "don't" as one word. */
+const joinInside = (text) => text.replace(/(?<=\p{L})[^\p{L}\p{N}\s]+(?=\p{L})/gu, '');
+
+function readings(folded) {
+  const out = new Set([folded, unleet(folded, 'i'), unleet(folded, 'l')]);
+  for (const text of [...out]) {
+    out.add(joinSingles(text));
+    out.add(joinInside(text));
+  }
+  return [...out];
+}
+
+// --- word list
+
+const escape = (c) => c.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
+/** "nigger" as n+i+g{2,}e+r+: stretched letters still match, a single letter never stands for two. */
+const stretched = (word) =>
+  word.replace(/(.)\1*/gu, (run) => (run[0] === ' ' ? '[^\\p{L}\\p{N}]+' : `${escape(run[0])}{${[...run].length},}`));
+
+const LISTS = Object.entries(words).filter(([key]) => key !== 'about' && key !== 'digits');
+const ENTRIES = LISTS.flatMap(([, list]) => list);
+const whole = ENTRIES.filter((w) => !w.startsWith('~')).map((w) => {
+  const stem = w.endsWith('*');
+  return stretched(fold(stem ? w.slice(0, -1) : w)) + (stem ? '\\p{L}*' : '');
+});
+const WHOLE = new RegExp(`(?<!\\p{L})(?:${whole.join('|')})(?!\\p{L})`, 'u');
+const ANYWHERE = new RegExp(ENTRIES.filter((w) => w.startsWith('~')).map((w) => stretched(fold(w.slice(1)))).join('|'), 'u');
+/** Whole entries by length, for words with letters starred out: "f*ck", "b**ch". */
+const PLAIN = ENTRIES.map((w) => fold(w.replace(/[~*]/g, ''))).filter((w) => /^\p{L}{4,}$/u.test(w));
+
+function starred(text) {
+  for (const chunk of text.match(/[\p{L}*#]+/gu) ?? []) {
+    if (!/^\p{L}[\p{L}*#]*\p{L}$/u.test(chunk) || !/[*#]/.test(chunk)) continue;
+    const re = new RegExp(`^${chunk.replace(/[*#]/g, '\\p{L}')}$`, 'u');
+    if (PLAIN.some((w) => re.test(w))) return true;
+  }
+  return false;
+}
+
+const badWord = (text) => WHOLE.test(text) || starred(text) || ANYWHERE.test(text) || ANYWHERE.test(text.replace(/[^\p{L}]/gu, ''));
+
+// --- links and contact details
+
+/** Endings of web addresses. Left out: "no", "it", "at", "to" and the like, which are words ("T4.no afk"). */
+const DOMAINS = 'com|net|org|gg|io|me|tv|ly|xyz|co|ru|de|uk|us|app|dev|link|site|online|store|shop|club|info|biz|eu|fr|es|pl|nl|br|tr|cc|su|ua|top|fun|gl|ink|page|cloud|gift|gifts|chat|bio|lol|cz|ch|se|dk|ro|jp|cn|kr|ca|au';
+const DOT = '(?:dot|punkt|punto|ponto|point|kropka|nokta|tocka|точка)';
+
 const BLOCKED = [
-  { re: /(https?:\/\/|www\.)\S+/i, why: 'links' },
-  { re: /\b[a-z0-9-]+\.(com|net|org|gg|io|me|tv|ly|xyz|co|ru|de|uk|us)\b/i, why: 'links' },
-  { re: /discord(app)?\s*\.?\s*(gg|com\/invite)/i, why: 'invite links' },
-  { re: /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i, why: 'email addresses' },
-  { re: /\+\d[\d\s().-]{7,}|\b\d{3}[\s.-]\d{3}[\s.-]\d{3,4}\b|\b\d{10,}\b/, why: 'phone numbers' },
-  { re: /(^|\s)@[A-Za-z0-9_.]{2,}/, why: 'social handles' },
-  { re: /\b(insta(gram)?|snap(chat)?|tiktok|whats\s*app|telegram|kik|twitter|discord\s*:)\b/i, why: 'contact details' },
+  { re: /(https?:|h\w\wps?:|www\s*\.)\s*\S+/, why: 'links' },
+  { re: new RegExp(`(?<![\\p{L}\\p{N}])[a-z0-9-]*[a-z][a-z0-9-]*\\.(${DOMAINS})(?![\\p{L}\\p{N}])`, 'u'), why: 'links' },
+  // Any ending when a path follows: t.me/name, youtu.be/abc
+  { re: /[a-z0-9-]{1,30}\.[a-z]{2,10}\/[a-z0-9]/, why: 'links' },
+  { re: /[a-z0-9]\s*[([{<]\s*(\.|dot)\s*[)\]}>]\s*[a-z]{2}/, why: 'links' },
+  { re: /[a-z0-9]\s+\.\s*(com|org|xyz|ru|io|tv|gg)(?![\p{L}\p{N}])/u, why: 'links' },
+  { re: /[a-z0-9]\.\s+(com|org|xyz)(?![\p{L}\p{N}])/u, why: 'links' },
+  { re: new RegExp(`[a-z0-9]\\s+${fold(DOT)}\\s+(com|net|org|gg|io|ru|xyz|de|tv|pl|fr|es|it|br|tr|nl)(?![\\p{L}\\p{N}])`, 'u'), why: 'links' },
+  { re: /discord(app)?\s*[.,/]?\s*(gg|com\/invite)(?!\p{L})/u, why: 'invite links' },
+  { re: /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/, why: 'email addresses' },
+  { re: /(^|[\s:(])@[a-z0-9_.]{2,}/, why: 'social handles' },
+  // Old Discord names: bob#1234
+  { re: /[a-z0-9_.]{2,}\s?#\s?\d{4}(?!\d)/, why: 'social handles' },
+  { re: /\b(discord|disc|dc|dsc|ig|sc|snap|insta|tg|wa|fb|vk)\s*(name|tag|id|is|ist)?\s*[:=>]/, why: 'contact details' },
+  // Not "insta sell" or "insta kill"
+  { re: /\binsta\b(?!\s?-?\s?(sell|sold|buy|bought|kill|mine|break|clear|join|inv|warp|leave|kick|ready))/, why: 'contact details' },
+  { re: /\b(my|mein|meinem|mon|mi|meu|mio|moj|benim)\s+([a-z]+\s+)?(discord|dc|dsc)\b/, why: 'contact details' },
+  { re: /\b(add|dm|pm|msg|message|write|schreib)\b(\s+(me|mir|on|via|in|at|auf|sur|en|no|su|op)\b){1,3}[^.!?]{0,12}\b(discord|dc|dsc)\b/, why: 'contact details' },
+  // "discord bob_12": a name with a digit or an underscore right behind it
+  { re: /\b(discord|disc|dc|dsc)\s+(?=[a-z0-9_.]*[a-z])(?=[a-z0-9_.]*[\d_])(?!\d+(m|min|mins|s|sec|h)\b)[a-z0-9_.]{3,}/, why: 'contact details' },
+  { re: /\b([89]|1\d)\s?(yo|y o|y\/o|yrs?\s?old|years?\s?old|jahre alt|ans|anos|anni|jaar|lat|yasinda|yas)\b/, why: 'personal details' },
+  { re: new RegExp(`(?<!\\d)([89]|1\\d)\\s?(${['лет', 'года', 'годиков'].map(fold).join('|')})(?!\\p{L})`, 'u'), why: 'personal details' },
 ];
 
+const DIGIT_WORDS = new Map(Object.entries(words.digits).flatMap(([digit, names]) => names.map((name) => [fold(name), digit])));
+
+/** Digits written apart, as words, with an o for a zero: "0 7 7 0 0", "seven seven zero", "O77OO". */
+function phoneNumber(folded) {
+  if (/\+\d[\d\s().-]{7,}|(?<!\d)\d{3}[\s.-]\d{3}[\s.-]\d{4}(?!\d)|\d{10,}/.test(folded)) return true;
+  let spelled = 0;
+  const text = folded.replace(/\p{L}+/gu, (w) => {
+    if (!DIGIT_WORDS.has(w)) return w;
+    spelled++;
+    return DIGIT_WORDS.get(w);
+  }).replace(/(?<=\d[\s.-]?)[oо]+(?=[\s.-]?[\doо])/gu, (run) => '0'.repeat(run.length));
+  for (const run of text.match(/\d(?:[\s()./\\_,|:*~-]{0,3}\d)*/g) ?? []) {
+    const digits = run.replace(/\D/g, '');
+    // Coins end in zeros ("1,250,000,000"), and so do a list of round stats ("100 200 300").
+    const round = digits.endsWith('000') || run.split(/\D+/).every((part) => part.endsWith('0'));
+    if (!round && (digits.length >= 9 || (spelled >= 4 && digits.length >= 6))) return true;
+  }
+  return false;
+}
+
 /**
- * Returns the cleaned note (trimmed, whitespace collapsed, control characters removed),
+ * Returns the cleaned note (trimmed, whitespace collapsed, control and invisible characters removed),
  * or {error} with a reason that can be shown to the player.
  */
 export function cleanNote(text) {
   if (text == null || text === '') return { note: '' };
   if (typeof text !== 'string') return { error: 'note must be text' };
-  // eslint-disable-next-line no-control-regex
-  const note = text.normalize('NFKC').replace(/[\u0000-\u001f\u007f§]/g, '').replace(/\s+/g, ' ').trim();
-  if (note.length > MAX_NOTE) return { error: `note is longer than ${MAX_NOTE} characters` };
-  for (const { re, why } of BLOCKED) {
-    if (re.test(note)) return { error: `notes cannot contain ${why}` };
+  const tooLong = { error: `note is longer than ${MAX_NOTE} characters` };
+  if (text.length > MAX_NOTE * 10) return tooLong;
+  const note = text.normalize('NFKC')
+    .replace(/[\p{Zl}\p{Zp}\t\n\r]/gu, ' ')
+    .replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}§\u115f\u1160\u3164\u2800]/gu, '')
+    .replace(/(\p{M}{2})\p{M}+/gu, '$1') // piles of accents that spill over other lines
+    .replace(/\s+/g, ' ').trim();
+  if (note.length > MAX_NOTE) return tooLong;
+  const folded = fold(note);
+  if (phoneNumber(folded)) return { error: 'notes cannot contain phone numbers' };
+  for (const reading of readings(folded)) {
+    for (const { re, why } of BLOCKED) {
+      if (re.test(reading)) return { error: `notes cannot contain ${why}` };
+    }
+    if (badWord(reading)) return { error: 'notes cannot contain insults, sexual words or private questions and contacts' };
   }
   return { note };
 }
