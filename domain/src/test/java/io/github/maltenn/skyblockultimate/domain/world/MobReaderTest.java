@@ -216,6 +216,23 @@ class MobReaderTest {
     }
 
     @Test
+    void aBlackHoleOverAMobKeepsItsOwnerLine() {
+        // Recorded on 2026-12-17: the hole pulls mobs right under its line.
+        var hole = List.of(body(1, 0, 65, 0, 0.6, 1.95), tag(2, "[Lv65] Golden Ghoul 20,000/20,000❤", 0, 67.1, 0),
+                tag(4, "Spawned by: Me", 0, 66.19, 0), tag(5, "Black Hole", 0, 66.69, 0));
+        var ghoul = read(hole.toArray(SeenEntity[]::new)).getFirst();
+        assertEquals("Golden Ghoul", ghoul.name());
+        assertTrue(ghoul.spawnedBy().isEmpty());
+        assertFalse(ghoul.ownedByPlayer());
+        // A boss under somebody's hole keeps its own line.
+        var boss = read(body(1, 0, 64, 0, 0.6, 2.9), tag(2, "☠ Voidgloom Seraph 15M❤", 0, 67.5, 0),
+                tag(3, "Spawned by: Me", 0, 66.4, 0), tag(4, "Spawned by: Alex", 0, 66.19, 0),
+                tag(5, "Black Hole 179s", 0, 66.69, 0)).getFirst();
+        assertTrue(boss.ownedByPlayer());
+        assertEquals(List.of("☠ Voidgloom Seraph 15M❤", "Spawned by: Me"), boss.lines());
+    }
+
+    @Test
     void groupsANameTagWithTheBodyUnderIt() {
         List<Mob> mobs = read(
                 body(10, 5, 64, 5, 0.6, 1.95),

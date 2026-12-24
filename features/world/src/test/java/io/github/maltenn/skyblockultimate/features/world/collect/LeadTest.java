@@ -93,6 +93,45 @@ class LeadTest {
         assertNull(step(lead, A, List.of()));
     }
 
+    /** Another line leads for a while. */
+    @Test
+    void aPauseAsksForNothingAndKeepsTheRound() {
+        var lead = lead(true);
+        var all = List.of(A, B, C);
+        Vec3 start = new Vec3(0, 70, 0);
+        for (Vec3 each : all) ways.put(each, List.of(start, each));
+        plan = List.of(2, 0, 1);
+        step(lead, start, all);
+        assertEquals(C, step(lead, start, all));
+        assertEquals(List.of(C, A, B), lead.round());
+        int rounds = asked.size(), before = searches;
+        assertEquals(A, lead.pause(start, all), "the nearest, for the marks");
+        // Standing at a place and leaving it is no visit in vain.
+        assertEquals(B, lead.pause(B, all));
+        assertTrue(lead.follow(B, true).isEmpty());
+        assertFalse(lead.news() || lead.held());
+        assertEquals(A, lead.pause(start, all));
+        assertEquals(before, searches);
+        assertEquals(C, step(lead, start, all));
+        assertEquals(List.of(C, A, B), lead.round());
+        assertEquals(rounds, asked.size(), "the same round");
+        assertEquals(all, lead.ahead(all));
+
+        // Somewhere else by then: a new round from there, the old one until it is ready.
+        lead.pause(start, all);
+        later = List.of(1, 0, 2);
+        Vec3 there = new Vec3(40, 70, 0);
+        assertEquals(B, step(lead, there, all));
+        assertEquals(rounds + 1, asked.size());
+        assertEquals(List.of(2, 0, 1), followed);
+
+        // Found during the pause, and nothing else to do.
+        lead.pause(there, List.of(A, C));
+        assertEquals(A, step(lead, there, List.of(A, C)));
+        assertNull(lead.pause(there, List.of()));
+        assertNull(step(lead, there, List.of()));
+    }
+
     /** A is behind a wall: the way leads past B, which is behind another wall. */
     @Test
     void aDetourKeepsTheTarget() {

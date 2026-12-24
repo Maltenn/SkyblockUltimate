@@ -3419,14 +3419,15 @@
           "title": "Deployables",
           "todo": [
             "Stand next to another player",
-            "Place a flare, orb or Power Orb",
-            "Wait until it runs out",
-            "Look for the owner above the timer"
+            "Let them place a power orb",
+            "Place the same kind yourself",
+            "Walk 50 blocks away and back",
+            "Wait until both run out"
           ],
           "judge": [
             "Time left matches",
-            "A reminder comes at the end",
-            "Owner matches the player who placed it"
+            "Only your own orb warns at the end",
+            "One line when you leave your own"
           ],
           "features": [
             "combat-deployables"
@@ -6053,7 +6054,8 @@
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
             "Find him again (or note someone else did)",
-            "Type /sbu area icy and walk there"
+            "Type /sbu area icy and walk there",
+            "Type /sbu area safari bell, visit two bells"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -6063,6 +6065,8 @@
             "Marked places are where he could hide; note where he was",
             "The line to the next place can be walked",
             "Note whether the sidebar names the biomes",
+            "One small line per bell, then on to the next",
+            "Ring a bell and note any chat line",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],

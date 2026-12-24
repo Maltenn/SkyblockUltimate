@@ -215,6 +215,7 @@ class CombatPatternsTest {
                 SummonPatterns.TAG,
                 DeployablePatterns.TIMER,
                 DeployablePatterns.OWNER,
+                DeployablePatterns.REFUSED,
                 SackPatterns.SUMMARY,
                 SackPatterns.ROW,
                 MobReader.NAME,

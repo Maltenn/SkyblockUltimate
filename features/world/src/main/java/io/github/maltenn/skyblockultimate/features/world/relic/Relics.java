@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.features.world.GuideLine;
 import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import io.github.maltenn.skyblockultimate.features.world.relic.RelicCatalog.Relic;
@@ -117,6 +118,7 @@ public final class Relics implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         for (var setting : List.of(MARKERS, MAX_MARKERS, BEAM, SHOW_FOUND))
             context.own(settings.onChange(setting, ignored -> refresh(true)));
+        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh(true)));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RelicPatterns.FOUND, m -> find(m.number("found"), m.number("total"))));
         context.own(chat.on(context.featureId(), RelicPatterns.ALREADY, m -> confirm(false)));
@@ -221,7 +223,9 @@ public final class Relics implements Feature {
         if (feet == null) lead.rest();
         else {
             var missing = book.missing(feet, Integer.MAX_VALUE);
-            lead.choose(feet, missing, true);
+            // A line the player asked for: the marks stay, ours waits.
+            if (values.get(GuideLine.ACTIVE).orElse(false)) lead.pause(feet, missing);
+            else lead.choose(feet, missing, true);
             ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         }
         follow();

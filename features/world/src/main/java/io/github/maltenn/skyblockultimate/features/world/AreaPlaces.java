@@ -29,11 +29,19 @@ final class AreaPlaces {
     /** @param folded the name as it is compared */
     record Place(String island, Kind kind, String name, String folded, List<Point> points) {}
 
+    /** Chosen by hand: the number of points does not tell. The two of the Hub's Castle are doors. */
+    private static final Map<String, Set<String>> EACH = Map.of("safari", Set.of("Safari Bell"));
+
     private static final class Loaded {
         private static final Map<String, List<Place>> BUNDLED = load();
     }
 
     private AreaPlaces() {}
+
+    /** Whether the points of a name are different things to visit one after the other, not doors of one place. */
+    static boolean each(String island, Kind kind, String name) {
+        return kind == Kind.PLACE && EACH.getOrDefault(island, Set.of()).contains(name);
+    }
 
     static Set<String> islands() { return Loaded.BUNDLED.keySet(); }
     static List<Place> on(String island) { return Loaded.BUNDLED.getOrDefault(island, List.of()); }

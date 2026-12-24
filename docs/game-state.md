@@ -712,8 +712,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.name` | observed | SkyHanni MobFilter.kt, Feesh EntityUtils.kt, SBO OverlayExamples.kt · `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` · fixed · Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
 | `mob.spawned_by` | observed | SkyHanni MobFilter.kt · `Spawned by: Player` · `Ernor's SLAYER BOSS`, `cutelybarks' SLAYER BOSS`, legacy `Spawned by: Me` · fixed · Read possessive owner tags, including names ending in s |
 | `world.fishing.bite_marker` | observed | SkyHanni FishingHookDisplay.kt · `!!!`, `1.2`, `0.5` |
-| `world.deployable.timer` | observed | SkyHanni Deployable.kt · `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` · matched · Retained and tested |
-| `world.deployable.owner` | unverified | `Alex's` (guess) · no reference · Record `deployables` |
+| `world.deployable.timer` | observed | SkyHanni Deployable.kt, Feesh DeployablesTimer.kt, live capture 2026-12-17 · `Radiant 32s`, `Mana Flux 60s`, `Umberella 298s`, `Black Hole 179s`, and `Black Hole` alone in its first second |
+| `world.deployable.owner` | observed | Feesh DeployablesTimer.kt, live capture 2026-12-17 · `Spawned by: Alex` · Black Hole only, half a block under its timer |
+| `chat.deployable.refused` | observed | Skyblocker AbilityFilter.java, SkyHanni DungeonChatFilter.kt · `This ability is on cooldown for 3s.` · not seen for a deployable |
 
 Metal Detector (#264) needs a live recording to verify both lines including glyphs and spacing,
 the Mines of Divan area text, Keeper names and positions from `Mobs`, and distance geometry
@@ -1255,8 +1256,11 @@ Runic uses the §5 tag colour (0xAA00AA) and has no text key.
 
 `world.deployable.timer` matches the whole visible
 name and seconds, optionally with minutes, e.g. `Radiant 29s`, `Plasmaflux 1m 5s` or
-`Umberella 298s`. `world.deployable.owner` guesses a separate line like `Alex's` within
-half a block horizontally and three vertically. Compare it with the read's player name.
+`Umberella 298s`. A bare `Black Hole` counts too: it has no time for about a second, then `Black Hole 179s`.
+`world.deployable.owner` is the `Spawned by: <name>` line half a block (0.50 to 0.55) under a Black Hole's timer. The
+slayer line `mob.spawned_by` has the same words, so position tells them apart (`DeployablePatterns.ownerGap`), both in
+`MobReader` and in the feature. The recordings of 2026-12-17 show no name line near any of seven orbs. An orb's tag is
+0.05 to 0.11 blocks over its head, a Black Hole's 2.5 to 2.8. Replacing a Black Hole shows both for one read.
 
 The `entities` recording includes `head` for a stand with a player head and no visible name.
 Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
@@ -1271,15 +1275,13 @@ knows the three hashes from SkyHanni-REPO (`HeadSkins`, #1321); no live recordin
 
 Record each placement, walk away and back, and let overlapping tiers expire.
 
-- Check exact spelling, minutes, owner lines and whether orb tags remain visible past 18 blocks.
-  Check 18 blocks and 30 s for Radiant and Mana Flux, 18 and 60 s for Overflux, 20 and 60 s
-  for Plasmaflux. Orbs and flares currently count independently. Verify stacking.
+- Place your own of each kind and see that it warns, and that a neighbour's does not. Check what the game says when
+  it refuses one (mana, cooldown). Check 18 blocks for the first three orbs and 20 for Plasmaflux. Orbs and flares currently count independently. Verify stacking.
 - Compare each launched flare's skin with `HeadSkins`, and see whether the head is worn or held. Check 40 blocks from
   the stand and 180 seconds. A flare met late must say "up to".
-- Measure Umberella, all lanterns and Black Hole from full duration. Meters currently use
-  the largest observed timer per kind. Check 30 blocks for Umberella and Mineshaft lanterns
+- Read the first timer of Umberella and all lanterns (300 s expected, 600 s known). Check 30 blocks for Umberella and Mineshaft lanterns
   and the provisional 20 for Black Hole. Confirm Dwarven Lantern (catalogue icon `LANTERN`
-  is named Golemheart) and the representative Small Pocket Black Hole icon.
+  is named Golemheart Lantern; we read a tag of either name, as Feesh does; neither is recorded).
 
 ## Auctions
 

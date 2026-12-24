@@ -22,18 +22,26 @@ class DeployableScanTest {
     @Test
     void timersAreWholeLinesWithOptionalMinutesAndVerticalRange() {
         var tags = List.of(new NameTag(1, "Plasmaflux 1m 5s", new Vec3(0, 20, 0)),
-                new NameTag(2, "Alex's", new Vec3(0, 21, 0)),
+                new NameTag(2, "Spawned by: Alex", new Vec3(0, 19.5, 0)),
                 new NameTag(3, "Umberella 298s", new Vec3(0, 31, 0)),
                 new NameTag(4, "Radiant 999999999999s", origin),
                 new NameTag(5, "Chat Radiant 29s", origin));
         var result = scan.read(tags, List.of(), List.of(), origin, Instant.EPOCH);
         assertEquals(2, result.size());
-        assertEquals("Alex", result.getFirst().owner());
+        assertEquals("", result.getFirst().owner()); // an orb has no owner line: that is a boss in it
         assertEquals("", result.getLast().owner());
         assertTrue(result.getFirst().inRange());
         assertFalse(result.getLast().inRange());
         assertEquals(Instant.ofEpochSecond(65), result.getFirst().end());
         assertEquals(Instant.ofEpochSecond(298), result.getLast().end());
+    }
+
+    @Test
+    void theFirstLanternHasTwoNames() {
+        for (String name : List.of("Golemheart Lantern", "Dwarven Lantern")) {
+            var seen = scan.read(List.of(new NameTag(1, name + " 298s", origin)), List.of(), List.of(), origin, Instant.EPOCH);
+            assertEquals("Golemheart Lantern", seen.getFirst().kind().label);
+        }
     }
 
     @Test
@@ -72,6 +80,55 @@ class DeployableScanTest {
         assertEquals(List.of(DeployableKind.WARNING, DeployableKind.ALERT, DeployableKind.SOS),
                 result.stream().map(DeployableScan.Seen::kind).toList());
         assertEquals(List.of(175L, 180L, 0L), result.stream().map(seen -> seen.end().getEpochSecond()).toList());
+    }
+
+    private static HeadStand hole(int id, double y) {
+        return new HeadStand(id, Optional.of("MEDIUM_POCKET_BLACK_HOLE"), "hole", new Vec3(0, y, 0), OptionalLong.of(2));
+    }
+
+    private static NameTag line(int id, String text, double y) {
+        return new NameTag(id, text, new Vec3(0, y, 0));
+    }
+
+    @Test
+    void aBlackHoleIsKnownBeforeItsTimeAndByItsOwnLine() {
+        var bare = scan.read(List.of(line(2, "Spawned by: Alex", 2.19), line(3, "Black Hole", 2.69)),
+                List.of(hole(1, 0)), List.of(), origin, Instant.EPOCH);
+        assertEquals(1, bare.size());
+        assertEquals(1, bare.getFirst().id());
+        assertEquals(DeployableKind.BLACK_HOLE, bare.getFirst().kind());
+        assertEquals("Alex", bare.getFirst().owner());
+        assertEquals(null, bare.getFirst().end());
+        // A boss under the hole has the same words lower down, or almost where the hole's own line hangs.
+        var timed = scan.read(List.of(line(7, "Spawned by: Boss_Owner", 2.4), line(8, "Spawned by: Boss_Owner", 1.2),
+                line(2, "Spawned by: Alex", 2.14), line(3, "Black Hole 179s", 2.69)),
+                List.of(hole(1, 0)), List.of(), origin, Instant.EPOCH);
+        assertEquals("Alex", timed.getFirst().owner());
+        assertEquals(Instant.ofEpochSecond(179), timed.getFirst().end());
+        assertEquals("", scan.read(List.of(line(8, "Spawned by: Boss_Owner", 1.2), line(3, "Black Hole 179s", 2.69)),
+                List.of(), List.of(), origin, Instant.EPOCH).getFirst().owner());
+    }
+
+    @Test
+    void aNewBlackHoleDoesNotTakeTheTimerOfTheOldOneAboveIt() {
+        // Recorded: for one read both stand there, the new one without its tag.
+        var old = List.of(line(5, "Spawned by: Alex", 3.07), line(6, "Black Hole 145s", 3.57));
+        var result = scan.read(old, List.of(hole(9, 0), hole(4, .76)), List.of(), origin, Instant.EPOCH);
+        assertEquals(List.of(9, 4), result.stream().map(DeployableScan.Seen::id).toList());
+        assertEquals(null, result.getFirst().end());
+        assertEquals("", result.getFirst().owner());
+        assertEquals(Instant.ofEpochSecond(145), result.getLast().end());
+    }
+
+    @Test
+    void theItemInYourHandNamesTheKind() {
+        for (var kind : DeployableKind.values()) {
+            assertEquals(kind, DeployableKind.of(kind.item));
+        }
+        for (String size : List.of("SMALL", "MEDIUM", "LARGE")) {
+            assertEquals(DeployableKind.BLACK_HOLE, DeployableKind.of(size + "_POCKET_BLACK_HOLE"));
+        }
+        assertEquals(null, DeployableKind.of("ASPECT_OF_THE_END"));
     }
 
     private HeadStand stand(int id, String texture, long age) {

@@ -19,6 +19,9 @@ import java.util.function.ToDoubleBiFunction;
  * when a place is found out of turn, comes new or was visited in vain, or when the player left the way or lost it.
  * Places without a way come after the round, except one at hand.
  *
+ * <p>While a line the player asked for leads, the lead is {@linkplain #pause paused}: it keeps its round and asks for
+ * no way.
+ *
  * <p>Without a round the next place is the nearest one, as the crow flies. Once a way leads to it the place is held,
  * since a way around a wall first goes away from it and past others. It is given up when it is no longer missing, when
  * the player stood at it and left, or when a known way to another place is less than half as long as what is left of
@@ -58,6 +61,8 @@ public final class Lead<T> {
     /** The last is a place at hand that the round leaves out. */
     private T target, visited, detour;
     private Vec3 at;
+    /** Where the player was when another line took over, or null while this one leads. */
+    private Vec3 paused;
     private boolean held;
     private Route way = Route.NONE;
     private double length, left, least;
@@ -83,6 +88,8 @@ public final class Lead<T> {
     public T choose(Vec3 feet, List<T> missing, boolean again) {
         if (!settings.get(WALKED)) release();
         else if (held) follow(feet, true);
+        boolean moved = paused != null && paused.distanceTo(feet) > STRAYED;
+        paused = null;
         if (target != null && !missing.contains(target)) aim(null);
         boolean vain = target != null && leftBehind(feet);
         if (vain) {
@@ -94,7 +101,11 @@ public final class Lead<T> {
             return null;
         }
         if (!passed.isEmpty() && passed.containsAll(missing)) passed.clear();
-        if (wanted) plan(feet, missing, vain);
+        if (wanted) {
+            // The old round leads until there is one from here.
+            if (moved) ask(missing);
+            plan(feet, missing, vain);
+        }
         if (!round.isEmpty()) {
             if (target == null || !target.equals(detour)) {
                 T hand = atHand(feet, missing), next = hand == null ? round.getFirst() : hand;
@@ -109,14 +120,25 @@ public final class Lead<T> {
         return target;
     }
 
-    /** The way to the chosen place. At least every 10 ticks, also for a player who stands still: ways load late. */
+    /**
+     * Instead of {@link #choose} while another line leads: the nearest place, for the marks. Being at one meanwhile is no
+     * visit. The next choice goes on with the round, worked out again when the player is somewhere else by then.
+     */
+    public T pause(Vec3 feet, List<T> missing) {
+        if (paused == null) paused = feet;
+        if (!missing.isEmpty() && passed.containsAll(missing)) passed.clear();
+        aim(nearest(feet, missing, null));
+        return target;
+    }
+
+    /** The way to the chosen place, none while paused. At least every 10 ticks, also for a player who stands still: ways load late. */
     public Route follow(Vec3 feet, boolean wanted) {
         if (!wanted || !settings.get(WALKED)) {
             release();
             return way;
         }
         this.wanted = true;
-        if (target == null) return way;
+        if (target == null || paused != null) return way;
         listen(feet);
         Route next = trail.to(feet, at);
         if (next != way) {
@@ -147,7 +169,7 @@ public final class Lead<T> {
     public boolean held() { return held; }
 
     /** Whether there is more to choose by than at the last choice: worth a new one also for a player who stands still. */
-    public boolean news() { return wanted && target != null && (news || strayed || asked.isEmpty()); }
+    public boolean news() { return wanted && paused == null && target != null && (news || strayed || asked.isEmpty()); }
     /** What is left of the round, the next place first. Empty without one. The same list until it changes. */
     public List<T> round() { return round; }
 
@@ -174,6 +196,7 @@ public final class Lead<T> {
 
     public void clear() {
         aim(null);
+        paused = null;
         passed.clear();
         forget();
     }
