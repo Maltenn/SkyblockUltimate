@@ -48,6 +48,7 @@ public final class CoordShare implements Feature {
     public static final Setting<Boolean> KEY = Setting.toggle(PREFIX + "key", true);
     public static final Setting<String> KEY_CHANNEL = Setting.choice(PREFIX + "key_channel", "party",
             "party", "guild", "co-op", "all");
+    public static final Setting<String> KEY_WHAT = Setting.choice(PREFIX + "key_what", "spot", "spot", "waypoint");
     /** One press sends without showing the line first. */
     public static final Setting<Boolean> KEY_AT_ONCE = Setting.toggle(PREFIX + "key_at_once", false);
     /** As long as the key takes its second press. */
@@ -165,11 +166,12 @@ public final class CoordShare implements Feature {
     private boolean offerSpot() {
         if (!settings.get(KEY) || island.isBlank()) return false;
         var channel = ShareOffers.Channel.of(settings.get(KEY_CHANNEL)).orElse(ShareOffers.Channel.PARTY);
-        var result = ShareFill.build(new ShareToken.Match("", channel.place(), 0, 0), "here", position.feet(),
-                List.of(), values.get(SkyblockValues.AREA).orElse(""), settings.get(AREA_NOTE));
+        var saved = settings.get(KEY_WHAT).equals("waypoint") ? waypoints.savedOn(island) : List.<Waypoint>of();
+        var result = ShareFill.build(new ShareToken.Match("", channel.place(), 0, 0), saved.isEmpty() ? "here" : "waypoint",
+                position.feet(), saved, values.get(SkyblockValues.AREA).orElse(""), settings.get(AREA_NOTE));
         if (!(result instanceof ShareFill.Ok ok)) return false;
         spot = ok;
-        offers.set(new ShareOffers.Offer("here-" + clock.millis(), "Your spot", channel, ok.line(), OFFER_MILLIS, true));
+        offers.set(new ShareOffers.Offer("here-" + clock.millis(), ok.name().isEmpty() ? "Your spot" : ShareFill.clip(ok.name(), 24), channel, ok.line(), OFFER_MILLIS, true));
         // Not in a party: nothing may turn up later that the player did not just ask for.
         if (offers.key().isEmpty()) offers.clear();
         return settings.get(KEY_AT_ONCE);

@@ -60,6 +60,13 @@ class BlockOutlineTest {
         settings.set(WHEN, "always");
         assertNull(registry.current());
         settings.set(IDS, "");
+        settings.set(NOT_IDS, "one two");
+        assertNotNull(registry.current(), "an empty hand is not on the list");
+        held.set(item("ONE", "DRILL"));
+        assertNull(registry.current());
+        held.set(item("THREE", ""));
+        assertNotNull(registry.current());
+        settings.set(NOT_IDS, "");
         var before = registry.current();
         game.warp("mini2A", "garden", "Apple", "abc");
         assertEquals(before, registry.current());
