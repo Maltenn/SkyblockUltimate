@@ -31,7 +31,10 @@ final class PartyFinderPanel {
             String check = verdict.ownLevel() < 0 ? "" : verdict.ownLevel() >= party.classMinimum() ? " ✓" : " ✗";
             requirements.add("Class " + party.classMinimum() + check);
         }
-        if (party.dungeonMinimum() > 0) requirements.add("Cata " + party.dungeonMinimum());
+        if (party.dungeonMinimum() > 0) {
+            requirements.add("Cata " + party.dungeonMinimum() + (own.catacombs() < 0 ? ""
+                    : own.catacombs() >= party.dungeonMinimum() ? " ✓" : " ✗"));
+        }
         if (requirements.length() > 0) rows.add(Ui.line(requirements.toString()));
         if (!party.blocked().isEmpty()) rows.add(Ui.chip(party.blocked(), Tone.DANGER));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));

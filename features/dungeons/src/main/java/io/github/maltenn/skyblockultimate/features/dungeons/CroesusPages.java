@@ -123,7 +123,7 @@ final class CroesusPages {
                 entries.add(new Entry(key, expires, run.status() == CroesusLore.Status.UNOPENED));
             });
         }
-        if (entries.isEmpty() && menu.item("No Treasures!").isEmpty()) return;
+        if (entries.isEmpty() && menu.items().stream().noneMatch(i -> i.name().strip().equalsIgnoreCase("No Treasures!"))) return;
         save(0, now, List.of());
         save(current, now, entries);
         for (int i = last + 1; i <= 3; i++) save(i, now, List.of());
@@ -147,6 +147,33 @@ final class CroesusPages {
             }
         }
         return new Counts(Math.min(LIMIT, stored), Math.min(LIMIT, unclaimed), next, refreshAt);
+    }
+
+    /** Unopened runs that are lost within this time, once for each time that comes near. */
+    long expiring(Counts counts, long now, long seconds) {
+        if (counts.unclaimed == 0 || counts.next - now > seconds) return 0;
+        long told = tracker.label("warned_expiry").map(CroesusPages::parseLong).orElse(0L);
+        if (Math.abs(counts.next - told) < 3600) return 0;
+        long count = 0;
+        long last = 0;
+        for (int i = 0; i <= 3; i++) {
+            for (Entry entry : read(i, now)) {
+                if (!entry.unopened || entry.expires - now > seconds) continue;
+                count++;
+                last = Math.max(last, entry.expires);
+            }
+        }
+        if (last <= told) return 0;
+        tracker.setLabel("warned_expiry", Long.toString(last));
+        return count;
+    }
+
+    private static long parseLong(String text) {
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException damaged) {
+            return 0;
+        }
     }
 
     boolean warn(long stored, long threshold, boolean checkpoint) {

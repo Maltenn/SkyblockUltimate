@@ -55,6 +55,10 @@ public final class DungeonRun implements Feature {
     public static final ValueKey<String> PUZZLES = ValueKey.of("dungeon.puzzles", String.class);
     public static final ValueKey<Long> FULL_SPEED_LEFT = ValueKey.of("dungeon.full_speed_left", Long.class);
 
+    record Losses(List<DungeonScore.Loss> points) {
+    }
+
+    static final ValueKey<Losses> LOSSES = ValueKey.of("dungeon.score_losses", Losses.class);
     /** Paul's perk, from the mayor panel (everyday). */
     static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
 
@@ -114,6 +118,7 @@ public final class DungeonRun implements Feature {
         ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
         ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
         ValuePublisher<Long> score = context.own(values.publish(SCORE));
+        ValuePublisher<Losses> losses = context.own(values.publish(LOSSES));
         ValuePublisher<String> rank = context.own(values.publish(RANK));
         ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
         ValuePublisher<Long> crypts = context.own(values.publish(CRYPTS));
@@ -173,6 +178,7 @@ public final class DungeonRun implements Feature {
                     p.failed(), p.open(), specialBonus);
             int total = DungeonScore.of(r).total();
             score.set((long) total);
+            losses.set(new Losses(DungeonScore.losses(r)));
             rank.set(DungeonScore.rank(total));
             int needed = DungeonScore.secretsNeeded(r);
             if (needed >= 0) {
@@ -219,7 +225,7 @@ public final class DungeonRun implements Feature {
                         BlazeOrder.STATE, BlazeOrder.SHOW, BlazeOrder.DIRECTION, BlazeOrder.SOURCE,
                         BlazeOrder.LEFT, BlazeOrder.TOTAL, PersonalSecrets.MY_SECRETS, PersonalSecrets.MY_SOURCE,
                         PersonalSecrets.MY_SHARE, PersonalSecrets.PARTY_SIZE, PersonalSecrets.SHOW,
-                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE)
+                        DungeonCard.STAGE, DungeonCard.BLOOD_DONE, RunSummary.KEY, ChestProfit.BEST_PROFIT)
                 .preview(PersonalSecrets.MY_SECRETS, 14L)
                 .preview(PersonalSecrets.MY_SOURCE, "estimate")
                 .preview(PersonalSecrets.MY_SHARE, 37L)
@@ -314,7 +320,22 @@ public final class DungeonRun implements Feature {
         };
     }
 
+    static Optional<Element> ownSecrets(ValueReader values) {
+        return values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).map(n -> {
+            String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
+            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "% of team").orElse("");
+            long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
+            boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
+                    .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
+            return Ui.row("Your secrets", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL);
+        });
+    }
+
     static Element content(ValueReader values) {
+        var over = values.get(RunSummary.KEY);
+        if (over.isPresent()) {
+            return over.get().render(values);
+        }
         Optional<String> floor = values.get(FLOOR);
         var elapsed = floor.isPresent() ? values.get(SECONDS) : Optional.<Long>empty();
         if (floor.isPresent() && elapsed.orElse(0L) == 0) {
@@ -358,14 +379,7 @@ public final class DungeonRun implements Feature {
             rows.add(new Element.Flow(false, now, Ui.ROW_GAP, Align.STRETCH));
         }
         // The rest waits for the details key.
-        values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).ifPresent(n -> {
-            String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
-            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "% of team").orElse("");
-            long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
-            boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
-                    .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
-            rows.add(Ui.row("Your secrets", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL));
-        });
+        ownSecrets(values).ifPresent(rows::add);
         if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {
             rows.add(bonusRow(values));
         }
