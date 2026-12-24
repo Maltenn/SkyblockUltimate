@@ -585,5 +585,19 @@
   "skyblockultimate.setting.dungeons.weirdos.mark_wrong": "Mark the wrong ones",
   "skyblockultimate.feature.dungeons.rng_meter": "Catacombs RNG meter",
   "skyblockultimate.feature.dungeons.rng_meter.desc": "Shows floor and progress in the menu, and reminds you once when a floor has no drop chosen.",
-  "skyblockultimate.feature.dungeons.rng_meter.words": "rng drop, selected drop, meter score, floor drop, pity, reminder"
+  "skyblockultimate.feature.dungeons.rng_meter.words": "rng drop, selected drop, meter score, floor drop, pity, reminder",
+  "skyblockultimate.feature.dungeons.roles": "Speedrun role",
+  "skyblockultimate.feature.dungeons.roles.desc": "Your job in the run, such as the blood rush, with the way to the next room.",
+  "skyblockultimate.feature.dungeons.roles.words": "blood rush, speedrun, split, route, path, class job, camp, clear, fast run, door",
+  "skyblockultimate.setting.dungeons.roles.role": "My role",
+  "skyblockultimate.choice.dungeons.roles.role.auto": "By class, floor and party",
+  "skyblockultimate.choice.dungeons.roles.role.camp": "Blood rush, then hold Blood",
+  "skyblockultimate.choice.dungeons.roles.role.rush": "Blood rush, then a branch",
+  "skyblockultimate.choice.dungeons.roles.role.door": "Open the Wither doors",
+  "skyblockultimate.choice.dungeons.roles.role.big": "Biggest branch",
+  "skyblockultimate.choice.dungeons.roles.role.small": "First room, then the smallest branch",
+  "skyblockultimate.choice.dungeons.roles.role.near": "Nearest free branch",
+  "skyblockultimate.setting.dungeons.roles.line": "Line to the next room",
+  "skyblockultimate.setting.dungeons.roles.map_mark": "Mark the next room on the map",
+  "skyblockultimate.setting.dungeons.roles.boss_jobs": "My job in the Floor 7 boss"
 }

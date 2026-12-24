@@ -860,6 +860,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-term-audio | Own sounds for a terminal click and a finished terminal | Odin | done | med | M | done | PR #1185, #1174. `dungeons.term_sounds`, off by default, also in practice. Pling volume and pitch UNVERIFIED. Live check pending. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | done | #862, done: PR #869 (relaunched once: a shown line may finish its 4 s); needs a live recording |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | done | PR #979 (#963), merged 2026-12-22 11:42 after the client game test (815 pass, only known #959). |
+| dungeon-roles | Speedrun role with route and next job | none | missing | high | L | done | #1363, asked by Marc. No rival has it. Open questions for Lucas: #1365 |
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | done | #350, PR #356; needs recording. Sort observed health values by required order. |
 | dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | done | PR #543 (#539). Geometry and exact matching; tab name UNVERIFIED with a playtest step; 12-block vertical reach limit. |

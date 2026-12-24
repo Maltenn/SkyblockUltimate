@@ -439,6 +439,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `both`, default `secrets`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
+| [Speedrun roles](dungeons.md#speedrun-roles-dungeonsroles) | Your job and the way to it | `dungeons.roles.enabled`, `.role`, `.line`, `.map_mark`, `.boss_jobs` |
 | [Finished runs](dungeons.md#croesus-dungeonscroesus-216) | `dungeon.croesus_finished` counts exhausted Catacombs runs on the current Croesus page and clears on close | `dungeons.croesus.finished` defaults to `dim`, or choose `keep` |
 | [Architect's First Draft](dungeons.md#puzzle-status-dungeonspuzzle_status) | `dungeon.drafts_owned` gives the known count at the preferred location (inventory first, then sacks). `dungeons.draft_available` carries `puzzle`, `player`, `where` (`inventory` or `sacks`) | `dungeons.puzzle_status.draft` defaults on |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
@@ -2271,6 +2272,14 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `dungeon.copilot_text` | Current instruction (string) |
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
+
+## Speedrun roles
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.role` | `camp`, `rush`, `door`, `big`, `small` or `near`. Absent without a role and in the boss fight |
+
+`/sbu role [auto\|camp\|rush\|door\|big\|small\|near]` shows or picks the role and can sit on a command key.
 
 ## Time away
 

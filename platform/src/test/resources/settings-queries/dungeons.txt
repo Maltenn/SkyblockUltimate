@@ -26,6 +26,9 @@ hide dungeon clutter > dungeons.cleanup
 what do i do now in dungeon > dungeons.copilot
 dungeon guide for beginners > dungeons.copilot
 next step dungeon > dungeons.copilot
+blood rush route > dungeons.roles
+speedrun role > dungeons.roles
+pick my job in dungeons > dungeons.roles
 creeper beams > dungeons.creeper
 creeper sea lantern puzzle > dungeons.creeper
 dim claimed runs > dungeons.croesus

@@ -1,0 +1,174 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
+import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.DungeonCopilotPatterns;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The real map, team, copilot and roles together. */
+class SpeedrunRolesTest {
+    private static final Vec3 IN_ZERO = new Vec3(-185, 70, -185), IN_ONE = new Vec3(-153, 70, -185);
+    private long now;
+    private long version = 1;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private MapPicture picture;
+    private Vec3 feet = IN_ZERO;
+    private final MapFixtures map = new MapFixtures().tile(0, GREEN).tile(1, 63).tile(2, 85);
+
+    @BeforeEach void setup(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var ids = List.of("copilot", "teammates", "score", "map", "roles", "door_keys", "blood").stream().map(s -> Id.of("dungeons." + s)).toList();
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new ModuleDescriptor(module.id(),
+                module.dependsOn(), module.features().stream().filter(f -> ids.contains(f.id())).toList()));
+        game.services().setDungeonMaps(new DungeonMaps() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<MapPicture> latest() { return Optional.ofNullable(picture); }
+            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch() { return () -> {}; }
+        });
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+            @Override public boolean available() { return true; }
+        });
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        // A Wither door between the second room and the unopened one.
+        map.fill(map.layout.left(0) + 16, map.layout.top(0) + 6, 4, 4, 63);
+        map.fill(map.layout.left(1) + 16, map.layout.top(1) + 6, 4, 4, BLACK);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "dungeon", null));
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void team(String mine) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, java.util.stream.Stream.of("         Party (3)",
+                "[MVP+] Player1 (Mage L)", "[VIP] Player2 (" + mine + " XL)", "[VIP] Player3 (Healer XL)").map(GameText::of).toList()));
+    }
+
+    private void board(String time) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), java.util.stream.Stream.of("The Catacombs (F7)",
+                "Time Elapsed: " + time, "Cleared: 10%", "[M] Player1 1,234❤", "[H] Player3 1,234❤").map(GameText::of).toList()));
+    }
+
+    private void in(int tile, Vec3 feet) {
+        map.markers.removeIf(m -> m.type().equals("frame"));
+        map.mark(tile, "frame");
+        picture = map.picture(++version);
+        game.accept(new Facts.Entities("Player2", feet.x(), feet.y(), feet.z(), List.of()));
+        this.feet = feet;
+        wait(50);
+    }
+
+    private void wait(int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            now += 50;
+            game.ticks(1);
+        }
+    }
+
+    private String next() { return values.get(DungeonCopilot.TEXT).orElse(""); }
+
+    private long lines() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Line.class::isInstance).count();
+    }
+
+    @Test void fromTheLobbyToTheKey() {
+        team("Archer");
+        board("0s");
+        game.accept(chat(DungeonCopilotPatterns.COUNTDOWN.examples().getFirst()));
+        game.accept(chat("Player2 is now ready!"));
+        wait(30);
+        assertEquals("Blood rush", next());
+        assertTrue(values.get(DungeonCopilot.CARD).orElseThrow().toString().contains(SpeedrunRole.RUSH.job));
+
+        board("5s");
+        game.accept(chat(SplitCues.START.examples().getFirst()));
+        in(0, IN_ZERO);
+        assertEquals("rush", values.get(SpeedrunRoles.CURRENT).orElseThrow());
+        assertEquals("Key room: next", next());
+        assertEquals(1, values.get(SpeedrunRoles.MARK).orElseThrow());
+        assertTrue(values.get(DungeonMap.CARD).orElseThrow().toString().contains("◆"));
+        assertEquals(1, lines(), "through the open door");
+        settings.set(SpeedrunRoles.LINE, false);
+        settings.set(SpeedrunRoles.MAP_MARK, false);
+        wait(10);
+        assertEquals(0, lines());
+        assertFalse(values.get(DungeonMap.CARD).orElseThrow().toString().contains("◆"));
+
+        in(1, IN_ONE);
+        assertEquals("Clear this room for the key", next());
+        // The Healer is the one at the doors.
+        game.accept(chat("A Wither Key was picked up!"));
+        wait(50);
+        assertEquals("Leap to Player3", next());
+    }
+
+    @Test void aPickedRoleWins() {
+        team("Tank");
+        board("5s");
+        game.accept(chat(SplitCues.START.examples().getFirst()));
+        in(1, IN_ONE);
+        assertEquals("small", values.get(SpeedrunRoles.CURRENT).orElseThrow());
+        assertEquals("Clear this room", next());
+        assertEquals("Role: Small branch (by class). " + SpeedrunRole.SMALL.job + ".", command(""));
+        assertEquals("Role: Doors. " + SpeedrunRole.DOOR.job + ".", command("Door"));
+        wait(50);
+        assertEquals("Wait at the Wither door", next());
+        assertEquals("Role: by class, floor and party.", command("auto"));
+        assertTrue(command("healer").startsWith("Roles: auto, camp"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        wait(5);
+        assertTrue(values.get(SpeedrunRoles.CURRENT).isEmpty());
+        assertEquals(0, lines());
+    }
+
+    private String command(String input) {
+        return game.services().modCommands().run("role " + input).text();
+    }
+
+    @Test void noLineWhereMapAndGroundDisagree() {
+        team("Archer");
+        board("5s");
+        in(0, IN_ONE);
+        assertEquals("Key room: next", next());
+        assertEquals(0, lines());
+    }
+
+    /** Boss jobs need no map: what other features know is enough. */
+    @Test void bossJobs() {
+        team("Berserk");
+        board("5m");
+        wait(10);
+        try (var split = values.publish(DungeonSplits.SPLIT); var section = values.publish(GoldorTasks.SECTION);
+                var tasks = values.publish(BossJobs.Tasks.KEY); var state = values.publish(GoldorTasks.STATE)) {
+            game.accept(chat(SplitCues.ENTRY.examples().getLast()));
+            split.set("Maxor");
+            wait(50);
+            assertEquals("Right crystal, twice", next());
+            split.set("Terminals");
+            state.set("working");
+            section.set(2L);
+            tasks.set(new BossJobs.Tasks(List.of(new BossJobs.Open(2, GoldorBoard.Kind.TERMINAL, 5, "Terminal 5", 14.2))));
+            wait(50);
+            assertEquals("Yours: Terminal 5 · 14 m", next());
+            settings.set(SpeedrunRoles.BOSS_JOBS, false);
+            wait(50);
+            assertEquals("", next());
+        }
+    }
+}

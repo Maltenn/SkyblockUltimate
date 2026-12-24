@@ -14,6 +14,8 @@
 > - Not reachable: YouTube itself (cloud blocked), the MCW community [Dungeon Gear Guide](https://hypixelskyblock.minecraft.wiki/w/User:Weslon/sandbox/Tutorials/Dungeon_Gear_Guide) sandbox (fetch error).
 > Advice marked *(ours)* is our own reading of the numbers, not a source's.
 
+Who does what in a fast run, by class: [dungeon-speedrun-roles.md](../../research/dungeon-speedrun-roles.md).
+
 ## The short version
 
 1. **Get Combat XV first.** It is the only requirement for the Entrance and for leading any run

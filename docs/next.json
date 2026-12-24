@@ -9,6 +9,7 @@
     { "issue": 60, "step": "In game, check price tooltips, slot text, item protection and the Cookie/Bits HUD; record the Community Shop, Your Bazaar Orders and auction creation." },
     { "issue": 103, "step": "Record one slayer quest from start to boss kill with /sbu record." },
     { "issue": 113, "step": "Record one dungeon run (any floor, ideally with a failed puzzle and a death). The code part of the issue is for anyone." },
+    { "issue": 1365, "step": "Read the 13 questions on the issue and answer the ones you know, one word each (about 5 minutes). Then try `/sbu role` in a run." },
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [

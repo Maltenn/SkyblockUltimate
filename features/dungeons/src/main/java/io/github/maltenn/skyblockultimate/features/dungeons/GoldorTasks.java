@@ -74,6 +74,7 @@ public final class GoldorTasks implements Feature {
     private Output<String> nearest;
     private Output<String> nearestName;
     private Output<Double> nearestDistance;
+    private Output<BossJobs.Tasks> tasks;
 
     private final class Output<T> {
         private final ValuePublisher<T> publisher;
@@ -112,6 +113,7 @@ public final class GoldorTasks implements Feature {
         nearest = new Output<>(NEAREST);
         nearestName = new Output<>(NEAREST_NAME);
         nearestDistance = new Output<>(NEAREST_DISTANCE);
+        tasks = new Output<>(BossJobs.Tasks.KEY);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Goldor tasks")
                 .placement(Placement.below(Id.of("dungeons.term_times"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(GoldorTasks::content)
@@ -264,6 +266,7 @@ public final class GoldorTasks implements Feature {
         var closest = spots == null ? null : spots.next(number);
         String name = closest == null ? null : closest.mark().name(number);
         nearestName.update(name);
+        tasks.update(spots == null || number == 0 ? null : new BossJobs.Tasks(spots.tasks(number)));
         nearest.update(closest == null ? null : closest.mark().kind().id());
         nearestDistance.update(closest == null ? null : spots.distance(closest));
         String label = closest == null || !settings.get(SHOW_NEAREST) ? null
