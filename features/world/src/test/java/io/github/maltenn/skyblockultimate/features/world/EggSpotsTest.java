@@ -74,6 +74,22 @@ class EggSpotsTest {
         assertTrue(spots.found(door));
     }
 
+    /** The rows are shared, the visits are not: the next find of any profile drops an approximate row that folded in. */
+    @Test void anotherProfileKeepsItsApproximateFind() {
+        String rows = "hub,-7,80,153,~", mine = "hub,-7,80,153";
+        assertTrue(door(EggSpots.load(rows, mine)));
+        var other = EggSpots.load(rows, "");
+        other.learn(new EggSpots.Spot("hub", 500, 80, 500, "", true));
+        assertFalse(door(other));
+        assertTrue(door(EggSpots.load(other.export(), mine)));
+        // An exact find beside a place is another spot.
+        assertFalse(door(EggSpots.load(rows.replace("~", "own"), mine)));
+    }
+
+    private static boolean door(EggSpots spots) {
+        return spots.found(spots.here("hub").stream().filter(s -> s.x() == -7 && s.y() == 84).findFirst().orElseThrow());
+    }
+
     @Test void brokenFileIsEmpty() {
         assertEquals(1, EggSpots.parse("# note\nisland,name,x,y,z,source,note\nhub,Door,1,2,3,WIKI,").size());
         assertEquals(List.of(), EggSpots.parse("hub,Door,1,2,3,WIKI,\nhub,Door,1,x,3,WIKI,"));

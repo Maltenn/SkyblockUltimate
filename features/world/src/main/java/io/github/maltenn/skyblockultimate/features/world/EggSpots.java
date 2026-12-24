@@ -78,6 +78,13 @@ final class EggSpots {
             if (visited.contains(own.key())) visited.add(merged.key());
             if (visited.contains(now.key())) visited.add(merged.key());
         }
+        // Another profile's find dropped its own row of this one. What this profile stood at still counts.
+        var stood = places(visited);
+        for (Spot own : spots) stood.getOrDefault(own.island, new ArrayList<>()).remove(own.point());
+        places.forEach((place, now) -> {
+            if (stood.getOrDefault(place.island, List.of()).stream().anyMatch(at -> at.distanceTo(place.point()) <= 6))
+                visited.add(now.key());
+        });
         spots.addAll(places.values());
     }
 
