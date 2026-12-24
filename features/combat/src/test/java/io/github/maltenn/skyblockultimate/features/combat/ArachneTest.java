@@ -360,4 +360,18 @@ class ArachneTest {
         chat(AreaBosses.CALLING.examples().getFirst());
         assertEquals(19L, values.get(COUNTDOWN_SECONDS).orElseThrow());
     }
+
+    @Test
+    void aTauntHeardMidFightSetsNoBestTime() {
+        // Wording from a live recording (2026-12-17): the player arrived after the crystal was placed.
+        chat("[BOSS] Arachne: Can you compete with this!");
+        assertEquals("alive", values.get(STATE).orElseThrow());
+        read(BOSS.replace("100k/", "30k/"));
+        assertTrue(content(values).toString().contains("+"));
+        now += 12000;
+        chat(DOWN);
+        assertEquals(false, events.get("arachne.down").getFirst().get("start_known"));
+        assertEquals(false, events.get("arachne.down").getFirst().get("new_best"));
+        assertTrue(values.get(BEST_SECONDS).isEmpty());
+    }
 }

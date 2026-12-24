@@ -944,7 +944,8 @@ median and remove the approximate marker. An awakening alone shows an unknown-ki
 of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
 Server, island and profile changes discard the encounter silently.
 
-The arrival speech or first other boss line starts the clock. Awakening never starts a fight.
+The arrival speech starts the clock, and so does any other boss line after a summoning. Without
+one, another line only gives a lower bound: she talks through the whole fight. Awakening never starts a fight.
 A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
 the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
 indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
