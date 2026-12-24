@@ -24,6 +24,7 @@ public final class GardenShops implements Feature {
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto", "auto", "offer");
     public static final Setting<Long> STALE = Setting.wholeNumber(PREFIX + "stale_days", 14, 1, 90);
+    private static final Setting<Long> TAX = Setting.wholeNumber("items.sell_method.tax_percent", 125, 0, 300);
 
     static final ValueKey<Double> WALLET = ValueKey.of("garden.shop_wallet_value", Double.class);
     static final ValueKey<String> OPEN = ValueKey.of("garden.shop_open", String.class);
@@ -83,7 +84,7 @@ public final class GardenShops implements Feature {
         var panels = ctx.service(MenuPanels.class);
         panelView = panels.add(ctx.featureId(), this::panel);
         ctx.own(() -> panelView.close());
-        for (Setting<?> s : List.of(PANEL, ROWS, OTHERS, PRICE, STALE)) {
+        for (Setting<?> s : List.of(PANEL, ROWS, OTHERS, PRICE, STALE, TAX)) {
             settings.get(s);
             ctx.own(settings.onChange(s, ignored -> {
                 refresh();
@@ -224,7 +225,7 @@ public final class GardenShops implements Feature {
 
     private void refresh() {
         var previous = quotes;
-        quotes = ShopRates.price(book, prices, settings.get(PRICE).equals("offer"));
+        quotes = ShopRates.price(book, prices, settings.get(PRICE).equals("offer"), settings.get(TAX));
         for (Unit u : Unit.values()) {
             var row = Optional.ofNullable(quotes.best().get(u));
             publish(rates.get(u), row.map(r -> r.rate().orElseThrow()));

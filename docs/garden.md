@@ -1726,7 +1726,8 @@ card covers individual profits, slots and tooltips. Garden shops compares what
 each Brass, Gold medal, Silver medal, Bronze medal or pest buys across remembered
 pages. A visitor offer or category picker leaves the saved trades alone.
 
-Each rate takes the stack's resale value, subtracts coins and materials and divides
+Each rate takes what selling the stack pays after Bazaar tax
+(`items.sell_method.tax_percent`) or auction fees, like Resale, subtracts coins and materials and divides
 by the currency cost. Only positive rates can win. Missing material prices name the
 item. Unpriced rewards count as no resale, malformed costs as unread. A missing
 click line does not exclude a trade. The quantity or shortage checks only the
@@ -1743,8 +1744,9 @@ The book holds 12 pages of up to 60 trades each. Old pages still count.
 
 The feature starts on. Under `garden.shops`, `panel` and `others` start on,
 `rows` defaults to 5 (1–12) and `stale_days` to 14 (1–90). `price` defaults to
-`auto` for Bazaar instant sell, lowest BIN or NPC. `offer` prefers Bazaar buy
-prices for rewards. Ironman, Stranded and Bingo use NPC prices either way.
+`auto` for Bazaar instant sell, the lower of lowest BIN and its one-day median, or
+NPC. `offer` prefers Bazaar buy prices and the median for rewards. Materials count
+at their full price. Ironman, Stranded and Bingo use NPC prices either way.
 The optional Garden shops HUD starts hidden and activates with a wallet value.
 
 ### Values and triggers
@@ -1770,7 +1772,7 @@ cards fit beside the menu with a tooltip open.
 ### Not in this run
 
 No changes to `skymart.csv`, `garden.coins_per_brass`, VisitorQuote or
-ComposterPayback. Resale owns slot text, hover details, fees and taxes.
+ComposterPayback. Resale owns slot text and hover details.
 No medal conversion, Anita upgrade planner, unclaimed contest rewards
 (`farm-contest-rewards`), other Hub shops, clicks, purchases, warps or API changes.
 

@@ -1723,7 +1723,8 @@ For each stack, subtract coins and the purchase cost of extra materials from res
 divide by the coupon count. For example, a Ring must cover the Talisman first. The coupon's
 own sale price is a separate row. Bazaar sales use instant sell or sell offer less
 `items.sell_method.tax_percent` (125 basis points by default). Auction estimates take the lower
-of lowest BIN and the one-day median when both exist, before fees. NPC sale is the fallback.
+of lowest BIN and the one-day median when both exist, less the BIN listing fee and claim tax on the whole stack
+(experimental `api.price.AuctionFees`, wiki rates; the duration fee is extra). NPC sale is the fallback.
 Materials use Bazaar instant buy or lowest BIN. NPC valuation uses NPC worth throughout and
 omits the coupon sale row.
 

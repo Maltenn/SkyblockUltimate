@@ -140,7 +140,7 @@ class CouponsTest {
         assertTrue(events.isEmpty());
         game.prices().lowestBin("CLAW", 34000);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
-        assertTrue(draw(other).contains("AH before fees"));
+        assertTrue(draw(other).contains("AH after fees"));
         assertEquals("miria", values.get(SHOP).orElseThrow());
         assertEquals(40, values.get(OWNED).orElseThrow());
         assertEquals(-1d, events.getFirst().get("sell_rate"));

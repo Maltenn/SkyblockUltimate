@@ -1,15 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.AuctionFees;
 import java.util.OptionalDouble;
 
 /** Stack totals. A zero price means there is no valid undercut. */
 record ListingQuote(long price, double lowest, double usual, double fee, double claimTax, String flag) {
-    // Wiki rates, unverified. Duration is extra.
-    private static final double BIN_LOW = .01;
-    private static final double BIN_MIDDLE = .02;
-    private static final double BIN_HIGH = .025;
+    // Wiki rate, unverified. Duration is extra.
     private static final double CLASSIC = .05;
-    private static final double CLAIM = .01;
     private static final long MAX = 50_000_000_000L;
 
     static ListingQuote quote(OptionalDouble unit, OptionalDouble typical, OptionalDouble npc,
@@ -38,10 +35,8 @@ record ListingQuote(long price, double lowest, double usual, double fee, double 
         } else if (usual > 0 && lowest * 100 > usual * (100 + percent)) {
             flag = "above_usual";
         }
-        double rate = !bin ? CLASSIC : price < 10_000_000 ? BIN_LOW
-                : price <= 100_000_000 ? BIN_MIDDLE : BIN_HIGH;
-        double tax = Math.min(price * CLAIM, Math.max(0, price - 1_000_000));
-        return new ListingQuote(price, lowest, usual, price * rate, tax, flag);
+        double fee = bin ? AuctionFees.binListing(price) : price * CLASSIC;
+        return new ListingQuote(price, lowest, usual, fee, AuctionFees.claim(price), flag);
     }
 
     long net() {
