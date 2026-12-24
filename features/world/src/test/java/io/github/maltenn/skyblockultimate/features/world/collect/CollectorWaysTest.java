@@ -221,6 +221,31 @@ assertTrue(nearer > 0, "the Den has detours past other relics");
         assertEquals(List.of(), shapes());
     }
 
+    /** The drawn legs are the round: what comes second now is next after a find, and after a warp all begins again. */
+    @Test
+    void laterFairySoulLegsFollowTheRound() throws Exception {
+        fairySouls();
+        settings.set(FairySouls.ROUTE_LENGTH, 4L);
+        var legs = lines(FAIRY).reversed().subList(0, 3).reversed().stream().map(s -> ((Shape.Line) s).to()).toList();
+        settings.set(FairySouls.ROUTE_LENGTH, 1L);
+        feet = beam(FAIRY, 0);
+        for (Vec3 next : legs) {
+            chat("SOUL! You found a Fairy Soul!");
+            game.ticks(20);
+            assertEquals(next, beam(FAIRY, 0));
+            feet = next;
+        }
+        warp("hub", HUB);
+        game.ticks(20);
+        assertWay(FAIRY);
+    }
+
+    /** Fairy Souls have no beam: where the line leads. */
+    private Vec3 beam(int color, int leg) {
+        for (int step = 0; lines(color).size() >= LONG && step < 400; step++) walk(color);
+        return target(color);
+    }
+
     private void switchOff(String feature, int color) {
         settings.set(Setting.toggle(feature + ".enabled", true), false);
         game.kernel().features().refresh();

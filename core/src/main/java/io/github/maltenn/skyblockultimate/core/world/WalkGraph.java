@@ -40,6 +40,19 @@ final class WalkGraph {
         Arrays.fill(links, (short) -1);
     }
 
+    /** For searching ways on another thread. It finds no place by position and is never changed. */
+    private WalkGraph(WalkGraph of) {
+        this(of.limit);
+        size = of.size;
+        x = Arrays.copyOf(of.x, size);
+        y = Arrays.copyOf(of.y, size);
+        z = Arrays.copyOf(of.z, size);
+        links = Arrays.copyOf(of.links, size * DEGREE);
+        trims = of.trims;
+    }
+
+    WalkGraph copy() { return new WalkGraph(this); }
+
     int size() { return size; }
     double x(int node) { return x[node]; }
     double y(int node) { return y[node]; }

@@ -32,6 +32,25 @@ class ParkQuestBookTest {
     }
 
     @Test
+    void theFirstOfTwoGiversIsRememberedForThatQuestOnly() {
+        var rebuild = ParkQuestChain.ALL.get(4);
+        var book = new ParkQuestBook();
+        book.gate(rebuild);
+        assertFalse(ParkQuestBook.decode(book.encode(), "").met());
+        assertTrue(book.meet());
+        assertFalse(book.meet());
+        assertTrue(ParkQuestBook.decode(book.encode(), "").met());
+        assertFalse(ParkQuestBook.decode("1:5:15:damaged", "").met());
+        assertSame(rebuild, ParkQuestBook.decode("1:5:15:damaged", "").open());
+        var again = new ParkQuestBook();
+        again.gate(rebuild);
+        book.applyPending(again);
+        assertTrue(book.met(), "the gate said it once more");
+        book.gate(ParkQuestChain.ALL.get(5));
+        assertFalse(book.met());
+    }
+
+    @Test
     void pendingCorrectionsAndSpotsBelongOnlyToTheirProfile() {
         var apple = new ParkQuestBook();
         apple.task(charlie, true);

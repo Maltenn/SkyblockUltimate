@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -349,6 +350,26 @@ public final class WalkedPathBook implements WalkedPaths {
         return new Following();
     }
 
+    @Override
+    public Round round() {
+        return new Touring();
+    }
+
+    /** Where a way over own ground can begin: on foot the last place passed, else one close by. */
+    private int from(Vec3 feet) {
+        var graph = known.graph;
+        int here = learner.at();
+        if (here >= 0 && graph.link(here, 0) >= 0) return here;
+        // A place that leads nowhere yet, such as a pillar: a way beside it helps more, unless the player just came from there.
+        int beside = graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, here);
+        return here >= 0 && (beside < 0 || graph.linked(beside, here)) ? here : beside;
+    }
+
+    /** Whether mapped ways for this visit are still being read. */
+    private boolean mapping() {
+        return mappers > 0 && ground == null && place.map != null && !unmapped.contains(place.map);
+    }
+
     /** Whether a block came up on a known step close by. An own step is forgotten then, a mapped one closed for this session. */
     private boolean closed(WalkWay way, int next, Vec3 feet) {
         for (int i = Math.max(next, 1); i < Math.min(way.size(), next + CHECKED); i++) {
@@ -420,16 +441,6 @@ public final class WalkedPathBook implements WalkedPaths {
 
         private boolean moved(Vec3 feet) {
             return start != from(feet) || ground != null && origin.distanceTo(feet) > MOVED;
-        }
-
-        /** Where a way over own ground can begin: on foot the last place passed, else one close by. */
-        private int from(Vec3 feet) {
-            var graph = known.graph;
-            int here = learner.at();
-            if (here >= 0 && graph.link(here, 0) >= 0) return here;
-            // A place that leads nowhere yet, such as a pillar: a way beside it helps more, unless the player just came from there.
-            int beside = graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, here);
-            return here >= 0 && (beside < 0 || graph.linked(beside, here)) ? here : beside;
         }
 
         private void search(Vec3 feet) {
@@ -505,6 +516,115 @@ public final class WalkedPathBook implements WalkedPaths {
             // A column has no height of its own: end at eye level, as the straight line does.
             route = new Route(way.points.subList(next, way.size()), joined,
                     new Vec3(x, Double.isNaN(y) ? way.points.getLast().y() + 1 : y, z), way.ground.subList(next, way.size()));
+        }
+    }
+
+    /** One piece of work for the worker: the distances between places, or an order over them. */
+    private static final class Job {
+        final long epoch;
+        final boolean orders;
+        WalkLegs legs;
+        List<Integer> order;
+        /** Written last by the worker: what it found is read only after it. */
+        volatile boolean done;
+        volatile boolean dropped;
+
+        Job(long epoch, boolean orders) {
+            this.epoch = epoch;
+            this.orders = orders;
+        }
+    }
+
+    /**
+     * The distances between all places are worked out once and serve every later order. On the client thread an order
+     * takes one search from the player, as a way does, and new distances a copy of the known ground.
+     */
+    private final class Touring implements Round {
+        private List<Vec3> places = List.of();
+        private List<Integer> before = List.of(), order;
+        private long made;
+        private Vec3 origin;
+        private WalkLegs legs;
+        private Job job;
+
+        @Override
+        public void over(List<Vec3> next, List<Integer> followed) {
+            places = List.copyOf(next);
+            before = List.copyOf(followed);
+            order = null;
+            if (job != null && job.orders) drop();
+        }
+
+        @Override
+        public List<Integer> from(Vec3 feet) {
+            if (learners == 0 || place == null || places.isEmpty()) {
+                drop();
+                origin = null;
+                return order = List.of();
+            }
+            if (known == null || mapping()) return null;
+            if (order != null) {
+                boolean stuck = order.isEmpty() && (origin == null || origin.distanceTo(feet) > 2 * MOVED);
+                if (made == epoch && !stuck) return order;
+                if (!order.isEmpty()) before = order;
+                order = null;
+            }
+            if (job != null && job.epoch != epoch) drop();
+            while (true) {
+                if (job != null) {
+                    if (!job.done) return null;
+                    Job ready = job;
+                    job = null;
+                    if (ready.order != null) return found(ready.order);
+                    legs = ready.legs;
+                }
+                if (legs == null || !legs.serve(epoch, known.graph, places)) measure();
+                else {
+                    origin = feet;
+                    int own = WalkedPathBook.this.from(feet);
+                    double[] starts = search.reach(known.graph, own, own == learner.at(), ground, footing, feet, legs.spots(places));
+                    if (Arrays.stream(starts).allMatch(Double::isInfinite)) return found(List.of());
+                    arrange(starts);
+                }
+            }
+        }
+
+        private List<Integer> found(List<Integer> next) {
+            made = epoch;
+            return order = next;
+        }
+
+        private void measure() {
+            if (ground != null) ground.join(known.graph);
+            var graph = known.graph.copy();
+            var mapped = ground == null ? null : ground.copy();
+            var wanted = places;
+            run(new Job(epoch, false), next -> next.legs = WalkLegs.measure(next.epoch, graph, mapped, wanted, () -> next.dropped));
+        }
+
+        private void arrange(double[] starts) {
+            var from = legs;
+            var wanted = places;
+            var followed = before;
+            run(new Job(epoch, true), next -> next.order = from.order(starts, wanted, followed));
+        }
+
+        private void run(Job next, Consumer<Job> work) {
+            job = next;
+            io.execute(() -> {
+                try {
+                    if (!next.dropped) work.accept(next);
+                } catch (RuntimeException e) {
+                    problems.accept("No round over known paths: " + e);
+                    next.order = List.of();
+                }
+                next.done = true;
+            });
+        }
+
+        private void drop() {
+            if (job != null) job.dropped = true;
+            job = null;
         }
     }
 

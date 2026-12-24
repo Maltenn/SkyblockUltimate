@@ -73,6 +73,8 @@ public final class FairySouls implements Feature {
     private List<Pos> points;
     private SoulBook book;
     private List<Pos> route = List.of();
+    /** The round the route follows. */
+    private List<Pos> round = List.of();
     /** Where the line leads. A place the player went to and left without a find comes last. */
     private Lead<Pos> lead;
     private Vec3 origin;
@@ -321,6 +323,7 @@ public final class FairySouls implements Feature {
             var way = lead.follow(feet, true);
             if (way != before) shapes.line(feet, route, way, false);
         });
+        if (lead.news()) refresh(true);
     }
 
     private void refresh(boolean force) {
@@ -350,9 +353,11 @@ public final class FairySouls implements Feature {
             boolean moved = origin == null || origin.distanceTo(feet) >= 24;
             List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
             Pos target = lead.choose(feet, ahead, moved);
-            if (origin == null || moved && !lead.held() || !Objects.equals(target, route.isEmpty() ? null : route.getFirst())) {
+            if (origin == null || moved && !lead.held() || round != lead.round()
+                    || !Objects.equals(target, route.isEmpty() ? null : route.getFirst())) {
                 origin = feet;
-                route = SoulRoute.plan(feet, target, lead.ahead(ahead));
+                round = lead.round();
+                route = SoulRoute.plan(feet, target, round, lead.ahead(ahead));
             }
             if (!draws) {
                 lead.follow(feet, false);

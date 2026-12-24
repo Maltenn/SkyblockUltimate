@@ -428,6 +428,72 @@ class MappedWaysTest {
     }
 
     @Test
+    void aRoundIsWorkedOutOnTheWorker() {
+        var worker = new ArrayDeque<Runnable>();
+        start(worker::add);
+        var round = book.round();
+        var places = List.of(FARMING_PAD, new Vec3(38.5, 67, -35.5), new Vec3(-38.5, 56.5, -10.5));
+        round.over(places, List.of());
+        assertNull(round.from(feet), "own ground is not read yet");
+        worker.poll().run();
+        teleport(HUB);
+        assertNull(round.from(feet), "nor the map");
+        worker.poll().run();
+        teleport(HUB);
+        assertNull(round.from(feet));
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size(), "the distances, once");
+        worker.poll().run();
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size(), "then the order");
+        worker.poll().run();
+        var order = round.from(feet);
+        assertEquals(3, order.size());
+        assertEquals(0, order.getLast(), "the far one");
+
+        // One was found: the distances are known, only the order is new.
+        round.over(places.subList(0, 2), List.of(1, 0));
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size());
+        // Asked again before it was ready: the late answer is dropped.
+        round.over(places.subList(1, 3), List.of());
+        assertNull(round.from(feet));
+        worker.poll().run();
+        assertNull(round.from(feet));
+        worker.poll().run();
+        assertEquals(List.of(0, 1), round.from(feet).stream().sorted().toList());
+
+        // Another island: nothing of the old map is left.
+        round.over(places, List.of());
+        assertNull(round.from(feet));
+        island.set("mining_3");
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(new Vec3(-48.5, 200, -121.5));
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(feet);
+        for (int i = 0; i < 3; i++) {
+            round.from(feet);
+            while (!worker.isEmpty()) worker.poll().run();
+        }
+        assertEquals(List.of(), round.from(feet));
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void aRoundIsAskedAgainWhenTheWaysChange() {
+        teleport(HUB);
+        var round = book.round();
+        round.over(List.of(FARMING_PAD, new Vec3(38.5, 67, -35.5)), List.of());
+        var order = round.from(feet);
+        assertEquals(List.of(1, 0), order);
+        assertSame(order, round.from(feet));
+        mapped.close();
+        assertEquals(List.of(), round.from(feet));
+        mapped = book.mapped(OWNER);
+        assertEquals(order, round.from(feet));
+    }
+
+    @Test
     void followingCostsNoMemory() {
         teleport(HUB);
         var trail = book.trail();
@@ -496,5 +562,42 @@ class MappedWaysTest {
         double each = (System.nanoTime() - start) / 100 / 1e6;
         System.out.println("way over the Crimson Isle and 6000 walked places: " + each + " ms");
         assertTrue(each < 25, each + " ms");
+    }
+
+    /** A search ends early once its answer is settled: always the way that a search of the whole island finds. */
+    @Test
+    void endsEarlyWithTheSameWay() throws IOException {
+        var open = new Footing() {
+            @Override public boolean read(Step into) { return false; }
+            @Override public boolean walkable(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+            @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+        };
+        var random = new java.util.Random(1304);
+        int found = 0, none = 0;
+        for (String map : List.of("hub", "the_rift", "spiders_den", "crimson_isle")) {
+            var ways = MappedWays.load(map);
+            var closed = new BitSet();
+            for (int i = 0; i < 60; i++) closed.set(random.nextInt(ways.steps()));
+            var graph = new WalkGraph(8000);
+            var ground = new MappedGround(ways, closed);
+            var early = new WalkSearch();
+            var whole = new WalkSearch();
+            whole.whole = true;
+            for (int i = 0; i < 500; i++) {
+                Vec3 from = beside(ways, random), to = beside(ways, random);
+                double y = i % 5 == 0 ? Double.NaN : to.y();
+                WalkWay a = early.find(graph, -1, false, ground, open, from, to.x(), y, to.z());
+                WalkWay b = whole.find(graph, -1, false, ground, open, from, to.x(), y, to.z());
+                if (b == null) none++;
+                else found++;
+                assertEquals(b == null ? null : b.points, a == null ? null : a.points, map + " " + from + " to " + to);
+            }
+        }
+        assertTrue(found > 1000 && none > 20, found + " ways, " + none + " without");
+    }
+
+    private static Vec3 beside(MappedWays ways, java.util.Random random) {
+        int place = random.nextInt(ways.size());
+        return new Vec3(ways.x(place) + random.nextDouble(-5, 5), ways.y(place) + random.nextInt(-3, 4), ways.z(place) + random.nextDouble(-5, 5));
     }
 }

@@ -157,6 +157,30 @@ class WalkedPathBookTest {
         assertFalse(route.joined(), "the stretch to the way is unknown");
     }
 
+    /** Six blocks away behind the wall, or 25 along this side: the way to the first goes past the second. */
+    @Test
+    void aRoundGoesByTheWayNotByTheStraightLine() {
+        aroundTheWall();
+        Vec3 behind = new Vec3(0, 70, -6), along = new Vec3(25, 70, 3), unknown = new Vec3(2, 70, 40);
+        var round = book.round();
+        round.over(List.of(behind, unknown, along), List.of());
+        var order = round.from(feet());
+        assertEquals(List.of(2, 0), order, "and nobody knows a way to the other one");
+        walk(5, 0.4);
+        assertSame(order, round.from(feet()), "nothing new on every step");
+        round.over(List.of(behind), List.of(0));
+        assertEquals(List.of(0), round.from(feet()));
+        round.over(List.of(unknown), List.of());
+        assertEquals(List.of(), round.from(feet()));
+        learning.close();
+        round.over(List.of(behind), List.of());
+        assertEquals(List.of(), round.from(feet()), "nobody learns, no ways");
+        learning = book.learn(OWNER);
+        assertEquals(List.of(0), round.from(feet()));
+        warp("dynamic", "mini2B");
+        assertEquals(List.of(), round.from(feet()), "no ways are kept here");
+    }
+
     @Test
     void leadsAroundAWallNotThroughIt() {
         aroundTheWall();
