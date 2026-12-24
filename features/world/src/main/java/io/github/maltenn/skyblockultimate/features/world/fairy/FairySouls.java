@@ -20,12 +20,14 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -71,9 +73,8 @@ public final class FairySouls implements Feature {
     private List<Pos> points;
     private SoulBook book;
     private List<Pos> route = List.of();
-    /** Places the player went to and left without a find. The line leads to the others first. */
-    private final Set<Pos> passed = new HashSet<>();
-    private Pos visited;
+    /** Where the line leads. A place the player went to and left without a find comes last. */
+    private Lead<Pos> lead;
     private Vec3 origin;
     private Vec3 previousFeet;
     private Subscription chat, timer;
@@ -112,6 +113,7 @@ public final class FairySouls implements Feature {
                     save();
                 }
                 origin = null;
+                lead.clear();
                 shapes.clear();
                 refresh(true);
             } else profile = id.orElse(null);
@@ -124,6 +126,7 @@ public final class FairySouls implements Feature {
                     HUNT.forget(values);
                     hunt = HUNT.of(values);
                     origin = null;
+                    lead.clear();
                     refresh(true);
                 }
             }
@@ -152,8 +155,7 @@ public final class FairySouls implements Feature {
 
     private void enter() {
         points = data.on(island);
-        passed.clear();
-        visited = null;
+        lead.clear();
         origin = null;
         shapes.clear();
         if (points.isEmpty()) {
@@ -170,7 +172,12 @@ public final class FairySouls implements Feature {
         listen();
         refresh(true);
         resolve();
-        timer = context.scheduler().every(20, () -> refresh(false));
+        var looks = context.scheduler().every(20, () -> refresh(false));
+        var steps = context.scheduler().every(10, this::follow);
+        timer = () -> {
+            looks.close();
+            steps.close();
+        };
     }
 
     private void awaitData() {
@@ -188,6 +195,7 @@ public final class FairySouls implements Feature {
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(Id.of("world_fairy_souls"));
         shapes = context.own(new FairySoulShapes(context));
+        lead = new Lead<>(context.service(WalkedPaths.class), settings, Pos::center, (p, at) -> Math.sqrt(p.squared(at)), true);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
         missing = context.own(values.publish(MISSING));
@@ -305,25 +313,14 @@ public final class FairySouls implements Feature {
                 ? "All Fairy Souls on " + GuideMenuRead.name(island) : "Fairy Soul " + count + "/" + max, 3);
     }
 
-    /** Whether the player stood at the next soul and walked on: a wrong or hidden place must not hold the line. */
-    private boolean passedBy(Vec3 feet) {
-        if (route.isEmpty()) return false;
-        Pos target = route.getFirst();
-        double away = target.squared(feet);
-        if (away <= 5 * 5) visited = target;
-        else if (target.equals(visited) && away >= 15 * 15) {
-            visited = null;
-            return passed.add(target);
-        }
-        return false;
-    }
-
-    private List<Pos> ahead(Set<Pos> known) {
-        var missing = points.stream().filter(p -> !known.contains(p)).toList();
-        var fresh = missing.stream().filter(p -> !passed.contains(p)).toList();
-        if (!fresh.isEmpty()) return fresh;
-        passed.clear();
-        return missing;
+    /** Also while the player stands still: ways load in the background. */
+    private void follow() {
+        if (!draws || route.isEmpty() || !settings.get(ROUTE)) return;
+        context.service(PlayerPosition.class).feet().ifPresent(feet -> {
+            var before = lead.way();
+            var way = lead.follow(feet, true);
+            if (way != before) shapes.line(feet, route, way, false);
+        });
     }
 
     private void refresh(boolean force) {
@@ -335,7 +332,7 @@ public final class FairySouls implements Feature {
         force |= active != wasActive || draws != drew;
         // Nobody looks for souls: nothing to measure.
         Vec3 feet = active || draws ? context.service(PlayerPosition.class).feet().orElse(null) : null;
-        if (!force && java.util.Objects.equals(previousFeet, feet)) return;
+        if (!force && Objects.equals(previousFeet, feet)) return;
         previousFeet = feet;
         int done = book.found(island), max = book.total(island, data);
         int left = Math.max(0, max - done);
@@ -348,15 +345,24 @@ public final class FairySouls implements Feature {
             shapes.clear();
             origin = null;
             route = List.of();
+            lead.rest();
         } else {
-            if (passedBy(feet)) origin = null;
-            if (origin == null || origin.distanceTo(feet) >= 24) {
+            boolean moved = origin == null || origin.distanceTo(feet) >= 24;
+            List<Pos> ahead = left == 0 ? List.of() : points.stream().filter(p -> !known.contains(p)).toList();
+            Pos target = lead.choose(feet, ahead, moved);
+            if (origin == null || moved && !lead.held() || !Objects.equals(target, route.isEmpty() ? null : route.getFirst())) {
                 origin = feet;
-                route = left == 0 ? List.of() : SoulRoute.plan(feet, ahead(known));
+                route = SoulRoute.plan(feet, target, lead.ahead(ahead));
             }
-            if (!draws) shapes.clear();
-            else shapes.update(values.get(SkyblockValues.ISLAND).orElse(island), feet, left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points,
-                    known, route, force);
+            if (!draws) {
+                lead.follow(feet, false);
+                shapes.clear();
+            } else {
+                var way = lead.follow(feet, settings.get(ROUTE));
+                shapes.marks(values.get(SkyblockValues.ISLAND).orElse(island), feet,
+                        left == 0 && !settings.get(SHOW_FOUND) ? List.of() : points, known, lead.held() ? target : null, force);
+                shapes.line(feet, route, way, force);
+            }
         }
         Long meters = null;
         if (route.isEmpty()) {

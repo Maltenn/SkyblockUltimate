@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Marks beside the relics. Only changed ones are sent on. */
 final class RelicMarks implements AutoCloseable {
-    private static final int COLOR = 0xFFFF9F6B;
+    static final int COLOR = 0xFFFF9F6B;
     private static final int DIM = 0x80A9B1D6;
 
     /** @param guide whether the player looks for relics: then it is a destination, and may shine through a near wall */

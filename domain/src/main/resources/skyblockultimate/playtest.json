@@ -3514,14 +3514,15 @@
           "todo": [
             "Walk past a relic, then click it",
             "Click the same relic again",
-            "Follow the beam to the next one"
+            "Follow the line to the next one"
           ],
           "judge": [
             "Before the first click: no card, no beam",
             "Marker is a step beside the relic",
             "Card count matches the chat line",
             "Second click: note the chat line, no change",
-            "Next marker is the nearest missing one"
+            "Line goes around walls, not through them",
+            "Beam stays on one relic on the way"
           ],
           "features": [
             "nav-relics"

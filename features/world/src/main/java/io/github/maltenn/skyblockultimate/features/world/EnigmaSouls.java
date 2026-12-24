@@ -33,11 +33,14 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Soul;
+import io.github.maltenn.skyblockultimate.features.world.collect.Lead;
+import io.github.maltenn.skyblockultimate.features.world.collect.LeadLine;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -88,6 +91,10 @@ public final class EnigmaSouls implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private WorldShapes.Handle shapes;
+    private Lead<Soul> lead;
+    private LeadLine line;
+    /** Whether marks are drawn now, and so the way to the next one. */
+    private boolean leads;
     private Subscription timer;
     private Subscription widget;
     private Subscription marks;
@@ -112,6 +119,8 @@ public final class EnigmaSouls implements Feature {
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.HELPERS);
+        lead = new Lead<>(context.service(WalkedPaths.class), settings, s -> s.pos().orElseThrow().center(), Soul::distance, false);
+        line = new LeadLine(context);
         values = context.service(Values.class);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -151,6 +160,7 @@ public final class EnigmaSouls implements Feature {
         Map<String, String> labels = new HashMap<>();
         for (String key : List.of("found", "found_at", "zones", "count", "guide", "pending"))
             tracker.label(key).ifPresent(value -> labels.put(key, value));
+        lead.clear();
         book = SoulBook.restore(SoulCatalog.BUNDLED.souls(), settings.get(LEARNED), labels);
         refresh();
         updateWidget();
@@ -291,7 +301,14 @@ public final class EnigmaSouls implements Feature {
         boolean rift = values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isPresent();
         boolean markers = rift && settings.get(MARKERS);
         boolean tick = markers && (book.hasWanted() || settings.get(SHOW_FOUND) && book.known() > 0);
-        if (tick && timer == null) timer = context.scheduler().every(20, this::refresh);
+        if (tick && timer == null) {
+            var looks = context.scheduler().every(20, this::refresh);
+            var steps = context.scheduler().every(10, this::follow);
+            timer = () -> {
+                looks.close();
+                steps.close();
+            };
+        }
         if (!tick && timer != null) {
             timer.close();
             timer = null;
@@ -299,9 +316,13 @@ public final class EnigmaSouls implements Feature {
 
         Optional<Vec3> feet = rift ? context.service(PlayerPosition.class).feet() : Optional.empty();
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
-        List<Soul> ahead = feet.map(p -> book.nearestMissing(p, settings.get(MAX_MARKERS).intValue(),
-                zone, settings.get(RANGE))).orElse(List.of());
+        List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
+        if (feet.isEmpty()) lead.rest();
+        else lead.choose(feet.get(), missing, true);
+        List<Soul> ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         next = ahead.stream().findFirst();
+        leads = markers;
+        follow();
         if (next.isEmpty()) {
             nearest.clear();
             nearestDistance.clear();
@@ -320,6 +341,12 @@ public final class EnigmaSouls implements Feature {
             }
         }
         draw(shown);
+    }
+
+    /** Also while the player stands still: ways load in the background. */
+    private void follow() {
+        Vec3 feet = leads ? context.service(PlayerPosition.class).feet().orElse(null) : null;
+        line.show(lead.follow(feet, feet != null), color(settings.get(COLOR)));
     }
 
     private static int color(String text) {

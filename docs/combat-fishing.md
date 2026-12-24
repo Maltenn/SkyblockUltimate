@@ -4016,9 +4016,10 @@ the line. They last across warps, until 30 minutes after the last find or look a
 off to see them always.
 
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
-feet, visits the closest first and shortens the remaining order in one pass. It runs straight
-through terrain. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
-a wrong position never holds you up. Its mark stays. Move 24 blocks from the start or find a soul to get a new order. The card
+feet, visits the closest first and shortens the remaining order in one pass. To the first soul it follows
+[known ground](#walked-paths-worldwalked_paths) around walls, and [holds that soul](#which-place-a-guide-leads-to) on the way. Where no way is known, and between later souls
+(`route_length` above 1), it is straight. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
+a wrong position never holds you up. Its mark stays. Find a soul, or without a known way move 24 blocks from the start, to get a new order. The card
 hides on a completed island and shares its place with Enigma Souls.
 Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
 a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
@@ -4057,7 +4058,12 @@ immediately, before the count line arrives.
 draws nothing. A first find shows the card. A zone's souls are marked once its Guide page was read. Places you imported or
 learned are marked at once. Without the Guide, marks start at your second find, and only while the game's own count is no higher than what
 the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
-`?` was not checked in the Guide yet. Three marks at once, one beam at the nearest.
+`?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
+
+**The way there.** A line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the soul with the beam, around walls, and
+[holds that soul](#which-place-a-guide-leads-to) on the way. No line where no way is known: from 40 of the 52 places the ready-made
+paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves. It ends with the marks, so `markers` off
+or a soul outside `range` or `zone_only` has no line.
 
 A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
 so a second click never ticks its neighbour (Cake House #1 and #2 are six blocks apart).
@@ -4087,7 +4093,7 @@ Mountaintop differ by one block (Rose's End Flower Pot y 98, Ubik's Averages z 1
 block), and Sun Gecko by four (z 20 there, z 16 here). Eight blocks cover either.
 
 Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a future core
-DataService change. This release has no route or path, Guide click tracking (no menu click
+DataService change. This release has no Guide click tracking (no menu click
 API), pre-find entity or head detection (needs orb recordings), bulk mark commands
 (platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
 the Buttons helper and other Rift helpers are separate work.
@@ -4096,7 +4102,7 @@ the Buttons helper and other Rift helpers are separate work.
 
 All keys start with `world.enigma_souls.`.
 
-- `markers` and `beam` default on. `max_markers` defaults to 3 (1–52), nearest first, the beam on the first.
+- `markers` and `beam` default on. `max_markers` defaults to 3 (1–52): the one the guide leads to, then the nearest. The beam is on the first.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
   30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
@@ -4111,7 +4117,8 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
-- `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal) clear when no
+- `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
+  the nearest one unless a known way holds another. They clear when no
   eligible destination or player position is available.
 - `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
   `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
@@ -4119,20 +4126,24 @@ All keys start with `world.enigma_souls.`.
 
 ### Not verified yet
 
-None of the 52 places was checked in the game by us. Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
+No way to a soul was walked by us in the Rift. None of the 52 places was checked in the game by us. Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
 Check all three chat lines, titles, zone source, names and status lore. Compare feet with
 the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
 sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.
 
 ## Spider's Den relics (world.relics)
 
-Ticks off the 28 relics per profile and leads to the nearest one you miss. On by default in the Spider's Den.
+Ticks off the 28 relics per profile and leads to the next one you miss. On by default in the Spider's Den.
 
 **Quiet until you click a relic.** Before that, a relic within 24 blocks gets a small outline and name when it is in plain
-sight. No card, no beam, nothing through walls. The first relic line on a profile starts the card (found, nearest, finds
+sight. No card, no beam, nothing through walls. The first relic line on a profile starts the card (found, next, finds
 without a place) and marks for the three nearest missing relics, with a beam at the first. They shine through walls within
 48 blocks. Card and marks leave 30 minutes after the last relic line, so a slayer trip to the Den stays quiet; `/sbu relics` or
 another click brings them back. After the last relic everything goes away.
+
+**The way there.** While the card shows, a line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the relic with the beam, around
+walls, and [holds that relic](#which-place-a-guide-leads-to) on the way. No line where no way is known: some places are on ledges the ready-made paths have no
+way up to. `markers` off also removes the line.
 
 **How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
 takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
@@ -4150,13 +4161,15 @@ Settings under `world.relics.`: `markers` (on), `max_markers` (3, 1–28), `beam
 `/sbu relics none` correct the list. The command works in the Spider's Den.
 
 Values: `world.relics_found`, `world.relics_total`, `world.relics_left`, `world.relics_unknown` (finds without a place),
-`world.relics_done` and `world.relic_nearest_distance` (one decimal, absent when done). Triggers: `world.relic_found`
+`world.relics_done` and `world.relic_nearest_distance` (one decimal, straight, to the relic the guide leads to: the nearest
+unless a known way holds another; absent when done). Triggers: `world.relic_found`
 (`index`, 0 without a place, `found`, `total`, `left`, and `x`, `y`, `z` when matched) and `world.relics_all_found` (`total`), once.
 
 **Not verified yet.** No place was checked in the game by us. Record a new relic, a second click and the line after the
 last one, and whether the first or last find adds other lines. Check that eight blocks cover a click from below or above.
+No way was walked by us either.
 
-**Not done yet.** No walking path between relics.
+**Not done yet.** The order is one relic at a time, not the shortest round over all of them.
 
 ## Rift Guide (#401)
 
@@ -6911,7 +6924,8 @@ No simultaneous targets, waypoint name completion, dedicated HUD card or key bin
 
 The mod remembers the ground you cover on foot and leads you along it. Where you have not walked yet it leads
 along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
-the [commission route](mining.md#commission-route-362) to its first stop and the nearest
+the [commission route](mining.md#commission-route-362) to its first stop, the next [Fairy Soul](#fairy-souls-worldfairy_souls),
+[relic](#spiders-den-relics-worldrelics) and [Enigma Soul](#enigma-souls-382), and the nearest
 [gem vein](mining.md#glacite-gem-veins-miningtunnel_gems) a commission asks for.
 
 - **Solid** is ground you walked. Blocks in front hide it, unless you set the waypoint look of shared
@@ -6920,7 +6934,7 @@ the [commission route](mining.md#commission-route-362) to its first stop and the
   part when you stand beside a known way. A launch or teleport pad is a faint line to where it puts you. The
   next 48 places are drawn.
 - Nothing useful known means the guide line is straight, as before. The commission route and the gem
-  veins then draw no line, as their marks already show the direction.
+  veins, relics and Enigma Souls then draw no line, as their marks already show the direction.
 - An incomplete way is only used when it saves at least 16 blocks and ends closer than 60% of the straight
   distance. Otherwise it could lead you into a dead end.
 - `/sbu paths` says how many blocks of path you know here. `/sbu paths forget` deletes this island's,
@@ -6930,6 +6944,20 @@ the [commission route](mining.md#commission-route-362) to its first stop and the
   between the two as two blocks. A way can use both.
 - `world.walked_paths.mapped` ("Ready-made paths") is on by default. Off, only your own ground counts.
   A line still appears only when you asked for one or a commission needs it.
+
+### Which place a guide leads to
+
+The guides to Fairy Souls, relics and Enigma Souls share one rule (`features/world` `collect/Lead`). Without a known way the nearest place in a
+straight line is next, as before. Once a way leads to it, that place is **held**: line, beam, card and warp suggestion stay on it, because a way
+around a wall first goes away from it and past others. It is given up only when
+
+- it is found, or no longer missing for another reason;
+- you stood at it (5 blocks, at the end of the way and not behind its wall) and walked on (15 blocks): it then comes last;
+- a known way to the nearest other place is less than half as long as what is left of this one, or that place is within 4 blocks. What is left only
+  shrinks along the way, so the guide cannot go back and forth;
+- no way was known for about four seconds and another place is less than half as far in a straight line. A fall or a pad does not count.
+
+With `world.walked_paths` off nothing is held.
 
 **What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
 place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
@@ -6978,7 +7006,7 @@ item, doors that close a step although you can open them, pads that need a quest
 ### Not done yet
 
 Ways are not shared between players. Warps are not part of a way, and pads only on ready-made paths. Ordered
-routes keep their own straight lines, and so do the Fairy Soul, relic and Enigma Soul guides.
+routes keep their own straight lines.
 
 ## Tia’s 9f relays
 

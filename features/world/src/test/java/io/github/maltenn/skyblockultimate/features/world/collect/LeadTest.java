@@ -1,0 +1,165 @@
+package io.github.maltenn.skyblockultimate.features.world.collect;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Made-up places and ways. The target rule alone. */
+class LeadTest {
+    private static final Vec3 A = new Vec3(0, 70, 20), B = new Vec3(30, 70, 0), C = new Vec3(200, 70, 0);
+    /** What is left of the way to a place: its corners. */
+    private final Map<Vec3, List<Vec3>> ways = new HashMap<>();
+    private final Map<Vec3, Route> given = new HashMap<>();
+    private Settings settings;
+    private int searches;
+
+    private final WalkedPaths paths = new WalkedPaths() {
+        @Override public Subscription learn(Id owner) { return () -> { }; }
+        @Override public Subscription mapped(Id owner) { return () -> { }; }
+        @Override public boolean here() { return true; }
+        @Override public long known() { return 0; }
+        @Override public boolean forget() { return false; }
+        @Override public Trail trail() {
+            return new Trail() {
+                @Override public Route to(Vec3 feet, Vec3 target) {
+                    searches++;
+                    var points = ways.getOrDefault(target, List.of());
+                    if (points.isEmpty()) return Route.NONE;
+                    Route old = given.get(target);
+                    if (old == null || !old.points().equals(points)) given.put(target, new Route(points, true, target));
+                    return given.get(target);
+                }
+                @Override public Route to(Vec3 feet, double x, double z) { throw new AssertionError(); }
+            };
+        }
+    };
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        settings = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new ModuleDescriptor[0]).kernel().settings();
+    }
+
+    private Lead<Vec3> lead(boolean skips) { return new Lead<>(paths, settings, p -> p, Vec3::distanceTo, skips); }
+
+    private static Vec3 step(Lead<Vec3> lead, Vec3 feet, List<Vec3> missing) {
+        Vec3 target = lead.choose(feet, missing, true);
+        lead.follow(feet, true);
+        return target;
+    }
+
+    @Test
+    void withoutAWayTheNearestIsTaken() {
+        var lead = lead(false);
+        var all = List.of(A, B);
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all));
+        assertEquals(B, step(lead, new Vec3(20, 70, 0), all));
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all));
+        assertFalse(lead.held());
+        assertEquals(A, lead.choose(new Vec3(20, 70, 0), all, false), "kept when asked to");
+        assertNull(step(lead, A, List.of()));
+    }
+
+    /** A is behind a wall: the way leads past B, which is behind another wall. */
+    @Test
+    void aDetourKeepsTheTarget() {
+        var lead = lead(false);
+        var all = List.of(A, B, C);
+        ways.put(A, List.of(new Vec3(0, 70, 0), new Vec3(40, 70, 0), new Vec3(40, 70, 40), new Vec3(0, 70, 40)));
+        ways.put(B, List.of(new Vec3(28, 70, 0), new Vec3(28, 70, -60), B));
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all));
+        for (int x = 4; x <= 40; x += 4) {
+            var here = new Vec3(x, 70, 0);
+            ways.put(A, List.of(here, new Vec3(40, 70, 0), new Vec3(40, 70, 40), new Vec3(0, 70, 40)));
+            assertEquals(A, step(lead, here, all), "at " + x);
+        }
+        // A fall: no way for a moment, and B is right there.
+        ways.remove(A);
+        assertEquals(A, step(lead, new Vec3(40, 70, 0), all));
+        assertEquals(A, step(lead, new Vec3(40, 70, 0), all));
+        assertEquals(List.of(A, B), lead.marked(List.of(B, A, C), 2));
+        // Lost for good.
+        for (int i = 0; i < 12; i++) lead.follow(new Vec3(40, 70, 0), true);
+        assertEquals(B, step(lead, new Vec3(36, 70, 0), all));
+    }
+
+    @Test
+    void aMuchShorterWayWinsOnceAndForAll() {
+        var lead = lead(false);
+        var all = List.of(A, B);
+        ways.put(A, List.of(new Vec3(0, 70, 0), new Vec3(100, 70, 0), new Vec3(100, 70, 20)));
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all));
+        ways.put(B, List.of(new Vec3(0, 70, 0), B));
+        assertEquals(B, step(lead, new Vec3(0, 70, 0), all));
+        assertEquals(B, step(lead, new Vec3(0, 70, 0), all), "not back");
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), List.of(A)), "found");
+    }
+
+    @Test
+    void aFarNeighbourCostsNoSearch() {
+        var lead = lead(false);
+        ways.put(A, List.of(new Vec3(0, 70, 0), A));
+        step(lead, new Vec3(0, 70, 0), List.of(A, C));
+        searches = 0;
+        step(lead, new Vec3(0, 70, 1), List.of(A, C));
+        assertEquals(2, searches, "only its own way, asked again");
+    }
+
+    @Test
+    void anEmptyPlaceIsLeftForLast() {
+        var lead = lead(false);
+        var all = List.of(A, B);
+        ways.put(A, List.of(new Vec3(0, 70, 0), A));
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all));
+        ways.remove(A);
+        assertEquals(A, step(lead, new Vec3(0, 70, 18), all));
+        ways.put(A, List.of(new Vec3(0, 70, 36), A));
+        assertEquals(B, step(lead, new Vec3(0, 70, 36), all));
+        assertEquals(List.of(B), lead.ahead(all));
+        assertEquals(A, step(lead, new Vec3(0, 70, 36), List.of(A)), "the last one again");
+    }
+
+    /** The way around the wall begins four blocks from the place. */
+    @Test
+    void standingBehindTheWallIsNoVisit() {
+        for (boolean skips : List.of(false, true)) {
+            var lead = lead(skips);
+            var all = List.of(A, B);
+            var wall = new Vec3(0, 70, 16);
+            ways.clear();
+            assertEquals(A, step(lead, wall, all), "nothing loaded yet");
+            ways.put(A, List.of(wall, new Vec3(0, 70, -20), new Vec3(-60, 70, 20)));
+            assertEquals(A, step(lead, wall, all));
+            assertEquals(A, step(lead, wall, all));
+            for (int z = 12; z >= -20; z -= 4) assertEquals(A, step(lead, new Vec3(0, 70, z), all), skips + " at " + z);
+        }
+    }
+
+    @Test
+    void offIsOff() {
+        var lead = lead(false);
+        var all = List.of(A, B);
+        ways.put(A, List.of(new Vec3(0, 70, 0), new Vec3(40, 70, 0), A));
+        step(lead, new Vec3(0, 70, 0), all);
+        assertTrue(lead.held());
+        settings.set(Setting.toggle("world.walked_paths.enabled", true), false);
+        assertEquals(B, step(lead, new Vec3(25, 70, 0), all));
+        assertTrue(lead.way().isEmpty());
+        assertFalse(lead.held());
+    }
+}

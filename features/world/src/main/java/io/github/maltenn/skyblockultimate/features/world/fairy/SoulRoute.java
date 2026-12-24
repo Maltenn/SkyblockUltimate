@@ -9,8 +9,11 @@ import java.util.List;
 final class SoulRoute {
     private SoulRoute() {}
 
-    static List<Pos> plan(Vec3 feet, List<Pos> missing) {
-        Pos[] order = nearest(feet, missing);
+    static List<Pos> plan(Vec3 feet, List<Pos> missing) { return plan(feet, null, missing); }
+
+    /** @param first where to go first, or null for the nearest */
+    static List<Pos> plan(Vec3 feet, Pos first, List<Pos> missing) {
+        Pos[] order = nearest(feet, first, missing);
         // Keep the first destination. Each reversal changes only its two boundary edges.
         for (int i = 1; i < order.length - 1; i++) {
             Pos a = order[i - 1];
@@ -28,17 +31,17 @@ final class SoulRoute {
 
     private static double length(Pos p, Pos q) { return q == null ? 0 : Math.sqrt(p.squared(q)); }
 
-    static Pos[] nearest(Vec3 feet, List<Pos> missing) {
+    static Pos[] nearest(Vec3 feet, Pos first, List<Pos> missing) {
         Pos[] order = missing.toArray(Pos[]::new);
         if (order.length > 120) {
-            Arrays.sort(order, Comparator.comparingDouble(p -> p.squared(feet)));
+            Arrays.sort(order, Comparator.comparingDouble(p -> p.equals(first) ? -1 : p.squared(feet)));
             order = Arrays.copyOf(order, 120);
         }
         for (int i = 0; i < order.length; i++) {
             int best = i;
             double min = Double.POSITIVE_INFINITY;
             for (int j = i; j < order.length; j++) {
-                double d = i == 0 ? order[j].squared(feet) : order[j].squared(order[i - 1]);
+                double d = i == 0 ? order[j].equals(first) ? -1 : order[j].squared(feet) : order[j].squared(order[i - 1]);
                 if (d < min) {
                     min = d;
                     best = j;

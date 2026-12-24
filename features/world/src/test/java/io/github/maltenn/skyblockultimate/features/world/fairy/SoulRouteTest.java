@@ -27,7 +27,7 @@ class SoulRouteTest {
         var random = new Random(13);
         for (int size : List.of(10, 120, 160)) {
             var input = IntStream.range(0, size).mapToObj(i -> new Pos(i, random.nextInt(80), random.nextInt(200))).toList();
-            var nearest = List.of(SoulRoute.nearest(START, input));
+            var nearest = List.of(SoulRoute.nearest(START, null, input));
             var route = SoulRoute.plan(START, input);
             assertEquals(Math.min(120, size), route.size());
             assertEquals(nearest.getFirst(), route.getFirst());

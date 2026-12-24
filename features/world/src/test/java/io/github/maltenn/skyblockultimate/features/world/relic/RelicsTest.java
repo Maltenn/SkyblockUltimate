@@ -74,6 +74,10 @@ class RelicsTest {
         game.ticks(20);
     }
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+    /** Without the line along known ground, which CollectorWaysTest covers. */
+    private List<Shape> marks() {
+        return shapes().stream().filter(s -> !(s instanceof Shape.Line) && !(s instanceof Shape.Guide)).toList();
+    }
     private long count(Class<? extends Shape> type) { return shapes().stream().filter(type::isInstance).count(); }
     private boolean card() { return values.get(RelicCard.CARD).isPresent(); }
     private long found() { return values.get(Relics.FOUND).orElseThrow(); }
@@ -220,9 +224,9 @@ class RelicsTest {
         settings.set(Relics.BEAM, false);
         assertEquals(0, count(Shape.Beam.class));
         settings.set(Relics.MAX_MARKERS, 1L);
-        assertEquals(2, shapes().size());
+        assertEquals(2, marks().size());
         settings.set(Relics.SHOW_FOUND, true);
-        assertEquals(3, shapes().size());
+        assertEquals(3, marks().size());
         settings.set(Relics.MARKERS, false);
         assertTrue(shapes().isEmpty());
         settings.set(Relics.MARKERS, true);

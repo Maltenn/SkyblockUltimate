@@ -73,12 +73,16 @@ class EnigmaSoulsTest {
         chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
     }
     private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+    /** Without the line along known ground, which CollectorWaysTest covers. */
+    private List<Shape> marks() {
+        return shapes().stream().filter(s -> !(s instanceof Shape.Line) && !(s instanceof Shape.Guide)).toList();
+    }
 
     @Test
     void importFindAndCount() {
         assertEquals("", settings.get(EnigmaSouls.IMPORT));
         assertEquals(54L, values.get(EnigmaSouls.KNOWN).orElseThrow());
-        assertEquals(5, shapes().size());
+        assertEquals(5, marks().size());
         assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
         assertInstanceOf(Shape.Outline.class, shapes().getFirst());
         assertInstanceOf(Shape.Beam.class, shapes().get(1));
@@ -96,7 +100,7 @@ class EnigmaSoulsTest {
         assertEquals(21L, values.get(EnigmaSouls.MISSING).orElseThrow());
         assertFalse(store.on("rift").stream().anyMatch(w -> w.x() == 1));
         settings.set(EnigmaSouls.SHOW_FOUND, true);
-        assertEquals(6, shapes().size());
+        assertEquals(6, marks().size());
         feet = new Vec3(21.5, 70.5, .5);
         now += 1000;
         game.ticks(20);
@@ -155,10 +159,10 @@ class EnigmaSoulsTest {
                 slot(2, "Enigma: Fleespook", "✖ Not completed yet!"))));
         game.accept(new Facts.MenuClosed(1));
         assertEquals("Fleespook Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
-        assertEquals(3, shapes().size());
-        assertEquals("Fleespook Soul", ((Shape.Label) shapes().getLast()).text());
+        assertEquals(3, marks().size());
+        assertEquals("Fleespook Soul", ((Shape.Label) marks().getLast()).text());
         game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
-        assertEquals(3, shapes().size());
+        assertEquals(3, marks().size());
     }
 
     @Test
@@ -167,9 +171,9 @@ class EnigmaSoulsTest {
         chat("SOUL! You unlocked an Enigma Soul!");
         feet = new Vec3(-15, 91, 92);
         chat("SOUL! You unlocked an Enigma Soul!");
-        assertEquals(7, shapes().size());
+        assertEquals(7, marks().size());
         assertEquals(1, shapes().stream().filter(Shape.Beam.class::isInstance).count());
-        for (Shape shape : shapes()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul?"), label.text());
+        for (Shape shape : marks()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul?"), label.text());
         assertTrue(card().contains("Soul?") && card().contains("Open the Rift Guide to sync"), card());
     }
 
@@ -235,7 +239,7 @@ class EnigmaSoulsTest {
     @Test
     void cleanupAndLiveSettings() {
         settings.set(EnigmaSouls.BEAM, false);
-        assertEquals(4, shapes().size());
+        assertEquals(4, marks().size());
         settings.set(EnigmaSouls.MARKERS, false);
         assertTrue(shapes().isEmpty());
         settings.set(EnigmaSouls.MARKERS, true);
