@@ -10,6 +10,9 @@ pub const REDIRECT_URI: &str = "http://localhost:28562/callback";
 
 pub struct Listener(TcpListener);
 
+/// Connections read at the same time. Browsers open a handful; more is somebody else.
+const MOST_OPEN: usize = 16;
+
 pub struct Answer {
     pub code: String,
     pub state: String,
@@ -33,15 +36,20 @@ impl Listener {
     /// each time, so it can move.
     pub fn wait(&self, state: &str, deadline: impl Fn() -> Instant) -> Result<Answer, String> {
         let (found, answers) = std::sync::mpsc::channel();
+        let open = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         loop {
             match self.0.accept() {
+                // A flood of connections gets no threads beyond a few; each one ends within its read timeout.
+                Ok(_) if open.load(std::sync::atomic::Ordering::SeqCst) >= MOST_OPEN => {}
                 Ok((stream, _)) => {
-                    let (found, state) = (found.clone(), state.to_string());
+                    let (found, state, open) = (found.clone(), state.to_string(), open.clone());
+                    open.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                     // One thread each: an unused connection must not hold up the real one.
                     std::thread::spawn(move || {
                         if let Some(result) = answer(stream, &state) {
                             let _ = found.send(result);
                         }
+                        open.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
                     });
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -122,13 +130,19 @@ fn parse_request_line(line: &str, expected: &str) -> Option<Result<Answer, Strin
             _ => {}
         }
     }
-    if state.as_deref().is_some_and(|s| s != expected) {
-        return None; // an old tab, or somebody else's request
+    // Microsoft sends our state back with the code and with an error. Without it the request is an old tab or
+    // any web page calling the port: an `<img src=http://localhost:28562/callback?error=x>` must not end the sign-in.
+    if state.as_deref() != Some(expected) {
+        return None;
     }
     match (code, state, error) {
         (Some(code), Some(state), _) => Some(Ok(Answer { code, state })),
         (_, _, Some(e)) if e == "access_denied" => Some(Err("Sign-in was cancelled.".into())),
-        (_, _, Some(e)) => Some(Err(format!("Microsoft refused the sign-in ({e}). Try again."))),
+        // OAuth error codes are short snake_case words; anything else is not shown to the player.
+        (_, _, Some(e)) if e.len() <= 64 && !e.is_empty() && e.bytes().all(|b| b.is_ascii_lowercase() || b == b'_') => {
+            Some(Err(format!("Microsoft refused the sign-in ({e}). Try again.")))
+        }
+        (_, _, Some(_)) => Some(Err("Microsoft refused the sign-in. Try again.".into())),
         _ => None,
     }
 }
@@ -165,10 +179,24 @@ mod tests {
         assert_eq!((a.code.as_str(), a.state.as_str()), ("M.C1_x/y", "abc"));
         assert!(parse_request_line("GET /favicon.ico HTTP/1.1", "abc").is_none());
         assert!(
-            parse_request_line("GET /callback?error=access_denied&error_description=user+said+no HTTP/1.1", "abc")
-                .unwrap()
-                .is_err()
+            parse_request_line(
+                "GET /callback?error=access_denied&error_description=user+said+no&state=abc HTTP/1.1",
+                "abc"
+            )
+            .unwrap()
+            .is_err()
         );
+        // Without our state an error is anybody's request, and must not end the sign-in.
+        assert!(parse_request_line("GET /callback?error=access_denied HTTP/1.1", "abc").is_none());
+        assert!(parse_request_line("GET /callback?code=x HTTP/1.1", "abc").is_none());
+        // The player never sees what the URL carried, beyond a plain error code.
+        let shown = |q: &str| match parse_request_line(&format!("GET /callback?{q}&state=abc HTTP/1.1"), "abc") {
+            Some(Err(e)) => e,
+            other => panic!("{q}: {}", other.is_some()),
+        };
+        assert!(shown("error=server_error").contains("server_error"));
+        let odd = shown("error=%3Cimg%20src%3Dx%3E");
+        assert!(!odd.contains('<') && !odd.contains("img"), "{odd}");
         assert!(parse_request_line("GET /callback?code=evil&state=other HTTP/1.1", "abc").is_none());
         assert!(parse_request_line("GET /callback?error=access_denied&state=other HTTP/1.1", "abc").is_none());
         assert!(parse_request_line("GET /callback? HTTP/1.1", "abc").is_none());

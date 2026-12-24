@@ -176,6 +176,40 @@ asked again twice.
   **Sign in** again (a closed tab) opens the same page again and gives five more minutes.
   Tokens never reach our backend, a file or a log.
 
+### Security review 2026-12-24
+
+Checked: the content manifest (signature, keys, rollback, URLs, hashes, names), Microsoft sign-in
+(state, PKCE, loopback, token handling), Tauri capabilities and CSP, the skin URL rule, and which
+commands take input from the page.
+
+Fixed (each with a test):
+- Signatures are checked strictly, and a weak (small-order) public key is refused: with one, a lax
+  check accepts a forged signature for any list.
+- The saved signed list is a rollback floor too: an older signed list can no longer replace a newer
+  one that was loaded but not yet installed (`last_serial` moves only on install).
+- Manifest entries: ids are plain names (never a path), Windows device names (`nul.jar`, `com1.jar`)
+  are refused as file names, and download URLs are plain `https://host/path` (no user info, port,
+  backslash or spaces).
+- Loopback: an error redirect without our `state` no longer ends the sign-in (any web page could call
+  the port), error text from the URL is shown only as a plain OAuth code, and at most 16 connections are
+  read at once.
+- Tokens: the access and refresh tokens are never serialized, and `Debug` leaves out the PKCE verifier,
+  the state and module download tokens.
+- Skins: only `https://textures.minecraft.net/texture/<hex id>`.
+- The page lost `core:default` and `opener:default` (links open from Rust); the CSP adds
+  `script-src 'self'`, `object-src 'none'`, `base-uri 'none'` and `frame-src 'none'`.
+
+Remaining:
+- Medium: `set_jvm_args` takes text from the page and allows `-javaagent:`, `-agentpath:` and
+  `-XX:OnOutOfMemoryError=`, which run code at game start. Block them in `launch::parse_jvm_args`.
+- Medium: `last_serial` is one number for both channels, so switching from beta to stable can be
+  refused as a rollback, and a list's `channel` field is not compared with the channel asked for. Keep
+  it per channel and check the channel in `fetch_manifest`.
+- Low: `fetch::Request` derives `Debug` with the bearer token and form fields (refresh token, code);
+  nothing prints it today.
+- Low: downloads may use any https host the signed list names, and module tokens go to that host. A
+  host allow list (GitHub, Modrinth's CDN, our backend) fits once the module host is known.
+
 ## 8. Updater design
 
 Two separate updates, both signed, both applied only while the game is not running:
