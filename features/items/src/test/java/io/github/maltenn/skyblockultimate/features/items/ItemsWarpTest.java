@@ -62,6 +62,27 @@ class ItemsWarpTest {
         game.ticks(100);
     }
 
+    /** The seconds after a warp in which the profile is not known yet. */
+    private void arrive() {
+        now += 5000;
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini" + now, "SKYBLOCK", null, "hub", null));
+        game.ticks(20);
+    }
+
+    private void profile(int profile) {
+        chat("You are playing on profile: " + (profile == 1 ? "Apple" : "Pear"));
+        chat("Profile ID: " + ID + profile);
+        game.ticks(100);
+    }
+
+    private void coalSack() {
+        menu("Mining Sack", slot(11, "Coal", "COAL", 1, "Stored: 100/40,320"));
+        game.accept(new Facts.MenuClosed(1));
+        now += 120_000;
+    }
+
     private void chat(String text, String... hover) {
         game.accept(new Facts.Chat(GameText.of(text), false, List.of(hover)));
     }
@@ -202,6 +223,53 @@ class ItemsWarpTest {
         assertEquals(2, fired("items.supercraft_plan_ready"));
         warp(2);
         assertEquals(0L, get(SupercraftPresets.CRAFTED_SESSION));
+    }
+
+    @Test
+    void sackChangeBeforeTheProfileIsKnownCounts() {
+        settings.set(SackWatch.ITEMS, "Coal");
+        settings.set(SackPins.ITEMS, "Coal");
+        coalSack();
+        sacks(10);
+        assertTrue(get(SackPins.TEXT).contains("110"), get(SackPins.TEXT));
+        arrive();
+        sacks(20);
+        profile(1);
+        assertTrue(get(SackPins.TEXT).contains("130"), get(SackPins.TEXT));
+        assertEquals(30L, get(SackWatch.SESSION));
+        warp(1);
+        assertTrue(get(SackPins.TEXT).contains("130"), "saved once: " + get(SackPins.TEXT));
+        arrive();
+        sacks(5);
+        profile(2);
+        assertEquals(5L, get(SackWatch.SESSION), "only the new profile's own change");
+        warp(1);
+        assertTrue(get(SackPins.TEXT).contains("130"), get(SackPins.TEXT));
+    }
+
+    @Test
+    void sackOpenedBeforeTheProfileIsKnownIsRead() {
+        settings.set(SackPins.ITEMS, "Coal");
+        coalSack();
+        arrive();
+        menu("Mining Sack", slot(11, "Coal", "COAL", 1, "Stored: 700/40,320"));
+        profile(1);
+        assertTrue(get(SackPins.TEXT).contains("700"), get(SackPins.TEXT));
+        game.accept(new Facts.MenuClosed(1));
+        warp(1);
+        assertTrue(get(SackPins.TEXT).contains("700"), "also saved: " + get(SackPins.TEXT));
+    }
+
+    @Test
+    void sackLineBeforeTheProfileIsKnownIsNotDoubledAndStaysInTheWindow() {
+        sacks(10);
+        double before = get(SackChanges.WINDOW_NET);
+        arrive();
+        assertTrue(game.services().chatFilter().decide("[Sacks] +20 items. (Last 30s.)",
+                List.of("+20 Coal (Mining Sack)")).hide());
+        sacks(20);
+        profile(1);
+        assertEquals(before * 3, get(SackChanges.WINDOW_NET));
     }
 
     @Test

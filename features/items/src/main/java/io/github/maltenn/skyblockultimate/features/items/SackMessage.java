@@ -13,6 +13,9 @@ import java.util.List;
  */
 record SackMessage(long added, long removed, List<Row> rows, long moreAdded, long moreRemoved,
                    double addedValue, double removedValue, double netValue, long unpriced, long seconds) {
+    /** A summary that came in the seconds after a warp when the profile was not known yet. */
+    record Early(TextMatch summary, List<String> hover, long millis) {}
+
     record Row(String name, String id, long delta, String sacks, double eachValue) {
         boolean priced() {
             return Double.isFinite(eachValue);
