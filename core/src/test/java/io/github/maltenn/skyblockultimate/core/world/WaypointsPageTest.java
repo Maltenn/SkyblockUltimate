@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -111,5 +112,10 @@ class WaypointsPageTest {
         assertNull(page.chosen());
         assertTrue(draw().stream().anyMatch(call -> call.contains("None here")));
         assertTrue(store.on("hub").isEmpty());
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        WithoutMouse.check(root);
     }
 }

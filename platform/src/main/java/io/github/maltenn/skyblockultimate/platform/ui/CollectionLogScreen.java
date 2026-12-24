@@ -19,7 +19,6 @@ import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -197,8 +196,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
 
     @Override
     protected void updateNarrationState(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, getTitle());
-        output.add(NarratedElementType.HINT, Component.literal(page.label()));
+        Narration.screen(this, page.label(), root.focused(), output);
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {

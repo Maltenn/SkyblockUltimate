@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -309,11 +308,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     protected void updateNarrationState(NarrationElementOutput output) {
-        output.add(NarratedElementType.TITLE, getTitle());
-        var focused = root.focused();
-        if (focused != null) {
-            output.add(NarratedElementType.HINT, Component.literal(focused.label() + " " + focused.valueText()));
-        }
+        Narration.screen(this, "", root.focused(), output);
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {

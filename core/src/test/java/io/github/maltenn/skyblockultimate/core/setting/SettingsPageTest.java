@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.RecordingPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.WithoutMouse;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -783,6 +784,13 @@ class SettingsPageTest {
             root.pointerDown(at);
             root.pointerUp(at);
             assertEquals(1, opened.get());
+        }
+    }
+
+    @Test
+    void itIsUsedWithoutAMouseOnEveryScreenSize() {
+        for (String search : List.of("", "look", "pests")) {
+            WithoutMouse.check(open(new SettingsPage(catalog, store, refreshed::incrementAndGet, search), 640, 360));
         }
     }
 }

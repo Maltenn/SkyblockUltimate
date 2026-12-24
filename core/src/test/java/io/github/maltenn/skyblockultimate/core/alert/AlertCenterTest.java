@@ -55,6 +55,24 @@ class AlertCenterTest {
     }
 
     @Test
+    void whatShowsIsReadOutLoudOnce() {
+        List<String> said = new ArrayList<>();
+        alerts.setOutput(new ClientOutput() {
+            @Override public void chat(String text) {}
+            @Override public void sound(Alerts.Sound sound) {}
+            @Override public void say(String text) { said.add(text); }
+        });
+        alerts.title("Boss in 3", 1);
+        alerts.title("Boss in 2", 1);
+        alerts.notice("minecraft:chest", "Inventory full", 3);
+        alerts.line("Inventory full", 3);
+        alerts.toast("Forge", "Drill done", 3);
+        alerts.chat("the game reads chat itself");
+        alerts.sound(Alerts.Sound.PING);
+        assertEquals(List.of("Boss in 3", "Inventory full", "Forge: Drill done"), said);
+    }
+
+    @Test
     void theLogKnowsWhichFeatureSpoke() {
         var pests = alerts.forFeature(Id.of("garden.pests"));
         pests.title("Pest!", 2);
