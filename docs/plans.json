@@ -212,6 +212,15 @@
       "watch": [
         "docs/design/ghost-guide/README.md"
       ]
+    },
+    {
+      "id": "dungeon-roles",
+      "title": "Dungeon speedrun roles",
+      "file": "docs/research/dungeon-speedrun-roles.md",
+      "summary": "Pick your job in a dungeon run (blood rush, doors, holding Blood, a big or small branch) or let the mod pick by class, floor and party. The Next card and the map lead to the next room, and Floor 7 shows your class's jobs and terminals. Who does what, where that comes from, and what is still open for Lucas (#1365).",
+      "watch": [
+        "docs/research/dungeon-speedrun-roles.md"
+      ]
     }
   ]
 }

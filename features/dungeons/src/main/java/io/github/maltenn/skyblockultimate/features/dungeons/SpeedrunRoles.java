@@ -1,0 +1,222 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.InstantSource;
+import java.util.*;
+
+/**
+ * The job the player picked, or the usual one of their class, as the next room and the doors on the way there. The words
+ * go on the Next card ({@link DungeonCopilot}), the target on the dungeon map ({@link DungeonMap}).
+ */
+@RegisterFeature(id = "dungeons.roles", islands = {"dungeon"})
+public final class SpeedrunRoles implements Feature, ModCommands.Command {
+    private static final String ID = "dungeons.roles";
+    private static final String AUTO = "auto";
+    /** Blood was opened before this activation: long ago for every rule that asks. */
+    private static final long BEFORE = -1_000_000;
+    private static final int COLOR = 0xFF7AA2F7;
+    public static final Setting<String> ROLE = Setting.choice(ID + ".role", AUTO,
+            AUTO, "camp", "rush", "door", "big", "small", "near");
+    public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", true);
+    public static final Setting<Boolean> MAP_MARK = Setting.toggle(ID + ".map_mark", true);
+    public static final Setting<Boolean> BOSS_JOBS = Setting.toggle(ID + ".boss_jobs", true);
+
+    public static final ValueKey<String> CURRENT = ValueKey.of("dungeon.role", String.class);
+    static final ValueKey<Integer> MARK = ValueKey.of("dungeons.role_mark", Integer.class);
+    static final ValueKey<Boolean> LINE_SHOWN = ValueKey.of("dungeons.role_line", Boolean.class);
+    static final ValueKey<String> JOB = ValueKey.of("dungeons.role_job", String.class);
+    static final ValueKey<BossJobs.Open> TASK = ValueKey.of("dungeons.role_task", BossJobs.Open.class);
+
+    private final RolePlanner planner = new RolePlanner();
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private PlayerPosition player;
+    private WorldShapes.Handle shapes;
+    private List<Shape> drawn = List.of();
+    private Output<String> role, job;
+    private Output<RoleStep> step;
+    private Output<Integer> mark;
+    private Output<Boolean> line;
+    private Output<BossJobs.Open> task;
+    private RoleStep planned;
+    private boolean opened, relicSeen, relicDone;
+    private long openedAt;
+    private String server;
+
+    private static final class Output<T> {
+        private final ValuePublisher<T> publisher;
+        private T last;
+
+        Output(FeatureContext context, ValueKey<T> key) {
+            publisher = context.own(context.service(Values.class).publish(key));
+        }
+
+        void set(T next) {
+            if (Objects.equals(next, last)) return;
+            last = next;
+            if (next == null) publisher.clear();
+            else publisher.set(next);
+        }
+    }
+
+    @Override public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        player = context.service(PlayerPosition.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        role = new Output<>(context, CURRENT);
+        job = new Output<>(context, JOB);
+        step = new Output<>(context, RoleStep.KEY);
+        mark = new Output<>(context, MARK);
+        line = new Output<>(context, LINE_SHOWN);
+        task = new Output<>(context, TASK);
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), SplitCues.START, _ -> reset()));
+        context.own(chat.on(context.featureId(), SplitCues.OPEN, _ -> {
+            if (opened) return;
+            opened = true;
+            openedAt = clock.millis();
+        }));
+        context.own(values.observe(SkyblockValues.SERVER, next -> next.ifPresent(id -> {
+            if (server != null && !server.equals(id)) reset();
+            server = id;
+        })));
+        context.own(settings.onChange(ROLE, _ -> planner.reset()));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "role", this));
+        context.scheduler().every(4, this::update);
+    }
+
+    private void reset() {
+        planner.reset();
+        planned = null;
+        opened = relicSeen = relicDone = false;
+    }
+
+    private void update() {
+        var team = values.get(MapMarks.ROSTER).map(MapMarks.Roster::mates).orElse(List.of());
+        var self = team.stream().filter(TeamBook.Mate::self).findFirst().orElse(null);
+        String floor = values.get(DungeonRun.FLOOR).orElse("");
+        String stage = values.get(DungeonCard.STAGE).orElse("");
+        boss(floor, stage, self);
+
+        var roles = SpeedrunRole.assign(floor, team);
+        var mine = SpeedrunRole.of(settings.get(ROLE));
+        if (mine == null && self != null) mine = roles.get(self.name());
+        var view = values.get(RolePlanner.View.KEY).orElse(null);
+        boolean started = values.get(DungeonRun.SECONDS).orElse(0L) > 0;
+        // Without the map there is no route, so the Next card keeps to its own rules.
+        if (mine == null || !stage.isEmpty() || started && view == null) {
+            role.set(null);
+            show(null, null);
+            return;
+        }
+        role.set(mine.id);
+        if (!started || self != null && self.state() == TeamBook.State.DEAD) {
+            show(null, null);
+            return;
+        }
+        // Between two rooms the last step still holds.
+        if (view.own() >= 0) planned = planner.next(view, need(mine, roles, team, self), clock.millis());
+        show(planned, view);
+    }
+
+    private RolePlanner.Need need(SpeedrunRole mine, Map<String, SpeedrunRole> roles, List<TeamBook.Mate> team, TeamBook.Mate self) {
+        String doorman = team.stream().filter(m -> m != self && m.living() && roles.get(m.name()) == SpeedrunRole.DOOR)
+                .map(TeamBook.Mate::name).findFirst().orElse("");
+        String phase = values.get(BloodCamp.PHASE).orElse("");
+        boolean cleared = values.get(DungeonCard.BLOOD_DONE).orElse(phase.equals("done"));
+        if (!opened && (cleared || !phase.isEmpty() || values.get(DungeonMap.BLOOD_OPEN).orElse(false))) {
+            opened = true;
+            openedAt = clock.millis() + BEFORE;
+        }
+        return new RolePlanner.Need(mine,
+                values.get(DoorKeys.WITHER_KEYS).orElse(0L) > 0 || values.get(DoorKeys.BLOOD_KEY).orElse(false),
+                doorman, opened ? clock.millis() - openedAt : -1, cleared,
+                values.get(DungeonRun.SECRETS_NEEDED).orElse(1L) > 0,
+                values.get(DungeonRun.SCORE).orElse(0L) >= settings.get(DungeonCopilot.TARGET_SCORE));
+    }
+
+    private void show(RoleStep next, RolePlanner.View view) {
+        if (next == null) planned = null;
+        step.set(next);
+        boolean away = next != null && !next.route().isEmpty();
+        mark.set(away && settings.get(MAP_MARK) ? next.tile() : null);
+        var lines = away && settings.get(LINE) ? way(next, view) : List.<Shape>of();
+        line.set(lines.isEmpty() ? null : true);
+        if (lines.equals(drawn)) return;
+        drawn = lines;
+        shapes.set(lines);
+    }
+
+    /** From door to door, only while the map and the ground agree on the room the player is in. */
+    private List<Shape> way(RoleStep next, RolePlanner.View view) {
+        var feet = player.feet().orElse(null);
+        if (feet == null || view.own() < 0) return List.of();
+        var here = view.grid().tiles().get(view.own());
+        if (here == null || !here.tiles().contains(MapMarks.feet(feet))) return List.of();
+        var out = new ArrayList<Shape>();
+        Vec3 from = feet.add(0, 1, 0);
+        for (int edge : next.route()) {
+            Vec3 to = door(edge);
+            out.add(new Shape.Line(from, to, COLOR, true));
+            from = to;
+        }
+        return List.copyOf(out);
+    }
+
+    /** The middle of a door, where {@link MapDoors} draws it. */
+    static Vec3 door(int edge) {
+        boolean down = edge % 2 == 1;
+        return RoomGrid.centre(edge / 2, 69).add(down ? 0.5 : 16.5, 1.5, down ? 16.5 : 0.5);
+    }
+
+    private void boss(String floor, String stage, TeamBook.Mate self) {
+        var cls = self == null ? null : self.cls().orElse(null);
+        if (!stage.equals("boss") || !settings.get(BOSS_JOBS) || cls == null || !Set.of("F7", "M7").contains(floor)) {
+            job.set(null);
+            task.set(null);
+            return;
+        }
+        String phase = values.get(DungeonSplits.SPLIT).orElse("");
+        if (phase.equals("Dragons")) {
+            // The relic is placed, or the first dragon is there: the job is over.
+            boolean carried = values.get(Relics.CURRENT).isPresent();
+            relicDone |= relicSeen && !carried || values.get(M7Dragons.PRIORITY).isPresent();
+            relicSeen |= carried;
+        }
+        String line = phase.equals("Dragons") && (relicDone || relicSeen) ? "" : BossJobs.job(floor, cls, phase);
+        job.set(line.isEmpty() ? null : line);
+        int section = values.get(GoldorTasks.SECTION).orElse(0L).intValue();
+        task.set(BossJobs.mine(cls, section, values.get(BossJobs.Tasks.KEY).map(BossJobs.Tasks::open).orElse(List.of())));
+    }
+
+    @Override public String run(String input) {
+        String word = input.toLowerCase(Locale.ROOT);
+        if (word.isEmpty()) {
+            var now = SpeedrunRole.of(values.get(CURRENT).orElse(settings.get(ROLE)));
+            return now == null ? "Role: by class. Pick one with /sbu role " + String.join("|", choices())
+                    : "Role: " + now.title + (settings.get(ROLE).equals(AUTO) ? " (by class)" : "") + ". " + now.job + ".";
+        }
+        if (!choices().contains(word)) throw new IllegalArgumentException("Roles: " + String.join(", ", choices()));
+        settings.set(ROLE, word);
+        if (word.equals(AUTO)) return "Role: by class, floor and party.";
+        var picked = SpeedrunRole.of(word);
+        return "Role: " + picked.title + ". " + picked.job + ".";
+    }
+
+    @Override public List<String> suggest(String typed) { return choices(); }
+
+    private static List<String> choices() {
+        var out = new ArrayList<>(List.of(AUTO));
+        for (var role : SpeedrunRole.values()) out.add(role.id);
+        return out;
+    }
+}

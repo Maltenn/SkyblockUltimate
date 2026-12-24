@@ -65,6 +65,7 @@ public final class DoorKeys implements Feature {
     private Subscription polling;
     private Subscription watching;
     private Mobs mobs;
+    private Values values;
     private DungeonMaps maps;
     private Scheduler scheduler;
     private Settings settings;
@@ -84,13 +85,13 @@ public final class DoorKeys implements Feature {
     @Override
     public void activate(FeatureContext context) {
         mobs = context.service(Mobs.class);
+        values = context.service(Values.class);
         maps = context.service(DungeonMaps.class);
         scheduler = context.scheduler();
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         handle = context.own(context.service(WorldShapes.class).add(List.of()));
-        Values values = context.service(Values.class);
         wither = context.own(values.publish(WITHER_KEYS));
         blood = context.own(values.publish(BLOOD_KEY));
         step = context.own(values.publish(KEY_STEP));
@@ -189,7 +190,7 @@ public final class DoorKeys implements Feature {
 
     private DoorGuide.Options options() {
         return new DoorGuide.Options(settings.get(DOORS), settings.get(KEYS), settings.get(LABELS),
-                settings.get(GUIDE_LINE), settings.get(GUIDE_RANGE), settings.get(COLOR_READY),
+                settings.get(GUIDE_LINE) && !values.get(SpeedrunRoles.LINE_SHOWN).orElse(false), settings.get(GUIDE_RANGE), settings.get(COLOR_READY),
                 settings.get(COLOR_LOCKED), settings.get(COLOR_KEY));
     }
 

@@ -11,7 +11,7 @@ final class CopilotRules {
 
     record Rule(String id, int priority, Predicate<CopilotState> applies, Function<CopilotState, String> text) {
         CopilotStep step(CopilotState s) {
-            return new CopilotStep(id, text.apply(s), "", Tone.NEUTRAL);
+            return new CopilotStep(id, text.apply(s), id.equals("your_role") ? s.job().job : "", Tone.NEUTRAL);
         }
     }
 
@@ -21,6 +21,31 @@ final class CopilotRules {
 
     private static boolean key(CopilotState s, String step) {
         return clearing(s) && s.options().keys() && s.key().equals(step);
+    }
+
+    /** Doors are for whoever rushes. Without a role they are for everyone. */
+    private static boolean door(CopilotState s, String step) {
+        return key(s, step) && (s.job() == null || s.job().rushes);
+    }
+
+    /** Puzzles wait until the rush is over, and for whoever holds Blood until it is done. */
+    private static boolean rushing(CopilotState s) {
+        return s.job() != null && s.job().rushes && !s.bloodDone()
+                && (s.job() == SpeedrunRole.CAMP || s.phase().isEmpty());
+    }
+
+    private static boolean role(CopilotState s, String step) {
+        return clearing(s) && s.step() != null && s.step().id().equals(step);
+    }
+
+    private static Rule role(String step, int priority) {
+        return new Rule(step, priority, s -> role(s, step), s -> s.step().text());
+    }
+
+    /** Whoever holds Blood, and anyone whose own job is done. Without a role that is the Mage. */
+    private static boolean camps(CopilotState s) {
+        if (s.options().everyone()) return true;
+        return s.job() == null ? s.role().equals("mage") : s.step() == null;
     }
 
     private static boolean beforeBoss(CopilotState s) {
@@ -58,32 +83,47 @@ final class CopilotRules {
     static final List<Rule> RULES = List.of(
         new Rule("ready_up", 1, s -> s.options().readyUp() && !s.started() && s.stage().isEmpty()
                 && s.countdown() && !s.ready(), s -> "Ready up"),
+        new Rule("your_role", 2, s -> !s.started() && s.stage().isEmpty() && s.countdown() && s.job() != null,
+                s -> s.job().title),
         // DoorKeys does not expose the stand kind. A nearby door can be a different kind.
-        new Rule("pick_up_key", 2, s -> key(s, "pick_up_key"), s -> "Pick up the key"),
-        new Rule("open_blood_door", 3, s -> key(s, "open_blood_door"),
+        new Rule("pick_up_key", 3, s -> key(s, "pick_up_key"), s -> "Pick up the key"),
+        role("role_leap", 4),
+        role("role_door", 5),
+        new Rule("open_blood_door", 6, s -> door(s, "open_blood_door"),
                 s -> "Open the Blood door" + meters(s, s.door().equals("blood") ? s.distance() : null)),
-        new Rule("open_wither_door", 4, s -> key(s, "open_wither_door"),
+        new Rule("open_wither_door", 7, s -> door(s, "open_wither_door"),
                 s -> "Open the Wither door" + meters(s, s.door().equals("wither") ? s.distance() : null)),
-        new Rule("kill_blood", 5, s -> clearing(s) && !s.bloodDone() && s.phase().equals("spawned")
-                && s.left() != null && s.left() > 0 && (s.options().everyone() || s.role().equals("mage")),
+        new Rule("kill_blood", 8, s -> clearing(s) && !s.bloodDone() && s.phase().equals("spawned")
+                && s.left() != null && s.left() > 0 && camps(s),
                 s -> "Clear Blood · " + s.left() + " left"),
-        new Rule("solve_puzzle", 6, s -> clearing(s) && s.options().puzzles()
+        role("role_rush", 9),
+        role("role_camp", 10),
+        // The Watcher talks while the first four are alive (ADG Mage guide).
+        new Rule("camp_wait", 11, s -> clearing(s) && !s.bloodDone() && s.job() == SpeedrunRole.CAMP && s.step() == null
+                && s.phase().equals("spawning") && s.summons() < 4, s -> "Let 4 spawn first · " + s.summons() + "/4"),
+        role("role_clear", 12),
+        role("role_secrets", 13),
+        role("role_blood", 14),
+        new Rule("solve_puzzle", 15, s -> clearing(s) && s.options().puzzles() && !rushing(s)
                 && s.puzzles() != null && s.puzzles() > 0 && !s.names().isBlank(), CopilotRules::puzzle),
-        new Rule("find_secrets", 7, s -> prepare(s) && s.secrets() != null && s.secrets() > 0,
+        new Rule("find_secrets", 16, s -> prepare(s) && s.secrets() != null && s.secrets() > 0,
                 s -> more("Find", s.secrets(), "secret")),
-        new Rule("kill_crypts", 8, s -> prepare(s) && s.crypts() != null && s.crypts() < 5,
+        new Rule("kill_crypts", 17, s -> prepare(s) && s.crypts() != null && s.crypts() < 5,
                 s -> more("Kill", 5 - s.crypts(), "crypt")),
-        new Rule("kill_mimic", 9, s -> prepare(s) && Set.of("F6", "F7", "M6", "M7").contains(s.floor())
+        new Rule("kill_mimic", 18, s -> prepare(s) && Set.of("F6", "F7", "M6", "M7").contains(s.floor())
                 && s.mimic().equals("open"), s -> "Find the Mimic"),
-        new Rule("enter_boss", 10, CopilotRules::beforeBoss, s -> "Enter the boss"),
-        new Rule("find_key", 11, s -> key(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),
-        new Rule("f7_terminal", 12, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
+        new Rule("enter_boss", 19, CopilotRules::beforeBoss, s -> "Enter the boss"),
+        new Rule("find_key", 20, s -> door(s, "find_key") && !s.bloodDone(), s -> "Find the Wither key"),
+        new Rule("your_terminal", 21, s -> boss(s) && s.p3().equals("working") && s.mine() != null,
+                s -> "Yours: " + s.mine().name() + meters(s, s.mine().distance())),
+        new Rule("f7_terminal", 22, s -> boss(s) && (s.p3().equals("working") && !s.task().isEmpty()
                 || s.p3().equals("waiting_gate") && s.gate().equals("closed")),
                 s -> s.p3().equals("waiting_gate") ? "Gate: " + s.gate() : label(s.task()) + meters(s, s.taskDistance())),
-        new Rule("m7_dragon", 13, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
-        new Rule("relic", 14, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
-        new Rule("livid", 15, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
-        new Rule("open_chest", 16, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
+        new Rule("m7_dragon", 23, s -> boss(s) && !s.dragon().isEmpty(), s -> "Kill the " + label(s.dragon()) + " dragon"),
+        new Rule("relic", 24, s -> boss(s) && !s.relic().isEmpty(), s -> "Place the " + label(s.relic()) + " relic"),
+        new Rule("livid", 25, s -> boss(s) && !s.livid().isEmpty(), s -> "Hit " + label(s.livid()) + " Livid"),
+        new Rule("boss_job", 26, s -> boss(s) && !s.bossJob().isEmpty(), CopilotState::bossJob),
+        new Rule("open_chest", 27, s -> s.stage().equals("done") && s.options().chests() && !s.chest().isEmpty(),
                 s -> "Open the " + s.chest() + " chest" + (s.profit() == null || s.profit() == 0 ? ""
                         : " · " + ChestProfitCard.number(s.profit()))));
 

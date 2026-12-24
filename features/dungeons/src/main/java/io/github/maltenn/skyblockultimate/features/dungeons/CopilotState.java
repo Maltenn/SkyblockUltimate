@@ -10,7 +10,8 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
         Long secrets, Long crypts, String mimic, Boolean prince, String role, Long dead, boolean ghost,
         String p3, String task, Double taskDistance, String gate, String dragon, String relic,
         String livid, String chest, Long profit, Long unopened, Boolean mapBlood, String room,
-        String roomState, boolean countdown, boolean ready, Options options) {
+        String roomState, boolean countdown, boolean ready,
+        SpeedrunRole job, RoleStep step, Long summons, String bossJob, BossJobs.Open mine, Options options) {
 
     record Options(boolean readyUp, boolean keys, boolean puzzles, boolean everyone, boolean scoreCheck,
                    long target, boolean boss, boolean chests, boolean distances) {}
@@ -53,7 +54,12 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             DungeonMap.HIDDEN,
             DungeonMap.BLOOD_OPEN,
             DungeonMap.ROOM,
-            DungeonMap.ROOM_STATE);
+            DungeonMap.ROOM_STATE,
+            SpeedrunRoles.CURRENT,
+            RoleStep.KEY,
+            BloodCamp.SUMMONS,
+            SpeedrunRoles.JOB,
+            SpeedrunRoles.TASK);
 
     static CopilotState read(ValueReader v, Options options, boolean countdown, java.util.Set<String> ready,
                              boolean started, String stage, String blood) {
@@ -98,6 +104,11 @@ record CopilotState(boolean dungeon, String stage, boolean bloodDone, String flo
             v.get(DungeonMap.BLOOD_OPEN).orElse(null),
             v.get(DungeonMap.ROOM).orElse(""),
             v.get(DungeonMap.ROOM_STATE).orElse(""),
-            countdown, me.map(m -> ready.contains(m.name())).orElse(false), options);
+            countdown, me.map(m -> ready.contains(m.name())).orElse(false),
+            SpeedrunRole.of(v.get(SpeedrunRoles.CURRENT).orElse("")),
+            v.get(RoleStep.KEY).orElse(null),
+            v.get(BloodCamp.SUMMONS).orElse(0L),
+            v.get(SpeedrunRoles.JOB).orElse(""),
+            v.get(SpeedrunRoles.TASK).orElse(null), options);
     }
 }

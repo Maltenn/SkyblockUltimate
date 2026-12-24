@@ -682,6 +682,7 @@ dungeon.relic_seconds	Time with this relic
 dungeon.rng.drop	Drop of the RNG meter
 dungeon.rng.floor	Floor of the RNG meter
 dungeon.rng.percent	RNG meter in %
+dungeon.role	Your speedrun role
 dungeon.room	Name of this room
 dungeon.room_core	Code of the room
 dungeon.room_crypts	Crypts in this room

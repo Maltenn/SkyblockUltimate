@@ -75,6 +75,8 @@ public final class DungeonMap implements Feature {
     private MapMarker frame;
     private int own;
     private String arrow;
+    private RolePlanner.View seen;
+    private ValuePublisher<RolePlanner.View> view;
     int decodes;
 
     @Override public void activate(FeatureContext context) {
@@ -107,6 +109,8 @@ public final class DungeonMap implements Feature {
         for (var key : List.of(HUD, LEGEND, PLAYERS, OWN_ARROW, CHECKMARKS, UNOPENED, PUZZLE_NAMES, HIDE_IN_BOSS))
             context.own(settings.onChange(key, ignored -> dirty = true));
         context.own(settings.onChange(CELL, ignored -> dirty = true));
+        view = context.own(values.publish(RolePlanner.View.KEY));
+        context.own(values.observe(SpeedrunRoles.MARK, ignored -> dirty = true));
         context.own(values.observe(DungeonRooms.TABLE, ignored -> dirty = true));
         context.own(this::stop);
         var chat = context.service(ChatPatterns.class);
@@ -144,6 +148,8 @@ public final class DungeonMap implements Feature {
         roster = null;
         for (var output : List.of(card, rooms, cleared, greens, unopened, failed, room, state, unsure, blood))
             output.clear();
+        view.clear();
+        seen = null;
     }
 
     private void tick() {
@@ -197,12 +203,15 @@ public final class DungeonMap implements Feature {
             room.set(key(here.kind()));
             state.set(key(here.state()));
         }
+        var names = values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of());
+        var picked = new RolePlanner.View(labelled, marks.players(), own, names);
+        if (!picked.equals(seen)) view.set(seen = picked);
         if (settings.get(HUD)) {
             var options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                     settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                     settings.get(UNOPENED), settings.get(PUZZLE_NAMES));
             card.set(MapCard.render(new MapCard(labelled, marks, own, arrow, options,
-                    values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of()))));
+                    names, values.get(SpeedrunRoles.MARK).orElse(-1))));
         } else card.clear();
     }
 

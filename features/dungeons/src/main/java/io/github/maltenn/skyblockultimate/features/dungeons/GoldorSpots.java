@@ -60,6 +60,12 @@ final class GoldorSpots {
                 .sorted(Comparator.comparing(Mark::kind).thenComparing(m -> m.place.number())).toList();
     }
 
+    /** Every open task with a known place, for {@link BossJobs}. */
+    List<BossJobs.Open> tasks(int section) {
+        return open.values().stream().filter(s -> s.mark.place != null).map(s -> new BossJobs.Open(s.mark.place.section(),
+                s.mark.kind, s.mark.place.number(), s.mark.name(section), distance(s))).toList();
+    }
+
     /** Those whose tag the last reading still had, not the ones remembered from afar. */
     List<Mark> inSight(int section) {
         return open(section).stream().filter(m -> open.get(m.block).seen == last).toList();

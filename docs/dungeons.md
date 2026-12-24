@@ -37,14 +37,15 @@ The team death count alone cannot identify a ghost.
 
 | Stage | Rules in order | When shown |
 | --- | --- | --- |
-| Lobby | `ready_up` | Countdown until your own ready line or the start |
-| Clearing | `pick_up_key`, `open_blood_door`, `open_wither_door` | Follow the key guide. Pickup is generic because the guide omits the stand kind. |
-| Clearing | `kill_blood` | Spawned Blood with enemies left, Mage by default |
+| Lobby | `ready_up`, `your_role` | Countdown until your own ready line, then your [role](#speedrun-roles-dungeonsroles) until the start |
+| Clearing | `pick_up_key`, `role_leap`, `role_door`, `open_blood_door`, `open_wither_door` | Follow the key guide. With a role, doors are only for those who rush. Pickup is generic because the guide omits the stand kind. |
+| Clearing | `kill_blood` | Spawned Blood with enemies left. With a role, once your own job is done; without, for the Mage |
+| Clearing | `role_rush`, `role_camp`, `camp_wait`, `role_clear`, `role_secrets`, `role_blood` | What your role asks for now |
 | Clearing | `solve_puzzle` | First open name and count of others |
 | After Blood | `find_secrets`, `kill_crypts`, `kill_mimic` | Below target, suggest the secrets for full exploration points, then crypts up to five, then an open Mimic on F6/F7/M6/M7 |
 | After Blood | `enter_boss` | Known floor other than Entrance, no higher action. Entrance also skips score preparation. |
 | Clearing | `find_key` | A locked door needs a key |
-| Boss | `f7_terminal`, `m7_dragon`, `relic`, `livid` | Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
+| Boss | `your_terminal`, `f7_terminal`, `m7_dragon`, `relic`, `livid`, `boss_job` | Your own open terminal first, your class's job last. Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
 | Done | `open_chest` | Best known chest and nonzero profit |
 
 ### Sources and controls
@@ -56,7 +57,7 @@ Inputs under `dungeon.` are `stage`, `seconds`, `floor`, `blood_done`, `key_step
 `p3_state`, `p3_nearest`, `p3_nearest_name`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
 `relic_current`, `livid_color`, `chest_best` and `chest_best_profit`. The snapshot also
 includes optional `map_unopened`, `map_blood_open`, `map_room` and `map_room_state`.
-No routing or per-secret hints yet.
+Routes by role come from the feature below. No per-secret hints yet.
 
 Under `chat.dungeon.`, `countdown` and `ready` track readiness. Reused cues
 `start`, `wither_door_open`, `key_picked_up`, `key_obtained`, `blood_open`,
@@ -71,6 +72,42 @@ Read `dungeon.copilot_step`, `dungeon.copilot_text` and `dungeons.copilot_card`.
 
 **Not verified yet.** No live dungeon run in the dev recordings. Check the exact
 countdown and ready wording and rank prefixes in the Dungeon copilot playtest.
+
+## Speedrun roles (`dungeons.roles`)
+
+Pick your job in the run and be led to the next room for it (#1363). SAFE, on by default in `dungeon`. The words are on
+the **Next** card above, a ◆ marks the room on the [dungeon map](#dungeon-map-dungeonsmap-954), and a line goes
+through the doors to it. Where the roles come from: [research](research/dungeon-speedrun-roles.md).
+
+| Role (`/sbu role <word>`) | What it leads to |
+| --- | --- |
+| `auto` | By class, floor and party, see below |
+| `camp` | The room at the next locked door until it is clear, the door, up to 10 s of secrets in the room before Blood, then Blood |
+| `rush` | The same up to Blood, then a branch |
+| `door` | The next Wither door, wait there and open it, then a branch |
+| `big` | The biggest branch, to its end, then its secrets backwards, then the next free branch |
+| `small` | Secrets in the first room, then the same from the smallest branch |
+| `near` | The nearest free branch, then as above |
+
+**By class:** on F7 and in Master Mode the Mage gets `camp`, the Archer `rush`, the Healer `door`, the Berserk `big`, the
+Tank `small`. Without a Mage the Archer holds Blood, then the Berserk. Below F7 one player rushes: Berserk up to F3, Mage from F4.
+A second player of a class gets `near`. Alone you rush. Everybody with the mod sees the same team, so the roles fit together.
+
+**How the route is found** (`RolePlanner`): only from the held map, which the game shows to everyone. The way to Blood is
+the main path. What hangs off it is a branch. Locked doors are not walked through. A branch with a teammate in it comes
+last. A chosen room stays chosen until it is done, a Quiz comes first, and a cleared room you leave for 8 seconds is
+taken as skipped. Secrets are asked for only while they still raise the score. At the target score everybody but the
+Blood player is sent to Blood. A room nobody opened is called "next room", never named.
+
+The line shows only while the map and the ground agree on your room, and the line of
+[door keys](#doors-and-keys-dungeonsdoor_keys-372) rests meanwhile. Without the dungeon map the Next card works as before.
+
+**Floor VII and M7** (`boss_jobs`): one line for your class in Maxor and Storm, your own terminal, lever or device while
+it is open ("Yours: Terminal 5 · 14 m"), and your relic. Where no source names a job, nothing shows.
+
+Settings under `dungeons.roles.`: `role`, `line`, `map_mark`, `boss_jobs`. Value: `dungeon.role`.
+
+**Not verified yet.** No live run. Open questions for Lucas: #1365. Playtest step "Speedrun role".
 
 ## Clean dungeon view (`dungeons.cleanup`)
 

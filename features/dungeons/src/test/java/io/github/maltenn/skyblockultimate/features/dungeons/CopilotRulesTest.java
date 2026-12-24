@@ -72,6 +72,28 @@ class CopilotRulesTest implements ValueReader {
         assertEquals("Solve Ice Fill +1", line());
     }
 
+    @Test void aRoleKeepsToItsJob() {
+        puzzles();
+        data.put(DoorKeys.KEY_STEP, "open_wither_door");
+        data.put(SpeedrunRoles.CURRENT, "big");
+        assertEquals("Solve Ice Fill +1", line(), "the door is for those who rush");
+        data.put(RoleStep.KEY, RoleStep.here("role_clear", "Clear Market"));
+        assertEquals("Clear Market", line());
+        data.remove(RoleStep.KEY);
+        data.put(DoorKeys.KEY_STEP, "explore");
+        data.put(SpeedrunRoles.CURRENT, "rush");
+        assertEquals("", line(), "no puzzle during the rush");
+        data.put(SpeedrunRoles.CURRENT, "camp");
+        data.put(BloodCamp.PHASE, "spawning");
+        data.put(BloodCamp.SUMMONS, 2L);
+        assertEquals("Let 4 spawn first · 2/4", line());
+        data.put(BloodCamp.SUMMONS, 4L);
+        assertEquals("", line());
+        data.put(BloodCamp.PHASE, "spawned");
+        data.put(BloodCamp.LEFT, 3L);
+        assertEquals("Clear Blood · 3 left", line());
+    }
+
     private void prepare() {
         data.put(DungeonCard.BLOOD_DONE, true);
         data.put(DungeonRun.SCORE, 299L);

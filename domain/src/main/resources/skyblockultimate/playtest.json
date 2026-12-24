@@ -7228,6 +7228,32 @@
           ]
         },
         {
+          "id": "speedrun_role",
+          "title": "Speedrun role",
+          "where": "Full run in a party, F7 best, with your usual class",
+          "todo": [
+            "Read your role on the Next card before the start",
+            "Follow the line and the mark on the dungeon map",
+            "Try /sbu role rush, then /sbu role auto",
+            "On F7, read your line in each boss phase"
+          ],
+          "judge": [
+            "The role is what the party expects of your class",
+            "The line goes through open doors, never into a wall",
+            "The marked room is one worth going to next",
+            "A door teammate has opened is not called locked",
+            "Your terminals on F7 match who does what",
+            "Note any step you would have done differently"
+          ],
+          "features": ["dungeon-roles"],
+          "enable": [
+            "dungeons.roles",
+            "dungeons.copilot",
+            "dungeons.map",
+            "dungeons.teammates"
+          ]
+        },
+        {
           "id": "livid",
           "title": "Livid",
           "where": "F5 or M5 boss room",

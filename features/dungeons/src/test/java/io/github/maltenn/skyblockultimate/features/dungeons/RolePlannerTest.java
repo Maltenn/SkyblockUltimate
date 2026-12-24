@@ -1,0 +1,219 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+/**
+ * <pre>
+ *  0 start - 1 hall - 2 fairy W 3 gate R 4 blood
+ *            |        |         |
+ *            7 a      8 side    9 deep
+ *            |                  |
+ *           13 puzzle          15 trap - 16 end (1x2 with 17)
+ * </pre>
+ */
+class RolePlannerTest {
+    private final Map<Integer, MapRoom> tiles = new HashMap<>();
+    private final Map<Integer, Edge> edges = new HashMap<>();
+    private final Map<Integer, String> names = new HashMap<>();
+    private final List<MapMarks.Player> mates = new ArrayList<>();
+    private final RolePlanner planner = new RolePlanner();
+    private boolean key, cleared, secrets = true, enough;
+    private String doorman = "";
+    private long camping = -1, now;
+
+    RolePlannerTest() {
+        room(Kind.ENTRANCE, State.DISCOVERED, 0);
+        room(Kind.NORMAL, State.DISCOVERED, 1);
+        room(Kind.FAIRY, State.DISCOVERED, 2);
+        room(Kind.UNOPENED, State.UNOPENED, 3);
+        room(Kind.UNOPENED, State.UNOPENED, 7);
+        room(Kind.UNOPENED, State.UNOPENED, 8);
+        edges.put(0, Edge.NORMAL);
+        edges.put(2, Edge.NORMAL);
+        edges.put(4, Edge.WITHER);
+        edges.put(3, Edge.NORMAL);
+        edges.put(5, Edge.NORMAL);
+    }
+
+    private void room(Kind kind, State state, int... squares) {
+        var room = new MapRoom(Arrays.stream(squares).boxed().toList(), kind, state, "");
+        for (int tile : squares) tiles.put(tile, room);
+    }
+
+    private void open() {
+        room(Kind.NORMAL, State.DISCOVERED, 3);
+        room(Kind.BLOOD, State.DISCOVERED, 4);
+        room(Kind.NORMAL, State.DISCOVERED, 7);
+        room(Kind.PUZZLE, State.DISCOVERED, 13);
+        room(Kind.NORMAL, State.DISCOVERED, 9);
+        room(Kind.TRAP, State.DISCOVERED, 15);
+        room(Kind.NORMAL, State.DISCOVERED, 16, 17);
+        edges.put(6, Edge.BLOOD);
+        edges.put(7, Edge.NORMAL);
+        edges.put(15, Edge.NORMAL);
+        edges.put(19, Edge.NORMAL);
+        edges.put(30, Edge.NORMAL);
+        edges.put(32, Edge.JOIN);
+        camping = 60_000;
+    }
+
+    private String at(SpeedrunRole role, int own) {
+        now += 1000;
+        var step = step(role, own);
+        return step == null ? "" : step.text();
+    }
+
+    private RoleStep step(SpeedrunRole role, int own) {
+        var rooms = new ArrayList<>(new LinkedHashSet<>(new TreeMap<>(tiles).values()));
+        var grid = new MapDecoder(rooms, Map.copyOf(tiles), Map.copyOf(edges));
+        return planner.next(new RolePlanner.View(grid, List.copyOf(mates), own, Map.copyOf(names)),
+                new RolePlanner.Need(role, key, doorman, camping, cleared, secrets, enough), now);
+    }
+
+    private void done(State state, int... squares) {
+        for (int tile : squares) {
+            var old = tiles.get(tile);
+            var next = new MapRoom(old.tiles(), old.kind(), state, old.puzzle());
+            for (int t : old.tiles()) tiles.put(t, next);
+        }
+    }
+
+    @Test void rushesFromKeyRoomToKeyRoom() {
+        // The fairy room at the door drops no key, so nothing is said about it.
+        assertEquals("", at(SpeedrunRole.RUSH, 0));
+        key = true;
+        var step = step(SpeedrunRole.RUSH, 0);
+        assertEquals("Open the Wither door", step.text());
+        assertEquals(List.of(0, 2, 4), step.route());
+
+        room(Kind.NORMAL, State.DISCOVERED, 3);
+        room(Kind.UNOPENED, State.UNOPENED, 4);
+        edges.put(6, Edge.BLOOD);
+        key = false;
+        assertEquals("Key room: next · 3 doors", at(SpeedrunRole.RUSH, 0));
+        assertEquals("Clear this room for the key", at(SpeedrunRole.RUSH, 3));
+        names.put(3, "Market");
+        assertEquals("Clear Market for the key", at(SpeedrunRole.RUSH, 3));
+        done(State.WHITE, 3);
+        assertEquals("", at(SpeedrunRole.RUSH, 3));
+        key = true;
+        assertEquals("Open the Blood door", at(SpeedrunRole.RUSH, 3));
+    }
+
+    @Test void looksForADoorNobodyHasSeen() {
+        edges.remove(4);
+        assertEquals("Look for the Wither door", at(SpeedrunRole.RUSH, 0));
+    }
+
+    @Test void leapsToWhoeverOpensTheDoors() {
+        doorman = "Friend1";
+        key = true;
+        mates.add(new MapMarks.Player(2, "Friend1", DungeonClass.HEALER));
+        assertEquals("Leap to Friend1", at(SpeedrunRole.CAMP, 1));
+        assertEquals("", at(SpeedrunRole.CAMP, 2));
+        // Nobody knows which arrow is whose: no leap to somebody who may stand beside us.
+        mates.set(0, new MapMarks.Player(2, "", null));
+        assertEquals("", at(SpeedrunRole.CAMP, 2));
+        key = false;
+        assertEquals("Wait at the Wither door", at(SpeedrunRole.DOOR, 1));
+        key = true;
+        assertEquals("Open the Wither door", at(SpeedrunRole.DOOR, 1));
+    }
+
+    @Test void holdsBloodAfterAFewSecrets() {
+        open();
+        done(State.WHITE, 3);
+        camping = 2000;
+        assertEquals("Secrets here · 8s", at(SpeedrunRole.CAMP, 3));
+        camping = RolePlanner.BEFORE_CAMP;
+        var step = step(SpeedrunRole.CAMP, 3);
+        assertEquals("Hold Blood", step.text());
+        assertEquals(List.of(6), step.route());
+        assertEquals("", at(SpeedrunRole.CAMP, 4));
+        cleared = true;
+        assertEquals("Go to the marked room · 2 doors", at(SpeedrunRole.CAMP, 4), "takes a branch then");
+    }
+
+    @Test void takesTheBiggestOrTheSmallestBranch() {
+        open();
+        done(State.GREEN, 1, 3);
+        assertEquals("Go to the marked room · 2 doors", at(SpeedrunRole.BIG, 2));
+        assertEquals(9, step(SpeedrunRole.BIG, 2).tile());
+        planner.reset();
+        assertEquals("Go to the next room", at(SpeedrunRole.SMALL, 2));
+        assertEquals(8, step(SpeedrunRole.SMALL, 2).tile());
+    }
+
+    @Test void clearsToTheEndAndTakesSecretsBack() {
+        open();
+        done(State.GREEN, 1, 3);
+        assertEquals("Clear this room", at(SpeedrunRole.BIG, 9));
+        done(State.WHITE, 9);
+        assertEquals("Go to the trap", at(SpeedrunRole.BIG, 9));
+        assertEquals("Get through the trap", at(SpeedrunRole.BIG, 15));
+        done(State.WHITE, 15);
+        assertEquals(16, step(SpeedrunRole.BIG, 15).tile());
+        done(State.WHITE, 16);
+        assertEquals("Secrets in this room", at(SpeedrunRole.BIG, 17));
+        done(State.GREEN, 16);
+        assertEquals("Secrets in the marked room · 2 doors", at(SpeedrunRole.BIG, 17));
+        assertEquals(List.of(30, 19), step(SpeedrunRole.BIG, 17).route());
+        done(State.GREEN, 9);
+        assertEquals("Go to the marked room · 6 doors", at(SpeedrunRole.BIG, 17), "the bigger of the two left");
+    }
+
+    @Test void staysOutOfABranchThatIsTaken() {
+        open();
+        done(State.GREEN, 1, 3);
+        mates.add(new MapMarks.Player(15, "Friend1", DungeonClass.ARCHER));
+        assertEquals(7, step(SpeedrunRole.BIG, 2).tile());
+    }
+
+    @Test void aSkippedRoomIsLeftAlone() {
+        open();
+        done(State.GREEN, 1, 3, 7, 13, 15, 16);
+        tiles.remove(8);
+        edges.remove(5);
+        done(State.WHITE, 9);
+        assertEquals("Secrets in this room", at(SpeedrunRole.NEAR, 9));
+        assertEquals("Secrets in the marked room", at(SpeedrunRole.NEAR, 3));
+        now += RolePlanner.GIVEN_UP;
+        assertEquals("", at(SpeedrunRole.NEAR, 3));
+        assertEquals("Secrets in this room", at(SpeedrunRole.NEAR, 9), "until the player comes back");
+    }
+
+    @Test void secretsEndWithTheScore() {
+        open();
+        for (int tile : List.of(1, 3, 7, 8, 9, 13, 15, 16)) done(State.WHITE, tile);
+        assertNotEquals("", at(SpeedrunRole.NEAR, 2));
+        secrets = false;
+        assertEquals("", at(SpeedrunRole.NEAR, 2));
+        enough = true;
+        assertEquals("Go to Blood", at(SpeedrunRole.NEAR, 2));
+        cleared = true;
+        assertEquals("", at(SpeedrunRole.NEAR, 2));
+    }
+
+    @Test void quizComesFirst() {
+        open();
+        done(State.GREEN, 1, 3);
+        names.put(13, "Quiz");
+        assertEquals("Go to Quiz · 2 doors", at(SpeedrunRole.NEAR, 1));
+    }
+
+    @Test void firstRoomThenTheSmallBranch() {
+        open();
+        done(State.WHITE, 1);
+        assertEquals("Secrets in this room", at(SpeedrunRole.SMALL, 1));
+        done(State.GREEN, 1);
+        assertEquals(8, step(SpeedrunRole.SMALL, 1).tile());
+    }
+
+    @Test void nothingBetweenRooms() {
+        assertNull(step(SpeedrunRole.RUSH, -1));
+    }
+}

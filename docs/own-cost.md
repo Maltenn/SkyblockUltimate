@@ -878,7 +878,13 @@ only on change. No per-frame feature scan. FPS not measured.
 
 | Work | Limit | Invalidation |
 | --- | --- | --- |
-| Next action | One snapshot and up to 16 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
+| Next action | One snapshot and up to 27 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
+
+## Speedrun roles
+
+| Work | Limit | Invalidation |
+| --- | --- | --- |
+| Next room | Every four ticks one search over at most 36 map squares, no world or map read of its own | A new result only. Shapes and the map card change only with it, the line's start with the player. |
 
 ## Dark Monoliths
 

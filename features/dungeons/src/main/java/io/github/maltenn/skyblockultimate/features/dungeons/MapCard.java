@@ -6,9 +6,9 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
 record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options,
-               Map<Integer, String> names) {
+               Map<Integer, String> names, int target) {
     MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options) {
-        this(grid, marks, own, arrow, options, Map.of());
+        this(grid, marks, own, arrow, options, Map.of(), -1);
     }
 
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks,
@@ -96,6 +96,8 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
 
     private Element overlay(int tile, MapRoom room) {
         var spans = new ArrayList<Span>();
+        // Where the player's role goes next.
+        if (tile == target) spans.add(Span.of("◆", Tone.ACCENT.text()));
         if (!room.discovered()) spans.add(Span.of("?", Tone.INFO.text()));
         else if (options.checks && tile == room.first()) {
             switch (room.state()) {
