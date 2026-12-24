@@ -5,11 +5,16 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class CritterSpots {
     static final int MERGE_BLOCKS = 4;
     static final int CHECK_BLOCKS = 5;
     private static final int CAP = 200;
+    /** A listed place is where somebody stood, a few blocks beside the critter. */
+    private static final int BESIDE = 5;
+    /** Listed places are only for a player who met that critter lately: most visits are for something else. */
+    static final long HUNTING_MS = 30 * 60_000;
 
     record Spot(String island, CritterKind kind, int x, int y, int z, int seen, long lastSeen) {
         Vec3 position() { return new Vec3(x, y, z); }
@@ -19,6 +24,11 @@ final class CritterSpots {
     private final List<Spot> spots = new ArrayList<>();
     private final Map<Spot, Long> checked = new HashMap<>();
 
+    /** The places that come with the mod and have no own find beside them, for one island. */
+    private List<Spot> listed = List.of();
+    private String listedFor;
+
+    /** Own finds only. */
     long count(String island) {
         long count = 0;
         for (var spot : spots) if (spot.island.equals(island)) count++;
@@ -39,6 +49,7 @@ final class CritterSpots {
 
     private void insert(Spot spot) {
         spots.add(spot);
+        listedFor = null;
         int count = 0;
         Spot oldest = null;
         for (Spot s : spots) {
@@ -52,13 +63,39 @@ final class CritterSpots {
         }
     }
 
+    private List<Spot> listed(String island) {
+        if (island.equals(listedFor)) return listed;
+        var open = new ArrayList<Spot>();
+        for (var kind : CritterKind.values()) {
+            if (!kind.livesOn(island)) continue;
+            var own = spots.stream().filter(s -> s.matches(island, kind)).map(Spot::position).toList();
+            HuntPlaces.without(HuntPlaces.of(kind.id()), own, BESIDE).stream().limit(CAP - own.size()).forEach(p ->
+                    open.add(new Spot(island, kind, (int) p.x(), (int) p.y(), (int) p.z(), 0, 0)));
+        }
+        listedFor = island;
+        return listed = List.copyOf(open);
+    }
+
+    /** The listed places of the critters this player is after, so none for one who has met none. */
+    private List<Spot> hunted(String island, long now) {
+        var kinds = EnumSet.noneOf(CritterKind.class);
+        for (var spot : spots) {
+            if (spot.island.equals(island) && now - spot.lastSeen <= HUNTING_MS) kinds.add(spot.kind);
+        }
+        if (kinds.isEmpty()) return List.of();
+        return listed(island).stream().filter(s -> kinds.contains(s.kind)).toList();
+    }
+
     private Optional<Spot> closest(String island, CritterKind kind, Vec3 point, double range) {
         return spots.stream().filter(s -> s.matches(island, kind) && s.position().distanceTo(point) <= range)
                 .min(Comparator.comparingDouble(s -> s.position().distanceTo(point)));
     }
 
     void caught(String island, CritterKind kind, Vec3 feet, long now) {
-        closest(island, kind, feet, 8).ifPresent(s -> checked.put(s, now));
+        closest(island, kind, feet, 8).or(() -> hunted(island, now).stream()
+                        .filter(s -> s.kind == kind && s.position().distanceTo(feet) <= 8)
+                        .min(Comparator.comparingDouble(s -> s.position().distanceTo(feet))))
+                .ifPresent(s -> checked.put(s, now));
     }
 
     void check(String island, Vec3 feet, Set<CritterKind> seenNear, long now) {
@@ -66,7 +103,12 @@ final class CritterSpots {
     }
 
     void check(String island, Vec3 feet, Predicate<Spot> occupied, long now) {
-        for (var s : spots) {
+        check(spots, island, feet, occupied, now);
+        check(hunted(island, now), island, feet, occupied, now);
+    }
+
+    private void check(List<Spot> places, String island, Vec3 feet, Predicate<Spot> occupied, long now) {
+        for (var s : places) {
             if (s.island.equals(island) && s.position().distanceTo(feet) <= CHECK_BLOCKS && !occupied.test(s)) {
                 checked.put(s, now);
             }
@@ -76,7 +118,8 @@ final class CritterSpots {
     List<Spot> next(String island, Vec3 feet, Set<CritterKind> kinds, int limit, double range,
             long recheckMs, long now) {
         if (spots.isEmpty()) return List.of();
-        return spots.stream().filter(s -> s.island.equals(island) && kinds.contains(s.kind))
+        return Stream.concat(spots.stream(), hunted(island, now).stream())
+                .filter(s -> s.island.equals(island) && kinds.contains(s.kind))
                 .filter(s -> !checked.containsKey(s) || now - checked.get(s) >= recheckMs)
                 .filter(s -> s.position().distanceTo(feet) <= range)
                 .sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet))).limit(limit).toList();
@@ -90,6 +133,7 @@ final class CritterSpots {
     int decode(String data) {
         spots.clear();
         checked.clear();
+        listedFor = null;
         int bad = 0;
         for (String line : data.lines().toList()) {
             try {

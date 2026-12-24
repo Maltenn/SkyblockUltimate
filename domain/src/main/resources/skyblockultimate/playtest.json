@@ -5677,6 +5677,7 @@
           "todo": [
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
+            "After a Hideonleaf, visit the next three marked spots",
             "Check Shellwise, Coralot, Blue Jays and all Hideonsun dyes",
             "Check the held Hunting Toolkit name if available",
             "Open your Hunting Box",
@@ -5685,7 +5686,8 @@
           "judge": [
             "Lasso card shows progress",
             "Shards and box value right",
-            "In a crowd the card follows your own leash"
+            "In a crowd the card follows your own leash",
+            "No spot marks before the first Hideonleaf; note empty spots"
           ],
           "features": [
             "hunt-lasso",
@@ -5809,6 +5811,7 @@
           "todo": [
             "Walk past 3 Honeyhives and one beehive under a birch fence",
             "Loot one Honeyhive, then right-click it again",
+            "Go to the next hive marked Honeyhive?",
             "Note the refill time; wait for or check the ready reminder",
             "Check the Beekeeper buff line in chat if it rotates"
           ],
@@ -5818,7 +5821,8 @@
             "Looted hive shows a countdown",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
-            "Queen Bee title if it procs"
+            "Queen Bee title if it procs",
+            "A hive stands near the Honeyhive? mark, or the mark moves on"
           ],
           "features": [
             "forage-honey"
@@ -6014,7 +6018,7 @@
             "The card names the right biome and what is left there",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
-            "Places you found him get marked next time",
+            "Marked places are where he could hide; note where he was",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],

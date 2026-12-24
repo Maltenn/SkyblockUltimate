@@ -377,6 +377,68 @@ class CrittersTest {
         assertFalse(game.session().mobs().wanted());
     }
 
+    private SeenEntity shulker(Vec3 at, String color) {
+        return new SeenEntity(30, SeenEntity.BODY, "minecraft:shulker", at.x(), at.y(), at.z(), 1, 1, color, 1L);
+    }
+
+    private List<Shape> way() {
+        return marks().stream().filter(s -> s instanceof Shape.Line || s instanceof Shape.Guide).toList();
+    }
+
+    @Test void firstVisitIsQuietUntilTheFirstCritterThenLeadsToListedPlaces() {
+        String profile = "00000000-0000-0000-0000-000000000001";
+        for (var stop : List.of(List.of("foraging_2", "hideonleaf", "green"), List.of("foraging_3", "hideonsun", "yellow"))) {
+            var places = HuntPlaces.of(stop.get(1));
+            feet = places.getFirst();
+            game.warp("mini2", stop.get(0), "Apple", profile);
+            read();
+            game.ticks(20);
+            assertEquals(List.of(), marks(), "a visit for something else");
+            assertTrue(values.get(CritterCard.KEY).isEmpty());
+            read(shulker(feet.add(2, 0, 0), stop.get(2)));
+            read();
+            assertEquals(1L, values.get(Critters.KNOWN).orElseThrow());
+            assertEquals(3, marks().stream().filter(Shape.Beam.class::isInstance).count());
+            double next = values.get(Critters.NEXT).orElseThrow();
+            assertTrue(next > 5, "not the one just seen: " + next);
+            game.warp("mini3", stop.get(0), "Apple", profile);
+            read();
+            assertEquals(3, marks().stream().filter(Shape.Beam.class::isInstance).count(), "a warp keeps the hunt");
+        }
+        assertEquals(2, game.kernel().settings().get(Critters.SPOTS_DATA).lines().count(), "own finds only");
+    }
+
+    @Test void aLineToTheNextPlaceUnderTheBeamSwitch() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        paths.learn(Id.of("test.paths"));
+        paths.mapped(Id.of("test.paths"));
+        game.warp("mini2", "foraging_2", "Apple", "00000000-0000-0000-0000-000000000001");
+        feet = HuntPlaces.of("hideonleaf").getFirst().add(.5, 0, .5);
+        read(shulker(feet.add(2, 0, 0), "green"));
+        assertEquals(List.of(), way());
+        read();
+        game.ticks(10);
+        assertTrue(way().size() > 1);
+        assertTrue(way().getFirst() instanceof Shape.Guide g && !g.throughWalls());
+        // Along the line to its end: it is held, and the place is checked off there.
+        var target = marks().stream().filter(Shape.Beam.class::isInstance).findFirst().orElseThrow();
+        for (int step = 0; step < 400 && marks().contains(target); step++) {
+            var line = way();
+            var first = ((Shape.Guide) line.getFirst()).to().add(0, -.6, 0);
+            feet = feet.distanceTo(first) > 1 ? first
+                    : ((Shape.Line) line.get(1)).to().add(0, line.size() == 2 ? 0 : -.6, 0);
+            read();
+            game.ticks(10);
+            if (marks().contains(target)) assertEquals(target, marks().stream().filter(Shape.Beam.class::isInstance).findFirst().orElseThrow());
+        }
+        assertFalse(marks().contains(target), "it arrives");
+        assertTrue(way().size() > 1, "and goes on");
+        game.kernel().settings().set(Critters.SPOT_BEAM, false);
+        game.ticks(10);
+        assertEquals(List.of(), way());
+        assertTrue(values.get(Critters.NEXT).isPresent());
+    }
+
     @Test void emptyPlacesAndSavedSettings() {
         read(FISH);
         read();

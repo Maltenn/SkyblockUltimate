@@ -362,6 +362,86 @@ class HoneyhivesTest {
         assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Empty")));
     }
 
+    private static final Vec3 PLACE = HuntPlaces.of("honeyhive").getFirst();
+
+    private SeenEntity nest(Vec3 at) {
+        return new SeenEntity(0, SeenEntity.BLOCK, Honeyhives.NEST, at.x(), at.y(), at.z(), 1, 1, "minecraft:air", null);
+    }
+
+    private void loot(Vec3 at) {
+        game.kernel().events().post(new BlockUsed(Honeyhives.NEST, at, now));
+        chat(LOOT);
+    }
+
+    private Optional<Vec3> guide() {
+        return marks().stream().filter(s -> s instanceof Shape.Label l && l.text().equals("Honeyhive?"))
+                .map(s -> ((Shape.Label) s).position().add(-.5, -1.5, -.5)).findFirst();
+    }
+
+    @Test void listedPlacesAreQuietAndCountForNothing() {
+        feet = PLACE.add(30, 0, 0);
+        read();
+        advance(120);
+        assertTrue(marks().isEmpty());
+        assertEquals(Element.EMPTY, HiveCard.render(values));
+        for (var key : List.of(Honeyhives.KNOWN, Honeyhives.READY, Honeyhives.UNKNOWN, Honeyhives.ALL)) {
+            assertEquals(0L, values.get(key).orElseThrow());
+        }
+        assertTrue(values.get(Honeyhives.NEAREST).isEmpty() && values.get(Honeyhives.NEXT).isEmpty());
+        assertTrue(output.isEmpty() && ready.isEmpty());
+        game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
+        game.ticks(20);
+        assertTrue(marks().contains(new Shape.Outline(Box.block((int) PLACE.x(), (int) PLACE.y(), (int) PLACE.z()), 0xFFAAAAAA, false, false)));
+        assertTrue(marks().stream().noneMatch(s -> s instanceof Shape.Label l && (l.throughWalls() || !l.text().equals("?"))));
+        assertEquals(Element.EMPTY, HiveCard.render(values));
+    }
+
+    @Test void aLootLeadsToTheOtherPlacesAndReadyStaysOwn() {
+        feet = PLACE;
+        var hive = PLACE.add(4, 2, 3);
+        read(nest(hive));
+        assertTrue(guide().isEmpty());
+        loot(hive);
+        var second = guide().orElseThrow();
+        assertTrue(second.distanceTo(PLACE) > HivePlaces.SAME, "the nest replaced the place beside it");
+        assertTrue(HiveCard.render(values).toString().contains("Look at"));
+        assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertEquals(0L, values.get(Honeyhives.UNKNOWN).orElseThrow());
+        // Nothing there: on to the next one, also after a warp.
+        feet = second;
+        for (int i = 0; i < 9; i++) read();
+        assertEquals(second, guide().orElseThrow());
+        read();
+        var third = guide().orElseThrow();
+        assertNotEquals(second, third);
+        String profile = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2", "foraging_3", "Apple", profile);
+        read();
+        assertEquals(third, guide().orElseThrow());
+        advance(31);
+        assertTrue(guide().isEmpty(), "rests after the round");
+        advance(29);
+        assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(true, ready.getLast().get("all"), "every hive with evidence");
+        game.services().flush();
+        healthy();
+        open(game.kernel().settings().toJson());
+        assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
+    }
+
+    @Test void everyListedPlaceInVain() {
+        feet = PLACE;
+        loot(PLACE.add(1, 0, 0));
+        int stops = 0;
+        for (var next = guide(); next.isPresent(); next = guide()) {
+            assertTrue(++stops <= 7);
+            feet = next.get();
+            for (int i = 0; i < 10; i++) read();
+        }
+        assertEquals(7, stops);
+        assertFalse(HiveCard.render(values).toString().contains("Look at"));
+    }
+
     @Test void customRateAndOtherPerks() {
         var buffs = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("foraging.beekeeper_buff"), buffs::add);

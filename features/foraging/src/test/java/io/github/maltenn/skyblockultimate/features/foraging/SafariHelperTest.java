@@ -152,8 +152,8 @@ class SafariHelperTest {
         chat(FIRST);
         assertEquals(1L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
         chat(HIDE);
-        assertEquals("hiding 0s", card().search());
-        assertTrue(marks().isEmpty());
+        assertEquals("hiding 0s · 20 places left", card().search());
+        assertEquals(1, marks().stream().filter(Shape.Beam.class::isInstance).count());
         read(30);
         chat(FOUND);
         assertEquals(2L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
@@ -164,9 +164,9 @@ class SafariHelperTest {
         assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
         now = 80000;
         game.ticks(6);
-        assertEquals("hiding 1m 20s · 1 place left", card().search());
+        assertEquals("hiding 1m 20s · 21 places left", card().search());
         read(5);
-        assertEquals(0L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
+        assertEquals(20L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
         read(10, tag(1, "Hideyho", 21));
         assertEquals("in sight · 11 m", card().search());
         assertEquals(2, marks().size());
@@ -177,6 +177,51 @@ class SafariHelperTest {
         assertEquals(1L, values.get(KINDS_RUN).orElseThrow());
         assertTrue(settings.get(SPOTS_DATA).contains("21.0,"));
         assertTrue(marks().isEmpty());
+    }
+
+    private Vec3 next() {
+        return marks().stream().filter(Shape.Beam.class::isInstance).map(s -> ((Shape.Beam) s).base()).findFirst().orElseThrow();
+    }
+
+    private void walk(Vec3 to) {
+        game.accept(new Facts.Entities("Me", to.x(), to.y(), to.z(), List.of()));
+    }
+
+    @Test void aFirstSearchWhereHeIsNowhere() {
+        walk(new Vec3(0, 70, -20));
+        assertTrue(marks().isEmpty());
+        assertTrue(values.get(SafariCard.KEY).isEmpty(), "quiet at arrival");
+        chat(HIDE);
+        assertEquals(20L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
+        assertEquals(0L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
+        assertEquals(5, marks().stream().filter(Shape.Outline.class::isInstance).count());
+        var stops = new HashSet<Vec3>();
+        while (values.get(HIDEYHO_PLACES_LEFT).orElseThrow() > 0) {
+            assertTrue(stops.add(next()) && stops.size() <= 20);
+            walk(next());
+        }
+        assertTrue(marks().isEmpty());
+        assertEquals("hiding 0s", card().search());
+        assertEquals("", settings.get(SPOTS_DATA));
+        chat(FOUND);
+        assertEquals(Map.of("reason", "found", "seconds", 0L, "places_checked", 20L), ends.getLast());
+        assertEquals(1L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
+        assertEquals(1, settings.get(SPOTS_DATA).split(";").length, "only the own find is saved");
+    }
+
+    @Test void aWarpEndsTheSearchAndTheNextOneStartsAfresh() {
+        String profile = "11111111-1111-1111-1111-111111111111";
+        game.warp("mini2", "safari", "Apple", profile);
+        walk(new Vec3(0, 70, -20));
+        chat(HIDE);
+        walk(next());
+        assertEquals(19L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
+        game.warp("mini3", "safari", "Apple", profile);
+        walk(new Vec3(0, 70, -20));
+        assertTrue(marks().isEmpty());
+        assertEquals("left", ends.getLast().get("reason"));
+        chat(HIDE);
+        assertEquals(20L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
     }
 
     @Test void otherEndingsAndScope() {

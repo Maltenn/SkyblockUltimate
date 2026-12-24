@@ -92,6 +92,11 @@ public final class Critters implements Feature {
     private boolean dirty;
     private long lastSave = -10_000;
     private long caughtUntil;
+    /** The way to the first place, under the same switch as its beam. */
+    private WalkedPaths.Trail trail;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private WorldShapes.Handle path;
+    private Spot led;
     private Settings settings;
     private Values values;
     private Mobs mobs;
@@ -120,6 +125,9 @@ public final class Critters implements Feature {
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_critters"));
         context.own(mobs.need());
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.ROUTE);
+        trail = context.service(WalkedPaths.class).trail();
         nearby = context.own(values.publish(NEARBY));
         known = context.own(values.publish(KNOWN));
         session = context.own(values.publish(SESSION));
@@ -158,10 +166,13 @@ public final class Critters implements Feature {
         }
         context.own(settings.onChange(COLOR, text -> {
             parseColors(text);
+            way = WalkedPaths.Route.NONE;
+            follow();
             redraw(clock.millis());
         }));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::caught));
         context.on(MobsUpdated.class, ignored -> read());
+        context.scheduler().every(10, this::follow);
         changeIsland();
     }
 
@@ -387,6 +398,7 @@ public final class Critters implements Feature {
         if (here.isPresent() && count > 0) {
             Vec3 feet = here.get();
             var first = sight.nearest(feet).orElseThrow();
+            lead(null);
             nearest.set(first.kind().display());
             distance.set(rounded(first.position().distanceTo(feet)));
             next.clear();
@@ -405,23 +417,58 @@ public final class Critters implements Feature {
         } else {
             nearest.clear();
             distance.clear();
-            var places = here.isPresent() && settings.get(SPOTS)
-                    ? spots.next(island, here.get(), enabled, settings.get(SPOT_MARKERS).intValue(),
+            int limit = settings.get(SPOT_MARKERS).intValue();
+            var places = here.isPresent() && settings.get(SPOTS) && limit > 0
+                    ? spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
                             settings.get(SPOT_RANGE), settings.get(RECHECK_SECONDS) * 1000, now)
                     : List.<Spot>of();
-            if (places.isEmpty()) next.clear();
-            else {
+            if (places.isEmpty()) {
+                next.clear();
+                lead(null);
+            } else {
                 Vec3 feet = here.orElseThrow();
-                Spot first = places.getFirst();
+                Spot first = choose(places, feet);
+                lead(first);
                 next.set(rounded(first.position().distanceTo(feet)));
                 rows.add(new CritterCard.Row("Next spot", first.kind().display() + " · "
                         + CritterCard.direction(feet, first.position(), player.look())));
-                for (Spot spot : places) mark(spot, marks);
+                mark(first, marks);
+                places.stream().filter(s -> !s.equals(first)).limit(limit - 1).forEach(s -> mark(s, marks));
             }
         }
         shapes.set(marks);
         if (rows.isEmpty() && now >= caughtUntil && values.get(Invisibugs.DISTANCE).isEmpty()) card.clear();
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
+    }
+
+    /** The nearest place, or the one a known way leads to: a way around a wall passes nearer ones on the other side. */
+    private Spot choose(List<Spot> open, Vec3 feet) {
+        Spot nearest = open.getFirst();
+        if (way.isEmpty() || !open.contains(led)) return nearest;
+        return nearest.position().distanceTo(feet) * 2 < left(feet) ? nearest : led;
+    }
+
+    private double left(Vec3 feet) {
+        var points = way.points();
+        double sum = points.getFirst().distanceTo(feet);
+        for (int i = 1; i < points.size(); i++) sum += points.get(i).distanceTo(points.get(i - 1));
+        return sum;
+    }
+
+    private void lead(Spot next) {
+        if (Objects.equals(next, led)) return;
+        led = next;
+        follow();
+    }
+
+    /** Also while the player stands still: ways load in the background. */
+    private void follow() {
+        Vec3 feet = led == null || !settings.get(SPOT_BEAM) ? null : feet().orElse(null);
+        var next = feet == null ? WalkedPaths.Route.NONE : trail.to(feet, led.position().add(.5, 0, .5));
+        if (next == way) return;
+        way = next;
+        path.set(next.isEmpty() ? List.of()
+                : ParkQuests.line(next, colors.getOrDefault(led.kind(), led.kind().argb())));
     }
 
     private String hint(long caught, long learned) {

@@ -609,6 +609,17 @@ Walk within five blocks to check a place. If no critter of that kind is within s
 of it, the suggestion disappears for `recheck_seconds` (120, from 10 to 1800). A catch
 checks the closest place of that kind within eight blocks. Checks last for the session only.
 
+**Listed places.** 51 Hideonleaf and 28 Hideonsun places come with the mod, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`, built by `tools/foraging/build_places.py`).
+Nothing is shown on arrival. Seeing a Hideonleaf or Hideonsun yourself opens the list for that kind, until
+half an hour after the last one you saw; a warp does not close it. Listed places are suggested, checked off and
+rechecked like your own. A find within five blocks replaces the one listed place nearest to it. Own finds
+fill the limit of 200 first. Listed places are never saved or counted as learned.
+
+With `spot_beam` on, a line also leads to the next place along [known ways](combat-fishing.md#guide-line-worldguide_line),
+dashed where you have not walked yet. That place is held while a way leads to it, unless another is less than half as
+far. Without a known way there is only the beam. A way says nothing about dangers.
+
 ### Invisibug (395)
 
 This GREY feature is off by default. It marks only the visible sparkles on Galatea and
@@ -665,8 +676,10 @@ in the replay file.
 - Verify Birries, Hideonleaf, Hideonsun and Invisibug in shard lines. Correct wording in
   the data repository or this guide.
 
-This release learns places locally. There is no pathfinding API or bundled spawn list.
-A curated list could follow in SkyblockUltimate-Data. Separate work covers Mossybit,
+- **The listed places were not checked in the game by us.** Each is where a mapper stood, not the critter itself.
+  Visit a few, note empty ones and any critter far from every listed place.
+
+There is no list for Birries, Shellwise, Coralot or Blue Jay. Separate work covers Mossybit,
 Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
 catch flavour filtering in everyday. See Shulker colours below for optional recolouring.
 There is no glow, through-wall mob highlighting or automation of lassos, nets or hits.
@@ -896,6 +909,14 @@ shortens timers started during the perk by its stated percentage, normally 20%. 
 converts those intervals back to ordinary time. Queen Bee immediately readies the most
 recent hive looted within five seconds and excludes its next loot interval from learning.
 
+**Listed places.** Eight places where a hive should be come with the mod, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`, built by `tools/foraging/build_places.py`).
+Nothing is known about their state, so they are never ready, timed, saved or counted, and no reminder uses them.
+For half an hour after a loot, while no known hive is ready, “Honeyhive?” marks the next listed place and the card shows
+“Look at” with distance and direction. `labels` and `beam` apply. `show_unknown` marks those within `range` with “?” at any time.
+A nest seen or looted within 10 blocks replaces the place: a hand reaches about six blocks, and the listed places are
+at least 24 apart. A place where you stood for two seconds without a nest is left out until the game restarts.
+
 Up to 24 nearby hives get depth-tested outlines and minute labels. Only Ready labels and
 one beam over the nearest ready hive can show through walls. The locations are fixed public
 places, and readiness comes from your own history or from what you saw. The card shows ready versus known, nearest
@@ -939,14 +960,14 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 - Capture the loot line on a full hive and any response or silence on an empty one.
 - Measure the refill time with and without the Beekeeper buff.
 - Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
-- Count and map hives. Check protected trees and whether `blockAbove` reports their birch fences.
+- Visit the eight listed places, which we have not checked in the game. Note missing hives and any that are not listed. Check protected trees and whether `blockAbove` reports their birch fences.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
 - Check whether any Honeyhives exist outside Torrhus Canyon.
 
 ### Not done yet
 
-This feature has no shipped hive list (it learns hives it sees within 96 blocks), graph routing, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
+This feature has no line along known ways to a hive, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
 Critter Safari Honeybug hives belong to `hunt-safari`.
 
@@ -1335,10 +1356,15 @@ Keep Shards enabled for captures and shared finds. Each capture counts once rega
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
 server or switching profile starts a fresh checklist.
 
-“No peeking!” starts the timer. With no other places learned, only the timer appears.
-Places come only from your own finds on this computer, shared across profiles. We save
+“No peeking!” starts the timer and marks where to look. 20 places come with the mod, from
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`, built by `tools/foraging/build_places.py`).
+Your own finds on this computer, shared across profiles, come on top. Each replaces the listed place
+nearest to it within six blocks; listed places are never saved or counted as known. We save
 the nearest Hideyho tag within 12 blocks or use your feet, merging finds within four
-blocks and keeping 40 places. The last find is excluded. Nearby places come first.
+blocks and keeping 40 places. The last find is excluded. The nearest place comes first, then a short round over the
+others that counts climbing double. The round stays as it is and is worked out again only when you check a place out of
+turn or walk 15 blocks away from the next one. Only the next place has a beam and “Next Hideyho spot”.
+When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it.
 Seeing his tag replaces place markers with his live mark and distance.
 
@@ -1361,7 +1387,7 @@ local timer as `timeout`.
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
 `sparkling`, `hideyho`, `hud` and `checklist` default on, `sound` off. `spot_markers` (5, 0–10)
-limits learned places. Turn off `spots_through_walls` to remove beams and depth-test
+limits marked places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
 ### Not verified yet
@@ -1373,10 +1399,12 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
+The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
+none of them.
+
 ### Not in this run
 
-No supplied coordinates or routes: the only list of Hideyho's places is in SkyHanni's online data,
-without a licence that lets us ship it. No item displays
+No ways on the Safari: guidance there is straight. No item displays
 (Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
 
 ## Park access quests (`foraging.quests`)
