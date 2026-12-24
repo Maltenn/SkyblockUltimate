@@ -381,4 +381,32 @@ class RescueWaysTest {
         assertTrue(toStart() > 3, "around the guard places");
         assertEquals(2, stop());
     }
+
+    /** Some blocks aside there can be no way for a moment. A line that knows no guard places does not come back for it. */
+    @Test
+    void aGapInTheWayAroundTheGuardsBringsNoOtherLine() {
+        var guide = new AskedLine(game);
+        guide.set(true);
+        brief("Barbarian", "Ⓐ");
+        assertWay();
+        int gaps = 0;
+        while (stop() == 1 && way().size() > 1) {
+            Vec3 on = feet = ((Shape.Line) way().get(1)).to().add(0, -.6, 0);
+            game.ticks(10);
+            if (stop() != 1 || way().size() < 2) break;
+            feet = on.add(7, 0, 0);
+            game.ticks(10);
+            if (stop() == 1 && way().isEmpty()) {
+                gaps++;
+                assertFalse(guide.leads(), "at " + feet);
+                // Longer than that, and it is no gap any more.
+                game.ticks(40);
+                assertTrue(guide.leads());
+            }
+            feet = on;
+            game.ticks(20);
+            assertFalse(guide.leads(), "the way is back at " + feet);
+        }
+        assertTrue(gaps > 0, "no gap on this way: take another route for this test");
+    }
 }
