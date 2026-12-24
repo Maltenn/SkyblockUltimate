@@ -275,13 +275,15 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
 | [Fossil excavation profit](mining.md#fossil-excavation-profit-miningfossil_profit) | Excavator net, scrap spent and charges | `mining.fossil_profit.enabled` with `.chat`, `.hover_min`, `.scrap_price`, `.dust_value`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.fossil_alert`, `.only_center`, `.hud` |
-| [Fossil solver](mining.md#fossil-solver-miningfossil_solver) | Next tile to dig, possible fossils, chance to finish | `mining.fossil_solver.enabled` with `.panel`, `.shade` |
+| [Fossil solver](mining.md#fossil-solver-miningfossil_solver) | Next tile to dig, possible fossils, chance to finish and per tile, scrap from the sacks | `mining.fossil_solver.enabled` with `.panel`, `.shade`, `.hide_dirt`, `.hide_tiles`, `.tile_chance`, `.scrap_button`, `.scrap_amount` |
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
 | [Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) | Daily fossil, count or price, completion and distance label | `mining.fossil_muncher.enabled` with `.hud`, `.chat`, `.remind`, `.predict`, `.marker` |
 | [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
+| [Treasure chest loot](mining.md#treasure-chests-458) | Coins from chests, per hour and per chest, hidden until you turn it on | `mining.treasure_chests.enabled` |
+| [Commission targets](mining.md#commission-targets) | Outlined mobs and blocks of open commissions | `mining.commission_target.enabled` with `.highlight`, `.labels`, `.color`, `.blocks` (`titanium`, `all`, `none`), `.near_sound`, `.repeat_seconds` |
 | [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) | Visible egg or next spot, checks and session rewards | `mining.monolith.hud` |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to tunnel veins, collector and chosen gems first | `mining.tunnel_gems.hud`, `.gem` |
 | [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.ground`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
@@ -1167,7 +1169,17 @@ Keep `mining.powder` on for balance alerts and `mining.hud` for progress.
 
 Under `mining.treasure_chests`, `quiet_discovery` and `quiet_opening` independently
 mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
-`sound` switch.
+`sound` switch. What the loot is worth is in `mining.chests_coins`, `mining.chests_coins_per_hour`,
+`mining.chests_coins_per_chest`, `mining.chests_coins_total`, `mining.chests_coins_partial` and `mining.chests_top`.
+
+`/sbu chests`, `/sbu corpses [type]`, `/sbu fossils` and `/sbu nucleus` list your own loot with its odds, and with
+`last` the last ten. `/sbu shafts [name]` lists the kinds of mineshaft you had, `/sbu ticks [speed]` the ticks for
+every block of the island.
+
+[Kind of mineshaft](mining.md#mineshaft-pity-and-cave-in-334): `mining.mineshaft_kind` and
+`mining.mineshaft_kind_since`. Listen for `mining.mineshaft_entered` (kind, since, seconds), or write names in
+`mining.mineshaft.kind_alert`. `mining.nucleus_profit_bal` fires when Bal drops its pet or shard. Gems from chests and
+other loot count as mined only with `mining.gem_profit.loot_gems`.
 
 [Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
 Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),

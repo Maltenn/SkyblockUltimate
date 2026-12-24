@@ -25,7 +25,7 @@ Current state (Dec 2026): the HotM tree was fully reworked in 0.20.6 (Peak of th
 - Access: Gold Mine L1, Deep Caverns L5, Dwarven Mines and Crystal Hollows L12 (plus quests/HotM). Many reforge stones unlock at set levels (e.g. L14 Dwarven Treasure, L15 Diamonite, L18 Pure Mithril, L20 Titanium Tesseract, L21 Dwarven Geode, L24 Gleaming Crystal, L26 Petrified Starfall, L27 Blazen Sphere, L30 Amber Material/Frigid Husk/Jaderald).
 - Glacite Armor full set (Expert Miner): +2 Mining Speed per Mining level.
 - XP per block: cobblestone 1, sand 3, end stone 3, coal ore 5, iron 5, gold ore 6, lapis/redstone 7, emerald 9, diamond ore 10, diamond block 15, obsidian 20, Dwarven Gold 20, Mithril 45, Gemstone 70, Titanium 100.
-- Mining Wisdom boosts: Seasoned Mineman (HotM), Silverfish pet, Mining Fiesta (+75, Cole mayor, 7 SB days = 2 h 20 min real time, also double drops and Refined Mineral / Glossy Gemstone drops), Booster Cookie, XP potion.
+- Mining Wisdom boosts: Seasoned Mineman (HotM), Silverfish pet, Mining Fiesta (Cole's whole term since patch 0.27.2 of 2026-10-06: +25, with +25 % Mining Fortune instead of double drops, and Refined Minerals and Glossy Gemstones five times rarer than before; their exact odds are unpublished), Booster Cookie, XP potion.
 
 ### Block breaking (formulas)
 - Break time (ticks, 1 tick = 0.05 s, rounded to nearest): `ticks = round(BlockStrength * 30 / MiningSpeed)`.
