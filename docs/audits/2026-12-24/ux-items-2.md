@@ -31,7 +31,7 @@ Inventory search (the open menu), Storage previews (hover a backpack); Item pric
 **Shopping list is now Buy list**, as its card, recipe book and playtest already called it. Searching "shopping list"
 still finds it. The Garden keeps its own "Shopping list" for visitors.
 
-**Commands.** `/sbu find`, `/sbu recipe`, `/sbu guiscale` and `/sbu wiki` answer a bare, wrong or empty
+**Commands.** `/sbu find`, `/sbu recipe`, `/sbu guiscale`, `/sbu wiki` and `/sbu history` answer a bare, wrong or empty
 use with one line and an example.
 
 **Search.** 21 new questions in `settings-queries/items.txt`.
