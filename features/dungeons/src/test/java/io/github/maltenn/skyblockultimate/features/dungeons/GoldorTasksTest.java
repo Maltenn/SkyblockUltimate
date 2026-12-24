@@ -191,6 +191,38 @@ class GoldorTasksTest {
         assertTrue(values.get(NEAREST_NAME).isEmpty());
     }
 
+    /** Chat comes before the tag goes: the only name in sight can be the terminal that was just done, or an old one. */
+    @Test
+    void theLastTaskIsNotNamedAfterADoneOne(@TempDir Path dir) {
+        setup(dir, false);
+        chat(START);
+        var second = tag(1, "Inactive Terminal", 110, 121, 79);
+        for (int i = 1; i <= 2; i++) chat("Bob activated a lever! (" + i + "/7)");
+        chat("Bob completed a device! (3/7)");
+        chat("Bob activated a terminal! (4/7)");
+        chat("Bob activated a terminal! (5/7)");
+        see(second);
+        chat("Me activated a terminal! (6/7)");
+        assertEquals("", events.get("last_task").getFirst().get("task"));
+        assertEquals("Last: terminal", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+
+        // Section 2: seen long ago from afar, done since, and the last task is a terminal we never saw.
+        see();
+        chat("Bob activated a terminal! (7/7)");
+        chat("The gate has been destroyed!");
+        see(tag(3, "Inactive Terminal", 40, 125, 122));
+        now += 250;
+        see();
+        for (int i = 1; i <= 4; i++) chat("Bob activated a terminal! (" + i + "/8)");
+        assertTrue(card().contains("open 4"), "remembered: " + card());
+        chat("Bob activated a lever! (5/8)");
+        chat("Bob activated a lever! (6/8)");
+        chat("Bob completed a device! (7/8)");
+        assertEquals("terminal", events.get("last_task").getLast().get("kind"));
+        assertEquals("", events.get("last_task").getLast().get("task"));
+        chat(CORE);
+    }
+
     @Test
     void scopeAndResets(@TempDir Path dir) {
         setup(dir, false);

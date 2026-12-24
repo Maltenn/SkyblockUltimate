@@ -36,6 +36,14 @@ class EnchantBlockTest {
     }
 
     @Test
+    void lootingAndProsecuteAreFoundUnderTheirItemKeys() {
+        var block = EnchantBlock.find(List.of("Looting VI, Prosecute VI, Smite VI", "", "EPIC"),
+                Map.of("looting_new", 6, "PROSECUTE", 6, "smite", 6)).orElseThrow();
+        assertEquals(List.of("looting_new", "PROSECUTE", "smite"),
+                block.entries().stream().map(EnchantBlock.Entry::id).toList());
+    }
+
+    @Test
     void boundariesAndPatterns() {
         for (var pattern : List.of(EnchantBlock.LINE, EnchantBlock.ENTRY)) {
             for (String sample : pattern.examples()) assertTrue(pattern.compiled().matcher(sample).matches(), sample);

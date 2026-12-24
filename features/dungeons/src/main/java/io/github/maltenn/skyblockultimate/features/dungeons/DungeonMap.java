@@ -208,7 +208,9 @@ public final class DungeonMap implements Feature {
 
     private void read(MapPicture next, long now) {
         String floor = values.get(DungeonRun.FLOOR).orElse("");
-        var found = MapLayout.find(next, floor);
+        // No grid is found while the arrow is between two squares, in a doorway or inside a big room. The run's grid stays.
+        var found = MapLayout.find(next, floor)
+                .or(() -> runId == next.mapId() ? Optional.ofNullable(runLayout) : Optional.empty());
         awaitingFloor = found.isEmpty() && floor.isEmpty();
         if (found.isEmpty()) {
             clear();

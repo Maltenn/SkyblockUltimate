@@ -19,6 +19,7 @@ final class EnchantShort {
             Map.entry("turbo_cactus", "TCt"), Map.entry("turbo_cacti", "TCt"), Map.entry("turbo_cane", "TCn"),
             Map.entry("wise", "Wse"), Map.entry("refrigerate", "Rfg"), Map.entry("last_stand", "LSt"),
             Map.entry("flash", "Fsh"), Map.entry("combo", "Cmb"),
+            Map.entry("looting_new", "Loo"),
             // The game shows these two under other names (Skyblocker EnchantmentAbbreviationAdder.java).
             Map.entry("aiming", "DT"), Map.entry("arcane", "WS"), Map.entry("woodsplitter", "WS"));
 

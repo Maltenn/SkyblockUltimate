@@ -79,6 +79,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private ValuePublisher<String> target, nearest;
     private Subscription marker;
     private Subscription sampling, screen;
+    private AreaList list;
     private FeatureContext context;
     private String island, mode, saved, closest;
     private Goal goal;
@@ -148,12 +149,15 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (sampling != null) sampling.close();
         sampling = context.scheduler().every(20, this::sample);
         mode = values.get(SkyblockValues.ISLAND).orElse("");
+        String before = island;
         island = Islands.id(mode);
         sampler.reset(clock.millis());
         forgotten = false;
         checks.clear();
         known.set((long) atlas.names(island).size());
         publish(null, -1);
+        // Opened before the island was known, right after a warp.
+        if (list != null && !island.equals(before)) player.feet().ifPresent(feet -> list.moved(new AreaReach(paths), island, current(), feet));
     }
 
     private void endRound() {
@@ -453,6 +457,12 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (next.is(here)) return "You are in " + next.name();
         requireLine();
         Vec3 feet = position();
+        if (search.points(next).isEmpty()) {
+            // Its last entrance turned out wrong while a list with it was open.
+            String name = next.name();
+            next = search.on(island).stream().filter(g -> g.kind().area() && g.same(name)).findFirst()
+                    .orElseThrow(() -> unknown(search, name));
+        }
         begin(next, feet, source);
         if (round != null) return "All " + round.total + ", one after the other. /sbu area off ends it";
         return source.equals("command") && search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
@@ -466,13 +476,16 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             alerts.chat("Position unknown, try again");
             return;
         }
-        var list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, new AreaList.Host() {
+        list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, new AreaList.Host() {
             @Override public void lead(Goal next) { leadTo(next, "list"); }
             @Override public void end() { triggers.fire(GuideLine.COMMAND, Map.of("text", "off")); }
             @Override public void close() { closeList(); }
-            @Override public void closed() { screen = null; }
+            @Override public void closed() {
+                screen = null;
+                list = null;
+            }
         });
-        context.service(ClientMenus.class).open(context.featureId(), list).ifPresent(handle -> screen = handle);
+        context.service(ClientMenus.class).open(context.featureId(), list).ifPresentOrElse(handle -> screen = handle, () -> list = null);
     }
 
     private void closeList() {

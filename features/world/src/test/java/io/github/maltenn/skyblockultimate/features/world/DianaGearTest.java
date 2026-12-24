@@ -229,7 +229,7 @@ class DianaGearTest {
         values.publish(ACTIVE).set(true);
         assertFalse(draw("MYTHOS_CLOAK").contains("Blade:"));
         var held = values.publish(SkyblockValues.HELD_ITEM);
-        held.set(blade(Map.of("looting", 5, "sharpness", 6, "critical", 7, "giant_killer", 7, "first_strike", 5,
+        held.set(blade(Map.of("looting_new", 5, "sharpness", 6, "critical", 7, "giant_killer", 7, "first_strike", 5,
                 "ultimate_chimera", 1, "luck", 6)));
         String card = hoverCard("Daedalus Blade");
         for (String line : List.of("Looting", "5 to 7", "Sharpness", "6 to 7", "Chimera", "1 to 5", "Execute or Prosecute", "missing"))
@@ -243,6 +243,34 @@ class DianaGearTest {
         assertTrue(hoverCard("Daedalus Blade").contains("5 to 7"), "kept across a warp");
         warp("hub", 2);
         assertFalse(hoverCard("Daedalus Blade").contains("5 to 7"), "another profile");
+    }
+
+    /** SBO AchievementManager.kt and Skyblocker ItemUtilsTest.java: the names an item really has. */
+    @Test void theNamesOnTheItemAreNotTheOnesOnTheScreen() {
+        values.publish(ACTIVE).set(true);
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        for (String looting : List.of("looting_new:7", "looting:5")) {
+            held.set(blade(Map.of(looting.split(":")[0], Integer.parseInt(looting.split(":")[1]), "PROSECUTE", 6, "sharpness", 7)));
+            String card = hoverCard("Daedalus Blade");
+            assertTrue(card.contains("Critical"), card);
+            assertTrue(card.contains("Looting 7") && !card.matches("(?s).*Looting\\W+missing.*"), looting + "\n" + card);
+            assertFalse(card.contains("Prosecute"), looting + "\n" + card);
+            assertNotEquals("Looting VII", values.get(NEXT).orElse(""), looting);
+        }
+        held.set(blade(Map.of("looting_new", 5, "PROSECUTE", 5, "critical", 7, "titan_killer", 7, "triple_strike", 5)));
+        assertTrue(hoverCard("Daedalus Blade").contains("5 to 7"));
+        warp("garden", 1);
+        String card = hoverCard("Daedalus Blade");
+        assertTrue(card.contains("5 to 7") && card.contains("5 to 6"), card);
+    }
+
+    @Test void aFavouriteGriffinIsARuleToo() {
+        values.publish(ACTIVE).set(true);
+        var lore = List.of("Autopet Rule #1", "", "When:", "You dig a Griffin Burrow.", "", "Equip: ⭐ [Lvl 100] Griffin",
+                "Held Item: Four-Eyed Fish");
+        String panel = rules(new MenuItem(1, "minecraft:paper", Optional.empty(), 1, "Rule", lore),
+                rule(2, "You kill a \uE07E Mythological Mob.", "Griffin", "Four-Eyed Fish", true));
+        assertTrue(panel.contains("Pet rules") && !panel.contains("missing"), panel);
     }
 
     @Test void aFinishedBladeSaysNothing() {
