@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -37,7 +39,7 @@ import java.util.regex.Pattern;
  * Farming rate (#120): from the held farming tool's counter
  * ({@code farmed_cultivating} or {@code mined_crops}), crops per
  * second and per hour over the last {@link #WINDOW}, and the profit per hour at the price the
- * player picked ({@link #PRICE_SOURCE}: Bazaar insta-sell, Bazaar sell order or NPC; round 5, a
+ * player picked ({@link #PRICE_SOURCE}: automatic, Bazaar insta-sell, Bazaar sell order or NPC; round 5, a
  * click on the Garden card in the open chat cycles it). Shown as a line in the Garden panel while you farm; it goes
  * away {@link #IDLE} after the counter stops. Publishes {@code garden.crop}, {@code garden.crops_per_second}
  * (tenths, so {@code 214} is 21.4), {@code garden.crops_per_hour}, {@code garden.coins_per_hour}.
@@ -62,17 +64,19 @@ public final class FarmingRate implements Feature {
     public static final Setting<Boolean> RARE_CROPS = Setting.toggle("garden.farming.rare_crops", true);
     /** The crop's icon, a vanilla item id ({@code wheat}), for the card's symbol (round 5). */
     public static final ValueKey<String> CROP_ICON = ValueKey.of("garden.crop_icon", String.class);
-    /** The price source the profit counts at now: a value of {@link #PRICE_SOURCE}. */
+    /** The price source the profit counts at now, one of {@link #SOURCES}: never {@code auto}. */
     public static final ValueKey<String> SOURCE = ValueKey.of("garden.price_source", String.class);
 
+    private static final String AUTO = "auto";
     /** The price sources in the order a click cycles them. */
     public static final List<String> SOURCES = List.of("insta_sell", "sell_order", "npc");
     /**
-     * What the profit counts a crop at: Bazaar insta-sell (what selling now gives, the default),
-     * Bazaar sell order (the lowest sell offer, what a patient order fetches) or the NPC price.
+     * What the profit counts a crop at: Bazaar insta-sell (what selling now gives), Bazaar sell
+     * order (the lowest sell offer, what a patient order fetches) or the NPC price. The default
+     * {@code auto} is insta-sell, and NPC where the shared item values are (Ironman, Stranded, Bingo).
      */
     public static final Setting<String> PRICE_SOURCE = Setting.choice("garden.farming.price_source",
-            SOURCES.getFirst(), SOURCES.toArray(String[]::new));
+            AUTO, AUTO, "insta_sell", "sell_order", "npc");
 
     static final ValueKey<Long> TIER = ValueKey.of("garden.milestone.tier", Long.class);
     static final ValueKey<Double> PERCENT = ValueKey.of("garden.milestone.percent", Double.class);
@@ -182,7 +186,7 @@ public final class FarmingRate implements Feature {
                 readings.clear();
                 return;
             }
-            String chosen = settings.get(PRICE_SOURCE);
+            String chosen = source(settings, prices);
             cropValue.set(crop.get().name());
             icon.set(crop.get().icon());
             perSecond.set(Math.round(rate * 10));
@@ -231,11 +235,15 @@ public final class FarmingRate implements Feature {
         }));
         context.scheduler().every(20, publish);
         // The source is published on its own, so the card's strip shows it even between crops.
-        source.set(settings.get(PRICE_SOURCE));
-        context.own(settings.onChange(PRICE_SOURCE, value -> {
-            source.set(value);
+        Runnable follow = () -> {
+            source.set(source(settings, prices));
             publish.run();
-        }));
+        };
+        source.set(source(settings, prices));
+        context.own(settings.onChange(PRICE_SOURCE, ignored -> follow.run()));
+        context.on(PricesUpdated.class, event -> {
+            if (event.source() == PricesUpdated.Source.VALUATION) follow.run();
+        });
     }
 
     /** The registry asks again after every tick; a name keeps its tier. */
@@ -323,14 +331,36 @@ public final class FarmingRate implements Feature {
      * One crop's price at a source: {@code insta_sell} the Bazaar instant-sell price, {@code
      * sell_order} the lowest sell offer (the Bazaar's instant-buy price, what an order at the top
      * fetches), {@code npc} the NPC price. A Bazaar price that is missing falls back to the NPC one.
+     * What the NPC does not buy is unknown, never 0. Pass {@link #source}, not the setting.
      */
     static OptionalDouble price(Prices prices, String itemId, String source) {
-        OptionalDouble bazaar = switch (source) {
-            case "npc" -> OptionalDouble.empty();
-            case "sell_order" -> prices.bazaarBuy(itemId);
-            default -> prices.bazaarSell(itemId);
-        };
+        if (source.equals("npc")) {
+            OptionalDouble npc = prices.npcSell(itemId);
+            return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
+        }
+        OptionalDouble bazaar = source.equals("sell_order") ? prices.bazaarBuy(itemId) : prices.bazaarSell(itemId);
         return bazaar.isPresent() ? bazaar : prices.npcSell(itemId);
+    }
+
+    private static String automatic(Prices prices) {
+        return prices.valuation() == Valuation.NPC ? "npc" : "insta_sell";
+    }
+
+    /** The source that counts now, one of {@link #SOURCES}: the player's choice, else the profile's. */
+    static String source(Settings settings, Prices prices) {
+        String chosen = settings.get(PRICE_SOURCE);
+        return chosen.equals(AUTO) ? automatic(prices) : chosen;
+    }
+
+    /** Whether only what an NPC pays counts: this profile cannot trade and no market source was chosen. */
+    static boolean npcOnly(Settings settings, Prices prices) {
+        return prices.valuation() == Valuation.NPC && source(settings, prices).equals("npc");
+    }
+
+    /** What a click on the card sets: the next source, or automatic again where that is the same one. */
+    static String clicked(Settings settings, Prices prices) {
+        String next = next(source(settings, prices));
+        return next.equals(automatic(prices)) ? AUTO : next;
     }
 
     /** The source after {@code current} in {@link #SOURCES}, for a click on the card. */

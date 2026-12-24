@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -48,8 +49,9 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> XP_RATE = Setting.toggle(PREFIX + "xp_rate", true);
     public static final Setting<Double> ITEMS_PER_ACTION = Setting.number(PREFIX + "items_per_action", 0, 0, 64);
-    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "bazaar_sell",
-            "bazaar_sell", "npc", "bazaar_buy");
+    /** {@code auto} is instant sell, and NPC where the shared item values are (Ironman, Stranded, Bingo). */
+    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "auto",
+            "auto", "bazaar_sell", "npc", "bazaar_buy");
     public static final Setting<Long> WINDOW = Setting.wholeNumber(PREFIX + "window_ms", 2500, 500, 10000);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle(PREFIX + "full_alert", false);
 
@@ -244,7 +246,10 @@ public final class MinionStorage implements Feature {
 
     private OptionalDouble unitPrice(String id) {
         String source = settings.get(PRICE);
-        if (source.equals("npc")) return prices.npcSell(id);
+        if (source.equals("npc") || source.equals("auto") && prices.valuation() == Valuation.NPC) {
+            var npc = prices.npcSell(id);
+            return npc.orElse(0) > 0 ? npc : OptionalDouble.empty();
+        }
         var price = source.equals("bazaar_buy") ? prices.bazaarBuy(id) : prices.bazaarSell(id);
         return price.isPresent() ? price : prices.lowestBin(id);
     }

@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
@@ -108,6 +110,75 @@ class IncomeReadingsTest {
         assertTrue(values.get(REPLANTING).isEmpty());
         assertTrue(values.get(INCOME).isEmpty());
         assertEquals(saved, IncomeReadings.last(tracker, "Carrot", "npc"));
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test void automaticFollowsTheProfileAndAChosenSourceWins() {
+        farm(0);
+        farm(10);
+        assertEquals("insta_sell", values.get(SOURCE).orElseThrow());
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+        valuation(Valuation.NPC);
+        assertEquals("npc", values.get(SOURCE).orElseThrow());
+        assertEquals(72_000, values.get(COINS_PER_HOUR).orElseThrow());
+        assertEquals("auto", game.kernel().settings().get(PRICE_SOURCE));
+        for (String chosen : List.of("insta_sell", "sell_order")) {
+            game.kernel().settings().set(PRICE_SOURCE, chosen);
+            assertEquals(chosen, values.get(SOURCE).orElseThrow());
+        }
+        assertEquals(180_000, values.get(COINS_PER_HOUR).orElseThrow());
+        valuation(Valuation.MARKET);
+        assertEquals(180_000, values.get(COINS_PER_HOUR).orElseThrow());
+        game.kernel().settings().reset(PRICE_SOURCE);
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+    }
+
+    @Test void aSavedSourceStaysAChoice() {
+        game.kernel().settings().loadJson("{\"_version\":1,\"garden.farming.price_source\":\"insta_sell\"}");
+        game.prices().valuation(Valuation.NPC);
+        game.warp("mini2", "garden", "Apple", PROFILE);
+        farm(20);
+        farm(30);
+        assertEquals("insta_sell", values.get(SOURCE).orElseThrow());
+        assertEquals(108_000, values.get(COINS_PER_HOUR).orElseThrow());
+        assertTrue(game.kernel().settings().toJson().contains("insta_sell"));
+    }
+
+    @Test void clicksGoRoundAndEndOnAutomatic() {
+        var settings = game.kernel().settings();
+        for (var profile : Map.of(Valuation.MARKET, List.of("sell_order", "npc", "auto"),
+                Valuation.NPC, List.of("insta_sell", "sell_order", "auto")).entrySet()) {
+            game.prices().valuation(profile.getKey());
+            for (String next : profile.getValue()) {
+                settings.set(PRICE_SOURCE, FarmingRate.clicked(settings, game.prices()));
+                assertEquals(next, settings.get(PRICE_SOURCE));
+            }
+        }
+    }
+
+    @Test void aWarpWithALateProfileKeepsNpcPricesAndUnknownStaysUnknown() {
+        game.prices().valuation(Valuation.NPC).npc("KNOT", 0).bazaar("KNOT", 900, 800);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        farm(20);
+        farm(30);
+        assertEquals(72_000, values.get(COINS_PER_HOUR).orElseThrow());
+        chat("Profile ID: " + PROFILE);
+        farm(40);
+        farm(50);
+        chat("RARE CROP! Cane Knot (+137.6)");
+        assertEquals(0, values.get(INCOME_RARE).orElseThrow());
+        assertEquals(List.of("Cane Knot"), values.get(SPLIT).orElseThrow().missing());
+        assertEquals(values.get(SPLIT), IncomeReadings.last(tracker, "Wheat", "npc"));
+        assertTrue(IncomeReadings.last(tracker, "Wheat", "insta_sell").isEmpty());
+        game.prices().npc("WHEAT", 0);
+        farm(60);
+        assertTrue(values.get(COINS_PER_HOUR).isEmpty(), "no silent market price");
     }
 
     @Test void aPauseNeverRaisesTheProfitByDroppingThePlantingCost() {
