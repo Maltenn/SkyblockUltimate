@@ -22,6 +22,16 @@ class EnchantTableTest {
     }
 
     @Test
+    void todaysKeysHaveTheirCaps() {
+        var none = OptionalInt.empty();
+        assertEquals(Grade.MAX, EnchantTable.classify("looting_new", 7, "", none));
+        assertEquals(Grade.HIGH, EnchantTable.classify("looting_new", 6, "", none));
+        assertEquals(Grade.MAX, EnchantTable.classify("PROSECUTE", 6, "", none));
+        assertEquals("Loo", EnchantShort.of("looting_new"));
+        assertEquals("Psc", EnchantShort.of("PROSECUTE"));
+    }
+
+    @Test
     void bazaarOnlyRaisesKnownCaps() {
         assertEquals(Grade.HIGH, EnchantTable.classify("sharpness", 7, "", OptionalInt.of(8)));
         assertEquals(Grade.TABLE, EnchantTable.classify("sharpness", 5, "", OptionalInt.of(4)));

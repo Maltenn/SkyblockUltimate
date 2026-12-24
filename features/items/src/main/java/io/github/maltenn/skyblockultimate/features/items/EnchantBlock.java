@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.*;
+import java.util.stream.Stream;
 
 record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
     // The comma in a number is never followed by a space.
@@ -48,7 +49,9 @@ record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
                 String name = match.group(1);
                 String key = name.toLowerCase(Locale.ROOT).replace("'", "").replace(' ', '_').replace('-', '_');
                 key = EnchantTable.ALIASES.getOrDefault(key, key);
-                if (!enchants.containsKey(key)) key = "ultimate_" + key;
+                // Looting is kept as looting_new and Prosecute as PROSECUTE.
+                if (!enchants.containsKey(key)) key = Stream.of(key + "_new", key.toUpperCase(Locale.ROOT))
+                        .filter(enchants::containsKey).findFirst().orElse("ultimate_" + key);
                 String id = enchants.containsKey(key) ? key : "";
                 unused.remove(id);
                 String numeral = match.group(2);

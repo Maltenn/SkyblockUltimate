@@ -29,9 +29,10 @@ final class EnchantTable {
             "hecatomb", List.of(2, 5, 10, 20, 30, 40, 60, 80, 100));
 
     static {
-        seed(7, "sharpness smite bane_of_arthropods critical ender_slayer giant_killer power protection "
+        // Items keep today's Looting as looting_new and Prosecute in capitals (SBO AchievementManager.kt, Skyblocker ItemUtilsTest.java).
+        seed(7, "looting_new sharpness smite bane_of_arthropods critical ender_slayer giant_killer power protection "
                 + "growth luck thunderlord titan_killer");
-        seed(6, "execute prosecute vampirism venomous cleave lethality cubism harvesting angler caster "
+        seed(6, "execute prosecute PROSECUTE vampirism venomous cleave lethality cubism harvesting angler caster "
                 + "frail lure magnet spiked_hook luck_of_the_sea blessing piscary");
         seed(10, "efficiency feather_falling infinite_quiver");
         seed(5, "first_strike triple_strike life_steal syphon looting experience rejuvenate big_brain "

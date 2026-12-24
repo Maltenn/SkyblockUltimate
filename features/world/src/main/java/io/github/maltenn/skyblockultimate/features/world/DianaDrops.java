@@ -2,10 +2,14 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.*;
+import java.util.function.Function;
 
 final class DianaDrops {
     static final String CHIMERA = "ENCHANTMENT_ULTIMATE_CHIMERA_1";
+    /** How we keep a Looting VII, also in older saves. */
     static final String LOOTING = "ENCHANTMENT_LOOTING_7";
+    /** Today's id of the same book. The old one has no orders. Source: SBO ItemPrices.kt. */
+    private static final String LOOTING_NOW = "ENCHANTMENT_LOOTING_NEW_7";
     static final String CLAW = "ANCIENT_CLAW";
     static final String ENCHANTED = "ENCHANTED_ANCIENT_CLAW";
     static final Set<String> SHARDS = Set.of("SHARD_KING_MINOS", "SHARD_SPHINX", "SHARD_MINOTAUR",
@@ -37,13 +41,24 @@ final class DianaDrops {
     }
 
     String resolve(Prices prices, String name, String hint) {
-        if (ids.contains(hint)) return hint;
-        String id = prices.idForName(name).orElse("");
+        if (ids.contains(own(hint))) return own(hint);
+        String id = own(prices.idForName(name).orElse(""));
         if (ids.contains(id)) return id;
         var reward = DianaMagicReward.match(name).orElse(null);
         if (reward == DianaMagicReward.CHIMERA) return CHIMERA;
         if (reward == DianaMagicReward.LOOTING) return LOOTING;
         return names.getOrDefault(name, "");
+    }
+
+    /** One id for both of a Looting VII. */
+    static String own(String id) { return id.equals(LOOTING_NOW) ? LOOTING : id; }
+
+    static OptionalDouble price(String id, Function<String, OptionalDouble> prices) {
+        if (id.equals(LOOTING)) {
+            var now = prices.apply(LOOTING_NOW);
+            if (now.isPresent()) return now;
+        }
+        return prices.apply(id);
     }
 
     static String title(String id) {

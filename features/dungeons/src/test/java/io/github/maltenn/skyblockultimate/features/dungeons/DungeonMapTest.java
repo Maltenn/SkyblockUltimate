@@ -133,6 +133,18 @@ class DungeonMapTest {
         assertTrue(values.get(DungeonMap.BLOOD_OPEN).isEmpty());
     }
 
+    @Test void theCardStaysInADoorway() {
+        picture = f.picture(1);
+        game.ticks(5);
+        f.markers.clear();
+        f.markers.add(new io.github.maltenn.skyblockultimate.api.world.MapMarker("frame", f.layout.left(1) - 2, f.layout.top(1) + 8, 0, Optional.empty()));
+        picture = f.check(1, WHITE).picture(2);
+        game.ticks(5);
+        assertTrue(values.get(DungeonMap.CARD).isPresent());
+        assertEquals(1L, values.get(DungeonMap.CLEARED).orElseThrow());
+        assertEquals(1, events.size());
+    }
+
     @Test void disableReleasesWatch() {
         picture = f.picture(1);
         game.ticks(5);

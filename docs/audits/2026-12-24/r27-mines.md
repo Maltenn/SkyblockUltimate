@@ -39,7 +39,7 @@ All four commits exist. Re-running `tools/mining/build_places.py` on the sources
 - The **dungeon map card** (`MapLayout.find`, #954, older than this PR) hides in the same gaps as the doors did. That is documented and tested, so it was left.
 - A door we scanned and a teammate opened while we were over 8 blocks away stays marked until we come back, even when the map already shows it open.
 - One sighting of a vein of your own hides the faint place there, while **Show single finds** is off: nothing is marked until the second lobby. Documented.
-- Playtest step `area-walls` still says “Nucleus lines appear after crossing each side”. An estimate now shows before.
+- Playtest step `area-walls` said “Nucleus lines appear after crossing each side”; an estimate now shows before, so its wording was changed.
 
 ## Needs a live check
 

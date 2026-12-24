@@ -4854,7 +4854,7 @@
             "Lines do not flicker on block faces",
             "Card names the zone ahead with the right arrow",
             "With Fill on: planes are soft, stone hides them",
-            "Nucleus lines appear after crossing each side"
+            "Nucleus lines stand where the sidebar changes"
           ],
           "features": [
             "mine-area-walls"

@@ -3100,8 +3100,8 @@ Switching off `dungeons.map.enabled` removes the card, values and watch complete
 The client checks slot 9 every five ticks while watched. Changes in map ID, pixel checksum or
 decorations produce a new snapshot. Each snapshot recalibrates from the square green entrance
 (16 or 18 pixels, four pixels between cells, up to six rows and columns). If it is missing, the
-[Odin floor offsets](game-state.md#dungeon-map-954) are provisional. A frame marker outside a
-discovered room suppresses the card. Full-width gaps join adjoining parts, narrow connections
+[Odin floor offsets](game-state.md#dungeon-map-954) are provisional. The first grid of
+a run needs your arrow in a discovered room; after that the card stays, also in a doorway or in the middle of a big room. Full-width gaps join adjoining parts, narrow connections
 draw short door stubs. Normal doors are blue-grey, Wither 119 near black, Blood 18 red, fairy 82 pink.
 
 | Room | Map byte | Card fill |

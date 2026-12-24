@@ -71,6 +71,17 @@ class DianaLootTest {
         return values.get(ValueKey.of("world.diana_loot_" + key, Long.class)).orElse(0L);
     }
 
+    /** Hypixel keeps today's Looting VII as looting_new; the old id has no orders. */
+    @Test
+    void aLootingBookCountsUnderItsNewId() {
+        game.prices().lowestBin("ENCHANTMENT_LOOTING_NEW_7", 9000);
+        dig();
+        game.kernel().events().post(new ItemGained("ENCHANTED_BOOK", "ENCHANTMENT_LOOTING_NEW_7", "Enchanted Book", 1));
+        game.ticks(20);
+        assertEquals("Looting VII", drops.getFirst().get("item"), drops.toString());
+        assertEquals(9000, value("profit"));
+    }
+
     @Test
     void digToProfit() {
         assertTrue(values.get(CARD).isEmpty());
