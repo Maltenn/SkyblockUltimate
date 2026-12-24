@@ -137,3 +137,23 @@ three weirdos > dungeons.weirdos
 which npc is lying chest > dungeons.weirdos
 rng meter no drop selected > dungeons.rng_meter
 terminal click sound > dungeons.term_sounds
+which chest should i open > dungeons.chest_profit
+croesus full > dungeons.croesus
+where is the next door > dungeons.door_keys
+who has the key > dungeons.door_keys
+puzzle failed message > dungeons.callouts
+which dragon is mine > dungeons.m7_dragons
+guardian came back > dungeons.guardians
+what class does the party need > dungeons.party_finder
+how many secrets needed for s+ > dungeons.score
+bonus score dungeon > dungeons.special
+find the mimic > dungeons.special
+mimic still alive > dungeons.special
+class xp milestone > dungeons.class_milestone
+when do blood mobs spawn > dungeons.blood
+when does goldor hit > dungeons.tick_timers
+relic timer > dungeons.relics
+what lever do i pull > dungeons.water_board
+turn arrows device > dungeons.arrow_align
+who is dead before leaping > dungeons.leap
+catacombs best times > dungeons.stats
