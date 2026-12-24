@@ -331,6 +331,7 @@ public final class Races implements Feature {
         recorder = new RaceRecorder();
         recorder.sample(lastFeet, timer, settings.get(SPACING));
         recording = context.scheduler().every(5, this::record);
+        moveOld();
         reload();
     }
 
@@ -350,7 +351,28 @@ public final class Races implements Feature {
 
     private boolean force() { return !joined && settings.get(RECORD).equals("next_run"); }
 
-    private String island() { return gunther ? "the_rift" : layers == null ? "dungeon_hub" : "deep_caverns"; }
+    /** The live name, under which /sbu waypoint adds, lists and removes points. */
+    private String island() { return values.get(SkyblockValues.ISLAND).orElseGet(this::oldIsland); }
+
+    private String oldIsland() { return gunther ? "the_rift" : layers == null ? "dungeon_hub" : "deep_caverns"; }
+
+    /** Saves and shares from before 2026-12-24 have these groups under our own island id. */
+    private void moveOld() {
+        String from = oldIsland(), to = island();
+        if (from.equals(to)) return;
+        String key = group.toLowerCase(Locale.ROOT);
+        var old = waypoints.savedOn(from).stream()
+                .filter(w -> RouteBook.parse(w.name()).filter(p -> p.key().equals(key)).isPresent()).toList();
+        if (old.isEmpty()) return;
+        saving = true;
+        try {
+            // A group under the live name is newer. A name taken there keeps the old group where it is.
+            if (find() == null && !waypoints.append(to, old)) return;
+            old.forEach(w -> waypoints.remove(from, w.name()));
+        } finally {
+            saving = false;
+        }
+    }
 
     private RouteBook.Route find() {
         return RouteBook.find(RouteBook.from(waypoints.savedOn(island())), group).orElse(null);

@@ -6617,9 +6617,10 @@ Use `record = next_run` to save a complete race regardless of speed. It resets
 after saving. Recording uses spaced feet blocks and stable landings, up to 200
 points. No coordinates ship for races.
 
-Export Gunther's route with `/sbu waypoint export sbu Race Gunther @the_rift`.
-Reserved groups are `Race Gunther <n>` on `the_rift`, `Race <Name> <n>` on `dungeon_hub` and
-`Deep Caverns Descent <n>` on `deep_caverns`, numbered from one. Group names
+Export Gunther's route with `/sbu waypoint export sbu Race Gunther @rift`.
+Reserved groups are `Race Gunther <n>` on `rift`, `Race <Name> <n>` on `dungeon_hub` and
+`Deep Caverns Descent <n>` on `mining_2`, numbered from one, so `/sbu waypoint add` there works too.
+Groups saved under the older `the_rift` and `deep_caverns` move over at the next run. Group names
 stop at 28 characters, dropping trailing words first. Share in the Dungeon Hub
 with `/sbu waypoint export sbu Race Precursor Ruins`. Copy a share, run
 `/sbu waypoint import`, check the preview and run `/sbu waypoint import confirm`.

@@ -172,7 +172,7 @@ class RacesTest {
         chat(FINISH);
         assertEquals(36539, card().best());
         assertEquals(36539, card().millis());
-        assertEquals("Race Gunther 6", points.savedOn("the_rift").getLast().name());
+        assertEquals("Race Gunther 6", points.savedOn("rift").getLast().name());
         assertTrue(points.savedOn("dungeon_hub").isEmpty());
         game.ticks(101);
         quiet();
@@ -444,7 +444,7 @@ class RacesTest {
         assertEquals(true, done.getFirst().get("best"));
         assertEquals(List.of("Deep Caverns · bottom reached"), lines);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
-        assertTrue(learned.isEmpty() && points.savedOn("deep_caverns").isEmpty(), "a stroll does not replace the way");
+        assertTrue(learned.isEmpty() && points.savedOn("mining_2").isEmpty(), "a stroll does not replace the way");
         game.ticks(101);
         quiet();
     }
@@ -531,13 +531,13 @@ class RacesTest {
 
     @Test
     void theOwnWayWinsAndRemovingItBringsTheBuiltInBack() {
-        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 1", -28, 108, -387, -1));
-        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 2", -40, 11, -411, -1));
+        points.put("mining_2", new Waypoint("Deep Caverns Descent 1", -28, 108, -387, -1));
+        points.put("mining_2", new Waypoint("Deep Caverns Descent 2", -40, 11, -411, -1));
         top();
         lift();
         assertEquals("imported", card().source());
         assertEquals(2, card().count());
-        points.remove("deep_caverns", "Deep Caverns Descent 2");
+        points.remove("mining_2", "Deep Caverns Descent 2");
         assertEquals("built in", card().source());
         assertEquals(52, card().count());
         // Recorded on request only.
@@ -547,12 +547,28 @@ class RacesTest {
         assertEquals("Deep Caverns", learned.getFirst().get("race"));
         assertEquals("record", learned.getFirst().get("how"));
         assertEquals("off", settings.get(RECORD));
-        assertTrue(points.savedOn("deep_caverns").size() > 20);
+        assertTrue(points.savedOn("mining_2").size() > 20);
         game.ticks(101);
         stand(TOP, 2);
         area("Lapis Quarry");
         lift();
         assertEquals("learned", card().source());
+    }
+
+    /** Up to alpha.16 recorded and imported groups lay under our own id, where no waypoint command reaches them. */
+    @Test
+    void aGroupUnderTheOldIslandNameMovesToTheLiveOne() {
+        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 1", -28, 108, -387, -1));
+        points.put("deep_caverns", new Waypoint("Deep Caverns Descent 2", -40, 11, -411, -1));
+        points.put("deep_caverns", new Waypoint("Home", 1, 2, 3, -1));
+        top();
+        lift();
+        assertEquals("imported", card().source());
+        assertEquals(List.of("Deep Caverns Descent 1", "Deep Caverns Descent 2"),
+                points.savedOn("mining_2").stream().map(Waypoint::name).toList());
+        assertEquals(List.of("Home"), points.savedOn("deep_caverns").stream().map(Waypoint::name).toList());
+        points.remove("mining_2", "Deep Caverns Descent 2");
+        assertEquals("built in", card().source());
     }
 
     private void menu(String item) {

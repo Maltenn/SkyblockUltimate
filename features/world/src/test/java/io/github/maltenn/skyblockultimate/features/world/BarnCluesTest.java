@@ -95,7 +95,7 @@ class BarnCluesTest {
     }
 
     private void noMarker() {
-        assertTrue(waypoints.on("farming_islands").isEmpty());
+        assertTrue(waypoints.on("farming_1").isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
 
@@ -145,8 +145,8 @@ class BarnCluesTest {
         assertInstanceOf(Shape.Beam.class, shapes.get(0));
         assertInstanceOf(Shape.Label.class, shapes.get(1));
         assertInstanceOf(Shape.Outline.class, shapes.get(2));
-        assertEquals("Treasure", waypoints.on("farming_islands").getFirst().name());
-        assertTrue(waypoints.savedOn("farming_islands").isEmpty());
+        assertEquals("Treasure", waypoints.on("farming_1").getFirst().name());
+        assertTrue(waypoints.savedOn("farming_1").isEmpty());
         settings.set(MARKER, false);
         noMarker();
         settings.set(MARKER, true);
@@ -155,7 +155,7 @@ class BarnCluesTest {
         assertEquals(4L, values.get(DISTANCE).orElseThrow());
         assertEquals(List.of("Treasure around here · Gorge cave"), lines);
         assertEquals(List.of(Map.of("place", "Gorge cave")), arrivals);
-        assertEquals(1, waypoints.on("farming_islands").size());
+        assertEquals(1, waypoints.on("farming_1").size());
         now = now.plusSeconds(60);
         game.ticks(10);
         empty();
@@ -168,8 +168,8 @@ class BarnCluesTest {
         empty();
         chat(CAVE);
         assertEquals("258 70 -492", values.get(TARGET).orElseThrow());
-        assertEquals(1, waypoints.on("farming_islands").size());
-        assertTrue(waypoints.savedOn("farming_islands").isEmpty());
+        assertEquals(1, waypoints.on("farming_1").size());
+        assertTrue(waypoints.savedOn("farming_1").isEmpty());
         assertTrue(lines.isEmpty());
         // On the desert above the cave, then in it.
         feet = new Vec3(258.5, 100, -491.5);
@@ -196,7 +196,7 @@ class BarnCluesTest {
         chat(BarnPatterns.HINT.examples().get(1));
         assertEquals("Desert ruins", values.get(PLACE).orElseThrow());
         assertEquals("320 102 -471", values.get(TARGET).orElseThrow());
-        assertEquals(1, waypoints.on("farming_islands").size());
+        assertEquals(1, waypoints.on("farming_1").size());
         settings.set(TREASURE, false);
         chat(CAVE);
         empty();

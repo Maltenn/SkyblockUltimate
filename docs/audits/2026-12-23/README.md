@@ -48,6 +48,7 @@
 | [World places](../2026-12-24/r24-world.md) | PRs 1282, 1285, 1290: Fairy Souls, relics, Enigma Souls, eggs, Mirrorverse |
 | [Combat, mining and Garden places](../2026-12-24/r24-places.md) | PRs 1282, 1285 |
 | [Far terrain and price age](../2026-12-24/r24-terrain-prices.md) | PRs 1289, 1279 |
+| [Deep Caverns descent, Treasure Hunter](../2026-12-24/r25-1293-descent.md) | PR 1293 |
 
 Fixed after the eighth pass's reports: "Show card" now knows the cards of islands not visited yet
 (`FeatureManager.introduce`, once per game session, behind the loading bar and a little per tick on the title screen); the Island Beacon says "no power" once; the spread map works before
