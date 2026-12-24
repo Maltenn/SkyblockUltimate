@@ -50,10 +50,7 @@ public final class TerminalLights implements Feature {
     private PaneRule solvedRule;
     private Set<Integer> answer = Set.of();
     private final Map<Integer, SlotDecoration> marks = new HashMap<>();
-    private long start;
-    private int lastLit;
-    private boolean opened;
-    private boolean cleared;
+    private final TerminalVisit visit = new TerminalVisit();
 
     @Override
     public void activate(FeatureContext context) {
@@ -88,13 +85,9 @@ public final class TerminalLights implements Feature {
     }
 
     private void update(boolean newMenu) {
-        if (newMenu) {
-            start = clock.millis();
-            opened = false;
-            cleared = false;
-            lastLit = 0;
-            board = null;
-        }
+        if (newMenu) visit.opened(clock.millis());
+        else if (game.menu().isEmpty()) visit.closed(clock.millis());
+        if (newMenu) board = null;
         var previous = board;
         board = game.menu().flatMap(PaneBoard::read).orElse(null);
         if (board == null || !allowed()) {
@@ -120,8 +113,6 @@ public final class TerminalLights implements Feature {
         prepareMarks();
         if (overlay == null) overlay = overlays.addMenuSlots(owner, this::decorate);
 
-        int before = lastLit;
-        lastLit = board.lit();
         long count = board.total();
         long remaining = answer.size();
         String name = active == PaneRule.CROSS ? "cross" : "single";
@@ -131,18 +122,17 @@ public final class TerminalLights implements Feature {
         if (discovered) {
             triggers.fire(Id.of("dungeon.terminal_rule_learned"), Map.of("terminal", "lights", "rule", name));
         }
-        if (!opened) {
-            opened = true;
+        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "lights", "left", remaining, "total", count, "rule", name));
         }
-        if (before > 0 && lastLit == 0) {
+        int before = visit.done(board.lit());
+        if (before > 0 && board.lit() == 0) {
             triggers.fire(Id.of("dungeon.terminal_reset"), Map.of("terminal", "lights", "done_before", (long) before));
         }
-        if (!cleared && board.unlit() == 0) {
-            cleared = true;
+        if (board.unlit() == 0 && visit.clear()) {
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "lights",
-                    "total", count, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
+                    "total", count, "seconds", visit.seconds(clock.millis())));
         }
     }
 

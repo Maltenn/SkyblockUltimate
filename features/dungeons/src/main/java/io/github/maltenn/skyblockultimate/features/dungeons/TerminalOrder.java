@@ -42,10 +42,7 @@ public final class TerminalOrder implements Feature {
     private Id owner;
     private Subscription overlay;
     private OrderBoard.Board board;
-    private long start;
-    private int lastDone;
-    private boolean opened;
-    private boolean cleared;
+    private final TerminalVisit visit = new TerminalVisit();
 
     @Override
     public void activate(FeatureContext context) {
@@ -79,12 +76,8 @@ public final class TerminalOrder implements Feature {
     }
 
     private void update(boolean newMenu) {
-        if (newMenu) {
-            start = clock.millis();
-            opened = false;
-            cleared = false;
-            lastDone = 0;
-        }
+        if (newMenu) visit.opened(clock.millis());
+        else if (game.menu().isEmpty()) visit.closed(clock.millis());
         board = game.menu().flatMap(menu -> OrderBoard.read(menu, settings.get(AHEAD).intValue())).orElse(null);
         if (board == null || !allowed()) {
             board = null;
@@ -97,25 +90,22 @@ public final class TerminalOrder implements Feature {
         if (overlay == null) {
             overlay = overlays.addMenuSlots(owner, this::decorate);
         }
-        int before = lastDone;
-        lastDone = board.done();
         long count = board.total();
         long remaining = board.left();
         board.next().ifPresentOrElse(number -> next.set((long) number), next::clear);
         left.set(remaining);
         total.set(count);
-        if (!opened) {
-            opened = true;
+        if (visit.board(game.menu().orElseThrow().title(), clock.millis()) == TerminalVisit.Step.NEW) {
             triggers.fire(Id.of("dungeon.terminal_opened"),
                     Map.of("terminal", "order", "left", remaining, "total", count));
         }
-        if (before > 0 && lastDone == 0) {
+        int before = visit.done(board.done());
+        if (before > 0 && board.done() == 0) {
             triggers.fire(Id.of("dungeon.terminal_reset"), Map.of("terminal", "order", "done_before", (long) before));
         }
-        if (!cleared && remaining == 0) {
-            cleared = true;
+        if (remaining == 0 && visit.clear()) {
             triggers.fire(Id.of("dungeon.terminal_cleared"), Map.of("terminal", "order",
-                    "total", count, "seconds", Math.max(0, clock.millis() - start) / 1000.0));
+                    "total", count, "seconds", visit.seconds(clock.millis())));
         }
     }
 
