@@ -14,6 +14,7 @@ final class NaturalVeins {
     boolean dirty;
 
     static final class Spot {
+        /** Null for a place from the list, never in the book. */
         final Gem.Type gem;
         final SequencedSet<String> servers = new LinkedHashSet<>();
         final Set<Vec3> blocks = new LinkedHashSet<>();

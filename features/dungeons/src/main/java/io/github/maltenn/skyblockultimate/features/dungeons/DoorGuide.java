@@ -11,10 +11,18 @@ import java.util.HexFormat;
 import java.util.List;
 
 /** Immutable poll inputs. Identical snapshots can keep the previous draw list. */
-record DoorGuide(List<Door> doors, List<KeyStand> stands, long wither, boolean blood,
+record DoorGuide(List<Door> scanned, List<Door> mapped, List<KeyStand> stands, long wither, boolean blood,
                  Vec3 player, Options options, boolean done) {
     record Options(boolean doors, boolean keys, boolean labels, boolean line, long range,
                    String ready, String locked, String key) {}
+
+    /** Every locked door, those from the map last. */
+    List<Door> doors() {
+        if (mapped.isEmpty()) return scanned;
+        var all = new ArrayList<>(scanned);
+        all.addAll(mapped);
+        return all;
+    }
 
     boolean ready(Kind kind) {
         return kind == Kind.WITHER ? wither > 0 : blood;
@@ -22,6 +30,7 @@ record DoorGuide(List<Door> doors, List<KeyStand> stands, long wither, boolean b
 
     String step() {
         if (done) return "done";
+        var doors = doors();
         if (blood && doors.stream().anyMatch(d -> d.kind() == Kind.BLOOD)) return "open_blood_door";
         if (wither > 0 && doors.stream().anyMatch(d -> d.kind() == Kind.WITHER)) return "open_wither_door";
         if (!stands.isEmpty()) return "pick_up_key";
@@ -32,6 +41,7 @@ record DoorGuide(List<Door> doors, List<KeyStand> stands, long wither, boolean b
     List<Shape> shapes() {
         if (done) return List.of();
         var shapes = new ArrayList<Shape>();
+        var doors = doors();
         int ready = color(options.ready(), DoorKeys.COLOR_READY.defaultValue());
         int locked = color(options.locked(), DoorKeys.COLOR_LOCKED.defaultValue());
         if (options.doors()) {
@@ -40,12 +50,14 @@ record DoorGuide(List<Door> doors, List<KeyStand> stands, long wither, boolean b
                 int argb = open ? ready : locked;
                 Box box = door.box().grow(0.02);
                 shapes.add(new Shape.Outline(box, 0x40000000 | (argb & 0xffffff), true, true));
-                shapes.add(new Shape.Outline(box, argb, false, true));
+                boolean map = mapped.contains(door);
+                // Only the faint box for a door from the map: nobody has seen its blocks yet.
+                if (!map) shapes.add(new Shape.Outline(box, argb, false, true));
                 if (options.labels()) {
                     Vec3 center = door.box().center();
                     Vec3 above = new Vec3(center.x(), door.box().max().y() + 0.6, center.z());
                     String prefix = door.kind() == Kind.BLOOD ? "Blood · " : "";
-                    shapes.add(new Shape.Label(above, prefix + (open ? "Open" : "Need key"), argb, true, true));
+                    shapes.add(new Shape.Label(above, prefix + (open ? "Open" : "Need key") + (map ? " · map" : ""), argb, true, true));
                 }
             }
         }

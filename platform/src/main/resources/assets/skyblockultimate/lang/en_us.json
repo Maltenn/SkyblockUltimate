@@ -959,6 +959,8 @@
   "skyblockultimate.feature.mining.hollows_veins.desc": "Remember veins you mine and mark nearby finds on return visits.",
   "skyblockultimate.setting.mining.hollows_veins.singles": "Show single finds",
   "skyblockultimate.setting.mining.hollows_veins.singles.desc": "A question mark means you mined this vein in just one lobby.",
+  "skyblockultimate.setting.mining.hollows_veins.places": "Mark blocks where a vein can be",
+  "skyblockultimate.setting.mining.hollows_veins.places.desc": "A faint frame, nearly all in the Precursor Remnants. It goes away when you see that nothing is there.",
   "skyblockultimate.setting.mining.hollows_veins.through_walls": "Show saved locations through walls",
   "skyblockultimate.setting.mining.hollows_veins.range": "Range in blocks",
   "skyblockultimate.setting.mining.hollows_veins.max": "Maximum labels",

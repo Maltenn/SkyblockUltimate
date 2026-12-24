@@ -365,6 +365,7 @@
   "skyblockultimate.choice.mining.tunnels_map.size.large": "Large",
   "skyblockultimate.setting.mining.tunnels_map.cell": "Zoom (2 to 5)",
   "skyblockultimate.setting.mining.tunnels_map.learn": "Draw as I walk",
+  "skyblockultimate.setting.mining.tunnels_map.ground": "Show ground I have not walked, faint",
   "skyblockultimate.setting.mining.tunnels_map.veins": "Show gem veins",
   "skyblockultimate.setting.mining.tunnels_map.landmarks": "Show people and places",
   "skyblockultimate.setting.mining.tunnels_map.portal": "Show the mineshaft entrance",

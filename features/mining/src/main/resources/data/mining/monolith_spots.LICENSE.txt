@@ -1,5 +1,5 @@
 The positions in monolith_spots.csv come from Skyblocker
-(https://github.com/SkyblockerMod/Skyblocker, commit 81d1d9e5020e764a5ace1268fc0979fb117786d7).
+(https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804).
 
 Copyright the Skyblocker contributors
 

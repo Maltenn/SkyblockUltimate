@@ -53,7 +53,7 @@ Inputs under `dungeon.` are `stage`, `seconds`, `floor`, `blood_done`, `key_step
 `wither_keys`, `blood_key`, `nearest_door`, `nearest_door_distance`, `blood_phase`,
 `blood_left`, `puzzles_open`, `puzzles_open_names`, `score`, `rank`, `secrets_needed`,
 `crypts`, `mimic`, `prince_killed`, `team_my_class`, `team_dead`, `map_roster`,
-`p3_state`, `p3_nearest`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
+`p3_state`, `p3_nearest`, `p3_nearest_name`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
 `relic_current`, `livid_color`, `chest_best` and `chest_best_profit`. The snapshot also
 includes optional `map_unopened`, `map_blood_open`, `map_room` and `map_room_state`.
 No routing or per-secret hints yet.
@@ -280,12 +280,19 @@ Doors can show through walls because the dungeon map shows them. Floor keys neve
 
 Every five ticks the guide checks nearby blocks in a cube extending 12 blocks from your feet.
 It looks for connected coal (Wither) or red terracotta (Blood) walls 3–5 blocks wide and tall,
-1–2 thick and at least 60% full. It remembers up to 32 doors, keeping the closest. A complete
+1–3 thick and at least 60% full. It remembers up to 32 doors, keeping the closest. A complete
 nearby scan can remove an opened door even if chat missed it. A Wither opening line removes
 a door immediately only when exactly one Wither door is within eight blocks. Chat supplies
 the team counts, so missed lines can still leave the colours wrong. If block reads fail,
-door marks, the line and door values including `dungeon.doors_known` disappear. Pickup tracking,
+scanned doors disappear and only doors from the map stay. With none, the door values including `dungeon.doors_known` disappear. Pickup tracking,
 floor key marks and the next step still work.
+
+**Far doors.** A door the scan has not reached yet comes from the Magical Map in hotbar slot nine: black is a Wither door,
+red is Blood. It gets only a faint box and a label that ends in “map”, such as “Need key · map”. The line and the next step
+use it too. It appears only once the map shows it, and only while your arrow on the map stands in the same room as you, so a
+map that does not fit the room grid marks nothing. The map gives no height: the box uses y 69 to 73, where Skyblocker and Odin draw
+every door. When you come within the 12-block cube the blocks decide: a found door takes over, and a place without
+door blocks loses its mark. Turn it off with `map`.
 
 Guidance starts with the run timer and stops at Blood open (including the Watcher's greeting)
 or boss entry. The final score also stops a scan if earlier cues were missed. Counts and
@@ -298,12 +305,13 @@ or boss entry. The final score also stops a scan if earlier cues were missed. Co
 | `dungeon.wither_keys` | Number of Wither keys held by the team |
 | `dungeon.blood_key` | Whether the team holds the Blood key |
 | `dungeon.key_step` | While guiding, in priority order, `open_blood_door`, `open_wither_door`, `pick_up_key`, `find_key` or `explore`. Ends at `done`. |
-| `dungeon.doors_known` | Located doors still locked |
+| `dungeon.doors_known` | Located doors still locked, from the scan or the map |
 | `dungeon.nearest_door` | Closest locked door, `wither` or `blood`, absent if none |
 | `dungeon.nearest_door_distance` | Blocks to that door's centre to one decimal, absent if none |
+| `dungeon.nearest_door_map` | Whether that door is known only from the map |
 
 `dungeon.door_opened` supplies `door` (`wither` or `blood`) and `player` (empty for Blood).
-`dungeon.door_near` fires once per door per run within five blocks of its centre, with
+`dungeon.door_near` needs a scanned door. It fires once per door per run within five blocks of its centre, with
 `door` and `has_key` (`true` or `false`). To alert `No key` when `has_key=false`, use
 
 ```
@@ -312,13 +320,12 @@ or boss entry. The final score also stops a scan if earlier cues were missed. Co
 
 ### Settings
 
-Under `dungeons.door_keys.`, `enabled`, `doors`, `keys`, `labels` (door text) and `guide_line`
+Under `dungeons.door_keys.`, `enabled`, `doors`, `map`, `keys`, `labels` (door text) and `guide_line`
 default on. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
 (`5B8CFF`), `color_locked` (`FFB347`) and `color_key` (`C38CFF`). Invalid colours use their
 defaults. Display changes apply at the next poll.
 
-**Not in this run.** Unvisited doors and keys have no map reader. The `dungeon-map` follow-up
-needs hotbar map pixels from the platform and an `@Experimental` API. Build your own HUD with
+**Not in this run.** Keys are not on the map, so far keys stay unknown. Build your own HUD with
 `/sbu widget` using the values above. The score panel stays with `dungeons.score` and pickup
 titles, sounds and `dungeon.key` stay with Callouts. No party sharing, automated chat, clicks,
 door opening, pickups, pathing or movement. Entrance and Master Mode use the same blocks and lines.
@@ -332,6 +339,8 @@ both door types before and after opening. Pick up both keys yourself and watch a
   or animate. Tune `DoorScan` and check puzzle rooms (especially water), Trap and Fairy for false matches.
 - Compare personal and teammate chat. Do both pickup lines appear or only one? The 1,500 ms
   same-kind window can merge two fast pickups. Tune or remove `DEDUPE_MILLIS` after recording.
+- Check that a door from the map sits on the real door, on a small floor (F1) and a full one (F7), and that its
+  height fits.
 - Confirm ranked and unranked `opened a WITHER door!` wording, key tag text and height.
 - Look for a direct count in tab or sidebar to replace chat estimates. Check how the 12-block
   scan feels in large rooms.
@@ -1323,7 +1332,14 @@ ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since t
 world counter and heartbeat windows when that is not available. The card shows lag above
 0.2 s. A `~` on Move means we had to use client time.
 
-The first visit to each floor says **Learning**. Stay near the room so the client can see the
+**The first room on a floor** uses starting values, marked as such: **Kill in about 12s** counts down to 410 server
+ticks after the greeting, when the Watcher moves, and slows down with the server. A head's stop is 16.1 blocks from its start and its
+mob stands 78 ticks after the first step, 11.9 blocks and 38 ticks after the Watcher's line. The time beside a stop has a `~`.
+The numbers are those of [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause, commit `925f0863`, `BloodTimes.java`), the same on
+every floor, and not checked in the game by us. The first room we measure on a floor replaces them there. Without the greeting,
+for example when you arrive late, the card says **Learning**.
+
+Stay near the room so the client can see the
 moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
 line gives the estimate and **Kill blood** appears a little early. The box, line and label
 mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
@@ -1353,7 +1369,7 @@ the floor median, stopping at zero.
 
 | Trigger | Fields |
 | --- | --- |
-| `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/none, `timing` server/client |
+| `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/default/none, `timing` server/client |
 | `dungeon.blood_kill_now` | `wave`, `source` |
 | `dungeon.blood_cleared` | `floor`, `seconds`, `spawn_seconds` (zero if missing), `summons`, `predicted_error` in ms when both landing and prediction are known (positive means late) |
 
@@ -1372,7 +1388,7 @@ whether “handle this” occurs every run and when, unnamed head visibility dur
 paths and stop distances per wave, the Watcher's name tag, dungeon `gameTime` packet rate,
 summons per floor and whether `MobDied` fires for Blood mobs.
 
-Outside #438 are shipped floor defaults through the data repo (need recordings), skin hash
+Outside #438 are shipped defaults per floor (need recordings), skin hash
 identification, predicting the next case from the Watcher's position, Wandering Soul alerts,
 party sharing and changes to Callouts or Splits. No blood skip, automated input or server messages.
 
@@ -2556,6 +2572,14 @@ floating names. The nearest row shows the closest one and its distance, even if
 that kind's marks are off. A missing name within 40 blocks drops immediately.
 Farther away it expires after 30 seconds without a sighting.
 
+Terminals have the numbers of [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s list (LGPL-3.0-or-later, commit
+`a82a6ab4`, `goldor_tasks.csv`, built by `tools/dungeons/build_places.py`): 29 places by section. A place only
+names a task whose own floating name we see within five blocks of it. Nothing is marked or listed from the table alone. So the card says
+**Terminals 2/4 · open 1 3** and **Nearest: Terminal 3 14 m**, the last call says “Last: terminal 3”, and a mark of another section
+reads “S2 Terminal 1” and is never the nearest. Levers and devices have no number. A name at an unknown place keeps
+its plain kind. The list was added by a Skyblocker contributor in their pull request 934 with no other source named.
+The places were not checked in the game by us.
+
 Joining late shows `?` until a total of eight identifies section 2. A full
 counter waits for the gate, unless it broke early or this is section 4.
 A falling counter or a repeated non-device count suggests a missed boundary.
@@ -2568,11 +2592,11 @@ line. At the Core, marks disappear and the tally stays for eight seconds.
 
 Under `dungeon.p3_`, use `section` (absent if unknown), `done`, `total`, `left`,
 `terminals_left`, `levers_left`, `device_done`, `gate` (closed, destroyed, none),
-`state` (working, waiting_gate, done), and optional `nearest` and `nearest_distance`.
+`state` (working, waiting_gate, done), and optional `nearest` (the kind), `nearest_name` (such as `Terminal 3`) and `nearest_distance`.
 All withdraw at the Core. Triggers use the same prefix and section zero means unknown.
 
 - `task_done` carries kind, player, by_you, early, section, done and total.
-- `last_task` carries section and kind (possibly unknown).
+- `last_task` carries section, kind (possibly unknown) and task (`Terminal 3`, or empty when we cannot tell).
 - `gate_destroyed` carries section and early.
 - `section_done` carries section, terminals, levers, device, unassigned and mine.
 - `phase_done` carries tasks and mine for the whole phase.
@@ -2587,12 +2611,12 @@ Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `nearest`, `m
 
 Record the three open names, their finished text, range and whether later names
 exist from the start. Check both gate lines (automatic and player break), the
-wiki's five-second delay, early-device and next-section counters, totals of
+wiki's five-second delay, that every name is within five blocks of its place, early-device and next-section counters, totals of
 7, 8, 7, 7 and the local name when nicked.
 
 ### Not in this run
 
-No through-wall marks, beams, fixed places, numbered terminals, player positions,
+No through-wall marks, beams, marks from the table without a name seen, player positions,
 Melody tracking, party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.

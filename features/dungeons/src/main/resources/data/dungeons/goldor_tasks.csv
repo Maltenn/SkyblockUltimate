@@ -1,0 +1,35 @@
+# Terminals, levers and devices of the Goldor phase (F7 and M7), from tools/dungeons/build_places.py:
+# https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
+#   src/main/resources/assets/skyblocker/dungeons/goldorwaypoints.json
+#   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in goldor_tasks.LICENSE.txt
+# Changed: one row each, sections count from 1. Not checked in the game by us yet.
+section,kind,number,x,y,z
+1,device,,110,121,91
+1,terminal,1,111,113,73
+1,terminal,2,111,119,79
+1,terminal,3,89,112,92
+1,terminal,4,89,122,101
+1,lever,,106,124,113
+1,lever,,94,124,113
+2,device,,60,132,143
+2,terminal,1,68,109,121
+2,terminal,2,59,120,122
+2,terminal,3,47,109,121
+2,terminal,4,40,124,122
+2,terminal,5,39,108,143
+2,lever,,27,124,127
+2,lever,,23,132,138
+3,device,,0,120,77
+3,terminal,1,-3,109,112
+3,terminal,2,-3,119,93
+3,terminal,3,19,123,93
+3,terminal,4,-3,109,77
+3,lever,,14,122,55
+3,lever,,2,122,55
+4,device,,63,127,35
+4,terminal,1,41,109,29
+4,terminal,2,44,121,29
+4,terminal,3,67,109,29
+4,terminal,4,72,115,48
+4,lever,,86,128,46
+4,lever,,84,121,34
