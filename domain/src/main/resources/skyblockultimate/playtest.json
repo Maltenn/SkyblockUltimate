@@ -3439,6 +3439,7 @@
           "id": "flares",
           "title": "Flares",
           "todo": [
+            "Turn on Show where its reach ends",
             "Launch a Warning, Alert or SOS Flare",
             "Walk 45 blocks away and back",
             "Warp away and back while it burns"
@@ -3446,6 +3447,7 @@
           "judge": [
             "Card names the right flare, 3 minutes",
             "One line when you leave its range",
+            "The fence stands where the buff stops",
             "After the warp it says up to, and nothing twice"
           ],
           "features": [

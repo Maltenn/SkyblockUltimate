@@ -1913,6 +1913,18 @@ Each timed row has an icon and a meter. The strongest in-range tier wins within 
 “Radiant covered by Plasmaflux” means Radiant takes over immediately if Plasmaflux ends or
 leaves range. An orb head alone shows a name.
 
+**Mana regeneration.** One line under the rows says what covers you now: "+125% mana regen". Alert Flare and
+Mana Flux give 50, Overflux 100, SOS Flare and Plasmaflux 125. Warning Flare, Radiant and the rest have none.
+The numbers are from the items' own lore as of patch 0.28 (NotEnoughUpdates-REPO `a8b83fa`, 2026-12-19); the
+community wiki has the same. The lore also says "Only one deployable buff applies", but not which. So two that agree
+are said once, and when an orb, a flare, an Umberella or a lantern differ the line reads "Up to +125% mana regen".
+
+**Where the reach ends** (`show_range`, off by default) draws a low fence, 12 blocks to each side of you, once you
+are within 8 blocks of the edge. It is blue while you are covered and red when you left your own and nothing as good
+took over. Only the deployable that counts gets one, never a covered one or somebody else's you walked away from.
+Your own shows its whole edge for five seconds after you place it. The reach is a ball around the stand, so the fence
+is where that ball ends at your feet: nearer than 40 blocks under a flare that hangs high. Blocks hide it.
+
 **Flares** (#1321) have no name and no timer. We know the three by the skin on their stand, worn or held;
 the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and reaches 40 blocks from its stand.
 
@@ -1923,9 +1935,13 @@ the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and rea
   warning before the end.
 - **Yours** is the one that appears within three seconds of your click with that flare. One click claims one
   flare; a neighbour's is mistaken for yours only when it appears between your click and your own flare.
-  Only your own counts for the reminder, shows as out of range and warns before the end (`warn_others` adds
+  Only your own counts for the reminder and warns before the end (`warn_others` adds
   the rest). An owner line would win, if Hypixel shows one.
 - Of two equal flares the row follows yours, then one with a known time, then the one that lasts longer.
+
+Only your own deployable shows a red "out of range" row, orbs as well as flares. The `placed` trigger fires for one
+that appears within 24 blocks once you have been there for three seconds, or right after your click with that item.
+What stands there when you arrive or warp in is no news.
 
 For everything else the card uses an owner line when available. Otherwise it guesses a placement is yours if first
 seen within four blocks and within two seconds of full time. For durations learned from tags,
@@ -1936,7 +1952,7 @@ Under `combat.deployables` in `/sbu settings`, adjust the following options.
 - `warn_seconds` defaults to 10 (0–60). A small line fires once. Set it to 0 to silence
   expiry alerts. `warn_title` and `warn_sound` make it louder and default off, as does `warn_others`.
 - `range_warning` defaults on. Leaving your active deployable for two seconds gives one line.
-  `show_covered` defaults on and controls overlap hints.
+  `show_covered` defaults on and controls overlap hints. `show_range` defaults off (see above).
 - `remind` defaults on. After your slayer boss appears, you enter a Mineshaft or your trophy
   total rises on Crimson Isle, the mod waits `remind_delay_seconds` (5 by default, 0–30).
   It suggests the last kind used in the most recently used missing category on this profile,
@@ -1950,7 +1966,9 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
 
 **Not verified yet.** Nobody has checked the three flare skins live with our mod. Also open: whether the
 effect is centred on the stand, whether a new flare removes the old one, from how far a stand stays in view, and
-whether the stand carries a visible name (then we would not read its head).
+whether the stand carries a visible name (then we would not read its head). The fence has not been compared with
+where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes disagree: the
+lore says one minute for every orb, the wiki 30 seconds for Radiant and Mana Flux, which is what we use.
 
 ### Ragnarock (#491, `combat.ragnarock`)
 
