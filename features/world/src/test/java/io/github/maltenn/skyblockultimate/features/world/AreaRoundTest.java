@@ -127,7 +127,7 @@ class AreaRoundTest {
         for (int i = 0; i < 5; i++) tick();
         assertTrue(game.kernel().scheduler().pending() <= tasks);
         assertEquals(7, lines.size());
-        assertEquals("No area line", run("off"));
+        assertEquals("No line to end. Pick a place with /sbu area", run("off"));
         // Asked again, all seven count again.
         feet = SPAWN;
         run("safari bell");
@@ -196,7 +196,7 @@ class AreaRoundTest {
         warp("safari");
         assertFalse(leads(), "it does not come back by itself");
         warp("hub");
-        assertEquals("Safari Bell (safari) is on another island", run("safari bell"));
+        assertEquals("Safari Bell (Safari) is on another island", run("safari bell"));
         lines.clear();
         warp("safari");
         assertTrue(leads());

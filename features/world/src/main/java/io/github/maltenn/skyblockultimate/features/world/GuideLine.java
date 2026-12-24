@@ -161,9 +161,9 @@ public final class GuideLine implements Feature {
         var feet = player.feet();
         var result = GuideLineInput.resolve(text, feet, context.service(Waypoints.class).savedOn(island));
         switch (result.request()) {
-            case GuideLineInput.Status ignored -> reply(track == null ? "No line. /sbu line <x> [y] <z>" : status());
+            case GuideLineInput.Status ignored -> reply(track == null ? "No line yet. Try /sbu line 100 70 -50 or /sbu line and a waypoint's name" : status());
             case GuideLineInput.Off ignored -> {
-                reply(track == null ? "No line" : "Line off");
+                reply(track == null ? "There is no line to remove" : "Line removed");
                 clear("command");
             }
             case GuideLineInput.Problem problem -> reply(problem.message());

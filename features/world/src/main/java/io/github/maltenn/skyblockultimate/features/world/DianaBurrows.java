@@ -582,7 +582,7 @@ public final class DianaBurrows implements Feature {
         } else faces.clear();
         draw(order, player);
         updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)),
-                failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
+                failed ? "Use the spade" : !available ? "Spade particles cannot be read" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }
 
     private void stopLandingWatch() {
@@ -741,7 +741,7 @@ public final class DianaBurrows implements Feature {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
                 if (guess) label += guesser.suffix();
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
-                if (radius > 0) label += " ~" + radius;
+                if (radius > 0) label += " · within " + radius + " m";
                 if (number == 1 && firstWarp != null) label += " · /warp " + firstWarp;
                 if (faces.stepAside(b)) label += " · step aside";
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
@@ -778,7 +778,7 @@ public final class DianaBurrows implements Feature {
         if (widget != null) widget.close();
         hint = message;
         widget = visible ? context.service(Hud.class).add(HudWidget.builder("world.diana_burrows")
-                .name("Burrows").happening(reader -> true).content(this::card)
+                .name("Diana's burrows").happening(reader -> true).content(this::card)
                 .preview(KNOWN, 2L).preview(START, 1L).preview(MOB, 0L).preview(TREASURE, 1L)
                 .preview(NEXT, "treasure").preview(DISTANCE, 12L).build()) : null;
     }

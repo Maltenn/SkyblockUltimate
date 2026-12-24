@@ -49,7 +49,7 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
         return new FairySoulCard(island, progress, unlisted, distance, overall, unlistedOverall, details);
     }
 
-    private static String missing(int souls) { return souls + " not on our list"; }
+    private static String missing(int souls) { return souls + " in places we do not know"; }
 
     static HudWidget widget() {
         return HudWidget.builder("world.fairy_souls").name("Fairy Souls").show(Show.WHEN_ACTIVE)
@@ -62,12 +62,11 @@ record FairySoulCard(String island, String progress, int unlisted, Long distance
     private Element render() {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row(island, progress, Tone.ACCENT));
-        if (unlisted > 0) rows.add(Ui.hint(unlisted + " here not on our list"));
-        if (distance != null) rows.add(Ui.row("Next", distance + "m", Tone.ACCENT));
+        if (unlisted > 0) rows.add(Ui.hint(unlisted + " here in places we do not know"));
+        if (distance != null) rows.add(Ui.row("Next", distance + " m", Tone.ACCENT));
         rows.add(Ui.row("Overall", overall, Tone.ACCENT));
         if (unlistedOverall > 0) rows.add(Ui.hint(missing(unlistedOverall)));
         details.forEach(detail -> rows.add(Ui.hint(detail)));
-        rows.add(Ui.hint("Locations: NotEnoughUpdates-REPO (MIT)"));
         return Ui.card("Fairy Souls", rows.toArray(Element[]::new));
     }
 }

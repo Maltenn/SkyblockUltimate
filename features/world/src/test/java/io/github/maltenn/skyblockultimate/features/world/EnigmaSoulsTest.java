@@ -153,7 +153,7 @@ class EnigmaSoulsTest {
         chat("You have found 31/52 Souls in the Rift Dimension!");
         assertEquals("Next to Enigma", finds.getLast().get("name"));
         assertTrue(shapes().isEmpty());
-        assertTrue(card().contains("Open the Rift Guide to sync"), card());
+        assertTrue(card().contains("Open the Rift Guide to see what you miss"), card());
         game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
         game.accept(new Facts.MenuContents(1, List.of(slot(1, "✔ Enigma: Next to Enigma", "Completed!"),
                 slot(2, "Enigma: Fleespook", "✖ Not completed yet!"))));
@@ -247,15 +247,15 @@ class EnigmaSoulsTest {
     }
 
     @Test
-    void uncheckedPlacesHaveAQuestionMark() {
+    void uncheckedPlacesSaySo() {
         newPlayer();
         chat("SOUL! You unlocked an Enigma Soul!");
         feet = new Vec3(-15, 91, 92);
         chat("SOUL! You unlocked an Enigma Soul!");
         assertEquals(7, marks().size());
         assertEquals(1, shapes().stream().filter(Shape.Beam.class::isInstance).count());
-        for (Shape shape : marks()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul?"), label.text());
-        assertTrue(card().contains("Soul?") && card().contains("Open the Rift Guide to sync"), card());
+        for (Shape shape : marks()) if (shape instanceof Shape.Label label) assertTrue(label.text().endsWith("Soul (not checked)"), label.text());
+        assertTrue(card().contains("Soul (not checked)") && card().contains("Open the Rift Guide to see what you miss"), card());
     }
 
     private static SlotItem slot(int slot, String name, String status) {
