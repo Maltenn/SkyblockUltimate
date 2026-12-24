@@ -22,6 +22,10 @@ export async function makeTodo(gh, number) {
 
 export async function start(gh, number, user, userMap = {}) {
   const issue = await gh.getIssue(number);
+  const holders = (issue.assignees ?? []).map((a) => a.login);
+  if (issue.state !== 'closed' && holders.length && !holders.some((h) => h.toLowerCase() === userMap[user.id]?.toLowerCase())) {
+    throw new Error(`#${number} is already claimed by ${holders.join(', ')}. Pick another item, or agree with them first.`);
+  }
   const patch = { labels: uniq([...without(labelNames(issue), STAGES), LABELS.doing.name]), state: 'open' };
   if (userMap[user.id]) patch.assignees = [userMap[user.id]];
   const updated = await gh.updateIssue(number, patch);
