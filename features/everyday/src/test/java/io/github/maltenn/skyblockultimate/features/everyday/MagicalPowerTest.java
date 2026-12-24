@@ -253,4 +253,17 @@ class MagicalPowerTest {
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(1, fired("tuning_unassigned"));
     }
+
+    /** The bag is read, then the new accessory is bought on another island. */
+    @Test
+    void aChangeAcrossAWarpIsStillAChange() {
+        bag("Magical Power: 549");
+        warp();
+        bag("Magical Power: 552");
+        assertEquals(1, fired("magical_power_changed"));
+        assertEquals(1, fired("tuning_point_gained"));
+        profile("Banana", 2);
+        bag("Magical Power: 100");
+        assertEquals(1, fired("magical_power_changed"));
+    }
 }
