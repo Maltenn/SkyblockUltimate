@@ -2466,6 +2466,7 @@ It recognizes [lore hints](game-state.md#consumable-lore-hints-371) so new items
 wording need no release. One use spends one item, so the guard quotes the unit price.
 Chat names the item and gives the estimated value, “locked” or “price unknown”.
 Release and right-click again within 3 seconds with the same item and stack count to confirm.
+The game asks twice for one click at a block (block, then item); one confirmation covers both.
 Holding the button after a stop silently blocks repeats until release.
 
 The hook checks `ItemGuard.Action.USE` before the cooldown listener sees the input, so a blocked

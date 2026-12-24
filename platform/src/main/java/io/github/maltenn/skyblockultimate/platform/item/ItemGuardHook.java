@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -43,7 +44,7 @@ public final class ItemGuardHook {
     private static Consumer<String> tell;
     private static boolean failed;
     private static boolean useHook;
-    private static boolean stoppedPress;
+    private static final UsePress PRESS = new UsePress();
     private static boolean stoppedDrop;
 
     private ItemGuardHook() {
@@ -61,9 +62,9 @@ public final class ItemGuardHook {
             UseItemCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
             UseBlockCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
             UseItemCallback.EVENT.register(phase, (player, level, hand) ->
-                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+                    mayUse(player, hand, false) ? InteractionResult.PASS : InteractionResult.FAIL);
             UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
-                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+                    mayUse(player, hand, true) ? InteractionResult.PASS : InteractionResult.FAIL);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
                 if (stoppedDrop) {
                     try {
@@ -77,7 +78,7 @@ public final class ItemGuardHook {
                     }
                 }
                 if (!client.options.keyUse.isDown()) {
-                    stoppedPress = false;
+                    PRESS.released();
                 }
             });
             useHook = true;
@@ -91,7 +92,7 @@ public final class ItemGuardHook {
         return useHook;
     }
 
-    public static boolean mayUse(Player player, InteractionHand hand) {
+    private static boolean mayUse(Player player, InteractionHand hand, boolean block) {
         try {
             if (!useHook || !active() || player != Minecraft.getInstance().player) {
                 return true;
@@ -100,12 +101,9 @@ public final class ItemGuardHook {
             if (stack.isEmpty()) {
                 return true;
             }
-            // Repeats from holding use must never reach the confirmation window.
-            if (stoppedPress) {
-                return false;
-            }
-            stoppedPress = !allowed(stack, Action.USE);
-            return !stoppedPress;
+            BooleanSupplier ask = () -> allowed(stack, Action.USE);
+            return block ? PRESS.block(player.tickCount, hand.ordinal(), ask)
+                    : PRESS.item(player.tickCount, hand.ordinal(), ask);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
