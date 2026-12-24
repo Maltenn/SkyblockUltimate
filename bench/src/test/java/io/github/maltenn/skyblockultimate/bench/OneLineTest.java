@@ -416,6 +416,35 @@ class OneLineTest {
         pairs(guides);
     }
 
+    private Guide enigma() {
+        return guide("world.enigma_souls", "EnigmaSouls", Rank.STARTED, 0xBB9AF7,
+                () -> menu("Wyld Woods ➜ Enigma Souls", "Enigma: Fleespook", "✖ Not completed yet!"));
+    }
+
+    @Test
+    void theRift() {
+        warp("rift", new Vec3(-44.5, 122, 69.5));
+        var enigma = enigma();
+        var guides = List.of(byHand(), enigma);
+        pairs(guides);
+        breaksAndWarps(guides.get(0), enigma);
+        // Half an hour later nobody looks for souls, unless the player wants them always.
+        line("off");
+        enigma.begin.run();
+        now += 31 * 60_000;
+        game.ticks(20);
+        assertEquals(List.of(), drawn(guides));
+        settings.set(Setting.toggle("world.enigma_souls.hunting_only", true), false);
+        game.ticks(20);
+        assertEquals(List.of(enigma), drawn(guides));
+        enigma.begin.run();
+        game.ticks(20);
+        assertEquals(List.of(enigma), drawn(guides), "a hunt takes over its own line");
+        now += 31 * 60_000;
+        game.ticks(20);
+        assertEquals(List.of(enigma), drawn(guides));
+    }
+
     private Guide quest(boolean ready) {
         return guide("combat.crimson_quests", "CrimsonQuests", ready ? Rank.TIMED : Rank.STARTED, 0xE8B84A, () -> {
             tab("Info", "Mage Reputation:", " 3,000", "Faction Quests:", " ✖ Force Rank A", " ✖ Slugfish x1");

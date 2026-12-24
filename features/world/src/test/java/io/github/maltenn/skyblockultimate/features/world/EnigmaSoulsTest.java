@@ -165,6 +165,87 @@ class EnigmaSoulsTest {
         assertEquals(3, marks().size());
     }
 
+    private void page() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "Enigma: Next to Enigma", "✖ Not completed yet!"),
+                slot(2, "Enigma: Fleespook", "✖ Not completed yet!"))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void wait(int minutes) {
+        now += minutes * 60_000L;
+        game.ticks(20);
+    }
+
+    @Test
+    void restsHalfAnHourAfterTheLastSign() {
+        newPlayer();
+        feet = new Vec3(200, 71, 200);
+        page();
+        assertEquals(5, marks().size());
+        assertTrue(values.get(EnigmaSouls.GUIDING).orElseThrow());
+        assertTrue(card().contains("Enigma Souls"), card());
+        wait(20);
+        chat("You have already found this Enigma Soul!");
+        wait(20);
+        assertFalse(marks().isEmpty(), "the last sign counts");
+        game.warp("mini2B", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertFalse(marks().isEmpty(), "a warp is no end");
+        wait(11);
+        assertEquals(List.of(), shapes());
+        assertEquals(List.of(), game.services().waypoints().on("rift"));
+        assertFalse(values.get(EnigmaSouls.GUIDING).orElseThrow());
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY.toString(), card());
+        assertTrue(values.get(EnigmaSouls.NEAREST).isPresent(), "widgets of the player go on");
+        game.warp("mini3C", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(List.of(), shapes(), "nor does a warp begin one");
+
+        // Passing by: a plain outline, only in sight.
+        feet = new Vec3(-30.5, 71, 90.5);
+        game.ticks(20);
+        assertFalse(shapes().isEmpty());
+        for (Shape shape : shapes()) assertFalse(assertInstanceOf(Shape.Outline.class, shape).throughWalls());
+
+        feet = new Vec3(200, 71, 200);
+        page();
+        assertEquals(5, marks().size(), "back at once");
+        assertTrue(card().contains("Enigma Souls"), card());
+    }
+
+    @Test
+    void theHuntEndsWithoutMarkersToo() {
+        newPlayer();
+        settings.set(EnigmaSouls.MARKERS, false);
+        page();
+        assertTrue(card().contains("Enigma Souls"), card());
+        wait(31);
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY.toString(), card());
+    }
+
+    @Test
+    void onEveryVisitForThoseWhoWantIt() {
+        newPlayer();
+        feet = new Vec3(200, 71, 200);
+        settings.set(EnigmaSouls.HUNTING_ONLY, false);
+        assertEquals(List.of(), shapes(), "still nothing before the Guide");
+        page();
+        wait(31);
+        assertEquals(5, marks().size());
+        assertTrue(card().contains("Enigma Souls"), card());
+        settings.set(EnigmaSouls.HUNTING_ONLY, true);
+        assertEquals(List.of(), shapes());
+    }
+
+    @Test
+    void anotherProfileDoesNotHunt() {
+        newPlayer();
+        feet = new Vec3(200, 71, 200);
+        page();
+        profile(2);
+        assertFalse(values.get(EnigmaSouls.GUIDING).orElseThrow());
+        assertEquals(List.of(), shapes());
+    }
+
     @Test
     void uncheckedPlacesHaveAQuestionMark() {
         newPlayer();

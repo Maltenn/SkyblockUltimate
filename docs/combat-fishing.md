@@ -4191,6 +4191,11 @@ learned are marked at once. Without the Guide, marks start at your second find, 
 the mod saw: if you found 30 before installing it, nobody knows which, so the card asks for the Guide. A name with
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
 
+**And quiet again afterwards.** Card, marks and line leave 30 minutes after the last find, Enigma Souls page or import, so a later
+trip for Motes or a Vampire is not a soul hunt. They last across warps, and opening a page brings them back at once. Meanwhile a missing
+soul within 24 blocks gets a small outline, only while it is in sight. The checklist, the marks in the Guide and all values except
+`world.enigma_guiding` go on. Turn `hunting_only` off for a guide on every visit.
+
 **The way there.** A line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the soul with the beam, around walls, and
 [holds that soul](#which-place-a-guide-leads-to) on the way. The souls come in a round by walking distance. No line where no way is known: from 40 of the 52 places the ready-made
 paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves, so they come last. It ends with the marks, so `markers` off
@@ -4233,6 +4238,7 @@ the Buttons helper and other Rift helpers are separate work.
 
 All keys start with `world.enigma_souls.`.
 
+- `hunting_only` defaults on: card, line and marks only while you look for souls.
 - `markers` and `beam` default on. `max_markers` defaults to 3 (1–52): the one the guide leads to, then the nearest. The beam is on the first.
   `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
   the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
@@ -4248,8 +4254,9 @@ All keys start with `world.enigma_souls.`.
 
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
+- `world.enigma_guiding` is true while the guide is up: during a hunt, or on every visit with `hunting_only` off.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
-  the next of the round, or without known ways the nearest. They clear when no
+  the next of the round, or without known ways and outside a hunt the nearest. They clear when no
   eligible destination or player position is available.
 - `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
   `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
@@ -7171,11 +7178,11 @@ ask for no ways, and draw their line again by themselves when the first one ends
 | `ASKED` | `/sbu line`, `/sbu area`, a chat marker with `follow_chat` on | You named this very place |
 | `SEARCH` | [Hideyho](foraging.md#critter-safari-foragingsafari), [Hotspot Radar](#fishing-hotspots-fishinghotspots) | You just began it, and it is over in minutes: a guess of the radar lasts 90 seconds |
 | `TIMED` | Rescue to the agent and on the route, [a quest that is ready](#faction-reputation-and-quests-combatcrimson_quests) to the Town Board | A time limit, or a reward to fetch today |
-| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics` | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
+| `STARTED` | The next open quest after reading the board, [Honeyhives](foraging.md#honeyhives-589) after a loot, [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) after a pickup, a [Fairy Soul](#fairy-souls-worldfairy_souls) hunt (guide opened or second find), [relics](#spiders-den-relics-worldrelics) after a click or `/sbu relics`, [Enigma Souls](#enigma-souls-382) after a find or a Guide page | You are doing it now, and each ends by itself when you stop: the hunts 30 minutes after the last sign |
 | `CHOSEN` | [Gem to farm](mining.md#glacite-gem-veins-miningtunnel_gems), the line to [Critter](foraging.md#critters-395) places (`spot_beam`) | You switched it on, but it is there on every visit |
 | `TASK` | [Commission route](mining.md#commission-route-362), [Park quests](foraging.md#park-access-quests-foragingquests) | On by default, and the task waits as long as it has to |
 | `SPARE` | Gem veins for a commission | Only leads where the commission route knows no way |
-| `COLLECTIBLE` | [Enigma Souls](#enigma-souls-382), Fairy Souls outside a hunt (`hunting_only` off) | There on every visit, whether you look for them now or not |
+| `COLLECTIBLE` | Fairy Souls and Enigma Souls outside a hunt (`hunting_only` off) | There on every visit, whether you look for them now or not |
 
 **No flicker.** A guide keeps the line until it ends, until it has had no way for two seconds (a jump or a step beside the known ground is
 no end), or until a higher one has a way. A higher one without a way takes nothing. Guides of the same rank never take it from each

@@ -234,6 +234,8 @@
   "skyblockultimate.setting.world.diana_times.share": "Share key offers the time",
   "skyblockultimate.setting.world.diana_times.share_channel": "Share key sends to",
   "skyblockultimate.feature.world.enigma_souls.words": "fairy soul waypoints missing guide secret collected purple location wizard",
+  "skyblockultimate.setting.world.enigma_souls.hunting_only": "Only while you look for souls",
+  "skyblockultimate.setting.world.enigma_souls.hunting_only.desc": "Starts with a find or a Rift Guide page, ends 30 minutes after the last.",
   "skyblockultimate.setting.world.enigma_souls.markers": "Mark souls you still need",
   "skyblockultimate.setting.world.enigma_souls.max_markers": "Most markers at once",
   "skyblockultimate.setting.world.enigma_souls.zone_only": "Only souls in this area",
