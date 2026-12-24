@@ -247,4 +247,13 @@ class GardenWarpTest {
     private long trapAlerts(String what) {
         return game.alerts().stream().filter(a -> a.contains("Pest trap " + what)).count();
     }
+
+    @Test void visitorLogKeepsTheFullQueueReadBeforeTheProfile() {
+        var gone = listen("garden.visitor_gone");
+        hubAndBack("Visitors: (2)", " Duke", " Sam", " Next Visitor: Queue Full!");
+        tab("Visitors: (1)", " Sam", " Next Visitor: 5m");
+        wait(4);
+        game.ticks(20);
+        assertEquals(List.of(Map.of("name", "Duke", "outcome", "left")), gone);
+    }
 }

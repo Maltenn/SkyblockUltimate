@@ -43,6 +43,7 @@ public final class VisitorLog implements Feature {
     private VisitorQueue queue;
     private LogbookBook book;
     private Menu current;
+    private String profile;
     private record Hover(String name, VisitorTally.History history, long at) {}
     private final Map<Integer, Hover> histories = new HashMap<>();
     private final Map<Integer, Element> hovers = new HashMap<>();
@@ -73,7 +74,18 @@ public final class VisitorLog implements Feature {
             logbook.put(key, context.own(values.publish(ValueKey.of("garden.logbook_" + key, Long.class))));
         }
         reset();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse("");
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) return;
+            if (!profile.isEmpty() && !profile.equals(id.get())) {
+                reset();
+            } else {
+                // The first id comes after the tab list, and a full queue does not change that again.
+                tally = new VisitorTally(VisitorTally.store(tracker));
+                publish();
+            }
+            profile = id.get();
+        }));
         context.own(settings.onChange(SCOPE, ignored -> publish()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), VisitorLogPatterns.ACCEPTED,
                 match -> queue.accepted(match.group("name"), match.group("rarity")).ifPresent(this::finish)));
