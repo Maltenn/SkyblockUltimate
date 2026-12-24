@@ -299,7 +299,10 @@ public final class ComposterCost implements Feature {
         long threshold = settings.get(WARN) * 60;
         boolean warning = !stopped && seconds < threshold;
         low.set(warning);
-        if (refill && seconds > 2 * threshold) {
+        // A small tank never reaches twice a long lead. Half way from the lead to full rearms it then.
+        long full = math.remaining(math.maxMatter(), math.maxFuel(), -1).seconds();
+        long rearm = full > threshold ? Math.min(2 * threshold, (threshold + full) / 2) : 2 * threshold;
+        if (refill && seconds > rearm) {
             lowSent(false);
         } else if (warning && !sent.low) {
             lowSent(true);

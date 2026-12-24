@@ -753,7 +753,8 @@ the same prefix with these triggers.
 - `unprofitable` (profit_per_hour, matter, fuel) fires once below zero and rearms above 5% of cost.
   `unprofitable_alert` defaults off.
 - `running_low` (minutes, limit) warns below `warn_minutes` (30, zero disables).
-  A refill above twice the threshold rearms it.
+  A refill above twice the threshold rearms it, or above half way from the threshold to a full tank
+  when that is less (a base tank lasts 100 minutes). A lead longer than a full tank warns once.
 
 **Needs recording.** The 2026-12-14 captures verify both titles only. Record menu contents,
 high-tier names, cycle timing and every factor and shop price in `composter_inputs.json`.
