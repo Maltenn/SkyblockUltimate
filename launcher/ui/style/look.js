@@ -22,6 +22,8 @@ let saved = [];
 let current = null; // the code worn or waiting, as far as the launcher knows
 let style = null;
 let picked = "overhaul"; // on the first page; "" while the player's own mix stands there
+let mine = null; // that mix, kept beside the three while the page is open, so a click never loses it
+let mineFrom = ""; // "code" when it came from a pasted code
 let step = 0; // 0 the looks, then one per part, then the last page
 let typing = false;
 let playing = false;
@@ -49,6 +51,14 @@ function turnTo(...content) {
   if (!key) return;
   const same = page.querySelector(`[data-key="${CSS.escape(key)}"]:not(:disabled)`);
   (same || page.querySelector(".hero")).focus();
+}
+
+/** Only the chosen one of a group of choices is a Tab stop; the arrow keys move inside it. */
+function roving(group) {
+  const all = [...group.querySelectorAll('[role="radio"]')];
+  const on = all.find((b) => b.getAttribute("aria-checked") === "true") || all[0];
+  all.forEach((b) => { b.tabIndex = b === on ? 0 : -1; });
+  return group;
 }
 
 /** Arrow keys move through a group of choices, as they do in the game. */
@@ -90,8 +100,8 @@ async function open() {
   await load();
   opening = false;
   unsaved = "";
-  style = current ? read(current) : copy(starts.overhaul);
-  picked = current ? lookOf(current) || "" : "overhaul";
+  mine = null;
+  choose(current ? read(current) : starts.overhaul);
   step = 0;
   main.hidden = true;
   page.hidden = false;
@@ -125,7 +135,7 @@ async function keep() {
 function go(to) {
   step = Math.max(0, Math.min(steps.length + 1, to));
   typing = false;
-  if (step === 0) picked = lookOf(code()) || "";
+  if (step === 0) choose(style);
   if (step > steps.length) keep().then(() => draw(true));
   else draw(true);
 }
@@ -137,14 +147,23 @@ function draw(turned) {
 }
 
 /* ---- the looks ---- */
+/** Puts a style up on the first page. One that is none of the three stands beside them as the mix. */
+function choose(one, from = "") {
+  style = copy(one);
+  picked = lookOf(code()) || "";
+  if (!picked) {
+    mine = copy(one);
+    mineFrom = from;
+  }
+}
+
 function looks() {
   const frames = [];
   const cols = arrows(el("div", "looks"));
   cols.setAttribute("role", "radiogroup");
   cols.setAttribute("aria-label", "Look");
   // A mix that is none of the three stands beside them, so it is seen before it is used.
-  const mix = picked ? null : copy(style);
-  for (const look of [...(mix ? [""] : []), ...Object.keys(NAMES)]) {
+  for (const look of [...(mine ? [""] : []), ...Object.keys(NAMES)]) {
     const frame = el("div", "frame");
     const col = el("button", "bt column", el("b", "", NAMES[look] || mixName()), frame);
     col.type = "button";
@@ -152,13 +171,11 @@ function looks() {
     col.setAttribute("role", "radio");
     col.setAttribute("aria-checked", String(look === picked));
     col.addEventListener("click", () => {
-      if (!look) return;
-      picked = look;
-      style = copy(starts[look]);
+      choose(look ? starts[look] : mine);
       looks();
       redraw();
     });
-    frames.push([frame, look ? starts[look] : mix]);
+    frames.push([frame, look ? starts[look] : mine]);
     cols.append(col);
   }
   const said = el("p", "said", picked ? LINES[picked] : "Every part as it was put together.");
@@ -166,9 +183,8 @@ function looks() {
   const custom = button("", "custom", () => go(1));
   custom.append(tease, el("span", "grow", el("b", "", "Customize"), el("small", "", picked ? `Start from ${NAMES[picked]}` : "Change anything you like")), icon("right"));
   turnTo(el("div", "sf sheet-page",
-    head("Your look"), cols, el("div", "under", said, codeBox((read) => {
-      style = read;
-      picked = lookOf(code()) || "";
+    head("Your look"), roving(cols), el("div", "under", said, codeBox((read) => {
+      choose(read, "code");
       looks();
       redraw();
       page.querySelector(".code-in").value = "";
@@ -181,7 +197,7 @@ function looks() {
   window.icons();
 }
 
-const mixName = () => saved.find((one) => table.write(one.style) === code())?.name || (code() === current ? "Your mix" : "From the code");
+const mixName = () => saved.find((one) => table.write(one.style) === table.write(mine))?.name || (mineFrom ? "From the code" : "Your mix");
 
 /** The styles saved in the game, one key each. */
 function savedRow() {
@@ -190,8 +206,7 @@ function savedRow() {
   row.addEventListener("wheel", (e) => { row.scrollLeft += e.deltaY; }, { passive: true });
   for (const one of saved) {
     const b = button(one.name, "small-key", () => {
-      style = copy(one.style);
-      picked = lookOf(code()) || "";
+      choose(one.style);
       looks();
       redraw();
     });
@@ -277,6 +292,7 @@ function tour(turned) {
     b.title = p.name;
     b.dataset.key = `part/${p.id}`;
     b.setAttribute("aria-label", p.name);
+    if (i + 1 === step) b.setAttribute("aria-current", "step");
     b.addEventListener("click", () => go(i + 1));
     return b;
   }));
@@ -341,7 +357,7 @@ function control(c, { wear, keepValues, pictures }) {
       b.addEventListener("pointerleave", () => wear(style.values));
       group.append(b);
     }
-    return el("div", "setting", el("span", "", c.name), group);
+    return el("div", "setting", el("span", "", c.name), roving(group));
   }
   if (c.max !== undefined) {
     const slider = el("input", "slider");
