@@ -451,6 +451,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
                 return mod.services().worldShapes().add(List.of(new Shape.Label(
                         new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
+                        0xFF55FF55, true, true), new Shape.Label(new io.github.maltenn.skyblockultimate.api.world.Vec3(
+                                eye.x - look.x * 12, eye.y - look.y * 12, eye.z - look.z * 12), "Behind you",
                         0xFF55FF55, true, true)));
             });
             check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
@@ -460,6 +462,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 return learned;
             }));
             context.waitTicks(10);
+            check("a mark behind the player is not built", WorldShapeRenderer.unseen() >= 1);
             frameShot(context, "sbu-gametest-near-label-and-pet");
             context.computeOnClient(client -> {
                 near.close();
