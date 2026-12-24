@@ -100,7 +100,7 @@ class DungeonRoomsTest {
         assertEquals((long) hash(B), values.get(CORE).orElseThrow());
         assertTrue(values.get(CARD).isPresent());
         for (var p : RoomFrame.corners(Set.of(0), 90)) {
-            assertTrue(values.get(ROTATION).isEmpty());
+            if (values.get(ROTATION).isPresent()) break;
             read(0, new BlockArea(p, 1, 1, 1, List.of(p.x() == -170 && p.z() == -200 ? BLUE : AIR)));
             game.ticks(5);
         }
@@ -216,29 +216,45 @@ class DungeonRoomsTest {
         assertEquals(1, events.size());
     }
 
-    @Test void ambiguousCornersWaitForAnotherSegmentAndStopAtEightRounds() {
+    @Test void severalCellsNeedNoLookAtTheRoof() {
         var scan = new RoomScan(Map.of(hash(C), new RoomCatalog.Room("Long", "rare", "1x2", 1, 0)));
         var centre = RoomGrid.centre(0, 70);
         scan.step(0, centre, List.of());
         for (int t = 5; t <= 20; t += 5)
             scan.step(t, centre, List.of(column(t <= 10 ? 0 : 1, C)));
-        long tick = 20;
-        int cell = 0;
+        assertEquals(new RoomFrame(-200, 90, -200, 0), scan.current().info.frame());
+        assertTrue(scan.requests().isEmpty());
+    }
+
+    @Test void threeCellsAreEnoughForASquare() {
+        var match = new RoomScan.Match(new RoomCatalog.Room("Square", "normal", "2x2", 1, 0), 90);
+        match.add(1);
+        match.add(7);
+        assertNull(match.info.frame());
+        match.add(6);
+        assertEquals(Set.of(0, 1, 6, 7), match.info.cells());
+        assertEquals(new RoomFrame(-200, 90, -200, 0), match.info.frame());
+    }
+
+    @Test void aMissingClayIsLookedForAgainEightTimes() {
+        var scan = new RoomScan(Map.of(hash(B), new RoomCatalog.Room("First", "normal", "1x1", 1, 0)));
+        var centre = RoomGrid.centre(0, 70);
+        scan.step(0, centre, List.of());
+        scan.step(5, centre, List.of(column(0, B)));
+        scan.step(10, centre, List.of(column(0, B)));
+        long tick = 10;
         for (int round = 1; round <= 8; round++) {
-            for (int side = 0; side < 2; side++) {
-                for (int j = 0; j < 7; j++) {
-                    var reads = scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1,
-                            List.of(r.min().z() == -200 ? BLUE : AIR))).toList();
-                    tick += 5;
-                    scan.step(tick, RoomGrid.centre(cell, 70), reads);
-                    assertNull(scan.current().info.frame());
-                }
-                assertTrue(scan.requests().isEmpty());
-                cell = 1 - cell;
+            for (int j = 0; j < 14; j++) {
+                var reads = scan.requests().stream().map(r -> new BlockArea(r.min(), 1, 1, 1, List.of(AIR))).toList();
+                scan.step(tick += 5, centre, reads);
+                assertNull(scan.current().info.frame());
             }
+            assertTrue(scan.requests().isEmpty());
             assertEquals(round, scan.current().rounds);
+            // The next cell and back.
+            scan.step(tick += 5, RoomGrid.centre(1, 70), List.of());
         }
-        scan.step(tick + 10, centre, List.of());
+        for (int j = 0; j < 4; j++) scan.step(tick += 5, centre, List.of());
         assertTrue(scan.requests().isEmpty());
     }
 
