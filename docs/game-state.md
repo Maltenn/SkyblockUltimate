@@ -1246,7 +1246,7 @@ about ten seconds (#1358). It was always false before.
 before the death to three reads after it, the mob was within 48 blocks and no other visible
 player stood closer. Count kills with this event. `MobDied` is every death in sight.
 Two features stay on left clicks (#1360): secret bats, where a room's Combat XP would credit a teammate's
-bat, and the Rift's Crux kills, since Rift mobs give no Combat XP.
+bat, and the Rift's Crux kills, since nothing we have shows Combat XP for Rift mobs.
 
 The Bruiser filter and Summoning Eye drop still need recordings.
 The End mode `combat_3` also needs a live recording.
