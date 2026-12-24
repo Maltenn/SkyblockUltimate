@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * {@code /sbu area}, or its key: the places of this island as lists, nearest on foot first. Words also find places on
@@ -42,10 +41,10 @@ final class AreaList implements ClientMenus.Model {
     private record Row(Goal goal, Reach to) {}
 
     private final AreaSearch search;
-    private final AreaReach measure;
-    private final String island;
-    private final String here;
-    private final Vec3 feet;
+    private AreaReach measure;
+    private String island;
+    private String here;
+    private Vec3 feet;
     private final boolean leading;
     private final Host host;
     private final Map<Goal, Reach> known = new HashMap<>();
@@ -65,6 +64,18 @@ final class AreaList implements ClientMenus.Model {
         this.feet = feet;
         this.leading = leading;
         this.host = host;
+        render();
+    }
+
+    /** The island became known, or is another one. The words stay. */
+    void moved(AreaReach measure, String island, String here, Vec3 feet) {
+        this.measure = measure;
+        this.island = island;
+        this.here = here;
+        this.feet = feet;
+        known.clear();
+        whole.clear();
+        measuring = null;
         render();
     }
 

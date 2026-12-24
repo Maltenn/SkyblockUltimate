@@ -23,6 +23,7 @@ final class MapDoors {
 
     private MapPicture picture;
     private String level = "";
+    private MapLayout layout;
     private List<Door> doors = List.of();
     private final Set<Door> gone = new HashSet<>();
     private boolean agrees;
@@ -30,6 +31,7 @@ final class MapDoors {
     void update(MapPicture next, String floor, Vec3 feet) {
         if (next == null) {
             picture = null;
+            layout = null;
             doors = List.of();
             agrees = false;
             return;
@@ -38,10 +40,13 @@ final class MapDoors {
         if (picture != null && picture.mapId() != next.mapId()) {
             gone.clear();
             agrees = false;
+            layout = null;
         }
+        if (!floor.equals(level)) layout = null;
         picture = next;
         level = floor;
-        var layout = MapLayout.find(next, floor).orElse(null);
+        // No layout while the arrow is between two squares, in a doorway or inside a big room. One map keeps its grid.
+        layout = MapLayout.find(next, floor).orElse(layout);
         if (layout == null) {
             doors = List.of();
             return;

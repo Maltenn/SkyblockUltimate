@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.function.Function;
 
 @RegisterFeature(id = "world.diana_gear")
 public final class DianaGear implements Feature {
@@ -217,7 +218,7 @@ public final class DianaGear implements Feature {
         if (!relevant(item) || inRift()) return;
         Piece p = piece(item);
         read(p.blade() ? "weapon" : "carried/" + p.identity(), p);
-        if (p.blade() && blade.read(item.enchantments()) && identified) blade.save(tracker);
+        if (p.blade() && blade.read(item) && identified) blade.save(tracker);
         changed();
     }
 
@@ -341,6 +342,12 @@ public final class DianaGear implements Feature {
                 values.get(DianaRates.TIER).flatMap(DianaRateInputs::rarity).orElse(null));
     }
 
+    /** The Bazaar sells today's Looting under another id, and the old one has no orders. Source: SBO ItemPrices.kt. */
+    static Optional<CraftQuote> quote(Function<String, Optional<CraftQuote>> quotes, String id) {
+        return id.equals("ENCHANTMENT_LOOTING_7") ? quotes.apply("ENCHANTMENT_LOOTING_NEW_7").or(() -> quotes.apply(id))
+                : quotes.apply(id);
+    }
+
     private void refresh() {
         if (loading) return;
         var math = math();
@@ -348,7 +355,8 @@ public final class DianaGear implements Feature {
         var hide = new HashSet<>(Arrays.asList(DianaGearPatterns.IDS.split(settings.get(HIDE).toUpperCase(Locale.ROOT))));
         var options = new DianaGearPlan.Options(ctx.service(Prices.class).valuation(), settings.get(SORT),
                 settings.get(MAX), hide);
-        var plan = DianaGearPlan.build(book, math, attrs, options, ctx.service(CraftCosts.class)::quote);
+        var costs = ctx.service(CraftCosts.class);
+        var plan = DianaGearPlan.build(book, math, attrs, options, id -> quote(costs::quote, id));
         var first = plan.rows().isEmpty() ? null : plan.rows().getFirst();
         set(next, first == null ? null : first.name());
         set(cost, first == null ? null : first.cost());
@@ -387,10 +395,9 @@ public final class DianaGear implements Feature {
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed · worn bonus unknown";
-        var prices = ctx.service(CraftCosts.class);
         boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
         var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
-                id -> npc ? Optional.empty() : prices.quote(id));
+                id -> npc ? Optional.empty() : quote(ctx.service(CraftCosts.class)::quote, id));
         panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
                 steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
         hovers.clear();

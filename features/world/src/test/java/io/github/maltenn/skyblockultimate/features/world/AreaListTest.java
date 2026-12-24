@@ -31,12 +31,13 @@ class AreaListTest {
     private ReplayHarness game;
     private Settings settings;
     private Values values;
+    private Instant now = Instant.ofEpochMilli(1_000_000);
     private Vec3 feet = new Vec3(-2.5, 70, -40.5);
     private ClientMenus.Model screen;
 
     @BeforeEach
     void setup(@TempDir Path folder) {
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(1_000_000),
+        game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
         values = game.kernel().services().get(Values.class);
@@ -189,6 +190,63 @@ class AreaListTest {
         assertTrue(pages().pages().isEmpty());
         screen.search("jacob");
         assertEquals("Jacob", row("Hub", "Jacob").name());
+    }
+
+    @Test
+    void openedBeforeTheIslandIsKnownItFillsItself() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini9Z", "SKYBLOCK", null, null, null));
+        game.ticks(1);
+        open();
+        assertTrue(pages().pages().isEmpty());
+        screen.search("jacob");
+        long version = screen.version();
+        game.accept(new Facts.Location("mini9Z", "SKYBLOCK", null, "hub", null));
+        game.ticks(20);
+        assertTrue(screen.version() > version);
+        screen.click(row("NPCs", "Jacob").slot(), 0);
+        assertEquals("Jacob", values.get(TARGET).orElseThrow());
+    }
+
+    /** Three seconds after a line ended at a wrong entrance it is dropped, also under an open list. */
+    @Test
+    void aPlaceWhoseLastEntranceGoesWhileTheListIsOpen() {
+        settings.set(LEARNED, "hub|Nowhere Hill|e 30 70 -40 Village|");
+        game.services().modCommands().run("area nowhere");
+        assertEquals("Nowhere Hill", values.get(TARGET).orElseThrow());
+        feet = new Vec3(30.5, 70, -39.5);
+        game.ticks(2);
+        assertTrue(values.get(TARGET).isEmpty());
+        open();
+        int slot = row("Areas", "Nowhere Hill").slot();
+        now = now.plusSeconds(4);
+        game.ticks(40);
+        screen.click(slot, 0);
+        assertNull(screen);
+        assertTrue(values.get(TARGET).isEmpty());
+        assertTrue(game.alerts().getLast().toString().contains("Nowhere Hill"), game.alerts().getLast().toString());
+    }
+
+    /** Every island and many words: no list may break on its data. */
+    @Test
+    void everyIslandOpens() {
+        for (String mode : List.of("hub", "farming_1", "foraging_1", "mining_1", "mining_2", "mining_3", "combat_1", "combat_3",
+                "crimson_isle", "rift", "dungeon_hub", "fishing_1", "foraging_2", "foraging_3", "winter", "garden", "crystal_hollows")) {
+            warp(mode, "None");
+            open();
+            for (String words : List.of("a", "the", "(", "é", "zzz", "")) {
+                screen.search(words);
+                var slots = pages().pages().stream().map(ItemPages.Page::slot).toList();
+                assertEquals(slots.size(), java.util.Set.copyOf(slots).size(), mode);
+            }
+            for (var page : pages().pages()) {
+                screen.click(page.rows().getLast().slot(), 1);
+                if (page.rows().getLast().name().endsWith(" more")) screen.click(page.rows().getLast().slot(), 0);
+                for (int i = 0; i < 40; i++) screen.tick();
+            }
+            for (var page : pages().pages()) nearestFirst(page);
+        }
     }
 
     @Test

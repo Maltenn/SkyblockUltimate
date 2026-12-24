@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.CraftQuote;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -26,7 +27,15 @@ final class DianaBlade {
     private Map<String, Integer> levels;
 
     /** Whether this says something new. */
-    boolean read(Map<String, Integer> enchantments) {
+    boolean read(SkyblockItem item) {
+        var enchantments = new HashMap<String, Integer>();
+        // Prosecute is in capitals on the item: Skyblocker ItemUtilsTest.java.
+        item.enchantments().forEach((id, level) -> enchantments.put(id.toLowerCase(Locale.ROOT), level));
+        enchantments.put("looting", DianaGearRead.looting(item));
+        return read(enchantments);
+    }
+
+    private boolean read(Map<String, Integer> enchantments) {
         var now = new TreeMap<String, Integer>();
         for (var enchant : ALL) {
             int level = enchantments.getOrDefault(enchant.id(), 0);

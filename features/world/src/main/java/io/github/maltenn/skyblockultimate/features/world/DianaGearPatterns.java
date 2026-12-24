@@ -50,7 +50,9 @@ final class DianaGearPatterns {
             "\\s*Autopet Rule #.*", "Autopet Rule #3");
     static final TextPattern RULE_WHEN = TextPattern.anchored("menu.diana.autopet_when", "When:", "\\s*When:\\s*", "When:");
     static final TextPattern RULE_GRIFFIN = TextPattern.anchored("menu.diana.autopet_griffin", "Equip:",
-            "\\s*Equip: (?:\\[Lvl \\d+\\] )?Griffin(?: ✦)?\\s*", "Equip: [Lvl 100] Griffin", "Equip: [Lvl 100] Griffin ✦");
+            // The star of a favourite: Skyblocker ChoosePetLevelAdder.java.
+            "\\s*Equip: (?:⭐ ?)?(?:\\[Lvl \\d+\\] )?Griffin(?: ✦)?\\s*", "Equip: [Lvl 100] Griffin", "Equip: [Lvl 100] Griffin ✦",
+            "Equip: ⭐ [Lvl 100] Griffin");
     static final TextPattern RULE_FISH = TextPattern.anchored("menu.diana.autopet_fish", "Held Item:",
             "\\s*Held Item: Four-Eyed Fish\\s*", "Held Item: Four-Eyed Fish");
     static final TextPattern RULE_OFF = TextPattern.anchored("menu.diana.autopet_off", "RULE IS DISABLED",

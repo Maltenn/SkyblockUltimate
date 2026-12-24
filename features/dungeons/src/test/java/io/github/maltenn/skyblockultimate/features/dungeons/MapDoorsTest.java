@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
+import io.github.maltenn.skyblockultimate.api.world.MapMarker;
 import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -137,6 +138,25 @@ class MapDoorsTest {
         game.ticks(5);
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(NEAREST_DOOR_MAP).isEmpty());
+    }
+
+    /** MapLayout finds nothing while the arrow is between two squares: in a doorway and in the middle of a joined room. */
+    @Test
+    void theDoorStaysWhileTheArrowIsBetweenTwoRooms() {
+        run(5);
+        stand(-185, -185, false);
+        assertEquals(2, shapes().size());
+        map.markers.clear();
+        map.markers.add(new MapMarker("frame", 23, 13, 0, Optional.empty()));
+        picture = map.picture(2);
+        stand(-168.5, -185, false);
+        assertEquals(2, shapes().size());
+        assertEquals(1L, values.get(DOORS_KNOWN).orElseThrow());
+        map.markers.clear();
+        map.markers.add(new MapMarker("frame", 23, 13, 0, Optional.empty()));
+        picture = map.picture(3);
+        stand(-185 + 64, -185, false);
+        assertTrue(shapes().isEmpty(), "still only where the arrow and the player agree");
     }
 
     @Test

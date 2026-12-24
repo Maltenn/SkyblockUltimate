@@ -38,7 +38,7 @@ final class AnvilPlan {
     // Unverified: wiki via docs/game/items-gear.md
     private static final List<Set<String>> CONFLICTS = List.of(
             Set.of("syphon", "life_steal"), Set.of("drain", "life_steal"), Set.of("drain", "mana_steal"),
-            Set.of("first_strike", "triple_strike"), Set.of("execute", "prosecute"),
+            Set.of("first_strike", "triple_strike"), Set.of("execute", "prosecute"), Set.of("execute", "PROSECUTE"),
             Set.of("giant_killer", "titan_killer"));
 
     static Plan plan(SkyblockItem left, SkyblockItem right, Function<String, OptionalInt> bazaarTop) {
