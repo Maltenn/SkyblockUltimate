@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.world.AreaAtlas.Point;
@@ -132,18 +133,92 @@ class AreaPlacesTest {
         assertFalse(settings.get(LEARNED).contains("Dragon"));
     }
 
+    /** Every place of the two islands that came last, from where a player lands. */
+    @Test
+    void knownWaysLeadToThePlacesOfTheSafariAndLotusAtoll() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        for (var island : Map.of("safari", at("safari", "Safari Manager", 0), "lotus_atoll", at("lotus_atoll", "Researcher Betty", 0)).entrySet()) {
+            arrive(island.getKey(), "None", island.getValue());
+            assertTrue(paths.here(), island.getKey());
+            var without = new ArrayList<String>();
+            for (Place place : AreaPlaces.on(island.getKey())) for (Point point : place.points())
+                if (point.distance(feet) > 3 && !new AreaReach(paths).to(feet, point).walked()) without.add(place.name() + " " + point.x() + " " + point.y() + " " + point.z());
+            // He stands on a floating island that Researcher Kay throws the player up to. Such a throw is not a step of our ways.
+            assertEquals(island.getKey().equals("safari") ? List.of() : List.of("Researcher Tay 26 141 -62"), without);
+        }
+    }
+
+    @Test
+    void leadsOnTheSafari() {
+        assertEquals("Hunter Tobias (safari) is on another island", run("hunter tobias"));
+        arrive("safari", "Critter Safari", at("safari", "Safari Manager", 0));
+        assertEquals("Hunter Tobias", target());
+        assertTrue(run("").matches("To Hunter Tobias · \\d+ m · .*"), run(""));
+        feet = at("safari", "Hunter Tobias", 0);
+        game.ticks(20);
+        assertEquals("", target());
+        assertTrue(lines.isEmpty());
+
+        // The sidebar may name the biomes or not: both end the line, and neither makes an entrance a wrong one.
+        run("forest");
+        assertEquals("Forest Biome", target());
+        area("Forest Biome");
+        assertEquals("", target());
+        assertEquals(List.of("Arrived · Forest Biome"), lines);
+        area("Critter Safari");
+        run("icy");
+        assertEquals("Icy Biome", target());
+        var door = game.services().waypoints().on("safari").getFirst();
+        feet = new Vec3(door.x() + .5, door.y(), door.z() + .5);
+        game.ticks(1);
+        assertEquals("", target());
+        for (int i = 0; i < 40; i++) tick(1000);
+        assertFalse(settings.get(LEARNED).contains("Icy Biome"), settings.get(LEARNED));
+
+        run("safari bell");
+        assertEquals("Safari Bell", target());
+        run("off");
+        for (String no : List.of("ritual", "luigi", "spawn", "gem podiums", "dennis"))
+            assertFalse(AreaPlaces.on("safari").stream().anyMatch(p -> p.folded().contains(no)), no);
+    }
+
+    @Test
+    void leadsOnLotusAtoll() {
+        arrive("lotus_atoll", "Lotus Atoll", at("lotus_atoll", "Researcher Betty", 0));
+        run("researcher kay");
+        assertEquals("Researcher Kay", target());
+        feet = at("lotus_atoll", "Researcher Kay", 0);
+        game.ticks(20);
+        assertEquals("", target());
+        run("lotus highlands");
+        assertEquals("Lotus Highlands", target());
+        feet = at("lotus_atoll", "Researcher Tay", 0);
+        area("Lotus Highlands");
+        assertEquals("", target());
+        assertEquals("You are in Lotus Highlands", run("highlands"));
+        run("tewtil");
+        assertEquals("Tewtil Tunnel", target());
+        // A warp ends it, and it does not come back by itself.
+        arrive("lotus_atoll", "Lotus Atoll", at("lotus_atoll", "Researcher Betty", 0));
+        assertEquals("", target());
+        assertEquals(List.of("Arrived · Lotus Highlands"), lines);
+    }
+
     @Test
     void nothingIsLouderBeforeACommand() {
-        int alerts = game.alerts().size();
-        for (int i = 0; i < 30; i++) {
-            feet = feet.add(3, 0, 0);
-            tick(1000);
+        for (String mode : List.of("hub", "safari", "lotus_atoll")) {
+            if (!mode.equals("hub")) arrive(mode, "Somewhere", new Vec3(.5, 72, .5));
+            int alerts = game.alerts().size();
+            for (int i = 0; i < 30; i++) {
+                feet = feet.add(3, 0, 0);
+                tick(1000);
+            }
+            assertEquals(alerts, game.alerts().size());
+            assertTrue(lines.isEmpty());
+            assertEquals(1L, values.get(KNOWN).orElseThrow());
+            assertTrue(values.get(NEAREST).isEmpty());
+            assertTrue(game.services().waypoints().on(mode).isEmpty());
         }
-        assertEquals(alerts, game.alerts().size());
-        assertTrue(lines.isEmpty());
-        assertEquals(1L, values.get(KNOWN).orElseThrow());
-        assertTrue(values.get(NEAREST).isEmpty());
-        assertTrue(game.services().waypoints().on("hub").isEmpty());
     }
 
     @Test

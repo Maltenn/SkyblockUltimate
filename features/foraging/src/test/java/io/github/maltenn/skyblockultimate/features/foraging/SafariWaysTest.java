@@ -271,6 +271,19 @@ class SafariWaysTest {
         soul.set(20.0);
         second();
         nothingForDrops();
+        // The hunt waits for a search, so the search does not wait for the hunt.
+        chat(HIDE);
+        second();
+        hideyho();
+        guide.set(true);
+        second();
+        assertEquals(List.of(), way());
+        guide.set(false);
+        second();
+        hideyho();
+        chat(FOUND);
+        second();
+        nothingForDrops();
         soul.clear();
         second();
         place();

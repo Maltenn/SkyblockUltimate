@@ -6049,7 +6049,8 @@
             "Catch two critters of different kinds",
             "Walk past more of those kinds and new ones",
             "Find Hideyho, wait for No peeking, search",
-            "Find him again (or note someone else did)"
+            "Find him again (or note someone else did)",
+            "Type /sbu area icy and walk there"
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
@@ -6058,11 +6059,12 @@
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
             "The line to the next place can be walked",
+            "Note whether the sidebar names the biomes",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],
-          "features": ["hunt-safari"],
-          "enable": ["foraging.safari", "foraging.shards"],
+          "features": ["hunt-safari", "nav-area"],
+          "enable": ["foraging.safari", "foraging.shards", "world.areas", "world.guide_line"],
           "optional": true
         },
         {

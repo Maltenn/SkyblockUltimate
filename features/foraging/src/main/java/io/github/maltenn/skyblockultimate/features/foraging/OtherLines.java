@@ -15,7 +15,10 @@ final class OtherLines {
 
     private OtherLines() {}
 
+    static boolean byHand(Values values) { return values.get(GUIDE).orElse(false); }
+
+    /** For what can wait. A Hideyho search cannot, and the soul hunt gives way to it: only {@link #byHand} counts there. */
     static boolean drawn(Values values, Settings settings) {
-        return values.get(GUIDE).orElse(false) || values.get(SOUL).isPresent() && settings.get(SOUL_LINE);
+        return byHand(values) || values.get(SOUL).isPresent() && settings.get(SOUL_LINE);
     }
 }

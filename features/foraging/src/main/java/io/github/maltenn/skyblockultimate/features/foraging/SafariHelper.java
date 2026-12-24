@@ -288,7 +288,7 @@ public final class SafariHelper implements Feature {
     /** From here to the place marked first. Followed without a line too: that tells when the player goes somewhere else. */
     private void line(Vec3 here) {
         var route = here == null || next == null ? WalkedPaths.Route.NONE : lead.follow(here);
-        if (OtherLines.drawn(values, settings)) route = WalkedPaths.Route.NONE;
+        if (OtherLines.byHand(values)) route = WalkedPaths.Route.NONE;
         if (route == way) return;
         way = route;
         path.set(ParkQuests.line(route, HIDE));

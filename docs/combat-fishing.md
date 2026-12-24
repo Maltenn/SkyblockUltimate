@@ -4094,6 +4094,9 @@ since it may be chance. Opening the Fairy Souls Guide, importing or a second fin
 the line. They last across warps, until 30 minutes after the last find or look at the guide. Turn `hunting_only`
 off to see them always.
 
+**A Hideyho search goes first.** While one runs on the [Safari](foraging.md#critter-safari-foragingsafari), marks and line of the souls are hidden, also with `hunting_only`
+off. They come back by themselves when it ends. The card stays, without the metres.
+
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
 feet and visits the souls in a [round by walking distance](#which-place-a-guide-leads-to). Where no way is known it takes the closest
 first and shortens the remaining order in one pass. To the first soul it follows
@@ -4123,7 +4126,7 @@ Rules can read `world.fairy_souls_island_found`, `world.fairy_souls_island_total
 
 **Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, Guide island names
 (Golemforge or Gold Mine, Moonglade Marsh or Galatea) and first lore lines, orb visibility after a find and whether Glacite Tunnels counts towards
-Dwarven Mines. Use the optional World step of the guided playtest.
+Dwarven Mines. On the Safari, whether the change between a Hideyho search and the soul line reads well. Use the optional World step of the guided playtest.
 
 ## Enigma Souls (#382)
 
@@ -7197,14 +7200,26 @@ of the bundled list is read, shown or counted.
 
 ### Places that come with the mod
 
-`area_places.csv` has 878 names on fifteen islands (areas, 135 houses and caves, NPCs and chosen places), from the island graphs of
+`area_places.csv` has 904 names on seventeen islands (areas, 139 houses, caves and biomes, NPCs and chosen places), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
 one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
 
+**The Safari and Lotus Atoll (#1328)** have 11 and 15 names.
+
+- Lotus Atoll: Tewtil Tunnel, Lotus Eater's Cave and Lotus Highlands (the source has a small l), as in Skysoft's list of areas, which it
+  compares with the sidebar. The eleven NPCs and Ship Navigation.
+- The Safari's Forest, Haunted, Cavern and Icy Biome are kept like houses. No mod we know reads them from the sidebar: SkyHanni takes them from the graph.
+  If the sidebar names one, entering it ends the line; if not, the line ends at the entrance, and no entrance is set aside as wrong.
+- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and seven Safari Bells under one name. The line
+  goes to the nearest bell, also when you just rang it.
+- Left out: Hunter Dennis (the wiki lists three other places for him than the source), "Luigis Mansion 64", "Ritual" and "Gem Podiums" (the mapper's words),
+  Spawn, Your Ship and Island Guide, as on other islands.
+- Known ways lead to each of these places but Researcher Tay. He stands on a floating island that Researcher Kay throws you up to, so ask for Kay first.
+
 - **No position was checked live by us**, and there are more places than these. A point is where the mapper stood: beside an NPC, just inside an area.
   Seasonal NPCs are in the list all year.
-- Not included: the Crystal Hollows (differ per lobby), Lotus Atoll and the Safari (their names were not looked through yet; areas you visited there are learned as elsewhere),
+- Not included: the Crystal Hollows (differ per lobby),
   private islands, the Garden, and the Alpha network, whose map can be newer.
 
 ### What gets saved
@@ -7226,7 +7241,7 @@ the entrances you found wrong are remembered. Nothing is downloaded.
 
 Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
 names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step. Bundled places: whether NPCs still stand
-there, whether area names match the sidebar, and whether three seconds are enough before an entrance is set aside.
+there, whether area names match the sidebar (on the Safari whether it names the biomes at all), and whether three seconds are enough before an entrance is set aside.
 Not done: names in the list cannot be clicked (features have no chat line that runs a local command), an inventory
 list or HUD card, world border labels and sharing.
 

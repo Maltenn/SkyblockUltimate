@@ -55,6 +55,8 @@ public final class FairySouls implements Feature {
     static final ValueKey<String> STATUS = ValueKey.of("world.fairy_souls_status", String.class);
     static final Id FIND = Id.of("world.fairy_soul_found");
     static final Id COMPLETE = Id.of("world.fairy_souls_island_complete");
+    /** Of the foraging module: a search on the Safari is over in minutes, so the hunt waits for it. */
+    static final ValueKey<Boolean> HIDEYHO = ValueKey.of("foraging.hideyho_searching", Boolean.class);
     private static final String LABEL = "fairy_souls";
     /** A soul hunt goes over many islands, and every warp restarts the feature. */
     private static final Kept<SoulHunt> HUNT = new Kept<>(SoulHunt::new);
@@ -207,6 +209,7 @@ public final class FairySouls implements Feature {
         card = context.own(values.publish(FairySoulCard.CARD));
         context.own(context.service(Hud.class).add(FairySoulCard.widget()));
         context.own(values.observe(SkyblockValues.FAIRY_SOULS, value -> value.ifPresent(this::tab)));
+        context.own(values.observe(HIDEYHO, ignored -> refresh(false)));
         context.on(MenuChanged.class, change -> {
             if (change.contentsArrived() || change.opened()) change.menu().ifPresent(this::guide);
         });
@@ -331,7 +334,7 @@ public final class FairySouls implements Feature {
         long now = clock.millis();
         boolean wasActive = active, drew = draws;
         active = hunt.active(now);
-        draws = !settings.get(HUNTING_ONLY) || hunt.draws(now);
+        draws = (!settings.get(HUNTING_ONLY) || hunt.draws(now)) && !values.get(HIDEYHO).orElse(false);
         force |= active != wasActive || draws != drew;
         // Nobody looks for souls: nothing to measure.
         Vec3 feet = active || draws ? context.service(PlayerPosition.class).feet().orElse(null) : null;
