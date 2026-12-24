@@ -657,7 +657,8 @@ final class SbuCommands {
             if (edit.strip().equals("import clipboard")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
             }
-            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(settings.get(key), edit);
+            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(
+                    io.github.maltenn.skyblockultimate.features.everyday.NavList.saved(settings), edit);
             if (result.saved() != null) settings.set(key, result.saved());
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())

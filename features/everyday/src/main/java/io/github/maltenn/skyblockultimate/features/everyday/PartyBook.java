@@ -25,7 +25,7 @@ final class PartyBook {
                   String leader, boolean ended) {}
 
     private final InstantSource clock;
-    private final Map<String, String> memory = new HashMap<>();
+    private final Map<String, String> memory;
     private final List<Entry> roster = new ArrayList<>();
     private final Set<String> listed = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
     private final Set<String> knownOthers = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -34,8 +34,29 @@ final class PartyBook {
     private int listSize;
     private Entry me = new Entry(Optional.empty(), Optional.empty(), MEMBER, true);
     private boolean official;
+    /** The book before the last warp, until the first word about the party in this lobby. */
+    private PartyBook before;
 
-    PartyBook(InstantSource clock) { this.clock = clock; }
+    PartyBook(InstantSource clock) { this(clock, null); }
+
+    /** A warp does not leave the party: names stay, and who was in it is what the next answer is compared with. */
+    PartyBook(InstantSource clock, PartyBook previous) {
+        this.clock = clock;
+        memory = previous == null ? new HashMap<>() : previous.memory;
+        // Two warps in a row can pass without an answer.
+        before = previous != null && previous.before != null ? previous.before : previous;
+    }
+
+    /** Lines alone can be from long ago, so only an official roster is taken over. */
+    private void resume() {
+        if (before == null) return;
+        if (roster.isEmpty() && before.official) {
+            roster.addAll(before.roster);
+            official = true;
+            self().ifPresent(e -> me = e);
+        }
+        before = null;
+    }
 
     int size() { return roster.size(); }
     List<Entry> others() { return roster.stream().filter(e -> !e.self()).toList(); }
@@ -63,6 +84,7 @@ final class PartyBook {
     }
 
     Change packet(PartyInfo info, Function<String, Optional<String>> names) {
+        resume();
         var old = List.copyOf(roster);
         listing = false;
         official = true;
@@ -121,6 +143,7 @@ final class PartyBook {
     }
 
     private Change chat(Runnable edit, String reason) {
+        resume();
         var old = List.copyOf(roster);
         listing = false;
         if (old.isEmpty()) official = false;
@@ -168,6 +191,7 @@ final class PartyBook {
     }
 
     void listHeader(int count) {
+        resume();
         deadline = clock.millis() + 2000;
         listed.clear();
         knownOthers.clear();
@@ -204,7 +228,8 @@ final class PartyBook {
     }
 
     Change ended(String reason) {
+        var change = chat(roster::clear, reason);
         official = false;
-        return chat(roster::clear, reason);
+        return change;
     }
 }

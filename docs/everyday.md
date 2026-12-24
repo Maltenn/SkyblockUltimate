@@ -222,7 +222,7 @@ Jerrypocalypse, gathering or killing mobs can reveal a Hidden Jerry. The card be
 counts down from the announcement, then shows Ready for two minutes. Pin it to see Waiting
 when the mayor is unknown. A recent Golden replaces the session line for one minute.
 
-A matching line overrides missing or stale mayor data until another non-Jerry mayor is named.
+A matching line overrides missing or stale mayor data, also after a warp, until another non-Jerry mayor is named.
 Lines less than five seconds apart count once. A confirmed inactive perk hides the card and
 silences alerts while detection continues. With no mayor information or live evidence, a saved
 spawn less than 30 minutes old can still show the timer. Only an active perk or live find arms
@@ -645,7 +645,8 @@ Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, 
 
 Triggers are `accessory.magical_power_changed` (previous, current, delta), `accessory.power_changed`
 (previous, name), `accessory.tuning_point_gained` (points gained, unassigned or −1 if unknown)
-and `accessory.tuning_unassigned` (points, once per profile per session).
+and `accessory.tuning_unassigned` (points, once per profile per session). The first reading of a profile
+after a game start is the baseline for the first and third. A warp between two readings does not matter.
 
 ```
 /sbu widget add {accessory.power} | {accessory.magical_power} MP
@@ -2523,7 +2524,7 @@ counts, reading rates from lore and changes to the items module's `Equipment` ar
 
 The card appears on SkyBlock when someone else is in your party. It puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
 
-Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes.
+Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes. After a warp the first official answer is compared with the roster from before it, so rules hear only real joins, leaves and leader changes.
 
 A check shows a visible member inside your radius, turning amber in the last three blocks. It stays checked until they move more than one block beyond the radius. A cross means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
 
@@ -2561,12 +2562,12 @@ name, command, icon with its picture, second click, islands and order. Buttons p
 Commands with arguments work in the editor.
 
 Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
-`hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` auto
-(also below, right or left), and `buttons` empty for defaults. Turning off marking leaves the current
+`hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` top
+(or side), and `buttons` empty for defaults. Turning off marking leaves the current
 tab inert. The JSON array stores id, label, icon, command, confirm, currentTypes, currentKeys, island,
 islands and hideIslands. A malformed entry is skipped. Imports reject invalid entries as a group.
 
-Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
+Use `/sbu nav list` to see the order. Until the list is your own, commands start from the buttons you see. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
 `remove <id>`, `move <id> <position>` (starting at 1), `label <id> <text>`, `icon <id> <item id>`,
 `confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
 An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`

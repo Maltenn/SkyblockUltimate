@@ -188,4 +188,21 @@ class HiddenJerryTest {
         assertEquals(List.of("jerry.found"), events);
         assertFalse(game.alerts().contains("title Jerry ready"));
     }
+
+    /** Without mayor data the find itself is the only proof. A warp must not forget it. */
+    @Test
+    void aFindStillCallsReadyAfterAWarp() {
+        chat(BLUE);
+        advance(100);
+        game.warp("mini2", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        advance(259);
+        assertFalse(events.contains("jerry.ready"));
+        advance(2);
+        assertTrue(events.contains("jerry.ready"));
+        assertEquals(List.of("title Jerry ready", "sound PING"), game.alerts());
+        mayor("Paul");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000001");
+        game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals("off", values.get(HiddenJerry.STATE).orElseThrow());
+    }
 }
