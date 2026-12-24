@@ -4763,7 +4763,7 @@ no countdown remains. These values are integers. `world.effigies_line` reports s
 
 Run `/sbu record` in the Château while breaking effigies. Check the exact standing and broken
 texts, number of tags per effigy, height above the block, read range, countdown format, actual
-respawn respawn interval and sidebar wording. The six positions were not checked by us.
+respawn interval and sidebar wording. The six positions were not checked by us.
 
 The plain sidebar loses the glyph colours that rivals use to identify individual states.
 A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
