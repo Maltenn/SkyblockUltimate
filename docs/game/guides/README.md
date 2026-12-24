@@ -82,7 +82,7 @@ quests need first.
 | Pets: leveling, Kat upgrades, best pets per area (0.28: Pet Growth, Common-only drops) | [pets.md](pets.md) | medium | draft (XP factors and tables, Pet Growth sources, Fann cost per XP, all Kat price groups, Pet Score route, best pet per job, 0.28 drops and George prices; how Pet Growth stacks and the off-skill factor need a recording; Fandom only an old copy, no video, no XP per hour) | 2026-12-23 |
 | Accessories and Magical Power, cheapest path (0.27.3 bag revamp; Magical Power renamed Accessory Power in 0.26.1) | [accessories.md](accessories.md) | high | draft (0.27.3 revamp from alpha notes and item pages, 0.28 accessory moves, slot table to 290, multiplier table, free-accessory list; enrichment value and Rift Prism disputed; no Fandom or video) | 2026-12-19 |
 | Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | | low | todo | |
-| Minions: best setups and upgrades | | medium | todo | |
+| Minions: best setups and upgrades (0.28: seven new minions, hoppers moved to Gold) | [minions.md](minions.md) | medium | draft (68 minions and 798 tiers from the item data, cheapest path to every slot, payback per tier, every boost, fuel and upgrade, all Tier XII sellers, coins per day from two price sources; prices disagree, slot 33 and the Sponge ratio open; crop prices unread; no video, Fandom only an old copy) | 2026-12-24 |
 | Bestiary milestones | | low | todo | |
 | Hoppity's Hunt and the Chocolate Factory | | medium | todo | |
 | Events calendar: what to do at each event | | medium | todo | |
