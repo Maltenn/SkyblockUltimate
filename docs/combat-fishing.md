@@ -4113,6 +4113,39 @@ Check all three chat lines, titles, zone source, names and status lore. Compare 
 the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
 sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.
 
+## Spider's Den relics (world.relics)
+
+Ticks off the 28 relics per profile and leads to the nearest one you miss. On by default in the Spider's Den.
+
+**Quiet until you click a relic.** Before that, a relic within 24 blocks gets a small outline and name when it is in plain
+sight. No card, no beam, nothing through walls. The first relic line on a profile starts the card (found, nearest, finds
+without a place) and marks for the three nearest missing relics, with a beam at the first. They shine through walls within
+48 blocks. After the last relic everything goes away.
+
+**How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
+takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
+list. A place that is ticked already never passes the tick on to its neighbour. "You've already found all the relics!" ticks
+everything. When the game counts more than we saw, the card says how many are not ticked: their marks stay until you click them again.
+
+**Places.** `data/world/spider_relics.csv`, 28 nodes tagged `SPIDER_RELIC` in
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/island_graphs/SPIDER_DEN.json`, commit cf1cf3a7, MIT,
+Copyright (c) 2022 hannibal2 (`spider_relics.LICENSE.txt`), built by `tools/world/build_places.py`. They are blocks to stand on, so a mark is a
+step beside its relic. Compared with Skyblocker's `spidersden/relics.json`: the same 28 relics, each 1 to 3.2 blocks from our place and one 4.1
+(-300, 50, -218 there, -297, 52, -220 here). We do not use that file: it names a wiki under CC BY-NC-SA as its origin.
+
+Settings under `world.relics.`: `markers` (on), `max_markers` (3, 1–28), `beam` (on), `show_found` (off, dim outlines),
+`find_line` (off, a line per find and at the end) and `sound` (off). `/sbu relics` shows the count, `/sbu relics all` and
+`/sbu relics none` correct the list. The command works in the Spider's Den.
+
+Values: `world.relics_found`, `world.relics_total`, `world.relics_left`, `world.relics_unknown` (finds without a place),
+`world.relics_done` and `world.relic_nearest_distance` (one decimal, absent when done). Triggers: `world.relic_found`
+(`index`, 0 without a place, `found`, `total`, `left`, and `x`, `y`, `z` when matched) and `world.relics_all_found` (`total`), once.
+
+**Not verified yet.** No place was checked in the game by us. Record a new relic, a second click and the line after the
+last one, and whether the first or last find adds other lines. Check that eight blocks cover a click from below or above.
+
+**Not done yet.** No walking path between relics.
+
 ## Rift Guide (#401)
 
 `world.rift_guide` is on by default in the Rift. Open the Guide at the Wizard on the

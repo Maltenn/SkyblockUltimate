@@ -3487,6 +3487,30 @@
           "optional": true
         },
         {
+          "id": "relics",
+          "title": "Spider's Den relics",
+          "where": "Spider's Den",
+          "todo": [
+            "Walk past a relic, then click it",
+            "Click the same relic again",
+            "Follow the beam to the next one"
+          ],
+          "judge": [
+            "Before the first click: no card, no beam",
+            "Marker is a step beside the relic",
+            "Card count matches the chat line",
+            "Second click: note the chat line, no change",
+            "Next marker is the nearest missing one"
+          ],
+          "features": [
+            "nav-relics"
+          ],
+          "enable": [
+            "world.relics"
+          ],
+          "optional": true
+        },
+        {
           "id": "arachne_chat",
           "title": "Quiet Arachne chat",
           "where": "Spider's Den, outside Arachne's Sanctuary",

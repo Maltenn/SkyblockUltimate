@@ -1,4 +1,4 @@
-"""Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls.
+"""Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls and Spider's Den relics.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit>
 """
@@ -9,6 +9,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[2] / "features/world/src/main/resources/data/world"
 REPO = "https://github.com/SkyHanniStudios/SkyHanni-REPO"
 SOULS = "constants/EnigmaSouls.json"
+DEN = "constants/island_graphs/SPIDER_DEN.json"
 
 
 def point(text):
@@ -22,6 +23,13 @@ def souls(source):
             if any("," in field for field in fields):
                 raise ValueError(f"A comma does not fit our format: {fields}")
             yield ",".join(fields)
+
+
+def relics(graph):
+    """Path nodes, so each is a block to stand on beside the relic."""
+    nodes = sorted((int(key), node["Position"]) for key, node in graph.items() if "SPIDER_RELIC" in node.get("Tags", ()))
+    for index, (key, position) in enumerate(nodes, 1):
+        yield ",".join(map(str, (index, *point(position), "SKYHANNI_REPO", f"node {key}")))
 
 
 def write(name, path, commit, comment, header, rows):
@@ -40,6 +48,9 @@ def main(folder, commit):
         "Changed: our own format. Zones and names are kept as the Rift Guide has them: they join the two.",
         "Other sources: WIKI (written by hand) and RECORDED (our own). No coordinates: a name only."],
         "zone,name,x,y,z,source,note", souls(read(SOULS)))
+    write("spider_relics", DEN, commit, [
+        "Changed: only the nodes tagged SPIDER_RELIC, numbered. A profile saves these numbers: never change them."],
+        "index,x,y,z,source,note", relics(read(DEN)))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,33 @@
+# SKYHANNI_REPO rows: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/SPIDER_DEN.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (spider_relics.LICENSE.txt).
+# Built by tools/world/build_places.py. Not checked live by us.
+# Changed: only the nodes tagged SPIDER_RELIC, numbered. A profile saves these numbers: never change them.
+index,x,y,z,source,note
+1,-354,86,-215,SKYHANNI_REPO,node 293
+2,-320,70,-273,SKYHANNI_REPO,node 341
+3,-295,37,-271,SKYHANNI_REPO,node 364
+4,-218,58,-305,SKYHANNI_REPO,node 423
+5,-272,100,-178,SKYHANNI_REPO,node 490
+6,-343,123,-253,SKYHANNI_REPO,node 493
+7,-386,89,-224,SKYHANNI_REPO,node 501
+8,-177,136,-296,SKYHANNI_REPO,node 503
+9,-146,83,-336,SKYHANNI_REPO,node 508
+10,-189,80,-347,SKYHANNI_REPO,node 516
+11,-238,51,-240,SKYHANNI_REPO,node 518
+12,-341,89,-223,SKYHANNI_REPO,node 520
+13,-373,89,-243,SKYHANNI_REPO,node 523
+14,-354,74,-286,SKYHANNI_REPO,node 526
+15,-303,71,-317,SKYHANNI_REPO,node 528
+16,-184,51,-253,SKYHANNI_REPO,node 531
+17,-226,70,-315,SKYHANNI_REPO,node 533
+18,-312,58,-249,SKYHANNI_REPO,node 535
+19,-283,49,-235,SKYHANNI_REPO,node 538
+20,-275,64,-274,SKYHANNI_REPO,node 543
+21,-327,50,-238,SKYHANNI_REPO,node 546
+22,-297,52,-220,SKYHANNI_REPO,node 550
+23,-300,51,-255,SKYHANNI_REPO,node 552
+24,-347,65,-204,SKYHANNI_REPO,node 555
+25,-253,57,-278,SKYHANNI_REPO,node 559
+26,-270,48,-292,SKYHANNI_REPO,node 562
+27,-312,69,-250,SKYHANNI_REPO,node 563
+28,-183,68,-284,SKYHANNI_REPO,node 1021

@@ -1906,6 +1906,14 @@ unknown island names. The verified `tab.fairy_souls` supplies overall finds.
 
 The import string and CSV are local formats defined by SBU.
 
+## Spider's Den relics
+
+| Pattern | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.world.relic_found` | observed | SkyHanni SpiderDenRelicPathfinder.kt misc.spider-relic.chat.found, Skyblocker Relics.java · `+10,000 Coins! (2/28 Relics)` gives `found` and `total` |
+| `chat.world.relic_already` | observed | SkyHanni SpiderDenRelicPathfinder.kt misc.spider-relic.chat.duplicate, Skyblocker Relics.java · `You've already found this relic!` |
+| `chat.world.relic_all` | observed | SkyHanni SpiderDenRelicPathfinder.kt misc.spider-relic.chat.duplicate (no test line there) · `You've already found all the relics!` |
+
 ## Hoppity calls and meal egg contents
 
 | Key | Confidence | Source and example |
