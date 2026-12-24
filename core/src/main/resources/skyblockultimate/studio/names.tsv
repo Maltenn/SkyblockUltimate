@@ -1075,6 +1075,7 @@ fishing.volcano_since_known	The start of this state was seen
 fishing.volcano_status	Volcano state
 fishing.wormhole_count	Wormholes seen
 fishing.wormhole_distance	Distance to the nearest wormhole in blocks
+fishing.wormhole_froggles_distance	Distance to the wormhole your Froggles show in blocks
 fishing.wormhole_in	You are in a wormhole
 foraging.anthills_session	Anthills this session
 foraging.attr_cheapest	Cheapest attribute to level up

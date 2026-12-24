@@ -8093,6 +8093,11 @@ Press Enter to fill the draft, read or edit it, then press Enter again to send. 
 cancels. These two keys never send anything. If there's no replacement, the key leaves the token
 in place. When typing a token yourself, cancel with Escape if there's no fill offer.
 
+**A hotspot.** With a rod in hand or a line out within 32 blocks of a hotspot, press the Share key while
+no catch waits: the card shows `x: 18, y: 64, z: -4 | Double Hook +4 Hotspot at Fisher's Hut`, the next
+press sends it. Nothing is offered before you press. `hotspots` turns it off, `hotspot_template` holds the
+text.
+
 Type `!catch` or `!spot` by itself, in either case. An explicit `/pc`, `/gc`, `/ac`
 or `/cc` overrides the destination for that draft. Try `/gc !catch` for guild chat.
 The default spot format works with coordinate waypoints in SBU and Skyblocker.
@@ -8113,7 +8118,7 @@ Safe and on by default. Under `fishing.share_key.`:
 - `catch_template` defaults to `{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}`.
 - `spot_template` defaults to `x: {x}, y: {y}, z: {z} | {area}`.
 
-Both templates use current floored feet coordinates, `{island}`, `{server}` and
+The templates take `{hotspot}` (the bonus of the hotspot near you). Catch and spot use current floored feet coordinates, `{island}`, `{server}` and
 `{area}` (fishing area name, then sidebar area, then island). Append ` {server}` to
 include the server. Catch drafts add `{kind}`, `{creature}` (also fish or item, with
 quantity for stacks), lowercase `{rarity}`, `{category}`, `{double}` (Double Hook
@@ -8134,7 +8139,7 @@ party reports its state before the first share, and both key presses on Hypixel.
 
 ### Not done yet
 
-Lootshare call key and hotspot sharing.
+Lootshare call key.
 
 ## Creature routes (`fishing.creature_routes`)
 
@@ -8347,9 +8352,7 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 
 ### Not in this run
 
-Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
-shares, dust colour on ParticleSent
-and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
+Dust colour on ParticleSent and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 ## Fishing wormholes (`fishing.wormholes`)
 
@@ -8391,18 +8394,19 @@ network and island, merging nearby sightings and keeping up to 64 places.
 omitted within 15 blocks of a live wormhole. The places that come with the mod (see
 Fishing hotspots) then show as **Wormhole may open**, without the one nearest to each of
 your own places within 10 blocks. They are not learned, whatever `learn` says.
-Following the arrows that Froggles show needs text display entities with their
-rotation, which the api does not offer.
+`froggles` (on): the arrows that worn Froggles float around you only give a direction. A beam and a
+line mark the wormhole that lies within about 11 degrees of one: an open ring first, then your own
+places, then the bundled ones. It ends 8 blocks away, or 5 seconds after the last arrow.
 
 Values under `fishing.wormhole_` are `count`, `distance` (nearest whole metres),
-`in` (absent without body capture) and `card`. Triggers use the same prefix.
+`in` (absent without body capture), `froggles_distance` and `card`. Triggers use the same prefix.
 `seen` carries x, y, z and distance once per confirmation after the first five
 seconds. `entered` carries player distance to the centre. `closed` has no fields
 and still fires with `closed_line` off.
 
 ### Not verified yet
 
-Check both islands for disc versus edge particles, range, packet cadence, actual
+Wear Froggles on Lotus Atoll: the beam must stand where the arrow points. Check both islands for disc versus edge particles, range, packet cadence, actual
 radius, confirmation and expiry timing. Check for other Crimson Isle portal packets
 with the same signature, whether bystanders receive the closing line and whether
 spots recur. The bundled places are unchecked too: on the Crimson Isle they mark where
@@ -8413,7 +8417,7 @@ packet observations to validate signatures and timing.
 
 ### Not in this run
 
-Froggles direction needs text display capture. Sharing and columns remain follow-ups.
+Sharing and columns remain follow-ups.
 
 ## Dojo (combat.dojo)
 

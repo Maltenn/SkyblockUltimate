@@ -223,6 +223,18 @@ public interface Mobs {
         return false;
     }
 
+    /** Read texts lying flat within 3 blocks while holding {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchArrows() {
+        return () -> {};
+    }
+
+    /** Flat texts from the latest read, only while someone watches them. */
+    @Experimental
+    default List<FloatingArrow> arrows() {
+        return List.of();
+    }
+
     /** Read items that unnamed stands show inside these vanilla blocks while holding {@link #need()}: stands
      * with nothing but the item on their head. Only items the player can see right now, through air and
      * see-through blocks, are read: never one behind or inside an opaque block. Close to release. */

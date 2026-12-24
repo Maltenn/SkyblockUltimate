@@ -46,6 +46,14 @@ public final class Hotspots implements Feature {
     static final ValueKey<Long> GUESS_DISTANCE = ValueKey.of("fishing.hotspot_guess_distance", Long.class);
     static final ValueKey<String> SOURCE = ValueKey.of("fishing.hotspot_guess_source", String.class);
     static final ValueKey<HotspotCards.Card> CARD = ValueKey.of("fishing.hotspot_card", HotspotCards.Card.class);
+    /** A hotspot near enough to be the one the player means, while fishing or with a rod in hand. */
+    record Place(String bonus, Vec3 position) {
+        String name() {
+            return bonus.equals("Hotspot") ? bonus : bonus + " Hotspot";
+        }
+    }
+    static final ValueKey<Place> PLACE = ValueKey.of("fishing.hotspot_place", Place.class);
+    private static final double SHARE_BLOCKS = 32;
     static final Id GONE = Id.of("fishing.hotspot_gone");
     static final Id SEEN = Id.of("fishing.hotspot_seen");
     static final Id ENTERED = Id.of("fishing.hotspot_entered");
@@ -72,6 +80,7 @@ public final class Hotspots implements Feature {
     private ValuePublisher<String> bonus, stat, nearest, source;
     private ValuePublisher<Boolean> in;
     private ValuePublisher<HotspotCards.Card> card;
+    private ValuePublisher<Place> place;
 
     private HotspotRead read;
     private HotspotSpots learned;
@@ -118,6 +127,7 @@ public final class Hotspots implements Feature {
         guessDistance = ctx.own(values.publish(GUESS_DISTANCE));
         source = ctx.own(values.publish(SOURCE));
         card = ctx.own(values.publish(CARD));
+        place = ctx.own(values.publish(PLACE));
         ctx.own((Subscription) this::closeWatches);
         reset();
         configure();
@@ -181,6 +191,7 @@ public final class Hotspots implements Feature {
         guessDistance.clear();
         source.clear();
         card.clear();
+        place.clear();
         draw(false);
         demand(clock.millis());
     }
@@ -384,6 +395,9 @@ public final class Hotspots implements Feature {
             nearest.set(closest.bonus.label());
             distance.set(metres(closest.position));
         }
+        Spot meant = inside == null ? closest : inside;
+        if (meant == null || !rod && now >= fishingUntil || player.distanceTo(meant.position) > SHARE_BLOCKS) place.clear();
+        else place.set(new Place(meant.bonus.label(), meant.position));
         if (guess == null) {
             source.clear();
             guessDistance.clear();
