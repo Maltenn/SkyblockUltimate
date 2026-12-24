@@ -178,7 +178,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public void invalidate(Id widget) {
         Slot slot = slots.get(widget);
         if (slot != null) {
-            slot.dirty = true;
+            slot.redo();
             slot.previewDirty = true;
         }
     }
@@ -248,7 +248,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public void setTheme(Theme value) {
         theme = Objects.requireNonNull(value);
         for (Slot slot : order) {
-            slot.dirty = true;
+            slot.redo();
             slot.previewDirty = true;
         }
     }
@@ -285,7 +285,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         expanded = value;
         for (Slot slot : order) {
-            if (slot.readsExpanded) slot.dirty = true;
+            if (slot.readsExpanded) slot.redo();
             slot.restretch();
         }
         placementsDirty = true;
@@ -332,7 +332,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         focus = next;
         for (Slot slot : order) {
-            slot.dirty = true;
+            slot.redo();
         }
         placementsDirty = true;
     }
@@ -367,7 +367,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Slot after = widget == null ? null : slots.get(widget);
         for (Slot slot : new Slot[] {before, after}) {
             if (slot != null) {
-                slot.dirty = true;
+                slot.redo();
                 slot.activeAt = now(); // leaving the pointer keeps it a moment, like any change
             }
         }
@@ -383,7 +383,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (chatOpen == open) return;
         chatOpen = open;
         for (Slot slot : order) {
-            if (slot.readsChatOpen) slot.dirty = true;
+            if (slot.readsChatOpen) slot.redo();
         }
     }
 
@@ -417,7 +417,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         } catch (RuntimeException | LinkageError | AssertionError e) {
             errors.report(widget, "handling a click on a HUD widget", e);
         }
-        slot.dirty = true;
+        slot.redo();
         slot.activeAt = now();
         return true;
     }
@@ -447,7 +447,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public void preview(Set<Id> widgets) {
         previewing = Set.copyOf(widgets);
         for (Slot slot : order) {
-            slot.dirty = true;
+            slot.redo();
         }
         wake(previewing); // the showcased cards, as if their values had just changed
     }
@@ -540,14 +540,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public void frame(Painter painter, HudSpace space, Map<VanillaElement, Rect> vanillaGui, Id context) {
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
+            if (slot.off) {
+                continue; // no space, no turn and nothing to draw, whatever its values do
+            }
             if (slot.dirty) {
-                slot.rebuild(context);
+                slot.rebuild();
             }
             // A card going idle or waking frees or takes its place, so a stack closes the gap.
             boolean awake = awake(slot);
             if (awake != slot.placedAwake) {
                 slot.placedAwake = awake;
-                placementsDirty = true;
+                if (slot.size.width() != 0 && slot.size.height() != 0) { // an empty card never takes a place
+                    placementsDirty = true;
+                }
             }
         }
         if (placementsDirty || layoutRevision != layout.revision() || !space.equals(lastSpace)
@@ -575,6 +580,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** Draws one widget with its enter, exit and glide motion. */
     private void animated(Slot slot, Painter painter, HudSpace space) {
+        if (slot.off && slot.presence == null) {
+            return; // it has not been on screen
+        }
         boolean present = slot.visible && !slot.drawList.isEmpty();
         boolean want = present && awake(slot);
         if (slot.presence == null) {
@@ -752,7 +760,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             entries.put(slot.widget.id(), entry);
             if (!entry.style().equals(slot.style)) {
                 slot.style = entry.style();
-                slot.rebuild(context);
+                slot.redo();
+            }
+            // The held layer goes by a card's warnings, so while it shows every card is built.
+            boolean wasOff = slot.off;
+            slot.off = entry.hidden() && !held && !focused(slot);
+            if (slot.dirty && !slot.off) {
+                slot.returning = wasOff;
+                slot.rebuild();
+                slot.returning = false;
             }
             sizes.put(slot.widget.id(), slot.size);
             if (entry.hidden() && !focused(slot) || slot.size.width() == 0 || slot.size.height() == 0) {
@@ -1171,7 +1187,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float stretch;
         /** The last content, recorded again when the stack width changes. */
         Element content = Element.EMPTY;
+        /** Its content must be built again. */
         boolean dirty = true;
+        /** It must also be recorded again when the content turns out the same: the theme, folding or style changed. */
+        boolean stale = true;
+        /** Switched off by the player or by default. It is not built again until it can be seen. */
+        boolean off;
+        /** It is built for the first time since it was off. */
+        boolean returning;
+        /** UI time of the last change of a value it reads. */
+        double touchedAt = Double.NEGATIVE_INFINITY;
         boolean previewDirty = true;
         boolean visible;
         float drawX;
@@ -1201,6 +1226,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             this.settledAt = returning && clock != null ? now() + SETTLE_SECONDS * 1000.0 : Double.NEGATIVE_INFINITY;
         }
 
+        /** Builds and records it again at the next frame, whatever its content says. */
+        void redo() {
+            dirty = true;
+            stale = true;
+        }
+
         /** A change of what the card shows, unless it is only being filled again after an island change. */
         void changed() {
             if (now() >= settledAt) {
@@ -1208,7 +1239,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
         }
 
-        void rebuild(Id context) {
+        void rebuild() {
             dirty = false;
             readsChatOpen = false;
             readsExpanded = false;
@@ -1285,21 +1316,31 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // first gain); one with a signal shows only while it is true (round 4: an idle player
             // sees an empty HUD even as island cards fill in).
             if (wasEmpty && !(element instanceof Element.Empty) && widget.happening() == null) {
-                changed();
+                if (!returning) {
+                    changed();
+                } else if (touchedAt >= settledAt) {
+                    activeAt = Math.max(activeAt, touchedAt); // it filled in while it was off
+                }
             }
+            Element next = styled(element, style);
+            if (!stale && next.equals(content)) {
+                return; // a value changed, but not what the card says
+            }
+            stale = false;
             Size before = natural;
             if (clock != null && !drawList.isEmpty()) {
                 DrawList swap = ghostList;
                 ghostList = drawList;
                 drawList = swap;
             }
-            content = styled(element, style);
+            content = next;
             try {
                 record(drawList);
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(widget.id(), "laying out HUD widget", e);
                 content = Element.EMPTY;
                 record(drawList);
+                stale = true;
             }
             if (!natural.equals(before)) {
                 placementsDirty = true;
@@ -1391,6 +1432,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     boolean[] had = {known};
                     dependencies.put(id, values.observe(id, v -> {
                         dirty = true;
+                        touchedAt = now();
                         if (wakes && had[0]) {
                             changed();
                         }

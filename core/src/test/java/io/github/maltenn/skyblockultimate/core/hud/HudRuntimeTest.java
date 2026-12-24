@@ -676,6 +676,79 @@ class HudRuntimeTest {
     }
 
     @Test
+    void aSwitchedOffCardIsNotBuiltUntilItCanBeSeen() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        var purse = values.publish(PURSE);
+        purse.set(1L);
+        Id id = Id.of("test.off");
+        hud.add(HudWidget.builder(id.value()).hiddenByDefault()
+                .content(v -> Element.text("Purse " + v.get(PURSE).orElse(0L))).build());
+        run(hud, clock, space, 20_000);
+        long builds = hud.builds();
+        for (long i = 2; i < 10; i++) {
+            purse.set(i);
+            run(hud, clock, space, 200);
+        }
+        assertEquals(builds, hud.builds());
+        assertTrue(hud.drawnRects().isEmpty());
+
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        run(hud, clock, space, 500);
+        assertEquals("Purse 9", hud.text(id));
+        assertTrue(hud.drawnRects().containsKey(id), "its value changed a moment ago");
+        run(hud, clock, space, 12_000);
+        assertTrue(hud.drawnRects().isEmpty(), "and it goes idle like any card");
+
+        layout.put(null, id, hud.defaultLayout(id));
+        run(hud, clock, space, 500);
+        purse.set(50L);
+        run(hud, clock, space, 12_000);
+        layout.put(null, id, hud.defaultLayout(id).withHidden(false));
+        run(hud, clock, space, 500);
+        assertTrue(hud.drawnRects().isEmpty(), "switching it on is not a change of its values");
+        assertEquals("Purse 50", hud.text(id));
+    }
+
+    @Test
+    void aValueThatChangesNothingOnTheCardKeepsItsDrawing() {
+        int[] measured = {0};
+        var fixed = new FixedWidthMeasurer();
+        var measurer = new io.github.maltenn.skyblockultimate.core.ui.TextMeasurer() {
+            @Override
+            public float width(String text, io.github.maltenn.skyblockultimate.core.ui.TextStyle style) {
+                measured[0]++;
+                return fixed.width(text, style);
+            }
+
+            @Override
+            public float lineHeight() {
+                return fixed.lineHeight();
+            }
+        };
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        hud = new HudRuntime(values, layout, measurer, Themes.VANILLA, (owner, during, error) -> errors.add(during), thread);
+        var purse = values.publish(PURSE);
+        purse.set(1_000L);
+        hud.add(HudWidget.builder("test.rounded")
+                .content(v -> Element.text("Purse " + v.get(PURSE).orElse(0L) / 1000 + "k")).build());
+        frame(null);
+        int once = measured[0];
+        purse.set(1_500L);
+        frame(null);
+        assertEquals(once, measured[0]);
+        hud.setTheme(Themes.MODERN); // a new look draws the same words again
+        frame(null);
+        assertTrue(measured[0] > once);
+        once = measured[0];
+        purse.set(2_000L);
+        frame(null);
+        assertTrue(measured[0] > once);
+        assertEquals("Purse 2k", hud.text(Id.of("test.rounded")));
+    }
+
+    @Test
     void focusStacksOnlyTheFocusedCardsInOneColumnWithEveryLine() {
         io.github.maltenn.skyblockultimate.api.ui.Element[] rows = new io.github.maltenn.skyblockultimate.api.ui.Element[6];
         for (int i = 0; i < rows.length; i++) {

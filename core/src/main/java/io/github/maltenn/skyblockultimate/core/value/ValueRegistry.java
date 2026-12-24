@@ -98,9 +98,11 @@ public final class ValueRegistry implements Values {
         Slot<T> slot = slot(key);
         Consumer<? super Optional<T>> guarded = guard.guard("observing " + key.id(), observer);
         slot.observers.add(guarded);
+        slot.snapshot = null;
         return () -> {
             clientThread.check("Subscription.close");
             if (slot.observers.remove(guarded)) {
+                slot.snapshot = null;
                 dropIfUnused(slot);
             }
         };
@@ -158,6 +160,8 @@ public final class ValueRegistry implements Values {
     private final class Slot<T> {
         final ValueKey<T> key;
         final List<Consumer<? super Optional<T>>> observers = new ArrayList<>();
+        /** The observers to call, or null after a change: a value changes far more often than its observers do. */
+        List<Consumer<? super Optional<T>>> snapshot;
         T current;
         boolean published;
 
@@ -171,8 +175,12 @@ public final class ValueRegistry implements Values {
             }
             current = value;
             Optional<T> now = Optional.ofNullable(value);
-            for (Consumer<? super Optional<T>> observer : List.copyOf(observers)) {
-                observer.accept(now);
+            if (snapshot == null) {
+                snapshot = List.copyOf(observers);
+            }
+            List<Consumer<? super Optional<T>>> called = snapshot;
+            for (int i = 0; i < called.size(); i++) {
+                called.get(i).accept(now);
             }
             List<Consumer<? super Optional<Object>>> untyped = byId.get(key.id());
             if (untyped != null) {

@@ -122,13 +122,29 @@ public final class ElementLayout {
     /** True when the element shows a {@code warning} value anywhere inside it. */
     public static boolean warns(Element e) {
         return switch (e) {
-            case Element.Text t -> t.spans().stream().anyMatch(span -> ThemeTokens.WARNING.equals(span.color()));
+            case Element.Text t -> {
+                for (int i = 0; i < t.spans().size(); i++) {
+                    if (ThemeTokens.WARNING.equals(t.spans().get(i).color())) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
             case Element.Box b -> warns(b.child());
             case Element.Flex f -> warns(f.child());
-            case Element.Flow f -> f.children().stream().anyMatch(ElementLayout::warns);
-            case Element.Stack s -> s.children().stream().anyMatch(ElementLayout::warns);
+            case Element.Flow f -> anyWarns(f.children());
+            case Element.Stack s -> anyWarns(s.children());
             default -> false;
         };
+    }
+
+    private static boolean anyWarns(List<Element> children) {
+        for (int i = 0; i < children.size(); i++) {
+            if (warns(children.get(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
