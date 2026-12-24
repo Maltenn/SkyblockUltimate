@@ -51,12 +51,17 @@ area_boss.dragon_state	Dragon state
 area_boss.next	Next area boss
 area_boss.protector_stage	End Stone Protector stage
 auctions.happening	There is auction news
-auctions.last_outbid_by	Who outbid you last
+auctions.last_outbid_by	Coins you were outbid by last
 auctions.last_outbid_item	Last item you were outbid on
 auctions.leading	Auctions you lead
+auctions.listings	Your running auctions
 auctions.next_end_seconds	Time until your next auction ends
-auctions.outbid	Auctions you are outbid on
-auctions.sold_coins	Coins to collect
+auctions.outbid	Times you were outbid this session
+auctions.sold_coins	Coins from auctions sold this session
+bank.interest_expected	Expected bank interest
+bank.interest_last	Last bank interest
+bank.interest_seconds	Time until bank interest
+bank.interest_total	Bank interest earned
 away.kick_count	Kicks this session
 away.kick_seconds	Time until you are kicked
 away.kind	Where you are while away
@@ -2959,6 +2964,8 @@ zealots.since_eye	Zealots since the last eye
 !area_boss.spawning	An area boss spawns soon
 !auction.collected	You collect the coins of an auction
 !auction.ending_soon	An auction with your bid ends soon
+!auction.listing_ended	The time of your auction runs out
+!bank.interest	The bank pays you interest
 !bestiary.near	A Bestiary tier is almost reached
 !bestiary.tier_up	A Bestiary tier is reached
 !bits.drain_before_cookie	Your bits run out before your Booster Cookie

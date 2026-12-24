@@ -908,9 +908,33 @@ the card and [rules](customization.md). Use Hypixel's original CLICK to return t
 
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
 can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
+A long countdown (`1d 3h`) shows whole hours or days only, so the real end is up to that much later: such a bid
+carries a `~`, stays until the latest possible end, and its reminder says `ends within 1h 01m`. Open Your Bids
+in the last day for the exact time.
 Without a known end they age out after fourteen days. The leading reminder is saved with
 the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
 await live verification.
+
+**Your own auctions.** Hypixel says when an auction sells, not when its time runs out. Manage Auctions is
+remembered per profile with every listing on its own, also two of one name. When the time of one is up, a small
+notice says so once, also at the next login, and `auction.listing_ended` fires. It never comes early: with a rough
+countdown it waits for the latest end. A sale in chat takes the listing out. An auction you cancel stays known
+until you open Manage Auctions again. The notice does not say unsold, since it may have sold while you were away.
+
+## Bank interest
+
+`everyday.bank_interest`. The card (hidden, add it in the HUD editor) shows the time to the next interest, the
+amount Hypixel expects from the tab list, and what was paid so far on this profile. Interest is paid as a season of
+three SkyBlock months begins, every 31 hours: in the 2026-12-14 recording the tab list changed to `14 Hours` as
+Winter 18th began, exactly 15 hours before Early Spring 1st. The countdown therefore works without the tab widget.
+**Remind me to deposit** (off by default) gives one small notice 10 minutes before, with at least 1M in the purse.
+Values are `bank.interest_seconds`, `bank.interest_expected`, `bank.interest_last` and `bank.interest_total`.
+The trigger `bank.interest` carries `coins`, `account` (`personal` or `co-op`) and `away`.
+
+Coins per hour leaves bank transfers out: a deposit or withdrawal in chat is paired with the purse change of the
+same size within five seconds, whichever comes first. Shortened amounts (`56.2M`) match within a tenth of their unit.
+
+Not verified live: a transfer from start to end, and the interest line at the start of a season.
 
 ## Copy chat (286)
 

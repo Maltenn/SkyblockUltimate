@@ -227,7 +227,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt, Harvest Feast, Year of the Seal, Witch and Pig); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [My profit](everyday.md#my-profit) | Chosen pickups and sacks, value before tax and active hourly rate. Click to cycle matching lists | `everyday.custom_profit` with `trackers`, hidden by default |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
-| Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
+| Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins`. Bank transfers do not count |
+| [Bank interest](everyday.md#bank-interest) | Time to the next interest, the expected amount and what was paid. Off by default: add it in the editor | `everyday.bank_interest` with `.remind` (off), `.remind_minutes` 10, `.min_purse` 1000000 |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
@@ -329,7 +330,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Shortcut wheel | [Bind in Controls and edit with `/sbu radial`](everyday.md#shortcut-wheel-everydayradial) | `everyday.radial.enabled`, `.slices`, `.click_select` |
 | Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
-| [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
+| [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, own auctions that ran out and leading reminders | `everyday.auctions.outbid`, `.sold` (includes auctions that ran out), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Matriarch](combat-fishing.md#matriarch-combatmatriarch) | Heavy Pearl piles and route in the Belly, when pearls are ready again | `combat.matriarch.enabled`, `.outline`, `.route`, `.near`, `.done_title`, `.sound`, `.lair_line`, `.ready_line`, `.death_cooldown_minutes`, `.pearl_textures` |
 | [Atoms](combat-fishing.md#atoms-combatatoms) | Mystic Marsh outlines, harvest labels and merge guide | `combat.atoms.enabled`, `.tool_only`, `.exe`, `.wai`, `.zee`, `.labels`, `.labels_gives`, `.pair`, `.color_exe`, `.color_wai`, `.color_zee` |
@@ -915,7 +916,8 @@ something, `trade.unpriced` and `trade.changed_seconds` since their last change.
 Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
 active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
-gross sales once, even if you collect the coins later.
+gross sales once, even if you collect the coins later. `auctions.listings` counts your running auctions
+as of the last look at Manage Auctions.
 
 [Low air](combat-fishing.md#low-air) publishes `fishing.air_seconds` (whole seconds while
 measurable) and `fishing.low_air` (boolean). Its `fishing.low_air` trigger carries `seconds`
@@ -2001,8 +2003,8 @@ Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,
-`seconds`, `leading`), `auction.sold` (`item`, `buyer`, `coins`) and `auction.collected`
-(`item`, `coins`). Names omit ranks.
+`seconds`, `leading`), `auction.sold` (`item`, `buyer`, `coins`), `auction.listing_ended` (`item`, `price`)
+and `auction.collected` (`item`, `coins`). Names omit ranks.
 
 Sack triggers (#260) work in all chat modes and below the chat threshold.
 - `sacks.changed` fires once per summary or merged batch with whole counts `added`, `removed`,
