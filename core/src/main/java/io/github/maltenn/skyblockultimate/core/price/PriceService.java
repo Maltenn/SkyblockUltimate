@@ -101,6 +101,7 @@ public final class PriceService implements Prices {
                         Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,
                         LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
                 .orElse(null);
+        if (lowestBin != null) lowestBin.published(PriceTables::published);
         averages = lowestBinSource
                 .map(source -> new PriceFeed<>("BIN averages", source.uri().resolve(AVERAGES_FILE), source.fetcher(),
                         PriceTables::averages, Map.<String, double[]>of(), cacheDir.resolve(AVERAGES_FILE), background,

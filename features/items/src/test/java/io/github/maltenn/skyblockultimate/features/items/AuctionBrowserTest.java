@@ -68,7 +68,7 @@ class AuctionBrowserTest {
         assertFalse(show(1, "A", 100).contains("Browser"));
         game.prices().lowestBin("A", 900);
         assertTrue(show(2, "B", 200).contains("Browser"));
-        now = now.plusSeconds(7201);
+        now = now.plusSeconds(12 * 3600 + 1);
         assertFalse(show(3, "C", 300).contains("Browser"));
         assertTrue(game.session().values().get(ValueKey.of("items.ah_browser_best", String.class)).isEmpty());
     }

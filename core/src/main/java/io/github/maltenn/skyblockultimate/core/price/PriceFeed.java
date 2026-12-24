@@ -18,6 +18,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /**
  * One price file that is downloaded on a background executor at a fixed interval, kept in a disk
@@ -50,6 +51,16 @@ final class PriceFeed<T> {
     private boolean cacheLoaded;
     private Runnable beforeCache = () -> {};
     private BiConsumer<T, Instant> onDownload = (data, when) -> {};
+    private Function<byte[], Optional<Instant>> published = body -> Optional.empty();
+
+    /** Reads when the source made the file, so {@link #updated} is the age of the prices, not of the download. */
+    void published(Function<byte[], Optional<Instant>> reader) {
+        published = reader;
+    }
+
+    private Instant made(byte[] body, Instant received) {
+        return published.apply(body).filter(when -> when.isBefore(received)).orElse(received);
+    }
 
     /** Both hooks run in the feed's serialized background jobs, before notifying client listeners. */
     void sampling(Runnable load, BiConsumer<T, Instant> sample) {
@@ -107,7 +118,9 @@ final class PriceFeed<T> {
     }
 
     String status() {
-        return name + ": " + lastResult;
+        Instant made = snapshot.updated();
+        long minutes = made == null ? 0 : Duration.between(made, clock.instant()).toMinutes();
+        return name + ": " + lastResult + (minutes < 60 ? "" : ", prices " + minutes / 60 + "h old");
     }
 
     private void run(Runnable task, Refresh due) {
@@ -151,7 +164,7 @@ final class PriceFeed<T> {
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
                 schedule = new Refresh(due.isAfter(now) ? due : now, false, false);
-                install(parsed.get(), written);
+                install(parsed.get(), made(cached.get(), written));
                 return;
             }
             lastResult = "no cached copy";
@@ -168,7 +181,7 @@ final class PriceFeed<T> {
             T fresh = parser.parse(response.body());
             onDownload.accept(fresh, now);
             schedule = new Refresh(now.plus(interval), false, false);
-            install(fresh, now);
+            install(fresh, made(response.body(), now));
             lastResult = "updated at " + now;
             try {
                 AtomicFiles.write(cacheFile, response.body());

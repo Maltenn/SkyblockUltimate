@@ -146,7 +146,7 @@ public interface Prices {
     @Experimental
     record Refresh(Instant next, boolean downloading, boolean failed) {}
 
-    /** When lowest BIN prices were last refreshed. */
+    /** When the lowest BIN prices were read from the Auction House, which can be hours before our download. */
     Optional<Instant> lowestBinUpdated();
 
     /** Latest depth if known. A quick lookup, safe on the client thread; copies at most a few hundred points. */

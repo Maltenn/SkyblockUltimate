@@ -31,7 +31,7 @@ public final class AuctionCompare implements Feature {
     public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own", true).more();
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
-    public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 2, 1, 48);
+    public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 12, 1, 48);
 
     private enum Screen { BROWSER, VIEW, CONFIRM, OWN, NONE }
     record Quote(AuctionListing listing, FairPrice.Verdict verdict, OptionalDouble estimate) {}
@@ -402,6 +402,7 @@ public final class AuctionCompare implements Feature {
             if (deal.verdict().uncertain()) rows.add(Ui.hint(deal.verdict().reason()));
         }
         if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Prices missing update time"));
+        FairPrice.ageNote(prices, clock.instant()).ifPresent(note -> rows.add(Ui.hint(note)));
         return Ui.card(Ui.header(null, "Auctions", Ui.value(low + " cheap · " + high + " over", Tone.NEUTRAL)), rows);
     }
 
@@ -427,6 +428,7 @@ public final class AuctionCompare implements Feature {
         if (v.basis().equals("npc")) rows.add(Ui.row("NPC", Format.coins(v.reference())));
         if (!v.reason().isEmpty()) rows.add(Ui.hint(v.reason()));
         if (prices.lowestBinUpdated().isEmpty()) rows.add(Ui.hint("Prices missing update time"));
+        FairPrice.ageNote(prices, clock.instant()).ifPresent(note -> rows.add(Ui.hint(note)));
         String label = switch (v.level()) {
             case STEAL -> "Steal";
             case CHEAP -> "Cheap";

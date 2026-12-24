@@ -60,6 +60,14 @@ class PriceServiceTest {
     }
 
     @Test
+    void readsWhenTheFileWasMade() {
+        assertEquals(Optional.of(Instant.ofEpochMilli(1)), PriceTables.published(LOWEST_BIN.getBytes(StandardCharsets.UTF_8)));
+        for (String none : List.of("{\"HYPERION\":1}", "{\"updated\":\"soon\"}", "[]", "x")) {
+            assertEquals(Optional.empty(), PriceTables.published(none.getBytes(StandardCharsets.UTF_8)), none);
+        }
+    }
+
+    @Test
     void tablesParse() throws DataFormatException {
         Map<String, double[]> bazaar = PriceTables.bazaar(BAZAAR.getBytes(StandardCharsets.UTF_8));
         assertEquals(2, bazaar.size());

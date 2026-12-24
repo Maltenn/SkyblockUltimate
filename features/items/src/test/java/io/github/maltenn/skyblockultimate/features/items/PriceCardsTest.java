@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,11 +21,12 @@ class PriceCardsTest {
     private final FixedPrices prices = new FixedPrices();
     private Settings settings;
     private PriceCards cards;
+    private Instant now = Instant.EPOCH;
 
     @BeforeEach
     void start(@TempDir Path folder) throws Exception {
         settings = ReplayHarness.withServices(folder, InstantSource.system()).kernel().services().get(Settings.class);
-        cards = new PriceCards(prices, settings);
+        cards = new PriceCards(prices, settings, () -> now);
     }
 
     private static SkyblockItem item(String json, int count) {
@@ -55,6 +57,17 @@ class PriceCardsTest {
         prices.npc("DIRT", 1);
         assertEquals("NPC sell", cards.card(item("{\"id\":\"DIRT\"}", 1)).orElseThrow().label());
         assertTrue(cards.card(item("{\"id\":\"UNKNOWN\"}", 1)).isEmpty());
+    }
+
+    @Test
+    void oldAuctionPricesSaySo() {
+        prices.lowestBin("WOLF", 100).binUpdated(Instant.EPOCH).npc("DIRT", 1);
+        now = Instant.EPOCH.plusSeconds(3_599);
+        assertEquals(List.of(), cards.card(item("{\"id\":\"WOLF\"}", 1)).orElseThrow().notes());
+        now = Instant.EPOCH.plusSeconds(5 * 3_600);
+        cards.refresh();
+        assertEquals(List.of("Auction prices 5h old"), cards.card(item("{\"id\":\"WOLF\"}", 1)).orElseThrow().notes());
+        assertEquals(List.of(), cards.card(item("{\"id\":\"DIRT\"}", 1)).orElseThrow().notes());
     }
 
     @Test

@@ -7,10 +7,12 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Optional;
 
 /** Parsers for the price files: immutable maps from key to coins, any thread may read them. */
 public final class PriceTables {
@@ -85,6 +87,17 @@ public final class PriceTables {
             }
         }
         return Map.copyOf(prices);
+    }
+
+    /** When the price job made this file: its {@code updated} field in epoch milliseconds, if it has one. */
+    static Optional<Instant> published(byte[] json) {
+        try {
+            JsonElement updated = object(json, "prices").get("updated");
+            return updated != null && updated.isJsonPrimitive() && updated.getAsJsonPrimitive().isNumber()
+                    && updated.getAsLong() > 0 ? Optional.of(Instant.ofEpochMilli(updated.getAsLong())) : Optional.empty();
+        } catch (DataFormatException | NumberFormatException e) {
+            return Optional.empty();
+        }
     }
 
     /**
