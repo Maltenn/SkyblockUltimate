@@ -535,8 +535,12 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
             Action::Conflict { file, .. } => report.conflicts.push(file.clone()),
         }
     }
-    game.apply(&plan, state.fetcher.as_ref(), &mut |done, total| progress("Downloading", done, total))
+    let managed = game
+        .apply(&plan, state.fetcher.as_ref(), &mut |done, total| progress("Downloading", done, total))
         .map_err(|e| e.to_string())?;
+    if target == TargetKind::Own {
+        game.mark_complete(&manifest.minecraft, &manifest.fabric_loader, &managed);
+    }
     {
         let mut s = state.settings.lock().unwrap();
         s.last_serial = s.last_serial.max(manifest.serial);
@@ -553,10 +557,18 @@ struct GameExit {
     diagnosis: Option<sbu_launcher_core::crash::Diagnosis>,
 }
 
-/// Own mode: install or update, then start the game. Returns the process id; `game-exit` follows
-/// when it stops, with what went wrong if it crashed.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Started {
+    pid: u32,
+    /// Why the update did not arrive, when the game was started with what was already installed.
+    not_updated: Option<String>,
+}
+
+/// Own mode: install or update, then start the game; an update that fails does not keep a whole installed game
+/// from starting. `game-exit` follows when it stops, with what went wrong if it crashed.
 #[tauri::command]
-async fn play(app: tauri::AppHandle) -> Result<u32, String> {
+async fn play(app: tauri::AppHandle) -> Result<Started, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let _work = state.work()?;
@@ -570,7 +582,19 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
             std::thread::sleep(Duration::from_millis(100));
         }
         let account = account_for_play(&app)?;
-        install_blocking(&app)?;
+        let not_updated = match install_blocking(&app) {
+            Ok(_) => None,
+            Err(why) => {
+                let progress = |step: &str, done: usize, total: usize| {
+                    let _ = app.emit("install-progress", Progress { step: step.into(), done, total });
+                };
+                let Some(installed) = own::prepare_installed(&paths, state.fetcher.as_ref(), &progress) else {
+                    return Err(why);
+                };
+                *state.prepared.lock().unwrap() = Some(installed);
+                Some(why)
+            }
+        };
         let settings = state.settings.lock().unwrap().clone();
         let extra = sbu_launcher_core::launch::parse_jvm_args(&settings.jvm_args)
             .map_err(|e| format!("Java arguments (Settings): {e}"))?;
@@ -610,7 +634,7 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
                 });
             }
         }
-        Ok(pid)
+        Ok(Started { pid, not_updated })
     })
     .await
     .map_err(|e| e.to_string())?

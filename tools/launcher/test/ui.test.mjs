@@ -57,7 +57,7 @@ function backend(given) {
       if (b.running) throw "The game is already running.";
       if (!b.account) throw "Sign in first.";
       b.running = true;
-      return 42;
+      return { pid: 42, notUpdated: b.notUpdated ?? null };
     },
     stop_game: () => null, open_log: () => null, open_folder: () => null,
     styles: () => structuredClone(b.styles),
@@ -235,6 +235,13 @@ ui("an older answer does not undo a newer one", {}, async ({ page, text, emit, s
   await page.evaluate(() => { window.backend.account = { name: "Old", kind: "microsoft" }; window.backend.oldAnswer(); });
   await settle();
   assert.equal(await text("#account-name"), "Not signed in");
+});
+
+ui("an update that did not arrive is told, and the game runs", { notUpdated: "sodium: Can't reach cdn.modrinth.com. Check your internet connection and try again. (dns)" }, async ({ page, text, settle }) => {
+  await page.click("#play");
+  await settle();
+  assert.equal(await text("#play-label"), "Stop");
+  assert.match(await text("#result"), /^Playing without the update\. sodium: Can't reach cdn\.modrinth\.com/);
 });
 
 ui("a second click while the browser is open asks for the same page again", { account: null, hold: { sign_in_microsoft: true } }, async ({ page, text, count, go, settle }) => {

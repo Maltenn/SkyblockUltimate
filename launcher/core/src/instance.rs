@@ -28,6 +28,18 @@ const STATE_FILE: &str = "managed.json";
 /// jars are ours, and old ones would stay beside the new.
 const STATE_COPY: &str = "managed.json.bak";
 
+/// The last set that was put in place completely, and the game it is for.
+const COMPLETE_FILE: &str = "complete.json";
+
+/// A whole set of ours in `mods/`: what the game can start with when an update did not arrive.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Complete {
+    pub minecraft: String,
+    pub fabric_loader: String,
+    files: BTreeMap<String, ManagedFile>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct Managed {
     /// Manifest serial last applied here (rollback protection is per install).
@@ -126,6 +138,31 @@ impl GameDir {
         let bytes = serde_json::to_vec_pretty(managed).unwrap();
         write_atomic(&path, &bytes)?;
         write_atomic(&dir.join(STATE_COPY), &bytes)
+    }
+
+    /// Notes that `managed`, just applied without an error, is a whole set for this game. Best effort:
+    /// without the note a later update that fails keeps the game from starting.
+    pub fn mark_complete(&self, minecraft: &str, fabric_loader: &str, managed: &Managed) {
+        let complete =
+            Complete { minecraft: minecraft.into(), fabric_loader: fabric_loader.into(), files: managed.files.clone() };
+        let path = self.root.join(STATE_DIR).join(COMPLETE_FILE);
+        let bytes = serde_json::to_vec_pretty(&complete).unwrap();
+        if fs::read(&path).ok().as_deref() != Some(&bytes) {
+            let _ = files::write_atomic(&path, &bytes);
+        }
+    }
+
+    /// The set noted last, if it is still what lies in `mods/`: every jar unchanged, and none of ours
+    /// from another set beside it.
+    pub fn complete(&self) -> Option<Complete> {
+        let bytes = fs::read(self.root.join(STATE_DIR).join(COMPLETE_FILE)).ok()?;
+        let complete: Complete = serde_json::from_slice(&bytes).ok()?;
+        let whole = !complete.files.is_empty()
+            && self.managed().ok()?.files == complete.files
+            && complete.files.iter().all(|(name, f)| {
+                fs::read(self.mods().join(name)).is_ok_and(|jar| sha512_hex(&jar).eq_ignore_ascii_case(&f.sha512))
+            });
+        whole.then_some(complete)
     }
 
     /// Compares what is on disk with what the selection wants. Reads files, writes nothing.

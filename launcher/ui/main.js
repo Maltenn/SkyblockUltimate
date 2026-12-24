@@ -495,11 +495,12 @@ $("play").addEventListener("click", async () => {
       if (r.conflicts.length) lines.push(skipped(r));
       show(lines.join("\n"), "good");
     } else {
-      await invoke("play");
+      const { notUpdated } = await invoke("play");
       if (exits === before) { // else it is gone already, and game-exit said why
         running = true;
         startedAt = Date.now();
-        show("Playing", "good");
+        if (notUpdated) show(`Playing without the update. ${plain(notUpdated)}`);
+        else show("Playing", "good");
       }
     }
   } catch (e) {

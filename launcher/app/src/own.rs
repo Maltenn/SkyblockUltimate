@@ -7,6 +7,7 @@ use sbu_launcher_core::auth::Account;
 use sbu_launcher_core::fetch::Fetcher;
 use sbu_launcher_core::files::{self, GameLock};
 use sbu_launcher_core::hash::sha1_hex;
+use sbu_launcher_core::instance::GameDir;
 use sbu_launcher_core::launch::{self, LaunchInput, Layout, RuleContext, VersionFile};
 use sbu_launcher_core::mojang;
 use sbu_launcher_core::targets;
@@ -123,6 +124,17 @@ pub fn prepare(
     mojang::download_all(&runtime_dir, &java_items, fetcher, 12, &|d, t| progress("Downloading Java", d, t))
         .map_err(|e| e.to_string())?;
     Ok(Prepared { version, java: mojang::java_binary(&runtime_dir, ctx.os) })
+}
+
+/// The game with the mods that are already there, for when an update did not arrive: the server of one new
+/// jar is down, the network went away halfway, or the new list is no good. `None` when there is no whole set.
+pub fn prepare_installed(
+    paths: &Paths,
+    fetcher: &dyn Fetcher,
+    progress: &(dyn Fn(&str, usize, usize) + Sync),
+) -> Option<Prepared> {
+    let set = GameDir::new(&paths.game_dir).complete()?;
+    prepare(paths, fetcher, &set.minecraft, &set.fabric_loader, progress).ok()
 }
 
 /// How the player wants the game started (Settings sheet).
@@ -258,6 +270,66 @@ mod tests {
         assert!(prepare(&offline).is_err());
         prepare(&servers()).unwrap();
         assert!(!std::fs::read(&vanilla).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_failed_update_starts_what_is_installed() {
+        use sbu_launcher_core::hash::sha512_hex;
+        use sbu_launcher_core::manifest::ContentManifest;
+        use sbu_launcher_core::modules::{self, NoAccess};
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::new(dir.path());
+        let game = GameDir::new(&paths.game_dir);
+        let set = |loader: &str, sodium: &str| {
+            let file = |id: &str, kind: &str, version: &str| {
+                json!({"id":id,"kind":kind,"version":version,"file":format!("{id}-{version}.jar"),
+                    "url":format!("https://x/{id}-{version}.jar"),"size":version.len(),
+                    "sha512":sha512_hex(version.as_bytes()),"license":"MIT"})
+            };
+            let text = json!({"schema":1,"channel":"stable","serial":1,"published":"","minecraft":"26.4",
+                "fabricLoader":loader,"java":25,
+                "files":[file("skyblockultimate","mod","1.0.0"),file("sodium","performance",sodium)]});
+            ContentManifest::parse_unsigned(text.to_string().as_bytes()).unwrap()
+        };
+        let install = |m: &ContentManifest, f: &MemoryFetcher| -> Result<Prepared, String> {
+            let prepared = prepare(&paths, f, &m.minecraft, &m.fabric_loader, &|_, _, _| {})?;
+            let selection = modules::select(m, &Default::default(), &NoAccess).unwrap();
+            let plan = game.plan(&selection, m.serial).map_err(|e| e.to_string())?;
+            let managed = game.apply(&plan, f, &mut |_, _| {}).map_err(|e| e.to_string())?;
+            game.mark_complete(&m.minecraft, &m.fabric_loader, &managed);
+            Ok(prepared)
+        };
+        let main_class = |f: &MemoryFetcher| prepare_installed(&paths, f, &|_, _, _| {})?.version.main_class;
+        let up = || servers().with("https://x/skyblockultimate-1.0.0.jar", "1.0.0").with("https://x/sodium-1.jar", "1");
+
+        assert!(install(&set("0.20.1", "1"), &servers()).is_err(), "no mods, no game");
+        assert_eq!(main_class(&up()), None, "nothing whole to start");
+        install(&set("0.20.1", "1"), &up()).unwrap();
+
+        // The new list and the new Fabric are here, the new Sodium is not.
+        let fabric = targets::fabric_profile_url("26.4", "0.21.0");
+        let halfway = up().with(&fabric, r#"{"id":"fabric","mainClass":"NewKnot"}"#).with_status(
+            "https://x/sodium-2.jar",
+            503,
+            "",
+        );
+        assert!(install(&set("0.21.0", "2"), &halfway).is_err());
+        assert_eq!(main_class(&halfway).as_deref(), Some("Knot"), "the old set with its own Fabric");
+        assert_eq!(main_class(&MemoryFetcher::new()).as_deref(), Some("Knot"), "also with no network at all");
+
+        // A jar that is gone or damaged: this set would not work either.
+        std::fs::write(game.mods().join("sodium-1.jar"), "half").unwrap();
+        assert_eq!(main_class(&halfway), None);
+        std::fs::write(game.mods().join("sodium-1.jar"), "1").unwrap();
+        // The old jar cannot go (held open): two versions of Sodium lie there now.
+        std::fs::remove_file(game.mods().join("sodium-1.jar")).unwrap();
+        std::fs::create_dir(game.mods().join("sodium-1.jar")).unwrap();
+        let new = up().with(&fabric, r#"{"id":"fabric","mainClass":"NewKnot"}"#).with("https://x/sodium-2.jar", "2");
+        assert!(install(&set("0.21.0", "2"), &new).is_err());
+        assert_eq!(main_class(&new), None);
+        std::fs::remove_dir(game.mods().join("sodium-1.jar")).unwrap();
+        install(&set("0.21.0", "2"), &new).unwrap();
+        assert_eq!(main_class(&MemoryFetcher::new()).as_deref(), Some("NewKnot"));
     }
 
     #[test]

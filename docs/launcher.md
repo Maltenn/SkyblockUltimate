@@ -69,7 +69,9 @@ x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-l
   suspected mods). The log and crash-report wording it reads was written from memory of Fabric's
   format; check it against a real crash on Marc's PC. A normal quit and the **Stop** button never count as a crash.
   Every Play asks for the newest content and for Mojang's and Fabric's lists; **when a server is down the
-  saved lists are used**, so an installed game still starts. A game token older than about 18 hours is
+  saved lists are used**, so an installed game still starts. An update that fails (one new jar's host is down, the
+  network goes away halfway) does not stop Play either: the set that was last put in place completely starts, if every jar
+  is still whole (`.sbu-launcher/complete.json`), and the page says "Playing without the update" and why. Repair still fails with the reason. A game token older than about 18 hours is
   renewed first (Hypixel would answer "Invalid session").
 
 ## 4. Instance rules
