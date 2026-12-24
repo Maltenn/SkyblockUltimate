@@ -147,6 +147,17 @@ class WalkedPathBookTest {
     }
 
     @Test
+    void standingOnAPillarBesideTheWayKeepsIt() {
+        aroundTheWall();
+        walk(0, 14);
+        teleport(6, 73, -4);
+        for (int i = 0; i < 40; i++) tick(6, 73, -4, Kind.GROUND);
+        var route = route(0, 14);
+        assertTrue(route.points().size() > 8, "" + route);
+        assertFalse(route.joined(), "the stretch to the way is unknown");
+    }
+
+    @Test
     void leadsAroundAWallNotThroughIt() {
         aroundTheWall();
         Route back = route(0, -8);

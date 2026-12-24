@@ -156,6 +156,7 @@ class GuideLineTest {
 
     @Test
     void columnAndRearm() {
+        settings.set(WalkedGround.MAPPED, false);
         settings.set(CLEAR, false);
         settings.set(NOTIFY, false);
         command("20 0");

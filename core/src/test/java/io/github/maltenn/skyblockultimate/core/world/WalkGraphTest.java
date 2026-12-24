@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.world;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Random;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import org.junit.jupiter.api.Test;
 
 class WalkGraphTest {
@@ -93,8 +94,8 @@ class WalkGraphTest {
         }
         int here = learner.at();
         assertTrue(Math.abs(graph.x(here) - step.x) < 4);
-        int[] way = new WalkSearch().find(graph, here, step.x - 120, 70, 0);
-        assertTrue(way.length > 30, "the newest stretch is whole");
+        WalkWay way = find(new WalkSearch(), graph, here, step.x - 120, 0);
+        assertTrue(way.size() > 30, "the newest stretch is whole");
     }
 
     @Test
@@ -107,14 +108,19 @@ class WalkGraphTest {
             if (i >= side) both(graph, i, i - side);
         }
         var search = new WalkSearch();
-        int[] way = search.find(graph, 0, (side - 1) * 3, 70, (side - 1) * 3);
-        assertEquals(2 * side - 1, way.length);
-        for (int i = 0; i < 300; i++) search.find(graph, i, 200, 70, 200);
+        WalkWay way = find(search, graph, 0, (side - 1) * 3, (side - 1) * 3);
+        assertEquals(2 * side - 1, way.size());
+        for (int i = 0; i < 300; i++) find(search, graph, i, 200, 200);
         long start = System.nanoTime();
-        for (int i = 0; i < 100; i++) search.find(graph, i, 200, 70, 200);
+        for (int i = 0; i < 100; i++) find(search, graph, i, 200, 200);
         double each = (System.nanoTime() - start) / 100 / 1e6;
         System.out.println("walked path search, 5929 places: " + each + " ms");
         assertTrue(each < 25, each + " ms");
+    }
+
+    private static WalkWay find(WalkSearch search, WalkGraph graph, int start, double x, double z) {
+        var feet = new Vec3(graph.x(start), graph.y(start), graph.z(start));
+        return search.find(graph, start, true, null, null, feet, x, 70, z);
     }
 
     private static void both(WalkGraph graph, int a, int b) {

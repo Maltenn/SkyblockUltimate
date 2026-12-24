@@ -225,6 +225,9 @@ public final class GuideLine implements Feature {
             String next = IncomingShares.compass(target.x() + .5 - feet.x(), target.z() + .5 - feet.z());
             if (!next.equals(direction)) bearing.set(direction = next);
             draw(feet);
+        } else if (sample) {
+            // The way itself can change under a player who stands still: ways are read in the background.
+            draw(feet);
         }
         checkArrival(target, d, radius);
     }

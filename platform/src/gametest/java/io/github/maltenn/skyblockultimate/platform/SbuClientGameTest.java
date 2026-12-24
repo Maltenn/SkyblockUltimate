@@ -5281,6 +5281,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
         String clipboard = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
         var active = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("world.guide_line_active", Boolean.class);
+        // This is about the straight line, and the test world stands where the Hub has ready-made paths.
+        var mapped = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("world.walked_paths.mapped", true);
+        boolean before = context.computeOnClient(c -> mod.kernel().settings().get(mapped));
+        context.runOnClient(c -> mod.kernel().settings().set(mapped, false));
         try {
             var expected = context.computeOnClient(c -> {
                 mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
@@ -5314,6 +5318,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.runOnClient(c -> {
                 c.keyboardHandler.setClipboard(clipboard);
                 if (mod.session().values().get(active).orElse(false)) c.getConnection().sendCommand("sbu line off");
+                mod.kernel().settings().set(mapped, before);
                 mod.session().accept(previous);
             });
         }

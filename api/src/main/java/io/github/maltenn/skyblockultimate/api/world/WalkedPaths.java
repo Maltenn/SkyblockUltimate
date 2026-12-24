@@ -4,18 +4,25 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Ways along ground the player has walked, learned per island from the player's own steps. Nothing is
- * shipped and nothing is guessed: where no way is known, {@link Route#NONE} says so and the caller draws
- * what it drew before. Client thread only.
+ * Ways along ground the player has walked, learned per island from the player's own steps, and along mapped
+ * ground that comes with the mod where the player has not been yet. Nothing is guessed: where no way is known,
+ * {@link Route#NONE} says so and the caller draws what it drew before. Client thread only.
  */
 @Experimental
 public interface WalkedPaths {
     /** Learns while open. Without a learner every trail answers {@link Route#NONE}. */
     Subscription learn(Id owner);
+
+    /**
+     * Also leads over the mapped ground that comes with the mod while this is open and {@link #learn} is too. It is
+     * never saved, counted in {@link #known} or forgotten.
+     */
+    Subscription mapped(Id owner);
 
     /** One destination followed over time. Keep it in a field; it needs no closing. */
     Trail trail();
@@ -38,22 +45,43 @@ public interface WalkedPaths {
         Route to(Vec3 feet, double x, double z);
     }
 
+    /** What a step of a way is made of. */
+    @Experimental
+    enum Ground {
+        /** The player walked it. */
+        WALKED,
+        /** It comes with the mod: not walked by this player, and the map may have changed since. */
+        MAPPED,
+        /** From a launch or teleport pad to where it puts the player. */
+        LEAP
+    }
+
     /**
-     * The walked way that is left, nearest point first, at foot height.
+     * The known way that is left, nearest point first, at foot height.
      *
-     * @param points empty when no walked way helps
+     * @param points empty when no known way helps
      * @param joined whether the player stands on the way; otherwise the stretch to the first point is unknown
      * @param target where it leads; the stretch from the last point to it is unknown. Null for {@link #NONE}
+     * @param ground for every point, what the step to it is made of; the first is the one the player is on
      */
     @Experimental
-    record Route(List<Vec3> points, boolean joined, Vec3 target) {
+    record Route(List<Vec3> points, boolean joined, Vec3 target, List<Ground> ground) {
         public static final Route NONE = new Route(List.of(), false, null);
         private static final int DRAWN = 48;
         private static final double LIFT = 0.6;
+        /** The part of a mapped step that is left open at each end, so that it reads as a dashed line. */
+        private static final double OPEN = 0.2;
 
         public Route {
             points = List.copyOf(points);
+            ground = List.copyOf(ground);
             if (!points.isEmpty()) Objects.requireNonNull(target, "target");
+            if (points.size() != ground.size()) throw new IllegalArgumentException("One ground for every point");
+        }
+
+        /** A way over walked ground only. */
+        public Route(List<Vec3> points, boolean joined, Vec3 target) {
+            this(points, joined, target, Collections.nCopies(points.size(), Ground.WALKED));
         }
 
         public boolean isEmpty() {
@@ -65,13 +93,19 @@ public interface WalkedPaths {
             return points.getFirst().add(0, LIFT, 0);
         }
 
-        /** The same colour, faint, for a stretch nobody has walked yet. */
+        /** Whether the stretch from the player to {@link #first} is known ground. */
+        public boolean firm() {
+            return joined && !ground.isEmpty() && ground.getFirst() != Ground.LEAP;
+        }
+
+        /** The same colour, faint, for a stretch nobody knows. */
         public static int faint(int argb) {
             return (argb >>> 24) / 3 << 24 | argb & 0xffffff;
         }
 
         /**
          * Lines along the next stretch, always hidden by blocks in front, then a faint straight one to the target.
+         * Walked ground is solid, mapped ground dashed, a leap faint.
          *
          * @param throughWalls whether that last, unknown part shows through blocks
          */
@@ -82,11 +116,19 @@ public interface WalkedPaths {
             Vec3 from = first();
             for (int i = 1; i < shown; i++) {
                 Vec3 to = points.get(i).add(0, LIFT, 0);
-                lines.add(new Shape.Line(from, to, argb, false));
+                lines.add(switch (ground.get(i)) {
+                    case WALKED -> new Shape.Line(from, to, argb, false);
+                    case MAPPED -> new Shape.Line(between(from, to, OPEN), between(from, to, 1 - OPEN), argb, false);
+                    case LEAP -> new Shape.Line(from, to, faint(argb), false);
+                });
                 from = to;
             }
             if (shown == points.size()) lines.add(new Shape.Line(from, target, faint(argb), throughWalls));
             return List.copyOf(lines);
+        }
+
+        private static Vec3 between(Vec3 a, Vec3 b, double t) {
+            return a.add((b.x() - a.x()) * t, (b.y() - a.y()) * t, (b.z() - a.z()) * t);
         }
     }
 }

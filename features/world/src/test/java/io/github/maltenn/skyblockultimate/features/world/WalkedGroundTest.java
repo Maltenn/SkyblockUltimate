@@ -88,6 +88,7 @@ class WalkedGroundTest {
 
     @Test
     void aColumnAndAnUnknownPlace() {
+        game.kernel().settings().set(WalkedGround.MAPPED, false);
         line("40 40");
         assertTrue(lines().size() > 20);
         line("-60 70 0");
@@ -96,6 +97,7 @@ class WalkedGroundTest {
 
     @Test
     void switchedOffOrForgottenTheLineIsStraight() {
+        game.kernel().settings().set(WalkedGround.MAPPED, false);
         var enabled = Setting.toggle("world.walked_paths.enabled", true);
         assertTrue(game.kernel().settings().get(enabled));
         line("40 70 40");
@@ -113,6 +115,47 @@ class WalkedGroundTest {
         line("40 70 40");
         assertEquals(1, lines().size());
         assertEquals("Use /sbu paths or /sbu paths forget", paths("reset"));
+    }
+
+    @Test
+    void onTheFirstVisitTheLineIsDashedAroundTheWalls() {
+        var settings = game.kernel().settings();
+        assertEquals("Paths on this island forgotten", paths("forget"));
+        assertEquals(List.of(), game.services().worldShapes().shapes(), "nothing before the player asks");
+        line("85 72 -152 farms");
+        var lines = lines();
+        assertTrue(lines.size() > 20, "" + lines);
+        int dashes = 0;
+        for (int i = 2; i < lines.size() - 1; i++) {
+            assertEquals(COLOR, lines.get(i).argb());
+            assertFalse(lines.get(i).throughWalls());
+            if (lines.get(i).from().distanceTo(lines.get(i - 1).to()) > .3) dashes++;
+        }
+        assertTrue(dashes > 20, "open between the steps " + lines);
+        // Not the player's own: nothing to tell or forget.
+        assertFalse(paths("").contains("blocks of paths"), paths(""));
+        settings.set(WalkedGround.MAPPED, false);
+        line("85 72 -152 farms");
+        assertEquals(1, lines().size());
+        settings.set(WalkedGround.MAPPED, true);
+        line("85 72 -152 farms");
+        assertEquals(lines.size(), lines().size());
+        settings.set(Setting.toggle("world.walked_paths.enabled", true), false);
+        game.kernel().features().refresh();
+        line("85 72 -152 farms");
+        assertEquals(1, lines().size(), "off is off");
+    }
+
+    @Test
+    void waysThatComeLaterReachAPlayerWhoStandsStill() {
+        paths("forget");
+        game.kernel().settings().set(WalkedGround.MAPPED, false);
+        line("85 72 -152 farms");
+        game.ticks(20);
+        assertEquals(1, lines().size());
+        game.kernel().settings().set(WalkedGround.MAPPED, true);
+        game.ticks(20);
+        assertTrue(lines().size() > 20, "" + lines());
     }
 
     @Test

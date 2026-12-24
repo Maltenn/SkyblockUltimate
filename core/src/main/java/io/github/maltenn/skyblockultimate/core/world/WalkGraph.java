@@ -28,6 +28,7 @@ final class WalkGraph {
     private int stamp;
     private long version;
     private int trims;
+    private int[] moved = new int[0];
 
     WalkGraph() {
         this(LIMIT);
@@ -47,7 +48,14 @@ final class WalkGraph {
     long version() { return version; }
     /** Changes when places got new numbers. */
     int trims() { return trims; }
+    /** By old number: the number since the last trim, or -1 for a dropped place. */
+    int[] moved() { return moved; }
     int limit() { return limit; }
+
+    /** A copy of all positions, for work on another thread. */
+    double[][] places() {
+        return new double[][] {Arrays.copyOf(x, size), Arrays.copyOf(y, size), Arrays.copyOf(z, size)};
+    }
 
     static boolean fits(double x, double y, double z) {
         return Math.abs(x) < EDGE && Math.abs(y) < EDGE && Math.abs(z) < EDGE;
@@ -163,7 +171,7 @@ final class WalkGraph {
         int[] order = Arrays.copyOf(seen, size);
         Arrays.sort(order);
         int oldest = order[size / 10];
-        int[] moved = new int[size];
+        moved = new int[size];
         int kept = 0;
         for (int n = 0; n < size; n++) moved[n] = seen[n] <= oldest ? -1 : kept++;
         Arrays.fill(buckets, -1);

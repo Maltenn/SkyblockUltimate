@@ -1,0 +1,500 @@
+package io.github.maltenn.skyblockultimate.core.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.sun.management.ThreadMXBean;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Trail;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import io.github.maltenn.skyblockultimate.core.world.Footing.Kind;
+import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.List;
+import java.util.concurrent.Executor;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The ways that come with the mod, on the real files. */
+class MappedWaysTest {
+    private static final Id OWNER = Id.of("test.paths");
+    private static final Vec3 HUB = new Vec3(0.5, 77, -1.5), FARMING_PAD = new Vec3(85.5, 72, -151.5);
+
+    /** From a warp to somewhere far on the same island, at foot height. */
+    private record Trip(String mode, String island, Vec3 from, Vec3 to) {}
+
+    private static final List<Trip> TRIPS = List.of(
+            new Trip("hub", "hub", HUB, FARMING_PAD),
+            new Trip("mining_3", "dwarven_mines", new Vec3(-48.5, 200, -121.5), new Vec3(136.5, 127, 78.5)),
+            new Trip("mining_3", "dwarven_mines", new Vec3(0.5, 128, 200.5), new Vec3(91.5, 152, 384.5)),
+            new Trip("crimson_isle", "crimson_isle", new Vec3(-360.5, 80, -430.5), new Vec3(-372.5, 117, -988.5)),
+            new Trip("rift", "the_rift", new Vec3(-44.5, 122, 69.5), new Vec3(-28.5, 71, 314.5)),
+            new Trip("combat_1", "spiders_den", new Vec3(-202.5, 83, -232.5), new Vec3(-383.5, 119, -261.5)));
+
+    @TempDir Path folder;
+    private Kernel kernel;
+    private WalkedPathBook book;
+    private ValuePublisher<String> island, server;
+    private ValuePublisher<Boolean> alpha;
+    private Subscription mapped;
+    private final List<String> problems = new ArrayList<>();
+    private Vec3 feet = HUB;
+    private Kind kind = Kind.GROUND;
+    private boolean placed;
+    /** Closed between these x while crossing this z, at any height. */
+    private Double wallZ;
+    private double wallFrom = -1e9, wallTo = 1e9, wallTop = 1e9;
+
+    @BeforeEach
+    void start() {
+        start(Runnable::run);
+    }
+
+    private void start(Executor io) {
+        kernel = new Kernel(List.of(), (owner, during, error) -> fail(error));
+        var values = new ValueRegistry(kernel.clientThread());
+        island = values.publish(SkyblockValues.ISLAND);
+        server = values.publish(SkyblockValues.SERVER);
+        alpha = values.publish(SkyblockValues.ALPHA);
+        book = new WalkedPathBook(kernel.clientThread(), values, kernel.scheduler()::scopedTo, () -> Instant.EPOCH, folder, io, problems::add);
+        book.setFooting(new Footing() {
+            @Override public boolean read(Step into) {
+                into.set(feet.x(), feet.y(), feet.z(), kind, placed, 0.75);
+                placed = false;
+                return true;
+            }
+            @Override public boolean walkable(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+            @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) {
+                if (wallZ == null || (az < wallZ) == (bz < wallZ)) return false;
+                double t = (wallZ - az) / (bz - az), x = ax + (bx - ax) * t;
+                return x > wallFrom && x < wallTo && ay + (by - ay) * t < wallTop;
+            }
+        });
+        book.learn(OWNER);
+        mapped = book.mapped(OWNER);
+        server.set("mini1A");
+        island.set("hub");
+    }
+
+    private void teleport(Vec3 to) {
+        placed = true;
+        feet = to;
+        kernel.tick();
+    }
+
+    private void walk(Vec3 to) {
+        Vec3 from = feet;
+        int steps = Math.max(1, (int) Math.ceil(from.distanceTo(to) / 0.28));
+        for (int i = 1; i <= steps; i++) {
+            double t = i / (double) steps;
+            feet = from.add((to.x() - from.x()) * t, (to.y() - from.y()) * t, (to.z() - from.z()) * t);
+            kernel.tick();
+        }
+    }
+
+    private static double length(Route route) {
+        double sum = 0;
+        for (int i = 1; i < route.points().size(); i++) sum += route.points().get(i - 1).distanceTo(route.points().get(i));
+        return sum;
+    }
+
+    /** The point to walk to: the first one, or the one after it when standing there. */
+    private int ahead(Route route) {
+        return route.points().size() > 1 && route.points().getFirst().distanceTo(feet) < 0.1 ? 1 : 0;
+    }
+
+    private static boolean all(Route route, Ground ground) {
+        return !route.isEmpty() && route.ground().stream().allMatch(g -> g == ground);
+    }
+
+    /** Whether one step of the file leads from a to b, in that direction. */
+    private static boolean onAStep(MappedWays ways, Vec3 a, Vec3 b) {
+        for (int step = 0; step < ways.steps(); step++) {
+            double from = along(ways, step, a), to = along(ways, step, b);
+            if (from >= 0 && to >= 0 && to > from) return true;
+        }
+        return false;
+    }
+
+    private static double along(MappedWays ways, int step, Vec3 p) {
+        double ax = ways.x(step, 0), ay = ways.y(step, 0), az = ways.z(step, 0);
+        double dx = ways.x(step, 1) - ax, dy = ways.y(step, 1) - ay, dz = ways.z(step, 1) - az;
+        double t = ((p.x() - ax) * dx + (p.y() - ay) * dy + (p.z() - az) * dz) / (dx * dx + dy * dy + dz * dz);
+        if (t < -1e-9 || t > 1 + 1e-9) return -1;
+        return p.distanceTo(new Vec3(ax + dx * t, ay + dy * t, az + dz * t)) < 1e-6 ? Math.max(0, t) : -1;
+    }
+
+    @Test
+    void everyIslandHoldsWhatTheScriptCounted() throws IOException {
+        List<String> table;
+        try (var in = MappedWays.class.getResourceAsStream("/skyblockultimate/ways/ways.csv")) {
+            table = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.startsWith("#")).toList();
+        }
+        assertEquals(16, table.size(), "a header and fifteen islands");
+        for (String line : table.subList(1, table.size())) {
+            String[] row = line.split(",");
+            var ways = MappedWays.load(row[0]);
+            assertEquals(Integer.parseInt(row[1]), ways.size(), line);
+            assertEquals(Integer.parseInt(row[3]), ways.steps(), line);
+            int oneWay = 0, leaps = 0, left = 0, seen = 0;
+            for (int step = 0; step < ways.steps(); step++) {
+                int twin = ways.twin(step);
+                if (twin < 0) oneWay++;
+                else assertTrue(ways.twin(twin) == step && ways.from(twin) == ways.to(step) && ways.to(twin) == ways.from(step));
+                if (ways.leap(step)) leaps++;
+                assertTrue(ways.leap(step) || ways.length(step) < 100 && ways.cost(step) > ways.length(step) - 0.01, line);
+            }
+            for (int n = 0; n < ways.size(); n++) {
+                for (int step = ways.first(n); step < ways.first(n + 1); step++, seen++) assertEquals(n, ways.from(step));
+            }
+            assertEquals(ways.steps(), seen);
+            for (int i = 6; i < row.length; i++) left += Integer.parseInt(row[i]);
+            assertEquals(Integer.parseInt(row[4]), oneWay, line);
+            assertEquals(Integer.parseInt(row[5]), leaps, line);
+            assertEquals(Integer.parseInt(row[2]), ways.steps() + left, "every step is kept or left out by a rule: " + line);
+        }
+        assertNull(MappedWays.load("crystal_hollows"));
+    }
+
+    @Test
+    void leadsOnTheFirstVisit() throws IOException {
+        for (Trip trip : TRIPS) {
+            island.set(trip.mode);
+            var ways = MappedWays.load(trip.island);
+            teleport(trip.from);
+            Trail trail = book.trail();
+            Route route = trail.to(feet, trip.to);
+            assertTrue(route.joined(), trip + " " + route);
+            assertTrue(route.points().getLast().distanceTo(trip.to) < 1.5, trip + " ends at " + route.points().getLast());
+            assertTrue(length(route) < 4 * trip.from.distanceTo(trip.to), trip + " " + length(route));
+            for (int i = 1; i < route.points().size(); i++) {
+                Vec3 a = route.points().get(i - 1), b = route.points().get(i);
+                assertTrue(route.ground().get(i) != Ground.WALKED && onAStep(ways, a, b), trip + ": " + a + " to " + b);
+            }
+            // Walked to the end, the way only gets shorter, and it is done there.
+            double left = length(route);
+            for (int i = 1; i < 2000 && !route.isEmpty(); i++) {
+                int on = ahead(route);
+                Vec3 next = route.points().get(on);
+                if (route.ground().get(on) == Ground.LEAP) teleport(next);
+                else walk(next);
+                route = trail.to(feet, trip.to);
+                assertTrue(length(route) <= left + 0.01, trip + " got longer at " + feet);
+                left = length(route);
+            }
+            assertTrue(route.isEmpty() && feet.distanceTo(trip.to) < 4, trip + " stopped at " + feet);
+            assertEquals(List.of(), problems);
+        }
+    }
+
+    @Test
+    void mappedGroundIsDashedAndALeapFaint() {
+        teleport(HUB);
+        Route route = book.trail().to(feet, FARMING_PAD);
+        assertTrue(route.firm() && all(route, Ground.MAPPED));
+        var lines = route.lines(0xff7aa2f7, true);
+        for (int i = 0; i < lines.size() - 1; i++) {
+            var line = (Shape.Line) lines.get(i);
+            assertEquals(0xff7aa2f7, line.argb());
+            assertFalse(line.throughWalls());
+            double step = route.points().get(i).distanceTo(route.points().get(i + 1));
+            assertEquals(step * 0.6, line.from().distanceTo(line.to()), 1e-6, "open at both ends");
+        }
+        island.set("foraging_1");
+        // Birch Park's pad: on it, the way goes on where it puts the player.
+        teleport(new Vec3(-313.5, 81, -9.5));
+        var trail = book.trail();
+        var jungle = new Vec3(-343.5, 90, -4.5);
+        route = trail.to(feet, jungle);
+        assertTrue(route.ground().contains(Ground.LEAP), "" + route);
+        int leap = route.ground().indexOf(Ground.LEAP);
+        assertEquals(0x557aa2f7, ((Shape.Line) route.lines(0xff7aa2f7, true).get(leap - 1)).argb());
+    }
+
+    @Test
+    void ownGroundWinsWhereBothLeadThere() {
+        teleport(HUB);
+        Route way = book.trail().to(feet, FARMING_PAD);
+        var points = new ArrayList<>(way.points());
+        for (Vec3 p : points) walk(p);
+        teleport(HUB);
+        Route own = book.trail().to(feet, FARMING_PAD);
+        assertTrue(all(own, Ground.WALKED), "" + own.ground());
+        // Known half of the way: own ground first, then the map; and from the other end the other way round.
+        assertTrue(book.forget());
+        teleport(HUB);
+        for (Vec3 p : points.subList(0, points.size() / 2)) walk(p);
+        teleport(HUB);
+        assertMixed(book.trail().to(feet, FARMING_PAD), Ground.WALKED, Ground.MAPPED);
+        teleport(FARMING_PAD);
+        assertMixed(book.trail().to(feet, HUB), Ground.MAPPED, Ground.WALKED);
+    }
+
+    private static void assertMixed(Route route, Ground first, Ground then) {
+        int changes = 0;
+        for (int i = 2; i < route.ground().size(); i++) if (route.ground().get(i) != route.ground().get(i - 1)) changes++;
+        assertEquals(1, changes, "" + route.ground());
+        assertTrue(route.ground().get(1) == first && route.ground().getLast() == then, "" + route.ground());
+    }
+
+    @Test
+    void aWallClosesAMappedStepUntilTheGameEnds() {
+        teleport(HUB);
+        var trail = book.trail();
+        Route before = trail.to(feet, FARMING_PAD);
+        // Across the way about 60 blocks in, and 12 to each side.
+        int at = 1;
+        while (before.points().get(at).distanceTo(HUB) < 60) at++;
+        Vec3 a = before.points().get(at);
+        wallZ = a.z() - 1;
+        wallFrom = a.x() - 12;
+        wallTo = a.x() + 12;
+        assertSame(before, trail.to(feet, FARMING_PAD), "not seen from here");
+        Route route = before;
+        for (int i = 0; i < 2000 && !route.isEmpty(); i++) {
+            Vec3 from = feet, next = route.points().get(ahead(route));
+            assertFalse((from.z() < wallZ) != (next.z() < wallZ) && from.x() > wallFrom && from.x() < wallTo, "through the wall");
+            walk(next);
+            route = trail.to(feet, FARMING_PAD);
+        }
+        assertTrue(feet.distanceTo(FARMING_PAD) < 4, "round the wall to the end, not " + feet);
+        // Back on the island later the step is still closed, seen or not.
+        wallZ = null;
+        book.forget();
+        island.set("garden");
+        island.set("hub");
+        teleport(HUB);
+        assertNotEquals(before.points(), book.trail().to(feet, FARMING_PAD).points());
+    }
+
+    @Test
+    void aRiseBetweenTwoMappedPlacesIsNoWall() {
+        teleport(HUB);
+        Route before = book.trail().to(feet, FARMING_PAD);
+        Vec3 a = before.points().get(2);
+        wallZ = a.z() - 1;
+        wallTop = a.y() + 0.9;
+        assertEquals(before, book.trail().to(feet, FARMING_PAD));
+    }
+
+    @Test
+    void offMeansWalkedGroundOnly() {
+        teleport(HUB);
+        var trail = book.trail();
+        assertFalse(trail.to(feet, FARMING_PAD).isEmpty());
+        mapped.close();
+        mapped.close();
+        assertSame(Route.NONE, trail.to(feet, FARMING_PAD));
+        book.mapped(OWNER);
+        assertFalse(trail.to(feet, FARMING_PAD).isEmpty());
+    }
+
+    @Test
+    void onlyOnPublicIslandsOfTheLiveNetwork() {
+        for (String mode : List.of("crystal_hollows", "mineshaft", "dynamic", "garden", "dungeon", "kuudra", "dark_auction",
+                "lotus_atoll", "safari", "something_new")) {
+            island.set(mode);
+            teleport(HUB);
+            assertSame(Route.NONE, book.trail().to(feet, FARMING_PAD), mode);
+        }
+        alpha.set(true);
+        island.set("hub");
+        teleport(HUB);
+        assertTrue(book.here());
+        assertSame(Route.NONE, book.trail().to(feet, FARMING_PAD));
+        alpha.set(false);
+        teleport(HUB);
+        assertFalse(book.trail().to(feet, FARMING_PAD).isEmpty());
+        assertEquals(List.of(), problems);
+    }
+
+    /** The Base Camp lies in the same world as the Mines, but nobody walks there: no way is better than one to a wall. */
+    @Test
+    void noWayToGroundThatDoesNotHangTogether() {
+        island.set("mining_3");
+        teleport(new Vec3(-48.5, 200, -121.5));
+        assertTrue(book.trail().to(feet, new Vec3(0.5, 128, 200.5)).isEmpty());
+    }
+
+    @Test
+    void aDamagedFileIsAnError() throws IOException {
+        byte[] bytes;
+        try (var in = MappedWays.class.getResourceAsStream("/skyblockultimate/ways/the_park.bin")) {
+            bytes = in.readAllBytes();
+        }
+        assertEquals(372, MappedWays.decode(bytes).size());
+        for (int at : new int[] {0, 300, bytes.length - 1}) {
+            byte[] broken = bytes.clone();
+            broken[at] ^= 9;
+            assertThrows(IOException.class, () -> MappedWays.decode(broken));
+        }
+        assertThrows(IOException.class, () -> MappedWays.decode(new byte[0]));
+    }
+
+    @Test
+    void aFileThatDoesNotLoadIsToldOnceAndOwnGroundStillWorks() {
+        book.setMaps(name -> { throw new IOException("damaged"); });
+        for (int i = 0; i < 3; i++) {
+            island.set("garden");
+            island.set("hub");
+        }
+        assertEquals(1, problems.size(), "" + problems);
+        teleport(HUB);
+        assertSame(Route.NONE, book.trail().to(feet, FARMING_PAD));
+        walk(HUB.add(30, 0, 0));
+        assertTrue(all(book.trail().to(feet, HUB), Ground.WALKED));
+    }
+
+    @Test
+    void nothingMappedIsCountedSavedOrForgotten() throws IOException {
+        teleport(HUB);
+        var trail = book.trail();
+        assertFalse(trail.to(feet, FARMING_PAD).isEmpty());
+        assertEquals(0, book.known());
+        walk(HUB.add(6, 0, 0));
+        trail.to(feet, FARMING_PAD);
+        assertTrue(book.known() <= 7, "" + book.known());
+        book.flush();
+        var saved = WalkGraph.decode(Files.readAllBytes(folder.resolve("hub.bin")));
+        assertTrue(saved.size() < 6, "" + saved.size());
+        for (int n = 0; n < saved.size(); n++) assertEquals(HUB.z(), saved.z(n), 0.2);
+        assertTrue(book.forget());
+        assertEquals(0, book.known());
+        assertFalse(trail.to(feet, FARMING_PAD).isEmpty(), "the map stays");
+        assertFalse(book.forget());
+    }
+
+    @Test
+    void doesNotFlickerBesideTheWay() {
+        for (double aside : new double[] {0, 2, 4}) {
+            book.forget();
+            teleport(HUB.add(aside, 0, 0));
+            var trail = book.trail();
+            Route last = trail.to(feet, FARMING_PAD);
+            Vec3 end = last.points().getLast();
+            for (Vec3 p : last.points()) {
+                Vec3 to = p.add(aside, 0, 0), from = feet;
+                int steps = Math.max(1, (int) Math.ceil(from.distanceTo(to) / 0.28));
+                for (int i = 1; i <= steps; i++) {
+                    double t = i / (double) steps;
+                    feet = from.add((to.x() - from.x()) * t, (to.y() - from.y()) * t, (to.z() - from.z()) * t);
+                    kernel.tick();
+                    Route now = trail.to(feet, FARMING_PAD);
+                    if (now.isEmpty()) {
+                        assertTrue(feet.distanceTo(FARMING_PAD) < 9, aside + " beside: lost at " + feet);
+                        continue;
+                    }
+                    assertEquals(end, now.points().getLast());
+                    // Never another way: what is left of the same one.
+                    if (last != now && !last.isEmpty()) assertEquals(last.points().subList(last.points().size() - now.points().size(),
+                            last.points().size()), now.points(), aside + " beside, at " + feet);
+                    last = now;
+                }
+            }
+        }
+    }
+
+    @Test
+    void loadsOnTheWorkerAndLateFilesOfAnotherIslandAreDropped() {
+        var worker = new ArrayDeque<Runnable>();
+        start(worker::add);
+        teleport(HUB);
+        assertSame(Route.NONE, book.trail().to(feet, FARMING_PAD));
+        worker.poll().run();
+        teleport(HUB);
+        assertEquals(1, worker.size(), "own ground first, then the map");
+        island.set("mining_3");
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(HUB);
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(new Vec3(-48.5, 200, -121.5));
+        assertFalse(book.trail().to(feet, new Vec3(136.5, 127, 78.5)).isEmpty());
+        assertTrue(worker.isEmpty());
+    }
+
+    @Test
+    void followingCostsNoMemory() {
+        teleport(HUB);
+        var trail = book.trail();
+        trail.to(feet, FARMING_PAD);
+        Vec3 here = feet;
+        for (int i = 0; i < 20_000; i++) trail.to(here, FARMING_PAD);
+        var bean = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+        long before = bean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 1000; i++) trail.to(here, FARMING_PAD);
+        assertTrue(bean.getCurrentThreadAllocatedBytes() - before < 2_000);
+    }
+
+    /** Places dropped from full walked ground: the joins to the map move along. */
+    @Test
+    void joinsSurviveATrim() throws IOException {
+        var ways = MappedWays.load("hub");
+        var graph = new WalkGraph(60);
+        var ground = new MappedGround(ways, new BitSet());
+        for (int i = 0; i < 40; i++) graph.add(ways.x(i), ways.y(i), ways.z(i));
+        ground.join(graph);
+        for (int i = 40; i < 60; i++) graph.add(ways.x(i), ways.y(i), ways.z(i));
+        graph.trim(-1);
+        for (int i = 60; i < 63; i++) graph.add(ways.x(i), ways.y(i), ways.z(i));
+        ground.join(graph);
+        var fresh = new MappedGround(ways, new BitSet());
+        fresh.join(graph.places(), graph.trims());
+        for (int n = 0; n < graph.size(); n++) assertEquals(joins(fresh, n), joins(ground, n));
+    }
+
+    private static List<String> joins(MappedGround ground, int own) {
+        var found = new ArrayList<String>();
+        for (int j = ground.firstOfOwn(own); j >= 0; j = ground.nextOfOwn(j)) {
+            assertEquals(own, ground.own(j));
+            found.add(ground.far(j) + " " + ground.cost(j));
+        }
+        return found.stream().sorted().toList();
+    }
+
+    @Test
+    void searchingTheLargestIslandIsQuick() throws IOException {
+        var ways = MappedWays.load("crimson_isle");
+        var graph = new WalkGraph();
+        // 6,000 walked places along mapped steps, joined in rows.
+        for (int step = 0; graph.size() < WalkGraph.LIMIT; step = (step + 7) % ways.steps()) {
+            int row = Math.min(8, WalkGraph.LIMIT - graph.size());
+            for (int i = 0; i < row; i++) {
+                int n = graph.add(ways.x(step, i / 8.0), ways.y(step, i / 8.0), ways.z(step, i / 8.0));
+                if (i > 0) {
+                    graph.connect(n, n - 1);
+                    graph.connect(n - 1, n);
+                }
+            }
+        }
+        var ground = new MappedGround(ways, new BitSet());
+        ground.join(graph.places(), graph.trims());
+        var search = new WalkSearch();
+        var open = new Footing() {
+            @Override public boolean read(Step into) { return false; }
+            @Override public boolean walkable(double a, double b, double c, double d, double e, double f) { return false; }
+            @Override public boolean blocked(double a, double b, double c, double d, double e, double f) { return false; }
+        };
+        var from = new Vec3(-360.5, 80, -430.5);
+        for (int i = 0; i < 300; i++) assertNotNull(search.find(graph, -1, false, ground, open, from, -372.5, 117, -988.5));
+        long start = System.nanoTime();
+        for (int i = 0; i < 100; i++) search.find(graph, -1, false, ground, open, from, -372.5, 117, -988.5);
+        double each = (System.nanoTime() - start) / 100 / 1e6;
+        System.out.println("way over the Crimson Isle and 6000 walked places: " + each + " ms");
+        assertTrue(each < 25, each + " ms");
+    }
+}

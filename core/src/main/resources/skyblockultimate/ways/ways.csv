@@ -1,0 +1,26 @@
+# Ways between places on the public islands: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/*.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (ways.LICENSE.txt).
+# Changed: only positions, neighbours and lengths, at foot height, in our own binary form (<island>.bin).
+# Built by tools/world/build_ways.py. Not checked live by us. This table is for the tests and for people; the game does not read it.
+# given: steps in the source, each direction counted. steps: kept. one_way: kept steps without a way back.
+# leaps: from a pad to where it puts the player. The other columns are steps left out by rule:
+# far: further than 48 blocks sideways: a portal, a warp or a flight.
+# item: up to or from a ledge the source marks as reached with an item (aote, aotv, pearl).
+# climb: up more than 16 blocks and steeper than stairs, but too far sideways for a ladder or water column.
+# lookout: up to a ledge that the source joins to all the ground seen from it.
+island,nodes,given,steps,one_way,leaps,far,item,climb,lookout
+hub,3487,9268,9262,816,3,4,0,2,0
+farming_islands,1837,4790,4790,526,2,0,0,0,0
+the_park,372,976,971,45,8,0,5,0,0
+galatea,1845,5620,5620,390,0,0,0,0,0
+torrhus_canyon,1439,4155,4153,283,0,0,0,2,0
+gold_mine,792,2132,2132,342,1,0,0,0,0
+deep_caverns,839,2356,2354,106,0,0,0,2,0
+dwarven_mines,3856,11190,11145,547,0,4,0,25,16
+spiders_den,1117,2925,2911,309,0,0,14,0,0
+the_end,1183,3245,3223,207,11,9,2,8,3
+crimson_isle,6481,17023,16988,1344,0,16,2,17,0
+backwater_bayou,281,771,771,67,0,0,0,0,0
+jerrys_workshop,846,2166,2166,190,0,0,0,0,0
+the_rift,2203,5298,5285,43,10,12,0,1,0
+dungeon_hub,873,2422,2418,298,0,0,0,4,0

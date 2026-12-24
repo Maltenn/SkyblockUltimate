@@ -106,6 +106,7 @@ volt lightning strike > world.rift_volt
 teleport pad names > world.teleport_pads
 island teleport pad arrow > world.teleport_pads
 path stays on ground i walked > world.walked_paths
+navigation paths on a new island > world.walked_paths
 fastest warp > world.warp_suggest
 which warp is closest > world.warp_suggest
 waypoint beam color > world.waypoints

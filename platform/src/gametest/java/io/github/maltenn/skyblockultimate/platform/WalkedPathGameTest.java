@@ -49,6 +49,7 @@ final class WalkedPathGameTest {
             context.waitTicks(20);
             around();
             closedWay();
+            readyMade();
         } finally {
             command("line off");
             context.runOnClient(c -> paths().forget());
@@ -113,6 +114,33 @@ final class WalkedPathGameTest {
         walk(8, 11);
         context.waitTicks(5);
         check.accept("a new wall in sight ends the way " + lines(), lines().size() == 1);
+    }
+
+    /** The Hub's ready-made paths near its spawn, over a plain floor: dashes that nobody has walked. */
+    private void readyMade() {
+        command("line off");
+        // At the height the paths have there: a pillar would count as a wall that stands in the way.
+        run("setblock 0 68 -72 stone");
+        run("tp @a 0.5 69 -71.5 -155 25");
+        try {
+            context.waitTicks(60);
+            run("fill -10 63 -125 45 63 -66 smooth_stone");
+            context.waitTicks(20);
+            context.runOnClient(c -> paths().forget());
+            command("line 85 72 -152 farms");
+            context.waitTicks(30);
+            var lines = lines();
+            int dashes = 0;
+            for (int i = 2; i < lines.size() - 1; i++) {
+                if (lines.get(i).from().distanceTo(lines.get(i - 1).to()) > 0.3) dashes++;
+            }
+            check.accept("ready-made paths lead there in dashes " + dashes + " of " + lines.size(), dashes > 20);
+            check.accept("they are not the player's own", client(() -> paths().known()) == 0);
+            SbuClientGameTest.frameShot(context, "sbu-ready-made-path");
+        } finally {
+            run("setblock 0 68 -72 air");
+            run("fill -10 63 -125 45 63 -66 air");
+        }
     }
 
     private boolean throughTheWall(Shape.Line line) {

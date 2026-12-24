@@ -288,8 +288,8 @@ For a group of veins only the nearest one on that leg appears. Distances are str
 The route updates on widget, area and spot changes and after moving over 16 blocks. Position
 and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
 
-A line leads to the first stop over ground you have walked
-([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). It hides on arrival and with `markers` off.
+A line leads to the first stop around walls, solid over ground you have walked and dashed over ready-made paths
+([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. It hides on arrival and with `markers` off.
 
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
@@ -308,7 +308,7 @@ Tunnels places in `data/mining/commission_places.csv` come from the island graph
   ([commissions](game/guides/commissions.md#where-to-claim)) and three of Skyblocker's marks.
 - **Tunnels veins:** 4 Aquamarine, 4 Citrine, 4 Onyx, 5 Peridot, 43 Tungsten and 56 Umber spots, of which the
   nearest is the stop. Skyblocker's Onyx marks are the same within 4 blocks; it has some Citrine, Peridot and Aquamarine
-  veins this list lacks, so there are more than we know. If you have seen a vein yourself and there is no walked way to the
+  veins this list lacks, so there are more than we know. If you have seen a vein yourself and there is no known way to the
   bundled one, the line leads to yours.
 - **Empty:** Glacite (not in the source), Royal Palace and Dwarven Base Camp (no job leads there).
 
@@ -336,7 +336,7 @@ marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Trigger
   Hollows zones. Check exact sidebar names at commission spots, tab area prefixes, Glacite
   names, learned centres against actual mining zones and derived centres against Hollows zones.
 - Moving waypoint sets to the data repo needs a core loader change.
-- No paths over ground you have not walked, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
+- No paths between the Mines and Base Camp, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
   Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
   card line could use the next-stop values.
 
@@ -1630,9 +1630,9 @@ that vein ranks last within its priority group. “Mined” gives elapsed time
 since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.
 
-When a commission asks for the nearest marked vein, a line leads there over ground you have walked
+When a commission asks for the nearest marked vein, a line leads there over ground you have walked or ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already leads
-somewhere. A bundled vein without a walked way does not count.
+somewhere. A bundled vein without a known way does not count.
 
 Settings under `mining.tunnel_gems.` apply immediately.
 

@@ -1,8 +1,13 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import java.util.Arrays;
 
-/** The shortest way over a {@link WalkGraph} to wherever comes nearest to a target. Reuses its arrays. */
+/**
+ * The shortest way over a {@link WalkGraph}, and the {@link MappedGround} around it when there is one, to wherever
+ * comes nearest to a target. Walked places are numbered first, mapped ones after them. Reuses its arrays.
+ */
 final class WalkSearch {
     /** Learned this close to the target, the way counts as leading there. */
     static final double THERE = 4;
@@ -10,58 +15,251 @@ final class WalkSearch {
     private static final double BAND = 2;
     /** An incomplete way must save this much and leave at most this share of the straight distance. */
     private static final double SAVES = 16, LEFT = 0.6, DETOUR = 5;
+    /** How far from the player mapped ground may begin, and up to where they count as standing on it. */
+    private static final double APPROACH = 16, HEIGHT = 4, ON = 1.5;
+    /** Unknown ground up to the way counts double, and much more when a wall is in between. */
+    private static final double UNKNOWN = 2, WALLED = 24;
+    /** Closer together than this, two points are one. */
+    private static final double SAME = 0.75;
 
     private double[] cost = new double[0];
-    private int[] from = new int[0], heap = new int[0], slot = new int[0];
+    private int[] from = new int[0], via = new int[0], heap = new int[0], slot = new int[0];
     private int queued;
+    private final MappedWays.Near near = new MappedWays.Near(), goal = new MappedWays.Near();
+    private final double[] price = new double[4];
 
-    /** Places from the start to where the way ends, or null when no known way helps. */
-    int[] find(WalkGraph graph, int start, double x, double y, double z) {
-        int size = graph.size();
+    /**
+     * @param own the walked place to begin at, or -1
+     * @param joined whether the player stands on it
+     * @param mapped null for walked ground alone
+     * @param y the target's height, or NaN when it has none
+     * @return null when no known way helps
+     */
+    WalkWay find(WalkGraph graph, int own, boolean joined, MappedGround mapped, Footing footing, Vec3 feet,
+            double x, double y, double z) {
+        int walked = graph.size(), size = walked + (mapped == null ? 0 : mapped.ways.size());
         if (cost.length < size) {
-            cost = new double[size];
-            from = new int[size];
-            heap = new int[size];
-            slot = new int[size];
+            int room = size + 256;
+            cost = new double[room];
+            from = new int[room];
+            via = new int[room];
+            heap = new int[room];
+            slot = new int[room];
         }
         Arrays.fill(cost, 0, size, Double.POSITIVE_INFINITY);
         Arrays.fill(slot, 0, size, -1);
         queued = 0;
-        cost[start] = 0;
-        from[start] = -1;
-        push(start);
-        double nearest = Double.POSITIVE_INFINITY;
-        while (queued > 0) {
-            int node = pop();
-            nearest = Math.min(nearest, graph.distance(node, x, y, z));
-            for (int s = 0; s < WalkGraph.DEGREE; s++) {
-                int next = graph.link(node, s);
-                if (next < 0) break;
-                double total = cost[node] + graph.distance(node, next);
-                if (total >= cost[next]) continue;
-                cost[next] = total;
-                from[next] = node;
-                push(next);
-            }
+        near.count = 0;
+        double ownGap = own < 0 || joined ? 0 : graph.distance(own, feet.x(), feet.y(), feet.z());
+        if (own >= 0) reach(own, ownGap * UNKNOWN, -1, 0);
+        if (mapped != null) {
+            mapped.join(graph);
+            begin(mapped, footing, feet, walked);
         }
-        int end = -1;
-        double best = Double.POSITIVE_INFINITY;
+        double nearest = spread(graph, mapped, walked, x, y, z);
+
+        // The target may lie beside a long mapped step, far from both its ends.
+        goal.count = 0;
+        if (mapped != null) mapped.ways.near(x, y, z, THERE, THERE, goal);
+        for (int i = 0; i < goal.count; i++) {
+            if (arrival(mapped, i, walked) < Double.POSITIVE_INFINITY) nearest = Math.min(nearest, left(mapped, i, y));
+        }
+        int end = -1, onto = -1;
+        double best = Double.POSITIVE_INFINITY, there = nearest + BAND;
+        // The player's own ground may end a little earlier than mapped ground.
+        double ownThere = mapped == null || nearest > THERE ? there : Math.max(there, THERE);
         for (int n = 0; n < size; n++) {
             if (cost[n] == Double.POSITIVE_INFINITY) continue;
-            double left = graph.distance(n, x, y, z);
-            if (left <= nearest + BAND && cost[n] + left < best) {
+            double left = distance(graph, mapped, walked, n, x, y, z);
+            if (left <= (n < walked ? ownThere : there) && cost[n] + left < best) {
                 best = cost[n] + left;
                 end = n;
             }
         }
-        double straight = graph.distance(start, x, y, z), left = graph.distance(end, x, y, z);
-        if (end == start || left > THERE && (straight - left < SAVES || left > straight * LEFT
-                || cost[end] > DETOUR * (straight - left))) return null;
-        int length = 0;
-        for (int n = end; n >= 0; n = from[n]) length++;
-        int[] way = new int[length];
-        for (int n = end; n >= 0; n = from[n]) way[--length] = n;
-        return way;
+        for (int i = 0; i < goal.count; i++) {
+            double left = left(mapped, i, y), total = arrival(mapped, i, walked) + left;
+            if (left <= there && total < best) {
+                best = total;
+                onto = i;
+            }
+        }
+        if (end < 0 && onto < 0) return null;
+        return build(graph, mapped, walked, feet, own, ownGap, end, onto, x, y, z);
+    }
+
+    /** Mapped ground around the player. */
+    private void begin(MappedGround mapped, Footing footing, Vec3 feet, int walked) {
+        var ways = mapped.ways;
+        ways.near(feet.x(), feet.y(), feet.z(), APPROACH, HEIGHT, near);
+        for (int i = 0; i < near.count; i++) {
+            int step = near.step[i], twin = ways.twin(step);
+            double t = near.along[i], beside = near.beside[i];
+            price[i] = Double.POSITIVE_INFINITY;
+            if (!mapped.open(step) && !mapped.open(twin)) continue;
+            price[i] = beside * UNKNOWN;
+            if (beside > ON && footing.blocked(feet.x(), feet.y(), feet.z(), ways.x(step, t), ways.y(step, t), ways.z(step, t))) {
+                price[i] += WALLED;
+            }
+            double length = ways.cost(step) * MappedGround.WEIGHT;
+            if (mapped.open(step)) reach(walked + ways.to(step), price[i] + length * (1 - t), -1, i);
+            if (mapped.open(twin)) reach(walked + ways.from(step), price[i] + length * t, -1, i);
+        }
+    }
+
+    /** Visits everything that can be reached. Returns the shortest distance left to the target. */
+    private double spread(WalkGraph graph, MappedGround mapped, int walked, double x, double y, double z) {
+        double nearest = Double.POSITIVE_INFINITY;
+        while (queued > 0) {
+            int node = pop();
+            double here = cost[node];
+            nearest = Math.min(nearest, distance(graph, mapped, walked, node, x, y, z));
+            if (node < walked) {
+                for (int s = 0; s < WalkGraph.DEGREE; s++) {
+                    int next = graph.link(node, s);
+                    if (next < 0) break;
+                    reach(next, here + graph.distance(node, next), node, 0);
+                }
+                if (mapped == null) continue;
+                for (int j = mapped.firstOfOwn(node); j >= 0; j = mapped.nextOfOwn(j)) {
+                    if (mapped.leadsOut(j)) reach(walked + mapped.far(j), here + mapped.cost(j), node, j);
+                }
+                continue;
+            }
+            int place = node - walked;
+            var ways = mapped.ways;
+            for (int step = ways.first(place), last = ways.first(place + 1); step < last; step++) {
+                if (mapped.open(step)) reach(walked + ways.to(step), here + ways.cost(step) * MappedGround.WEIGHT, node, step);
+            }
+            for (int j = mapped.firstOfMapped(place); j >= 0; j = mapped.nextOfMapped(j)) {
+                if (mapped.leadsIn(j)) reach(mapped.own(j), here + mapped.cost(j), node, j);
+            }
+        }
+        return nearest;
+    }
+
+    private void reach(int node, double total, int before, int how) {
+        if (total >= cost[node]) return;
+        cost[node] = total;
+        from[node] = before;
+        via[node] = how;
+        push(node);
+    }
+
+    private static double distance(WalkGraph graph, MappedGround mapped, int walked, int node, double x, double y, double z) {
+        return node < walked ? graph.distance(node, x, y, z) : mapped.ways.distance(node - walked, x, y, z);
+    }
+
+    private double left(MappedGround mapped, int i, double y) {
+        double up = Double.isNaN(y) ? 0 : mapped.ways.y(goal.step[i], goal.along[i]) - y;
+        return Math.sqrt(goal.beside[i] * goal.beside[i] + up * up);
+    }
+
+    /** What the way costs up to the point of a mapped step beside the target. */
+    private double arrival(MappedGround mapped, int i, int walked) {
+        var ways = mapped.ways;
+        int step = goal.step[i], twin = ways.twin(step);
+        double length = ways.cost(step) * MappedGround.WEIGHT, t = goal.along[i];
+        double total = Double.POSITIVE_INFINITY;
+        if (mapped.open(step)) total = cost[walked + ways.from(step)] + length * t;
+        if (mapped.open(twin)) total = Math.min(total, cost[walked + ways.to(step)] + length * (1 - t));
+        int same = beginning(mapped, i);
+        return same < 0 ? total : Math.min(total, price[same] + length * Math.abs(t - near.along[same]));
+    }
+
+    /** The player and the target stand beside the same step: where it was entered, if it leads from one to the other. */
+    private int beginning(MappedGround mapped, int i) {
+        for (int n = 0; n < near.count; n++) {
+            if (near.step[n] == goal.step[i] && price[n] < Double.POSITIVE_INFINITY
+                    && mapped.open(goal.along[i] >= near.along[n] ? near.step[n] : mapped.ways.twin(near.step[n]))) return n;
+        }
+        return -1;
+    }
+
+    private WalkWay build(WalkGraph graph, MappedGround mapped, int walked, Vec3 feet, int own, double ownGap,
+            int end, int onto, double x, double y, double z) {
+        boolean direct = false;
+        int step = -1;
+        if (onto >= 0) {
+            step = goal.step[onto];
+            var ways = mapped.ways;
+            double length = ways.cost(step) * MappedGround.WEIGHT, t = goal.along[onto], total = arrival(mapped, onto, walked);
+            int same = beginning(mapped, onto);
+            direct = same >= 0 && price[same] + length * Math.abs(t - near.along[same]) <= total;
+            boolean forth = mapped.open(step) && cost[walked + ways.from(step)] + length * t <= total;
+            if (!forth) step = ways.twin(step);
+            end = direct ? -1 : walked + (forth ? ways.from(goal.step[onto]) : ways.to(goal.step[onto]));
+            if (direct) step = t >= near.along[same] ? goal.step[onto] : ways.twin(goal.step[onto]);
+        }
+        int count = 0, first = -1;
+        for (int n = end; n >= 0; n = from[n]) {
+            heap[count++] = n;
+            first = n;
+        }
+        boolean fromOwn = first == own && own >= 0 && !direct;
+        int seed = fromOwn ? -1 : direct ? beginning(mapped, onto) : via[first];
+        double gap = fromOwn ? ownGap : near.beside[seed];
+        if (fromOwn && end == own && onto < 0) return null;
+        double left = onto >= 0 ? left(mapped, onto, y) : distance(graph, mapped, walked, end, x, y, z);
+        double total = onto >= 0 ? arrival(mapped, onto, walked) : cost[end];
+        double straight = fromOwn ? graph.distance(own, x, y, z) : distance(feet, x, y, z), saved = straight - left;
+        if (left > THERE && (saved < SAVES || left > straight * LEFT || total > DETOUR * saved)) return null;
+        // Mapped ground is everywhere: it has to be worth going to.
+        if (!fromOwn && (saved <= 1 || gap > ON && gap * 2 > straight)) return null;
+
+        var way = new WalkWay(gap);
+        int part = -1;
+        if (fromOwn) way.add(at(graph, own), Ground.WALKED, WalkWay.START, -1, -1);
+        else {
+            int entered = near.step[seed];
+            double t = near.along[seed];
+            way.add(new Vec3(mapped.ways.x(entered, t), mapped.ways.y(entered, t), mapped.ways.z(entered, t)),
+                    Ground.MAPPED, WalkWay.START, -1, -1);
+            part = mapped.ways.part(mapped.ways.from(entered));
+            if (!direct) {
+                int out = mapped.ways.to(entered) == first - walked ? entered : mapped.ways.twin(entered);
+                append(way, at(mapped.ways, first - walked), WalkWay.STEP, out);
+            }
+        }
+        for (int i = count - 2; i >= 0; i--) {
+            int node = heap[i], before = from[node], how = via[node];
+            if (node < walked) {
+                if (before < walked) way.add(at(graph, node), Ground.WALKED, WalkWay.OWN, before, node);
+                else append(way, at(graph, node), WalkWay.JOIN, how);
+                continue;
+            }
+            Vec3 to = at(mapped.ways, node - walked);
+            part = mapped.ways.part(node - walked);
+            if (before < walked) append(way, to, WalkWay.JOIN, how);
+            else if (mapped.ways.leap(how)) way.add(to, Ground.LEAP, WalkWay.STEP, how, -1);
+            else append(way, to, WalkWay.STEP, how);
+        }
+        if (onto >= 0) {
+            double t = goal.along[onto];
+            int on = goal.step[onto];
+            append(way, new Vec3(mapped.ways.x(on, t), mapped.ways.y(on, t), mapped.ways.z(on, t)), WalkWay.STEP, step);
+        }
+        if (way.size() == 1) return null;
+        return left > THERE && part >= 0 && elsewhere(mapped, part) ? null : way;
+    }
+
+    /** The target stands on mapped ground that does not hang together with this: the way would end at a wrong place. */
+    private boolean elsewhere(MappedGround mapped, int part) {
+        for (int i = 0; i < goal.count; i++) {
+            if (mapped.ways.part(mapped.ways.from(goal.step[i])) == part) return false;
+        }
+        return goal.count > 0;
+    }
+
+    private static void append(WalkWay way, Vec3 to, byte kind, int ref) {
+        if (way.points.getLast().distanceTo(to) >= SAME) way.mapped(to, kind, ref);
+    }
+
+    private static Vec3 at(WalkGraph graph, int node) { return new Vec3(graph.x(node), graph.y(node), graph.z(node)); }
+    private static Vec3 at(MappedWays ways, int place) { return new Vec3(ways.x(place), ways.y(place), ways.z(place)); }
+
+    private static double distance(Vec3 feet, double x, double y, double z) {
+        double dx = feet.x() - x, dy = Double.isNaN(y) ? 0 : feet.y() - y, dz = feet.z() - z;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     private void push(int node) {
