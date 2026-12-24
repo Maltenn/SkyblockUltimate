@@ -220,7 +220,8 @@ Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle
 - **Icons are no longer text characters.** The sidebar area icon (`⏣`) and the garden's pest icon
   now arrive as private-use glyphs from Hypixel's resource-pack font (for example `\ue067`), which
   cleaning removes. The old `sidebar.area` pattern therefore matched nothing; the area is now read
-  as the line right after the time (`sidebar.area_after_time`). The action bar shows the same
+  as the line right after the time, or the line with the glyph (`\ue067`, in the Rift `\ue020`, whose
+  sidebar shows no time), through `sidebar.area_after_time`. A blank area line leaves the area as it was. The action bar shows the same
   change: health and defence numbers arrive without `❤` or `❈ Defense`, so action-bar readers must
   not rely on those characters.
 - **While a server loads, the tab list is plain player names** with no `Players (n)` or `Info`
