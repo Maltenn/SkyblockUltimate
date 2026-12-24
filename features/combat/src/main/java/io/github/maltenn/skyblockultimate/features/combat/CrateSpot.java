@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -29,6 +31,21 @@ enum CrateSpot {
     }
 
     boolean pre() { return preRadius > 0; }
+
+    /** Where the crates go, one place for each spot but Square. */
+    static List<Vec3> drops() {
+        var drops = new ArrayList<Vec3>();
+        for (var spot : values()) spot.drop.ifPresent(drops::add);
+        return List.copyOf(drops);
+    }
+
+    /** The spot whose crate goes to this place, or null. */
+    static CrateSpot atDrop(Vec3 place) {
+        for (var spot : values()) {
+            if (spot.drop.isPresent() && distance(spot.drop.get(), place) <= 3) return spot;
+        }
+        return null;
+    }
 
     int matchRadius() {
         return switch (this) {

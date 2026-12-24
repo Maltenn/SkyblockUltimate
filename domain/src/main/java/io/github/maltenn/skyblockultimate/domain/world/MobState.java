@@ -738,7 +738,9 @@ public final class MobState implements Mobs {
                     above.put(position, e.texture());
                 }
                 found.add(new BlockSeen(e.name(), position, holder,
-                        holder == BlockSeen.Holder.PLACED ? OptionalInt.empty() : OptionalInt.of(e.id())));
+                        holder == BlockSeen.Holder.PLACED ? OptionalInt.empty() : OptionalInt.of(e.id()),
+                        holder == BlockSeen.Holder.CARRIED && e.health() != null
+                                ? OptionalDouble.of(e.health()) : OptionalDouble.empty()));
             } else if (Facts.SeenEntity.BODY.equals(e.kind()) && bodiesAvailable && bodyWatches.containsKey(e.name())) {
                 var feet = new Vec3(e.x(), e.y(), e.z());
                 visible.add(new BodySeen(e.id(), e.name(), Objects.requireNonNullElse(e.texture(), ""),

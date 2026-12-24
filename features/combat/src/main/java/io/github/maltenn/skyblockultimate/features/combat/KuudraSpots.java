@@ -27,7 +27,7 @@ public final class KuudraSpots implements Feature {
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
     public static final Setting<Boolean> AIM = Setting.toggle(PREFIX + "aim", true);
     public static final Setting<String> ARC = Setting.choice(PREFIX + "arc", "high", "high", "low", "both").more();
-    public static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "look", "look", "nearest").more();
+    public static final Setting<String> TARGET = Setting.choice(PREFIX + "target", "place", "place", "look", "nearest").more();
     public static final Setting<Long> MIN_DISTANCE = Setting.wholeNumber(PREFIX + "min_distance", 8, 0, 40);
     public static final Setting<Boolean> SUPPLIES_ONLY = Setting.toggle(PREFIX + "supplies_only", true).more();
     public static final Setting<Boolean> SAFE_SPOTS = Setting.toggle(PREFIX + "safe_spots", true);
@@ -70,6 +70,7 @@ public final class KuudraSpots implements Feature {
     private final SafeSpots bundled = SafeSpots.bundled();
     private List<SafeSpots.Spot> safe = List.of();
     private List<SafeSpots.Spot> stands = List.of();
+    private List<SafeSpots.Spot> allStands = List.of();
     private SpotBook book;
     private String tier, saved;
     private boolean hauling;
@@ -181,7 +182,8 @@ public final class KuudraSpots implements Feature {
         drawn = null;
         safe = SafeSpots.merge(SafeSpots.own(settings.get(OWN_SPOTS)), bundled.spots(), tier,
                 settings.get(SAFE_SPOTS), settings.get(STAND_SPOTS));
-        stands = settings.get(STAND_SPOTS) ? SafeSpots.stands(bundled.spots(), tier) : List.of();
+        allStands = SafeSpots.stands(bundled.spots(), tier);
+        stands = settings.get(STAND_SPOTS) ? allStands : List.of();
         refresh();
     }
 
@@ -221,10 +223,45 @@ public final class KuudraSpots implements Feature {
     private static double wrap(double angle) { return (angle + 540) % 360 - 180; }
     private static double tenth(double n) { return Math.round(n * 10) / 10.0; }
 
+    private String pile() {
+        var spot = CrateSpot.atDrop(target);
+        return spot == null ? "" : spot.label;
+    }
+
+    /** The open pile this standing place is for, or null. Square takes the pile Crate priority names. */
+    private Vec3 ownPile(Vec3 feet, List<Vec3> open) {
+        for (var stand : allStands) {
+            var crate = stand.crate();
+            if (crate == null || feet.distanceTo(top(stand.block())) > 4) continue;
+            var pickup = values.get(KuudraPriority.PICKUP).orElse("");
+            if (crate == CrateSpot.SQUARE || pickup.equals(crate.id)) {
+                crate = values.get(KuudraPriority.DROP).map(CrateSpot::parse).orElse(crate);
+            }
+            for (var point : open) if (CrateSpot.atDrop(point) == crate) return point;
+            return null;
+        }
+        return null;
+    }
+
+    /** Piles whose tags were read, and the ready-made places of the others within reach of a look around. */
+    private List<Vec3> openPiles(Vec3 feet) {
+        var open = new ArrayList<>(book.open());
+        var known = book.all();
+        for (var drop : CrateSpot.drops()) {
+            if (feet.distanceTo(drop) <= 80
+                    && known.stream().noneMatch(p -> CrateSpot.atDrop(p) == CrateSpot.atDrop(drop))) open.add(drop);
+        }
+        return open;
+    }
+
     private Vec3 choose(Vec3 feet, Look look) {
-        var candidates = book.open();
+        var candidates = openPiles(feet);
+        if (settings.get(TARGET).equals("place")) {
+            var own = ownPile(feet, candidates);
+            if (own != null) return own;
+        }
         if (candidates.isEmpty()) candidates = book.all();
-        boolean facing = look != null && settings.get(TARGET).equals("look");
+        boolean facing = look != null && !settings.get(TARGET).equals("nearest");
         long min = settings.get(MIN_DISTANCE);
         Vec3 best = null;
         double least = 0;
@@ -358,7 +395,7 @@ public final class KuudraSpots implements Feature {
         drawn = state;
         var list = new ArrayList<Shape>();
         if (target != null && settings.get(MARKERS)) {
-            marker(list, target, primary == null ? "Out of reach" : "", color(COLOR_TARGET), true);
+            marker(list, target, primary == null ? "Out of reach" : pile(), color(COLOR_TARGET), true);
         }
         if (primary != null && settings.get(AIM)) {
             int argb = color(COLOR_AIM);
@@ -367,7 +404,7 @@ public final class KuudraSpots implements Feature {
         }
         for (var spot : nearby) {
             if (list.size() > 14) break;
-            marker(list, spot.block(), spot.label() + (spot.uncertain() ? "?" : ""), color(spot.stand() ? COLOR_TARGET : COLOR_SAFE), false);
+            marker(list, spot.block(), spot.text(), color(spot.stand() ? COLOR_TARGET : COLOR_SAFE), false);
         }
         shapes.set(List.copyOf(list));
     }
