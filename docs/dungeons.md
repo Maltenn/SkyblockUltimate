@@ -1030,7 +1030,8 @@ A searched or locked reply cancels the latest waiting chest. A secret gain or ha
 the centre can confirm it immediately. Otherwise it chimes unconfirmed at timeout. Delayed loot within
 1.5 seconds of the click can still be absorbed. Adjacent chest halves share a chime. Heads and levers
 also chime once per position per run. Revive Stones only confirm chests. Other items require a gain in
-your inventory, including a matching name for Healing VIII splash potions.
+your inventory, including a matching name for Healing VIII splash potions. A refill from the sacks
+(`/gfs`) is no find: the named item is ignored for half a second after its chat line, here and in room marks.
 
 Bat deaths must be within eight blocks and have a bat within three blocks of the sound with 100 or
 200 max health. If body tracking is unavailable, volume must be at most 0.2. Duplicate sounds at the

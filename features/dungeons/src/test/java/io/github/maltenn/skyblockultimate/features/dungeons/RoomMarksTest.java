@@ -374,6 +374,17 @@ class RoomMarksTest {
         assertTrue(learned.isEmpty());
     }
 
+    @Test void refillFromSacksIsNotLearned() {
+        visit(0);
+        rotate(0, 0);
+        game.accept(DungeonsTest.chat("Moved 16 Spirit Leap from your Sacks to your inventory."));
+        game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 16));
+        assertTrue(learned.isEmpty());
+        now += 1000;
+        game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 1));
+        assertEquals(1, learned.size());
+    }
+
     @Test void editorChangesTheBookUntilTheFeatureStops() {
         visit(0);
         rotate(0, 0);
