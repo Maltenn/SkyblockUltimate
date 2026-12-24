@@ -415,10 +415,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
-        if (!RecipeAccess.viewer().equals("none")) {
-            services.recipes().setAvailable(true);
-            RecipeAccess.connect(this);
-        }
+        // Always: Reliable Recipe Viewer asks where our cards lie, and it is no viewer of our recipes.
+        RecipeAccess.connect(this);
+        if (!RecipeAccess.viewer().equals("none")) services.recipes().setAvailable(true);
         itemKeys = new ItemKeys(itemHooks.bridge(), () -> session.context().onSkyblock()
                 && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 () -> session.context().onSkyblock()

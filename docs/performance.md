@@ -318,8 +318,10 @@ and mark pictures the pack's waving, clouds, light shafts and TAA were off and i
 | Hidden clouds (`performance.sky`) | Not judged: this pack draws its own clouds, and they were off in the test. |
 | HUD, menus, tooltips, blurred backgrounds, every feature on | Look right, nothing fails. Video settings are Sodium's own screen. |
 
-Not tested: other packs, Iris 1.12.5, the OpenGL renderer, TAA and the pack's own defaults for thin lines, the frame rate, and
-the live server. If Iris cannot be asked, `/sbu status` says so on the line "Marks through walls".
+Repeated on 2026-12-24 with Iris 1.12.5, OpenGL (software) and Complementary Reimagined r5.10.1: same results
+([review](audits/2026-12-24/r23-1273-shaders.md)).
+
+Not tested: other packs, TAA and the pack's own defaults for thin lines, the frame rate, and the live server. If Iris cannot be asked, `/sbu status` says so on the line "Marks through walls".
 
 ## Sludge crowds (performance.sludge)
 
