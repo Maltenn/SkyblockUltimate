@@ -20,13 +20,17 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.Source;
 import java.time.InstantSource;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Local bonus notifications only. All wording and the mob name need live recordings. */
 @RegisterFeature(id = "dungeons.special", islands = {"dungeon"})
@@ -64,9 +68,11 @@ public final class DungeonSpecial implements Feature {
             "Party > Player5: Bat Killed!");
     /**
      * Source: no reference; UNVERIFIED. The references never read a Mimic name tag; they test the entity
-     * (Skyblocker DungeonScore.isEntityMimic, Odin Mimic.kt), which our api does not expose yet.
+     * (Skyblocker DungeonScore.isEntityMimic, Odin Mimic.kt), as {@link #mimics()} does.
      */
     static final TextPattern NAME = TextPattern.of("mob.dungeon.mimic", "^Mimic$", "Mimic");
+
+    private static final String ZOMBIE = "minecraft:zombie";
 
     private final RunClock clock = new RunClock();
     private final BonusEvents events = new BonusEvents(clock);
@@ -76,6 +82,9 @@ public final class DungeonSpecial implements Feature {
     private SkyblockState state;
     private Mobs mobs;
     private Subscription watching;
+    private Subscription bodies;
+    /** Small zombies without armour that were in sight: only the Mimic looks like that before the boss. */
+    private final Set<Integer> small = new HashSet<>();
     private ValuePublisher<String> mimic;
     private ValuePublisher<Boolean> prince;
     private ValuePublisher<Boolean> bat;
@@ -119,6 +128,12 @@ public final class DungeonSpecial implements Feature {
                 report(MIMIC, Source.SEEN, "");
             }
         });
+        context.on(MobsUpdated.class, scan -> mimics());
+        context.on(BodyDeath.class, death -> {
+            if (watching != null && small.contains(death.id()) && values.get(DungeonCard.STAGE).isEmpty()) {
+                report(MIMIC, Source.SEEN, "");
+            }
+        });
         context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
         sidebar(state.sidebar());
         context.scheduler().every(5, this::checkProgress);
@@ -127,7 +142,19 @@ public final class DungeonSpecial implements Feature {
     private void stopWatching() {
         if (watching != null) {
             watching.close();
+            bodies.close();
             watching = null;
+            small.clear();
+        }
+    }
+
+    private void mimics() {
+        if (watching == null || events.source(MIMIC) != null) return;
+        for (var body : mobs.bodies()) {
+            if (!body.type().equals(ZOMBIE)) continue;
+            var armor = mobs.bodyArmor(body.id());
+            if (body.box().max().y() - body.box().min().y() < 1.5 && !armor.isEmpty()
+                    && armor.stream().allMatch(String::isEmpty)) small.add(body.id());
         }
     }
 
@@ -144,6 +171,7 @@ public final class DungeonSpecial implements Feature {
             stopWatching();
         } else if (watching == null) {
             watching = mobs.need();
+            bodies = mobs.watchBodies(Set.of(ZOMBIE));
         }
         publish();
     }
