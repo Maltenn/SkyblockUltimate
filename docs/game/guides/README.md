@@ -47,8 +47,10 @@ Two roles, run by scheduled tasks (see [research-log.md](research-log.md) for ea
   new topics to the list when patch notes add content.
 
 Reach: YouTube and the Fandom wiki block cloud fetches, so runs use the built-in browser on
-Marc's PC when it is open (YouTube transcript panel, Fandom `/api.php`). The Minecraft Wiki can
-be read from the cloud. A run that cannot reach a source says so in the log instead of guessing.
+Marc's PC when it is open. **[read-sources.md](read-sources.md)** has the working steps for both wikis (whole
+pages with revision ids) and YouTube transcripts. A run that cannot reach a source says so in the log instead of guessing.
+
+A status starting with `taken` means a run is on it now: pick another topic.
 
 ## Coverage
 
@@ -81,14 +83,29 @@ quests need first.
 | Museum: donations and milestones (0.24.2 restructure; 0.28 maximum 3,698 XP) | [museum.md](museum.md) | medium | draft (all milestones, bank gates, counts and XP per category and stage, chains, price ladder from one snapshot of 247 donations; which armor changed in 0.28, chain depth and bid limits open; Expert and later prices unread; Fandom only an old copy, no video) | 2026-12-23 |
 | Pets: leveling, Kat upgrades, best pets per area (0.28: Pet Growth, Common-only drops) | [pets.md](pets.md) | medium | draft (XP factors and tables, Pet Growth sources, Fann cost per XP, all Kat price groups, Pet Score route, best pet per job, 0.28 drops and George prices; how Pet Growth stacks and the off-skill factor need a recording; Fandom only an old copy, no video, no XP per hour) | 2026-12-23 |
 | Accessories and Magical Power, cheapest path (0.27.3 bag revamp; Magical Power renamed Accessory Power in 0.26.1) | [accessories.md](accessories.md) | high | draft (0.27.3 revamp from alpha notes and item pages, 0.28 accessory moves, slot table to 290, multiplier table, free-accessory list; enrichment value and Rift Prism disputed; no Fandom or video) | 2026-12-19 |
-| Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | | low | todo | |
+| Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | magic-find-pet-growth.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
 | Minions: best setups and upgrades (0.28: seven new minions, hoppers moved to Gold) | [minions.md](minions.md) | medium | draft (68 minions and 798 tiers from the item data, cheapest path to every slot, payback per tier, every boost, fuel and upgrade, all Tier XII sellers, coins per day from two price sources; prices disagree, slot 33 and the Sponge ratio open; crop prices unread; no video, Fandom only an old copy) | 2026-12-24 |
-| Bestiary milestones | | low | todo | |
+| Bestiary milestones | bestiary.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
 | Hoppity's Hunt and the Chocolate Factory (0.27.1: factions, Chocobits, doubled Mythic and Divine odds) | [hoppity.md](hoppity.md) | medium | draft (employee, upgrade and prestige costs, simulated days per prestige, egg clock, odds and pity, residents by island, Hitman prices, shop order with coins per billion; Shrine wording, pity rules, offline production and Hitman gates open; no video, Fandom only an old copy) | 2026-12-24 |
 | Events calendar: what to do at each event | [events-calendar.md](events-calendar.md) | medium | draft (next dates to Year 536, brackets, shops and prices per event, Zoo rotation, Year of the Seal/Witch/Pig dates, 0.27.2 whole-term Mining Fiesta, Scorpius gone since 2026-12-07; year-of dates worked out from anchors, a few shop prices disputed; Fandom only one old page, no video) | 2026-12-24 |
-| Mayors: which perks change what you should do | | low | todo | |
+| Mayors: which perks change what you should do | mayors.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
 | Making money at each stage (0.27.3 crop NPC nerf; 0.28 death loss 10%) | [making-money.md](making-money.md) | high | draft (methods by stage with measured gross rates and sample sizes, NPC price changes 0.27.3 and 0.28, death-loss rules; final crop prices partly from alpha, rate sites disagree; no Fandom or video) | 2026-12-19 |
-| Galatea, foraging and Hunting (shards, attributes) | | medium | todo | |
-| Bingo profiles | | low | todo | |
-| Private Island building with the latest Minecraft blocks (alpha 2026-12-16, Builder's "Experimental" tab; write once live) | | low | todo | |
-| Quests from NPCs across islands (one per island) | | medium | todo | |
+| Foraging: the Park, Galatea and Heart of the Forest | foraging.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Hunting: shards, attributes and fusion | hunting.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Bingo profiles | bingo.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Private Island building with the latest Minecraft blocks (alpha 2026-12-16, Builder's "Experimental" tab; write once live) | private-island.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Quests from NPCs across islands (one per island) | npc-quests.md | todo | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Dungeon runs: puzzles, secrets and an S+ score | dungeon-runs.md | high | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Master Mode: floors, gear and stars | master-mode.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Kuudra: gear, roles and phases per tier | kuudra.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Gear by stage: armor, weapons and equipment | gear-progression.md | high | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Upgrading items: reforges, stars, gems, books and recombobulators | item-upgrades.md | high | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Enchanting and the Experimentation Table | enchanting.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| The Forge: what to make and when | forge.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Diana and the Mythological Ritual | diana.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Dragons and The End | dragons-and-the-end.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Bazaar, Auction House and Dark Auction | trading.md | high | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Booster Cookies, Bits, Fame, potions and God Potions | cookies-bits-potions.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| The Greenhouse: mutations and chips | greenhouse.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Dojo, Melody's Harp and other skill tests | skill-tests.md | low | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
+| Ironman, Stranded and co-op profiles | profile-types.md | medium | taken (2026-12-24, thread "Finish the SkyBlock guides") | |
