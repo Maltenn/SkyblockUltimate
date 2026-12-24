@@ -52,7 +52,7 @@ import java.util.Map;
         MiningTab.CRYSTAL_HOLLOWS, MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT})
 public final class GemProfit implements Feature {
     private static final String PREFIX = "mining.gem_profit.";
-    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell", "insta_sell", "sell_order", "npc", "best");
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "auto", "auto", "insta_sell", "sell_order", "npc", "best");
     public static final Setting<String> SELL_TIER = Setting.choice(PREFIX + "sell_tier", "auto", "auto", "rough", "flawed", "fine", "flawless");
     public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true).more();
     public static final Setting<Boolean> COUNT_INVENTORY = Setting.toggle(PREFIX + "count_inventory", true).more();
@@ -258,7 +258,7 @@ public final class GemProfit implements Feature {
         var fields = new HashMap<String, Object>();
         fields.put("gem", type.label());
         fields.put("count", count);
-        prices.current(type, settings.get(PRICE_SOURCE), settings.get(SELL_TIER))
+        prices.current(type, prices.source(settings.get(PRICE_SOURCE)), settings.get(SELL_TIER))
                 .ifPresent(choice -> fields.put("value", Math.round(units * choice.perRough())));
         triggers.fire(Id.of("mining.gem_pristine"), fields);
         if (settings.get(PRISTINE_ALERT)) ping(count);
@@ -348,7 +348,7 @@ public final class GemProfit implements Feature {
         if (expired > 0) tracker.add("missed", expired);
         long unseen = (long) tracker.session("missed");
         missed.set(unseen);
-        String source = settings.get(PRICE_SOURCE);
+        String source = prices.source(settings.get(PRICE_SOURCE));
         priceSource.set(source);
         var rates = ledger.live(now);
         double powderRate = settings.get(POWDER_COINS);
@@ -451,7 +451,10 @@ public final class GemProfit implements Feature {
         boolean idle = values.get(PAUSED).orElse(false);
         Tone tone = idle ? Tone.NEUTRAL : Tone.SUCCESS;
         long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
-        rows.add(Ui.row("Profit", Span.of(compact(values.get(PROFIT).orElse(0L)), tone.text()),
+        long total = values.get(PROFIT).orElse(0L);
+        // Gems without any price are worth an unknown amount, not nothing.
+        boolean unknown = total == 0 && values.get(ROUGH).orElse(0L) > 0;
+        rows.add(Ui.row("Profit", Span.of(unknown ? "?" : compact(total), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();

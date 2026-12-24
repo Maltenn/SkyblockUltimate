@@ -85,6 +85,8 @@ public final class ParkQuests implements Feature {
     private PlayerPosition position;
     private WalkedPaths.Trail trail;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    /** Whether a way to the goal is known, which its mark depends on. */
+    private boolean known;
     private WorldShapes.Handle path;
     /** Givers who were not at their bundled place, and the reads so far at the one looked at now. */
     private Set<String> empty = Set.of();
@@ -160,6 +162,7 @@ public final class ParkQuests implements Feature {
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, ParkQuestCard.preview()).build()));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> lead()));
         context.scheduler().every(10, this::lead);
     }
 
@@ -489,12 +492,20 @@ public final class ParkQuests implements Feature {
     /** Also while the player stands still: ways load in the background. Without a way, only what was seen is marked. */
     private void lead() {
         Vec3 feet = goal != null && position.available() ? position.feet().orElse(null) : null;
-        var next = feet == null ? WalkedPaths.Route.NONE : trail.to(feet, goal.end);
+        boolean waits = OtherLines.byHand(values);
+        var next = WalkedPaths.Route.NONE;
+        if (feet == null) known = false;
+        else if (!waits || !known) {
+            // While a line the player asked for leads, this is only asked until the mark is settled.
+            next = trail.to(feet, goal.end);
+            known = !next.isEmpty();
+        }
+        if (waits) next = WalkedPaths.Route.NONE;
         if (next != way) {
             way = next;
             path.set(line(next, ACCENT));
         }
-        if (next.isEmpty()) draw(seen, null);
+        if (!known) draw(seen, null);
         else draw(goal.marker, seen != null && !seen.beam && !seen.equals(goal.marker) ? seen : null);
     }
 

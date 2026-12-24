@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -82,5 +82,34 @@ class RoundLeadTest {
                 }
             };
         }
+    }
+
+    @Test void aPauseAsksForNothingAndKeepsTheRound() {
+        Vec3 c = new Vec3(130, 70, 0);
+        assertNull(lead.pause(new Vec3(60, 70, 0), List.of(A, B, c)), "no round yet");
+        assertTrue(lead.paused());
+        assertEquals(B, at(60, A, B, c));
+        assertFalse(lead.paused());
+        var round = lead.round();
+        int before = rounds;
+        for (double x : new double[] {45, 1, 30, 60}) {
+            var feet = new Vec3(x, 70, 0);
+            assertEquals(x < 50 ? A : B, lead.pause(feet, List.of(A, B, c)));
+            assertTrue(lead.follow(feet).isEmpty());
+        }
+        assertEquals(B, at(60, A, B, c));
+        assertEquals(before, rounds, "the same round");
+        assertEquals(round, lead.round());
+
+        // The next one found meanwhile: the rest goes on. Somewhere else by then: a new round.
+        lead.pause(new Vec3(60, 70, 0), List.of(A, c));
+        assertEquals(A, at(60, A, c));
+        assertEquals(before, rounds);
+        lead.pause(new Vec3(60, 70, 0), List.of(A, c));
+        assertEquals(c, at(120, A, c));
+        assertEquals(before + 1, rounds);
+        lead.pause(new Vec3(10, 70, 0), List.of());
+        lead.rest();
+        assertFalse(lead.paused());
     }
 }

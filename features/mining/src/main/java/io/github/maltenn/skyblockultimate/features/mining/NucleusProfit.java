@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
+import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.amount;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
@@ -75,6 +76,12 @@ public final class NucleusProfit implements Feature {
     static final ValueKey<String> UNPRICED = ValueKey.of(ID + "_unpriced", String.class);
     static final ValueKey<Boolean> HIDDEN = ValueKey.of(ID + "_hidden", Boolean.class);
 
+    /** Which totals miss loot without an NPC price: this session, and this profile. */
+    private record Partial(boolean session, boolean profile) {}
+    private static final ValueKey<Partial> PARTIAL = ValueKey.of(ID + "_partial", Partial.class);
+
+    private ValuePublisher<Partial> partial;
+    private boolean profilePartial;
     private ValuePublisher<Long> profit;
     private ValuePublisher<Long> rate;
     private ValuePublisher<Long> runs;
@@ -121,6 +128,7 @@ public final class NucleusProfit implements Feature {
         alerts = context.service(Alerts.class);
         Values values = context.service(Values.class);
         profit = context.own(values.publish(PROFIT));
+        partial = context.own(values.publish(PARTIAL));
         rate = context.own(values.publish(RATE));
         runs = context.own(values.publish(RUNS));
         perRun = context.own(values.publish(PER_RUN));
@@ -208,6 +216,7 @@ public final class NucleusProfit implements Feature {
         sessionRuns = Math.round(tracker.session("runs"));
         profileRuns = Math.round(tracker.total("runs"));
         profileCoins = Math.round(tracker.total("coins"));
+        profilePartial = tracker.total(NucleusLedger.NPC_PARTIAL) > 0;
         if (books == 0) finish(true);
     }
 
@@ -222,6 +231,7 @@ public final class NucleusProfit implements Feature {
         resolved.replaceQuote(tracker, pending);
         pending = resolved;
         profileCoins = Math.round(tracker.total("coins"));
+        profilePartial = tracker.total(NucleusLedger.NPC_PARTIAL) > 0;
         if (--books == 0) finish(true);
     }
 
@@ -243,7 +253,7 @@ public final class NucleusProfit implements Feature {
             publish();
         }
         if (settings.get(CHAT)) alerts.chat("Nucleus run " + summary, entry.hover(settings.get(HOVER_MIN), seconds)
-                + "\nAverage " + signed(Math.round((double) profileCoins / profileRuns)) + " over " + profileRuns
+                + "\nAverage " + amount(Math.round((double) profileCoins / profileRuns), profilePartial) + " over " + profileRuns
                 + (profileRuns == 1 ? " run" : " runs"));
         long items = 0;
         for (var reward : entry.rewards()) {
@@ -271,6 +281,8 @@ public final class NucleusProfit implements Feature {
     private void publish() {
         long count = Math.round(tracker.session("runs"));
         runs.set(count);
+        partial.set(new Partial(tracker.session(NucleusLedger.NPC_PARTIAL) > 0,
+                tracker.total(NucleusLedger.NPC_PARTIAL) > 0));
         profit.set(Math.round(tracker.session("coins")));
         rate.set(Math.round(tracker.perHour("coins")));
         cost.set(Math.round(tracker.session("cost")));
@@ -312,20 +324,21 @@ public final class NucleusProfit implements Feature {
         boolean waiting = values.get(WAITING).orElse(false);
         if (values.get(HIDDEN).orElse(false) || (count == 0 && !waiting)) return Element.EMPTY;
         var rows = new ArrayList<Element>();
+        var partial = values.get(PARTIAL).orElse(new Partial(false, false));
         if (count > 0) {
             long net = values.get(PROFIT).orElse(0L);
             Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
             long hourly = values.get(RATE).orElse(0L);
-            rows.add(Ui.row("Profit", Span.of(signed(net), tone.text()),
+            rows.add(Ui.row("Profit", Span.of(amount(net, partial.session()), tone.text()),
                     Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
-            rows.add(Ui.row("Runs", count + " · avg " + signed(values.get(PER_RUN).orElse(0L))));
-            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L))));
+            rows.add(Ui.row("Runs", count + " · avg " + amount(values.get(PER_RUN).orElse(0L), partial.session())));
+            values.get(COST).filter(coins -> coins != 0).ifPresent(coins -> rows.add(Ui.row("Cost", signed(-coins))));
             values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));
         }
         if (waiting) rows.add(Ui.row("", "Bundle waiting", Tone.WARNING));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best run", signed(n))));
-        values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", signed(n))));
+        values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", amount(n, partial.profile()))));
         return Ui.card(Ui.header("Nucleus"), rows);
     }
 }

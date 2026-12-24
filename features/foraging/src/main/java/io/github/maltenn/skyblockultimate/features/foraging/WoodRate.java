@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -36,7 +37,7 @@ import java.util.stream.Stream;
 public final class WoodRate implements Feature {
     private static final String PREFIX = "foraging.wood_rate.";
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
-            "insta_sell", "insta_sell", "sell_order", "npc");
+            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "npc");
     public static final Setting<String> GOAL_TYPE = Setting.choice(PREFIX + "goal_type", "all",
             Stream.concat(Stream.of("all"), Woods.ALL.stream().map(Woods.Wood::type)).toArray(String[]::new));
     public static final Setting<Boolean> COUNT_SACKS = Setting.toggle(PREFIX + "count_sacks", true);
@@ -158,6 +159,9 @@ public final class WoodRate implements Feature {
         context.own(settings.onChange(AXE_ONLY, enabled -> publish()));
         context.own(settings.onChange(COINS, enabled -> publish()));
         context.own(settings.onChange(XP, enabled -> publish()));
+        context.on(PricesUpdated.class, event -> {
+            if (event.source() == PricesUpdated.Source.VALUATION) publish();
+        });
         context.on(SkillXpGained.class, event -> {
             if (!event.skill().equalsIgnoreCase("Foraging")) return;
             ledger.xp(clock.millis());
@@ -296,7 +300,7 @@ public final class WoodRate implements Feature {
             case "sell_order" -> prices.bazaarBuy(id);
             default -> OptionalDouble.empty();
         };
-        return bazaar.isPresent() ? bazaar : prices.npcSell(id);
+        return bazaar.isPresent() ? bazaar : SellSource.npc(prices, id);
     }
 
     private void publish() {
@@ -322,10 +326,11 @@ public final class WoodRate implements Feature {
         if (trees > 0 && galatea > 0) logsPerTree.set((double) galatea / trees);
         else logsPerTree.clear();
 
-        String source = settings.get(PRICE_SOURCE);
+        String source = SellSource.of(settings, PRICE_SOURCE, prices);
         woodPriceSource.set(source);
         double coins = 0;
         boolean priced = false;
+        boolean partial = false;
         for (var wood : Woods.ALL) {
             var out = outputs.get(wood.type());
             long count = progress(wood.type());
@@ -338,6 +343,8 @@ public final class WoodRate implements Feature {
             if (unit.isPresent()) {
                 coins += rate * unit.getAsDouble();
                 priced = true;
+            } else if (source.equals("npc")) {
+                partial = true;
             }
         }
         if (priced) woodCoinsPerHour.set(Math.round(coins));
@@ -350,7 +357,7 @@ public final class WoodRate implements Feature {
         if (goal > current && pace > 0) woodGoalSeconds.set((long) Math.ceil((goal - current) * 3600 / pace));
         else woodGoalSeconds.clear();
         if (total > 0) card.set(new WoodCard(settings.get(HUD_ROWS), settings.get(AXE_ONLY),
-                settings.get(COINS), settings.get(XP), target, goal, current));
+                settings.get(COINS), partial, settings.get(XP), target, goal, current));
         else card.clear();
 
         flush(now);

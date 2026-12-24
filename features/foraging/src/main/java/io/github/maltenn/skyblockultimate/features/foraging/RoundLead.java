@@ -33,6 +33,8 @@ final class RoundLead<T> {
     private T target;
     private Vec3 end;
     private boolean visited, strayed;
+    /** Where the player was when a line they asked for took over, or null while this one leads. */
+    private Vec3 paused;
     private Route way = Route.NONE;
     private double length, left, least;
 
@@ -51,6 +53,10 @@ final class RoundLead<T> {
 
     /** The next one of these, or null while no known way leads to any. */
     T next(Vec3 feet, List<T> places) {
+        if (paused != null) {
+            strayed |= paused.distanceTo(feet) > STRAYED;
+            paused = null;
+        }
         boolean vain = false;
         if (target != null && reach > 0) {
             double away = at.apply(target).distanceTo(feet);
@@ -84,6 +90,28 @@ final class RoundLead<T> {
         return target;
     }
 
+    /**
+     * Instead of {@link #next} while a line the player asked for leads: the nearest one, for the marks, or null without a
+     * round. Asks for nothing, and being at one meanwhile is no visit. The next question goes on with the round, worked
+     * out again when the player is somewhere else by then.
+     */
+    T pause(Vec3 feet, List<T> places) {
+        if (paused == null) paused = feet;
+        T nearest = null;
+        double least = Double.POSITIVE_INFINITY;
+        if (!round.isEmpty()) for (T place : places) {
+            double away = at.apply(place).distanceTo(feet);
+            if (away >= least || passed.contains(place)) continue;
+            least = away;
+            nearest = place;
+        }
+        aim(null);
+        aim(nearest);
+        return target;
+    }
+
+    boolean paused() { return paused != null; }
+
     private void plan(Vec3 feet, Set<T> ahead) {
         // Only the next one was closed: the rest of the round begins right there.
         boolean turn = !strayed && round.size() > 1 && !ahead.contains(round.getFirst())
@@ -101,9 +129,9 @@ final class RoundLead<T> {
         planner.over(asked.stream().map(stand).toList(), order.stream().map(asked::indexOf).toList());
     }
 
-    /** At least every 10 ticks, also for a player who stands still: ways load in the background. */
+    /** None while paused. At least every 10 ticks, also for a player who stands still: ways load in the background. */
     Route follow(Vec3 feet) {
-        if (target == null) return Route.NONE;
+        if (target == null || paused != null) return Route.NONE;
         var next = trail.to(feet, end);
         if (next != way) {
             way = next;
@@ -130,6 +158,7 @@ final class RoundLead<T> {
     /** Leads nowhere until the next question. */
     void rest() {
         aim(null);
+        paused = null;
         open = Set.of();
         passed.clear();
         asked = round = List.of();

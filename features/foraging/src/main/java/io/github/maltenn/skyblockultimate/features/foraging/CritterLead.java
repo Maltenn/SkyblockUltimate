@@ -33,11 +33,16 @@ final class CritterLead {
      * The places to mark, the next one first, then the rest of the round, then the nearest others.
      *
      * @param open nearest first, up to {@link #BEYOND} further than {@code range}
+     * @param waits whether a line the player asked for leads: the round waits, and the nearest are marked
      */
-    List<Spot> order(Vec3 feet, List<Spot> open, double range, int limit, long now) {
+    List<Spot> order(Vec3 feet, List<Spot> open, double range, int limit, long now, boolean waits) {
         int near = 0;
         while (near < open.size() && open.get(near).position().distanceTo(feet) <= range) near++;
         var inRange = open.subList(0, near);
+        if (waits) {
+            lead.pause(feet, inRange);
+            return inRange.subList(0, Math.min(limit, near));
+        }
         var places = open.stream().filter(covered::contains).toList();
         if (places.isEmpty() || now - gathered >= GATHER_MS) {
             covered = new HashSet<>(inRange.subList(0, Math.min(MOST, near)));
@@ -59,7 +64,7 @@ final class CritterLead {
     /** The place whose way ends here, so that the player cannot be led nearer. */
     Optional<Spot> ended(Vec3 feet, double sight) {
         Spot place = lead.target();
-        return place != null && place.position().distanceTo(feet) <= Math.min(sight, ENDS) && lead.follow(feet).isEmpty()
+        return place != null && !lead.paused() && place.position().distanceTo(feet) <= Math.min(sight, ENDS) && lead.follow(feet).isEmpty()
                 ? Optional.of(place) : Optional.empty();
     }
 

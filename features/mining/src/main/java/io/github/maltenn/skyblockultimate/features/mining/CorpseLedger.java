@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,10 +12,17 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-/** One immutable quote per block. Missing quotes never suppress other rewards. */
+/**
+ * One immutable quote per block. Missing quotes never suppress other rewards.
+ *
+ * @param partial whether loot without an NPC price is left out, where only NPC prices count
+ */
 record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCoins, long loot,
-                    long cost, boolean missingKey) {
+                    long cost, boolean missingKey, boolean partial) {
     private static final List<String> LEVELS = List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
+
+    /** Counts blocks whose value misses loot without an NPC price. */
+    static final String PARTIAL = "npc_unpriced.";
 
     record Reward(String name, long count, long value, boolean priced) {}
 
@@ -29,10 +37,16 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
             loot += value;
         }
         rewards.sort(Comparator.comparingLong(Reward::value).reversed());
-        var key = block.type().key().filter(ignored -> !block.keySaved());
+        // Nobody bought the key at the market where only NPC prices count.
+        boolean npc = npcOnly(prices);
+        var key = block.type().key().filter(ignored -> !block.keySaved() && !npc);
         double cost = key.map(id -> keyPrice(prices, id, buy)).orElse(0.0);
         return new CorpseLedger(block, List.copyOf(rewards), powderCoins, loot, Math.round(cost),
-                key.isPresent() && cost <= 0);
+                key.isPresent() && cost <= 0, npc && rewards.stream().anyMatch(reward -> !reward.priced()));
+    }
+
+    static boolean npcOnly(Prices prices) {
+        return prices.valuation() == Valuation.NPC;
     }
 
     static Optional<String> priceId(Prices prices, String name) {
@@ -48,7 +62,9 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         return prices.idForName(name);
     }
 
+    /** What one sells for, or 0 when that is unknown. */
     static double price(Prices prices, String id) {
+        if (npcOnly(prices)) return prices.worthOf(id).orElse(0);
         double market = prices.bazaarSell(id).orElse(0);
         if (market <= 0) market = prices.averageBin(id, 1).orElse(0);
         if (market <= 0) market = prices.averageBin(id, 3).orElse(0);
@@ -56,6 +72,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         return Math.max(prices.npcSell(id).orElse(0), market);
     }
 
+    /** A cost at the market. Ask {@link #npcOnly} first: there it is left out. */
     static double keyPrice(Prices prices, String id, boolean buy) {
         OptionalDouble preferred = buy ? prices.bazaarBuy(id) : prices.bazaarSell(id);
         if (preferred.orElse(0) > 0) return preferred.getAsDouble();
@@ -80,6 +97,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
             if (reward.priced()) tracker.add("item." + reward.name(), reward.value());
             else tracker.add("unpriced." + reward.name(), reward.count());
         }
+        if (partial) tracker.add(PARTIAL + type, 1);
         tracker.add("powder", block.powder());
         tracker.add("hotm_xp", block.hotmXp());
         tracker.add("key_cost." + type, cost);
@@ -91,7 +109,13 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         return (coins > 0 ? "+" : "") + compact(coins);
     }
 
-    String net() { return missingKey ? "?" : signed(profit()); }
+    /** {@code ~} marks a total that misses loot without an NPC price. With nothing else in it, it is unknown. */
+    static String amount(long coins, boolean partial) {
+        if (!partial) return signed(coins);
+        return coins == 0 ? "?" : "~" + signed(coins);
+    }
+
+    String net() { return missingKey ? "?" : amount(profit(), partial); }
 
     String hover() {
         List<String> lines = new ArrayList<>();
@@ -100,7 +124,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
                     + "  " + (reward.priced() ? compact(reward.value()) : "?"));
         }
         block.type().key().ifPresent(key -> lines.add(MiningTab.titleCase(key.replace('_', ' '))
-                + " " + (block.keySaved() ? "saved" : missingKey ? "?" : signed(-cost))));
+                + " " + (block.keySaved() ? "saved" : missingKey ? "?" : cost == 0 ? "used" : signed(-cost))));
         if (block.powder() > 0) lines.add("Glacite Powder +" + compact(block.powder())
                 + (powderCoins > 0 ? " (" + compact(powderCoins) + " coins)" : ""));
         if (block.hotmXp() > 0) lines.add("HotM XP +" + compact(block.hotmXp()));

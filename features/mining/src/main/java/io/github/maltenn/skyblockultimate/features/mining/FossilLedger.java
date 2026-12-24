@@ -21,9 +21,11 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
 
     static FossilLedger quote(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, Prices prices, Config config) {
         // Free scrap waives the expense. Dust can still be exchanged for tradable scrap.
+        // Where nobody can trade scrap it is neither a cost nor what the dust is worth.
+        boolean trades = !CorpseLedger.npcOnly(prices);
         double unit = CorpseLedger.keyPrice(prices, "SUSPICIOUS_SCRAP", config.scrapPrice().equals("buy"));
-        boolean charge = !config.scrapPrice().equals("free");
-        boolean exchange = config.dustValue().equals("scrap") && dig.dust() > 0;
+        boolean charge = trades && !config.scrapPrice().equals("free");
+        boolean exchange = trades && config.dustValue().equals("scrap") && dig.dust() > 0;
         long dust = exchange ? Math.round(dig.dust() * unit / 500) : 0;
         long powder = Math.round(dig.powder() * config.powderCoins());
         long loot = dust + powder;
@@ -50,7 +52,13 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
         return missingCost || missingDust || rewards.stream().anyMatch(r -> !r.priced());
     }
 
-    String net() { return signed(profit()) + (partial() ? " +?" : ""); }
+    String net() { return amount(profit(), partial()); }
+
+    /** A known subtotal ends in {@code +?} when something has no price. With nothing known it is only {@code ?}. */
+    static String amount(long coins, boolean partial) {
+        if (!partial) return signed(coins);
+        return coins == 0 ? "?" : signed(coins) + " +?";
+    }
 
     void recordTo(Tracker tracker) {
         tracker.add("excavations", 1);
@@ -75,7 +83,8 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
             if (r.priced()) tracker.add("item." + r.name(), r.value());
             else tracker.add("unpriced." + r.name(), r.count());
         }
-        if (profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
+        boolean known = profit() != 0 || !partial();
+        if (known && profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
             tracker.setLabel("best", Long.toString(profit()));
         }
     }
@@ -87,14 +96,14 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
             lines.add(r.name() + (r.count() > 1 ? " ×" + r.count() : "") + "  "
                     + (r.priced() ? compact(r.value()) : "?"));
         }
-        if (missingDust || dig.dust() > 0 && dustCoins >= minimum) {
+        if (missingDust || dustCoins > 0 && dustCoins >= minimum) {
             lines.add("Fossil Dust ×" + dig.dust() + "  " + (missingDust ? "?" : compact(dustCoins)));
         }
         if (dig.powder() > 0 && powderCoins >= minimum) {
             lines.add("Glacite Powder ×" + dig.powder() + "  " + compact(powderCoins));
         }
         lines.add("Loot " + compact(loot));
-        lines.add("Suspicious Scrap " + (missingCost ? "?" : signed(-scrapCost)));
+        lines.add("Suspicious Scrap " + (missingCost ? "?" : scrapCost == 0 ? "used" : signed(-scrapCost)));
         lines.add("Net " + net());
         return String.join("\n", lines);
     }

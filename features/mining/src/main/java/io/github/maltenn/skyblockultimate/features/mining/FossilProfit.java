@@ -322,18 +322,21 @@ public final class FossilProfit implements Feature {
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
         String missing = values.get(UNPRICED).orElse("");
         long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
-        rows.add(Ui.row("Profit", Span.of(signed(net) + (missing.isBlank() ? "" : " +?"), tone.text()),
+        rows.add(Ui.row("Profit", Span.of(FossilLedger.amount(net, !missing.isBlank()), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         rows.add(Ui.row("Digs", count + " · " + values.get(EMPTY_DIGS).orElse(0L)
-                + " empty · avg " + signed(values.get(PROFIT_PER_DIG).orElse(0L))));
+                + " empty · avg " + (net == 0 && !missing.isBlank() ? "?" : signed(values.get(PROFIT_PER_DIG).orElse(0L)))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)
                 .map(n -> "left " + n + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "%").orElse(""))
                 .orElseGet(() -> values.get(CHARGES).orElse("?")
                         + values.get(CHARGES_AVG).map(avg -> " · avg " + Math.round(avg)).orElse(""))));
         rows.add(Ui.row("Scrap", "used " + values.get(SCRAP_USED).orElse(count)
                 + values.get(SCRAP_FOUND).map(n -> " · found " + n).orElse("")));
-        rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L))
-                + (missing.contains("Suspicious Scrap") ? " +?" : ""), Tone.WARNING));
+        boolean unpricedScrap = missing.contains("Suspicious Scrap");
+        // Free scrap, or a profile that cannot buy any, has no cost to show.
+        if (unpricedScrap || values.get(COST).filter(coins -> coins == 0).isEmpty()) {
+            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L)) + (unpricedScrap ? " +?" : ""), Tone.WARNING));
+        }
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
         rows.add(Ui.row("Fossil Dust", compact(values.get(DUST).orElse(0L))

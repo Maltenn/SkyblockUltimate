@@ -31,6 +31,7 @@
   "skyblockultimate.setting.garden.quiet.hoe": "Hoe level up",
   "skyblockultimate.setting.garden.quiet.hoe.desc": "Mute the level up sound while keeping ordinary portal travel audible.",
   "skyblockultimate.setting.garden.quiet.hoe.words": "farming tool upgrade portal noise silence",
+  "skyblockultimate.setting.garden.farming.price_source.words": "ironman stranded bingo npc bazaar sell order crop pest profit",
   "skyblockultimate.setting.garden.farming.bountiful": "Include Bountiful",
   "skyblockultimate.setting.garden.farming.bountiful.desc": "Use recent purse gains or estimate the tool bonus.",
   "skyblockultimate.setting.garden.farming.mooshroom": "Include Mooshroom Cow",

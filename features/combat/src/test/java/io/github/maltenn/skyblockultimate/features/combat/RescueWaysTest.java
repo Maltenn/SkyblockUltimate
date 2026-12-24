@@ -333,4 +333,51 @@ class RescueWaysTest {
         game.ticks(20);
         assertEquals(List.of(), way());
     }
+
+    @Test
+    void theWayToTheAgentWaitsForALineAskedFor() {
+        var asked = new AskedWays(game);
+        game.warp("mini2B", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        recruit("Barbarian", DRAGONTAIL);
+        assertWay();
+        var values = game.kernel().services().get(Values.class);
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        assertWay();
+        var card = values.get(Rescue.CARD);
+        guide.set(true);
+        assertEquals(List.of(), way(), "at once");
+        assertTrue(beam());
+        assertEquals(card, values.get(Rescue.CARD));
+        int before = asked.count;
+        feet = SCARLETON;
+        game.ticks(40);
+        assertEquals(before, asked.count, "no way that is not drawn");
+        assertEquals(List.of(), way());
+        guide.set(false);
+        assertWay();
+        assertTrue(((Shape.Guide) way().getFirst()).to().distanceTo(feet) < 8, "from where the player is now");
+
+        guide.set(true);
+        game.warp("mini3C", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(20);
+        guide.set(false);
+        assertEquals(List.of(), way(), "a warp ends the mission");
+        guide.set(true);
+        recruit("Barbarian", DRAGONTAIL);
+        assertEquals(List.of(), way(), "set before the mission");
+        assertTrue(beam());
+        guide.close();
+        assertWay();
+    }
+
+    @Test
+    void theWayToTheStartStaysBesideALineAskedFor() {
+        var guide = game.kernel().services().get(Values.class).publish(OtherLines.GUIDE);
+        guide.set(true);
+        brief("Barbarian", "Ⓒ");
+        assertWay();
+        assertTrue(toStart() > 3, "around the guard places");
+        assertEquals(2, stop());
+    }
 }

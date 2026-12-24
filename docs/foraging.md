@@ -92,9 +92,10 @@ The Wood card shows the top three woods by session (`hud_rows`, 0–9). The live
 scales the last `live_seconds` (60) to an hour. After `pause_seconds` (20) without
 a gain the card shows Paused and uses active rates. Each wood falls back independently.
 With `axe_only` on, the paused card hides when you put the axe away. Switch `coins`
-and `xp` off to hide those rows. `price_source` selects instant Bazaar sale
-(`insta_sell`), Bazaar order (`sell_order`) or `npc`. Missing Bazaar prices fall
-back to NPC. Only priced woods contribute, at current base-log prices.
+and `xp` off to hide those rows. `price_source` defaults to `auto`: instant Bazaar sale,
+or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation). `insta_sell`,
+`sell_order` and `npc` fix it. Missing Bazaar prices fall back to NPC. Only priced woods
+contribute, at current base-log prices. With NPC prices `~` marks a total that misses a wood.
 
 Use `/sbu tracker reset foraging_wood` to restart. The tracker keeps `logs`,
 `logs_<type>` and `xp` across island trips. Active rates need one active minute
@@ -112,7 +113,7 @@ Prefix each name with `foraging.`. Types are `oak`, `spruce`, `birch`, `jungle`,
 | `wood_type`, `logs_session`, `logs_per_hour` | Last wood, total logs and active hourly rate |
 | `logs_per_hour_live`, `wood_paused` | Recent rate (empty when paused) and pause flag for an existing session |
 | `logs_session_<type>`, `logs_per_hour_<type>`, `logs_per_hour_live_<type>` | Total, active rate and live rate for one wood |
-| `wood_coins_per_hour`, `wood_price_source` | Estimated hourly value when priced and selected source |
+| `wood_coins_per_hour`, `wood_price_source` | Estimated hourly value when priced, and the source in use (never `auto`) |
 | `xp_session`, `xp_per_hour`, `xp_per_log` | Foraging XP only, active rate and session average when both counts are positive |
 | `logs_per_tree` | Fig, Mangrove and Helix logs divided by Tree progress session fells when both are positive |
 | `wood_goal_seconds` | Seconds remaining at the chosen active rate while a goal is pending and measurable |
@@ -494,8 +495,10 @@ the same source both count. Transfers and fusion stay outside this check.
 
 ### Values and rules
 
-`price_source` defaults to `insta_sell`. Choose `sell_order` for the instant-buy quote
-or `none` to hide coins. The card revalues the session at current Bazaar prices.
+`price_source` defaults to `auto`: instant sell, or NPC where only
+[NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` for the
+instant-buy quote or `none` to hide coins. If no shard of the session has an NPC price the card shows
+counts without coins, and `value` ranks by count. The card revalues the session at current Bazaar prices.
 Product IDs use `SHARD_` and the upper-case name with underscores, with ten exceptions
 checked against the Bazaar list and menu. A missing quote shows `?` and the subtotal
 ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
@@ -629,7 +632,8 @@ stays in it up to 32 blocks beyond `spot_range`. Places no known way leads to co
 paths off, the nearest place in a straight line is next.
 
 With `spot_beam` on, a line leads there, dashed where you have not walked yet. Without a known way there is only the
-beam. A way says nothing about dangers.
+beam. While [a line you asked for](combat-fishing.md#one-line-at-a-time) leads, the round waits: there is no line, the nearest places are marked,
+and only looking at a place yourself checks it. A way says nothing about dangers.
 
 ### Invisibug (395)
 
@@ -754,9 +758,13 @@ HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
 
 ### Settings
 
-Under `foraging.hunting_box.`: `price_source` (`insta_sell`, `sell_order`, `none`), `panel`, `hover`,
+Under `foraging.hunting_box.`: `price_source` (`auto`, `insta_sell`, `sell_order`, `none`), `panel`, `hover`,
 `require_shift`, `slot_marks`, `slot_text`, `rows`, `sort` (`surplus`, `value`, `count`, `name`),
 `keep_extra`, `keep_names`, `sell_maxed`, `include_sent`, `stale_hours`, `alert_ready`, `sound`.
+
+`auto` is instant sell, or NPC where only [NPC prices count](prices.md#item-values-pricesvaluation).
+If no shard in the box has an NPC price, the box shows counts without coins, `value` and `surplus`
+rank by count, and `box_top_sell` stays empty.
 
 ### Not verified yet
 
@@ -928,7 +936,8 @@ Nothing is known about their state, so they are never ready, timed, saved or cou
 hive: green to a ready one, grey to a listed place when none is ready. Dashed parts are mapped ground you have not walked
 yet. The hives are visited in a round by walking distance, which only changes when a hive comes or goes out of turn, when you
 leave one behind after a visit, or when you go another way. So two hives about as far away do not take turns. Line, beam,
-“Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. The line may end below
+“Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. While
+[a line you asked for](combat-fishing.md#one-line-at-a-time) leads there is no line, they mean the nearest one, and the round goes on afterwards. The line may end below
 the hive, since it hangs on a tree. It says nothing about dangers on the way. Outside a round, where no known way leads or
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
@@ -1494,6 +1503,7 @@ Initial inventory and sack reads are silent. No input or chat is sent.
 [known ground](combat-fishing.md#walked-paths-worldwalked_paths) to its giver, also one you have never met. A live
 tag comes first, then your own sighting, then a place that comes with the mod, marked “Charlie?” until you have seen
 the NPC. The line shows whenever the giver is marked, also while you gather, and ends at the NPC.
+While [a line you asked for](combat-fishing.md#one-line-at-a-time) leads, only the mark shows.
 Where no way is known, or with `world.walked_paths` off, only live tags and your own sightings are marked.
 If the NPC is not at the ready-made place after two seconds within five blocks of it, that place is dropped for this
 profile until the game closes. For The Rebuild the line goes to Worker Xavier, and to Melody once you have been within

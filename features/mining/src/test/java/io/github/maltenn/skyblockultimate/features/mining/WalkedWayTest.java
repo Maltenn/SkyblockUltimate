@@ -280,4 +280,144 @@ class WalkedWayTest {
         game.ticks(20);
         assertEquals(List.of(), lines());
     }
+
+    /** On a first visit to the Tunnels, with every question for a way counted. */
+    private AskedWays firstVisit() {
+        var asked = new AskedWays(game);
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        paths.mapped(Id.of("test.paths"));
+        game.warp("mini77C", MINES, "Apple", "11111111-2222-3333-4444-555555555555");
+        paths.forget();
+        area("Glacite Tunnels");
+        player.teleport(5.5, 128, 308.5);
+        return asked;
+    }
+
+    @Test
+    void theRouteWaitsForALineAskedFor() {
+        var asked = firstVisit();
+        var guide = game.session().values().publish(OtherLines.GUIDE);
+        guide.set(true);
+        tab("Peridot Gemstone Collector: 10%", "Royal Mines Titanium: 10%");
+        int none = asked.count;
+        game.ticks(20);
+        assertEquals(List.of(), lines(), "set before the first job");
+        assertEquals(none, asked.count, "no way that is not drawn");
+        var marks = game.services().waypoints().on(MINES);
+        assertEquals(2, marks.size());
+        guide.set(false);
+        assertLine(ROUTE, "at once");
+        game.ticks(20);
+        assertLine(ROUTE, "one line");
+        var before = lines();
+        var shapes = game.services().worldShapes().shapes().stream().filter(s -> !(s instanceof Shape.Line)).toList();
+        guide.set(true);
+        assertEquals(List.of(), lines(), "at once");
+        int count = asked.count;
+        game.ticks(40);
+        assertEquals(List.of(), lines());
+        assertEquals(count, asked.count);
+        assertEquals(marks, game.services().waypoints().on(MINES), "the marks stay");
+        assertEquals(shapes, game.services().worldShapes().shapes());
+        assertEquals(2L, game.session().values().get(CommissionRoute.STOPS).orElseThrow());
+        guide.set(false);
+        assertEquals(before, lines(), "as before, at once");
+
+        // Handed in meanwhile.
+        guide.set(true);
+        tab();
+        guide.set(false);
+        game.ticks(10);
+        assertEquals(List.of(), lines());
+        tab("Peridot Gemstone Collector: 20%");
+        game.ticks(10);
+        assertLine(ROUTE, "a new job");
+        guide.set(true);
+        game.warp("mini78C", MINES, "Apple", "11111111-2222-3333-4444-555555555555");
+        area("Glacite Tunnels");
+        tab("Peridot Gemstone Collector: 20%");
+        game.ticks(20);
+        assertEquals(List.of(), lines());
+        guide.close();
+        assertLine(ROUTE, "after a warp");
+    }
+
+    @Test
+    void theChosenGemWaitsForALineAskedForAndIsBackBeforeTheRoute() {
+        var asked = firstVisit();
+        var values = game.session().values();
+        tab("Peridot Gemstone Collector: 10%", "Royal Mines Titanium: 10%");
+        settings.set(TunnelGems.GEM, "amber");
+        game.ticks(20);
+        assertLine(AMBER, "chosen");
+        var before = lines();
+        var card = values.get(TunnelGems.CARD);
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(true);
+        assertEquals(List.of(), lines(), "at once");
+        assertEquals(card, values.get(TunnelGems.CARD));
+        int count = asked.count;
+        for (int i = 0; i < 100; i++) {
+            now += 50;
+            game.ticks(1);
+            assertEquals(List.of(), lines());
+        }
+        assertEquals(count, asked.count, "no way that is not drawn");
+        guide.set(false);
+        assertEquals(before, lines(), "as before, at once");
+        onlyAmber(60);
+
+        // Past the place and back: without the pause it would come last now.
+        long away = values.get(TunnelGems.DISTANCE).orElseThrow();
+        var end = lines().getLast().to();
+        Vec3 from = player.feet();
+        guide.set(true);
+        player.teleport(end.x(), end.y(), end.z());
+        game.ticks(20);
+        assertTrue(values.get(TunnelGems.DISTANCE).orElseThrow() <= 6);
+        player.teleport(from.x(), from.y(), from.z());
+        game.ticks(20);
+        assertEquals(away, values.get(TunnelGems.DISTANCE).orElseThrow());
+        guide.set(false);
+        assertEquals(before, lines());
+
+        // Given up meanwhile, and chosen meanwhile.
+        guide.set(true);
+        settings.set(TunnelGems.GEM, "none");
+        guide.set(false);
+        assertLine(ROUTE, "the route is next");
+        guide.set(true);
+        settings.set(TunnelGems.GEM, "amber");
+        guide.set(false);
+        assertLine(AMBER, "chosen while waiting");
+        guide.set(true);
+        area("Dwarven Base Camp");
+        guide.set(false);
+        assertLine(ROUTE, "outside the Tunnels");
+        guide.set(true);
+        game.warp("mini78C", MINES, "Apple", "11111111-2222-3333-4444-555555555555");
+        area("Glacite Tunnels");
+        tab("Royal Mines Titanium: 10%");
+        game.ticks(20);
+        assertEquals(List.of(), lines());
+        guide.close();
+        assertLine(AMBER, "after a warp");
+    }
+
+    @Test
+    void theVeinOfACommissionWaitsForALineAskedFor() {
+        area("Glacite Tunnels");
+        game.kernel().events().post(new BlockBroken("minecraft:black_stained_glass", new Vec3(40, 100, 43), 0));
+        player.teleport(.5, 100, .5);
+        tab("Onyx Gemstone Collector: 10%");
+        game.ticks(10);
+        assertWay();
+        var guide = game.session().values().publish(OtherLines.GUIDE);
+        guide.set(true);
+        game.ticks(20);
+        assertEquals(List.of(), lines());
+        assertTrue(game.services().worldShapes().shapes().stream().anyMatch(Shape.Outline.class::isInstance));
+        guide.set(false);
+        assertWay();
+    }
 }

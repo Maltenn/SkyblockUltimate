@@ -60,7 +60,7 @@ public final class FishingAreas implements Feature {
     public static final ValueKey<String> LAST = ValueKey.of("fishing.area_last_rare", String.class);
 
     // One immutable snapshot lets the HUD invalidate on settings and pinned-area changes too.
-    private record Card(String name, long catches, long rate, Long coins, long coinRate, AreaBook.Rows rows) {}
+    private record Card(String name, long catches, long rate, Long coins, long coinRate, boolean partial, AreaBook.Rows rows) {}
     private static final ValueKey<Card> CARD = ValueKey.of("fishing.area_card", Card.class);
     private final Map<Area, AreaBook> books = new HashMap<>();
     private final Set<String> warned = new HashSet<>();
@@ -77,6 +77,7 @@ public final class FishingAreas implements Feature {
     private String liquid;
     private Instant hotspot;
     private Long baseline;
+    private Long unpriced;
 
     @Override
     public void activate(FeatureContext context) {
@@ -104,6 +105,7 @@ public final class FishingAreas implements Feature {
         hotspot = null;
         liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse(null);
         baseline = values.get(FishingTracker.PROFIT).orElse(null);
+        unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
         counter.cancel();
         warned.clear();
         settings.get(DRY_ALERT);
@@ -116,6 +118,7 @@ public final class FishingAreas implements Feature {
         context.own(settings.onChange(DROPS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             baseline = values.get(FishingTracker.PROFIT).orElse(null);
+            unpriced = values.get(FishingTracker.UNPRICED).orElse(null);
             warned.clear();
             moved();
         }));
@@ -132,6 +135,15 @@ public final class FishingAreas implements Feature {
                 books.get(current).coins(amount - baseline);
             }
             baseline = amount;
+            publish();
+        }));
+        context.own(values.observe(FishingTracker.UNPRICED, next -> {
+            Long items = next.orElse(null);
+            resolve();
+            if (current != null && items != null && unpriced != null && items > unpriced) {
+                books.get(current).unpriced(items - unpriced);
+            }
+            unpriced = items;
             publish();
         }));
         SeaCreatureSpecies.listen(context, counter, clock, this::caught);
@@ -280,7 +292,8 @@ public final class FishingAreas implements Feature {
         Long money = settings.get(COINS) && baseline != null ? Math.round(tracker.session("coins")) : null;
         if (!settings.get(DROPS)) rows = new AreaBook.Rows(rows.since(), rows.warning(), "", rows.hint());
         card.set(new Card(viewed.name(), Math.round(tracker.session("catches")),
-                Math.round(tracker.perHour("catches")), money, Math.round(tracker.perHour("coins")), rows));
+                Math.round(tracker.perHour("catches")), money, Math.round(tracker.perHour("coins")),
+                books.get(viewed).partial(), rows));
     }
 
     static HudWidget widget() {
@@ -291,7 +304,7 @@ public final class FishingAreas implements Feature {
                 .happening(reader -> reader.get(CARD).isPresent())
                 .content(FishingAreas::content)
                 .preview(FishingTracker.ACTIVE, true)
-                .preview(CARD, new Card("Crimson Isle", 412, 860, 412000L, 1200000,
+                .preview(CARD, new Card("Crimson Isle", 412, 860, 412000L, 1200000, false,
                         new AreaBook.Rows("Thunder 120 · Jawbus 870", false, "Vial ×1 · 1/860 (0.5%)",
                                 "Last Thunder · 14 caught · avg every 310")))
                 .build();
@@ -304,7 +317,7 @@ public final class FishingAreas implements Feature {
         List<Element> lines = new ArrayList<>();
         if (rows.since().isEmpty()) lines.add(Ui.row("Catches", Long.toString(view.catches())));
         else lines.add(Ui.row("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
-        if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.compact(view.coins())
+        if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.amount(view.coins(), view.partial())
                 + Ui.perHour(view.coinRate(), FishingProfit.compact(view.coinRate()))));
         if (!rows.drops().isEmpty()) lines.add(Ui.row("Drops", rows.drops()));
         if (!rows.hint().isEmpty()) lines.add(Ui.hint(rows.hint()));

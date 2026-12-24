@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -168,6 +169,36 @@ class MinionStorageTest {
         settings.set(enabled, true);
         game.kernel().features().refresh();
         assertEquals(actions * 2, values.get(ITEMS).orElseThrow());
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test
+    void automaticFollowsTheProfileAndAChosenOrSavedPriceWins() {
+        game.prices().bazaar("COBBLESTONE", 5, 4).lowestBin("COBBLESTONE", 3).npc("COBBLESTONE", 1);
+        open();
+        double actions = 3600.0 / 28;
+        assertEquals(actions * 4, values.get(COINS).orElseThrow());
+        valuation(Valuation.NPC);
+        assertEquals(actions, values.get(COINS).orElseThrow());
+        game.warp("mini2", "dynamic", "Profile1", "00000000-0000-0000-0000-000000000001");
+        open();
+        assertEquals(actions, values.get(COINS).orElseThrow());
+        game.prices().npc("COBBLESTONE", 0);
+        valuation(Valuation.NPC);
+        assertTrue(values.get(COINS).isEmpty(), "unknown, neither 0 nor the market");
+        assertFalse(text(-1).contains("Coins"), text(-1));
+        game.kernel().settings().set(PRICE, "bazaar_buy");
+        assertEquals(actions * 5, values.get(COINS).orElseThrow());
+        game.kernel().settings().loadJson("{\"_version\":1,\"items.minion_storage.price\":\"bazaar_sell\"}");
+        valuation(Valuation.NPC);
+        assertEquals(actions * 4, values.get(COINS).orElseThrow());
+        game.kernel().settings().reset(PRICE);
+        valuation(Valuation.MARKET);
+        assertEquals(actions * 4, values.get(COINS).orElseThrow());
     }
 
     @Test

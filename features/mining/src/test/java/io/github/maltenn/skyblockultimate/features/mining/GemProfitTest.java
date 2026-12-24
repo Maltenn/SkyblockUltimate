@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
@@ -303,5 +304,62 @@ class GemProfitTest {
         assertTrue(rows().contains(Ui.chip("Paused", Tone.WARNING)));
         // Tracker.activeTime includes the elapsed gap until its own idle cutoff.
         assertEquals(List.of(Map.of("coins_per_hour", Math.round(24 * 3600.0 / 91), "session", 24L)), pauses);
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test
+    void automaticFollowsTheProfileWhileRunning() {
+        game.prices().npc("FLAWED_RUBY_GEM", 80);
+        sack("+100 Rough Ruby Gemstone (Gemstone Sack)\n+10 Rough Jade Gemstone (Gemstone Sack)");
+        assertEquals("insta_sell", value("price_source"));
+        assertEquals(310L, value("profit"));
+        assertEquals(false, value("partial"));
+        valuation(Valuation.NPC);
+        assertEquals("npc", value("price_source"));
+        assertEquals(100L, value("profit"));
+        assertEquals("Ruby → Rough · 1/rough", value("sell_advice"));
+        // Jade has no NPC price here: named as missing, neither 0 nor its Bazaar price.
+        assertEquals("Jade", value("unpriced"));
+        assertTrue(values.get(Id.of("mining.gem_jade_coins")).isEmpty());
+        assertTrue(rows().contains(Ui.chip("Partial", Tone.WARNING)));
+        var procs = listen("pristine");
+        chat("PRISTINE! You found ❤ Flawed Ruby Gemstone x2!");
+        assertEquals(160L, procs.getFirst().get("value"));
+        settings.set(GemProfit.PRICE_SOURCE, "sell_order");
+        assertEquals("sell_order", value("price_source"));
+        assertEquals("auto", GemProfit.PRICE_SOURCE.defaultValue());
+        settings.reset(GemProfit.PRICE_SOURCE);
+        valuation(Valuation.MARKET);
+        assertEquals(310L, value("profit"));
+    }
+
+    @Test
+    void aSavedSourceStaysAChoiceOnIronman() {
+        game.kernel().settings().loadJson("{\"_version\":1,\"mining.gem_profit.price_source\":\"insta_sell\"}");
+        valuation(Valuation.NPC);
+        sack("+100 Rough Ruby Gemstone (Gemstone Sack)");
+        assertEquals("insta_sell", value("price_source"));
+        assertEquals(300L, value("profit"));
+    }
+
+    @Test
+    void gemsWithoutAnyPriceAreUnknownAndAWarpKeepsNpcPrices() {
+        valuation(Valuation.NPC);
+        sack("+10 Rough Jade Gemstone (Gemstone Sack)");
+        assertTrue(rows().toString().contains("?"), rows().toString());
+        assertFalse(rows().contains(Ui.row("Profit", Span.of("0", Tone.SUCCESS.text()), Span.of("", ThemeTokens.HUD_LABEL))));
+        sack("+100 Rough Ruby Gemstone (Gemstone Sack)");
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location(MiningTab.CRYSTAL_HOLLOWS);
+        assertEquals("npc", value("price_source"));
+        assertEquals(100L, value("profit"));
+        game.warp("mini2", MiningTab.CRYSTAL_HOLLOWS, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals("npc", value("price_source"));
     }
 }

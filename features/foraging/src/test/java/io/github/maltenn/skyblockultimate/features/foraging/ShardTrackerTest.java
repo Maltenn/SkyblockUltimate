@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -196,5 +197,49 @@ class ShardTrackerTest {
         assertEquals(0L, get(SESSION));
         chat(HUNT);
         assertEquals(false, gains.getLast().get("first_ever"));
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test void countsOnlyWhereShardsHaveNoNpcPrice() {
+        settings.set(ALERT_VALUE, 1L);
+        valuation(Valuation.NPC);
+        chat(FISH);
+        chat(HUNT);
+        assertEquals(3L, get(SESSION));
+        assertTrue(values.get(COINS).isEmpty() && values.get(UNPRICED).isEmpty() && values.get(LAST_VALUE).isEmpty());
+        assertEquals(-1L, gains.getLast().get("value"));
+        assertTrue(values.get(ValueKey.of("sbu.alert.line", String.class)).isEmpty());
+        assertEquals("Cinderbat", get(TOP), "most caught first");
+        String card = ShardCard.render(values).toString();
+        assertFalse(card.contains("coins") || card.contains("?"), card);
+        game.prices().npc("SHARD_WATER_SNAKE", 7);
+        valuation(Valuation.NPC);
+        assertEquals(7L, get(COINS));
+        assertEquals(2L, get(UNPRICED));
+        assertEquals("Water Snake", get(TOP));
+        assertTrue(ShardCard.render(values).toString().contains("7+"));
+        valuation(Valuation.MARKET);
+        assertEquals(110000L, get(COINS));
+    }
+
+    @Test void aSavedSourceAndAWarpWithALateProfile() {
+        valuation(Valuation.NPC);
+        chat(HUNT);
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "foraging_2", null));
+        chat(HUNT);
+        assertTrue(values.get(COINS).isEmpty());
+        chat("Profile ID: 11111111-1111-1111-1111-111111111111");
+        chat(HUNT);
+        assertTrue(values.get(COINS).isEmpty());
+        game.kernel().settings().loadJson("{\"_version\":1,\"foraging.shards.price_source\":\"insta_sell\"}");
+        valuation(Valuation.NPC);
+        assertEquals(50_000L * get(SESSION), get(COINS));
     }
 }

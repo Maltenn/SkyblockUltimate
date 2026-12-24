@@ -284,4 +284,66 @@ class ParkQuestWaysTest {
         game.kernel().settings().set(ParkQuests.MARKER, true);
         assertWay("Charlie (seen here)");
     }
+
+    @Test
+    void aLineAskedForGoesFirst() {
+        var asked = new AskedWays(game);
+        warp("foraging_1", KELLY, APPLE);
+        var values = game.session().values();
+        gate("Into the Woods");
+        assertWay("Charlie?");
+        var way = way();
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        assertEquals(way, way());
+        guide.set(true);
+        assertEquals(List.of(), way(), "at once");
+        assertEquals(List.of("Charlie?"), labels());
+        assertTrue(values.get(ParkQuests.CARD).isPresent());
+        int before = asked.count;
+        game.ticks(40);
+        look(20);
+        assertEquals(before, asked.count, "no way that is not drawn");
+        assertEquals(List.of("Charlie?"), labels());
+        assertEquals(List.of(), way());
+        guide.set(false);
+        assertEquals(way, way(), "at once");
+
+        // Met meanwhile, and the next quest meanwhile.
+        guide.set(true);
+        feet = CHARLIE;
+        see("Charlie", CHARLIE.add(2, 2, 1));
+        assertEquals(List.of(), shapes(), "there");
+        feet = KELLY;
+        look(1);
+        assertEquals(List.of("Charlie (seen here)"), labels());
+        guide.set(false);
+        assertWay("Charlie (seen here)");
+        guide.set(true);
+        gate("The Campfire Cult");
+        assertEquals(List.of("Ryan?"), labels());
+        assertEquals(List.of(), way());
+        warp("foraging_1", KELLY, APPLE);
+        assertEquals(List.of("Ryan?"), labels(), "a line set before the guide starts leaves its mark");
+        assertEquals(List.of(), way());
+        before = asked.count;
+        game.ticks(40);
+        assertEquals(before, asked.count, "known, so not asked again");
+        guide.close();
+        assertWay("Ryan?");
+    }
+
+    @Test
+    void whileWaitingAGiverWithoutAWayStaysUnmarked() {
+        mapped.close();
+        var guide = game.session().values().publish(OtherLines.GUIDE);
+        guide.set(true);
+        gate("Into the Woods");
+        game.ticks(20);
+        assertEquals(List.of(), shapes());
+        mapped = paths.mapped(Id.of("test.paths"));
+        game.ticks(10);
+        assertEquals(List.of("Charlie?"), labels());
+        assertEquals(List.of(), way());
+    }
 }

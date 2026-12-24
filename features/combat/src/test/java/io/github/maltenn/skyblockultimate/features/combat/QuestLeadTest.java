@@ -407,4 +407,77 @@ class QuestLeadTest {
         for (String fish : List.of("Slugfish", "Lavahorse", "Obfuscated 1"))
             assertNull(QuestPlace.of(new FactionQuest(FactionQuest.Category.Fishing, fish, 1, 0, FactionQuest.State.TODO)), fish);
     }
+
+    /** The marks without the line. */
+    private void assertWaits(String name) {
+        assertEquals(List.of(), way());
+        assertEquals(List.of(name), marks());
+        assertEquals(1, game.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance).count());
+    }
+
+    @Test
+    void aLineAskedForGoesFirst() {
+        var asked = new AskedWays(game);
+        warp("mini2B", "crimson_isle");
+        feet = board(KeyFaction.BARBARIAN);
+        tab("Barbarian", " ✖ Force Rank A", " ✖ Kill Kuudra Basic Tier", " ✖ Ashfang", " ✖ Volcanic Stonefish x1");
+        page("Dragontail", "Dojo", false);
+        assertLeads("Volcanic Stonefish");
+        var others = labels(true);
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        assertLeads("Volcanic Stonefish");
+        guide.set(true);
+        assertWaits("Volcanic Stonefish");
+        assertEquals(others, labels(true));
+        int before = asked.count;
+        feet = BASTION;
+        // Longer than the guide waits for somebody who does not follow it.
+        game.ticks(3000);
+        assertWaits("Volcanic Stonefish");
+        assertEquals(before, asked.count, "no way that is not drawn");
+        guide.set(false);
+        assertLeads("Volcanic Stonefish");
+        assertTrue(((Shape.Guide) way().getFirst()).to().distanceTo(BASTION) < 8, "from where the player is now");
+        game.ticks(2300);
+        assertLeads("Volcanic Stonefish");
+        game.ticks(100);
+        assertNothing("two minutes from there");
+    }
+
+    @Test
+    void whatHappensWhileItWaits() {
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(true);
+        tab("Barbarian", " ✖ Ashfang x2", " ✖ Bladesoul x2");
+        feet = board(KeyFaction.BARBARIAN);
+        page("Dragontail", "Miniboss", false);
+        String first = marks().getFirst(), second = first.equals("Ashfang") ? "Bladesoul" : "Ashfang";
+        assertWaits(first);
+        chat(first.toUpperCase(java.util.Locale.ROOT) + " DOWN!");
+        assertWaits(second);
+        guide.set(false);
+        assertLeads(second);
+        warp("mini2B", "crimson_isle");
+        guide.set(true);
+        tab("Mage", " ✖ Force Rank A", " ✖ Rescue Mission");
+        feet = DOJO;
+        done("Dojo");
+        assertWaits("Town Board");
+        feet = board(KeyFaction.MAGE);
+        game.ticks(10);
+        assertNothing("there is there");
+        guide.set(false);
+        game.ticks(10);
+        assertNothing("for good");
+        feet = DOJO;
+        done("rescue");
+        assertLeads("Town Board");
+        guide.set(true);
+        warp("mini3C", "crimson_isle");
+        tab("Mage", " ✔ Force Rank A");
+        guide.set(false);
+        game.ticks(20);
+        assertNothing("a warp ends it");
+    }
 }

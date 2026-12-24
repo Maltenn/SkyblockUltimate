@@ -5,7 +5,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 
-/** Lines of the world module that the player asked for. Ours on the Safari give way to them: two at once help nobody. */
+/** Lines of the world module that the player asked for. Ours give way to them: two at once help nobody. */
 final class OtherLines {
     /** Any line set by hand, such as /sbu area. */
     static final ValueKey<Boolean> GUIDE = ValueKey.of("world.guide_line_active", Boolean.class);

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
@@ -13,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -21,6 +24,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -226,6 +230,103 @@ class PestProfitTest {
         game.prices().name("VINYL", "DynaMITES Vinyl").npc("VINYL", 1).lowestBin("VINYL", 20000);
         chat("RARE DROP! DynaMITES Vinyl (+130)");
         assertEquals(24900, tracker.session("profit"));
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().npc("ENCHANTED_POTATO", 480).valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test void aSwitchValuesOnlyWhatComesAfterIt() {
+        chat(LOOT);
+        assertEquals(4480, tracker.session("profit"));
+        valuation(Valuation.NPC);
+        assertEquals(4480, tracker.session("profit"));
+        chat(LOOT);
+        assertEquals(4480 + 3360, tracker.session("profit"));
+        assertEquals(Decision.replace("+7x Enchanted Potato · Locust · 3.4k"),
+                game.services().chatFilter().decide(LOOT));
+        settings.set(FarmingRate.PRICE_SOURCE, "insta_sell");
+        chat(LOOT);
+        assertEquals(4480 + 3360 + 4480, tracker.session("profit"));
+    }
+
+    @Test void aSavedSourceStaysAChoiceOnIronman() {
+        game.kernel().settings().loadJson("{\"_version\":1,\"garden.farming.price_source\":\"sell_order\"}");
+        valuation(Valuation.NPC);
+        game.prices().lowestBin("SLUG;3", 1e6);
+        chat(LOOT);
+        chat("PET DROP! Slug (+78)");
+        assertEquals(1_004_900, tracker.session("profit"));
+    }
+
+    @Test void withoutAnNpcPriceADropIsUnknownNotZero() {
+        String key = "ENCHANTMENT_PESTERMINATOR_1";
+        game.prices().lowestBin("SLUG;3", 1e6).lowestBin(key, 3e6).name(key, "Pesterminator I")
+                .name("VINYL", "DynaMITES Vinyl").lowestBin("VINYL", 20000);
+        valuation(Valuation.NPC);
+        chat("You received 1x DynaMITES Vinyl for killing a Mite!");
+        assertEquals("Mite", values.get(LAST_KILL).orElseThrow());
+        assertEquals("DynaMITES Vinyl", values.get(LAST_DROP).orElseThrow());
+        assertEquals("Mite (1)", values.get(PROFIT_BY_PEST).orElseThrow());
+        String card = content(values).toString();
+        assertTrue(card.contains("1 kills") && !card.contains("+0") && !card.contains("Session profit"), card);
+        assertEquals(Decision.replace("+1x DynaMITES Vinyl · Mite"),
+                game.services().chatFilter().decide("You received 1x DynaMITES Vinyl for killing a Mite!"));
+        chat("PET DROP! Slug (+78)");
+        game.kernel().events().post(new ItemGained("PET", "SLUG;3", "Slug", 1));
+        game.kernel().events().post(new ItemGained("ENCHANTED_BOOK", key, "Enchanted Book", 1));
+        assertEquals(0, tracker.session("profit"));
+        assertEquals(3, tracker.session("unpriced"));
+        assertTrue(values.get(TOP_DROP).isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        chat(LOOT);
+        card = content(values).toString();
+        assertTrue(card.contains("~+3.4k") && card.contains("Session profit") && !card.contains("+0"), card);
+        // Trading again: the pet was booked without a price and stays so.
+        valuation(Valuation.MARKET);
+        game.kernel().events().post(new ItemGained("PET", "SLUG;3", "Slug", 1));
+        assertEquals(3360, tracker.session("profit"));
+    }
+
+    @Test void theRealPreferenceSurvivesAWarpWithALateProfile() {
+        String id = "12345678-1234-1234-1234-123456789ab1";
+        var policy = new ValuationPolicy();
+        policy.update("auto", Optional.of(id), Optional.of("Ironman"), true);
+        valuation(policy.current());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        policy.update("auto", Optional.empty(), Optional.empty(), false);
+        valuation(policy.current());
+        chat(LOOT);
+        chat("Profile ID: " + id);
+        policy.update("auto", Optional.of(id), Optional.empty(), false);
+        valuation(policy.current());
+        chat(LOOT);
+        policy.update("auto", Optional.of(id), Optional.of("Ironman"), true);
+        valuation(policy.current());
+        assertTrue(tracker.total("kills") > 0);
+        assertEquals(3360 * tracker.total("kills"), tracker.total("profit"), "only NPC prices in an Ironman total");
+    }
+
+    @Test void aSprayCostsNothingWhereOnlyNpcPricesCount() {
+        valuation(Valuation.NPC);
+        chat(SPRAY);
+        assertEquals(3, tracker.session("spray_count"));
+        assertEquals(0, tracker.session("sprays"));
+        assertEquals(0, tracker.session("unpriced"));
+        valuation(Valuation.MARKET);
+        chat(SPRAY);
+        assertEquals(-6000, tracker.session("sprays"));
+    }
+
+    @Test void aDropStillWaitingFollowsAProfileReadLate() {
+        chat(RARE);
+        valuation(Valuation.NPC);
+        chat(LOOT);
+        assertEquals(3360, tracker.session("profit"));
+        assertEquals(1, tracker.session("unpriced"));
     }
 
     @Test void activityAndUnpricedSpray() {

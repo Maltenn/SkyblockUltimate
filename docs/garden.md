@@ -26,8 +26,11 @@ on screen only while something happens (crops broken in the last 20 s, pests ali
 and stays while it shows a warning; joining the Garden does not show it (design-language.md 9.11, "Show"). Round 5:
 symbols instead of words (a pest symbol before the count, the crop's own item before its rate, a coin before `Profit/h`).
 With the chat open, the pointer on the card shows every line, an accent outline, a chevron tab and the price source strip
-(`Insta · Order · NPC`); a click cycles the price `Profit/h` counts at (`garden.farming.price_source`: Bazaar insta-sell by
-default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Client-side only. The lines:
+(`Insta · Order · NPC`); a click cycles the price `Profit/h` counts at (`garden.farming.price_source`: `auto` by
+default, `insta_sell`, `sell_order` or `npc`; a crop not on the Bazaar falls back to NPC). `auto` is Bazaar insta-sell, and
+NPC where the shared [item values](prices.md#item-values-pricesvaluation) are (Ironman, Stranded, Bingo); a chosen source
+counts on every profile. A click that comes back to what `auto` gives sets `auto` again. `garden.price_source` holds the
+source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**, not 0. Client-side only. The lines:
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
@@ -1052,6 +1055,11 @@ Farming between spawns and time with pests alive keep the active clock running.
   Unrelated books can count too. Sack summaries never add loot.
 - Prices are captured on arrival using `garden.farming.price_source`, with lowest BIN then
   NPC fallback for non-Bazaar items. Missing prices keep counts and mark totals **~**.
+  Where item values are NPC (Ironman, Stranded, Bingo) and no market source is chosen, only NPC prices
+  count: pets, vinyls and most books have none, so they show their name without coins and the totals get
+  **~**. While nothing has a price the card shows kills only. Booked drops keep their value after a switch;
+  a rare drop still waiting for its kill follows it. A pest or drop trigger has `value` 0 when unknown.
+  Sprays are then counted without a cost, as nobody buys them at the Bazaar there.
   A pet starts at the cheapest known tier (**~**). A matching inventory key within ten seconds
   corrects the value once.
 - `coins` counts one purse rise from 1,000 through `coins_cap` (default 10,000) within two
@@ -1208,7 +1216,7 @@ clicks alone. Neither sends data or requests a schedule.
 
 **Crop Fever** counts starts, local crop breaks during and outside fever, elapsed fever
 time, outside breaks per start, tier counts and drops per fever. Profit uses the Garden
-price source when the line arrives. Profit per hour uses time since Garden activation.
+price source when the line arrives, so NPC prices on Ironman by default. Profit per hour uses time since Garden activation.
 Unpriced items stay visible without adding coins. A drop without a start still counts
 under Unknown. The first break can identify a missing crop. Later swaps do not split it.
 

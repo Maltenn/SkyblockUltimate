@@ -81,3 +81,5 @@ frog mask > foraging.frog_mask
 agatha contest > foraging.contest
 mute fusion machine > foraging.fusion_quiet
 tree breaking sound > foraging.tree_quiet
+ironman wood profit > foraging.wood_rate
+ironman shard value > foraging.shards
