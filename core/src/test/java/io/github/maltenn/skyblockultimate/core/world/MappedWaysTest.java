@@ -47,6 +47,7 @@ class MappedWaysTest {
             new Trip("rift", "the_rift", new Vec3(-44.5, 122, 69.5), new Vec3(-28.5, 71, 314.5)),
             new Trip("safari", "safari", new Vec3(-49.5, 68, 22.5), new Vec3(19.5, 68, -23.5)),
             new Trip("lotus_atoll", "lotus_atoll", new Vec3(-13.5, 71, -0.5), new Vec3(99.5, 68, -6.5)),
+            new Trip("crystal_hollows", "crystal_hollows", new Vec3(514.5, 106, 551.5), new Vec3(358.5, 167, 535.5)),
             new Trip("combat_1", "spiders_den", new Vec3(-202.5, 83, -232.5), new Vec3(-383.5, 119, -261.5)));
 
     @TempDir Path folder;
@@ -107,7 +108,11 @@ class MappedWaysTest {
         assertTrue(book.mappedGround().stream().anyMatch(s -> s.from().distanceTo(new Vec3(5.5, 128, 308.5)) < 4));
         mapped.close();
         assertEquals(List.of(), book.mappedGround());
+        mapped = book.mapped(OWNER);
         island.set("crystal_hollows");
+        kernel.tick();
+        assertTrue(book.mappedGround().size() > 500);
+        island.set("mineshaft");
         assertEquals(List.of(), book.mappedGround());
     }
 
@@ -165,7 +170,7 @@ class MappedWaysTest {
         try (var in = MappedWays.class.getResourceAsStream("/skyblockultimate/ways/ways.csv")) {
             table = new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().filter(l -> !l.startsWith("#")).toList();
         }
-        assertEquals(18, table.size(), "a header and seventeen islands");
+        assertEquals(19, table.size(), "a header and eighteen islands");
         for (String line : table.subList(1, table.size())) {
             String[] row = line.split(",");
             var ways = MappedWays.load(row[0]);
@@ -188,7 +193,7 @@ class MappedWaysTest {
             assertEquals(Integer.parseInt(row[5]), leaps, line);
             assertEquals(Integer.parseInt(row[2]), ways.steps() + left, "every step is kept or left out by a rule: " + line);
         }
-        assertNull(MappedWays.load("crystal_hollows"));
+        assertNull(MappedWays.load("glacite_mineshafts"));
     }
 
     /** Fairy Souls from another source (NotEnoughUpdates-REPO, MIT): both know the same two maps. */
@@ -363,6 +368,31 @@ class MappedWaysTest {
         assertNotEquals(before.points(), book.trail().to(feet, FARMING_PAD).points());
     }
 
+    /** Structures stand elsewhere in the next lobby, so what one closed there may be open here. */
+    @Test
+    void aWallOfTheHollowsClosesAStepOnlyInItsLobby() {
+        Vec3 from = new Vec3(514.5, 106, 551.5), to = new Vec3(358.5, 167, 535.5);
+        island.set("crystal_hollows");
+        teleport(from);
+        Route before = book.trail().to(feet, to);
+        assertTrue(before.joined());
+        wallZ = 540.0;
+        wallFrom = 509.0;
+        wallTo = 518.0;
+        teleport(new Vec3(513.5, 106, 544.5));
+        var trail = book.trail();
+        for (int i = 0; i < 40; i++) {
+            trail.to(feet, to);
+            kernel.tick();
+        }
+        wallZ = null;
+        teleport(from);
+        assertNotEquals(before.points(), book.trail().to(feet, to).points());
+        server.set("mini2B");
+        teleport(from);
+        assertEquals(before.points(), book.trail().to(feet, to).points());
+    }
+
     @Test
     void aRiseBetweenTwoMappedPlacesIsNoWall() {
         teleport(HUB);
@@ -387,7 +417,7 @@ class MappedWaysTest {
 
     @Test
     void onlyOnPublicIslandsOfTheLiveNetwork() {
-        for (String mode : List.of("crystal_hollows", "mineshaft", "dynamic", "garden", "dungeon", "kuudra", "dark_auction",
+        for (String mode : List.of("mineshaft", "dynamic", "garden", "dungeon", "kuudra", "dark_auction",
                 "something_new")) {
             island.set(mode);
             teleport(HUB);

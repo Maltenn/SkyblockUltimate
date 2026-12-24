@@ -108,7 +108,7 @@ class AreaPlacesTest {
                 for (Point point : place.points()) assertTrue(point.valid(island), text);
             }
         }
-        assertFalse(AreaPlaces.islands().contains("crystal_hollows"));
+        assertFalse(AreaPlaces.on("crystal_hollows").stream().anyMatch(p -> p.name().contains("Mines of Divan")), "structures move");
         assertTrue(AreaPlaces.on("private_island").isEmpty() && AreaPlaces.on("garden").isEmpty());
         // The Tunnels are a part of the Mines.
         assertEquals(Kind.AREA, place("dwarven_mines", "Glacite Tunnels").kind());
@@ -176,7 +176,7 @@ class AreaPlacesTest {
         assertFalse(settings.get(LEARNED).contains("Icy Biome"), settings.get(LEARNED));
 
         run("safari bell");
-        assertEquals("Safari Bell", target());
+        assertEquals("Safari Bells", target());
         run("off");
         for (String no : List.of("ritual", "luigi", "spawn", "gem podiums", "dennis"))
             assertFalse(AreaPlaces.on("safari").stream().anyMatch(p -> p.folded().contains(no)), no);

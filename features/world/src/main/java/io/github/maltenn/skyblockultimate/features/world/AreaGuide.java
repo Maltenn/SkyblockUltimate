@@ -346,8 +346,32 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private boolean pass(AreaRound all, Vec3 feet, Point led) {
         if (!all.pass(feet, settings.get(GuideLine.RADIUS), led)) return false;
         if (settings.get(GuideLine.NOTIFY)) alerts.line(all.goal.name() + (all.left() == 0
-                ? " · all " + all.total + " visited" : " " + all.visited() + " of " + all.total), 2);
+                ? done(all) : " " + all.visited() + " of " + all.total), 2);
         return true;
+    }
+
+    private static String done(AreaRound all) {
+        return " · " + (all.visited() == all.total ? "all " + all.total : all.visited() + " of " + all.total) + " visited";
+    }
+
+    private String skip() {
+        if (round == null) return "No round is running";
+        AreaRound all = round;
+        all.skip(destination);
+        if (all.left() == 0) {
+            triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
+            return all.goal.name() + done(all);
+        }
+        lead(all, position(), null);
+        return "";
+    }
+
+    private String back() {
+        if (round == null) return "No round is running";
+        Vec3 feet = position();
+        if (!round.back(feet, settings.get(GuideLine.RADIUS))) return "Nothing to go back to";
+        lead(round, feet, null);
+        return "";
     }
 
     private void guide(Goal next, Point p, Vec3 feet, boolean quiet, String source) {
@@ -382,6 +406,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             names.add(twin ? other.name() + " (npc)" : other.name());
         }
         if (!key.isEmpty()) names.add("near");
+        if (round != null) names.addAll(List.of("skip", "back"));
         names.add("off");
         names.add("forget ");
         return names;
@@ -441,6 +466,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
             return "";
         }
+        if (input.equalsIgnoreCase("skip")) return skip();
+        if (input.equalsIgnoreCase("back")) return back();
         if (input.equalsIgnoreCase("near")) return list(position());
         if (input.regionMatches(true, 0, "forget ", 0, 7)) return forget(input.substring(7).strip());
         String here = current();
@@ -472,7 +499,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                     .orElseThrow(() -> unknown(search, name));
         }
         begin(next, feet, source);
-        if (round != null) return "All " + round.total + ", one after the other. /sbu area off ends it";
+        if (round != null) return "All " + round.total + ", one after the other. /sbu area skip, back or off";
         return source.equals("command") && search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
     }
 
@@ -484,9 +511,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             alerts.chat("Position unknown, try again");
             return;
         }
-        list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, new AreaList.Host() {
+        list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, round, new AreaList.Host() {
             @Override public void lead(Goal next) { leadTo(next, "list"); }
             @Override public void end() { triggers.fire(GuideLine.COMMAND, Map.of("text", "off")); }
+            @Override public void skip() { tell(AreaGuide.this.skip()); }
+            @Override public void back() { tell(AreaGuide.this.back()); }
             @Override public void close() { closeList(); }
             @Override public void closed() {
                 screen = null;
@@ -494,6 +523,10 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             }
         });
         context.service(ClientMenus.class).open(context.featureId(), list).ifPresentOrElse(handle -> screen = handle, () -> list = null);
+    }
+
+    private void tell(String text) {
+        if (!text.isEmpty()) alerts.chat(text);
     }
 
     private void closeList() {
@@ -509,7 +542,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         } catch (IllegalArgumentException wrong) {
             text = wrong.getMessage();
         }
-        if (!text.isEmpty()) alerts.chat(text);
+        tell(text);
     }
 
     /** This island first, then all others together. */
@@ -565,6 +598,11 @@ public final class AreaGuide implements Feature, ModCommands.Command {
 
     private IllegalArgumentException unknown(AreaSearch search, String query) {
         var place = search.area(island, query);
+        String key = AreaAtlas.fold(query);
+        // These have guides that know which ones the player still misses.
+        if (place == null && (key.startsWith("fairy soul") || key.startsWith("enigma soul")))
+            return new IllegalArgumentException((key.startsWith("f") ? "Fairy" : "Enigma") + " Souls have a guide of their own: /sbu settings souls");
+        if (place == null && key.startsWith("relic")) return new IllegalArgumentException("Relics have a guide of their own: /sbu relics");
         return new IllegalArgumentException(place == null ? "No place called \"" + query + "\" known"
                 : "Every known entrance of " + place.name() + " was wrong. Try again: /sbu area forget " + place.name());
     }
