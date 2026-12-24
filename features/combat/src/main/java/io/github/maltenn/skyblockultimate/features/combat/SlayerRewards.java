@@ -163,7 +163,10 @@ public final class SlayerRewards implements Feature {
             if (!identified) deductions.merge(line, 1, Integer::sum);
             changed(book.levelUp(line));
         }));
-        context.own(chat.on(owner, SlayerTracker.SLAIN, m -> ended("slain")));
+        context.own(chat.on(owner, SlayerTracker.SLAIN, m -> {
+            // The claim line of a boss whose "SLAIN" line already opened this gap.
+            if (m.group("slain") != null || !gap.open()) ended("slain");
+        }));
         context.own(chat.on(owner, SlayerTracker.FAILED, m -> ended("failed")));
         context.own(chat.on(owner, RewardPatterns.CANCELLED, m -> ended("cancelled")));
         context.own(chat.on(owner, SlayerTracker.STARTED, m -> started()));

@@ -2617,7 +2617,8 @@ details key for coins per boss, income by source, fees and the best tier by net 
 net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
 Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
 
-- Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
+- Rare drops count during a shown quest and for 15 seconds after a kill. `You dug out` and
+  `You dropped` lines (Diana, Crop Fever) are left out. Positive sack hover
   rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
   estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
   Unpriced loot adds zero coins but still counts toward token quantities where applicable.
@@ -2697,7 +2698,8 @@ Only `NICE! SLAYER BOSS SLAIN!` confirms a kill. A death of the latest body up t
 seconds before that message supplies the finish time. A replacement body keeps the original
 start and discards the earlier death. Failure, a missing quest for over five seconds, a
 different tier or boss, a server or profile change, or switching the feature off cancels timing.
-Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
+Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds. After the kill message the
+falling body and a sidebar that still says `Slay the boss!` start no new fight.
 
 ##### Settings
 
@@ -2748,7 +2750,8 @@ including zero. A level-up subtracts one if possible. An empty opening frame cha
 
 Returning to the Hub gives one reminder per waiting line per session. Entering the Rift
 also checks Vampire. After a kill, failure or cancellation the card counts seconds without
-a quest. A new quest in chat or fresh sidebar progress cancels the reminder, giving
+a quest. `Boss slain!` in the sidebar (SkyHanni SlayerApi.kt) is no quest, and claiming that boss does not
+remind again. A new quest in chat or fresh sidebar progress cancels the reminder, giving
 Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
 
 With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
@@ -2803,7 +2806,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,
-  an unknown area rules out Tarantula but leaves Revenant and Sven undecided.
+  an unknown area rules out Tarantula but leaves Revenant and Sven undecided. A slain boss
+  that waits to be claimed has no wrong area.
 - **Wrong target.** Two kills in 30 seconds from another Slayer line with no progress
   prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
   when your own quests advanced. A name shared with your current line is allowed.

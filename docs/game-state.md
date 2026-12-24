@@ -3031,7 +3031,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.slayer_line_level` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `menu.combat.slayer_tier_locked` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
 | `chat.combat.slayer_miniboss_spawned` | Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt | OBSERVED | fixed 2026-12-21 | Also `SLAYER MINIBOSS! The X spawned!`; anchor `SLAYER MINI` |
-| `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A |
+| `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A. "You dug out" and "You dropped" lines are no mob drops |
 | `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
 | `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
 | `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |

@@ -222,4 +222,16 @@ class SlayerProfitTest {
         harness.ticks(21);
         assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
     }
+
+    @Test
+    void diggingAndFarmingAreNoSlayerDrops() {
+        var drops = listen("drop");
+        start(REV);
+        chat("RARE DROP! You dug out a Griffin Feather!");
+        chat("RARE DROP! You dropped 48x Enchanted Melon Slice!");
+        assertEquals(0, drops.size());
+        assertEquals(Optional.of(false), values.get(SlayerProfit.PROFIT_UNPRICED));
+        assertTrue(values.get(SlayerProfit.LAST_DROP).isEmpty());
+    }
+
 }
