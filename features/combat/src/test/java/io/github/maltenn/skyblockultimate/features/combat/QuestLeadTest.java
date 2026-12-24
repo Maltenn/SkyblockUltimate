@@ -239,6 +239,23 @@ class QuestLeadTest {
     }
 
     @Test
+    void aBossKilledByOthersHandsOverToTheNextQuest() {
+        feet = board(KeyFaction.BARBARIAN);
+        tab("Barbarian", " ✖ Ashfang x2", " ✖ Bladesoul x2");
+        page("Dragontail", "Miniboss", false);
+        String first = marks().getFirst();
+        game.ticks(2300);
+        assertLeads(first);
+        chat(first.toUpperCase(java.util.Locale.ROOT) + " DOWN!");
+        String second = first.equals("Ashfang") ? "Bladesoul" : "Ashfang";
+        assertLeads(second);
+        game.ticks(2300);
+        assertLeads(second);
+        game.ticks(100);
+        assertNothing("two minutes from there");
+    }
+
+    @Test
     void withoutWaysAMarkIsLeft() {
         learning.close();
         feet = board(KeyFaction.MAGE);
