@@ -104,6 +104,7 @@ obsolite timer > world.rift_timite
 split or steal cooldown > world.rift_ubik
 turbomax vermin vacuum > world.rift_vermin
 spiders silverfish bin rift > world.rift_vermin
+highlight vermin flies > world.rift_vermin
 volt lightning strike > world.rift_volt
 teleport pad names > world.teleport_pads
 island teleport pad arrow > world.teleport_pads

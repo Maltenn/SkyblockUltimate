@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @RegisterFeature(id = "world.areas")
 public final class AreaGuide implements Feature, ModCommands.Command {
@@ -62,6 +63,8 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             return there || feet == null || point.distance(feet) > CLOSE ? this : new Check(goal, point, due, true);
         }
     }
+    /** How much closer a warp has to be that the player may not have. */
+    private static final double UNSURE = 50;
     /** Entrances compared by the way to them, and the names in a list. */
     private static final int DOORS = 5, SHOWN = 5, NPCS = 3;
     private final List<Check> checks = new ArrayList<>();
@@ -574,6 +577,20 @@ public final class AreaGuide implements Feature, ModCommands.Command {
                 + " is on another island" + warp;
     }
 
+    /** The landing closest to one of the points. One the player may not have yet has to be worth the try. */
+    private static Optional<String> nearest(LandingBook book, String island, List<Point> points) {
+        LandingBook.Landing best = null;
+        double least = 0;
+        for (var landing : book.usable(island)) {
+            double far = points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0)
+                    + (best == null || book.access(landing.id()) == LandingBook.Access.UNLOCKED ? 0 : UNSURE);
+            if (best != null && far >= least) continue;
+            best = landing;
+            least = far;
+        }
+        return Optional.ofNullable(best).map(LandingBook.Landing::id);
+    }
+
     private String warp(AreaSearch search, Goal next) {
         LandingBook book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
         book.manual(settings.get(WarpSuggest.LANDINGS));
@@ -583,8 +600,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         // A warp named like the place first, unless it may need a scroll the player does not have.
         return warps.stream().filter(warp -> !next.own() && next.same(warp.name())
                         && (!warp.epic() || book.access(warp.id()) == LandingBook.Access.UNLOCKED)).map(WarpList.Warp::id).findFirst()
-                .or(() -> book.usable(next.island()).stream().min(Comparator.comparingDouble(landing ->
-                        points.stream().mapToDouble(p -> p.distance(landing.center())).min().orElse(0))).map(LandingBook.Landing::id))
+                .or(() -> nearest(book, next.island(), points))
                 .or(() -> warps.stream().map(WarpList.Warp::id).findFirst())
                 .map(key -> " · /warp " + key).orElse("");
     }
