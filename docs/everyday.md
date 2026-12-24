@@ -948,6 +948,7 @@ Open chat and scroll past the **Earlier chat** divider to see the previous sessi
 keeps colours, formatting, click actions and hovers. Tabs and folds still apply. Restoring lines
 doesn't replay chat alerts. Saved messages keep their arrival time even when chat times are off.
 History works on all servers and in singleplayer.
+A warp keeps the chat as it is: earlier chat is added once per connection to a server, not on every island.
 
 Under `chat.history.`, `enabled`, `save` and `divider` default on. The live `limit` defaults to
 900 messages (100–900). The newest `saved` messages (300 by default, 0–5,000 up to the live
@@ -970,7 +971,8 @@ trigger reports `count` and the newest line's `age_minutes` once per restored bl
 **Not verified yet**
 
 - Ranked Hypixel DMs including `[YOUTUBE]` in both directions on 26.x.
-- One restore across join, limbo, lobby switches, warps and configuration transfers.
+- One restore across join, limbo, lobby switches, warps and configuration transfers (unit tested since
+  2026-12-24; the client game test plays one island change).
 - Item hovers after a full restart and no flash on the unfocused HUD.
 
 ## Command autocomplete (#325)

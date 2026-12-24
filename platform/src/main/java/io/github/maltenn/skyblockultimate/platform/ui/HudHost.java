@@ -216,7 +216,8 @@ public final class HudHost {
      */
     public static boolean click(double x, double y) {
         HudHost host = current;
-        if (host == null || host.lastSpace == null) {
+        // With the HUD hidden (F1) no card is drawn, but the places of the last frame are still known.
+        if (host == null || host.lastSpace == null || Minecraft.getInstance().gui.hud.isHidden()) {
             return false;
         }
         Optional<Id> card = host.runtime.cardAt(host.lastSpace.toLayout((float) x), host.lastSpace.toLayout((float) y));
