@@ -172,8 +172,30 @@ class RelicsTest {
         boot();
         assertEquals(5, found());
         assertEquals(4L, values.get(Relics.UNKNOWN).orElseThrow());
+        assertFalse(card(), "a new session starts quiet");
+        chat(ALREADY);
         assertTrue(card());
         assertEquals(1, finds.size());
+    }
+
+    @Test
+    void guideEndsHalfAnHourAfterTheLastClick() {
+        walk(beside(9, 1));
+        chat("+10,000 Coins! (1/28 Relics)");
+        warp("hub", 1);
+        now += Relics.GUIDES / 2;
+        warp("combat_1", 1);
+        assertTrue(card(), "a warp does not end it");
+        assertEquals(1, count(Shape.Beam.class));
+        now += Relics.GUIDES;
+        feet = beside(1, 100);
+        game.ticks(20);
+        assertFalse(card());
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.services().waypoints().on("combat_1").isEmpty());
+        assertEquals("Relics 1/28", game.services().modCommands().run("relics").text());
+        assertTrue(card());
+        assertEquals(1, count(Shape.Beam.class));
     }
 
     @Test

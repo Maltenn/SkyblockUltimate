@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -22,16 +23,20 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.relic.RelicCatalog.Relic;
 import io.github.maltenn.skyblockultimate.features.world.relic.RelicMarks.Mark;
+import java.time.Duration;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * The relics of the Spider's Den, ticked off per profile as the game confirms each one. Someone who never clicked a
- * relic only sees a small mark when one is near and in sight; the card and the way to the next come with the first click.
+ * relic only sees a small mark when one is near and in sight; the card and the way to the next come with a click
+ * and leave half an hour after the last one, since most visits to the Den are for something else.
  */
 @RegisterFeature(id = "world.relics", islands = {"combat_1", "spiders_den"})
 public final class Relics implements Feature {
@@ -55,6 +60,9 @@ public final class Relics implements Feature {
     /** How far marks shine through walls, and how close one has to be before the first click. */
     static final int NEAR = 48;
     static final int PASSING_BY = 24;
+    static final long GUIDES = Duration.ofMinutes(30).toMillis();
+    /** Until when this profile is looking for relics. */
+    private static final Kept<AtomicLong> UNTIL = new Kept<>(AtomicLong::new);
 
     private FeatureContext context;
     private Settings settings;
@@ -66,6 +74,10 @@ public final class Relics implements Feature {
     private RelicBook book;
     private Subscription timer;
     private Vec3 previous;
+    private Values values;
+    private InstantSource clock;
+    private AtomicLong until;
+    private boolean guiding;
     private ValuePublisher<Long> found, total, left, unknown;
     private ValuePublisher<Boolean> done;
     private ValuePublisher<Double> distance;
@@ -79,7 +91,9 @@ public final class Relics implements Feature {
         tracker = context.service(Trackers.class).tracker(TRACKER);
         alerts = context.service(Alerts.class);
         position = context.service(PlayerPosition.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        UNTIL.open(context);
         // Waypoints are kept under the live name of the island.
         island = values.get(SkyblockValues.ISLAND).orElse("combat_1");
         marks = context.own(new RelicMarks(context));
@@ -107,8 +121,15 @@ public final class Relics implements Feature {
     }
 
     private void load() {
+        until = UNTIL.of(values);
         book = RelicBook.restore(RelicCatalog.BUNDLED, tracker.label("found").orElse(""), tracker.label("count").orElse(""));
         refresh(true);
+    }
+
+    /** The player deals with relics now. */
+    private void look() {
+        until.set(clock.millis() + GUIDES);
+        save();
     }
 
     private void save() {
@@ -126,7 +147,7 @@ public final class Relics implements Feature {
     private void find(long gameFound, long gameTotal) {
         boolean before = book.done();
         Optional<Relic> hit = book.find(position.feet(), gameFound, gameTotal);
-        save();
+        look();
         Map<String, Object> fields = new HashMap<>(Map.of("index", hit.map(r -> (long) r.index()).orElse(0L),
                 "found", (long) book.found(), "total", (long) book.total(), "left", (long) book.left()));
         hit.ifPresent(r -> {
@@ -144,7 +165,7 @@ public final class Relics implements Feature {
         boolean before = book.done();
         if (all) book.all();
         else book.tick(position.feet());
-        save();
+        look();
         complete(before);
     }
 
@@ -162,7 +183,7 @@ public final class Relics implements Feature {
             case "none" -> book.none();
             default -> throw new IllegalArgumentException("Use /sbu relics all or /sbu relics none");
         }
-        if (!input.isEmpty()) save();
+        look();
         return "Relics " + book.found() + "/" + book.total();
     }
 
@@ -176,26 +197,27 @@ public final class Relics implements Feature {
             if (book.done()) stop();
             else if (timer == null) timer = context.scheduler().every(20, () -> refresh(false));
         }
+        boolean guided = guiding;
+        guiding = book.started() && !book.done() && clock.millis() < until.get();
         Vec3 feet = book.done() ? null : position.feet().orElse(null);
-        if (!force && Objects.equals(feet, previous)) return;
+        if (!force && guided == guiding && Objects.equals(feet, previous)) return;
         previous = feet;
         List<Relic> ahead = feet == null ? List.of() : book.missing(feet, settings.get(MAX_MARKERS).intValue());
         Double away = ahead.isEmpty() ? null : ahead.getFirst().distance(feet);
         if (away == null) distance.clear();
         else distance.set(Math.round(away * 10) / 10.0);
-        if (book.started() && !book.done())
+        if (guiding)
             card.set(new RelicCard(book.found(), book.total(), book.unknown(), away == null ? null : Math.round(away)));
         else card.clear();
         marks.show(island, settings.get(MARKERS) ? marks(feet, ahead) : List.of());
     }
 
     private List<Mark> marks(Vec3 feet, List<Relic> ahead) {
-        boolean guide = book.started();
         List<Mark> next = new ArrayList<>();
         for (Relic relic : ahead) {
             double away = relic.distance(feet);
-            if (guide || away <= PASSING_BY)
-                next.add(new Mark(relic, false, guide, away <= NEAR, guide && next.isEmpty() && settings.get(BEAM)));
+            if (guiding || away <= PASSING_BY)
+                next.add(new Mark(relic, false, guiding, away <= NEAR, guiding && next.isEmpty() && settings.get(BEAM)));
         }
         if (settings.get(SHOW_FOUND)) book.known().forEach(r -> next.add(new Mark(r, true, false, false, false)));
         return next;

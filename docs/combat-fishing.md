@@ -4120,7 +4120,8 @@ Ticks off the 28 relics per profile and leads to the nearest one you miss. On by
 **Quiet until you click a relic.** Before that, a relic within 24 blocks gets a small outline and name when it is in plain
 sight. No card, no beam, nothing through walls. The first relic line on a profile starts the card (found, nearest, finds
 without a place) and marks for the three nearest missing relics, with a beam at the first. They shine through walls within
-48 blocks. After the last relic everything goes away.
+48 blocks. Card and marks leave 30 minutes after the last relic line, so a slayer trip to the Den stays quiet; `/sbu relics` or
+another click brings them back. After the last relic everything goes away.
 
 **How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
 takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
