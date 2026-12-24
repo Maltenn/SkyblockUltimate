@@ -120,9 +120,9 @@ class VisitorWorldTest {
         assertFalse(hidden(6));
         assertEquals(2, game.services().worldShapes().shapes().size());
         show("Space Helmet", "Missing items!");
-        assertEquals(List.of("Waiting", "! Space Helmet !", "First offer"), labels());
+        assertEquals(List.of("Waiting", "! Space Helmet !", "New to you"), labels());
         assertEquals("Spaceman: Space Helmet", values.get(RARE).orElseThrow());
-        assertTrue(panel().contains("Refusing loses it"), panel());
+        assertTrue(panel().contains("Refuse and you lose it"), panel());
         var overlays = game.services().slotOverlays();
         assertTrue(overlays.iconDecoration("Accept Offer", List.of(), state.menu()).isEmpty());
         assertEquals(0x60FF5555, overlays.iconDecoration("Refuse Offer", List.of(), state.menu())
@@ -209,7 +209,7 @@ class VisitorWorldTest {
         move("Spaceman");
         show("Space Helmet", "Missing items!");
         settings.set(FIRST_OFFER, false);
-        assertFalse(labels().contains("First offer"));
+        assertFalse(labels().contains("New to you"));
         settings.set(REFUSE_TINT, false);
         settings.set(PANEL, false);
         assertTrue(panel().isBlank());

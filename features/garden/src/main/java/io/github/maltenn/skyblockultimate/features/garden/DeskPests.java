@@ -174,10 +174,10 @@ public final class DeskPests implements Feature {
             rows.add(row);
         }
         if (check) {
-            for (var plot : read.tabOnly()) rows.add(Ui.row(DeskPestRead.label(plot), "?", Tone.WARNING));
-            if (read.mismatch()) rows.add(Ui.hint("Tab and menu differ, reopen to refresh"));
+            for (var plot : read.tabOnly()) rows.add(Ui.row(DeskPestRead.label(plot), "only in the tab list", Tone.WARNING));
+            if (read.mismatch()) rows.add(Ui.hint("The tab list differs, open this again"));
         }
-        values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Cooldown", value, Tone.NEUTRAL)));
+        values.get(Pests.COOLDOWN).ifPresent(value -> rows.add(Ui.row("Pest cooldown", value, Tone.NEUTRAL)));
         return Ui.card(Ui.header("Pests", Ui.value(String.valueOf(read.total()), Tone.DANGER)), rows);
     }
 }
