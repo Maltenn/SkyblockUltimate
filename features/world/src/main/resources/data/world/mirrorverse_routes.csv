@@ -1,3 +1,3 @@
 # Mirrorverse parkour routes, recorded by us in game (world.mirror_routes.record) or from a /sbu record capture.
-# Never copy coordinates from other mods. source: RECORDED (our own run) only.
+# Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24).
 room,stop,x,y,z,source,note

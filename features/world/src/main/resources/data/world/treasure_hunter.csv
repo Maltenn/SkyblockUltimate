@@ -1,5 +1,5 @@
 # Treasure Hunter riddles and short place names for the Mushroom Desert.
-# No data from other mods. Fill x,y,z only from a hand transcription of the community wiki
+# Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24). Otherwise fill x,y,z from a hand transcription of the community wiki
 # (source WIKI, Hypixel SkyBlock Wiki contributors, Treasure Hunter,
 # https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter, CC BY-SA)
 # or from our own capture (source RECORDED). Leave them blank otherwise.

@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
+29 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).* *2026-12-24: data from other mods answered (yes, with licence and credit).*
 
 ## Answer now
 
@@ -38,26 +38,11 @@ Both Discord ids are in the bot, but /start and /next only use them after a depl
 
 Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
 
-### 6. Data from other mods
+### 6. Shared dungeon secrets and small editor edits
 
 *Marc · 2 min*
 
-Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's Den relics and 14 Dark Monolith spots. Our data files say never to copy data from other mods, so relics are on hold and `mining.monolith` starts with an empty list that fills as you find eggs.
-
-**The question:** may we ship data from other mods' projects when the licence allows it and we name the source?
-
-**Recommended:** Allow it for LGPL-3.0-or-later, MIT and Apache-2.0 projects with the source named in the file, as rule 4 already allows for code.
-
-**Already shipped, stays until you answer:**
-- From NotEnoughUpdates' data repository (MIT, notice kept): recipes, essence perk costs, reforge fees, minion data, and item and drop sources.
-- From Skyblocker: the six fossil shapes below.
-
-**Waiting for your answer:** Fairy Souls (`nav-fairy`, #972). The markers and route are built; the list of soul positions would come from the same NotEnoughUpdates data repository. No new data from other mods is added until you decide.
-
-**Already in, ahead of your answer:** the Fossil Excavator solver (#1149, #1160) uses six fossil shapes from Skyblocker's
-published source, credited in `fossil_shapes.csv`. If you say no, the solver goes until we record the shapes ourselves.
-
-**Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. A dungeon room browser (`dungeon-room-preview`) waits on a similar question: which room layouts may we use? Skyblocker's come from a GPL project.
+**First:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 

@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-24**: **We may use other mods' data** (Marc: "Yes you can use other mods data i encourage it"), when its
+  licence allows it and we credit the source. Allowed: MIT, BSD, Apache-2.0 and LGPL-3.0(-or-later) projects, from their
+  published repository, with project, commit, licence and notice in or beside the file. Not allowed: GPL and AGPL data
+  (it would change our own licence), LGPL-2.1-only, projects without a licence, and anything taken from a jar. SkyHanni's
+  code stays ideas only; its separate data repository, SkyHanni-REPO, is MIT and may be used. This also settles what we
+  already ship from NotEnoughUpdates-REPO (recipes, essence perks, reforge fees, minions, item sources) and the six fossil shapes from
+  Skyblocker. Lists we did not check live say so and never claim to be complete.
+
 - **2026-12-19**: **Meeting topics 2 answered** (Marc, for Marc and Lucas; all 18 items in
   [meeting-topics-2.md](meeting-topics-2.md), issue #130). They replace the working defaults of
   2026-12-14 below.

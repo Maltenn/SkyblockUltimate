@@ -128,7 +128,7 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    only when it is both:
    - *useful:* value high or medium, or a real cost, bug or `docs/better-than.md` gap a player would notice. Never
      promote a low-value row to fill a slot.
-   - *ready:* it can be finished now, without a live recording, surveyed positions, data from another mod, an outside
+   - *ready:* it can be finished now, without a live recording, surveyed positions, data whose licence we cannot use (decisions.md, 2026-12-24), an outside
      service, or an answer from Marc or Lucas. A row that needs one of these is `blocked`, with what it waits for.
 
    Look for new work in the `todo` rows, `docs/better-than.md` items still behind, and open GitHub issues (`todo`
