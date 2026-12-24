@@ -207,12 +207,11 @@ public final class GoldorTasks implements Feature {
                 "by_you", name.equalsIgnoreCase(self), "early", change.early(), "section", (long) s.number(),
                 "done", (long) s.done(), "total", (long) s.total()));
         if (change.last()) {
-            String what = s.remaining();
+            String what = s.remaining(), task = last(s.number(), what, kind);
             triggers.fire(Id.of("dungeon.p3_last_task"), Map.of("section", (long) s.number(), "kind", what,
-                    "task", last(s.number(), what)));
+                    "task", task));
             if (settings.get(ALERT_LAST)) {
                 var alerts = context.service(Alerts.class);
-                String task = last(s.number(), what);
                 alerts.line("Last: " + (what.equals("unknown") ? "1 task" : task.isEmpty() ? what
                         : task.toLowerCase(Locale.ROOT)), 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
@@ -222,10 +221,14 @@ public final class GoldorTasks implements Feature {
         refresh();
     }
 
-    /** Its name when exactly one tag of this section is left and is of that kind, else empty. */
-    private String last(int section, String kind) {
-        var open = spots.open(section);
-        return open.size() == 1 && open.getFirst().kind().id().equals(kind) ? open.getFirst().name(section) : "";
+    /**
+     * Its name when exactly one tag of this section is in sight and is of that kind, else empty. Chat comes before the tag
+     * of the task just done goes, so where both are of one kind the tag can be either.
+     */
+    private String last(int section, String what, Kind done) {
+        var open = spots.inSight(section);
+        return open.size() == 1 && !what.equals(done.id()) && open.getFirst().kind().id().equals(what)
+                ? open.getFirst().name(section) : "";
     }
 
     private void gateDestroyed() {
