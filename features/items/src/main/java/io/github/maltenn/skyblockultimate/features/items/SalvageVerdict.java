@@ -28,6 +28,11 @@ final class SalvageVerdict {
 
     /** Value is for the whole stack. A keeper needs no price lookup. */
     static Optional<Verdict> judge(SkyblockItem item, OptionalDouble value, Rules rules) {
+        return judge(item, value, rules, false);
+    }
+
+    /** @param museum whether the Museum still misses it, the last reason to keep a drop */
+    static Optional<Verdict> judge(SkyblockItem item, OptionalDouble value, Rules rules, boolean museum) {
         if (item.pet().isPresent() || !gear(item) && !junk(item)) {
             return Optional.empty();
         }
@@ -35,6 +40,7 @@ final class SalvageVerdict {
         if (keep.isPresent()) {
             return Optional.of(new Verdict(Kind.KEEP, keep.get(), value));
         }
+        if (museum && gear(item)) return Optional.of(new Verdict(Kind.KEEP, "missing in your Museum", value));
         if (value.isEmpty() || !Double.isFinite(value.getAsDouble()) || value.getAsDouble() < 0) {
             return Optional.empty();
         }

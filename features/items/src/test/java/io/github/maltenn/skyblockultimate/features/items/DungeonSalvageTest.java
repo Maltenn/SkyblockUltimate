@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -96,7 +97,7 @@ class DungeonSalvageTest {
         assertTrue(tips.lines(pair).contains(new TooltipLine("Salvage: safe (~24k)", TooltipLine.GREEN)));
         settings.set(DungeonSalvage.SAFE_VALUE, 24_000L);
         assertTrue(slot(pair, SALVAGE).isEmpty());
-        assertTrue(DungeonSalvage.tooltip(pair, settings, harness.prices()).isEmpty());
+        assertTrue(DungeonSalvage.tooltip(pair, settings, harness.prices(), false).isEmpty());
         settings.set(DungeonSalvage.KEEP_QUALITY, 50L);
         assertEquals(GREEN, slot(roll, SALVAGE).orElseThrow());
         assertTrue(harness.services().itemGuard().check(roll, Action.SELL).isEmpty());
@@ -146,5 +147,27 @@ class DungeonSalvageTest {
         assertTrue(slot(plain, SALVAGE).isEmpty());
         assertTrue(guard.check(roll, Action.SELL).isEmpty());
         assertTrue(harness.session().values().get(DungeonSalvage.BLOCKED).isEmpty());
+    }
+
+    @Test
+    void keepsWhatTheMuseumMissesUntilItIsDonated() {
+        var chains = new MuseumChains(List.of(new MuseumEntry("BLADE", "COMBAT", "STARTER", 1, Optional.empty(), Optional.empty(), List.of("OLD_BLADE"),
+                false, false)));
+        try (var needs = harness.session().values().publish(MuseumNeeds.KEY)) {
+            needs.set(new MuseumNeeds(java.util.Set.of("BLADE"), chains));
+            assertEquals(RED, slot(plain, SALVAGE).orElseThrow());
+            assertEquals(Optional.of("dungeon drop: missing in your Museum"),
+                    harness.services().itemGuard().check(plain, Action.SALVAGE));
+            // This very copy was given already.
+            assertEquals(GREEN, slot(gear("\"donated_museum\":1,", 1), SALVAGE).orElseThrow());
+            // A better reason is named first.
+            assertTrue(hasKeepLine());
+            settings.set(DungeonSalvage.KEEP_MUSEUM, false);
+            harness.ticks(20);
+            assertEquals(GREEN, slot(plain, SALVAGE).orElseThrow());
+        }
+        settings.set(DungeonSalvage.KEEP_MUSEUM, true);
+        harness.ticks(20);
+        assertEquals(GREEN, slot(plain, SALVAGE).orElseThrow());
     }
 }
