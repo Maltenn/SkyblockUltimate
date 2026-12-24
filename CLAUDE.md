@@ -135,6 +135,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1282 (2026-12-24), the first with other mods' data:** Fairy Souls (`world.fairy_souls`), bundled places for Dark Monoliths,
   commissions and Metal Detector chests, rescue routes, Trevor zones and Kuudra throwing places. A bundled list can make a quiet feature
   loud: check what it shows on day one. Rebuild the lists with `tools/fairysouls`, `tools/mining` and `tools/combat`.
+- **Batch #1285 (2026-12-24):** farming tool level (`garden.tool_level`), Spider's Den relics (`world.relics`, `/sbu relics`) and bundled
+  Enigma Soul places, rebuilt with `tools/world`. Guides to collectibles rest 30 minutes after the last find: most visits are for something else.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins

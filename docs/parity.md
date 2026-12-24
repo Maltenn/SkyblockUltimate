@@ -30,7 +30,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 3 | ah-history-link | Open external auction history | #799 | done: PR #818 |
 | 4 | nav-line | Guide line to typed coordinates | #800 | done: PR #818 |
 | 5 | qol-warp-alias | Short warp commands such as /garden | #798 | done: PR #832 |
-| 6 | nav-relics | Spider's Den relic checklist |  | brief ready; held: source for the 28 positions |
+| 6 | nav-relics | Spider's Den relic checklist | #1283 | done: PR #1285 |
 | 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 8 | qol-menu-switch | Close stale menus after switching islands | #831 | blocked: vanilla already closes menus |
 | 9 | dungeon-secret-chime | Secret discovery sound | #810 | done: PR #822 |
@@ -141,6 +141,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 
 ## Log
 
+- 2026-12-24 01:02: Codex still at its weekly limit (probed 01:03, no free reset offered), so two Claude workers (Opus 5.6) did farm-tool-level (#1284), rift-enigma-data (#397) and nav-relics (#1283), landed as PR #1285: clean gate 10,859 tests, client game test 1,519 checks, CI green. Changed in review: relic marks and card now rest 30 minutes after the last click, so slayer trips stay quiet. No bundled position is checked live. Next, all in features/world, one worker: world-data-fill, nav-deep-caverns, rift-maze, then event-lobby; none has a brief yet.
 - 2026-12-24 00:22: Marc allowed licensed data from other mods, which made nine rows ready. Codex still at its weekly limit (probed 00:24, no free reset offered), so three Claude workers (Opus 5.6) did nav-fairy (#972), mine-monolith-spots (#1280) and combat-data-fill (#1281), landed as PR #1282: clean gate 10,810 tests, client game test 1,518 checks, CI green. No bundled position is checked live. Next: nav-relics, rift-enigma-data, world-data-fill, nav-deep-caverns and rift-maze are all in features/world, so one per run, beside farm-tool-level (garden).
 - 2026-12-23 18:01: idle, nothing useful ready. Codex still at its weekly limit (probed this run, no free reset offered). diana-bobby moved from next to blocked: it needs a download no one has approved, so the question is on the review sheet. No builds, no game tests.
 - 2026-12-23 16:42: Codex still at its weekly limit (probed 16:45, no free reset offered), so two Claude workers (Opus 5.6) did perf-shaders (#1272) and prepared nav-fairy (#972, blocked: waits for Marc). The Iris test found two faults, both fixed in PR #1273: marks through walls were hidden while a pack was on, and the slot lock key K also switched Iris's shaders (now H). Clean gate 10,767 tests, node 24 pass and 31 skipped, quests; full client game test 1,517 pass, 0 fail, on the exact branch; CI green. The local Iris 1.12.4 was used (hash checked against Modrinth), so nothing was downloaded. Next: diana-bobby, which needs Bobby 5.2.18 downloaded from Modrinth.
@@ -774,7 +775,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-garden-xp | Garden level, XP left and overflow; the active Stereo Harmony disc | SH | done | med | M | done | PR #1169, #1153. `garden.level`, `garden.stereo`. Level icon line UNVERIFIED. Live check pending. |
 | farm-mantid | Mantid pest-kill stacks about to expire, quieter vacuum and hoe level-up | SH | done | med | M | done | PR #1178, #1165. `garden.mantid`, `garden.quiet` (both off). Live check pending. |
 | farm-replant-cost | Subtract Replenish planting costs from farming profit | SS | done | med | M | done | PR #1192, #1184. In `garden.farming`, its own row. Whether counters include the replanted item is UNVERIFIED. Live check pending. |
-| farm-tool-level | Held hoe XP, overclock requirement and overflow capsules | SH | missing | med | M | claude | #1284. Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. XP per level from SkyHanni-REPO `Garden.json` (MIT). Only if a reference mod shows the tooltip lines (rule 14); otherwise back to blocked, needs a recording. |
+| farm-tool-level | Held hoe XP, overclock requirement and overflow capsules | SH | done | med | M | done | PR #1285 (#1284). `garden.tool_level`, card starts hidden. XP table from SkyHanni-REPO (MIT). Needs a live check: how `levelable_exp` behaves when full and at level 50. Later: `levelable_overclocks` could name the next Overclocker before the level fills. |
 
 ### Dungeons
 
@@ -986,9 +987,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | done | PR #564 (#556), merged 2026-12-17. Needs a live recording for its unverified text. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | done | high | L | done | PR #1282, #972. `world.fairy_souls`, 277 of 295 places from NotEnoughUpdates-REPO (MIT); silent until the player looks for souls. Behind: our line is straight, SkyHanni follows mapped paths. No position checked live. |
-| nav-relics | Spider's Den relic checklist | SB | missing | med | M | claude | #1283. Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. Positions from Skyblocker (LGPL-3.0-or-later). Brief nav-relics.md is ready, `world.relics`; also apply the settings words and quiet defaults, which came later. |
+| nav-relics | Spider's Den relic checklist | SB | done | med | M | done | PR #1285 (#1283). `world.relics`, 28 places from SkyHanni-REPO (MIT), not checked live. Later: a walking path. |
 | mine-monolith-spots | Bundled Dark Monolith spots | SB | done | med | S | done | PR #1282, #1280. 14 monolith spots and 42 Metal Detector chests (Skyblocker), 21 of 24 commission places and 116 vein spots (SkyHanni-REPO). Big areas have one spot each. No position checked live. |
-| rift-enigma-data | Bundled Enigma Soul positions | SH/SB | missing | med | S | claude | #397. Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. From SkyHanni-REPO (MIT), compared with Skyblocker. |
+| rift-enigma-data | Bundled Enigma Soul positions | SH/SB | done | med | S | done | PR #1285 (#397). 52 places from SkyHanni-REPO (MIT), not checked live. Later: a path to the soul. |
 | world-data-fill | Bundled positions for the Hoppity eggs, Blood Effigies, Mirrorverse and Berberis helpers | SH/SB | missing | med | M | next | Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. Our files ship empty and fill as the player finds things. |
 | combat-data-fill | Bundled positions for rescue routes, Kuudra spots and Trevor zones | SH/SB | done | med | M | done | PR #1282, #1281. Rescue routes except Mage S, six Trevor zones (SkyHanni-REPO), 3 safe and 8 throwing places (Skyblocker; Odin has the throwing places a block lower in x and z). Commission places went into mine-monolith-spots. No position checked live. |
 | nav-deep-caverns | Way down the Deep Caverns when a lift stop is locked | SH | missing | med | M | next | Marc allowed licensed data with credit on 2026-12-24; read G:\sbu-manager\briefs\open-data.md first. Route from SkyHanni-REPO (MIT). Brief to write. |
