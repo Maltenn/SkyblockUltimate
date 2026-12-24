@@ -40,7 +40,9 @@ final class BarnBook {
         var center = hint.position().get().center();
         var pos = feet.get();
         distance = Math.round(pos.distanceTo(center));
-        if (arrived || Math.hypot(pos.x() - center.x(), pos.z() - center.z()) > 4) return false;
+        // On the plateau above a cave is not there yet.
+        if (arrived || Math.hypot(pos.x() - center.x(), pos.z() - center.z()) > 4
+                || Math.abs(pos.y() - center.y()) > 6) return false;
         arrived = true;
         expires = now.plusSeconds(60);
         return true;

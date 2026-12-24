@@ -1,29 +1,30 @@
-# Treasure Hunter riddles and short place names for the Mushroom Desert.
-# Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24). Otherwise fill x,y,z from a hand transcription of the community wiki
-# (source WIKI, Hypixel SkyBlock Wiki contributors, Treasure Hunter,
-# https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter, CC BY-SA)
-# or from our own capture (source RECORDED). Leave them blank otherwise.
+# Treasure Hunter riddles and short place names (ours) for the Mushroom Desert.
+# SKYBLOCKER rows: positions from Skyblocker, https://github.com/SkyblockerMod/Skyblocker, src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java,
+# commit 32ed634695a54f97cf8ae2dc234bd7bedfbfcc2f, Copyright the Skyblocker contributors, LGPL-3.0-or-later (treasure_hunter.LICENSE.txt).
+# Changed: only the positions, joined to our rows by the riddle. Built by tools/world/build_places.py. Not checked live by us.
+# Other sources, which that script keeps: WIKI (by hand, https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter, CC BY-SA)
+# and RECORDED (our own).
 hint,place,x,y,z,source,note
-"There's a treasure chest somewhere in a small cave in the gorge.",Gorge cave,,,,,
-"I was in the desert earlier, and I saw something near a red sand rock.",Red sand rock,,,,,
-"There's this guy who collects animals to experiment on, I think I saw something near his house.",Animal collector's house,,,,,
-"There's a small house in the gorge, I saw some treasure near there.",Gorge house,,,,,
-"There's this guy who says he has the best sheep in the world. I think I saw something around his hut.",Shepherd's hut,,,,,
-"I spotted something by an odd looking mushroom on one of the ledges in the Mushroom Gorge, you should check it out.",Gorge ledge mushroom,,,,,
-"There are some small ruins out in the desert, might want to check them out.",Desert ruins,,,,,
-"Some dirt was kicked up by the water pool in the overgrown Mushroom Cave. Have a look over there.",Overgrown cave pool,,,,,
-"There are some old stone structures in the Mushroom Gorge, give them a look.",Gorge ruins,,,,,
-"In the Mushroom Gorge where blue meets the ceiling and floor, you will find what you are looking for.",Blue gorge pillars,,,,,
-"There was a haystack with a crop greener than usual around it, I think there is something near there.",Green crop haystack,,,,,
-"There's a single piece of tall grass growing in the desert, I saw something there.",Lone desert grass,,,,,
-"I saw some treasure by a cow skull near the village.",Village cow skull,,,,,
-"Near a melon patch inside a tunnel in the mountain I spotted something.",Melon tunnel,,,,,
-"I saw something near a farmer's cart, you should check it out.",Farmer's cart,,,,,
-"I remember there was a stone pillar made only of cobblestone in the oasis, could be something there.",Oasis cobble pillar,,,,,
-"I thought I saw something near the smallest stone pillar in the oasis.",Small oasis pillar,,,,,
-"I found something by a mossy stone pillar in the oasis, you should take a look.",Mossy oasis pillar,,,,,
-"Down in the glowing Mushroom Cave, there was a weird looking mushroom, check it out.",Glowing cave mushroom,,,,,
-"Something caught my eye by the red sand near the bridge over the gorge.",Gorge bridge sand,,,,,
-"I seem to recall seeing something near the well in the village.",Village well,,,,,
-"I was down near the lower oasis yesterday, I think I saw something under the bridge.",Lower oasis bridge,,,,,
-"I was at the upper oasis today, I recall seeing something on the cobblestone stepping stones.",Upper oasis stones,,,,,
+"There's a treasure chest somewhere in a small cave in the gorge.",Gorge cave,258,70,-492,SKYBLOCKER,
+"I was in the desert earlier, and I saw something near a red sand rock.",Red sand rock,357,82,-319,SKYBLOCKER,
+"There's this guy who collects animals to experiment on, I think I saw something near his house.",Animal collector's house,259,184,-564,SKYBLOCKER,
+"There's a small house in the gorge, I saw some treasure near there.",Gorge house,297,87,-562,SKYBLOCKER,
+"There's this guy who says he has the best sheep in the world. I think I saw something around his hut.",Shepherd's hut,392,85,-372,SKYBLOCKER,
+"I spotted something by an odd looking mushroom on one of the ledges in the Mushroom Gorge, you should check it out.",Gorge ledge mushroom,305,73,-557,SKYBLOCKER,
+"There are some small ruins out in the desert, might want to check them out.",Desert ruins,320,102,-471,SKYBLOCKER,
+"Some dirt was kicked up by the water pool in the overgrown Mushroom Cave. Have a look over there.",Overgrown cave pool,234,56,-410,SKYBLOCKER,
+"There are some old stone structures in the Mushroom Gorge, give them a look.",Gorge ruins,223,54,-503,SKYBLOCKER,
+"In the Mushroom Gorge where blue meets the ceiling and floor, you will find what you are looking for.",Blue gorge pillars,205,42,-527,SKYBLOCKER,
+"There was a haystack with a crop greener than usual around it, I think there is something near there.",Green crop haystack,334,82,-389,SKYBLOCKER,
+"There's a single piece of tall grass growing in the desert, I saw something there.",Lone desert grass,283,76,-363,SKYBLOCKER,
+"I saw some treasure by a cow skull near the village.",Village cow skull,141,77,-397,SKYBLOCKER,
+"Near a melon patch inside a tunnel in the mountain I spotted something.",Melon tunnel,257,100,-569,SKYBLOCKER,
+"I saw something near a farmer's cart, you should check it out.",Farmer's cart,155,90,-591,SKYBLOCKER,
+"I remember there was a stone pillar made only of cobblestone in the oasis, could be something there.",Oasis cobble pillar,122,66,-409,SKYBLOCKER,
+"I thought I saw something near the smallest stone pillar in the oasis.",Small oasis pillar,94,65,-455,SKYBLOCKER,
+"I found something by a mossy stone pillar in the oasis, you should take a look.",Mossy oasis pillar,179,93,-537,SKYBLOCKER,
+"Down in the glowing Mushroom Cave, there was a weird looking mushroom, check it out.",Glowing cave mushroom,182,44,-451,SKYBLOCKER,
+"Something caught my eye by the red sand near the bridge over the gorge.",Gorge bridge sand,306,105,-489,SKYBLOCKER,
+"I seem to recall seeing something near the well in the village.",Village well,170,77,-375,SKYBLOCKER,
+"I was down near the lower oasis yesterday, I think I saw something under the bridge.",Lower oasis bridge,142,69,-448,SKYBLOCKER,
+"I was at the upper oasis today, I recall seeing something on the cobblestone stepping stones.",Upper oasis stones,188,77,-459,SKYBLOCKER,

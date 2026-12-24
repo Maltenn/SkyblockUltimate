@@ -1,11 +1,12 @@
 """Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls, Spider's Den relics, Mirrorverse routes,
-Hoppity eggs, Blood Effigies and the way down the Deep Caverns.
+Hoppity eggs, Blood Effigies and the way down the Deep Caverns. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
-python tools/world/build_places.py <SkyHanni-REPO folder> <its commit>
+python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
 """
 import heapq
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -40,6 +41,8 @@ LAYERS = ("Lapis Quarry", "Redstone Caverns", "Slimehill", "Diamond Reserve")
 WAYS = {"top": "/warp deep", "redstone_lift": "Lift Operator (Redstone Caverns)", "slimehill_lift": "Lift Operator (Slimehill)"}
 STRAIGHT = 1.5  # A node this close to the line between two stops is no turn.
 NEAR = 4
+
+HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
 
 
 def point(text):
@@ -146,6 +149,34 @@ def descent(nodes):
             yield ",".join(map(str, (way, number, layers[index], *places[index], "SKYHANNI_REPO", "")))
 
 
+def treasures(java, ours):
+    """Our riddles and place names with Skyblocker's positions, joined by the riddle. A row with a position of our own stays."""
+    theirs = {hint: ",".join(place.split()) for hint, place in re.findall(r'locations\.put\("([^"]+)", "([-\d ]+)"\);', java)}
+    rows = [line for line in ours.splitlines() if line.startswith('"')]
+    if {row[1:row.index('"', 1)] for row in rows} != set(theirs):
+        raise ValueError("The riddles are not the same as ours")
+    for row in rows:
+        end = row.index('"', 1)
+        place, _, _, _, source, note = row[end + 2:].split(",", 5)
+        if source in ("WIKI", "RECORDED"):
+            yield row
+        else:
+            yield f'{row[:end + 1]},{place},{theirs[row[1:end]]},SKYBLOCKER,{note}'
+
+
+def hunter(folder, commit):
+    file = OUT / "treasure_hunter.csv"
+    comment = f"""# Treasure Hunter riddles and short place names (ours) for the Mushroom Desert.
+# SKYBLOCKER rows: positions from Skyblocker, https://github.com/SkyblockerMod/Skyblocker, {HUNTER},
+# commit {commit}, Copyright the Skyblocker contributors, LGPL-3.0-or-later (treasure_hunter.LICENSE.txt).
+# Changed: only the positions, joined to our rows by the riddle. Built by tools/world/build_places.py. Not checked live by us.
+# Other sources, which that script keeps: WIKI (by hand, https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter, CC BY-SA)
+# and RECORDED (our own)."""
+    java = (Path(folder) / HUNTER).read_text(encoding="utf-8")
+    rows = list(treasures(java, file.read_text(encoding="utf-8")))
+    file.write_text("\n".join([comment, "hint,place,x,y,z,source,note", *rows]) + "\n", encoding="utf-8", newline="\n")
+
+
 def write(name, path, commit, comment, header, rows):
     lines = [f"SKYHANNI_REPO rows: SkyHanni-REPO, {REPO}, {path},",
              f"commit {commit}, MIT, Copyright (c) 2022 hannibal2 ({name}.LICENSE.txt).",
@@ -186,3 +217,5 @@ def main(folder, commit):
 
 if __name__ == "__main__":
     main(*sys.argv[1:3])
+    if len(sys.argv) > 3:
+        hunter(*sys.argv[3:5])

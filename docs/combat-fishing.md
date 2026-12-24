@@ -5137,7 +5137,7 @@ hint and counts of unmatched hints or requests. Unknown lines alone never open
 the card. Changing island, server or profile clears both rows silently.
 
 - `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
-  gives **Gorge cave** and **Position unknown**. Each new known hint replaces the
+  gives **Gorge cave** and its distance. Each new known hint replaces the
   last one. An unanswered hint expires after 30 minutes.
 - `[NPC] Hungry Hiker: The food I want is from a cow.` gives **Steak** and
   **Carried** or **Not carried**. The reminder starts with `I asked for food that is`.
@@ -5146,18 +5146,18 @@ the card. Changing island, server or profile clears both rows silently.
   Losing the last matching item within five blocks of the conversation clears
   the row. This can mistake dropping the food for a hand-in.
 
-All 23 rows in `features/world/src/main/resources/data/world/treasure_hunter.csv`
-start with blank positions. Fill all three block coordinates together. Use
-`WIKI` for hand transcription from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter)
-(Hypixel SkyBlock Wiki contributors, CC BY-SA) or `RECORDED` for our own
-capture. SkyHanni-REPO's Farming Islands graph (checked 2026-12-24, commit `cf1cf3a7`) names people and
-areas but none of these places, so nothing was filled from it. Skyblocker's `TreasureHunter.java`
-(LGPL-3.0-or-later) has a position for all 23 hints: a possible source.
+The 23 riddles in `features/world/src/main/resources/data/world/treasure_hunter.csv` have the positions of Skyblocker's
+`TreasureHunter.java` (commit `32ed6346`, LGPL-3.0-or-later, notice beside the file), joined by the riddle's text with
+`tools/world/build_places.py`. The place names are ours. Rows of our own with source `RECORDED`, or `WIKI`
+(by hand from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter), CC BY-SA), win: the script keeps them.
+SkyHanni-REPO's Farming Islands graph (commit `cf1cf3a7`) has no treasures, but its people and areas fit: the
+animal collector's place is one block from Spaceman, the shepherd's five from Shepherd.
 
-When a position is available, a temporary waypoint, beam, label and block
+A temporary waypoint, beam, label and block
 outline appear automatically. The card shows rounded distance. Within four
-horizontal blocks, **Treasure here · Gorge cave** appears once for that example.
-The marker and row stay for another 60 seconds to allow digging.
+blocks sideways and six up or down, **Treasure around here · Gorge cave** appears once for that example.
+The marker and row stay for another 60 seconds to allow digging, then go, found or not.
+Before a riddle nothing shows.
 
 All switches under `world.barn_clues.` default on. `enabled` controls the feature,
 `card` controls the HUD, `treasure` and `hiker` control each solver, `marker`
@@ -5176,13 +5176,13 @@ only for positioned targets. The inventory check runs on request and every
 
 - Record both prefixes, optional ✆, trailing spaces and any additional hints or foods.
 - Capture the found-treasure and thank-you lines, plus the dug block for each hint.
-- Check all 23 positions and whether each NPC repeats daily, per visit or only once.
+- **None of the 23 positions is checked live by us.** Check them and whether each NPC repeats daily, per visit or only once.
 - Check Steak versus Cooked Beef, Melon Slice versus Melon, whether a hand-in
   removes exactly one item and how reliably the five-block estimate clears the row.
 
 ### Not in this run
 
-Bundled coordinates, learning from a dig, completion detection, chat rewriting,
+Learning from a dig, completion detection, chat rewriting,
 clickable waypoints, a guide line and languages beyond English remain out of scope.
 
 ## Glowing Mushrooms (`world.glowing_mushrooms`)

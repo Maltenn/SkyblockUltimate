@@ -3936,7 +3936,7 @@
           "judge": [
             "No card before a riddle",
             "Place name fits the riddle",
-            "Marker sits on the treasure, if one is shown",
+            "Marker sits on the treasure; if not, note where it was",
             "Food named right, carried chip right",
             "Card clears after the hand-in",
             "Note the found-treasure and thank-you lines"

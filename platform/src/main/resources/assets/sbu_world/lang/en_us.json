@@ -8,7 +8,7 @@
   "skyblockultimate.feature.world.barn_clues.desc": "Reads the Treasure Hunter's and Hungry Hiker's riddles and says which place or food they mean.",
   "skyblockultimate.feature.world.barn_clues.words": "farming islands mushroom desert riddle solver chest food tasks npc",
   "skyblockultimate.setting.world.barn_clues.treasure": "Treasure Hunter",
-  "skyblockultimate.setting.world.barn_clues.marker": "Mark the treasure when its spot is known",
+  "skyblockultimate.setting.world.barn_clues.marker": "Mark the treasure's spot",
   "skyblockultimate.setting.world.barn_clues.arrive_line": "Line when you reach the treasure",
   "skyblockultimate.setting.world.barn_clues.hiker": "Hungry Hiker",
   "skyblockultimate.feature.world.block_outline.words": "selection box highlight hitbox overlay hovered target colour crosshair smooth",

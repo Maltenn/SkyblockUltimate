@@ -5,10 +5,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 record TreasureHints(Map<String, Hint> hints) {
     record Hint(String text, String place, Optional<SoulCatalog.Pos> position) {}
 
+    private static final Set<String> SOURCES = Set.of("WIKI", "RECORDED", "SKYBLOCKER");
     static final TreasureHints BUNDLED = load();
 
     private static TreasureHints load() {
@@ -54,7 +56,7 @@ record TreasureHints(Map<String, Hint> hints) {
                     throw new IllegalArgumentException("Invalid or duplicate hint: " + text);
                 Optional<SoulCatalog.Pos> position = Optional.empty();
                 if (!fields[4].isEmpty() || !fields[1].isEmpty() || !fields[2].isEmpty() || !fields[3].isEmpty()) {
-                    if (!fields[4].equals("WIKI") && !fields[4].equals("RECORDED"))
+                    if (!SOURCES.contains(fields[4]))
                         throw new IllegalArgumentException("Missing provenance: " + text);
                     position = Optional.of(new SoulCatalog.Pos(Integer.parseInt(fields[1]),
                             Integer.parseInt(fields[2]), Integer.parseInt(fields[3])));
