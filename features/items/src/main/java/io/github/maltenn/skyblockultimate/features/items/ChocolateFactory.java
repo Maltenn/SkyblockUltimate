@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -28,6 +29,8 @@ public final class ChocolateFactory implements Feature {
     public static final Setting<Long> ESTIMATE_MINUTES = Setting.wholeNumber(ID + ".estimate_minutes", 60, 0, 240);
     public static final Setting<Boolean> NOTIFY = Setting.toggle(ID + ".notify", false);
 
+    public static final Setting<Boolean> BARN_LINE = Setting.toggle(ID + ".barn_line", true);
+
     private static final ValueKey<Long> ACTIVE = ValueKey.of("everyday.time_tower_active", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.chocolate_upgrade_best", String.class);
     public static final ValueKey<Long> BEST_COST = ValueKey.of("items.chocolate_upgrade_best_cost", Long.class);
@@ -43,6 +46,7 @@ public final class ChocolateFactory implements Feature {
     public static final ValueKey<Boolean> READY = ValueKey.of("items.chocolate_prestige_ready", Boolean.class);
     public static final ValueKey<Long> FULL_IN = ValueKey.of("items.chocolate_full_in", Long.class);
     public static final ValueKey<Boolean> CHECKED = ValueKey.of("items.chocolate_upgrade_checked", Boolean.class);
+    public static final ValueKey<Long> BARN_LEFT = ValueKey.of("items.chocolate_barn_left", Long.class);
     public static final ValueKey<Element> CARD = ValueKey.of("items.chocolate_factory_card", Element.class);
 
     private ValuePublisher<String> best;
@@ -60,6 +64,8 @@ public final class ChocolateFactory implements Feature {
     private ValuePublisher<Long> fullIn;
     private ValuePublisher<Boolean> checked;
     private ValuePublisher<Element> card;
+    private ValuePublisher<Long> barnLeft;
+    private Optional<RabbitBarn> barn = Optional.empty();
     private Id owner;
     private Settings settings;
     private Tracker tracker;
@@ -106,6 +112,11 @@ public final class ChocolateFactory implements Feature {
         fullIn = context.own(values.publish(FULL_IN));
         checked = context.own(values.publish(CHECKED));
         card = context.own(values.publish(CARD));
+        barnLeft = context.own(values.publish(BARN_LEFT));
+        settings.get(BARN_LINE);
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, FactoryPatterns.NEW_RABBIT, m -> rabbit(barn.map(RabbitBarn::found))));
+        context.own(chat.on(owner, FactoryPatterns.CRUSHED, m -> rabbit(barn.map(RabbitBarn::full))));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate Factory")
                 .placement(Placement.below(Id.of("items.hoppity_rabbits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(CARD).isPresent())
@@ -159,11 +170,14 @@ public final class ChocolateFactory implements Feature {
             close();
             plan = null;
             wallet = null;
+            barn = Optional.empty();
+            barnLeft.clear();
             for (var value : List.of(best, bestCost, bestGain, bestPayback, bestIn, buyNow, buyPayback,
                     affordable, multiplier, base, prestigeIn, ready, fullIn, checked, card)) value.clear();
         }
         profile = id;
         if (profile == null) return;
+        house(barn.or(() -> tracker.label("barn").flatMap(RabbitBarn::decode)));
         if (plan != null) {
             save();
             refresh(true);
@@ -172,6 +186,21 @@ public final class ChocolateFactory implements Feature {
             wallet = tracker.label("wallet").flatMap(ChocolateWallet::decode).orElse(null);
             if (wallet != null) tracker.label("factory").flatMap(FactoryRank::decode).ifPresent(r -> update(r, true));
         }
+    }
+
+    /** A rabbit came in: warn once when little room is left and once when none is. */
+    private void rabbit(Optional<RabbitBarn> next) {
+        if (next.isEmpty()) return;
+        long before = barn.orElseThrow().left(), left = next.get().left();
+        house(next);
+        if (!settings.get(BARN_LINE) || left == before || left != 0 && left != RabbitBarn.FEW) return;
+        alerts.line(left == 0 ? "Rabbit Barn full · upgrade it in /cf" : "Rabbit Barn: room for " + left + " more", 4);
+    }
+
+    private void house(Optional<RabbitBarn> next) {
+        barn = next;
+        put(barnLeft, next.map(RabbitBarn::left).orElse(null));
+        if (profile != null) tracker.setLabel("barn", next.map(RabbitBarn::encode).orElse(""));
     }
 
     private void save() {
@@ -214,6 +243,7 @@ public final class ChocolateFactory implements Feature {
             return;
         }
         open = menu;
+        house(RabbitBarn.read(menu, reading));
         if (!baseline && plan != null) bought(reading);
         if (!warned && reading.upgrades().stream().anyMatch(FactoryRead.Upgrade::mismatch)) {
             warned = true;
@@ -278,7 +308,7 @@ public final class ChocolateFactory implements Feature {
         if (r.ready() && prestiges.add(p.level()) && !quiet)
             triggers.fire(Id.of("items.chocolate_prestige_ready"), Map.of("level", (long) p.level()));
         if (open == null) return;
-        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS)) : Element.EMPTY;
+        panel = settings.get(PANEL) ? FactoryCards.panel(r, settings.get(ROWS), barn) : Element.EMPTY;
         updateMarks(settings.get(SLOT_MARKS) ? FactoryCards.marks(r) : Map.of());
         tips.clear();
         if (settings.get(TOOLTIP)) for (var item : open.items()) {

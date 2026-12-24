@@ -39,9 +39,15 @@ final class FactoryCards {
         if (r.soon()) lines.add(Ui.row("Full", "in " + duration(r.fullIn()), Tone.WARNING));
     }
 
-    static Element panel(Ranking r, long limit) {
-        if (r.best() == null) return Element.EMPTY;
+    private static void barn(Optional<RabbitBarn> barn, List<Element> lines) {
+        barn.filter(RabbitBarn::tight).ifPresent(b -> lines.add(Ui.row("Barn",
+                b.left() == 0 ? "full" : b.left() + " free", b.left() == 0 ? Tone.DANGER : Tone.WARNING)));
+    }
+
+    static Element panel(Ranking r, long limit, Optional<RabbitBarn> barn) {
         var lines = new ArrayList<Element>();
+        barn(barn, lines);
+        if (r.best() == null) return lines.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Upgrades"), lines);
         int count = (int) Math.min(limit, r.plan().rows().size());
         for (int index = 0; index < count; index++) {
             var row = r.plan().rows().get(index);

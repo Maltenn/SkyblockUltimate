@@ -2352,6 +2352,10 @@ Plain gains alert by default. Combine these modifiers in any order.
   islands clears rate history. Changing profiles or disabling clears the session.
 - `quiet` keeps threshold alerts and rules while muting ordinary gains for that item.
 
+What you put into a sack yourself is no gain: items that left your inventory while a sack menu
+was open are taken off the next summary, once and for up to a minute. A summary that arrives while
+the sack is open waits until it closes. Both still count towards a stored total (`=1.5k`).
+
 One alert lists up to three items, largest gain first, then `+N more`. Chat hover gives the
 full list with session and stored amounts. Same-tick messages merge. Ordinary alerts are
 at least five seconds apart globally. Each item's cooldown holds and sums further gains
