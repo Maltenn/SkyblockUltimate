@@ -54,6 +54,8 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profit_per_hour", Long.class);
     public static final ValueKey<Long> LIFETIME = ValueKey.of("fishing.profit_total", Long.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
+    /** Items this session without a value, where only NPC prices count. */
+    public static final ValueKey<Long> UNPRICED = ValueKey.of("fishing.profit_unpriced", Long.class);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
             100_000, 0, 10_000_000_000L);
     public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
@@ -314,7 +316,8 @@ public final class FishingTracker implements Feature {
         });
         values.get(TOP).ifPresent(t -> {
             long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
-            rows.add(Ui.row("Profit", FishingProfit.compact(values.get(PROFIT).orElse(0L))
+            rows.add(Ui.row("Profit", FishingProfit.amount(values.get(PROFIT).orElse(0L),
+                    values.get(UNPRICED).orElse(0L) > 0)
                     + Ui.perHour(hourly, FishingProfit.compact(hourly))));
             rows.add(Ui.row("Top earners", t));
         });

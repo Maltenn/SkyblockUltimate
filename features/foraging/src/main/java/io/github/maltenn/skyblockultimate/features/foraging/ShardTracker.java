@@ -36,8 +36,8 @@ public final class ShardTracker implements Feature {
     private static final String PREFIX = "foraging.shards.";
     public static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
     public static final Setting<Boolean> TRACK_SENT = Setting.toggle(PREFIX + "track_sent", true);
-    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
-            "insta_sell", "sell_order", "none");
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", SellSource.AUTO,
+            SellSource.AUTO, "insta_sell", "sell_order", "none");
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
     public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
     public static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
@@ -229,20 +229,18 @@ public final class ShardTracker implements Feature {
         book.perCatch().ifPresentOrElse(v -> perCatch.set(Math.round(v * 100) / 100.0), perCatch::clear);
 
         quotes.clear();
-        String mode = settings.get(PRICE_SOURCE);
+        String mode = SellSource.of(settings, PRICE_SOURCE, prices);
         double sum = 0;
         long missing = 0;
         for (var entry : book.entries()) {
-            var price = switch (mode) {
-                case "none" -> OptionalDouble.empty();
-                case "sell_order" -> prices.bazaarBuy(entry.id());
-                default -> prices.bazaarSell(entry.id());
-            };
+            var price = SellSource.shard(prices, entry.id(), mode);
             quotes.put(entry.id(), price);
             if (price.isEmpty()) missing += entry.count();
             else sum += entry.value(price);
         }
-        if (amount > 0 && !mode.equals("none")) {
+        // Without a single NPC price there is nothing to sum: counts only, as with no prices.
+        boolean pricing = mode.equals("npc") ? missing < amount : !mode.equals("none");
+        if (amount > 0 && pricing) {
             coins.set(Math.round(sum));
             unpriced.set(missing);
             if (active >= 60_000) coinsRate.set(Math.round(sum * 3_600_000 / active));

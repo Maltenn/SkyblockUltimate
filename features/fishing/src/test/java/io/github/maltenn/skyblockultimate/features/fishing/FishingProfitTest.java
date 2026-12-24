@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -166,5 +168,62 @@ class FishingProfitTest {
         assertEquals(0L, values.get(FishingTracker.LIFETIME).orElseThrow());
         chat(first);
         assertEquals(20L, values.get(FishingTracker.LIFETIME).orElseThrow());
+    }
+
+    private void valuation(Valuation next) {
+        replay.prices().valuation(next);
+        replay.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test
+    void npcPricesFollowTheProfileAndWhatWasBookedStays() {
+        replay.prices().bazaar("RAW_FISH", 100, 12);
+        chat("You caught a Raw Fish!");
+        profit(12);
+        valuation(Valuation.NPC);
+        profit(12);
+        chat("You caught a Raw Fish!");
+        profit(22);
+        valuation(Valuation.MARKET);
+        chat("You caught a Raw Fish!");
+        profit(34);
+        assertEquals(0L, values.get(FishingTracker.UNPRICED).orElseThrow());
+        assertTrue(!FishingTracker.content(values::get).toString().contains("~"));
+    }
+
+    @Test
+    void aCatchWithoutAnNpcPriceIsUnknownNotZero() {
+        replay.prices().averageBin("BABY_YETI;4", 900, 800);
+        valuation(Valuation.NPC);
+        assertEquals(0, FishingProfit.price(replay.prices(), "BABY_YETI;4"));
+        chat("A Squid appeared.");
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(8L);
+        hook.clear();
+        pickup("BABY_YETI;4", "Baby Yeti", 1);
+        assertEquals(1L, values.get(FishingTracker.UNPRICED).orElseThrow());
+        assertTrue(!FishingTracker.content(values::get).toString().contains("Profit"), "nothing known, so no coin row");
+        chat("You caught 20 Coins!");
+        assertTrue(FishingTracker.content(values::get).toString().contains("~20"));
+        assertEquals(20L, values.get(Id.of("fishing.area_coins")).orElseThrow());
+        assertTrue(FishingAreas.content(values::get).toString().contains("~20"));
+    }
+
+    @Test
+    void aWarpWithALateProfileKeepsNpcPrices() {
+        String id = "691d6a3b-23ea-4541-80b5-771facc73b16";
+        replay.prices().bazaar("RAW_FISH", 100, 12);
+        valuation(Valuation.NPC);
+        replay.warp("mini1", "hub", "Apple", id);
+        chat("You caught a Raw Fish!");
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        replay.accept(new Facts.Connection(true));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        replay.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        chat("You caught a Raw Fish!");
+        chat("Profile ID: " + id);
+        chat("You caught a Raw Fish!");
+        long total = values.get(FishingTracker.LIFETIME).orElseThrow();
+        assertTrue(total >= 20 && total % 10 == 0, "only NPC prices: " + total);
     }
 }

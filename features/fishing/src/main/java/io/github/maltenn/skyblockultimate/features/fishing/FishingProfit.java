@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 final class FishingProfit {
     private static final Id VALUABLE = Id.of("fishing.valuable_catch");
     private static final String COINS = "coins";
+    private static final String UNPRICED = "npc_unpriced";
     // Conservative pickup filter. Named chat rewards can identify additional items directly.
     private static final Set<String> LOOT = Set.of(
             "RAW_FISH", "RAW_FISH:1", "RAW_FISH:2", "RAW_FISH:3", "RAW_SALMON", "PUFFERFISH", "CLOWNFISH",
@@ -56,6 +58,7 @@ final class FishingProfit {
     private final ValuePublisher<Long> rate;
     private final ValuePublisher<Long> lifetime;
     private final ValuePublisher<String> top;
+    private final ValuePublisher<Long> unpriced;
     private final Runnable activity;
     private double ranked = -1;
     private final Map<String, Long> unmatched = new HashMap<>();
@@ -83,6 +86,7 @@ final class FishingProfit {
         rate = context.own(values.publish(FishingTracker.PROFIT_PER_HOUR));
         lifetime = context.own(values.publish(FishingTracker.LIFETIME));
         top = context.own(values.publish(FishingTracker.TOP));
+        unpriced = context.own(values.publish(FishingTracker.UNPRICED));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), FishingPatterns.CATCH, this::chat));
         context.on(ItemGained.class, this::pickup);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -185,13 +189,26 @@ final class FishingProfit {
         long before = unmatched.getOrDefault(key, 0L);
         int covered = Math.clamp(chat ? -before : before, 0, count);
         unmatched.put(key, before + (chat ? count : -count));
-        if (count > covered) credit(name, count - covered, price(prices, key));
+        if (count <= covered) return;
+        double unit = price(prices, key);
+        if (unknown(prices, unit)) {
+            tracker.add(UNPRICED, count - covered);
+            publish();
+        }
+        credit(name, count - covered, unit);
     }
 
+    /** What one sells for, or 0 when that is unknown. */
     static double price(Prices prices, String key) {
+        if (prices.valuation() == Valuation.NPC) return prices.worthOf(key).orElse(0);
         double npc = prices.npcSell(key).orElse(0);
         return Math.max(npc, prices.bazaarSell(key).orElseGet(() ->
                 prices.averageBin(key, 1).orElseGet(() -> prices.averageBin(key, 3).orElse(0))));
+    }
+
+    /** Whether a catch counts as missing from the total: it has no NPC price, and only that would count. */
+    static boolean unknown(Prices prices, double price) {
+        return price <= 0 && prices.valuation() == Valuation.NPC;
     }
 
     private void credit(String name, int count, double unit) {
@@ -211,6 +228,7 @@ final class FishingProfit {
         profit.set(Math.round(tracker.session(COINS)));
         rate.set(Math.round(tracker.perHour(COINS)));
         lifetime.set(Math.round(tracker.total(COINS)));
+        unpriced.set(Math.round(tracker.session(UNPRICED)));
         if (ranked == tracker.session(COINS)) return;
         ranked = tracker.session(COINS);
         if (ranked == 0) {
@@ -222,6 +240,12 @@ final class FishingProfit {
                     .limit(3).map(k -> k.substring(5) + " " + compact(Math.round(tracker.session(k))))
                     .collect(Collectors.joining(" \u00B7 ")));
         }
+    }
+
+    /** {@code ~} marks a total that misses catches without an NPC price. With nothing else in it, it is unknown. */
+    static String amount(long coins, boolean partial) {
+        if (!partial) return compact(coins);
+        return coins == 0 ? "?" : "~" + compact(coins);
     }
 
     static String compact(long coins) {

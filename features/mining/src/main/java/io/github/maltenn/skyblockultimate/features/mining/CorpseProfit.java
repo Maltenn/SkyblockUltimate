@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.amount;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
@@ -35,7 +36,9 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "mining.corpse_profit", islands = {MiningTab.MINESHAFT, MiningTab.DWARVEN_MINES})
@@ -60,6 +63,12 @@ public final class CorpseProfit implements Feature {
     private static final ValueKey<Boolean> HIDDEN = ValueKey.of("mining.corpse_hidden", Boolean.class);
     private static final ValueKey<String> KEY_ROW = ValueKey.of("mining.corpse_key_row", String.class);
 
+    /** Which totals miss loot without an NPC price: this session, and this profile. */
+    private record Partial(Set<CorpseType> session, Set<CorpseType> profile) {
+        static final Partial NONE = new Partial(Set.of(), Set.of());
+    }
+    private static final ValueKey<Partial> PARTIAL = ValueKey.of("mining.corpse_partial", Partial.class);
+
     static ValueKey<Long> key(CorpseType type, String field) {
         return ValueKey.of("mining.corpse_" + type.id() + "_" + field, Long.class);
     }
@@ -74,6 +83,7 @@ public final class CorpseProfit implements Feature {
     private Triggers triggers;
     private ValuePublisher<Long> profit, rate, total, corpses, lastProfit, powder;
     private ValuePublisher<String> last, keys, top, keyRow;
+    private ValuePublisher<Partial> partial;
 
     @Override
     public void activate(FeatureContext context) {
@@ -98,6 +108,7 @@ public final class CorpseProfit implements Feature {
         keyRow = context.own(values.publish(KEY_ROW));
         powder = context.own(values.publish(POWDER));
         top = context.own(values.publish(TOP));
+        partial = context.own(values.publish(PARTIAL));
         for (CorpseType type : CorpseType.values()) {
             buckets.put(type, new Bucket(context.own(values.publish(key(type, "count"))),
                     context.own(values.publish(key(type, "profit"))), context.own(values.publish(key(type, "average")))));
@@ -171,9 +182,13 @@ public final class CorpseProfit implements Feature {
 
     private void publish() {
         long count = 0, used = 0, saved = 0, cost = 0, missing = 0;
+        var session = EnumSet.noneOf(CorpseType.class);
+        var profile = EnumSet.noneOf(CorpseType.class);
         for (var pair : buckets.entrySet()) {
             String id = pair.getKey().id();
             Bucket bucket = pair.getValue();
+            if (tracker.session(CorpseLedger.PARTIAL + id) > 0) session.add(pair.getKey());
+            if (tracker.total(CorpseLedger.PARTIAL + id) > 0) profile.add(pair.getKey());
             long n = Math.round(tracker.session("corpses." + id));
             count += n;
             used += Math.round(tracker.session("keys." + id));
@@ -187,8 +202,12 @@ public final class CorpseProfit implements Feature {
             else bucket.average().set(Math.round((tracker.total("loot." + id) - tracker.total("key_cost." + id)) / all));
         }
         String charge = missing == 0 ? signed(-cost) : cost == 0 ? "?" : signed(-cost) + " + ?";
-        keys.set(used + " used · " + saved + " saved · " + charge);
-        keyRow.set(charge + " · " + saved + " saved");
+        partial.set(new Partial(Set.copyOf(session), Set.copyOf(profile)));
+        // Keys nobody could buy have no cost to show, only a count.
+        boolean uncharged = used > 0 && cost == 0 && missing == 0;
+        String spent = used + " used · " + saved + " saved";
+        keys.set(uncharged ? spent : spent + " · " + charge);
+        keyRow.set(uncharged ? spent : charge + " · " + saved + " saved");
         corpses.set(count);
         profit.set(Math.round(tracker.session("coins")));
         total.set(Math.round(tracker.total("coins")));
@@ -206,18 +225,20 @@ public final class CorpseProfit implements Feature {
         long net = values.get(PROFIT).orElse(0L);
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
         long hourly = values.get(RATE).orElse(0L);
-        rows.add(Ui.row("Profit", Span.of(signed(net), tone.text()),
+        Partial partial = values.get(PARTIAL).orElse(Partial.NONE);
+        rows.add(Ui.row("Profit", Span.of(amount(net, !partial.session().isEmpty()), tone.text()),
                 Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         for (CorpseType type : CorpseType.values()) {
             long count = values.get(key(type, "count")).orElse(0L);
             if (count > 0) rows.add(Ui.row(type.label() + " ×" + count,
-                    signed(values.get(key(type, "profit")).orElse(0L))));
+                    amount(values.get(key(type, "profit")).orElse(0L), partial.session().contains(type))));
         }
         rows.add(Ui.row("Key cost", values.get(KEY_ROW).orElse("")));
         rows.add(Ui.row("Powder value", signed(values.get(POWDER).orElse(0L))));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         for (CorpseType type : CorpseType.values()) {
-            values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row("Avg " + type.label(), signed(avg))));
+            values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row("Avg " + type.label(),
+                    amount(avg, partial.profile().contains(type)))));
         }
         return Ui.card(Ui.header("Corpses"), rows);
     }

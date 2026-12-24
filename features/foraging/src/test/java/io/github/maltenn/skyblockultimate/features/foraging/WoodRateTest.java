@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
@@ -233,5 +235,61 @@ class WoodRateTest {
         advance(1);
         assertEquals(Element.EMPTY, WoodCard.render(values));
         assertTrue(values.get(WoodRate.WOOD_TYPE).isEmpty());
+    }
+
+    private void valuation(Valuation next) {
+        game.prices().valuation(next);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    private void cut() {
+        xp("Foraging");
+        fig(0);
+        fig(100);
+        advance(60);
+    }
+
+    @Test
+    void automaticFollowsTheProfileAndAChoiceWins() {
+        game.prices().bazaar("FIG_LOG", 4, 2).npc("FIG_LOG", 1);
+        cut();
+        assertEquals("insta_sell", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
+        assertEquals(12_000L, values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow());
+        valuation(Valuation.NPC);
+        assertEquals("npc", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
+        assertEquals(6000L, values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow());
+        assertEquals("auto", settings.get(WoodRate.PRICE_SOURCE));
+        settings.set(WoodRate.PRICE_SOURCE, "sell_order");
+        assertEquals("sell_order", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
+        assertEquals(24_000L, values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow());
+        game.kernel().settings().loadJson("{\"_version\":1,\"foraging.wood_rate.price_source\":\"insta_sell\"}");
+        valuation(Valuation.NPC);
+        assertEquals(12_000L, values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow());
+        settings.reset(WoodRate.PRICE_SOURCE);
+        valuation(Valuation.MARKET);
+        assertEquals(12_000L, values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow());
+    }
+
+    @Test
+    void aWoodWithoutAnNpcPriceIsUnknownAlsoAfterAWarp() {
+        settings.set(WoodRate.AXE_ONLY, false);
+        game.prices().bazaar("FIG_LOG", 4, 2).npc("FIG_LOG", 0).bazaar("MANGROVE_LOG", 9, 8).npc("MANGROVE_LOG", 1);
+        valuation(Valuation.NPC);
+        cut();
+        assertTrue(values.get(WoodRate.WOOD_COINS_PER_HOUR).isEmpty(), "no silent market price");
+        assertTrue(!WoodCard.render(values).toString().contains("Profit/h"));
+        xp("Foraging");
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, WoodsTest.stack("FIG_LOG", 100),
+                1, WoodsTest.stack("MANGROVE_LOG", 50))));
+        long coins = values.get(WoodRate.WOOD_COINS_PER_HOUR).orElseThrow();
+        assertTrue(coins > 0);
+        assertTrue(WoodCard.render(values).toString().contains("~" + WoodCard.number(coins)));
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("foraging_2");
+        assertEquals("npc", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
+        game.warp("mini3", "foraging_2", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals("npc", values.get(WoodRate.WOOD_PRICE_SOURCE).orElseThrow());
     }
 }

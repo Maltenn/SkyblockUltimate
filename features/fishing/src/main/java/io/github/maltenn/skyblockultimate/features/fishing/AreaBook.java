@@ -40,6 +40,15 @@ record AreaBook(Tracker tracker) {
         return interval;
     }
 
+    /** Items without an NPC price, where only that would count. */
+    void unpriced(long items) {
+        tracker.add("npc_unpriced", items);
+    }
+
+    boolean partial() {
+        return tracker.session("npc_unpriced") > 0;
+    }
+
     void coins(long delta) {
         if (delta > 0) tracker.add("coins", delta);
     }

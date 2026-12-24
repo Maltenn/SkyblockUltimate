@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreeGiftPatterns;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.track.*;
@@ -238,5 +240,22 @@ class TreeGiftsTest {
         assertEquals("20% for 50% more", hint(10));
         assertEquals("33% for 100% more", hint(20));
         assertEquals("", hint(33));
+    }
+
+    @Test void giftsFollowTheWoodPriceAndTheProfile() {
+        game.prices().bazaar("ESSENCE_FOREST", 6, 5).name("AMBER", "Amber").npc("AMBER", 2).bazaar("AMBER", 40, 30)
+                .valuation(Valuation.NPC);
+        open("Fig", "100");
+        line(REWARD, "Forest Essence x4", "Amber x3");
+        line(EDGE);
+        assertEquals(6L, events.getFirst().get("value"));
+        assertEquals("Forest Essence", values.get(UNPRICED).orElseThrow());
+        game.kernel().settings().set(WoodRate.PRICE_SOURCE, "insta_sell");
+        assertTrue(values.get(UNPRICED).isEmpty());
+        game.kernel().settings().reset(WoodRate.PRICE_SOURCE);
+        assertEquals("Forest Essence", values.get(UNPRICED).orElseThrow());
+        game.prices().valuation(Valuation.MARKET);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(values.get(UNPRICED).isEmpty());
     }
 }

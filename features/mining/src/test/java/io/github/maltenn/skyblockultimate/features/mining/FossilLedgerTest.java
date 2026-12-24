@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.List;
 import java.util.Optional;
@@ -47,5 +48,22 @@ class FossilLedgerTest {
     void emptyCostsOneScrap() {
         assertEquals(-10000, FossilLedger.quote(new FossilLoot.Dig(List.of(), 0, 0, true),
                 Optional.empty(), prices, new FossilLedger.Config("buy", "scrap", 0)).profit());
+    }
+
+    @Test
+    void npcPricesLeaveOutScrapAndDust() {
+        prices.valuation(Valuation.NPC).npc("TUSK", 700);
+        var dig = quote("buy", "scrap");
+        assertEquals(900, dig.profit());
+        assertEquals(0, dig.scrapCost());
+        assertEquals(0, dig.dustCoins());
+        assertFalse(dig.missingCost() || dig.missingDust());
+        // The books have no NPC price.
+        assertEquals("+900 +?", dig.net());
+        assertTrue(dig.hover(0).contains("Suspicious Scrap used") && !dig.hover(0).contains("Fossil Dust"), dig.hover(0));
+        prices.npc("TUSK", 0);
+        var unknown = FossilLedger.quote(new FossilLoot.Dig(List.of(new FossilLoot.Item("Tusk Fossil", 1)), 12, 0, false),
+                Optional.empty(), prices, new FossilLedger.Config("buy", "scrap", 0));
+        assertEquals("?", unknown.net());
     }
 }

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -205,5 +207,69 @@ class CorpseProfitTest {
             case Element.Flow flow -> flow.children().stream().anyMatch(e -> hasTone(e, tone));
             default -> false;
         };
+    }
+
+    private void valuation(Valuation next) {
+        replay.prices().valuation(next);
+        replay.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+    }
+
+    @Test
+    void npcPricesWithoutKeyCostWhereNobodyTrades() {
+        loot("UMBER", "Umber Plate");
+        assertEquals(187_000L, net());
+        valuation(Valuation.NPC);
+        assertEquals(187_000L, net(), "booked loot keeps its value");
+        loot("UMBER", "Umber Plate x2", "Onyx Crystal");
+        assertEquals(187_200L, net());
+        assertEquals("Umber ~+200", values.get(CorpseProfit.LAST).orElseThrow());
+        assertEquals("Umber Plate ×2  200\nOnyx Crystal  ?\nUmber Key used\nNet ~+200", replay.hovers().getLast());
+        assertEquals(0L, looted.getLast().get("key_cost"));
+        assertEquals(0, tracker.session("keys_unpriced.umber"));
+        String card = MiningTest.plain(CorpseProfit.content(values));
+        assertTrue(card.contains("Profit ~+187k") && card.contains("Umber ×2 ~+187k"), card);
+        assertTrue(card.contains("Key cost -38k · 0 saved") && card.contains("Avg Umber ~+94k"), card);
+        loot("LAPIS", "Umber Plate");
+        assertTrue(MiningTest.plain(CorpseProfit.content(values)).contains("Lapis ×1 +100"), "complete, so no mark");
+        valuation(Valuation.MARKET);
+        loot("UMBER", "Umber Plate");
+        assertEquals(374_300L, net());
+        assertEquals("Umber +187k", values.get(CorpseProfit.LAST).orElseThrow());
+    }
+
+    @Test
+    void lootWithoutAnNpcPriceIsUnknownNotZero() {
+        replay.prices().name("SCUTE", "Frozen Scute").lowestBin("SCUTE", 5e6);
+        settings.set(CorpseProfit.KEY_PRICE, "sell");
+        valuation(Valuation.NPC);
+        chat(SAVED);
+        loot("UMBER", "Frozen Scute");
+        loot("UMBER", "Frozen Scute");
+        assertEquals("chat [SBU] Umber corpse ?", replay.alerts().getLast());
+        assertTrue(valuable.isEmpty());
+        assertTrue(replay.alerts().stream().noneMatch(line -> line.startsWith("title") || line.startsWith("sound")));
+        String card = MiningTest.plain(CorpseProfit.content(values));
+        assertTrue(card.contains("Profit ?") && card.contains("Umber ×2 ?") && card.contains("Avg Umber ?"), card);
+        assertTrue(card.contains("1 used · 1 saved"), card);
+        assertFalse(card.contains("+0"), card);
+    }
+
+    @Test
+    void anOpenBlockFollowsAProfileReadLate() {
+        chat("  UMBER CORPSE LOOT!");
+        chat("    Umber Plate");
+        valuation(Valuation.NPC);
+        chat(END);
+        assertEquals(100L, net());
+        // The warp as the server sends it: a new connection first, the profile lines later.
+        replay.accept(new Facts.Connection(true));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        island(MiningTab.MINESHAFT);
+        loot("UMBER", "Umber Plate");
+        assertEquals(200L, net());
+        replay.warp("mini2", MiningTab.MINESHAFT, "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        loot("UMBER", "Umber Plate");
+        assertEquals(0, tracker.total("key_cost.umber"));
+        assertEquals(100L * Math.round(tracker.total("corpses.umber")), Math.round(tracker.total("coins")));
     }
 }

@@ -99,7 +99,9 @@ sell order, NPC and experiment buy prices still win.
 The preference covers pickups, rare drops, Ghosts, Slayer drops and RNG, sack messages, contents
 and pins, storage previews, item and menu values, experiment rewards, Croesus lore estimates and
 visitor rewards including Brass exchange proceeds. Farming income, Crop Fever, pest profit and
-minion coins per hour follow it while their own price setting is `auto` (the default). NPC values use the sell price times quantity
+minion coins per hour follow it while their own price setting is `auto` (the default). So do Gemstone
+profit, Wood rates with Tree gifts, the Hunting Box and the Shard tracker. Fishing and treasure catches
+and corpse, Nucleus and excavation loot have no price setting and always follow it. NPC values use the sell price times quantity
 without upgrade parts. Missing prices show as unknown or are omitted from totals. Recorded drops
 retain their value at the time of pickup. Changing the setting does not rewrite tracker history.
 
@@ -107,8 +109,12 @@ Loss protection, use, quick craft and salvage checks keep market prices so a val
 an NPC quote stays protected. Auctions, Bazaar, trades, resale comparisons, named price lines,
 visitor requests and upgrade or purchase costs keep their own prices.
 
-**Not done yet** - GemPrices, WoodRate, HuntingBox, ShardTracker, CorpseLedger and FishingProfit
-still use their own sources.
+**Totals.** `~` before a total means loot without an NPC price is missing from it (excavation writes `+?`
+after it, shards `+`). `?` means nothing in it has a price. Amounts booked before a profile switch stay in
+the total as they were. Gems, wood and shards are stored as counts, so their session follows the new prices.
+
+**Costs** nobody can pay at the market are left out where only NPC prices count: corpse keys, Nucleus keys
+and robot parts, and Suspicious Scrap, with Fossil Dust that is worth a share of it. Fishing never counts bait.
 
 ## Tooltips and slot overlays
 

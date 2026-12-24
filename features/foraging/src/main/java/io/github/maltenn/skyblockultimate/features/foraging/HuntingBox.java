@@ -34,13 +34,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.Set;
 
 @RegisterFeature(id = "foraging.hunting_box")
 public final class HuntingBox implements Feature {
     private static final String PREFIX = "foraging.hunting_box.";
-    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell", "insta_sell", "sell_order", "none");
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",
+            SellSource.AUTO, SellSource.AUTO, "insta_sell", "sell_order", "none");
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false).more();
@@ -237,19 +237,17 @@ public final class HuntingBox implements Feature {
     }
 
     private BoxBook.Totals publish() {
-        String source = settings.get(PRICE_SOURCE);
+        String source = SellSource.of(settings, PRICE_SOURCE, prices);
         boolean include = settings.get(INCLUDE_SENT);
         var rules = new BoxBook.Rules(settings.get(KEEP_EXTRA), settings.get(KEEP_NAMES), settings.get(SELL_MAXED), include);
-        var total = book.totals(id -> switch (source) {
-            case "none" -> OptionalDouble.empty();
-            case "sell_order" -> prices.bazaarBuy(id);
-            default -> prices.bazaarSell(id);
-        }, rules);
+        var total = book.totals(id -> SellSource.shard(prices, id, source), rules);
         if (profile == null) return total;
         var coverage = book.coverage(clock.millis());
         shown = total;
         shownCoverage = coverage;
-        boolean pricing = !source.equals("none");
+        boolean npc = source.equals("npc");
+        // Without a single NPC price there is nothing to sum: counts only, as with no prices.
+        boolean pricing = npc ? total.rows().stream().anyMatch(row -> row.price().isPresent()) : !source.equals("none");
         numbers.get(SHARDS).set(total.shards());
         numbers.get(KINDS).set(total.kinds());
         numbers.get(READY).set(total.ready());
@@ -266,7 +264,8 @@ public final class HuntingBox implements Feature {
             numbers.get(UNPRICED).clear();
             numbers.get(SURPLUS_VALUE).clear();
         }
-        total.sorted("surplus").stream().findFirst().ifPresentOrElse(row -> top.set(row.shard().name()), top::clear);
+        total.sorted("surplus").stream().filter(row -> !npc || row.price().isPresent()).findFirst()
+                .ifPresentOrElse(row -> top.set(row.shard().name()), top::clear);
         var summary = BoxCard.summary(total, coverage, settings.get(STALE_HOURS), pricing);
         if (coverage.pages() > 0) card.set(summary);
         else card.clear();

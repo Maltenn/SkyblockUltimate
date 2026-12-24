@@ -15,7 +15,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import java.util.ArrayList;
 import java.util.Comparator;
 
-record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String target, long goal, long current) {
+/** @param partial whether a wood without an NPC price is missing from the coins */
+record WoodCard(long rows, boolean axeOnly, boolean coins, boolean partial, boolean xp, String target, long goal, long current) {
     static final ValueKey<WoodCard> KEY = ValueKey.of("foraging.wood_card", WoodCard.class);
 
     static HudWidget widget() {
@@ -26,7 +27,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
                 .happening(reader -> reader.get(WoodRate.LOGS_PER_HOUR_LIVE).isPresent()
                         || reader.get(SkyblockValues.HELD_ITEM).filter(item -> "AXE".equals(item.type())).isPresent())
                 .content(WoodCard::render)
-                .preview(KEY, new WoodCard(3, true, true, true, "all", 0, 14_450))
+                .preview(KEY, new WoodCard(3, true, true, false, true, "all", 0, 14_450))
                 .preview(WoodRate.LOGS_SESSION, 14_450L).preview(WoodRate.LOGS_PER_HOUR_LIVE, 4000L)
                 .preview(fig.session(), 12_400L).preview(fig.rate(), 3100L)
                 .preview(mangrove.session(), 2050L).preview(mangrove.rate(), 900L)
@@ -64,7 +65,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
                     lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " logs" + Ui.perHour(hourly, number(hourly))));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
-                .ifPresent(n -> lines.add(Ui.row("Profit/h", number(n), Tone.SUCCESS)));
+                .ifPresent(n -> lines.add(Ui.row("Profit/h", (view.partial ? "~" : "") + number(n), Tone.SUCCESS)));
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {
             if (reader.get(FrogMask.SHOW_ROW).orElse(false)) {
                 String region = reader.get(FrogMask.REGION).orElse("");

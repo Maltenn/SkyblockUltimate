@@ -14,7 +14,10 @@ import java.util.Locale;
 import java.util.Map;
 
 record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, List<Reward> rewards,
-                     long loot, long cost, long powderCoins, boolean partial) {
+                     long loot, long cost, long powderCoins, boolean partial, boolean npcPartial) {
+    /** Counts runs whose value misses loot without an NPC price. */
+    static final String NPC_PARTIAL = "npc_unpriced";
+
     record Reward(String name, long count, long value, boolean priced) {}
 
     static NucleusLedger quote(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Prices prices,
@@ -28,7 +31,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
         for (String key : bookKeys) addBook(items, prices, key);
         int remaining = block.untypedBooks() - bookKeys.size();
         if (remaining > 0) add(items, "Enchanted Book", remaining, 0);
-        return summarize(block, costs, items, powder);
+        return summarize(block, costs, items, powder, CorpseLedger.npcOnly(prices));
     }
 
     // Preserve every already quoted stack while waiting for inventory identification.
@@ -39,7 +42,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
         if (unknown == null) return this;
         addBook(items, prices, key);
         if (unknown.count() > 1) add(items, "Enchanted Book", unknown.count() - 1, 0);
-        return summarize(block, costs, items, powderCoins);
+        return summarize(block, costs, items, powderCoins, npcPartial || CorpseLedger.npcOnly(prices));
     }
 
     private static void addBook(Map<String, Reward> items, Prices prices, String key) {
@@ -53,17 +56,18 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
     }
 
     private static NucleusLedger summarize(NucleusLoot.Block block, List<NucleusCosts.Cost> costs,
-                                           Map<String, Reward> items, long powder) {
+                                           Map<String, Reward> items, long powder, boolean npc) {
         var rewards = items.values().stream().sorted(Comparator.comparingLong(Reward::value).reversed()).toList();
         return new NucleusLedger(block, List.copyOf(costs), rewards,
                 powder + rewards.stream().mapToLong(Reward::value).sum(),
                 costs.stream().mapToLong(NucleusCosts.Cost::value).sum(), powder,
-                rewards.stream().anyMatch(r -> !r.priced()) || costs.stream().anyMatch(c -> !c.priced()));
+                rewards.stream().anyMatch(r -> !r.priced()) || costs.stream().anyMatch(c -> !c.priced()),
+                npc && rewards.stream().anyMatch(r -> !r.priced()));
     }
 
     long profit() { return loot - cost; }
 
-    String net() { return costs.stream().allMatch(NucleusCosts.Cost::priced) ? signed(profit()) : "?"; }
+    String net() { return costs.stream().allMatch(NucleusCosts.Cost::priced) ? CorpseLedger.amount(profit(), npcPartial) : "?"; }
 
     static String time(long seconds) {
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
@@ -137,6 +141,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
             add.accept("powder", count);
         });
         add.accept("hotm_xp", block.hotmXp());
+        if (npcPartial) add.accept(NPC_PARTIAL, 1);
         if (seconds > 0) {
             add.accept("run_seconds", seconds);
             add.accept("timed_runs", 1);
@@ -145,7 +150,8 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
     }
 
     private void labels(Tracker tracker) {
-        if (profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
+        boolean known = profit() != 0 || !npcPartial;
+        if (known && profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
             tracker.setLabel("best", Long.toString(profit()));
         }
         tracker.setLabel("last", Long.toString(profit()));
