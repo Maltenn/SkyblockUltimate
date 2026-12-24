@@ -653,7 +653,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
-  about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
+  about 20 or 40 seconds and stays until one minute after defeat. Without a defeat it goes when she
+  gets bored, at the next summoning, or after eleven minutes. At zero the card assumes
   she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
   lines come with the summoning and do not count.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
