@@ -245,7 +245,7 @@ Values are for level 100, Legendary unless noted, from the item data of 2026-12-
 | Dungeons, in the menu | Spirit | | first death costs 1 score; works without being summoned |
 | Dying with coins | Phoenix | | keeps your coins |
 | Diana | Griffin | Mythic Griffin | needed for the ritual; higher rarity, more creature types |
-| Island minions | Chicken, Rabbit, Spider, Ocelot, Magma Cube or Pigman to match | | usually 30% faster while you are home |
+| Island minions | Rabbit (farming), Ocelot (logs), Spider, Magma Cube, Pigman or Snail (Red Sand) | | 30% faster at level 100 while you are home. The Chicken has no minion perk (its page, read 2026-12-24) |
 
 **First five to own** *(ours)*: Silverfish, Rabbit, Wolf, Ocelot and Mithril Golem. All are crafted, all reach Legendary for 90,000 coins or less, and they cover
 four skills. Add the Dolphin for fishing.
@@ -342,5 +342,4 @@ George (21.5 74 -59.5) is the floor price. He also raises the Taming cap from 50
    ([3ATo-JMvZiQ](https://www.youtube.com/watch?v=3ATo-JMvZiQ)), "I found the new best pet levelling method" ([m9bTvznh19k](https://www.youtube.com/watch?v=m9bTvznh19k)). Upload dates unknown; anything before 2026-12-08 predates Pet Growth.
 10. **No measured pet XP per hour** after 0.28 turned up, so this guide ranks by coins and time, not by the fastest grind.
 11. **Best-pet disagreements:** a 2026-12-15 [Gamesteed list](https://www.gamesteed.org/guide/hypixel-skyblock-best-pets-for-every-skill) gives Monkey the Starlyn perk (it is on the Sloth) and Golden Dragon Magic Find (removed in 0.27.3), so it was not used. No current dungeon tier list was read.
-12. **Area file** (for the organizer): items-gear.md still multiplies Diana ×1.35, Reindeer ×2 and pet items ×1.1 to ×1.5, has Pet Luck, says Kat refuses Griffins (they use upgrade stones), lists the Wardrobe rule, and totals Exp Share at 37% where its own parts add to 47%.
-    skills.md question 6 is answered by the factor table above.
+12. **Older files:** items-gear.md and skills.md question 6 were brought in line by 2026-12-24.

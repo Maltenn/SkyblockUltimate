@@ -310,7 +310,7 @@ It is a rich player's project. The 2025 guide priced twelve Tier X at 9.4 billio
 | 2026-04-28 | | Crystals reach the whole island |
 | 2026-05-26 | 0.25 | Lily Pad Minion |
 | 2026-08-04 | 0.27 | Log minions XII |
-| **2026-12-08** | **0.28** | **Copper, Sven, Salmon, Tropical Fish, Pufferfish, Squid and Sponge Minions; Fishing Minion becomes the Cod Minion; Lazulian Brain and Slayer Promotion; Super Compactor at Cobblestone IX; hoppers renamed and moved to Gold; Lily Pad XII stone drops from the Frog Prince** |
+| **2026-12-08** | **0.28** | **Copper, Sven, Salmon, Tropical Fish, Pufferfish, Squid and Sponge Minions; Fishing Minion becomes the Cod Minion; Lazulian Brain and Slayer Promotion; Super Compactor at Cobblestone IX; Enchanted Lava Bucket at Coal VII (was VIII); hoppers renamed and moved to Gold; Lily Pad XII stone drops from the Frog Prince** |
 
 ## For the mod
 
@@ -327,10 +327,10 @@ It is a rich player's project. The 2025 guide priced twelve Tier X at 9.4 billio
 
 ## Open questions
 
-1. **Slot 33:** crafts and Elizabeth make 32. [first-day.md](first-day.md) mentions a temporary slot from the Community Shop, which would fit. Check the island menu.
+1. **Slot 33:** crafts and Elizabeth make 32. [first-day.md](first-day.md) mentions a temporary slot from the Community Shop, which would fit, but the upgrades page of neither wiki lists one (read 2026-12-24). The Minecraft Wiki explains 33 only as crafts plus Elizabeth. Check the island menu.
 2. **Prices:** SkyCofl and the wiki table differ most on Ghast, Vampire and Blaze. The wiki table was read only down to Mycelium, so crops, Clay, Snow, Pig, Gold and Diamond have no Bazaar number here.
 3. **Sponge:** the wiki compacts 40 Sponge into one Enchanted Sponge, the item data 160. The NPC prices (20 and 3,200) fit 160. The wiki table's 484,727 a day looks four times too high for the same reason.
-4. **Lava Bucket:** Coal VIII on the wiki's fuel page, Coal VII in the item data and in Hypixel's collection data.
+4. **Lava Bucket:** settled 2026-12-24. 0.28 moved it from Coal VIII to Coal VII (the [item page's](https://hypixelskyblock.minecraft.wiki/w/Enchanted_Lava_Bucket) history); the wiki's fuel page is older.
 5. **Old prices:** Free Will and Mithril Infusion are from April 2025, the Lava Bucket and Flycatcher from SkyCofl's December snapshots.
 6. **Cod XII:** the page still names Lukas, who only comes in the Year of the Seal. Is there another way outside it?
 7. **Log minions offline:** 3 logs instead of 4 is on the Spruce page. Whether all six do it is not confirmed.
@@ -338,8 +338,5 @@ It is a rich player's project. The 2025 guide priced twelve Tier X at 9.4 billio
 9. **Old 0.25 to 0.27 minion lines:** the Minions page's own History section sits past the page cut, so small changes may be missing above.
 10. **YouTube:** the known guide ("NEW* ULTIMATE Minions Guide", [r8eSW3NbI0E](https://www.youtube.com/watch?v=r8eSW3NbI0E)) was refused twice by the fetch limit. Searches found no video from after 0.28.
     The Fandom page that loads is a copy whose history ends in 2020. No browser on Marc's PC in this run.
-11. **For the organizer:**
-    - economy-minions.md, Minions: maximum 31 slots, ladder ends at 650, no 0.28 minions, crystals with a radius, old hopper names and unlocks, Super Compactor at Cobblestone X, logs without Tier XII, Chicken and Mooshroom Cow pets.
-    - first-day.md: Super Compactor at Cobblestone X (now IX), both hoppers at Iron (now Gold IV and VIII), Lava Bucket at Coal VIII, and the Lapis advice.
-    - pets.md names Chicken for island minions. Its text in the item data has no such perk.
-    - skyblock-level.md: Craft Minions maximum 3,164 is the 0.27.2 number. Our count for 0.28 is 3,443.
+11. **Older files:** brought in line on 2026-12-24 (economy-minions.md, first-day.md, pets.md, skyblock-level.md). The count of 3,443 has a cross-check:
+    the wiki's 0.27.2 maximum of 3,164 is exactly Fandom's April figure (2,963) plus the Lily Pad Minion (57) and six log Tier XIIs (144).

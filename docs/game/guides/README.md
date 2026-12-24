@@ -59,8 +59,8 @@ quests need first.
 | Topic | File | Priority | Status | Checked |
 | --- | --- | --- | --- | --- |
 | Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft (0.27.3 and 0.28 changes added; Fandom and in-game checks still open) | 2026-12-16 |
-| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft (0.28 re-read: wiki task page not yet updated, 0.28 maximums worked out from patch notes) | 2026-12-16 |
-| First day: from new profile to first minion upgrades | [first-day.md](first-day.md) | high | draft (0.28 rules; no video or Fandom read) | 2026-12-16 |
+| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft (0.28 maximums worked out from patch notes and item data, minions 3,443 and Museum 3,698 added 2026-12-24; wiki task page still at 0.27.2; no Fandom or video) | 2026-12-24 |
+| First day: from new profile to first minion upgrades | [first-day.md](first-day.md) | high | draft (0.28 rules; minion unlock tiers corrected for 0.28 on 2026-12-24; no video or Fandom read) | 2026-12-24 |
 | Fairy souls: all of them, by island and route | [fairy-souls.md](fairy-souls.md) | high | draft (295 per Minecraft Wiki after 0.28; Deep Caverns count disputed; 2026-12-15 fishing-soul bug fix added; Hub souls 24 and 26 corrected 2026-12-23; no Fandom or video) | 2026-12-23 |
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) | high | draft (0.28 gates; Deep Caverns chapter tasks, Fandom and video still open) | 2026-12-17 |
 | Skills 0 to 50 the cheapest way, each skill | [skills.md](skills.md) | high | draft (0.28; caps above 50, XP per block, Superpairs table, Alchemy route; no Fandom or video) | 2026-12-17 |

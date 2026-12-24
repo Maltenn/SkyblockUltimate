@@ -1,7 +1,7 @@
 # How to raise your SkyBlock Level fast (every XP source)
 
 > **Topic:** SkyBlock Level and SkyBlock XP · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (SkyBlock Level section and its task table)
-> **Checked:** 2026-12-16 (second pass, after the organizer marked it stale) · **Current as of:** patch 0.28 (2026-12-08) for what the patch notes say; the Minecraft Wiki's task page still names 0.27.2 for its maximums
+> **Checked:** 2026-12-16 (second pass, after the organizer marked it stale), organizer pass 2026-12-24 (minions, Museum, where the 2026 maximums came from) · **Current as of:** patch 0.28 (2026-12-08) for what the patch notes say; the Minecraft Wiki's task page still names 0.27.2 for its maximums
 > **0.28 re-read (2026-12-16):** the task page was read again and has **not** been updated for 0.27.3 or 0.28 (it still says 0.27.2 and still gives 621.43 as the top level). The "0.28 maximums" table below works out what 0.28 changes from its patch notes and the boss page; those figures are ours until the wiki or the game confirms them.
 > **Sources:**
 > - Minecraft Wiki: [SkyBlock Levels](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels) (rewards, prefix colours, emblems, Book of Progression), [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (every task with its XP; the page says it is current as of 0.27.2), [SkyBlock Levels/UI](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/UI) (oldid 586243, edited 2025-06-27), [Event](https://hypixelskyblock.minecraft.wiki/w/Event) (Year of the Witch dates). The site's revision ids for the first two could not be read: the pages are over the fetch tool's size limit, and the raw view is closed to robots.
@@ -30,7 +30,7 @@
      counts, cheap Common and Uncommon pets included).
    - **Bank upgrades** (Gold +20 ... Palatial +50) and the **Harp** easy songs.
 5. Mid game, the big pools are **Bestiary** (up to 4,370), **Slayer levels** (3,825), **Museum**
-   (3,650), **Collections** (3,172), **Minions** (3,164) and **Heart of the Mountain** plus powder.
+   (3,698), **Collections** (3,168), **Minions** (3,443) and **Heart of the Mountain** plus powder.
    Skill levels stay the largest single pool (8,710).
 6. Open **SkyBlock Menu → SkyBlock Leveling → Ways to Level Up**: every task shows how much of its XP
    you already have. Work down the tabs looking for tasks at 0.
@@ -79,7 +79,8 @@ snapshot (wiki table of 2026-04). Where only Fandom has a row, MCW's page was cu
 | Fast Travels Unlocked | 15 per travel scroll | 360 | 300 |
 
 The rising maximums (fairy souls 530 → 570 means 4 more groups of 5, scrolls 20 → 24, more minions,
-pets, accessories and collections) come from content added between April and October 2026.
+pets, accessories and collections) come from content added between April and October 2026; the
+scrolls, souls and minions are traced under "What changed when".
 
 ### 0.28 maximums (worked out, not yet on either wiki)
 
@@ -89,6 +90,8 @@ pets, accessories and collections) come from content added between April and Oct
 | Fairy Souls | 570 | 590 (Minecraft Wiki count) | The Minecraft Wiki now counts 295 souls (6 added in 0.28: 3 Golemforge, 1 Deep Caverns, 1 Hub, 1 Moonglade Marsh), so 59 full groups of 5 = 590. The 0.28 patch note says 4 Deep Caverns souls, which would make 298 and still 590 (59 groups, 3 left over). See [fairy-souls.md](fairy-souls.md) |
 | Slayer bosses: Sven Packmaster | 150 (tiers I-IV) | likely 225 | Tier V added; first-kill XP for a fifth tier is 75 for the other slayers that have one (Fandom), not confirmed for Sven |
 | Collections | 3,172 | 3,168 (game data, not yet seen in game) | Iron Ingot, Gold Ingot, Lapis Lazuli, Cobblestone and Coal cut to 9 tiers; Sand raised to 9; new Copper Ingot collection with 9 tiers (+36). Hypixel's game data 0.28.0.13 has 792 item-collection tiers, so 3,168 at 4 each (organizer 2026-12-20, from [collections.md](collections.md)). Whether players keep XP for removed tiers is not in the notes |
+| Craft Minions | 3,164 | 3,443 | +279 for the Copper, Sven, Salmon, Tropical Fish, Pufferfish, Squid and Sponge Minions, counted from the item data ([minions.md](minions.md)) |
+| Museum Progression | 3,650 | 3,698 | The live total after 0.28 ([museum.md](museum.md)) |
 | Accessory Bag | 2,184 | unchanged rule | 0.27.3 stopped giving XP for Jacobus slot purchases; 1 XP per Accessory Power still stands on the task page |
 
 **Wolf Slayer Tier V (Packmaster Soul)**, from the boss page: needs a Tier IV kill, **Combat 25** and
@@ -180,8 +183,13 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   (5 per brew, 105). Fandom's April table does not have it.
 - **Between 2026-04 and 0.27.2 (2026-10-06):** maximums rose for skills (+590), Museum (+128), fairy
   souls (+40, so 8 more souls in groups of 5), Magical Power (+177), Pet Score (+36), collections (+148),
-  minions (+201) and Fast Travel (+60, 4 more scrolls). The patches that added each are not yet
-  traced (open questions).
+  minions (+201) and Fast Travel (+60, 4 more scrolls). Traced (organizer 2026-12-24):
+  - **Scrolls:** Lotus Atoll (0.25, 2026-05-26), Torrhus Canyon, Torrhus Springs and Critter Safari
+    (0.27, 2026-08-04).
+  - **Fairy souls:** 267 in April, plus 6 on the Lotus Atoll (0.25) and 12 in Torrhus Canyon (0.27),
+    is 285 = 57 groups = 570 XP. The Critter Safari's 4 gave no reward until 0.28.
+  - **Minions:** the Lily Pad Minion (0.25, 57 XP) and Tier XII for the six logs (0.27, 6 x 24 = 144)
+    make exactly 201.
 - **0.27.2, 2026-10-06:** no level-task change in its notes; it reworks Skill XP from mob kills (by mob
   level), which changes how fast combat skills level, not the SkyBlock XP per skill level.
 - **0.27.3, 2026-11-17** (alpha [2026-10-29](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_29), oldid 865688):
@@ -218,17 +226,17 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   (Uncommon), 200 (Rare), 300 (Epic), 400 (Legendary), 500 (Mythic). Our area file, from Fandom, has
   25, 50, 75 (Uncommon), 150 (Rare), 225 (Epic), 300 (Legendary), 400 (Mythic). One of them is out of
   date; check in game or on Fandom with a browser.
-- **Level 5 slayer XP:** 75 (Fandom, and our combat-slayers.md) or 70 (MCW; the second read on 2026-12-16 again shows +70).
+- **Level 5 slayer XP:** 75 (Fandom, and our combat-slayers.md) or 70 (MCW; still +70 on 2026-12-24).
   75 fits the shared 3,825 maximum exactly: 725 for each of the five slayers to level 9, plus 200 for
   the Vampire slayer's five levels. So 75 is likely right; confirm on the MCW page itself.
 - **Max level 621.43 vs cap 500:** our area file says the level has a hard cap of 500. MCW says 621.43
   is obtainable. Is XP past level 500 counted (for ranking) but the level shown stopped, or was the
   cap removed?
-- **Which patches added** the 4 new scrolls, 8 new fairy souls and the Harvest Feast seasoning task:
-  needs a pass over the 2026 changelogs (organizer job).
+- **Which patch added** the Harvest Feast seasoning task: not traced yet (scrolls, souls and minions
+  are, see "What changed when").
 - **Rows not reconfirmed for 0.27.2:** everything marked Fandom above (Slaying after Slayer Level,
   Skill related, Miscellaneous, Story). Read the Fandom task page through the built-in browser.
-- **0.28 maximums:** the task page was re-read on 2026-12-16 and still shows 0.27.2 figures. Check the
+- **0.28 maximums:** the task page was re-read on 2026-12-24 and still shows 0.27.2 figures. Check the
   "0.28 maximums" table against the wiki once it is updated, or in game (Ways to Level Up shows each
   task's max). Open there: whether XP for removed
   tiers is kept and Sven Tier V first-kill XP. (Collections: 3,168 from the 0.28.0.13 game data, Copper Ingot 9 tiers, organizer 2026-12-20.) (Fairy souls: 590 either way, organizer 2026-12-17.)

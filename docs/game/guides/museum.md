@@ -233,6 +233,4 @@ Between events they come only from the Auction House or Bazaar.
 9. **Not read:** the wiki's History and Special Items sections (past the page cut), Expert, Professional and Master prices, 0.27.3 after the
    Accessory Bag section. Videos for later, both undated here: "Complete Museum Rewards Guide - Cheapest Items to Unlock Rewards"
    ([UBCicAmnu0c](https://www.youtube.com/watch?v=UBCicAmnu0c)) and "New BEST Museum Value Method" ([kJc48uD_EQM](https://www.youtube.com/watch?v=kJc48uD_EQM)), both probably about the old value system.
-10. **Area file** (for the organizer): skills-collections-progression.md still has the mountain location, the Weapons, Armor Sets and Rarities
-    pages with 128, 117 and 116 slots, 500 items and 3,522 XP. skyblock-level.md has 3,650. economy-minions.md mentions milestone 30 as the interest top.
-11. **Date in commissions.md:** it dates the Royal Pigeon donation to 2026-01-30; the live release notes with the item list are 2026-02-24.
+10. **Older files:** skills-collections-progression.md, skyblock-level.md, economy-minions.md and commissions.md were brought in line on 2026-12-24.

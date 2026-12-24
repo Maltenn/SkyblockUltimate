@@ -206,9 +206,7 @@ From the wiki's game-stage pages (Starter and Amateur). AP is from rarity. Price
    maximum?
 3. **Rift Prism:** the area file says +11 AP when given to Erihann; the wiki's Magical Power page
    says only Hegemony and Abicases exceed their rarity. Does the Rift Prism still exist and count?
-4. **Area file differences** (for the organizer): items-gear.md still says Magical Power, unlock at
-   Redstone II, Redstone 57 slots, "Community Center account upgrades 12" (now Elizabeth's
-   temporary +2 to +12), Jacobus about 1.76B, and enrichments as stat bonuses.
+4. **Area file:** items-gear.md is the older snapshot; since 2026-12-24 its banner points here.
 5. The Starter page (stored 2026-12-13) still lists Mine Affinity and Scavenger at the Combat
    Merchant, against the 0.28 notes. Check in game.
 6. Book of Progression tiers after 0.27.3: "every 100 levels" from the alpha notes; the exact

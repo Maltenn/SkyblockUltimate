@@ -226,6 +226,6 @@
    supports it. Check in game.
 5. **Chronomatron and Ultrasequencer XP:** not in the readable part of the wiki. Needs Fandom or a
    recording. (Fishing XP per sea creature is answered in [fishing.md](fishing.md) since 2026-12-22.)
-6. **Taming XP share:** the area file says pets get a quarter of skill XP; MCW only says a
-   mismatched pet gives less. Exact fraction for matched and mismatched pets?
+6. **Pet XP share:** answered in [pets.md](pets.md) (matched pet full, off-skill 0.33, Alchemy and
+   Enchanting off-skill 0.083); an older Fandom copy says 1/4, so a recording still has to confirm it.
 7. No video and no Fandom read this run: needed before this guide can be `current`.

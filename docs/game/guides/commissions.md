@@ -214,7 +214,7 @@ mining equipment that upgrades into Mithril Equipment ([mining-chapters.md](mini
 | 2024-04-24 (0.20.1) | pools no longer tied to the slot |
 | 2024-09-17 (0.20.6) | all emissaries open at Milestone I |
 | 2025-10-15 (0.23.5) | flat powder per commission (500 / 1,000 / 1,500, doubled at HotM 10); Fetchur and Puzzler 1,000 to 2,500; event, goblin and ghast powder raised (table above) |
-| 2026-01-30 | Royal Pigeon can go in the Museum |
+| 2026-02-24 (0.24.2) | Royal Pigeon can go in the Museum (on the Alpha network from 2026-01-30) |
 | 2026-12-08 (0.28) | Mines open after Deep Caverns Chapter IV; no Mining XII or Rhys quest |
 
 ## For the mod
