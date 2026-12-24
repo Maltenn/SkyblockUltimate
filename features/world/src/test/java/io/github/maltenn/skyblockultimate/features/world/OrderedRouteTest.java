@@ -124,6 +124,19 @@ class OrderedRouteTest {
     }
 
     @Test
+    void aStopPutInOrTakenOutBehindYouLeavesTheTarget() {
+        visit(1, 10);
+        visit(2, 2);
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.remove("hub", "gem 1");
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.put("hub", new Waypoint("gem 1", 10, 70, 0, -1));
+        assertEquals(3L, values.get(OrderedRoute.STOP).orElseThrow());
+        points.remove("hub", "gem 3");
+        assertEquals(4L, values.get(OrderedRoute.STOP).orElseThrow());
+    }
+
+    @Test
     void settingsAndOwnership() {
         visit(3, 10);
         settings.set(OrderedRoute.JUMP, 2L);

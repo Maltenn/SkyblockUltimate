@@ -6619,7 +6619,8 @@ to re-sync in either direction. A quick pass won't pull you off course.
 Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
-completes a lap. Turn looping off to finish at the end. Starting over from the first stop
+completes a lap. Skipping the last or the first stop there counts too, when more than two thirds of
+the stops were reached. Adding or removing stops keeps the one you are heading for. Turn looping off to finish at the end. Starting over from the first stop
 after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
@@ -6801,7 +6802,7 @@ the guide reached the last stop or the player was within six blocks of that
 stop at the last timer update. Without a route we guess from at least ten seconds
 and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
-attempts give no result line, best or saved route.
+attempts give no result line, best or saved route. The profile id that arrives a moment after a warp ends nothing.
 
 ### Gunther's race
 

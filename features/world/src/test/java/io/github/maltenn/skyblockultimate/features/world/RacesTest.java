@@ -529,6 +529,35 @@ class RacesTest {
         quiet();
     }
 
+    private void profile(int number) {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + number), false));
+    }
+
+    /** A warp to the Deep Caverns names the area first and the profile a moment later. */
+    @Test
+    void alwaysStaysWhenTheProfileArrivesAfterTheArea() {
+        settings.set(DESCENT, "always");
+        profile(1);
+        game.kernel().services().get(Trackers.class).tracker(Id.of("world_races"))
+                .setLabel("best.deep_caverns.deep caverns", "90000,0");
+        profile(2);
+        feet = TOP.route().stops().getFirst().waypoint().center();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mining_2");
+        area("Lapis Quarry");
+        game.ticks(20);
+        assertEquals(1, card().layer());
+        assertEquals(0, card().best());
+        profile(1);
+        game.ticks(20);
+        assertEquals(1, card().layer());
+        assertEquals(1, card().runs());
+        assertEquals(90000, card().best());
+        profile(2);
+        quiet();
+    }
+
     @Test
     void theOwnWayWinsAndRemovingItBringsTheBuiltInBack() {
         points.put("mining_2", new Waypoint("Deep Caverns Descent 1", -28, 108, -387, -1));
