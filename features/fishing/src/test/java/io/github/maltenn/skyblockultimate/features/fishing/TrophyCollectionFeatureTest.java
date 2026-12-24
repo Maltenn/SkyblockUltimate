@@ -83,7 +83,7 @@ class TrophyCollectionFeatureTest {
         var duplicate = listen("duplicate");
         var filter = game.services().chatFilter();
         assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
-        assertEquals(LINE + " (#2 · dup)", filter.decide(LINE).replacement().orElseThrow());
+        assertEquals(LINE + " (#2 · duplicate)", filter.decide(LINE).replacement().orElseThrow());
         chat(LINE);
         assertEquals(1L, values.get(CELLS).orElseThrow());
         assertEquals(true, first.getFirst().get("new_fish"));

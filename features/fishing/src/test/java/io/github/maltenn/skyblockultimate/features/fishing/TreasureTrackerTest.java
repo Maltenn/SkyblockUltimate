@@ -201,9 +201,9 @@ class TreasureTrackerTest {
         replay.prices().valuation(Valuation.NPC);
         chat(FISH);
         assertEquals(240, values.get(VALUE).orElseThrow());
-        assertTrue(content(values).toString().contains("240") && !content(values).toString().contains("~"));
+        assertTrue(content(values).toString().contains("240") && !content(values).toString().contains("240+"));
         pickup(1);
         assertEquals(240, values.get(VALUE).orElseThrow());
-        assertTrue(content(values).toString().contains("~240"));
+        assertTrue(content(values).toString().contains("240+"));
     }
 }

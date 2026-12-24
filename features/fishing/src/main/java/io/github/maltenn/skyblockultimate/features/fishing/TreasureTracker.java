@@ -261,7 +261,7 @@ public final class TreasureTracker implements Feature {
         }
         boolean profile = settings.get(SHOW).equals("profile");
         long reels = amount("reels", profile);
-        String percent = reels < 20 ? "—" : String.format(Locale.ROOT, "%.1f%% of reels",
+        String percent = reels < 20 ? reels + (reels == 1 ? " reel" : " reels") : String.format(Locale.ROOT, "%.1f%% of reels",
                 100.0 * amount("matched", profile) / reels);
         long hourly = Math.round(tracker.perHour("value"));
         String money = settings.get(SHOW_VALUE) ? FishingProfit.amount(amount("value", profile),
@@ -270,7 +270,7 @@ public final class TreasureTracker implements Feature {
         card.set(new Card(percent, amount("good", profile) + " good · " + amount("great", profile)
                 + " great · " + amount("outstanding", profile) + " outstanding", money,
                 log.streak() + " in a row · best " + (profile ? log.bestProfile() : log.bestSession()),
-                log.dryAny() + " reels · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding(),
+                "any " + log.dryAny() + " · great " + log.dryGreat() + " · outstanding " + log.dryOutstanding() + " reels",
                 threshold > 0 && log.dryAny() >= threshold, amount("dye", profile) + " found · " + log.dryDye() + " reels since"));
     }
 
@@ -283,7 +283,7 @@ public final class TreasureTracker implements Feature {
                 .content(TreasureTracker::content)
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(CARD, new Card("12.0% of reels", "8 good · 3 great · 1 outstanding", "420k · 950k/h",
-                        "2 in a row · best 4", "0 reels · great 8 · outstanding 43", false,
+                        "2 in a row · best 4", "any 0 · great 8 · outstanding 43 reels", false,
                         "0 found · 100 reels since"))
                 .build();
     }

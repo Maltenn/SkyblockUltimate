@@ -297,6 +297,6 @@ public final class FishingRecords implements Feature {
                     row.current() > 0 && row.current() == row.best() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (view.detail() != null) rows.add(Ui.hint(view.detail()));
-        return Ui.card(Ui.header("Fishing records", Ui.value("This session · Best")), rows);
+        return Ui.card(Ui.header("Fishing records", Ui.value("Now · Best")), rows);
     }
 }
