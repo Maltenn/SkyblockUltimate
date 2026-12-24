@@ -13,15 +13,6 @@
   <div class="dim" aria-hidden="true"></div>
   <div class="lit" aria-hidden="true"></div>
 
-  <header class="bar" data-tauri-drag-region>
-    <span class="tag" id="dev" hidden>Dev</span>
-    <div class="win">
-      <button id="win-min" type="button" aria-label="Minimize" title="Minimize"><i class="ic" data-icon="min"></i></button>
-      <button id="win-max" type="button" aria-label="Maximize" title="Maximize"><i class="ic" data-icon="max"></i></button>
-      <button id="win-close" class="x" type="button" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button>
-    </div>
-  </header>
-
   <main>
     <h1 class="title" aria-label="Skyblock Ultimate">
       <span class="word" aria-hidden="true">
@@ -43,8 +34,16 @@
         <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
         <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span></button>
       </div>
-      <div class="blocks" id="progress" aria-hidden="true" hidden></div>
-      <p id="result" role="status" aria-live="polite" hidden></p>
+      <div class="blocks" id="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" hidden></div>
+      <!-- What happens, or what went wrong in one sentence; the error itself under Details. -->
+      <div class="note">
+        <p id="result" role="status" aria-live="polite"></p>
+        <p id="rate" class="rate" hidden></p>
+        <div class="note-do" id="note-do" hidden>
+          <button id="note-act" class="bt" type="button" hidden>Try again</button>
+          <button id="note-more" class="bt" type="button" aria-haspopup="dialog" hidden>Details</button>
+        </div>
+      </div>
     </section>
   </main>
   <section id="look" aria-label="Your look" hidden></section>
@@ -107,14 +106,32 @@
     <ul class="files" id="files"></ul>
   </dialog>
 
-  <dialog id="offline-dialog" class="sf">
+  <dialog id="details-dialog" class="sf" aria-labelledby="details-h">
     <form method="dialog">
-      <h2>Offline account</h2>
+      <h2 id="details-h">What went wrong</h2>
+      <pre id="details" class="well details" tabindex="0"></pre>
+      <menu><button id="details-copy" type="button" class="bt">Copy</button><button class="bt on" autofocus>Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="offline-dialog" class="sf" aria-labelledby="offline-h">
+    <form method="dialog">
+      <h2 id="offline-h">Offline account</h2>
       <p class="muted">Dev builds only. Can't join Hypixel.</p>
       <input id="offline-name" class="well" aria-label="Name" placeholder="Name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required>
       <menu><button id="offline-cancel" type="button" class="bt">Cancel</button><button value="ok" class="bt on">Use</button></menu>
     </form>
   </dialog>
+
+  <!-- Last in the page so Tab reaches Play first; CSS puts it on top. -->
+  <header class="bar" data-tauri-drag-region>
+    <span class="tag" id="dev" hidden>Dev</span>
+    <div class="win">
+      <button id="win-min" type="button" aria-label="Minimize" title="Minimize"><i class="ic" data-icon="min"></i></button>
+      <button id="win-max" type="button" aria-label="Maximize" title="Maximize"><i class="ic" data-icon="max"></i></button>
+      <button id="win-close" class="x" type="button" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button>
+    </div>
+  </header>
 
   <footer><span id="version"></span><span>Not affiliated with Mojang, Microsoft or Hypixel</span></footer>
   <script src="main.js"></script>
