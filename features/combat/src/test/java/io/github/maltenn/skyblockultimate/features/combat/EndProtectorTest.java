@@ -194,7 +194,8 @@ class EndProtectorTest {
         chat("You feel a tremor from beneath the earth!");
         game.ticks(21);
         assertEquals(4L, values.get(STAGE).orElseThrow());
-        game.kernel().events().post(new MobDied(7, "Zealot", OptionalLong.empty(), List.of(), false));
+        game.kernel().events().post(new KillCredited(
+                new MobDied(7, "Zealot", OptionalLong.empty(), List.of(), true), KillCredited.Proof.HIT));
         assertEquals(1L, values.get(ZEALOTS).orElseThrow());
         chat("ENDSTONE PROTECTOR DOWN!");
         assertEquals(0L, values.get(ZEALOTS).orElseThrow());

@@ -815,7 +815,7 @@ At imminent, chat shows **Protector rising · North-east · 74 blocks** with coo
 on hover. Distance is horizontal. Missing distance is omitted. With an unknown spot nothing is
 said, since the game already announces the rise. The temporary waypoint lasts from imminent through the fight.
 
-Nearby Zealot deaths since joining this lobby or the last DOWN estimate your contribution.
+Your Zealot kills since joining this lobby or the last DOWN estimate your contribution.
 The card caps the count at 100, uses sidebar HP with the body as fallback and shows your
 sidebar damage. The summary supplies the actual contribution.
 
@@ -1015,8 +1015,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 Record placement delays, awakening order, both Crystal bursts, current levels, Runic health,
 Keeper and Brood tag formats, split thresholds and counts, damage and damager lines, all
 three venom sources and the wiki-only bored wording. ParticleSeen lacks speed, so the dust
-threshold needs calibration. Live MobDied currently supplies false for recent hits. Keeper
-kills and their trigger require positive attribution and will stay inactive until it does.
+threshold needs calibration. Keeper kills and their trigger count Keepers you left-clicked
+within about ten seconds of their death.
 No reference reads the final blow line, and the wording of the 1/4 to 3/4 Calling lines is ours.
 
 #### Not done yet
@@ -1172,7 +1172,7 @@ or leaving the island clears sightings and claims.
 The [game notes](game/crimson-kuudra-rift.md#vanquisher) put base odds at 1 in 640 per kill,
 then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts recently hit non-Vanquisher deaths,
 resets on your spawn and saves per profile every 25 kills, on reset and on deactivation.
-**The current mob reader reports unknown hit attribution for every death**, so live kills cannot
+A hit is a left click within about ten seconds of the death, so bow and ability kills don't
 raise this number yet. The multiplier is an estimate of the streak bonus only.
 
 #### Sharing
@@ -1226,7 +1226,7 @@ cross-session hourly rates beyond tracker counters and changes to the chat coord
 Use `/sbu record` on the Crimson Isle until you spawn one, ideally with a party member who
 also spawns or shares one. Check the exact line and who receives it, whether the wither sound
 is global and where it plays, the level, ☠ and health format, body visibility, time to despawn
-and whether `MobDied` fires. Once hit attribution is available, compare `hitByPlayerRecently`
+and whether `MobDied` fires. Compare `hitByPlayerRecently`
 with actual kills. Check the `/pc !vq` edit, second Enter and party echo becoming a chat marker.
 
 ### Pablo, Sirih and Avorius (#776, `combat.crimson_npcs`)
@@ -1653,7 +1653,7 @@ timeout guide to the Quest Board, clickable retry, clicks, warps or other factio
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
-nearby Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kills, kills and
+your Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kills, kills and
 eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
 not a prediction of the next drop. The average stays blank until the first eye.
 
@@ -1669,8 +1669,12 @@ not a prediction of the next drop. The average stays blank until the first eye.
   `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
   Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
 
-Deaths need no melee hit, so bow and ability kills can register. Other players' kills can
-also count, and a mob that dies between reads can be missed. Record a crowded End run with
+Only your own kills count (#1358): a Zealot you left-clicked within about ten seconds of its death,
+or one that dies within 48 blocks while the action bar shows Combat XP and no other visible player
+stands closer to it. The second rule covers bows and abilities. In the live recording of 2026-12-17
+it credits 9 of 66 Zealot deaths, the nine within three blocks of the player that Combat XP
+followed. Before, every death in sight counted, up to 130 blocks away. Counts saved until then stay
+as they are. A mob that dies between reads can be missed. Record a crowded End run with
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
@@ -1888,8 +1892,8 @@ when present. `runic_kills`, `corrupted_kills` and `runes_dropped` are session c
 
 - `combat.special_spotted` carries kind, name, level (−1 if unknown), distance, source
   (tag, name or health) and confirmed. Muting alerts leaves this trigger active.
-- `combat.special_killed` carries kind and name for a recent player hit.
-  The current domain reader supplies no hit attribution, so live kill counts stay zero.
+- `combat.special_killed` carries kind and name for a mob you left-clicked within about ten seconds
+  of its death. Bow and ability kills are not counted yet.
 - `combat.rune_drop` carries rune, tier, count and `after_runic`. This flag requires
   an attributed runic kill in the previous five seconds. Slayer rune drops count too.
 

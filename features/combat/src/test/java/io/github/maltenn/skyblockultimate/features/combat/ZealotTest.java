@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -48,7 +49,8 @@ class ZealotTest {
     }
 
     private void death(String tag) {
-        game.kernel().events().post(new MobDied(7, "Enderman", OptionalLong.empty(), List.of(tag), false));
+        game.kernel().events().post(new KillCredited(
+                new MobDied(7, "Enderman", OptionalLong.empty(), List.of(tag), true), KillCredited.Proof.HIT));
     }
 
     @Test
@@ -135,24 +137,54 @@ class ZealotTest {
                 new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv55] Zealot " + hp + "/13,000❤", x, 67, 0, 0.5, 2))));
     }
 
+    private void hit() {
+        game.session().mobs().attacked(1);
+    }
+
     @Test
     void confirmedDeathOnceAndOnlyNearLowHealthFallback() {
         var dead = new Facts.Entities("Me", 0, 64, 0, List.of(new SeenEntity(1, SeenEntity.DEAD, null, 20, 64, 0, 0, 0)));
         var gone = new Facts.Entities("Me", 0, 64, 0, List.of());
         mob(13000, 20);
+        hit();
         game.accept(dead).accept(dead);
         assertEquals(1, tracker.total("kills"));
         mob(651, 10);
+        hit();
         game.accept(gone);
         mob(650, 17);
+        hit();
         game.accept(gone);
         assertEquals(1, tracker.total("kills"));
         mob(650, 16);
+        hit();
         game.accept(gone);
         assertEquals(2, tracker.total("kills"));
         mob(1, 3);
+        hit();
         location("hub");
         assertEquals(2, tracker.total("kills"));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    @Test
+    void onlyYourOwnKillsCount() {
+        var dead = new SeenEntity(1, SeenEntity.DEAD, null, 20, 64, 0, 0, 0);
+        var xp = new Facts.Chat(GameText.of("5,470/5,095❤     +438.3 Combat (81.41%)     623/663✎ Mana"), true);
+        // Another player's Zealot, though your own XP is on screen.
+        mob(13000, 20);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(dead,
+                new SeenEntity(9, SeenEntity.PLAYER, null, 25, 64, 0, 0.6, 1.8))));
+        game.accept(xp);
+        assertEquals(0, tracker.total("kills"));
+        // A bow kill: no left click, then Combat XP.
+        mob(13000, 20);
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(dead)));
+        assertEquals(0, tracker.total("kills"));
+        game.accept(xp);
+        assertEquals(1, tracker.total("kills"));
+        game.accept(xp);
+        assertEquals(1, tracker.total("kills"));
         assertTrue(game.errors().isEmpty(), game.errors().toString());
     }
 }

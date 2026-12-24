@@ -270,6 +270,7 @@ public final class GameSession {
         this.contextValues = new PublishedValues(values);
         this.networkValues = new PublishedValues(values);
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
+        actionBarState.onCombatXp(mobs::combatXpShown);
         kernel.services().register(Mobs.class, mobs);
         profile.listen(chat);
         values.observe(SkyblockValues.PROFILE, next -> {

@@ -43,6 +43,7 @@ import java.util.Set;
 public final class MobState implements Mobs {
     private final MobReader reader;
     private final SimpleEventBus events;
+    private final KillCredits credits;
     private int needed;
     private final HashMap<String, Integer> watches = new HashMap<>();
     private List<BlockSeen> blocks = List.of();
@@ -546,6 +547,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        credits.clear();
         latestRows = List.of();
         dying.clear();
         forgetProfiles();
@@ -578,6 +580,17 @@ public final class MobState implements Mobs {
     public MobState(MobReader reader, SimpleEventBus events) {
         this.reader = Objects.requireNonNull(reader);
         this.events = Objects.requireNonNull(events);
+        this.credits = new KillCredits(events::post);
+    }
+
+    /** The player attacked this body with a left click. */
+    public void attacked(int id) {
+        if (wanted()) credits.attacked(id);
+    }
+
+    /** The action bar shows Combat XP, new or still on screen. */
+    public void combatXpShown() {
+        if (wanted()) credits.combatXp();
     }
 
     @Override
@@ -797,6 +810,7 @@ public final class MobState implements Mobs {
         List<Mob> previous = nearby;
         colors.clear();
         nearby = List.copyOf(reader.read(seen, colors));
+        credits.nextRead();
         if (!previous.isEmpty()) {
             deaths(previous, seen);
         }
@@ -851,7 +865,10 @@ public final class MobState implements Mobs {
             long max = mob.maxHealth().orElse(0);
             boolean vanishedLow = hp >= 0 && hp <= max / 20 && mob.position().distanceTo(player) <= 16;
             if (dead.contains(mob.id()) || vanishedLow) {
-                events.post(new MobDied(mob.id(), mob.name(), mob.maxHealth(), mob.lines(), false, dead.contains(mob.id())));
+                var death = new MobDied(mob.id(), mob.name(), mob.maxHealth(), mob.lines(),
+                        credits.hit(mob.id()), dead.contains(mob.id()));
+                events.post(death);
+                credits.died(death, mob.position(), seen);
             }
         }
     }

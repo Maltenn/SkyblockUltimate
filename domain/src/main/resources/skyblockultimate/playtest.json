@@ -3279,7 +3279,7 @@
             "In the Bruiser Hideout, kill one Bruiser"
           ],
           "judge": [
-            "Zealot card counts each kill",
+            "Zealot card counts your kills, not other players'",
             "Special Zealot chance shown",
             "Bruisers count by default; eye drop line counted"
           ],

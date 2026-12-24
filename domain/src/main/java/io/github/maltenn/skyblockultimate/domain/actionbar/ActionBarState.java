@@ -124,6 +124,7 @@ public final class ActionBarState {
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
     private String lastSkillSegment = "";
+    private Runnable combatShown = () -> {};
     private String lastSkyblockSegment = "";
     private String lastAbilitySegment = "";
     private String lastRagnarock = "";
@@ -139,6 +140,11 @@ public final class ActionBarState {
             patterns.observed("SkyHanni ScoreboardPattern.kt", GeckoPatterns.DAMAGE);
             patterns.unverified(GeckoPatterns.MODIFIER);
         }
+    }
+
+    /** Runs for every action bar with Combat XP on it, also while the same gain stays on screen. */
+    public void onCombatXp(Runnable shown) {
+        combatShown = Objects.requireNonNull(shown);
     }
 
     public static void register(PatternCatalog catalog) {
@@ -245,6 +251,7 @@ public final class ActionBarState {
                 }
             } else if ((m = match(SKILL_XP, segment)) != null) {
                 sawSkill = true;
+                if (m.group("skill").equals("Combat")) combatShown.run();
                 if (!segment.equals(lastSkillSegment)) {
                     lastSkillSegment = segment;
                     events.post(new SkillXpGained(m.group("skill"), CleanText.amount(m.group("gained")),
