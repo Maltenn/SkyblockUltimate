@@ -328,7 +328,7 @@ Mechanics: full set bonus applies when all 4 (or more) pieces are worn; "Tiered 
 ### Other relevant mechanics
 
 - **Item status:** items are Safe, Neutral or Blacklisted (removed on a timer, about every 2 minutes). Same-ID items with the same UUID get blacklisted; that is the dupe check.
-- **Power Orbs/deployables:** Radiant (Wolf Slayer 2): heal 1 percent max HP per second, 30s, 5 players within 18 blocks, costs 50 percent max mana; Mana Flux (Wolf Slayer 6): +50 percent mana regen, 2 percent heal, +10 strength; Overflux (60s) and Plasmaflux above; one deployable buff at a time.
+- **Power Orbs/deployables:** Radiant (Wolf Slayer 2): heal 1 percent max HP per second, 5 players within 18 blocks, costs 50 percent max mana; Mana Flux (Wolf Slayer 6): +50 percent mana regen, 2 percent heal, +10 strength; Overflux and Plasmaflux above; every orb lasts 60s (lore of patch 0.28 and live tags; the wiki still says 30s for the first two); one deployable buff at a time.
 - **Salvage and attributes:** armor pieces can also take Attribute shards (levels 1-10) and runes (cosmetic); only noted by the wiki as upgrade types, details live in the Attributes pages (not read).
 
 ## What the game shows

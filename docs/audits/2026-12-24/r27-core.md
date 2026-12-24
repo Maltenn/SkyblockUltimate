@@ -1,7 +1,7 @@
 # Round 17: share codes, the widget and rule editor, and what stood beside the new code
 
 Read: PR 1333 (`ShareCode`, `ForeignPattern`, `ShareFacts`, the studio pages and names, `/sbu area` list) and PR 1332
-(deployables, Hypixel's item flags). The places and dungeon parts are in [r27-world](r27-world.md) and [r27-mines](r27-mines.md).
+(deployables, Hypixel's item flags), and PR 1336 (whose deployable it is, one guide line at a time), which merged during this round. The places and dungeon parts are in [r27-world](r27-world.md) and [r27-mines](r27-mines.md).
 
 ## Share codes and text patterns from strangers: no fault found
 
@@ -11,6 +11,8 @@ Read: PR 1333 (`ShareCode`, `ForeignPattern`, `ShareFacts`, the studio pages and
 - Patterns with empty or nested repeats and rare notations are refused; all others still run under the `SlowPattern` step limit.
 - Templates, expressions, line counts, names and cooldowns are all bounded.
 - PR 1332: no fault found.
+- PR 1336: no fault found. Its bell round and this round's fix for a list press on a dropped entrance changed the same lines of
+  `AreaGuide`; both hold after the merge.
 
 ## Older faults found beside it, fixed
 

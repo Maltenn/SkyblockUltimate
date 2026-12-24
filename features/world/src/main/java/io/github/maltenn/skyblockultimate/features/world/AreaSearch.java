@@ -17,6 +17,9 @@ final class AreaSearch {
         /** Whether the sidebar must show this name on arrival. */
         boolean named() { return own || kind == Kind.AREA; }
 
+        /** Whether its points are visited one after the other. */
+        boolean each() { return !own && AreaPlaces.each(island, kind, name); }
+
         boolean is(String area) {
             return kind.area() && same(area);
         }

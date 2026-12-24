@@ -143,6 +143,7 @@ public final class EnigmaSouls implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
+        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> find(false)));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> find(true)));
@@ -318,6 +319,8 @@ public final class EnigmaSouls implements Feature {
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
         if (feet.isEmpty()) lead.rest();
+        // A line the player asked for: the marks stay, ours waits.
+        else if (values.get(GuideLine.ACTIVE).orElse(false)) lead.pause(feet.get(), missing);
         else lead.choose(feet.get(), missing, true);
         List<Soul> ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         next = ahead.stream().findFirst();

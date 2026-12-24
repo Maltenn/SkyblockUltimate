@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -40,12 +41,12 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
 
 @RegisterFeature(id = "combat.deployables")
@@ -76,9 +77,10 @@ public final class Deployables implements Feature {
     private static final ValueKey<Card> CARD = ValueKey.of("deployable.card", Card.class);
     private static final List<String> CATEGORIES = List.of("orb", "flare", "umberella", "lantern", "black_hole");
     private static final Duration WHOLE_EDGE = Duration.ofSeconds(5);
+    /** A stand without a time by then has none to wait for. */
+    private static final Duration UNTIMED = Duration.ofSeconds(3);
 
     private final Map<Integer, Instance> instances = new LinkedHashMap<>();
-    private final Map<DeployableKind, Long> durations = new EnumMap<>(DeployableKind.class);
     private final Map<String, Instant> pending = new LinkedHashMap<>();
     private final Map<String, Instant> reminded = new HashMap<>();
     private final LaunchWatch launches = new LaunchWatch();
@@ -113,6 +115,10 @@ public final class Deployables implements Feature {
     @Override
     public void activate(FeatureContext context) {
         this.context = context;
+        instances.clear();
+        pending.clear();
+        launches.reset();
+        boss = false;
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
         position = context.service(PlayerPosition.class);
@@ -138,7 +144,9 @@ public final class Deployables implements Feature {
         context.own((Subscription) () -> showEdges(List.of()));
         context.own(settings.onChange(SHOW_RANGE, on -> refresh(clock.instant())));
         context.on(MobsUpdated.class, this::read);
-        context.on(ItemUsed.class, use -> launches.used(use.item().id(), clock.instant()));
+        context.on(ItemUsed.class, use -> launches.used(use.item().id(), use.eye(), clock.instant()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), DeployablePatterns.REFUSED,
+                match -> launches.refused()));
         context.on(GameContextChanged.class, event -> {
             reset();
             if (Islands.id(event.current().island().orElse("")).equals("glacite_mineshafts")) {
@@ -207,28 +215,35 @@ public final class Deployables implements Feature {
 
     private void follow(List<Seen> stands, Instant now, String self) {
         var present = new HashSet<Integer>();
+        stands.forEach(seen -> present.add(seen.id()));
         for (Seen seen : stands) {
-            present.add(seen.id());
-            var kind = seen.kind();
-            if (kind.duration == 0) {
-                durations.merge(kind, Duration.between(now, seen.end()).getSeconds(), Math::max);
-            }
             var instance = instances.get(seen.id());
-            if (instance == null || instance.kind != kind) {
-                instance = new Instance(seen, now, self);
-                instances.put(seen.id(), instance);
-                // One that was already there is no news, also when a warp shows it again.
-                if (instance.seconds(now) != 0 && instance.fresh) {
-                    instance.announce("placed", instance.seconds(now));
-                }
-            } else {
-                instance.observe(seen, now, self);
+            if (instance != null && instance.kind == seen.kind()) {
+                instance.update(seen, now);
+                continue;
             }
-            if (instance.own && !instance.learned && !instance.expired) {
-                instance.learned = true;
-                tracker.add(kind.category, 1);
-                tracker.replace(kind.category + "_last", now.getEpochSecond());
-                tracker.setLabel(kind.category, kind.label);
+            var before = lost(seen, present);
+            if (before == null) {
+                instances.put(seen.id(), new Instance(seen, now));
+            } else if (seen.end() == null) {
+                // The one we know, or its replacement: its time will tell.
+                present.add(before.seen.id());
+                before.update(new Seen(before.seen.id(), before.kind, seen.position(), seen.distance(),
+                        "", null, false), now);
+            } else {
+                instances.remove(before.seen.id());
+                instances.put(seen.id(), before);
+                before.update(seen, now);
+            }
+        }
+        // Of two that appeared together, the one nearest to your click is yours.
+        stands.stream().map(seen -> instances.get(seen.id())).filter(instance -> instance != null && !instance.kind.flare())
+                .sorted(Comparator.comparingDouble(instance -> launches.distance(instance.kind, instance.seen.position())))
+                .forEach(instance -> instance.decide(self, now));
+        for (Seen seen : stands) {
+            var instance = instances.get(seen.id());
+            if (instance != null) {
+                instance.tell(now);
             }
         }
         instances.values().removeIf(instance -> {
@@ -248,64 +263,109 @@ public final class Deployables implements Feature {
         });
     }
 
+    /** The one we know that this must be, when its stand comes back as another entity. */
+    private Instance lost(Seen seen, Set<Integer> present) {
+        if (seen.kind().flare()) {
+            return null;
+        }
+        for (Instance instance : instances.values()) {
+            var at = instance.seen.position();
+            if (instance.kind == seen.kind() && !instance.expired && instance.end != null
+                    && !present.contains(instance.seen.id())
+                    && Math.hypot(at.x() - seen.position().x(), at.z() - seen.position().z()) <= 1
+                    && Math.abs(at.y() - seen.position().y()) <= 4
+                    && (seen.owner().isEmpty() || instance.owner.isEmpty() || seen.owner().equals(instance.owner))
+                    && (seen.end() == null || Duration.between(instance.end, seen.end()).abs().getSeconds() < 4)) {
+                return instance;
+            }
+        }
+        return null;
+    }
+
     private final class Instance {
         final DeployableKind kind;
-        final boolean appearedNear;
         /** A flare that burned before we saw it: {@link #end} is the latest it can end. */
         final boolean estimated;
-        /** Placed while we were here, not one we walked or warped up to. */
-        final boolean fresh;
         final Instant since;
+        /** Placed while we were here, not one we walked or warped up to. */
+        boolean fresh;
+        /** Whose it is has been settled; an owner line can still correct it. */
+        boolean decided;
+        boolean told;
         boolean learned;
-        boolean identified;
         boolean own;
+        String owner = "";
+        /** What a full meter stands for. */
+        long full;
         Seen seen;
         Instant end;
         long lastRead = -1;
         Instant outside;
+        /** It has covered us, so it can be left. */
+        boolean reached;
         boolean selected;
         boolean warned;
         boolean left;
         boolean expired;
 
-        Instance(Seen first, Instant now, String self) {
+        Instance(Seen first, Instant now) {
             kind = first.kind();
-            appearedNear = first.distance() <= 4;
+            full = kind.duration;
             since = now;
-            boolean clicked = launches.claim(kind, first.distance(), now);
             if (kind.flare()) {
                 // A neighbour's launch looks the same as yours, so only your own click makes it yours.
-                own = clicked;
-                identified = true;
+                own = launches.claim(kind, first.position(), now);
+                decided = true;
                 estimated = !own && (first.estimated()
                         || !launches.saw(first.end().minusSeconds(kind.duration), first.distance()));
                 fresh = !estimated;
             } else {
                 estimated = false;
-                fresh = clicked || launches.saw(now, first.distance());
+                fresh = launches.saw(now, first.distance());
             }
-            observe(first, now, self);
+            update(first, now);
             expired = seconds(now) == 0;
         }
 
-        void observe(Seen next, Instant now, String self) {
-            update(next, now);
-            // The head can arrive before its timer. Only the first timed read can infer ownership.
-            if (!next.owner().isEmpty()) {
-                own = next.owner().equalsIgnoreCase(self);
-                identified = true;
-            } else if (!identified && end != null) {
-                own = appearedNear && seconds(now) >= duration() - 2;
-                identified = true;
+        /** An owner line decides, else your click, once the time shows that this one is new. */
+        void decide(String self, Instant now) {
+            boolean signed = !owner.isEmpty();
+            if (!decided && (signed || end != null)) {
+                decided = true;
+                boolean mine = signed ? owner.equalsIgnoreCase(self)
+                        : seconds(now) + Duration.between(since, now).getSeconds() >= kind.duration - 2;
+                boolean clicked = mine && launches.claim(kind, seen.position(), since);
+                own = signed ? mine : clicked;
+                fresh |= clicked;
+                // Your own hole that you come back to: no news that it is about to end.
+                warned = own && !fresh && end != null && seconds(now) <= settings.get(WARN_SECONDS);
+            } else if (signed) {
+                own = owner.equalsIgnoreCase(self);
             }
         }
 
-        long duration() {
-            return durations.getOrDefault(kind, (long) kind.duration);
+        /** Says once that it was placed, and remembers what you use. */
+        void tell(Instant now) {
+            if (!told && (end != null || !now.isBefore(since.plus(UNTIMED)))) {
+                told = true;
+                // One that was already there is no news, also when a warp shows it again.
+                if (fresh && seconds(now) != 0) {
+                    announce("placed", seconds(now));
+                }
+            }
+            if (own && fresh && !learned && !expired) {
+                learned = true;
+                tracker.add(kind.category, 1);
+                tracker.replace(kind.category + "_last", now.getEpochSecond());
+                tracker.setLabel(kind.category, kind.label);
+            }
         }
 
         void update(Seen next, Instant now) {
             seen = next;
+            if (!next.owner().isEmpty()) {
+                owner = next.owner();
+            }
             // Repeated snapshots of the same whole second must not keep pushing expiry back.
             if (kind.flare()) {
                 // The client's age starts over when the stand comes back into view: keep the first reading.
@@ -318,12 +378,20 @@ public final class Deployables implements Feature {
                     end = next.end();
                 }
                 lastRead = reported;
+                if (reported > full) {
+                    full = Math.max(reported, 2L * kind.duration);
+                }
             }
             if (next.inRange()) {
+                reached = true;
                 outside = null;
             } else if (selected && own && outside == null) {
                 outside = now;
             }
+        }
+
+        boolean timed() {
+            return end != null && !estimated;
         }
 
         long seconds(Instant now) {
@@ -414,12 +482,12 @@ public final class Deployables implements Feature {
                     outside = instance.kind.label;
                 }
                 // Somebody else's is not yours to act on once you have walked away.
-                if (instance.own) {
+                if (instance.own && instance.reached) {
                     rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
                 }
             } else if (!instance.selected && settings.get(SHOW_COVERED)) {
                 var winner = winners.get(instance.kind.category).kind;
-                if (instance.kind != winner || !winner.flare()) {
+                if (instance.kind != winner) {
                     hints.add(instance.kind.label + " covered by " + winner.label);
                 }
             }
@@ -463,7 +531,7 @@ public final class Deployables implements Feature {
         var result = new ArrayList<RangeEdge.Reach>();
         for (Instance instance : instances.values()) {
             var winner = winners.get(instance.kind.category);
-            boolean left = instance.own && !instance.expired && !instance.seen.inRange()
+            boolean left = instance.own && instance.reached && !instance.expired && !instance.seen.inRange()
                     && (winner == null || winner.kind.tier < instance.kind.tier);
             if (instance == winner || left) {
                 result.add(new RangeEdge.Reach(instance.seen.position(), instance.kind.range, !left,
@@ -488,18 +556,18 @@ public final class Deployables implements Feature {
         }
     }
 
-    /** Of two equal flares the row follows yours, then the one whose time is known, then the one that lasts. */
+    /** Of two equal ones the row follows yours, then the one whose time is known, then the one that lasts. */
     private static Instance stronger(Instance a, Instance b) {
-        if (a.kind != b.kind || !a.kind.flare()) {
+        if (a.kind != b.kind) {
             return a.kind.tier >= b.kind.tier ? a : b;
         }
         if (a.own != b.own) {
             return a.own ? a : b;
         }
-        if (a.estimated != b.estimated) {
-            return a.estimated ? b : a;
+        if (a.timed() != b.timed()) {
+            return a.timed() ? a : b;
         }
-        return b.end.isAfter(a.end) ? b : a;
+        return a.end != null && b.end.isAfter(a.end) ? b : a;
     }
 
     private static void publish(ValuePublisher<String> name, ValuePublisher<Long> time, Instance winner, Instant now) {
@@ -541,7 +609,7 @@ public final class Deployables implements Feature {
     }
 
     private static float fraction(Instance instance, long seconds) {
-        return seconds < 0 || instance.estimated ? -1 : Math.min(1f, (float) seconds / instance.duration());
+        return seconds < 0 || instance.estimated ? -1 : Math.min(1f, (float) seconds / instance.full);
     }
 
     private static String time(long seconds, boolean estimated) {

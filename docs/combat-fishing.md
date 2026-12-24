@@ -1940,16 +1940,25 @@ the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and rea
 - **Yours** is the one that appears within three seconds of your click with that flare. One click claims one
   flare; a neighbour's is mistaken for yours only when it appears between your click and your own flare.
   Only your own counts for the reminder and warns before the end (`warn_others` adds
-  the rest). An owner line would win, if Hypixel shows one.
+  the rest).
 - Of two equal flares the row follows yours, then one with a known time, then the one that lasts longer.
+  The same goes for two equal orbs or lanterns, and equal ones give no "covered by" line.
 
 Only your own deployable shows a red "out of range" row, orbs as well as flares. The `placed` trigger fires for one
 that appears within 24 blocks once you have been there for three seconds, or right after your click with that item.
-What stands there when you arrive or warp in is no news.
+It waits for the time to show (a Black Hole's takes a second). What stands there when you arrive or warp in is no news.
 
-For everything else the card uses an owner line when available. Otherwise it guesses a placement is yours if first
-seen within four blocks and within two seconds of full time. For durations learned from tags,
-a partly used first sighting can look full. A nearby stranger's placement can also fool the guess.
+**Whose it is** (#1334). Orbs, lanterns and Umberellas never say, so only your own click decides: a new one of the kind
+you clicked with, within 8 blocks of where you stood and three seconds, is yours. New means its time is full, so a
+stranger's half-spent orb that comes into view after your click is not. Of two new ones the nearest to the click counts,
+and one click claims one. "This ability is on cooldown" takes the click back. After a refusal the game does not
+tell in chat, a neighbour who places the same kind right beside you within those three seconds still fools it.
+A Black Hole names its owner half a block under its timer (`Spawned by: `), and that line wins over any click. It is
+kept apart from the same line of a slayer boss or a mob the hole pulls in. Yours stays yours when you walk off and
+its stand comes back as another entity. After a warp only a Black Hole can still be known as yours.
+
+**Full time:** 60 s for every orb, 180 s for a Black Hole, five minutes for Umberella and lanterns. One that starts higher
+(120 s orbs and 600 s Umberellas exist) gets twice that for its meter.
 
 Under `combat.deployables` in `/sbu settings`, adjust the following options.
 
@@ -1971,8 +1980,9 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
 **Not verified yet.** Nobody has checked the three flare skins live with our mod. Also open: whether the
 effect is centred on the stand, whether a new flare removes the old one, from how far a stand stays in view, and
 whether the stand carries a visible name (then we would not read its head). The fence has not been compared with
-where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes disagree: the
-lore says one minute for every orb, the wiki 30 seconds for Radiant and Mana Flux, which is what we use.
+where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes are settled:
+the lore and the recordings of 2026-12-17 say one minute (Radiant only by its lore and by tags of 37 and 32 s, more than
+the wiki's 30). Those recordings hold only other players' deployables, so your own click has not been seen live yet.
 
 ### Ragnarock (#491, `combat.ragnarock`)
 
@@ -4119,6 +4129,9 @@ off to see them always.
 **A Hideyho search goes first.** While one runs on the [Safari](foraging.md#critter-safari-foragingsafari), marks and line of the souls are hidden, also with `hunting_only`
 off. They come back by themselves when it ends. The card stays, without the metres.
 
+**A line you asked for goes first too.** During `/sbu line` or `/sbu area` the souls draw [no line](#one-line-at-a-time). Marks and card stay
+and show the nearest soul.
+
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
 feet and visits the souls in a [round by walking distance](#which-place-a-guide-leads-to). Where no way is known it takes the closest
 first and shortens the remaining order in one pass. To the first soul it follows
@@ -4168,7 +4181,7 @@ the mod saw: if you found 30 before installing it, nobody knows which, so the ca
 **The way there.** A line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the soul with the beam, around walls, and
 [holds that soul](#which-place-a-guide-leads-to) on the way. The souls come in a round by walking distance. No line where no way is known: from 40 of the 52 places the ready-made
 paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves, so they come last. It ends with the marks, so `markers` off
-or a soul outside `range` or `zone_only` has no line.
+or a soul outside `range` or `zone_only` has no line. While [a line you asked for](#one-line-at-a-time) leads, this one is hidden.
 
 A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
 so a second click never ticks its neighbour (Cake House #1 and #2 are six blocks apart).
@@ -4248,7 +4261,7 @@ another click brings them back. After the last relic everything goes away.
 
 **The way there.** While the card shows, a line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the relic with the beam, around
 walls, and [holds that relic](#which-place-a-guide-leads-to) on the way. The relics come in a round by walking distance. No line where no way is known: some places are on ledges the ready-made paths have no
-way up to. `markers` off also removes the line.
+way up to. `markers` off also removes the line. While [a line you asked for](#one-line-at-a-time) leads, this one is hidden.
 
 **How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
 takes over the game's count. "You've already found this relic!" ticks it silently, so clicking an old relic again repairs the
@@ -7131,6 +7144,19 @@ around a wall first goes away from it and past others. It is given up only when
 
 With `world.walked_paths` off nothing is held.
 
+#### One line at a time
+
+While a line you asked for leads (`/sbu line`, `/sbu area`, or a chat marker with `follow_chat` on), these three guides draw no line. The
+value `world.guide_line_active` tells them.
+
+- Marks, cards, counts and values stay, and go by the nearest place in a straight line, so one you pass is marked.
+- A place you stand at meanwhile does not count as visited in vain, and a find still counts.
+- The guide's line is back at once when yours ends by arrival, `off` or a warp. It goes on with its round, worked out again when
+  you are more than 15 blocks from where it stopped. Until then it asks for no ways.
+- With the guide line feature off or paused nothing waits.
+- The [Hideyho search](foraging.md#critter-safari-foragingsafari) and [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) wait as well. Straight lines that are something else stay: `/sbu route`,
+  races and Diana's burrows.
+
 **What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
 place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
 flying, gliding, riding, bubble columns and falls over 10 blocks end the way, so the next one starts
@@ -7217,7 +7243,8 @@ also when you have never been there. The line follows [known ways](#walked-paths
 | `/sbu area forest` | A line to the entrance that is closest on foot, of the five nearest in a straight line. |
 | `/sbu area blacksmith (npc)` | The NPC, where an area has the same name. Without it the area wins, and the answer says how to get the NPC. |
 | `/sbu area bank (gold mine)` | The one on that island. Without it this island comes first. |
-| `/sbu area off` or `stop` | Ends the line. |
+| `/sbu area safari bell` | [A round](#a-round-over-the-safari-bells) over all seven bells. |
+| `/sbu area off` or `stop` | Ends the line, and a round with it. |
 | `/sbu area forget forest` | Drops what you learned about it: your own entrances, and the bundled ones you found wrong count again. What comes with the mod is not deleted. |
 
 **The list.** Pages for areas, houses and caves, NPCs, and shops and other places of this island, nearest first: on foot where a way is
@@ -7242,6 +7269,21 @@ has a sidebar name.
 **Your own ground wins.** Once you have visited an area only your own points for it count. Before a command nothing
 of the bundled list is read, shown or counted.
 
+### A round over the Safari Bells
+
+`/sbu area safari bell` leads to a bell, on arrival to the next, and ends after the seventh.
+
+- The order is the [round by walking distance](#which-place-a-guide-leads-to) of the soul guides, worked out again when you go somewhere else or tick off a bell out of turn.
+- **"Visited" means you stood there**, within the guide line's `radius` (3 blocks). No mod we know reads a message about a rung bell, so we cannot tell whether you
+  rang it. A bell you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
+- One small line per bell ("Safari Bell 3 of 7"), the last one "Safari Bell · all 7 visited". `world.guide_line.notify` off hides them.
+  `/sbu area near` shows how many are done.
+- `/sbu area off`, any other line or leaving the island ends it. The command again starts over with all seven. Asked for on another island, it begins on landing.
+- With `clear_on_arrival` off the line to the last bell stays, as after every arrival.
+
+Only the bells are a round. The number of points does not tell: the two of the Hub's Castle are doors, an area's are entrances, and an NPC's are
+where he may stand. The list is `EACH` in `AreaPlaces`.
+
 ### Places that come with the mod
 
 `area_places.csv` has 917 names on seventeen islands (areas, 139 houses, caves and biomes, NPCs and chosen places), from the island graphs of
@@ -7255,8 +7297,8 @@ one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
   compares with the sidebar. The eleven NPCs and Ship Navigation.
 - The Safari's Forest, Haunted, Cavern and Icy Biome are kept like houses. No mod we know reads them from the sidebar: SkyHanni takes them from the graph.
   If the sidebar names one, entering it ends the line; if not, the line ends at the entrance, and no entrance is set aside as wrong.
-- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and seven Safari Bells under one name. The line
-  goes to the nearest bell, also when you just rang it.
+- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and seven Safari Bells under one name,
+  visited in [a round](#a-round-over-the-safari-bells).
 - Left out: Hunter Dennis (the wiki lists three other places for him than the source), "Luigis Mansion 64", "Ritual" and "Gem Podiums" (the mapper's words),
   Spawn, Your Ship and Island Guide, as on other islands.
 - Known ways lead to each of these places but Researcher Tay. He stands on a floating island that Researcher Kay throws you up to, so ask for Kay first.
