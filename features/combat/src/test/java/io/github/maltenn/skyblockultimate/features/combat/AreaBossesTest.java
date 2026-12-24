@@ -311,4 +311,21 @@ class AreaBossesTest {
         assertEquals(1, soon.size());
         assertEquals(List.of("title Broodmother soon", "sound WARNING"), game.alerts());
     }
+
+    @Test
+    void boredArachneLeavesTheCard() {
+        chat("[BOSS] Arachne: Arachne is bored with your feeble attempt!");
+        assertCleared();
+        assertEquals(List.of(), spawned);
+        chat("Alex placed an Arachne Crystal! Something is awakening!");
+        advance(38);
+        chat("[BOSS] Arachne: Welcome!");
+        assertEquals("alive", values.get(AreaBosses.ARACHNE_STATE).orElseThrow());
+        chat("Arachne is bored with your feeble attempt!");
+        assertCleared();
+        assertEquals(List.of(), killed);
+        chat("Alex placed an Arachne Crystal! Something is awakening!");
+        assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
+        assertEquals(2, soon.size());
+    }
 }

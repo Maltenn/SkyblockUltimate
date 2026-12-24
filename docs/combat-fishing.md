@@ -653,7 +653,8 @@ See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
   overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
-  about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
+  about 20 or 40 seconds and stays until one minute after defeat. Without a defeat it goes when she
+  gets bored, at the next summoning, or after eleven minutes. At zero the card assumes
   she's alive. Only her first boss message confirms the spawn for alerts. Her two awakening
   lines come with the summoning and do not count.
 - In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
@@ -943,7 +944,8 @@ median and remove the approximate marker. An awakening alone shows an unknown-ki
 of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
 Server, island and profile changes discard the encounter silently.
 
-The arrival speech or first other boss line starts the clock. Awakening never starts a fight.
+The arrival speech starts the clock, and so does any other boss line after a summoning. Without
+one, another line only gives a lower bound: she talks through the whole fight. Awakening never starts a fight.
 A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
 the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
 indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
@@ -3621,7 +3623,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
 - **Boss phase** shows Voidgloom's hit shield (`12 hits`) from its name tags using `slayer.boss_phase`.
 - **Blaze daggers (#275, `combat.blaze_daggers`)** adds Shield and Dagger rows to the slayer
   card on the Crimson Isle. Your tagged Inferno Demonlord takes priority, then the nearest
-  shielded mob without a different owner. A strike prompt fills gaps for up to three seconds.
+  shielded mob without a different owner. That second one needs your own Blaze quest or a dagger
+  you hold or held in the last ten seconds, so other players' demons stay quiet. A strike prompt fills gaps for up to three seconds.
   The card reads the held item's lore and tells you to hit, right-click, swap to the highest
   matching tier (and flip it if needed), or wait through immunity. It flags missing daggers
   and shows `next soon` with two hits or fewer when ready. Unknown held mode shows just
