@@ -4103,6 +4103,15 @@ a depth-tested outline and `Egg spot · <name>`. Visited spots get only “Found
 No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
 for two minutes or until collection. Nothing is sent or clicked.
 
+**Follow the Egglocator.** Use it and the flying sparks are solved into the place they fly to, usually
+while they are still on the way. **Egg here** needs one known place (built in or your own) within five
+blocks of two solves in a row. Until then, or away from every known place, **Egg near here** shows a search
+area. Both come with a beam, the distance and a line along ways you have walked. The marker goes when you
+collect the egg, reach it and leave again, warp, or after ten minutes. A broken trail says so once.
+Nothing is sent and no head is searched for. `locator` starts on. Rules get
+`world.hoppity_guess_distance`, `world.hoppity_guess_place` and the trigger `world.hoppity_egg_guessed`
+(`place`, `distance`).
+
 Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
 `textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
 [Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
@@ -5457,6 +5466,11 @@ delays from SBO TravelTime.kt are Hub 0.43 s, Castle 0.79 s, Wizard Tower
 Block margins and guess uncertainty convert at your current per-block rate.
 `blocks` restores the original distance planner without age weighting.
 
+**Hills and trees.** Every leg in the Hub also pays for what stands in the way: 0.0075 s per block of ground
+more than 8.5 blocks above the straight line, and up to 0.38 s when the end lies under tree tops. Both follow
+your flight factor. The map (`data/world/hub_surface.bin.gz`) and the costs come from SBO (Apache-2.0,
+licence beside the file). So a warp to the far side of the mountain wins sooner than plain distance says.
+
 With `learn_travel` on (default), each numbered non-final dig starts a
 20-second watch. Every two ticks it records feet, using the first sample
 within 5.5 blocks of the next dig for arrival. A horizontal jump over 15
@@ -5512,6 +5526,10 @@ new points agree. After eight points without a match, a cubic fit can instead
 show a flat search area. **Guess ~6** means an estimated six-block radius.
 Noise can put the burrow outside that area, especially on long trails.
 
+When several blocks still fit, those on a known grass block of the Hub come first (`hub_spots.bin.gz`, SBO,
+Apache-2.0). That names one block sooner, also in chunks you have not loaded. If none of them is on the
+map, all of them stay possible.
+
 The guess joins the numbered route, line and Burrows card without increasing
 the counts. A find within three blocks takes its place. A dig within four
 blocks or three continuous seconds within 28 blocks holding the spade with
@@ -5558,6 +5576,7 @@ ray are ignored for 18 seconds. A final dig closes the watch.
 From the dug block centre, follow the shaft direction in 3D to the measured Hub
 boundary. Step by whole blocks along the shortest axis spanning at least a block.
 Keep in-band block centres within 0.00001 block of the line per block travelled.
+Blocks on a mapped grass block of the Hub are tried first, the others only when none of those is left.
 Only the nearest remaining candidate joins the route. **Guess 1/3** shows its
 position among alternatives. A unique candidate sets exact. All arrow stops have
 zero radius.

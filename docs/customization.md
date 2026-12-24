@@ -1885,12 +1885,15 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 | `world.hoppity_spots_found_here` | Visited spots here |
 | `world.hoppity_spots_known_here` | Known spots here, built in or found on any profile |
 | `world.hoppity_hunt_active` | True during the Hunt |
+| `world.hoppity_guess_distance` | Blocks to the place the Egglocator points at |
+| `world.hoppity_guess_place` | Name of that place, only when it is a known one |
 
 Zero and unknown values are absent. Counts and seconds are Long.
 
 | Trigger | Fields |
 | --- | --- |
 | `world.hoppity_call` | None, once per call |
+| `world.hoppity_egg_guessed` | `place` (empty when unknown) and `distance`, once per Egglocator use |
 | `world.hoppity_call_answered` | None, on Hoppity's greeting |
 | `world.hoppity_call_missed` | None, on timeout only |
 | `world.hoppity_fish_seen` | `meal`, once per opened egg |

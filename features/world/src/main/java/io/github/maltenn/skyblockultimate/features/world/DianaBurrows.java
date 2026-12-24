@@ -317,7 +317,7 @@ public final class DianaBurrows implements Feature {
     }
 
     private void loadTimes() {
-        times = TravelTimes.decode(travel.label("times").orElse(""));
+        times = TravelTimes.decode(travel.label("times").orElse("")).over(HubTerrain.hub());
         publishTimes();
         configure();
     }

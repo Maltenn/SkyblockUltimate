@@ -102,7 +102,7 @@ final class SpadeGuesser {
                 return true;
             }
             if (guess != null) clear("replaced");
-            var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
+            var next = new SpadeGuess(ArrowChain.onGrass(blocks, HubTerrain.hub()), "arrow", shape.size(), packet.atMillis());
             if (next.confirm(tracker.burrows()) == null) {
                 install(next);
                 announce(position.feet().orElse(ray.origin()), alert);
@@ -193,6 +193,10 @@ final class SpadeGuesser {
             var first = chain.current();
             if ("disproven".equals(reason)) chain.advance();
             boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 && chain.rest() != null) {
+                chain.close();
+                chain = chain.rest();
+            }
             if (chain.size() == 0 || first != chain.current()) {
                 SpadeGuess old = guess;
                 clear(reason == null ? "invalid" : reason);
