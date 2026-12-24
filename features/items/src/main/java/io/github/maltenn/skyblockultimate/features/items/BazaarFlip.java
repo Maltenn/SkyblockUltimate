@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -43,6 +44,7 @@ public final class BazaarFlip implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", false);
     public static final Setting<Boolean> INSTANT_SALES = Setting.toggle(ID + ".instant_sales", true).more();
     public static final Setting<Boolean> INSTANT_BUYS = Setting.toggle(ID + ".instant_buys", false);
+    public static final Setting<Boolean> CRAFTS = Setting.toggle(ID + ".crafts", true);
     public static final Setting<Boolean> SALE_LINE = Setting.toggle(ID + ".sale_line", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
     public static final Setting<Boolean> RESET_SESSION = Setting.toggle(ID + ".reset_session", false);
@@ -86,6 +88,7 @@ public final class BazaarFlip implements Feature {
     private Alerts alerts;
     private Tracker tracker;
     private Prices prices;
+    private FlipCrafts crafts;
     private Scheduler scheduler;
     private Subscription timer;
     private FlipLedger ledger = new FlipLedger();
@@ -127,6 +130,7 @@ public final class BazaarFlip implements Feature {
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(owner);
         prices = context.service(Prices.class);
+        crafts = FlipCrafts.of(context.service(Recipes.class), prices);
         scheduler = context.scheduler();
         invested = output(context, INVESTED);
         locked = output(context, LOCKED);
@@ -242,6 +246,7 @@ public final class BazaarFlip implements Feature {
 
     private void book(TextMatch match, long now) {
         tracker.add("kept", ledger.expire(now, settings.get(STOCK_DAYS)));
+        ledger.crafts = settings.get(CRAFTS) ? crafts : FlipCrafts.NONE;
         var trade = ledger.apply(match, now, rate(), settings.get(INSTANT_BUYS), settings.get(INSTANT_SALES));
         tracker.setLabel("last_trade", Long.toString(now));
         if (trade instanceof FlipLedger.Purchase purchase) {

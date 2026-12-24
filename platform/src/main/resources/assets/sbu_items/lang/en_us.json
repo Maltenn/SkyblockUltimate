@@ -138,6 +138,7 @@
   "skyblockultimate.setting.items.bazaar_flip.panel": "Flips beside Bazaar menus",
   "skyblockultimate.setting.items.bazaar_flip.instant_sales": "Count instant sales",
   "skyblockultimate.setting.items.bazaar_flip.instant_buys": "Count instant buys",
+  "skyblockultimate.setting.items.bazaar_flip.crafts": "Count what you craft and sell",
   "skyblockultimate.setting.items.bazaar_flip.sale_line": "Profit line after a sale",
   "skyblockultimate.setting.items.bazaar_flip.reset_session": "Reset this session now",
   "skyblockultimate.setting.items.bazaar_flip.reset_all": "Reset everything now",

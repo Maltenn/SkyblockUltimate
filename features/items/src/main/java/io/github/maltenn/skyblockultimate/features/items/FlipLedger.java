@@ -33,6 +33,7 @@ final class FlipLedger {
     final List<Lot> lots = new ArrayList<>();
     final Map<String, ItemResult> totals = new LinkedHashMap<>();
     final Map<String, ItemResult> session = new LinkedHashMap<>();
+    FlipCrafts crafts = FlipCrafts.NONE;
     double readRate;
     boolean unsure;
     boolean approximate;
@@ -107,6 +108,10 @@ final class FlipLedger {
         double unit = coins / amount;
         if (unit < 1e-100) return null;
         if (p == OrderPatterns.SETUP) {
+            if (!line.group("side").equalsIgnoreCase("Buy Order")) {
+                // Earlier offers have their own share of the stock.
+                crafts.cover(lots, item, DepthBook.sum(amount, offered(item)), now);
+            }
             open(new Open(line.group("side").equalsIgnoreCase("Buy Order"), item, amount, unit, 0, 0, now));
             return null;
         }
@@ -182,7 +187,12 @@ final class FlipLedger {
         return new Taken(amount - left, cost, exact);
     }
 
+    private long offered(String item) {
+        return orders.stream().filter(o -> !o.buy && o.item.equals(item)).mapToLong(Open::left).reduce(0, DepthBook::sum);
+    }
+
     private Sale sell(String item, long amount, double coins, double tax, boolean known, String kind, long now) {
+        crafts.cover(lots, item, amount, now);
         var used = take(lots, item, amount);
         double share = (double) used.amount / amount;
         var result = new ItemResult(item, used.amount, used.cost, coins * share, tax * share);
