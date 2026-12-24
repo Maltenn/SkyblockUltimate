@@ -284,9 +284,11 @@ public final class EventTimers implements Feature {
         }
     }
 
-    /** Whether a long event started longer ago than the card stays open for it. */
+    /** Whether a long event started longer ago than the card stays open for it, or runs outside its dates (Grand Feast). */
     private static boolean settled(SkyblockEvent event, Instant now, Settings settings) {
-        return event.isLong() && Duration.between(event.current(now).start(), now).toMinutes() >= settings.get(SOON_MINUTES);
+        SkyblockEvent.Window window = event.current(now);
+        return event.isLong() && (!window.isActive(now)
+                || Duration.between(window.start(), now).toMinutes() >= settings.get(SOON_MINUTES));
     }
 
     /**
