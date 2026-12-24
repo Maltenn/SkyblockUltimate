@@ -52,12 +52,12 @@ public final class PlotMap implements Feature {
                 values.get(PestFinder.ROUTE).map(PestFinder.Route::plots).orElse(null),
                 PlotCounts.parse(values.get(Pests.PLOTS).orElse("")),
                 values.get(Sprays.RUNNING).map(Sprays.Running::plots).orElse(Map.of()),
-                here(), clock.instant());
+                here(values), clock.instant());
         return PlotMapCard.build(tiles, values.get(Pests.ALIVE).orElse(0L), parts);
     }
 
     /** The plot the sidebar names, else the one the position lies in, else {@code barn} or nothing. */
-    private String here() {
+    static String here(Values values) {
         String area = values.get(SkyblockValues.AREA).orElse("");
         var match = SprayPatterns.PLOT.compiled().matcher(area);
         if (match.matches()) return match.group("plot").strip();
