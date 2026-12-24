@@ -31,6 +31,25 @@ class ItemCatalogTest {
         assertTrue(upgrades.salvages("BAD").isEmpty());
     }
 
+    /** Model id as NotEnoughUpdates-REPO records it for the item; the field as SkyHanni and SBO read it from the list. */
+    @Test
+    void keepsTheModelOfHypixelsPack() throws DataFormatException {
+        var catalog = ItemCatalog.parse("""
+                {"success":true,"items":[
+                  {"material":"BOW","id":"TERMINATOR",
+                   "item_model":"hypixel_skyblock:item/slayer/enderman/weapons/terminator"},
+                  {"material":"BOW","id":"PLAIN_BOW","item_model":"minecraft:bow"},
+                  {"material":"BOW","id":"OLD_BOW"},
+                  {"material":"BOW","id":"ODD_BOW","item_model":{}}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals("hypixel_skyblock:item/slayer/enderman/weapons/terminator",
+                catalog.appearance("TERMINATOR").orElseThrow().model().orElseThrow());
+        for (String id : java.util.List.of("PLAIN_BOW", "OLD_BOW", "ODD_BOW")) {
+            assertEquals("minecraft:bow", catalog.appearance(id).orElseThrow().item());
+            assertTrue(catalog.appearance(id).orElseThrow().model().isEmpty(), id);
+        }
+    }
+
     @Test
     void colourDoesNotRequireCategory() throws DataFormatException {
         var catalog = sample();

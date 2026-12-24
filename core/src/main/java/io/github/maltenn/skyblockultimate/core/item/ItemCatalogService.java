@@ -80,7 +80,7 @@ public final class ItemCatalogService {
 
     /** One line for {@code /sbu status}. */
     public String status() {
-        return catalog.size() + " item(s), " + lastResult;
+        return catalog.size() + " item(s), " + catalog.packModels() + " with Hypixel pack art, " + lastResult;
     }
 
     private void run(Runnable task) {
