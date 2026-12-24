@@ -153,7 +153,7 @@ class AreaPlacesTest {
         assertEquals("Hunter Tobias (safari) is on another island", run("hunter tobias"));
         arrive("safari", "Critter Safari", at("safari", "Safari Manager", 0));
         assertEquals("Hunter Tobias", target());
-        assertTrue(run("").matches("To Hunter Tobias · \\d+ m · .*"), run(""));
+        assertTrue(run("near").matches("To Hunter Tobias · \\d+ m · .*"), run("near"));
         feet = at("safari", "Hunter Tobias", 0);
         game.ticks(20);
         assertEquals("", target());
