@@ -290,7 +290,7 @@ floor key marks and the next step still work.
 **Far doors.** A door the scan has not reached yet comes from the Magical Map in hotbar slot nine: black is a Wither door,
 red is Blood. It gets only a faint box and a label that ends in “map”, such as “Need key · map”. The line and the next step
 use it too. It appears only once the map shows it, and only while your arrow on the map stands in the same room as you, so a
-map that does not fit the room grid marks nothing. The map gives no height: the box uses y 69 to 73, where Skyblocker and Odin draw
+map that does not fit the room grid marks nothing. In a doorway, with your arrow between two rooms, the marks stay. The map gives no height: the box uses y 69 to 73, where Skyblocker and Odin draw
 every door. When you come within the 12-block cube the blocks decide: a found door takes over, and a place without
 door blocks loses its mark. Turn it off with `map`.
 
@@ -2575,7 +2575,8 @@ Farther away it expires after 30 seconds without a sighting.
 Terminals have the numbers of [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s list (LGPL-3.0-or-later, commit
 `a82a6ab4`, `goldor_tasks.csv`, built by `tools/dungeons/build_places.py`): 29 places by section. A place only
 names a task whose own floating name we see within five blocks of it. Nothing is marked or listed from the table alone. So the card says
-**Terminals 2/4 · open 1 3** and **Nearest: Terminal 3 14 m**, the last call says “Last: terminal 3”, and a mark of another section
+**Terminals 2/4 · open 1 3** and **Nearest: Terminal 3 14 m**, the last call says “Last: terminal 3” (only “Last: terminal” right
+after another terminal, whose name can still be in sight), and a mark of another section
 reads “S2 Terminal 1” and is never the nearest. Levers and devices have no number. A name at an unknown place keeps
 its plain kind. The list was added by a Skyblocker contributor in their pull request 934 with no other source named.
 The places were not checked in the game by us.
