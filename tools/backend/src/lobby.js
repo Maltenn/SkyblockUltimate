@@ -4,11 +4,34 @@
 //
 // The Worker authenticates every caller before it reaches this object and passes who they are;
 // this object is never reachable from outside.
+//
+// Two rules for everything that leaves this object:
+//  - the voice channel and its invite go to the leader and to players the leader accepted, nobody else;
+//  - a hidden listing (shadow-flagged leader) is shown to its leader only.
 
 import { DurableObject } from 'cloudflare:workers';
 
-export const LISTING_TTL_MS = 30 * 60 * 1000;
+const MINUTE = 60 * 1000;
+export const LISTING_TTL_MS = 30 * MINUTE;
+/** Keeps the answer of a list call, and what every edit sends out, at a bounded size. */
+const MAX_LISTINGS = 200;
+/** Waiting requests one listing keeps. */
 const MAX_REQUESTS = 50;
+/** Parties of one activity a player can wait for at the same time. */
+const MAX_WAITING = 5;
+/** A request nobody answered is dropped after this. */
+const REQUEST_TTL_MS = 10 * MINUTE;
+/** A closed listing can still be reported for this long: trouble often starts once the party is full. */
+const ENDED_TTL_MS = 2 * 60 * MINUTE;
+const EARLIER_NOTES = 5;
+/** Calls a minute per player, in one activity. */
+const PER_MINUTE = { edit: 5, join: 10, socket: 10 };
+const SOCKETS_PER_PLAYER = 3;
+const MAX_SOCKETS = 5000;
+/** Then the mod connects again, which checks the sign-in and the flags again. */
+const SOCKET_TTL_MS = 60 * MINUTE;
+
+const refuse = (status, error, message) => ({ status, body: message ? { error, message } : { error } });
 
 export class PartyLobby extends DurableObject {
   constructor(ctx, env) {
@@ -23,6 +46,16 @@ export class PartyLobby extends DurableObject {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS requests (
         listing_id TEXT NOT NULL, uuid TEXT NOT NULL, name TEXT NOT NULL, at INTEGER NOT NULL,
         PRIMARY KEY (listing_id, uuid))`);
+      // Lobbies made before these columns existed get them here.
+      this.#column('listings', 'hidden', 'INTEGER NOT NULL DEFAULT 0');
+      this.#column('listings', 'earlier', "TEXT NOT NULL DEFAULT '[]'");
+      this.#column('requests', 'state', "TEXT NOT NULL DEFAULT 'waiting'"); // waiting, accepted, withdrawn
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS ended (
+        id TEXT PRIMARY KEY, leader_uuid TEXT NOT NULL, leader_name TEXT NOT NULL, tier TEXT NOT NULL,
+        note TEXT NOT NULL, earlier TEXT NOT NULL, until INTEGER NOT NULL)`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS budget (
+        uuid TEXT NOT NULL, kind TEXT NOT NULL, used INTEGER NOT NULL, until INTEGER NOT NULL,
+        PRIMARY KEY (uuid, kind))`);
     });
     // Keep-alive pings are answered without waking the object.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"type":"ping"}', '{"type":"pong"}'));
@@ -30,84 +63,169 @@ export class PartyLobby extends DurableObject {
 
   // --- RPC used by the Worker. Each returns {status, body}; the Worker turns it into a response.
 
-  /** Open listings, oldest first. */
-  async list() {
+  /** Open listings as `viewer` may see them, oldest first. */
+  async list(viewer) {
     this.#expire();
-    return { status: 200, body: { listings: this.#rows('SELECT * FROM listings ORDER BY created') } };
+    return { status: 200, body: { listings: this.#visible(viewer) } };
   }
 
-  /** @param {{id, leader: {uuid, name}, tier, slotsMax, slotsFilled, tags, requirements, note, voice}} l */
-  async create(l) {
+  /**
+   * @param {{id, leader: {uuid, name}, tier, slotsMax, slotsFilled, tags, requirements, note}} l
+   * @param {boolean} hidden the leader is shadow-flagged
+   */
+  async create(l, hidden = false) {
     this.#expire();
     if (this.#one('SELECT id FROM listings WHERE leader_uuid = ?', l.leader.uuid)) {
-      return { status: 409, body: { error: 'already_listed', message: 'you already have a listing here' } };
+      return refuse(409, 'already_listed', 'you already have a listing here');
+    }
+    if (this.#one('SELECT COUNT(*) AS n FROM listings WHERE hidden = 0').n >= MAX_LISTINGS) {
+      return refuse(409, 'lobby_full', 'too many open listings here; try again in a few minutes');
     }
     const t = Date.now();
     this.sql.exec(
-      `INSERT INTO listings (id, leader_uuid, leader_name, tier, slots_max, slots_filled, tags, requirements, note, voice, created, expires)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO listings (id, leader_uuid, leader_name, tier, slots_max, slots_filled, tags, requirements, note, voice, created, expires, hidden)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
       l.id, l.leader.uuid, l.leader.name, l.tier, l.slotsMax, l.slotsFilled,
-      JSON.stringify(l.tags), JSON.stringify(l.requirements), l.note, l.voice ? JSON.stringify(l.voice) : null,
-      t, t + LISTING_TTL_MS,
+      JSON.stringify(l.tags), JSON.stringify(l.requirements), l.note, t, t + LISTING_TTL_MS, hidden ? 1 : 0,
     );
-    const listing = this.#listing(l.id);
-    this.#broadcast({ type: 'listing.upsert', listing });
+    const listing = this.#announce(l.id);
     await this.#schedule();
     return { status: 201, body: { listing } };
+  }
+
+  /** Whether a listing is open here. */
+  async has(id) {
+    this.#expire();
+    return this.#one('SELECT id FROM listings WHERE id = ?', id) !== undefined;
+  }
+
+  /** Sets the voice channel the Worker leased. 404 when the listing closed in the meantime. */
+  async attachVoice(id, voice) {
+    this.#expire();
+    if (!this.#one('SELECT id FROM listings WHERE id = ?', id)) return refuse(404, 'no_listing');
+    this.sql.exec('UPDATE listings SET voice = ? WHERE id = ?', JSON.stringify(voice), id);
+    return { status: 200, body: { listing: this.#announce(id) } };
   }
 
   /** The leader edits their listing; any edit also renews it for another 30 minutes. */
   async update(leaderUuid, changes) {
     this.#expire();
-    const row = this.#one('SELECT id, slots_max FROM listings WHERE leader_uuid = ?', leaderUuid);
-    if (!row) return { status: 404, body: { error: 'no_listing' } };
+    const row = this.#one('SELECT id, slots_max, note, earlier FROM listings WHERE leader_uuid = ?', leaderUuid);
+    if (!row) return refuse(404, 'no_listing');
+    if (changes.slotsFilled !== undefined && changes.slotsFilled >= row.slots_max) {
+      // Full: the party is complete, so the listing closes.
+      return this.remove(leaderUuid);
+    }
+    if (!(await this.#spend(leaderUuid, 'edit'))) return refuse(429, 'too_many_edits', 'wait a minute before the next change');
     if (changes.slotsFilled !== undefined) {
-      if (changes.slotsFilled >= row.slots_max) {
-        // Full: the party is complete, so the listing closes.
-        return this.remove(leaderUuid);
-      }
       this.sql.exec('UPDATE listings SET slots_filled = ? WHERE id = ?', changes.slotsFilled, row.id);
     }
-    if (changes.note !== undefined) this.sql.exec('UPDATE listings SET note = ? WHERE id = ?', changes.note, row.id);
+    if (changes.note !== undefined && changes.note !== row.note) {
+      // The replaced note stays for a report: a bad one could otherwise be swapped out in time.
+      const earlier = [row.note, ...JSON.parse(row.earlier)].filter(Boolean).slice(0, EARLIER_NOTES);
+      this.sql.exec('UPDATE listings SET note = ?, earlier = ? WHERE id = ?', changes.note, JSON.stringify(earlier), row.id);
+    }
     if (changes.tags !== undefined) this.sql.exec('UPDATE listings SET tags = ? WHERE id = ?', JSON.stringify(changes.tags), row.id);
     this.sql.exec('UPDATE listings SET expires = ? WHERE id = ?', Date.now() + LISTING_TTL_MS, row.id);
-    const listing = this.#listing(row.id);
-    this.#broadcast({ type: 'listing.upsert', listing });
+    const listing = this.#announce(row.id);
     await this.#schedule();
     return { status: 200, body: { listing } };
   }
 
   async remove(leaderUuid) {
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', leaderUuid);
-    if (!row) return { status: 404, body: { error: 'no_listing' } };
+    if (!row) return refuse(404, 'no_listing');
     this.#delete(row.id);
+    await this.#schedule();
     return { status: 200, body: { removed: row.id } };
   }
 
-  /** A player asks to join; the leader's open screens get the request and the leader clicks Invite. */
-  async requestJoin(listingId, player) {
+  /** Takes a listing down for an admin. */
+  async removeById(id) {
+    const row = this.#one('SELECT leader_uuid FROM listings WHERE id = ?', id);
+    if (!row) return refuse(404, 'no_listing');
+    return this.remove(row.leader_uuid);
+  }
+
+  /**
+   * A player asks to join; the leader's open screens get the request and the leader clicks Invite.
+   * A shadow-flagged player gets the same answer, but the request reaches nobody.
+   */
+  async requestJoin(listingId, player, shadow = false) {
     this.#expire();
-    const row = this.#one('SELECT id, leader_uuid FROM listings WHERE id = ?', listingId);
-    if (!row) return { status: 404, body: { error: 'no_listing' } };
-    if (row.leader_uuid === player.uuid) return { status: 400, body: { error: 'own_listing' } };
-    const n = this.#one('SELECT COUNT(*) AS n FROM requests WHERE listing_id = ?', listingId).n;
-    if (n >= MAX_REQUESTS) return { status: 429, body: { error: 'too_many_requests' } };
-    const t = Date.now();
-    const cursor = this.sql.exec(
-      'INSERT INTO requests (listing_id, uuid, name, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
-      listingId, player.uuid, player.name, t,
-    );
-    if (cursor.rowsWritten > 0) {
-      this.#send(row.leader_uuid, { type: 'join.request', listingId, uuid: player.uuid, name: player.name, at: t });
+    const row = this.#one('SELECT id, leader_uuid FROM listings WHERE id = ? AND (hidden = 0 OR leader_uuid = ?)', listingId, player.uuid);
+    if (!row) return refuse(404, 'no_listing');
+    if (row.leader_uuid === player.uuid) return refuse(400, 'own_listing');
+    if (!(await this.#spend(player.uuid, 'join'))) return refuse(429, 'too_many_requests', 'wait a minute before asking again');
+    const done = { status: 202, body: { requested: listingId } };
+    const known = this.#one('SELECT state FROM requests WHERE listing_id = ? AND uuid = ?', listingId, player.uuid);
+    if (shadow || known?.state === 'waiting' || known?.state === 'accepted') return done;
+    if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE uuid = ? AND state = 'waiting'", player.uuid).n >= MAX_WAITING) {
+      return refuse(429, 'too_many_requests', `you are waiting for ${MAX_WAITING} parties here already`);
     }
-    return { status: 202, body: { requested: listingId } };
+    if (this.#one("SELECT COUNT(*) AS n FROM requests WHERE listing_id = ? AND state != 'withdrawn'", listingId).n >= MAX_REQUESTS) {
+      return refuse(429, 'too_many_requests');
+    }
+    if (known) {
+      // Withdrawn a moment ago: back on the leader's list, without ringing them a second time.
+      this.sql.exec("UPDATE requests SET state = 'waiting' WHERE listing_id = ? AND uuid = ?", listingId, player.uuid);
+      return done;
+    }
+    const t = Date.now();
+    this.sql.exec('INSERT INTO requests (listing_id, uuid, name, at) VALUES (?, ?, ?, ?)', listingId, player.uuid, player.name, t);
+    this.#send(row.leader_uuid, { type: 'join.request', listingId, uuid: player.uuid, name: player.name, at: t });
+    return done;
+  }
+
+  /** The player no longer wants to join, or left the party. */
+  async withdraw(listingId, uuid) {
+    this.#expire();
+    const { rowsWritten } = this.sql.exec(
+      "UPDATE requests SET state = 'withdrawn' WHERE listing_id = ? AND uuid = ? AND state != 'withdrawn'", listingId, uuid,
+    );
+    return rowsWritten > 0 ? { status: 200, body: { withdrawn: listingId } } : refuse(404, 'no_request');
+  }
+
+  /** The leader pressed Invite: from now on this player may see the voice channel. */
+  async accept(leaderUuid, uuid) {
+    this.#expire();
+    const row = this.#one('SELECT id, voice FROM listings WHERE leader_uuid = ?', leaderUuid);
+    if (!row) return refuse(404, 'no_listing');
+    const request = this.#one("SELECT state FROM requests WHERE listing_id = ? AND uuid = ? AND state != 'withdrawn'", row.id, uuid);
+    if (!request) return refuse(404, 'no_request');
+    if (request.state === 'waiting') {
+      this.sql.exec("UPDATE requests SET state = 'accepted' WHERE listing_id = ? AND uuid = ?", row.id, uuid);
+      this.#send(uuid, { type: 'join.accepted', listingId: row.id, voice: row.voice ? JSON.parse(row.voice) : null });
+    }
+    return { status: 200, body: { accepted: uuid } };
+  }
+
+  /** The full listing for the leader or an accepted player; 403 for everybody else. */
+  async voiceAccess(listingId, uuid) {
+    this.#expire();
+    const row = this.#one('SELECT * FROM listings WHERE id = ?', listingId);
+    if (!row || (row.hidden && row.leader_uuid !== uuid)) return refuse(404, 'no_listing');
+    const accepted = this.#one("SELECT uuid FROM requests WHERE listing_id = ? AND uuid = ? AND state = 'accepted'", listingId, uuid);
+    if (row.leader_uuid !== uuid && !accepted) return refuse(403, 'not_accepted', 'the leader has not accepted you yet');
+    return { status: 200, body: { listing: toListing(row, true) } };
   }
 
   /** The leader's pending join requests (fallback when no WebSocket is open). */
   async requests(leaderUuid) {
+    this.#expire();
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', leaderUuid);
-    if (!row) return { status: 404, body: { error: 'no_listing' } };
-    return { status: 200, body: { requests: [...this.sql.exec('SELECT uuid, name, at FROM requests WHERE listing_id = ? ORDER BY at', row.id)] } };
+    if (!row) return refuse(404, 'no_listing');
+    const rows = [...this.sql.exec("SELECT uuid, name, at, state FROM requests WHERE listing_id = ? AND state != 'withdrawn' ORDER BY at", row.id)];
+    return { status: 200, body: { requests: rows.map(({ state, ...r }) => ({ ...r, accepted: state === 'accepted' })) } };
+  }
+
+  /** What a report keeps of a listing that is open or closed not long ago. */
+  async snapshot(id) {
+    this.#expire();
+    const row = this.#one('SELECT * FROM listings WHERE id = ?', id) ?? this.#one('SELECT * FROM ended WHERE id = ?', id);
+    if (!row) return refuse(404, 'no_listing');
+    const { leader_uuid: leaderUuid, leader_name: leaderName, tier, note, earlier } = row;
+    return { status: 200, body: { leaderUuid, leaderName, tier, note, earlier: JSON.parse(earlier) } };
   }
 
   /** Drops everything a player left here (privacy delete). */
@@ -115,7 +233,33 @@ export class PartyLobby extends DurableObject {
     const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid);
     if (row) this.#delete(row.id);
     this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
+    this.sql.exec('DELETE FROM ended WHERE leader_uuid = ?', uuid);
+    this.sql.exec('DELETE FROM budget WHERE uuid = ?', uuid);
+    this.#disconnect(uuid);
+    await this.#schedule();
     return { status: 200, body: { removed: row?.id ?? null } };
+  }
+
+  /** A ban takes away the listing, the requests and the sockets. The closed listing can still be reported. */
+  async ban(uuid) {
+    const row = this.#one('SELECT id FROM listings WHERE leader_uuid = ?', uuid);
+    if (row) this.#delete(row.id);
+    this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
+    this.#disconnect(uuid);
+    await this.#schedule();
+    return { status: 200, body: { removed: row?.id ?? null } };
+  }
+
+  /** Hides (or shows again) the listing of a player who was shadow-flagged, and drops their requests. */
+  async shadow(uuid, hidden) {
+    this.#expire();
+    if (hidden) this.sql.exec('DELETE FROM requests WHERE uuid = ?', uuid);
+    const row = this.#one('SELECT id, hidden FROM listings WHERE leader_uuid = ?', uuid);
+    if (!row || Boolean(row.hidden) === hidden) return;
+    this.sql.exec('UPDATE listings SET hidden = ? WHERE id = ?', hidden ? 1 : 0, row.id);
+    // The leader notices nothing; for everybody else it closes, or opens.
+    if (hidden) this.#broadcast({ type: 'listing.remove', id: row.id }, uuid);
+    else this.#broadcast({ type: 'listing.upsert', listing: this.#listing(row.id, false) }, uuid);
   }
 
   // --- WebSocket: GET /v1/party/<activity>/ws, forwarded with the caller's uuid.
@@ -124,87 +268,170 @@ export class PartyLobby extends DurableObject {
     if (request.headers.get('upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
     const uuid = request.headers.get('x-sbu-uuid');
     if (!uuid) return new Response('missing caller', { status: 400 });
+    this.#expire();
+    if (!(await this.#spend(uuid, 'socket')) || this.ctx.getWebSockets().length >= MAX_SOCKETS) {
+      return Response.json({ error: 'too_many_connections' }, { status: 429 });
+    }
+    // The oldest goes, not the new one: after a lost connection the old socket can look open for a while.
+    const own = this.ctx.getWebSockets(uuid).sort((a, b) => untilOf(a) - untilOf(b));
+    for (const ws of own.slice(0, Math.max(0, own.length - SOCKETS_PER_PLAYER + 1))) close(ws, 4000, 'replaced');
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     // Tagged with the uuid so join requests reach only the leader's sockets.
     this.ctx.acceptWebSocket(server, [uuid]);
-    this.#expire();
-    server.send(JSON.stringify({ type: 'snapshot', listings: this.#rows('SELECT * FROM listings ORDER BY created') }));
+    const until = Date.now() + SOCKET_TTL_MS;
+    server.serializeAttachment({ until });
+    server.send(JSON.stringify({ type: 'snapshot', listings: this.#visible(uuid) }));
+    await this.#wakeBy(until);
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  async webSocketMessage() {
-    // Clients only listen; writes go through the HTTP API so they are checked in one place.
+  async webSocketMessage(ws) {
+    // Clients only listen; writes go through the HTTP API so they are checked in one place. Every
+    // message wakes this object and costs money, so a client that talks is cut off.
+    close(ws, 1008, 'listen only');
   }
 
   async webSocketClose(ws, code) {
-    try {
-      ws.close(code === 1005 ? 1000 : code, 'bye');
-    } catch {
-      // already closed
-    }
+    close(ws, code === 1005 ? 1000 : code, 'bye');
   }
 
   async alarm() {
     this.#expire();
-    await this.#schedule();
+    const t = Date.now();
+    let next = Infinity;
+    for (const ws of this.ctx.getWebSockets()) {
+      const until = untilOf(ws);
+      if (until <= t) close(ws, 4001, 'connect again');
+      else next = Math.min(next, until);
+    }
+    await this.#schedule(next);
   }
 
   // --- internals
 
-  #rows(sql, ...args) {
-    return [...this.sql.exec(sql, ...args)].map(toListing);
+  #column(table, name, type) {
+    if (!this.#one('SELECT 1 AS x FROM pragma_table_info(?) WHERE name = ?', table, name)) {
+      this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+    }
   }
 
   #one(sql, ...args) {
     return [...this.sql.exec(sql, ...args)][0];
   }
 
-  #listing(id) {
-    return this.#rows('SELECT * FROM listings WHERE id = ?', id)[0];
+  #listing(id, full) {
+    return toListing(this.#one('SELECT * FROM listings WHERE id = ?', id), full);
+  }
+
+  #visible(viewer) {
+    return [...this.sql.exec('SELECT * FROM listings WHERE hidden = 0 OR leader_uuid = ? ORDER BY created', viewer)]
+      .map((row) => toListing(row, row.leader_uuid === viewer));
+  }
+
+  /** Counts a call against the player's limit for this minute. False when it is used up. */
+  async #spend(uuid, kind) {
+    const t = Date.now();
+    const row = this.#one('SELECT used, until FROM budget WHERE uuid = ? AND kind = ?', uuid, kind);
+    const open = row && row.until > t;
+    if (open && row.used >= PER_MINUTE[kind]) return false;
+    const until = open ? row.until : t + MINUTE;
+    this.sql.exec(
+      'INSERT INTO budget (uuid, kind, used, until) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO UPDATE SET used = ?3, until = ?4',
+      uuid, kind, open ? row.used + 1 : 1, until,
+    );
+    // Counters hold a uuid, so they are cleaned up too; there is no hurry.
+    if (!open) await this.#wakeBy(until + 10 * MINUTE);
+    return true;
   }
 
   #delete(id) {
+    const row = this.#one('SELECT * FROM listings WHERE id = ?', id);
+    if (!row) return;
+    this.sql.exec(
+      'INSERT OR REPLACE INTO ended (id, leader_uuid, leader_name, tier, note, earlier, until) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      row.id, row.leader_uuid, row.leader_name, row.tier, row.note, row.earlier, Date.now() + ENDED_TTL_MS,
+    );
     this.sql.exec('DELETE FROM listings WHERE id = ?', id);
     this.sql.exec('DELETE FROM requests WHERE listing_id = ?', id);
-    this.#broadcast({ type: 'listing.remove', id });
+    const message = { type: 'listing.remove', id };
+    if (row.hidden) this.#send(row.leader_uuid, message);
+    else this.#broadcast(message);
   }
 
   #expire() {
-    const expired = [...this.sql.exec('SELECT id FROM listings WHERE expires <= ?', Date.now())];
+    const t = Date.now();
+    const expired = [...this.sql.exec('SELECT id FROM listings WHERE expires <= ?', t)];
     for (const { id } of expired) this.#delete(id);
+    this.sql.exec("DELETE FROM requests WHERE state != 'accepted' AND at <= ?", t - REQUEST_TTL_MS);
+    this.sql.exec('DELETE FROM ended WHERE until <= ?', t);
+    this.sql.exec('DELETE FROM budget WHERE until <= ?', t);
   }
 
-  async #schedule() {
-    const next = this.#one('SELECT MIN(expires) AS t FROM listings').t;
-    if (next == null) await this.ctx.storage.deleteAlarm();
-    else await this.ctx.storage.setAlarm(next);
+  /** Wakes the object when the next thing runs out. Without anything left there is no alarm at all. */
+  async #schedule(sockets = Infinity) {
+    const { t } = this.#one(`SELECT MIN(t) AS t FROM (
+      SELECT MIN(expires) AS t FROM listings
+      UNION ALL SELECT MIN(until) FROM ended
+      UNION ALL SELECT MIN(until) + ${10 * MINUTE} FROM budget)`);
+    const next = Math.min(t ?? Infinity, sockets);
+    if (next !== Infinity) await this.#wakeBy(next);
   }
 
-  #broadcast(message) {
+  /** Only ever moves the alarm forward: it reschedules itself for whatever is left when it fires. */
+  async #wakeBy(t) {
+    const set = await this.ctx.storage.getAlarm();
+    if (set === null || set > t) await this.ctx.storage.setAlarm(t);
+  }
+
+  /** Sends a listing to everybody who may see it. Returns it as the leader sees it. */
+  #announce(id) {
+    const row = this.#one('SELECT * FROM listings WHERE id = ?', id);
+    const listing = toListing(row, true);
+    this.#send(row.leader_uuid, { type: 'listing.upsert', listing });
+    if (!row.hidden) this.#broadcast({ type: 'listing.upsert', listing: toListing(row, false) }, row.leader_uuid);
+    return listing;
+  }
+
+  /** To every open screen, except those of the player `but`. */
+  #broadcast(message, but) {
     const text = JSON.stringify(message);
     for (const ws of this.ctx.getWebSockets()) {
-      try {
-        ws.send(text);
-      } catch {
-        // closing socket
-      }
+      if (but === undefined || !this.ctx.getTags(ws).includes(but)) send(ws, text);
     }
   }
 
   #send(uuid, message) {
     const text = JSON.stringify(message);
-    for (const ws of this.ctx.getWebSockets(uuid)) {
-      try {
-        ws.send(text);
-      } catch {
-        // closing socket
-      }
-    }
+    for (const ws of this.ctx.getWebSockets(uuid)) send(ws, text);
+  }
+
+  #disconnect(uuid) {
+    for (const ws of this.ctx.getWebSockets(uuid)) close(ws, 4001, 'signed out');
   }
 }
 
-function toListing(r) {
+const untilOf = (ws) => ws.deserializeAttachment()?.until ?? 0;
+
+function send(ws, text) {
+  try {
+    ws.send(text);
+  } catch {
+    // closing socket
+  }
+}
+
+function close(ws, code, reason) {
+  try {
+    ws.close(code, reason);
+  } catch {
+    // already closed
+  }
+}
+
+/** `full` adds the voice channel and its invite: for the leader and accepted players only. */
+function toListing(r, full) {
+  const voice = r.voice ? JSON.parse(r.voice) : null;
   return {
     id: r.id,
     leaderUuid: r.leader_uuid,
@@ -214,7 +441,7 @@ function toListing(r) {
     tags: JSON.parse(r.tags),
     requirements: JSON.parse(r.requirements),
     note: r.note,
-    voice: r.voice ? JSON.parse(r.voice) : null,
+    voice: full ? voice : voice?.channelId ? { enabled: true } : null,
     created: r.created,
     expires: r.expires,
   };

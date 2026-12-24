@@ -5,7 +5,7 @@ import { FLAG_BANNED, FLAG_SHADOW } from './auth.js';
 import { cosmetic } from './catalogue.js';
 import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http.js';
 
-function requireAdmin(request, env) {
+export function requireAdmin(request, env) {
   const header = request.headers.get('authorization') ?? '';
   const expected = env.ADMIN_TOKEN?.trim();
   if (!expected || !header.startsWith('Bearer ') || !safeEqual(header.slice(7).trim(), expected)) {
@@ -15,7 +15,7 @@ function requireAdmin(request, env) {
   return actor;
 }
 
-function audit(env, actor, action, target, detail) {
+export function audit(env, actor, action, target, detail) {
   return env.DB.prepare('INSERT INTO audit_log (actor, action, target, detail, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(
     actor,
     action,

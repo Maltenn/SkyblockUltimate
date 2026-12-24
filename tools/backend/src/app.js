@@ -5,9 +5,11 @@ import * as admin from './admin.js';
 import * as auth from './auth.js';
 import * as cosmetics from './cosmetics.js';
 import { HttpError, errorResponse, json } from './http.js';
+import * as moderation from './moderation.js';
 import * as party from './party.js';
 import * as progress from './progress.js';
 import { refreshQuests } from './datarepo.js';
+import { cleanReports, report } from './reports.js';
 import { releaseExpired } from './voice.js';
 
 export const API_VERSION = 1;
@@ -37,13 +39,20 @@ const ROUTES = [
   ['PATCH', /^\/v1\/party\/([a-z]+)\/listings\/mine$/, party.update],
   ['DELETE', /^\/v1\/party\/([a-z]+)\/listings\/mine$/, party.remove],
   ['GET', /^\/v1\/party\/([a-z]+)\/listings\/mine\/requests$/, party.requests],
+  ['POST', /^\/v1\/party\/([a-z]+)\/listings\/mine\/requests\/([^/]+)\/accept$/, party.accept],
   ['POST', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/join$/, party.join],
+  ['DELETE', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/join$/, party.withdraw],
+  ['GET', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/voice$/, party.voiceChannel],
+  ['POST', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/report$/, report],
   ['GET', /^\/v1\/party\/([a-z]+)\/ws$/, party.socket],
   ['POST', /^\/v1\/admin\/unlocks$/, admin.grant],
   ['DELETE', /^\/v1\/admin\/unlocks$/, admin.revoke],
   ['POST', /^\/v1\/admin\/flags$/, admin.setFlags],
   ['PUT', /^\/v1\/admin\/voice-channels$/, admin.setVoiceChannels],
   ['GET', /^\/v1\/admin\/audit$/, admin.auditLog],
+  ['GET', /^\/v1\/admin\/reports$/, moderation.reports],
+  ['POST', /^\/v1\/admin\/reports\/(\d{1,15})\/close$/, moderation.closeReport],
+  ['DELETE', /^\/v1\/admin\/party\/([a-z]+)\/listings\/([0-9a-f]+)$/, moderation.removeListing],
 ];
 
 export async function handle(request, env) {
@@ -85,6 +94,7 @@ export async function housekeeping(env, at = Date.now()) {
     env.DB.prepare('DELETE FROM audit_log WHERE at < ?1').bind(at - 2 * 365 * 24 * 60 * 60 * 1000),
   ]);
   await releaseExpired(env);
+  await cleanReports(env, at);
   try {
     await refreshQuests(env);
   } catch (e) {
