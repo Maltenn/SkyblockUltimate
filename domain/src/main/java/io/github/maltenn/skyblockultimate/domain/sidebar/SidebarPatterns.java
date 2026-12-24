@@ -72,6 +72,14 @@ public final class SidebarPatterns {
             "sidebar.copper",
             "(?:Brass|Copper): (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
             "Brass: 260", "Copper: 3,416", "Copper: 3,436 (+20)");
+    /**
+     * Source: live recordings 2026-12-14; SkyHanni CurrencyApi.kt; VERIFIED. SkyHanni notes that Hypixel shortens
+     * the number while Sowdust comes in: such a line stays unread, the exact one follows.
+     */
+    public static final TextPattern SOWDUST = TextPattern.of(
+            "sidebar.sowdust",
+            "Sowdust: (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
+            "Sowdust: 116,235,794", "Sowdust: 287,461", "Sowdust: 30,210,307");
     /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern MOTES = TextPattern.of(
             "sidebar.motes",
@@ -115,6 +123,6 @@ public final class SidebarPatterns {
                 "SkyHanni HypixelLocationApi.kt onScoreboardTitle (suffix only)");
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
-                PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);
+                PURSE, BITS, COPPER, SOWDUST, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);
     }
 }

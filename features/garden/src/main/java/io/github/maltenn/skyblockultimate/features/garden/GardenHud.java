@@ -238,6 +238,7 @@ public final class GardenHud implements Feature {
 
     private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
         values.get(GardenLevel.ROW).ifPresent(text -> lines.add(Ui.value(text)));
+        Sowdust.rows(values, lines);
         GardenStereo.row(values, lines);
         values.get(Mantid.STACKS).filter(n -> n > 0).ifPresent(n -> {
             long seconds = values.get(Mantid.NEXT).orElse(0L);

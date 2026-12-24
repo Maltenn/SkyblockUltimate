@@ -39,14 +39,14 @@ source in use, never `auto`. Without an NPC price a crop or drop is **Unpriced**
 | `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Expiry notice and ping, one return summary, lead warnings if switched on |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
-| `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
+| `garden.visitors` | `Visitors 3  next 4m 12s`, `Visitors 5 · full`. The tab list says when it is full: SkyMart raises the queue from 5 to 10 | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
 | `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Low supply by default, loss and cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Notice with the crops `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
-`garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
+`garden.visitor_names`, `garden.visitor_queue_full`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
 `garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
 `garden.contest_starts_in` (seconds), `garden.crop`, `garden.crops_per_second` (tenths),
 `garden.crops_per_hour`, `garden.coins_per_hour`, `garden.crop_icon`, `garden.price_source`
@@ -1521,6 +1521,24 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), pest-count fortune penalty or kill counting.
+
+## Sowdust pace (`garden.sowdust`)
+
+Garden details show your Sowdust and what an hour of farming adds, once a minute of farming
+has been measured. Set **Save up to** (`garden.sowdust.goal`, such as `2.5m`) for a Garden Chip
+upgrade to see what is left and how long it takes. One line and a ping tell you when you have
+it (`garden.sowdust.goal_alert`), once, and never for a balance you already had.
+
+The sidebar gives the balance (`skyblock.sowdust`). SkyHanni notes that Hypixel shortens the number
+while Sowdust comes in, so only exact numbers count and the pace is gain over farmed time between
+two of them. Time without farming, Greenhouse harvests and purchases stay out of the pace.
+Farmed time comes from `garden.farming`: without that feature there is no pace.
+
+Values: `garden.sowdust_per_hour`, `garden.sowdust_session`, `garden.sowdust_goal_left`,
+`garden.sowdust_goal_seconds`. Trigger: `garden.sowdust_goal` (`goal`, `balance`).
+
+**Not verified yet:** how the line looks while farming, and the Manage Chips menu. Its title and
+`Level 7/10` line are known from Skyblocker, the price of the next level is not, so the goal is yours to type.
 
 ## Garden level and Stereo Harmony
 

@@ -63,7 +63,7 @@ public final class Names {
             "drop.last_item", "Last rare drop", "drop.session_count", "Rare drops this session",
             "slayer.boss", "Slayer boss", "slayer.kills_left", "Kills to the slayer boss", "slayer.bosses_session", "Slayer bosses this session",
             "dungeon.score", "Dungeon score", "dungeon.secrets_found", "Secrets found",
-            "garden.pests", "Pests", "garden.visitors", "Garden visitors", "skyblock.brass", "Brass",
+            "garden.pests", "Pests", "garden.visitors", "Garden visitors", "skyblock.brass", "Brass", "skyblock.sowdust", "Sowdust",
             "mining.commissions_done", "Commissions done", "mining.forge_ready", "Forge items ready",
             "quiver.arrows", "Arrows", "inventory.empty_slots", "Free inventory slots", "party.size", "Party size",
             "mayor.name", "Mayor", "connection.ping", "Ping", "connection.tps", "Server TPS");
