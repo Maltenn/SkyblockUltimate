@@ -602,7 +602,8 @@ Each type uses Rough equivalents (1 Rough, 80 per Flawed, 6,400 per Fine, 512,00
 so moving stacks or crafting leaves income unchanged. A sack withdrawal offsets inventory income
 in either order within 60 seconds. Deposits cancel against recent inventory losses. Selling alone
 never reduces earnings. Matching uses quantities by gem, so unrelated movements of the same gem
-inside that minute can look like transfers. Travel keeps session counts and clears local history.
+inside that minute can look like transfers. Gems that come out of a menu (Bazaar, Ender Chest, backpack, sack)
+are never counted: what is new in the first inventory reading after one was bought or taken out, not mined. Travel keeps session counts and clears local history.
 
 Under `mining.gem_profit`, `price_source` defaults to `auto`: Bazaar instant sell, or NPC where only
 [NPC prices count](prices.md#item-values-pricesvaluation). Choose `insta_sell`, `sell_order` (instant buy
