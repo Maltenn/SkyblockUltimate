@@ -117,9 +117,9 @@ class AreaPlacesTest {
     void leadsFromTheFirstDayOnThreeIslands() {
         run("forest");
         assertEquals("Forest", target());
-        assertTrue(run("").startsWith("To Forest · "), run(""));
+        assertTrue(run("near").startsWith("To Forest · "), run("near"));
         // A known way has a real length, everything else a ~.
-        assertFalse(run("").contains("~"), run(""));
+        assertFalse(run("near").contains("~"), run("near"));
         arrive("mining_3", "Dwarven Village", at("dwarven_mines", "Dwarven Village", 0));
         assertEquals("", target());
         run("royal mines");
@@ -314,17 +314,17 @@ class AreaPlacesTest {
     void withoutKnownWaysTheStraightLineCounts() {
         settings.set(Setting.toggle("world.walked_paths.enabled", true), false);
         game.kernel().features().refresh();
-        assertTrue(run("").matches("[^~]+ ~\\d+ m .*"), run(""));
+        assertTrue(run("near").matches("[^~]+ ~\\d+ m .*"), run("near"));
         run("jacob");
         assertEquals("Jacob", target());
-        assertTrue(run("").matches("To Jacob · ~\\d+ m · .*"), run(""));
+        assertTrue(run("near").matches("To Jacob · ~\\d+ m · .*"), run("near"));
     }
 
     @Test
     void ownIslandAndGardenKnowNothing() {
         for (String mode : List.of("dynamic", "garden")) {
             arrive(mode, "None", new Vec3(0, 70, 0));
-            assertEquals("No areas known here yet. Walk through them once.", run(""));
+            assertEquals("No areas known here yet. Walk through them once.", run("near"));
             assertEquals(List.of("area off", "area forget "), game.services().modCommands().suggest("area "));
             assertEquals("Jacob is on another island · /warp hub", run("jacob"));
         }

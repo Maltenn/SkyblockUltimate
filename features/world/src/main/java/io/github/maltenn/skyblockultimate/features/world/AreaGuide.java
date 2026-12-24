@@ -2,12 +2,14 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
@@ -45,6 +47,9 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     static final Id NEW_POINT = Id.of("world.area_learned");
     static final Id GUIDE = Id.of("world.area_guide");
 
+    /** Another feature asks for the line to a place of this island. */
+    static final Id LEAD = Id.of("world.area_lead");
+
     private record Wish(Goal goal, long expires) {}
     private static final class Memory { Wish wish; }
     private static final AcrossWarps<Memory> MEMORY = new AcrossWarps<>(Memory::new);
@@ -66,7 +71,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
     private ValuePublisher<Long> known, distance;
     private ValuePublisher<String> target, nearest;
     private Subscription marker;
-    private Subscription sampling;
+    private Subscription sampling, screen;
     private FeatureContext context;
     private String island, mode, saved, closest;
     private Goal goal;
@@ -113,7 +118,13 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             release();
         }));
         context.own(context.service(ModCommands.class).add(context.featureId(), "area", this));
+        context.on(FeatureKeyPressed.class, key -> {
+            if (key.feature().equals(context.featureId())) open();
+        });
+        context.own(triggers.listen(LEAD, data -> leadTo(new Goal(island, Kind.valueOf((String) data.get("kind")),
+                (String) data.get("name"), (boolean) data.get("own")), (String) data.get("source"))));
         context.own(() -> {
+            closeList();
             release();
             save();
         });
@@ -290,6 +301,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
             boolean twin = other.kind() == Kind.NPC && names.stream().anyMatch(other::same);
             names.add(twin ? other.name() + " (npc)" : other.name());
         }
+        if (!key.isEmpty()) names.add("near");
         names.add("off");
         names.add("forget ");
         return names;
@@ -311,7 +323,7 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         var parts = new ArrayList<String>();
         if (goal != null) {
             var to = reach.to(feet, destination);
-            parts.add("To " + goal.name() + " · " + metres(to));
+            parts.add("To " + goal.name() + " · " + AreaReach.metres(to));
         }
         parts.addAll(nearest(near(search, goals, feet, true), feet, SHOWN));
         var npcs = nearest(near(search, goals, feet, false), feet, NPCS);
@@ -330,23 +342,25 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         }
         return rows.stream().limit(shown).map(row -> {
             Point p = row.to.point();
-            return row.goal.name() + " " + metres(row.to) + " "
+            return row.goal.name() + " " + AreaReach.metres(row.to) + " "
                     + IncomingShares.compass(p.x() + .5 - feet.x(), p.z() + .5 - feet.z());
         }).toList();
     }
 
-    /** With a ~ where no way is known: the straight line, so the walk is probably longer. */
-    private static String metres(Reach to) { return (to.walked() ? "" : "~") + Math.round(to.length()) + " m"; }
-
     @Override
     public String run(String input) {
+        if (input.isEmpty()) {
+            // Let the chat finish closing before the screen opens.
+            context.scheduler().after(1, this::open);
+            return "";
+        }
         memory.wish = null;
         if (input.equalsIgnoreCase("off") || input.equalsIgnoreCase("stop")) {
             if (goal == null) return "No area line";
             triggers.fire(GuideLine.COMMAND, Map.of("text", "off"));
             return "";
         }
-        if (input.isEmpty()) return list(position());
+        if (input.equalsIgnoreCase("near")) return list(position());
         if (input.regionMatches(true, 0, "forget ", 0, 7)) return forget(input.substring(7).strip());
         String here = current();
         if (AreaSampler.allowed(island, here) && AreaAtlas.fold(here).equals(AreaAtlas.fold(input)))
@@ -357,13 +371,52 @@ public final class AreaGuide implements Feature, ModCommands.Command {
         if (found.isEmpty()) found = look(search, AreaSearch.Query.of(input));
         if (found.isEmpty()) throw unknown(search, input);
         if (found.size() > 1) throw ambiguous(found);
-        Goal next = found.getFirst();
+        return go(found.getFirst(), "command");
+    }
+
+    /** Starts the line, or names the warp to another island. Says what the player has to know. */
+    private String go(Goal next, String source) {
+        String here = current();
+        var search = search();
         if (!next.island().equals(island)) return elsewhere(search, next);
         if (next.is(here)) return "You are in " + next.name();
         requireLine();
         Vec3 feet = position();
-        guide(next, new AreaReach(paths).best(feet, search.points(next), DOORS), feet, false, "command");
-        return search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
+        guide(next, new AreaReach(paths).best(feet, search.points(next), DOORS), feet, false, source);
+        return source.equals("command") && search.twin(next) ? "This is the area. For the NPC: /sbu area " + next.name() + " (npc)" : "";
+    }
+
+    /** The list as a screen. Without one, as before the first world, there is nothing to show it on. */
+    private void open() {
+        if (screen != null) return;
+        Vec3 feet = player.feet().orElse(null);
+        if (feet == null) {
+            alerts.chat("Position unknown, try again");
+            return;
+        }
+        var list = new AreaList(search(), new AreaReach(paths), island, current(), feet, goal != null, new AreaList.Host() {
+            @Override public void lead(Goal next) { leadTo(next, "list"); }
+            @Override public void end() { triggers.fire(GuideLine.COMMAND, Map.of("text", "off")); }
+            @Override public void close() { closeList(); }
+            @Override public void closed() { screen = null; }
+        });
+        context.service(ClientMenus.class).open(context.featureId(), list).ifPresent(handle -> screen = handle);
+    }
+
+    private void closeList() {
+        if (screen != null) screen.close();
+        screen = null;
+    }
+
+    private void leadTo(Goal next, String source) {
+        String text;
+        try {
+            memory.wish = null;
+            text = go(next, source);
+        } catch (IllegalArgumentException wrong) {
+            text = wrong.getMessage();
+        }
+        if (!text.isEmpty()) alerts.chat(text);
     }
 
     /** This island first, then all others together. */

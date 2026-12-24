@@ -225,4 +225,69 @@ class RiftGuideTest {
         assertFalse(game.hud().widgets().contains(CARD));
         assertTrue(values.get(TOTAL).isEmpty());
     }
+
+    @Test
+    void anObjectiveIsSentOnlyWhereItSaysSo() {
+        assertEquals("Roy", RiftGuidePlaces.find("Talk to Roy", List.of()).orElseThrow().name());
+        assertEquals("Roy", RiftGuidePlaces.find("A lonely man", List.of("Speak with", "Roy in the Black Lagoon.")).orElseThrow().name());
+        assertEquals("Wizard Tower", RiftGuidePlaces.find("Visit the Wizard Tower", List.of()).orElseThrow().name());
+        assertEquals("Stillgore Château", RiftGuidePlaces.find("Enter Stillgore Chateau!", List.of()).orElseThrow().name());
+        assertEquals("The Prince", RiftGuidePlaces.find("Find the Prince", List.of()).orElseThrow().name());
+        assertEquals("Bacte", RiftGuidePlaces.find("Defeat Bacte", List.of()).orElseThrow().name());
+        for (String none : List.of("Visit the Wizard", "Roy", "Roy's favour", "Talk to Roy's dog", "Press the Button",
+                "Find a Mole", "Find deer", "Talk to Royal", "Talk to Roy and visit Village Plaza",
+                "Talk to Detective Amog", "Talk to Ubik Von Neumann", "Earn 500 Motes"))
+            assertTrue(RiftGuidePlaces.find(none, List.of()).isEmpty(), none);
+    }
+
+    @Test
+    void aClickLeadsToAnOpenObjective() {
+        game.services().setPlayerPosition(new io.github.maltenn.skyblockultimate.api.world.PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.Vec3> feet() {
+                return Optional.of(new io.github.maltenn.skyblockultimate.api.world.Vec3(-50, 122, 72));
+            }
+        });
+        area("Wizard Tower");
+        var menu = open("Rift Guide ➜ First Steps", slot(1, "✔ Talk to Reed", "Completed!"),
+                slot(2, "Talk to Roy", "✗ Not yet complete"), slot(3, "Talk to Tel Kar", "✗ Not yet complete"),
+                slot(4, "Visit the Wizard Tower", "✗ Not yet complete"), slot(5, "Earn Motes", "✗ Not yet complete"));
+        String panel = panel(menu).toString();
+        assertTrue(panel.contains("Roy") && panel.contains("Tel Kar"), panel);
+        assertFalse(panel.contains("Reed") || panel.contains("Wizard Tower") || panel.contains("Motes"), panel);
+        assertTrue(panel.indexOf("Tel Kar") < panel.indexOf("Roy"), "nearest first: " + panel);
+        var target = ValueKey.of("world.area_target", String.class);
+        click(menu, 1);
+        assertEquals("Roy", values.get(target).orElseThrow());
+        assertTrue(panel(menu).toString().contains("On the way"));
+        settings.set(PLACES, false);
+        assertFalse(panel(menu).toString().contains("Click for the way"));
+        settings.set(PLACES, true);
+        // A warp ends the line and the list.
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(values.get(target).isEmpty());
+        game.warp("mini3C", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        menu = open("Rift Guide ➜ First Steps", slot(2, "Earn Motes", "✗ Not yet complete"));
+        assertFalse(panel(menu).toString().contains("Click for the way"));
+        assertTrue(values.get(target).isEmpty());
+    }
+
+    private String panel(Menu menu) {
+        var panels = game.services().menuPanels();
+        panels.refresh();
+        var size = panels.update(new io.github.maltenn.skyblockultimate.api.item.MenuContents(Optional.of(menu), List.of()),
+                io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN,
+                new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer()));
+        var canvas = new TextCanvas((int) size.width() + 1, (int) size.height() + 1);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    /** Presses the line of the list with this number. */
+    private void click(Menu menu, int line) {
+        panel(menu);
+        var seen = new java.util.LinkedHashSet<io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        for (int y = 0; y < 200; y++) game.services().menuPanels().partAt(20, y).ifPresent(seen::add);
+        List.copyOf(seen).get(line).local().orElseThrow().run();
+    }
 }

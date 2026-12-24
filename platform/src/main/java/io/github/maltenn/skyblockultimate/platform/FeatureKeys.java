@@ -17,7 +17,8 @@ import org.slf4j.LoggerFactory;
 /** Keys that show or hide something of one feature. Each is unbound until the player picks one. */
 final class FeatureKeys {
     /** Key name under {@code key.skyblockultimate.} and the feature it belongs to. */
-    private static final Map<String, Id> KEYS = Map.of("plot_borders", Id.of("garden.plots"));
+    private static final Map<String, Id> KEYS = Map.of("plot_borders", Id.of("garden.plots"),
+            "area_list", Id.of("world.areas"));
 
     private final Map<KeyMapping, Id> keys = new LinkedHashMap<>();
     /** These switch something on and off, so a held key that the keyboard repeats must count once. */

@@ -41,9 +41,14 @@ PLACES = {
     "THE_END": {"Arrow Shop": None, "Draconic Altar": None, "End Shop": None, "End Spire": None, "Ender Altar": None},
     "THE_FARMING_ISLANDS": {"Crop Analyzer": None, "Hidden Laboratory": None, "Jon's House": None},
     "THE_PARK": {"The Harp": None},
-    "THE_RIFT": {"Cake House": None, "Ender Chest": None, "Vermin Bin": None},
+    "THE_RIFT": {"Bacte": None, "Beanstalk Sprout": None, "Cake House": None, "Dark Cauldron": None, "Ender Chest": None,
+                 "Leech Supreme": None, "Photon Island": None, "The 7th Sin": None, "The Baba Yaga": None, "The Bankster": None,
+                 "THe Gill-Man": "The Gill-Man", "The Gooey": None, "The Intruder": None, "The Prince": None, "Vermin Bin": None,
+                 "Windmill": None},
     "TORRHUS_CANYON": {"Mega Tree": None, "Safari Essence Shop": None, "Starborn Temple": None, "Torrhus Beacon": None},
 }
+# What such a place is tagged with: one mob has a place of its own only where it is listed above.
+PLACE_TAGS = {"poi", "rift_eye", "grind_mobs"}
 # The lift operators are people, whichever tag they got.
 LIFT = "Lift Operator ("
 KINDS = ("area", "inside", "npc", "place")
@@ -106,7 +111,7 @@ def convert(file, nodes):
             kind = "area" if "area" in tags else "inside"
         elif "npc" in tags or text.startswith(LIFT):
             kind = NOT_NPCS.get(text, "npc")
-        elif "poi" in tags and text in PLACES.get(file, {}):
+        elif PLACE_TAGS & tags and text in PLACES.get(file, {}):
             kind = "place"
             wanted.pop(text, None)
             text = PLACES[file][text] or text
