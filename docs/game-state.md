@@ -1238,7 +1238,13 @@ same replayable fact for zero-health bodies. A missing body with a matching mark
 one `api.world.MobDied` with the last id, name, max health and tag lines. Without a marker,
 the last tag must show zero health or at most 5% of a known maximum within 16 blocks.
 Loose tags, a lost tag on a still-visible body and clearing the world don't count.
-`hitByPlayerRecently` is false when attribution is unavailable, as it is today.
+`hitByPlayerRecently` is true when the player left-clicked that body within the last 50 reads,
+about ten seconds (#1358). It was always false before.
+
+`api.world.KillCredited` tells the player's own kills, once each. Proof `HIT` arrives with the
+`MobDied`. Proof `COMBAT_XP` covers bows and abilities: Combat XP is on the action bar one read
+before the death to three reads after it, the mob was within 48 blocks and no other visible
+player stood closer. Count kills with this event. `MobDied` is every death in sight.
 
 The Bruiser filter and Summoning Eye drop still need recordings.
 The End mode `combat_3` also needs a live recording.

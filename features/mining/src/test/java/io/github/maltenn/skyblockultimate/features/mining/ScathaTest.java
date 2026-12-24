@@ -177,6 +177,18 @@ class ScathaTest {
     }
 
     @Test
+    void aWormYouHitCountsThroughTheRealReader() {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("mining.scatha"));
+        for (int id : List.of(1, 2)) {
+            mob(id, "[Lv10] Scatha 1,000/1,000❤");
+            if (id == 1) game.session().mobs().attacked(id);
+            game.accept(new Facts.Entities("Me", 0, 0, 0, List.of(
+                    new SeenEntity(id, SeenEntity.DEAD, null, 3, 0, 0, 0, 0))));
+        }
+        assertEquals(1, tracker.total("scatha_kills"));
+    }
+
+    @Test
     void gates() {
         island(MiningTab.DWARVEN_MINES);
         var spawned = listen("worm_spawned");

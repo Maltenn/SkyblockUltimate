@@ -27,12 +27,12 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.util.Locale;
 import java.util.Map;
 
-/** Nearby deaths are estimates. Only the player's own rare drop line ends a streak. */
+/** Counts the player's own kills. Only the player's own rare drop line ends a streak. */
 @RegisterFeature(id = "combat.zealots", islands = {"combat_3"})
 public final class Zealots implements Feature {
     static final Id TRACKER = Id.of("zealots");
@@ -102,7 +102,8 @@ public final class Zealots implements Feature {
         context.scheduler().every(20, refresh);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> refresh.run()));
         context.own(context.service(Mobs.class).need());
-        context.on(MobDied.class, death -> {
+        context.on(KillCredited.class, kill -> {
+            var death = kill.death();
             if (!NAME.compiled().matcher(death.name()).matches()
                     && death.lines().stream().noneMatch(NAME.compiled().asMatchPredicate())) {
                 return;

@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -66,6 +67,7 @@ public final class WorldSignals implements Particles {
     private final Kernel kernel;
     private final ItemBridge items;
     private final BooleanSupplier active;
+    private final IntConsumer attacked;
     private final Map<String, Integer> notes = new HashMap<>();
     private boolean soundFailed;
     private final SoundQuietRegistry quietRules = new SoundQuietRegistry();
@@ -107,18 +109,21 @@ public final class WorldSignals implements Particles {
         }
     }
 
-    WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active) {
+    WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active, IntConsumer attacked) {
         this.kernel = kernel;
         this.items = items;
         this.active = active;
+        this.attacked = attacked;
         current = this;
         try {
             AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
                 try {
-                    if (!attackFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
-                            && kernel.events().hasSubscribers(EntityAttacked.class)) {
-                        var feet = new Vec3(entity.getX(), entity.getY(), entity.getZ());
-                        kernel.events().post(new EntityAttacked(entity.getId(), feet, System.currentTimeMillis()));
+                    if (!attackFailed && player == Minecraft.getInstance().player && active.getAsBoolean()) {
+                        attacked.accept(entity.getId());
+                        if (kernel.events().hasSubscribers(EntityAttacked.class)) {
+                            var feet = new Vec3(entity.getX(), entity.getY(), entity.getZ());
+                            kernel.events().post(new EntityAttacked(entity.getId(), feet, System.currentTimeMillis()));
+                        }
                     }
                 } catch (RuntimeException | LinkageError error) {
                     attackFailed = true;

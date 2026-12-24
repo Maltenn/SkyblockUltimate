@@ -461,7 +461,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         visibleBlocks = new ClientVisibleBlocks();
         services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);
-        WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
+        WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock(),
+                id -> session.mobs().attacked(id));
         services.setParticles(signals);
         services.setSounds(signals.sounds());
         services.setBlockChanges(signals.blockChanges());
