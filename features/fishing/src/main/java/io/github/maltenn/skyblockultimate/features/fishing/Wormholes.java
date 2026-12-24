@@ -63,8 +63,8 @@ public final class Wormholes implements Feature {
     private WormholeMarkers markers;
     private WormholeRead read;
     private HotspotSpots learned;
-    private List<Vec3> history;
-    private String key;
+    private List<Vec3> history, listed;
+    private String island, key;
     private boolean rod;
     private Vec3 hook, player;
     private long fishingUntil, baselineUntil, inside, last, lastInside;
@@ -90,7 +90,10 @@ public final class Wormholes implements Feature {
         ctx.own((Subscription) this::stop);
         for (var setting : List.of(RING, FILL, HIDE_PARTICLES, LABEL, HUD, CLOSED_LINE, LEARN, SEEN_SPOTS)) {
             settings.get(setting);
-            ctx.own(settings.onChange(setting, ignored -> publish()));
+            ctx.own(settings.onChange(setting, ignored -> {
+                places();
+                publish();
+            }));
         }
         reset();
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> held()));
@@ -107,14 +110,21 @@ public final class Wormholes implements Feature {
 
     private void load() {
         learned = HotspotSpots.decode(tracker.label(key).orElse(""));
-        history = learned.centres();
+        places();
         publish();
+    }
+
+    /** The places that come with the mod only show with the player's own, and are never learned. */
+    private void places() {
+        history = learned.centres();
+        listed = settings.get(SEEN_SPOTS) ? FishingPlaces.unseen(FishingPlaces.WORMHOLE, island, history) : List.of();
     }
 
     private void reset() {
         stop();
         baselineUntil = clock.millis() + 5_000;
-        key = "spots." + Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        key = "spots." + island;
         load();
         held();
     }
@@ -194,7 +204,7 @@ public final class Wormholes implements Feature {
         if (settings.get(LEARN)) {
             learned.learn(p);
             tracker.setLabel(key, learned.encode());
-            history = learned.centres();
+            places();
         }
         if (s.confirmedAt >= baselineUntil)
             triggers.fire(SEEN, Map.of("x", p.x(), "y", p.y(), "z", p.z(), "distance", metres(s)));
@@ -233,7 +243,7 @@ public final class Wormholes implements Feature {
         inside = target == null ? 0 : target.id;
         markers.draw(read, inside, settings.get(RING), settings.get(LABEL), player,
                 settings.get(FILL), settings.get(HIDE_PARTICLES),
-                settings.get(SEEN_SPOTS) ? history : List.of());
+                settings.get(SEEN_SPOTS) ? history : List.of(), listed);
         if (nearest == null) {
             count.clear();
             distance.clear();

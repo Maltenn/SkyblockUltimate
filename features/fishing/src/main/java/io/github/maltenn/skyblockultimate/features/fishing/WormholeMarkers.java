@@ -20,7 +20,7 @@ final class WormholeMarkers {
     }
 
     void draw(WormholeRead read, long inside, boolean ring, boolean label, Vec3 player,
-              boolean fill, boolean hide, List<Vec3> history) {
+              boolean fill, boolean hide, List<Vec3> history, List<Vec3> listed) {
         if (ring || label) {
             for (var s : read.spots) if (s.confirmed) {
                 next.add(new Mark(s.centre, ring ? s.radius : 0, s.id == inside ? GREEN : PURPLE,
@@ -28,10 +28,15 @@ final class WormholeMarkers {
             }
         }
         if (player != null) {
-            for (Vec3 p : history) if (player.distanceTo(p) <= 64 && !liveNear(read, p))
-                next.add(new Mark(p, 0, GREY, "Wormhole seen here", false, false));
+            quiet(read, player, history, "Wormhole seen here");
+            quiet(read, player, listed, "Wormhole may open");
         }
         publish();
+    }
+
+    private void quiet(WormholeRead read, Vec3 player, List<Vec3> places, String label) {
+        for (Vec3 p : places) if (player.distanceTo(p) <= 64 && !liveNear(read, p))
+            next.add(new Mark(p, 0, GREY, label, false, false));
     }
 
     private boolean liveNear(WormholeRead read, Vec3 point) {

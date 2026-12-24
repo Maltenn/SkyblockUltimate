@@ -8038,10 +8038,29 @@ Radar guesses, labels alone and fallback radii hide nothing. Radar flames stay v
 
 Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
 destination. Within 15 blocks a live tag wins, then a location you have seen on this
-island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
-use the radar again or wait 90 seconds to clear it. No click changes or chat output.
+island. Otherwise the beam stays at the estimate and says it is a guess.
+Approach within 10 blocks, find the live spot, use the radar again or wait 90 seconds
+to clear it. No click changes or chat output.
 The local tracker stores up to 64 positions per island, merging sightings within
 6 blocks. It uses only your own sightings.
+
+**Places from the first visit.** `data/fishing/fishing_places.csv` holds 107 hotspot
+places on eight islands and 39 wormhole places on two, from SkyHanni-REPO (MIT), built
+by `tools/fishing/build_places.py`. There may be more. They are never saved, never
+counted as seen and take none of the 64 places. A place marks where somebody stood, not
+the middle of the spot: the four live hotspots in our Hub recordings of 2026-12-17 were
+each 6 to 8 blocks from one place and 14 or more from the next. So a hotspot place never
+moves the beam, its label or the distance; it only tells the line where to go. `learn`
+off leaves out your own spots, not these places: they were never learned.
+
+**The way there.** With `world.walked_paths` on, a line in the hotspot colour follows
+known ground, dashed where you have not walked yet. For a guess it leads to the nearest
+bundled place within 15 blocks of it, where one can stand, else towards the guess itself.
+Its faint, straight last stretch always points at the beam. It has the same `radar`
+switch, ends with the beam or once you reach the end of known ground, and blocks hide it.
+Where the mapped way ends in a steep fall of more than 4 blocks (some places in the
+Crimson lava), the solid part stops at the ledge above it. Lotus Atoll has no mapped
+ways, so there is only the beam. A line does not mean that the way is free of danger.
 
 Under `fishing.hotspots.`, `enabled`, `markers`, `ring`, `card`, `radar`, `learn`
 and `gone_line` start on. A spot fished within 30 seconds gets one quiet line after
@@ -8067,11 +8086,12 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 - Check dust count 0 and x spread 1, smoke counts 2 and 5, island radii and pet dust.
 - Measure flame count, spacing, duration and landing error against real hotspots.
 - Check lifetime and simultaneous hotspot counts per island. Wiki estimates disagree.
+- The bundled places outside the Hub, and whether the line ends where you can fish.
 
 ### Not in this run
 
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
-shares, pathfinding, dust colour on ParticleSent
+shares, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
 
 ## Fishing wormholes (`fishing.wormholes`)
@@ -8111,7 +8131,11 @@ Under `fishing.wormholes.`, `enabled`, `ring`, `label`, `card` and
 `learn` start on, `closed_line` off. Learning saves each confirmed centre once on this PC per profile,
 network and island, merging nearby sightings and keeping up to 64 places.
 `seen_spots` starts off. Enable it for grey history labels within 64 blocks,
-omitted within 15 blocks of a live wormhole.
+omitted within 15 blocks of a live wormhole. The places that come with the mod (see
+Fishing hotspots) then show as **Wormhole may open**, without the one nearest to each of
+your own places within 10 blocks. They are not learned, whatever `learn` says.
+Following the arrows that Froggles show needs text display entities with their
+rotation, which the api does not offer.
 
 Values under `fishing.wormhole_` are `count`, `distance` (nearest whole metres),
 `in` (absent without body capture) and `card`. Triggers use the same prefix.
@@ -8124,7 +8148,8 @@ and still fires with `closed_line` off.
 Check both islands for disc versus edge particles, range, packet cadence, actual
 radius, confirmation and expiry timing. Check for other Crimson Isle portal packets
 with the same signature, whether bystanders receive the closing line and whether
-spots recur. `/sbu record` can establish chat wording, location, warp timing and
+spots recur. The bundled places are unchecked too: on the Crimson Isle they mark where
+somebody stood, on Lotus Atoll the water's surface. `/sbu record` can establish chat wording, location, warp timing and
 captured bobber positions. FactRecorder uses FactCodec, which has no particle
 packet fact. Compare the overlay with live footage for alignment and use live
 packet observations to validate signatures and timing.

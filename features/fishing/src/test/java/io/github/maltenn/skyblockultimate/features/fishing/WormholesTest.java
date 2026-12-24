@@ -331,7 +331,7 @@ class WormholesTest {
         scan(hook(12, "own"));
         var tracker = game.services().trackers().tracker(Id.of("fishing.wormholes"));
         assertEquals("v1;12,64,0,1", tracker.label("spots.lotus_atoll").orElseThrow());
-        assertEquals(33, shapes().size());
+        assertEquals(33, own().size());
         warp("hub", 1);
         assertEquals(0, watches);
         assertTrue(shapes().isEmpty());
@@ -339,8 +339,8 @@ class WormholesTest {
         hand.set(ROD);
         scan();
         assertEquals(1, watches);
-        assertEquals(1, shapes().size());
-        var label = assertInstanceOf(Shape.Label.class, shapes().getFirst());
+        assertEquals(1, own().size());
+        var label = assertInstanceOf(Shape.Label.class, own().getFirst());
         assertEquals("Wormhole seen here", label.text());
         assertFalse(label.throughWalls());
         spot(12);
@@ -350,7 +350,68 @@ class WormholesTest {
         warp("lotus_atoll", 2);
         hand.set(ROD);
         scan();
-        assertTrue(shapes().isEmpty());
+        assertTrue(own().isEmpty());
         assertTrue(values.get(COUNT).isEmpty());
+    }
+
+    /** Without the places that come with the mod. */
+    private List<Shape> own() {
+        return shapes().stream().filter(s -> !(s instanceof Shape.Label l && l.text().equals("Wormhole may open"))).toList();
+    }
+
+    private List<String> texts() {
+        return shapes().stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).sorted().toList();
+    }
+
+    @Test
+    void listedPlacesShowOnlyWithSeenSpotsAndAwayFromLiveAndOwnOnes() {
+        // Beside two of the listed places in the Crimson Isle, 24 blocks apart. The next one is further than 64.
+        Vec3 pool = new Vec3(-273.5, 100, -753.5), feet = pool.add(3, 0, 0);
+        warp("crimson_isle", 1);
+        hand.set(ROD);
+        var tracker = game.services().trackers().tracker(Id.of("fishing.wormholes"));
+        at(feet);
+        assertTrue(shapes().isEmpty(), "off: nothing, as before");
+        game.kernel().settings().set(SEEN_SPOTS, true);
+        long near = FishingPlaces.of(FishingPlaces.WORMHOLE, "crimson_isle").stream().filter(p -> p.distanceTo(feet) <= 64).count();
+        assertTrue(near > 0);
+        assertEquals(Collections.nCopies((int) near, "Wormhole may open"), texts());
+        assertTrue(shapes().stream().noneMatch(s -> ((Shape.Label) s).throughWalls()));
+        assertTrue(values.get(COUNT).isEmpty());
+        assertTrue(values.get(CARD).isEmpty());
+        assertEquals("", tracker.label("spots.crimson_isle").orElse(""));
+
+        Vec3 own = pool.add(-5, 0, 0);
+        for (int i = 0; i < 9; i++) {
+            now += 150;
+            Vec3 p = own.add(i == 0 ? 0 : i % 2 == 0 ? 2 : -2, 0, 0);
+            game.kernel().events().post(new ParticleSent("minecraft:portal", p, p, 5, .25f, false, now));
+        }
+        at(feet);
+        assertEquals(near, texts().size());
+        assertTrue(texts().contains("Wormhole"));
+        assertEquals(1, values.get(CARD).orElseThrow().learned());
+        now += 4000;
+        game.ticks(2);
+        assertEquals(near, texts().size());
+        assertTrue(texts().contains("Wormhole seen here"), "the own place instead of the listed one");
+        String saved = tracker.label("spots.crimson_isle").orElseThrow();
+        assertEquals(1, saved.chars().filter(c -> c == ';').count());
+
+        warp("crimson_isle", 1);
+        hand.set(ROD);
+        at(feet);
+        assertEquals(near, texts().size());
+        assertTrue(texts().contains("Wormhole seen here"));
+        assertEquals(saved, tracker.label("spots.crimson_isle").orElseThrow());
+        game.kernel().settings().set(SEEN_SPOTS, false);
+        assertTrue(shapes().isEmpty());
+        hand.clear();
+        game.ticks(2);
+        assertEquals(0, watches);
+    }
+
+    private void at(Vec3 feet) {
+        game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of()));
     }
 }

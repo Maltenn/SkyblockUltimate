@@ -4522,6 +4522,7 @@
             "Ring matches the pink particles",
             "Card says In only with the bobber inside",
             "Radar beam points at a real hotspot",
+            "The radar's line leads to a shore near the beam",
             "One small line when your hotspot is gone",
             "No line after the island change",
             "Note the HOTSPOT and bonus tag text"
@@ -4573,6 +4574,7 @@
             "Find a wormhole by its particles",
             "Cast into it, then just outside it",
             "Fish until it closes",
+            "Turn on Mark places I saw before and look around",
             "Warp to the Hub and back"
           ],
           "judge": [
@@ -4580,6 +4582,7 @@
             "Card says In only with the bobber inside",
             "The ring goes away when yours closes",
             "No ring where there is no wormhole",
+            "Wormhole may open labels sit where wormholes open",
             "Nothing is announced after the warp"
           ],
           "features": [
