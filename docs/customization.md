@@ -31,7 +31,7 @@ Hold a SkyBlock item with a UUID. Use `/sbu look` and Tab to see the choices.
 
 | Command | Effect |
 | --- | --- |
-| `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f and &r to reset. |
+| `/sbu look name My &bBlade` | Keep the rarity colour until an explicit colour. Use &0 through &f, `&#FF8800`, a fade such as `&#FF5555-#5555FFMy Blade` and &r to reset. |
 | `/sbu look glint on`, `off` or `normal` | Force the shine, hide it or follow the real item. |
 | `/sbu look model minecraft:diamond` | Show a vanilla item or a drawable SkyBlock catalogue ID. |
 | `/sbu look dye #55AAFF` | Dye leather armor. |
@@ -70,7 +70,9 @@ Use `/sbu replace` on SkyBlock. These rules are private to your Minecraft accoun
 | `remove 1` | Delete a rule. Later rules move up a number. |
 
 Up to 100 rules. Find text is literal, up to 64 UTF-16 units. Replacement text allows
-128, including `&0`–`&f` colours and `&r` to return to the starting style.
+128, including `&0`–`&f` colours, `&#FF8800` for any colour, `&l &o &n &m` for bold, italic, underlined
+and struck text, and `&r` to return to the starting style. Several colours fade over the text that
+follows: `add YourName => &#FF5555-#5555FFYourName` gives your own name a fade that only you see.
 Obfuscation is blocked. See [display protections](everyday.md#text-replacements-everydaytext_replace).
 
 ### Profile viewer

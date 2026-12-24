@@ -187,13 +187,13 @@
           "title": "Private text replacements",
           "where": "Hub",
           "todo": [
-            "Run /sbu replace add Sword => &aBlade",
+            "Run /sbu replace add Sword => &#55FF55-#3366FFBlade",
             "Hover a sword in inventory and the Auction House",
             "Warp and check again. Find its n with /sbu replace list",
             "Use /sbu replace where n chat, then /sbu replace remove n"
           ],
           "judge": [
-            "Green Blade in inventory, even after the warp",
+            "Blade fades green to blue in inventory, also after the warp",
             "Auction titles and mod prices stay unchanged",
             "Chat only restores the inventory name",
             "Copying a changed message gives the original"
@@ -931,7 +931,8 @@
             "One press opens the page it names",
             "Count and page of each item are right",
             "Ages match when you last opened a page",
-            "Rift Storage 1 and 2 are remembered apart"
+            "Rift Storage 1 and 2 are remembered apart",
+            "Items there look as in the menu, not like paper"
           ],
           "features": [
             "item-storage"
