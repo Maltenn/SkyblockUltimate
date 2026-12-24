@@ -84,9 +84,13 @@ final class CollectWatch {
         String skill = gain.getKey();
         double xp = gain.getValue();
         String target = null;
-        for (var entry : removed.entrySet()) {
+        // What gives nothing in this skill leaves the gain to the rest.
+        var giving = new HashMap<>(removed);
+        giving.keySet().removeIf(id -> MinionXpTable.silent(id, skill));
+        if (giving.isEmpty()) giving.putAll(removed);
+        for (var entry : giving.entrySet()) {
             var rate = rates.rate(entry.getKey()).filter(r -> r.skill().equals(skill));
-            if (removed.size() > 1 && rate.isPresent()) {
+            if (giving.size() > 1 && rate.isPresent()) {
                 xp -= entry.getValue() * rate.get().xpPerItem();
             } else {
                 if (target != null) return Optional.empty();

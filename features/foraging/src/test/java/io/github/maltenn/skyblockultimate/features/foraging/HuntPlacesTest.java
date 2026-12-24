@@ -12,6 +12,7 @@ class HuntPlacesTest {
         assertEquals(28, HuntPlaces.of("hideonsun").size());
         assertEquals(8, HuntPlaces.of("honeyhive").size());
         assertEquals(20, HuntPlaces.of("hideyho").size());
+        assertEquals(113, HuntPlaces.of("floor_drops").size());
         assertEquals(List.of(), HuntPlaces.of("birries"));
         assertNotNull(HuntPlaces.class.getResource("/data/foraging/hunt_places.LICENSE.txt"));
     }

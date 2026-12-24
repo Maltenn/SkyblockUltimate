@@ -239,4 +239,50 @@ class VoidHeadsTest {
         assertTrue(values.get(VoidHeads.DPS).isEmpty());
         assertTrue(danger.isEmpty());
     }
+
+    private static SeenEntity known(int id, int x) {
+        return new SeenEntity(id, SeenEntity.HEAD,
+                "texture:eb07594e2df273921a77c101d0bfdfa1115abed5b9b2029eb496ceba9bdbb4b3", x, 64, 0, 0, 0, 300L);
+    }
+
+    @Test
+    void theKnownSkinCountsAndSilencesTheGuess() {
+        read("Me", FRONT);
+        assertEquals(1L, values.get(VoidGlyphs.SKULLS).orElseThrow());
+        read("Me", FRONT, known(20, 2));
+        assertEquals(1L, values.get(VoidGlyphs.SKULLS).orElseThrow());
+        assertEquals(2.0, values.get(VoidGlyphs.SKULL_DISTANCE).orElseThrow());
+        assertTrue(danger.isEmpty());
+        read("Other", known(20, 2), known(21, 1));
+        assertTrue(danger.isEmpty());
+        assertTrue(values.get(VoidHeads.AIM).isEmpty());
+    }
+
+    @Test
+    void aWarpDuringAFightRepeatsNothing() {
+        var skulls = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("slayer.void_skulls"), skulls::add);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));
+        read("Me", known(20, 2), known(21, 1));
+        assertEquals(1, danger.size());
+        int said = game.said().size();
+        now = 5000;
+        game.warp("mini1A", "combat_3", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
+                GameText.of("Voidgloom Seraph IV"), GameText.of("Slay the boss!"))));
+        health(40000);
+        read("Me", known(20, 2), known(21, 1));
+        assertEquals(2L, values.get(VoidGlyphs.SKULLS).orElseThrow());
+        assertEquals(1, danger.size());
+        assertEquals(1, waves.size());
+        assertEquals(1, skulls.size());
+        assertEquals(said, game.said().size(), game.said().toString());
+        // Other heads after it are news again.
+        read("Me");
+        tick(6100);
+        tick(7200);
+        read("Me", known(30, 2), known(31, 1));
+        assertEquals(2, danger.size());
+        assertEquals(2, waves.size());
+    }
 }

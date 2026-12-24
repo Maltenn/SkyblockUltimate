@@ -1266,16 +1266,16 @@ Old lines have unknown age. A failed head hook disables that reader until restar
 Visible timers continue working. The reverse lookup uses the last path segment of the
 base64 skin's `textures.SKIN.url`. For shared skins it prefers the DEPLOYABLE category
 (Overflux shares a texture with the Master Key). The local Hypixel catalogue lists `WARNING_FLARE`,
-`ALERT_FLARE` and `SOS_FLARE` as FIREWORK without skins. Synthetic resolved heads exercise
-the timers, but recognising these in game needs a verified source of placed textures.
+`ALERT_FLARE` and `SOS_FLARE` as FIREWORK without skins, so their heads arrive as `texture:<hash>`. The feature
+knows the three hashes from SkyHanni-REPO (`HeadSkins`, #1321); no live recording of ours has them yet.
 
 Record each placement, walk away and back, and let overlapping tiers expire.
 
 - Check exact spelling, minutes, owner lines and whether orb tags remain visible past 18 blocks.
   Check 18 blocks and 30 s for Radiant and Mana Flux, 18 and 60 s for Overflux, 20 and 60 s
   for Plasmaflux. Orbs and flares currently count independently. Verify stacking.
-- Compare each flare's placed skin with the item list. Check 40 blocks and 180 seconds,
-  including a mid-life join where client age may understate elapsed time.
+- Compare each launched flare's skin with `HeadSkins`, and see whether the head is worn or held. Check 40 blocks from
+  the stand and 180 seconds. A flare met late must say "up to".
 - Measure Umberella, all lanterns and Black Hole from full duration. Meters currently use
   the largest observed timer per kind. Check 30 blocks for Umberella and Mineshaft lanterns
   and the provisional 20 for Black Hole. Confirm Dwarven Lantern (catalogue icon `LANTERN`

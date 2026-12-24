@@ -11,13 +11,19 @@ import java.util.TreeMap;
 import java.util.function.Function;
 
 final class XpRates {
-    /** @param samples collections it was learned from, 0 when worked out from another form of the item */
+    /** Samples of a rate from the bundled table, without the player's boosts. */
+    static final int BASE = -1;
+
+    /** @param samples collections it was learned from, 0 when worked out from another form of the item, or BASE */
     record Rate(String skill, double xpPerItem, int samples) {
         boolean learned() { return samples > 0; }
-    }
-    record Estimate(Map<String, Double> totals, List<String> unknown, boolean derived) {
-        boolean exact() { return unknown.isEmpty() && !derived; }
 
+        boolean base() { return samples == BASE; }
+    }
+
+    /** @param base whether a part of the totals comes from the bundled table */
+    record Estimate(Map<String, Double> totals, List<String> unknown, boolean derived, boolean base) {
+        boolean exact() { return unknown.isEmpty() && !derived && !base; }
 
         double total() {
             return totals.values().stream().mapToDouble(Double::doubleValue).sum();
@@ -41,10 +47,19 @@ final class XpRates {
         if (own != null || rates.isEmpty()) return Optional.ofNullable(own);
         RawForm form = forms.apply(id);
         return rates.entrySet().stream()
+                .filter(e -> !MinionXpTable.silent(id, e.getValue().skill()))
                 .flatMap(e -> form.per(forms.apply(e.getKey())).stream()
-                        .mapToObj(units -> Map.entry(e.getValue().samples(),
-                                new Rate(e.getValue().skill(), units * e.getValue().xpPerItem(), 0))))
+                        .mapToObj(units -> Map.entry(e.getValue().samples(), new Rate(e.getValue().skill(),
+                                worth(id, e.getKey(), units) * e.getValue().xpPerItem(), 0))))
                 .max(Map.Entry.comparingByKey()).map(Map.Entry::getValue);
+    }
+
+    /** How many times the XP of one form another gives: not always as many as the recipe takes. */
+    private static double worth(String id, String learned, double units) {
+        var one = MinionXpTable.find(id);
+        var other = MinionXpTable.find(learned).filter(r -> r.xpPerItem() > 0);
+        return one.isPresent() && other.isPresent() && one.get().skill().equals(other.get().skill())
+                ? one.get().xpPerItem() / other.get().xpPerItem() : units;
     }
 
     boolean learn(String id, String skill, long items, double xp) {
@@ -75,20 +90,28 @@ final class XpRates {
     }
 
     Estimate estimate(Map<String, Long> stored, Function<String, RawForm> forms) {
+        return estimateWith(stored, id -> rate(id, forms));
+    }
+
+    /** An item with a rate of 0 is known to give nothing, so it changes nothing. */
+    static Estimate estimateWith(Map<String, Long> stored, Function<String, Optional<Rate>> rates) {
         var totals = new TreeMap<String, Double>();
         var unknown = new ArrayList<String>();
         boolean derived = false;
+        boolean base = false;
         for (var entry : stored.entrySet()) {
-            Rate rate = rate(entry.getKey(), forms).orElse(null);
+            Rate rate = rates.apply(entry.getKey()).orElse(null);
             if (rate == null) {
                 unknown.add(entry.getKey());
                 continue;
             }
-            derived |= !rate.learned();
+            if (rate.xpPerItem() == 0) continue;
+            derived |= rate.samples() == 0;
+            base |= rate.base();
             totals.merge(rate.skill(), entry.getValue() * rate.xpPerItem(), Double::sum);
         }
         unknown.sort(null);
-        return new Estimate(Map.copyOf(totals), List.copyOf(unknown), derived);
+        return new Estimate(Map.copyOf(totals), List.copyOf(unknown), derived, base);
     }
 
     String label() {

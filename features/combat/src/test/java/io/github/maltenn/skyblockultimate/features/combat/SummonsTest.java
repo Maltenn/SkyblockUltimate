@@ -169,4 +169,32 @@ class SummonsTest {
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Label label && label.text().equals("Soul · [Lv5] Zombie · 200❤")));
     }
+
+    @Test
+    void soulsAreKnownWithoutASpawnMessageAndOwnEntriesStillCount() {
+        var known = new SeenEntity(3, SeenEntity.HEAD,
+                "texture:5af4035ec0dc1691778d5e95840170227eb9e3e2943bea853929ce923c5989ad", 1, 64, 0, 0, 0, 10L);
+        read(tag(1, "[Lv5] Zombie 100/200❤"), new SeenEntity(2, SeenEntity.MOB, "Zombie", 1, 64, 0, 1, 2));
+        read(known);
+        assertTrue(soul("Soul · [Lv5] Zombie · 200❤"));
+        assertEquals(Element.EMPTY, content(values)); // a label in the world, no card
+        var listed = new SeenEntity(4, SeenEntity.HEAD, "texture:abc", 9, 64, 0, 0, 0, 900L);
+        read(known, listed);
+        assertEquals(1L, values.get(SOULS).orElseThrow());
+        settings.set(SOUL_TEXTURES, "ABC, def");
+        read(known, listed);
+        assertEquals(2L, values.get(SOULS).orElseThrow());
+        game.warp("mini1", "hub", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        read(known);
+        assertTrue(soul("Soul"));
+        settings.set(SOUL_LABELS, false);
+        read(known);
+        assertEquals(0L, values.get(SOULS).orElseThrow());
+        assertEquals(List.of(), game.said());
+    }
+
+    private boolean soul(String text) {
+        return game.services().worldShapes().shapes().stream().anyMatch(s ->
+                s instanceof Shape.Label label && label.text().equals(text));
+    }
 }

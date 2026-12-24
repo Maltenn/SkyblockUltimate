@@ -33,6 +33,11 @@ enum DeployableKind {
     final int duration;
     final String item;
 
+    /** A flare has no timer to read: its time is counted from when it appeared. */
+    boolean flare() {
+        return category.equals("flare");
+    }
+
     DeployableKind(String label, String category, int tier, int range, int duration, String item) {
         this.label = label;
         this.category = category;

@@ -1,21 +1,29 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -165,7 +173,7 @@ class DeployablesTest {
     void handoverAndWorldChanges() {
         var expired = listen("expired");
         read(0, tag(1, "Radiant 30s"), tag(2, "Plasmaflux 3s"), head(3, "SOS_FLARE", 1000L));
-        assertEquals("Plasmaflux 3s · SOS Flare 2m 10s", values.get(Deployables.ACTIVE).orElseThrow());
+        assertEquals("Plasmaflux 3s · SOS Flare up to 2m 10s", values.get(Deployables.ACTIVE).orElseThrow());
         assertTrue(values.get(Deployables.SOONEST_SECONDS).isEmpty());
         advance(3);
         assertEquals("Radiant", values.get(Deployables.ORB).orElseThrow());
@@ -185,11 +193,13 @@ class DeployablesTest {
         read(2, head(1, "texture:unknown", null));
         assertTrue(values.get(Deployables.ACTIVE).isEmpty());
         read(2, head(2, "SOS_FLARE", 1000L));
-        assertEquals(130L, values.get(Deployables.FLARE_SECONDS).orElseThrow());
+        // Seen for 50 s by the client, but not by us from its launch: at most 130 s are left.
+        assertEquals("SOS Flare up to 2m 10s", values.get(Deployables.ACTIVE).orElseThrow());
+        assertTrue(values.get(Deployables.FLARE_SECONDS).isEmpty());
         read(2, head(3, "ALERT_FLARE", null));
         advance(8);
         read(2, head(3, "ALERT_FLARE", null), head(4, "RADIANT_POWER_ORB", null));
-        assertEquals("Radiant · Alert Flare 2m 52s+", values.get(Deployables.ACTIVE).orElseThrow());
+        assertEquals("Radiant · Alert Flare up to 2m 52s", values.get(Deployables.ACTIVE).orElseThrow());
         assertTrue(values.get(Deployables.ORB_SECONDS).isEmpty());
     }
 
@@ -245,5 +255,170 @@ class DeployablesTest {
             advance(5);
             assertEquals("trophy_fishing", missing.getLast().get("reason"));
         }
+    }
+
+    private static final String WARNING = "22e2bf6c1ec330247927ba63479e5872ac66b06903c86c82b52dac9f1c971458";
+    private static final String ALERT = "9d2bf9864720d87fd06b84efa80b795c48ed539b16523c3b1f1990b40c003f6b";
+    private static final String SOS = "c0062cc98ebda72a6a4b89783adcef2815b483a01d73ea87b3df76072a89d13b";
+
+    /** A flare's stand as the client reports it: a skin we know, no item, no name. */
+    private static SeenEntity flare(int id, String skin, double x, long ageTicks) {
+        return new SeenEntity(id, SeenEntity.HEAD, "texture:" + skin, x, 64, 0, 0, 0, ageTicks);
+    }
+
+    private void click(String item) {
+        game.kernel().events().post(new ItemUsed(new SkyblockItem(item, Optional.empty(), item, List.of(), 1,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of()), new Vec3(0, 65.62, 0), new Vec3(0, 1, 0), now.toEpochMilli()));
+    }
+
+    /** Standing still for a while, so that a stand appearing now really is new. */
+    private void settle() {
+        read(0);
+        advance(4);
+        read(0);
+    }
+
+    private String hud() {
+        game.hud().setExpanded(true);
+        var canvas = new TextCanvas(200, 100);
+        game.hud().frame(canvas, new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return canvas.toString();
+    }
+
+    private String active() {
+        return values.get(Deployables.ACTIVE).orElse("");
+    }
+
+    @Test
+    void ownFlareFromLaunchToEnd() {
+        var placed = listen("placed");
+        var expiring = listen("expiring");
+        var expired = listen("expired");
+        settle();
+        click("SOS_FLARE");
+        advance(1);
+        read(0, flare(7, SOS, 6, 0));
+        assertEquals("SOS Flare 3m 0s", active());
+        assertEquals("SOS Flare", values.get(Deployables.FLARE).orElseThrow());
+        assertEquals(180L, values.get(Deployables.FLARE_SECONDS).orElseThrow());
+        assertEquals(180L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(true, placed.getFirst().get("own"));
+        assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("flare"));
+        advance(169);
+        read(0, flare(7, SOS, 6, 169 * 20));
+        assertEquals(11L, values.get(Deployables.FLARE_SECONDS).orElseThrow());
+        assertTrue(expiring.isEmpty());
+        advance(1);
+        assertEquals(List.of("title SOS Flare ends in 10s", "sound WARNING"), game.alerts());
+        advance(10);
+        assertEquals("", active());
+        read(0);
+        assertEquals(1, placed.size());
+        assertEquals(1, expiring.size());
+        assertEquals(1, expired.size());
+    }
+
+    @Test
+    void aFlareMetLateNeverClaimsAnExactTime() {
+        var placed = listen("placed");
+        var expiring = listen("expiring");
+        settings.set(Deployables.WARN_OTHERS, true);
+        // Joined beside it.
+        read(0, flare(7, SOS, 2, 0));
+        assertEquals("SOS Flare up to 3m 0s", active());
+        assertTrue(values.get(Deployables.FLARE_SECONDS).isEmpty());
+        assertTrue(hud().contains("up to 3m 0s left"), hud());
+        // Teleported to it, and walked up to it.
+        advance(5);
+        read(200);
+        advance(5);
+        read(200, flare(8, ALERT, 160, 0));
+        read(230, flare(9, ALERT, 231, 0));
+        assertEquals("Alert Flare up to 3m 0s", active());
+        advance(1);
+        read(230, flare(9, ALERT, 231, 0));
+        assertEquals("Alert Flare up to 2m 59s", active());
+        advance(175);
+        read(230, flare(9, ALERT, 231, 176 * 20));
+        assertEquals("Alert Flare up to 4s", active());
+        assertTrue(placed.isEmpty());
+        assertTrue(expiring.isEmpty());
+        assertEquals(List.of(), game.alerts());
+    }
+
+    @Test
+    void walkingAwayAndBackKeepsTheKnownEnd() {
+        settle();
+        read(0, flare(7, ALERT, 10, 0));
+        advance(60);
+        for (int x = 0; x >= -50; x -= 5) {
+            read(x, x >= -35 ? new SeenEntity[] {flare(7, ALERT, 10, 1200)} : new SeenEntity[0]);
+        }
+        // Somebody else's flare out of range takes no room.
+        advance(3);
+        assertFalse(hud().contains("Deployables"), hud());
+        assertEquals(List.of(), lines);
+        read(-20, flare(7, ALERT, 10, 0));
+        assertEquals("Alert Flare 1m 57s", active());
+    }
+
+    @Test
+    void aBetterFlareTakesOverAndOwnRangeWarnsOnce() {
+        settle();
+        click("WARNING_FLARE");
+        read(0, flare(7, WARNING, 1, 0));
+        advance(1);
+        read(0, flare(7, WARNING, 1, 20), flare(8, SOS, 12, 0));
+        assertEquals("SOS Flare 3m 0s", active());
+        assertTrue(values.get(Deployables.SOONEST_SECONDS).isEmpty()); // the SOS is not ours
+        assertTrue(hud().contains("Warning Flare covered by SOS Flare"), hud());
+        read(0, flare(7, WARNING, 1, 40));
+        assertEquals("Warning Flare 2m 59s", active());
+        for (int x = 0; x >= -45; x -= 5) read(x, flare(7, WARNING, 1, 40));
+        assertEquals("Warning Flare", values.get(Deployables.OUT_OF_RANGE).orElseThrow());
+        advance(2);
+        read(-45, flare(7, WARNING, 1, 80));
+        advance(5);
+        assertEquals(List.of("Out of Warning Flare range"), lines);
+        assertTrue(hud().contains("out of range"));
+    }
+
+    @Test
+    void twoPlayersWithTheSameFlare() {
+        settle();
+        // A neighbour launches right beside us: not ours, and nothing to remind us of later.
+        read(0, flare(7, SOS, 1, 0));
+        assertTrue(values.get(Deployables.SOONEST_SECONDS).isEmpty());
+        assertEquals(0, game.services().trackers().tracker(Deployables.TRACKER).total("flare"));
+        advance(60);
+        click("SOS_FLARE");
+        read(0, flare(7, SOS, 1, 1200), flare(8, SOS, 3, 0));
+        assertEquals("SOS Flare 3m 0s", active());
+        assertEquals(180L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertFalse(hud().contains("covered"), hud());
+        // One click claims one flare.
+        read(0, flare(8, SOS, 3, 0), flare(9, SOS, 3, 0));
+        assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("flare"));
+    }
+
+    @Test
+    void aFlareIsNoNewsAfterAWarp() {
+        var placed = listen("placed");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));
+        settle();
+        click("ALERT_FLARE");
+        read(0, flare(7, ALERT, 1, 0));
+        advance(172);
+        assertEquals(1, placed.size());
+        assertEquals(2, game.alerts().size());
+        game.warp("mini1", "hub", "Apple", "691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals("", active());
+        read(0, flare(7, ALERT, 1, 0));
+        assertEquals("Alert Flare up to 3m 0s", active());
+        advance(7);
+        assertEquals(1, placed.size());
+        assertEquals(2, game.alerts().size());
+        assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("flare"));
     }
 }

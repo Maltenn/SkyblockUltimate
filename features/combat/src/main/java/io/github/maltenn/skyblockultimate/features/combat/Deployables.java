@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.features.combat.DeployableScan.Seen;
@@ -75,6 +76,7 @@ public final class Deployables implements Feature {
     private final Map<DeployableKind, Long> durations = new EnumMap<>(DeployableKind.class);
     private final Map<String, Instant> pending = new LinkedHashMap<>();
     private final Map<String, Instant> reminded = new HashMap<>();
+    private final LaunchWatch launches = new LaunchWatch();
     private Mobs mobs;
     private DeployableScan scan;
     private SkyblockState state;
@@ -121,6 +123,7 @@ public final class Deployables implements Feature {
         soonestSeconds = context.own(values.publish(SOONEST_SECONDS));
         outOfRange = context.own(values.publish(OUT_OF_RANGE));
         context.on(MobsUpdated.class, this::read);
+        context.on(ItemUsed.class, use -> launches.used(use.item().id(), clock.instant()));
         context.on(GameContextChanged.class, event -> {
             reset();
             if (Islands.id(event.current().island().orElse("")).equals("glacite_mineshafts")) {
@@ -155,6 +158,7 @@ public final class Deployables implements Feature {
     private void reset() {
         instances.clear();
         pending.clear();
+        launches.reset();
         boss = false;
         refresh(clock.instant());
     }
@@ -171,7 +175,8 @@ public final class Deployables implements Feature {
             scan = new DeployableScan(timer, owner);
         }
         boolean hadInstances = !instances.isEmpty();
-        var stands = scan.read(mobs.nameTags(), mobs.heads(), mobs.player().get(), now);
+        launches.player(mobs.player().get(), now);
+        var stands = scan.read(mobs.nameTags(), mobs.heads(), mobs.heldHeads(), mobs.player().get(), now);
         if (hadInstances || !stands.isEmpty()) follow(stands, now, event.self());
         boolean up = mobs.ownBoss().isPresent();
         if (up && !boss) {
@@ -197,7 +202,8 @@ public final class Deployables implements Feature {
             if (instance == null || instance.kind != kind) {
                 instance = new Instance(seen, now, self);
                 instances.put(seen.id(), instance);
-                if (instance.seconds(now) != 0) {
+                // One that was already burning is no news, also when a warp shows it again.
+                if (instance.seconds(now) != 0 && !instance.estimated) {
                     instance.announce("placed", instance.seconds(now));
                 }
             } else {
@@ -230,6 +236,8 @@ public final class Deployables implements Feature {
     private final class Instance {
         final DeployableKind kind;
         final boolean appearedNear;
+        /** A flare that burned before we saw it: {@link #end} is the latest it can end. */
+        final boolean estimated;
         boolean learned;
         boolean identified;
         boolean own;
@@ -245,6 +253,15 @@ public final class Deployables implements Feature {
         Instance(Seen first, Instant now, String self) {
             kind = first.kind();
             appearedNear = first.distance() <= 4;
+            if (kind.flare()) {
+                // A neighbour's launch looks the same as yours, so only your own click makes it yours.
+                own = launches.claim(kind, first.distance(), now);
+                identified = true;
+                estimated = !own && (first.estimated()
+                        || !launches.saw(first.end().minusSeconds(kind.duration), first.distance()));
+            } else {
+                estimated = false;
+            }
             observe(first, now, self);
             expired = seconds(now) == 0;
         }
@@ -268,9 +285,14 @@ public final class Deployables implements Feature {
         void update(Seen next, Instant now) {
             seen = next;
             // Repeated snapshots of the same whole second must not keep pushing expiry back.
-            if (next.end() != null) {
+            if (kind.flare()) {
+                // The client's age starts over when the stand comes back into view: keep the first reading.
+                if (end == null) {
+                    end = next.end();
+                }
+            } else if (next.end() != null) {
                 long reported = Duration.between(now, next.end()).getSeconds();
-                if (lastRead != reported && (!next.estimated() || end == null)) {
+                if (lastRead != reported) {
                     end = next.end();
                 }
                 lastRead = reported;
@@ -304,7 +326,7 @@ public final class Deployables implements Feature {
         }
 
         void check(Instant now, long seconds, long threshold) {
-            if (!warned && seconds > 0 && seconds <= threshold && (own || settings.get(WARN_OTHERS))) {
+            if (!warned && !estimated && seconds > 0 && seconds <= threshold && (own || settings.get(WARN_OTHERS))) {
                 warned = true;
                 announce("expiring", seconds);
                 String text = kind.label + " ends in " + seconds + "s";
@@ -336,7 +358,7 @@ public final class Deployables implements Feature {
                 instance.expire();
             }
             if (!instance.expired && instance.seen.inRange()) {
-                winners.merge(instance.kind.category, instance, (a, b) -> a.kind.tier >= b.kind.tier ? a : b);
+                winners.merge(instance.kind.category, instance, Deployables::stronger);
             }
         }
         var rows = new ArrayList<Row>();
@@ -350,10 +372,10 @@ public final class Deployables implements Feature {
             if (winner != null) {
                 winner.selected = true;
                 long seconds = winner.seconds(now);
-                if (winner.own && seconds >= 0) {
+                if (winner.own && seconds >= 0 && !winner.estimated) {
                     soonest = Math.min(soonest, seconds);
                 }
-                String time = time(seconds, winner.seen.estimated());
+                String time = time(seconds, winner.estimated);
                 summary.add(winner.kind.label + (time.isEmpty() ? "" : " " + time));
                 Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : winner.own ? Tone.ACCENT : Tone.NEUTRAL;
                 rows.add(new Row(winner.kind, time, fraction(winner, seconds), tone));
@@ -369,9 +391,15 @@ public final class Deployables implements Feature {
                 if (instance.own && instance.outside != null) {
                     outside = instance.kind.label;
                 }
-                rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
+                // A flare burns for minutes: somebody else's is no news once you have walked away.
+                if (instance.own || !instance.kind.flare()) {
+                    rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
+                }
             } else if (!instance.selected && settings.get(SHOW_COVERED)) {
-                hints.add(instance.kind.label + " covered by " + winners.get(instance.kind.category).kind.label);
+                var winner = winners.get(instance.kind.category).kind;
+                if (instance.kind != winner || !winner.flare()) {
+                    hints.add(instance.kind.label + " covered by " + winner.label);
+                }
             }
         }
         publish(orb, orbSeconds, winners.get("orb"), now);
@@ -391,11 +419,26 @@ public final class Deployables implements Feature {
         });
     }
 
+    /** Of two equal flares the row follows yours, then the one whose time is known, then the one that lasts. */
+    private static Instance stronger(Instance a, Instance b) {
+        if (a.kind != b.kind || !a.kind.flare()) {
+            return a.kind.tier >= b.kind.tier ? a : b;
+        }
+        if (a.own != b.own) {
+            return a.own ? a : b;
+        }
+        if (a.estimated != b.estimated) {
+            return a.estimated ? b : a;
+        }
+        return b.end.isAfter(a.end) ? b : a;
+    }
+
     private static void publish(ValuePublisher<String> name, ValuePublisher<Long> time, Instance winner, Instant now) {
         if (name != null) {
             set(name, winner == null ? null : winner.kind.label);
         }
-        set(time, winner == null || winner.seconds(now) < 0 ? null : winner.seconds(now));
+        // A number cannot say "at most", so an estimate gives none.
+        set(time, winner == null || winner.estimated || winner.seconds(now) < 0 ? null : winner.seconds(now));
     }
 
     private static <T> void set(ValuePublisher<T> publisher, T value) {
@@ -429,14 +472,14 @@ public final class Deployables implements Feature {
     }
 
     private static float fraction(Instance instance, long seconds) {
-        return seconds < 0 ? -1 : Math.min(1f, (float) seconds / instance.duration());
+        return seconds < 0 || instance.estimated ? -1 : Math.min(1f, (float) seconds / instance.duration());
     }
 
     private static String time(long seconds, boolean estimated) {
         if (seconds < 0) {
             return "";
         }
-        return (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s" + (estimated ? "+" : "");
+        return (estimated ? "up to " : "") + (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
     }
 
     private record Row(DeployableKind kind, String time, float fraction, Tone tone) {}

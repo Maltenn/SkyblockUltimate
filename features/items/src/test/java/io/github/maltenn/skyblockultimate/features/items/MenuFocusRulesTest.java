@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -63,7 +66,7 @@ class MenuFocusRulesTest {
 
     @Test
     void booksAndShardsFollowTheirBazaarProduct() {
-        var market = new MenuFocus.Market(new FixedPrices().bazaar("ENCHANTMENT_SHARPNESS_5", 2, 1));
+        var market = new MenuFocus.Market(new FixedPrices().bazaar("ENCHANTMENT_SHARPNESS_5", 2, 1), null);
         var loaded = new MenuFocusRules.PriceFacts() {
             @Override public boolean loaded() { return true; }
             @Override public boolean product(String id) { return market.product(id); }
@@ -124,7 +127,7 @@ class MenuFocusRulesTest {
     void npcShopsKnowWhatTheyBuyAndWhatIsWorthMore() {
         var prices = new FixedPrices().name("JUNK", "Junk").name("RELIC", "Relic").npc("JUNK", 2)
                 .name("ROD", "Blaze Rod").npc("ROD", 10).bazaar("ROD", 500, 400);
-        var facts = new MenuFocus.Market(prices);
+        var facts = new MenuFocus.Market(prices, null);
         var shop = MenuFocusRules.Group.NPC_SHOP;
         assertTrue(reason(named("JUNK", "Junk", 1), shop, facts).isEmpty());
         assertEquals(Optional.of(NPC_REFUSES), reason(named("RELIC", "Relic", 1), shop, facts));
@@ -185,10 +188,66 @@ class MenuFocusRulesTest {
         assertEquals(Optional.of(NO_RIFT), in(MenuFocusRules.Group.RIFT_CHEST, sword));
         assertTrue(in(MenuFocusRules.Group.STORAGE, sword).isEmpty());
         assertEquals(Optional.of(MENU), in(MenuFocusRules.Group.STORAGE, item("SKYBLOCK_MENU", "")));
-        var motes = new MenuFocus.Market(new FixedPrices().name("LARVA", "Larva").name("HEMO", "Hemovibe").motes("HEMO", 50));
+        var motes = new MenuFocus.Market(new FixedPrices().name("LARVA", "Larva").name("HEMO", "Hemovibe").motes("HEMO", 50), null);
         assertTrue(reason(item("HEMO", ""), MenuFocusRules.Group.MOTES, motes).isEmpty());
         assertEquals(Optional.of(NO_MOTES), reason(item("LARVA", ""), MenuFocusRules.Group.MOTES, motes));
         assertTrue(reason(item("NEW", ""), MenuFocusRules.Group.MOTES, motes).isEmpty());
+    }
+
+    @Test
+    void menusRefuseSingleItems() {
+        var bags = List.of("BASKET_OF_SEEDS", "BUILDERS_RULER", "BUILDERS_WAND", "NETHER_WART_POUCH",
+                "NEW_YEAR_CAKE_BAG", "TRICK_OR_TREAT_BAG");
+        for (String id : bags) assertEquals(Optional.of(STORAGE_REFUSED), in(MenuFocusRules.Group.STORAGE, item(id, "")));
+        for (String id : List.of("BUILDERS_WAND", "CAT_TALISMAN", "CHEETAH_TALISMAN", "LYNX_TALISMAN",
+                "PERSONAL_DELETOR_4000", "PERSONAL_DELETOR_7000")) {
+            assertEquals(Optional.of(TRADE_REFUSED), in(MenuFocusRules.Group.TRADE, item(id, "")), id);
+        }
+        for (String id : List.of("BASKET_OF_SEEDS", "INFINIDIRT_WAND", "NETHER_WART_POUCH", "PRISMAPUMP",
+                "CAT_TALISMAN", "CHEETAH_TALISMAN", "LYNX_TALISMAN", "PERSONAL_DELETOR_5000", "PERSONAL_DELETOR_6000")) {
+            assertEquals(Optional.of(AUCTION_REFUSED), reason(item(id, ""), MenuFocusRules.Group.AUCTION, OFFLINE), id);
+        }
+        // Each list belongs to its own menu.
+        assertTrue(in(MenuFocusRules.Group.AUCTION, item("BUILDERS_WAND", "")).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.TRADE, item("PRISMAPUMP", "")).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.STORAGE, item("CAT_TALISMAN", "")).isEmpty());
+        // Reforged and recombobulated, the name differs and the id does not.
+        var reforged = new SkyblockItem("CAT_TALISMAN", Optional.empty(), "Itchy Cat Talisman", List.of(), 1,
+                Optional.of(Rarity.RARE), "ACCESSORY", true, Optional.of("itchy"), 0, 0, false, Map.of(), Map.of(),
+                List.of(), Optional.empty(), Map.of());
+        assertEquals(Optional.of(TRADE_REFUSED), in(MenuFocusRules.Group.TRADE, reforged));
+        // Lookalikes stay bright.
+        for (var like : List.of(named("NEW_YEAR_CAKE", "New Year Cake", 1), named("PERSONAL_COMPACTOR_4000",
+                "Personal Compactor 4000", 1), named("X", "Builder's Wand", 1), named("X", "Cat Talisman", 1))) {
+            for (var group : List.of(MenuFocusRules.Group.STORAGE, MenuFocusRules.Group.TRADE, MenuFocusRules.Group.AUCTION)) {
+                assertTrue(in(group, like).isEmpty(), like.name());
+            }
+        }
+    }
+
+    @Test
+    void salvageTakesWhatEitherListNames() {
+        var salvage = MenuFocusRules.Group.SALVAGE;
+        var facts = new MenuFocus.Market(new FixedPrices(), new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public List<UpgradeCost> salvages(String id) {
+                return id.equals("CLAW_FOSSIL") ? List.of(new UpgradeCost(UpgradeCost.Kind.ESSENCE, "FOSSIL", 25)) : List.of();
+            }
+        });
+        // No type on the rarity line, which alone would mean a material.
+        assertTrue(reason(gear("EARTH_SHARD", "", Map.of()), salvage, facts).isEmpty());
+        assertTrue(reason(gear("CLAW_FOSSIL", "", Map.of()), salvage, facts).isEmpty());
+        assertEquals(Optional.of(NON_GEAR), reason(gear("IRON_INGOT", "", Map.of()), salvage, facts));
+        var reforged = new SkyblockItem("SNOW_SUIT_HELMET", Optional.empty(), "Fierce Snow Suit Helmet", List.of(), 1,
+                Optional.of(Rarity.EPIC), "", false, Optional.of("fierce"), 5, 0, false, Map.of(), Map.of(),
+                List.of(), Optional.empty(), Map.of());
+        assertTrue(reason(reforged, salvage, facts).isEmpty());
+        // On neither list, but Kuudra armor can be salvaged: unknown stays bright.
+        assertTrue(reason(gear("CRIMSON_HELMET", "HELMET", Map.of()), salvage, facts).isEmpty());
+        assertEquals(Optional.of(DONATED_SALVAGE),
+                reason(gear("ARACK", "SWORD", Map.of("donated_museum", 1)), salvage, facts));
     }
 
     @Test

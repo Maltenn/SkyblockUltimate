@@ -1187,6 +1187,7 @@
             "Open the Sack of Sacks with more than one page of sacks",
             "Note the exact title of page 2",
             "Open an NPC shop, Salvage, a bag, Stats & Equipment",
+            "Open the Ender Chest with a Builder's Wand or a bag",
             "If you can: Attribute Fusion, Rift shops, Research Center",
             "Hover a dimmed item"
           ],
@@ -1727,13 +1728,15 @@
             "Check the Minions widget in Tab",
             "Open a minion and hover its next upgrade",
             "Hover a locked storage slot and open Crafted Minions",
-            "Open a storage chest beside a minion, then the minion again"
+            "Open a storage chest beside a minion, then the minion again",
+            "Open a minion you never collected, note its XP, collect it"
           ],
           "judge": [
             "Counts, status and tiers match",
             "Action time and storage match lore",
             "The minion's Chest row matches the chest",
-            "Slot cost and cheapest upgrades look right"
+            "Slot cost and cheapest upgrades look right",
+            "XP marked base is near what you got without boosts"
           ],
           "features": [
             "qol-minion",
@@ -3433,6 +3436,27 @@
           "optional": true
         },
         {
+          "id": "flares",
+          "title": "Flares",
+          "todo": [
+            "Launch a Warning, Alert or SOS Flare",
+            "Walk 45 blocks away and back",
+            "Warp away and back while it burns"
+          ],
+          "judge": [
+            "Card names the right flare, 3 minutes",
+            "One line when you leave its range",
+            "After the warp it says up to, and nothing twice"
+          ],
+          "features": [
+            "combat-deployables"
+          ],
+          "enable": [
+            "combat.deployables"
+          ],
+          "optional": true
+        },
+        {
           "id": "area_bosses",
           "title": "Area boss timers",
           "where": "Spider's Den, Arachne's Sanctuary",
@@ -3566,7 +3590,8 @@
           ],
           "judge": [
             "Hit shield count is right",
-            "Glyph, heads, laser warned"
+            "Glyph, heads, laser warned",
+            "Every Nukekubi head is counted, nothing else"
           ],
           "features": [
             "slayer-void-hits",
@@ -3859,7 +3884,7 @@
             "One low-health line, before death",
             "Death names the summon; despawn shows no death",
             "Soul label names the mob that died",
-            "Note the soul head texture from /sbu record"
+            "Every soul has a label, nothing else"
           ],
           "features": [
             "combat-summons"
@@ -5969,7 +5994,8 @@
           "where": "Critter Safari, then Galatea and Torrhus Canyon",
           "todo": [
             "Walk until a Floor Drop sparkles on the ground",
-            "Look at it from behind a wall, then pick it up"
+            "Look at it from behind a wall, then pick it up",
+            "On the Safari follow the line to two places"
           ],
           "judge": [
             "A box sits on the drop block, hidden behind walls",
@@ -5977,7 +6003,9 @@
             "No box where no drop is (other green sparkles)",
             "Box stays while the drop lies there quietly",
             "Note how often it sparkles and how long it lies",
-            "Check the pickup line (foraging.shards.floor)"
+            "Check the pickup line (foraging.shards.floor)",
+            "No line before the first pickup",
+            "Note whether drops lie at the named places"
           ],
           "features": [
             "forage-floor-drop"
@@ -6029,6 +6057,7 @@
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
+            "The line to the next place can be walked",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],

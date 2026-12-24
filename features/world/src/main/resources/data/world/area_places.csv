@@ -4,7 +4,7 @@
 # Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.
 # Signs of one border are one entrance; notes, colour codes and one typing error are gone. Where the mapper stood, at
 # foot height: beside an NPC, just inside an area.
-# Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (not confirmed that everyone gets the same map).
+# Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (names not looked through yet).
 island,kind,name,places
 hub,area,Coal Mine,-56 71 -127;-41 72 -198;-9 74 -126;26 79 -181
 hub,area,Combat Settlement,-44 69 -84
