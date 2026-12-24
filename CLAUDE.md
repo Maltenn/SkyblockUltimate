@@ -170,6 +170,8 @@ Read the last one before picking up anything the other side started.
 - **Batch #1336 (2026-12-24):** your click or the owner line decides whose deployable it is, and one guide line at a time: a guide that draws a line waits
   while `world.guide_line_active` is true (`Lead.pause` keeps its round, its marks stay). `/sbu area safari bell` is a round (`EACH` in `AreaPlaces`).
   Before a constant or an owner is guessed, look in the live recordings: they settled both here.
+- **Batch #1343 (2026-12-24):** every guide that draws a ground line waits for the one the player asked for (`OtherLines` in its module); only a way out of danger may stay.
+  Income features default to a price source `auto`, which follows `prices.valuation` (NPC on Ironman). A saved source wins, no NPC price means unknown, and market costs are left out there.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
