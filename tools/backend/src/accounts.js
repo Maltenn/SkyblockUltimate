@@ -4,9 +4,12 @@ import { ACTIVITIES } from './activities.js';
 import { FLAG_BANNED, FLAG_BOARD_OPT_IN, FLAG_SHADOW, requireSession } from './auth.js';
 import { HttpError, json, normalizeUuid, now, readJson } from './http.js';
 import { forgetEverywhere } from './party.js';
+import { exportReports } from './reports.js';
 
 /** More than any real account has; stops a client from filling the table. */
 const MAX_PROFILES = 12;
+const PURCHASE_KEPT =
+  'If you bought the client, deleting your account keeps that purchase record (your UUID, the order reference and its dates), so you do not lose what you paid for.';
 const GAME_MODES = new Set(['normal', 'ironman', 'stranded', 'bingo']);
 
 /**
@@ -121,15 +124,16 @@ async function openListings(env, uuid) {
 export async function exportData(request, env) {
   const account = await requireSession(request, env);
   const one = (sql) => env.DB.prepare(sql).bind(account.uuid);
-  const [acc, profiles, unlocks, equipped, quests, history] = await env.DB.batch([
+  const [acc, profiles, unlocks, equipped, quests, history, purchases] = await env.DB.batch([
     one('SELECT uuid, name, created, last_seen, flags FROM accounts WHERE uuid = ?1'),
     one('SELECT profile_id, cute_name, game_mode, created, last_seen FROM profiles WHERE uuid = ?1'),
     one('SELECT cosmetic_id, source, at FROM unlocks WHERE uuid = ?1'),
     one('SELECT slot, cosmetic_id FROM equipped WHERE uuid = ?1'),
     one('SELECT profile_id, quest_id, via, at FROM quest_done WHERE uuid = ?1'),
     one("SELECT action, detail, at FROM audit_log WHERE target = ?1 AND action LIKE 'unlock.%' ORDER BY id"),
+    one('SELECT order_ref, granted, revoked, changed FROM client_access WHERE uuid = ?1'),
   ]);
-  const partyListings = await openListings(env, account.uuid);
+  const [partyListings, reports] = await Promise.all([openListings(env, account.uuid), exportReports(env, account.uuid)]);
   const a = acc.results[0];
   return json({
     exported: now(),
@@ -145,10 +149,15 @@ export async function exportData(request, env) {
     equipped: equipped.results,
     quests: quests.results,
     unlockHistory: history.results.map((h) => ({ action: h.action, detail: h.detail ? JSON.parse(h.detail) : null, at: h.at })),
+    clientPurchases: purchases.results,
     partyListings,
+    reports,
     note:
-      'Not in this file: your requests to join other parties (deleted together with that listing) and moderation ' +
-      'records, if there are any (kept for up to two years). The privacy notice says whom to ask about them.',
+      'Party listings are kept while they are open and up to 2 hours after, for reports. Reports about you appear ' +
+      'here once they are handled, without who sent them. Not in this file: your requests to join other parties ' +
+      '(deleted together with that listing) and moderation records, if there are any (kept for up to two years). ' +
+      'The privacy notice says whom to ask about them. ' +
+      PURCHASE_KEPT,
   });
 }
 
@@ -156,6 +165,7 @@ export async function exportData(request, env) {
  * DELETE /v1/privacy/account: deletes the caller's account and everything tied to it
  * (/sbu privacy delete). A ban or shadow flag is kept as a bare marker so deleting cannot be used
  * to escape moderation; it holds no other data. The admin log keeps its lines, with the uuid, for two years.
+ * A purchase of the client is kept too, and then the answer says so (200 with a note instead of an empty 204).
  */
 export async function deleteAccount(request, env) {
   const account = await requireSession(request, env);
@@ -175,5 +185,7 @@ export async function deleteAccount(request, env) {
       : env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1').bind(account.uuid),
   ];
   await env.DB.batch(stmts);
+  const bought = await env.DB.prepare('SELECT 1 AS x FROM client_access WHERE uuid = ?1').bind(account.uuid).first();
+  if (bought) return json({ kept: ['clientPurchases'], note: PURCHASE_KEPT });
   return new Response(null, { status: 204 });
 }

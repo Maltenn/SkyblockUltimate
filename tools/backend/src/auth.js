@@ -51,7 +51,11 @@ async function nonceEnd(env, nonce, name) {
   return expires < now() ? null : expires;
 }
 
-export async function finish(request, env) {
+/**
+ * Reads {name, nonce} and answers who that is: {uuid, name} from Mojang. The nonce is used up by it.
+ * Also for access.js, which needs to know the account without a session.
+ */
+export async function confirmJoin(request, env) {
   const { name, nonce } = await readJson(request);
   if (!isMinecraftName(name) || typeof nonce !== 'string' || !/^[0-9a-f]{40}$/.test(nonce)) {
     throw new HttpError(400, 'bad_request');
@@ -68,6 +72,11 @@ export async function finish(request, env) {
     .bind(nonce, nonceExpires)
     .first();
   if (!first) throw badNonce();
+  return profile;
+}
+
+export async function finish(request, env) {
+  const profile = await confirmJoin(request, env);
   const t = now();
   // session_gen starts at the current time, not at 0: an account deleted and made again must not accept the tokens
   // of the old one. A banned account is not touched, because its marker holds no data besides the uuid.

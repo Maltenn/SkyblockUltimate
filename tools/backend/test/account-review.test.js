@@ -286,7 +286,7 @@ describe('admin', () => {
     const token = await signIn(p);
     await call('POST', '/v1/party/fishing/listings', { token, body: { tier: 'any', slotsMax: 4 } });
     const r = await admin('POST', '/v1/admin/flags', { uuid: p.uuid, banned: true });
-    expect(r.body).toMatchObject({ banned: true, listingsRemoved: true });
+    expect(r.body).toMatchObject({ banned: true, lobbiesReached: true });
     const other = await signIn(player());
     const { listings } = (await call('GET', '/v1/party/fishing/listings', { token: other })).body;
     expect(listings.some((l) => l.leaderUuid === p.uuid)).toBe(false);
@@ -300,7 +300,7 @@ describe('admin', () => {
       token: 'test-admin-token',
       body: { uuid: p.uuid, banned: true },
     });
-    expect(r).toMatchObject({ status: 200, body: { banned: true, listingsRemoved: false } });
+    expect(r).toMatchObject({ status: 200, body: { banned: true, lobbiesReached: false } });
     expect((await call('GET', '/v1/me', { token })).status).toBe(401);
   });
 

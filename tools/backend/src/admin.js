@@ -4,7 +4,7 @@
 import { FLAG_BANNED, FLAG_SHADOW } from './auth.js';
 import { cosmetic } from './catalogue.js';
 import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http.js';
-import { forgetEverywhere } from './party.js';
+import { moderateEverywhere } from './party.js';
 
 export function requireAdmin(request, env) {
   const header = request.headers.get('authorization') ?? '';
@@ -71,7 +71,8 @@ export async function revoke(request, env) {
 
 /**
  * POST /v1/admin/flags {uuid, banned?, shadow?}. A ban also ends every session and closes the player's party
- * listings; `listingsRemoved: false` says a lobby did not answer (the ban counts, the listing runs out by itself).
+ * listing and open screens; a shadow flag hides the listing. `lobbiesReached: false` says a lobby did not answer:
+ * the flag counts, but an open listing may stay as it was until it runs out. Sending the same again retries it.
  */
 export async function setFlags(request, env) {
   const actor = requireAdmin(request, env);
@@ -93,18 +94,15 @@ export async function setFlags(request, env) {
   if (body.banned === true) stmts.push(env.DB.prepare('UPDATE accounts SET session_gen = session_gen + 1 WHERE uuid = ?1').bind(uuid));
   stmts.push(audit(env, actor, 'flags', uuid, { banned: body.banned, shadow: body.shadow }));
   await env.DB.batch(stmts);
-  const answer = {};
-  if (body.banned === true) {
-    try {
-      await forgetEverywhere(env, uuid);
-      answer.listingsRemoved = true;
-    } catch (e) {
-      console.error('listings of a banned player', e?.message ?? e);
-      answer.listingsRemoved = false;
-    }
+  let lobbiesReached = true;
+  try {
+    await moderateEverywhere(env, uuid, { banned: body.banned, shadow: body.shadow });
+  } catch (e) {
+    console.error('party lobbies after a flag', e?.message ?? e);
+    lobbiesReached = false;
   }
   const row = await env.DB.prepare('SELECT flags FROM accounts WHERE uuid = ?1').bind(uuid).first();
-  return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0, ...answer });
+  return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0, lobbiesReached });
 }
 
 /**

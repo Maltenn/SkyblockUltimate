@@ -1,5 +1,6 @@
 // Routing and housekeeping for the backend Worker (entry point: index.js).
 
+import * as access from './access.js';
 import * as accounts from './accounts.js';
 import * as admin from './admin.js';
 import * as auth from './auth.js';
@@ -26,6 +27,9 @@ const WRITE = 'write';
 /** Sent on to every open finder screen, or reads all there is about a player: a person does this now and then. */
 const RARE = 'rare';
 
+/** Calls without a session that end in a question to Mojang: counted per address. */
+const SIGN_IN = new Set(['/v1/auth/start', '/v1/auth/finish', '/v1/access/check']);
+
 /** [method, pattern, handler(request, env, ...params), what it counts as] */
 const ROUTES = [
   ['POST', /^\/v1\/auth\/start$/, auth.start],
@@ -39,6 +43,8 @@ const ROUTES = [
   ['GET', /^\/v1\/privacy\/export$/, accounts.exportData, RARE],
   ['DELETE', /^\/v1\/privacy\/account$/, accounts.deleteAccount, RARE],
   ['PUT', /^\/v1\/privacy\/leaderboard$/, accounts.setLeaderboardOptIn, RARE],
+  ['GET', /^\/v1\/access$/, access.mine],
+  ['POST', /^\/v1\/access\/check$/, access.check],
   ['GET', /^\/v1\/cosmetics\/catalogue$/, cosmetics.catalogue],
   ['GET', /^\/v1\/cosmetics\/mine$/, cosmetics.mine],
   ['PUT', /^\/v1\/cosmetics\/equipped$/, cosmetics.equip],
@@ -59,6 +65,11 @@ const ROUTES = [
   ['DELETE', /^\/v1\/admin\/unlocks$/, admin.revoke],
   ['POST', /^\/v1\/admin\/flags$/, admin.setFlags],
   ['PUT', /^\/v1\/admin\/voice-channels$/, admin.setVoiceChannels],
+  ['GET', /^\/v1\/admin\/access$/, access.lookup],
+  ['POST', /^\/v1\/admin\/access$/, access.grant],
+  ['POST', /^\/v1\/admin\/access\/move$/, access.move],
+  ['POST', /^\/v1\/admin\/access\/revoke$/, access.revoke],
+  ['POST', /^\/v1\/admin\/access\/restore$/, access.restore],
   ['GET', /^\/v1\/admin\/audit$/, admin.auditLog],
   ['GET', /^\/v1\/admin\/reports$/, moderation.reports],
   ['POST', /^\/v1\/admin\/reports\/(\d{1,15})\/close$/, moderation.closeReport],
@@ -71,7 +82,7 @@ const ROUTES = [
  * before the database is asked.
  */
 async function checkLimits(request, env, pathname, kind) {
-  if (pathname === '/v1/auth/start' || pathname === '/v1/auth/finish') {
+  if (SIGN_IN.has(pathname)) {
     return limit(env.SIGN_IN_IP, callerOf(request));
   }
   const session = await auth.verifyToken(env, auth.bearerToken(request));
@@ -159,6 +170,7 @@ export async function housekeeping(env, at = Date.now(), daily = true) {
   }
 }
 
+/** client_access is not touched: a paid purchase must not end because somebody took a long break. */
 function forgetUnused(env, old) {
   const run = (sql) => env.DB.prepare(sql).bind(old);
   return env.DB.batch([
