@@ -46,10 +46,10 @@ class LeapRosterTest {
 
     @Test
     void keysAndRunBoundary() {
-        roster.key("Bob", "Wither");
-        roster.key("BOB", "Wither");
-        roster.key("Zed", "Wither");
-        roster.key("Bob", "Blood");
+        roster.key("Bob", "Wither", 0);
+        roster.key("BOB", "Wither", 0);
+        roster.key("Zed", "Wither", 0);
+        roster.key("Bob", "Blood", 0);
         assertEquals(2, bob().witherKeys());
         assertTrue(bob().bloodKey());
         roster.witherUsed("bob");
@@ -59,8 +59,8 @@ class LeapRosterTest {
         roster.witherUsed("Bob");
         roster.witherUsed("Bob");
         assertEquals(0, bob().witherKeys());
-        roster.key("Bob", "Wither");
-        roster.key("Bob", "Blood");
+        roster.key("Bob", "Wither", 0);
+        roster.key("Bob", "Blood", 0);
         roster.died("Bob", 500);
         roster.leaped("Bob", 200);
         assertTrue(bob().last());

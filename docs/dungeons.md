@@ -1138,8 +1138,9 @@ in their original slots. A missing tab match gets `?` and stays in the list.
 
 Lore takes priority over the tab. Offline (`OFF`) wins over dead (`DEAD`), and both
 dim the head. The last known class and level survive a death. A death message starts
-the timer and a living tab line clears it. Wither key pickups and door uses count per
-player. The Blood key stays with its last observed holder until the blood door opens.
+the timer and a living tab line clears it. Wither key pickups count per player. A door takes
+a key of whoever opened it. If they hold none, it takes one whose finder no line named, else
+the one held longest, because any teammate can use any key. The Blood key stays with its last observed holder until the blood door opens.
 These are estimates from observed messages. A confirmed leap marks the last target.
 Changing floors or starting another run clears the history.
 
