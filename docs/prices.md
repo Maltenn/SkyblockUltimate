@@ -664,7 +664,7 @@ menu, opens the Auction House or opens any screen.
 **Click a suggestion.** A **Search** card beside the sign lists up to eight names: saved and recent
 searches first, then items that match what you typed, words in any order (`dra asp` finds Aspect of
 the Dragons), each with its price. A click writes the whole name over both query lines. You still press
-Done. Names come from Hypixel's item list, not only from items you have seen.
+Done. Names come from Hypixel's item list, not only from items you have seen. Items it bars from auctions are left out.
 
 **Bazaar and Museum** search signs work the same way. The Bazaar's lists only its own products with
 the instant-buy price, the Museum's only items it takes. Each keeps its own recent searches. A
@@ -3908,12 +3908,12 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 
 | Menu | Other items dimmed | Evidence |
 | --- | --- | --- |
-| Auction House, Co-op Auction House, Create Auction and Create BIN Auction | Soulbound and co-op soulbound items, Bazaar products, sacks, and listed items (InfiniDirt Wand, Prismapump, Personal Deletors) | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`, existing `items.soulbound` lore check, list below |
+| Auction House, Co-op Auction House, Create Auction and Create BIN Auction | Soulbound and co-op soulbound items, Bazaar products, sacks, what Hypixel's item list refuses (special arrows, gemstone crystals, Power accessories, farming tools) and listed items | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`, existing `items.soulbound` lore check, list below |
 | Bazaar categories and products | Items with neither a buy nor a sell price after Bazaar prices load | Verified `bazaar_category` and `bazaar_item` menus, `Prices.bazaarUpdated()` |
-| Player trade | Soulbound and co-op soulbound items, sacks, and listed items (Builder's Wand, Personal Deletors, the Cat Talisman family) | SkyHanni `TradeValue.kt` and `ItemUtils.kt`, list below |
+| Player trade | Soulbound and co-op soulbound items, sacks, what Hypixel's item list refuses, and listed items (Builder's Wand, Personal Deletors) | SkyHanni `TradeValue.kt` and `ItemUtils.kt`, list below |
 | Accessory Bag | Known types ending in neither `ACCESSORY` nor `HATCESSORY` | Rarity line from `ItemReader`, SkyHanni `UtilsPatterns.kt` |
 | NPC shops (a sell slot: "them to this Shop!" or "Click to buyback!") | What the NPC does not buy, Museum donations, recombobulated items, and stacks that gain 10,000 coins and at least double at the Bazaar (not on Ironman, Stranded or Bingo) | SkyHanni `ShiftClickNpcSell.kt`, `HideNotClickableItemsFeature.kt`, Hypixel's item list |
-| Salvage Item(s) | Museum donations, recombobulated items and materials, unless the list below or Hypixel's item list says they can be salvaged (fossils, Suspicious Scrap) | SkyHanni `HideNotClickableItemsFeature.kt`, list below, `ItemUpgrades.salvages` |
+| Salvage Item(s) | Museum donations, recombobulated items and materials, unless the list below or Hypixel's item list says they can be salvaged (fossils, Suspicious Scrap) | SkyHanni `HideNotClickableItemsFeature.kt`, list below, `ItemUpgrades.salvageable` |
 | Storage, Ender Chest, backpacks | Listed items: Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag, New Year Cake Bag, Builder's Wand and Ruler | SkyHanni `HideNotClickableItemsFeature.kt`, list below |
 | Chest and Large Chest on the private island | Soulbound items, not co-op soulbound | SkyHanni `InventoryUtils.kt`, `ItemUtils.kt` |
 | Potion Bag, Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag | Anything but potions, seeds and crops, Nether Wart, and Spooky candy | SkyHanni `HideNotClickableItemsFeature.kt` |
@@ -3925,11 +3925,27 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 | Fossil Excavator, Research Center, Birdfeeder | Anything but chisels and scrap, fossils, and bird food | SkyHanni `FossilExcavatorApi.kt`, `HideNotClickableItemsFeature.kt` |
 | Sack of Sacks | IDs without the `_SACK` suffix | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`. Only the exact title within menu type `sack` qualifies. |
 
+**Hypixel's item list** (daily, no key) is asked first: `can_auction`, `can_trade`, and for salvage `salvages`,
+`salvage`, `salvageable_from_recipe` and `rarity_salvageable`. Core offers them through the experimental
+`ItemUpgrades.auctionable`, `tradeable`, `salvageable` and `soulbound`. On 2026-12-24 it refused 177 of 5,962 items for
+auctions and 85 for trades, where our bundled list has 7 and 8. The order in both menus: soulbound lore, a yes from
+Hypixel, sacks, Bazaar products, a no from Hypixel or the bundled list. So a Booster Cookie still says where it sells.
+
+- No flag means Hypixel says nothing, never that the item is allowed. A flag that is not a real true or false is ignored.
+- `ENCHANTED_BOOK` and `ATTRIBUTE_SHARD` are refused, but one id covers every book or shard, so both stay bright. None
+  was among the 45,990 auctions running on 2026-12-24. None of the other 175 refused items was on sale either.
+- 14 gold and diamond boss heads have `rarity_salvageable: false`. We do not read that as "cannot be salvaged".
+- `soulbound` is not used here: the item's own lore decides.
+- Until the first download the bundled list answers alone. A list that arrives while a menu is open counts at once.
+- The saved copy on disk is Hypixel's answer unchanged, so it has the flags as soon as Hypixel sends them.
+
 **Listed items.** `features/items/src/main/resources/data/items/menu_focus.tsv` is built by
 `python -I tools/recipes/build_menu_focus.py <SkyHanni-REPO checkout> <commit>` from SkyHanni-REPO
 `constants/HideNotClickableItems.json` (MIT, notice beside the file). The source has display names. We
 match SkyBlock ids, so reforges, stars, a Recombobulator, the trademark sign and a renamed item (the
 pouch is a Nether Wart Basket today) change nothing, and an item with a similar name stays bright.
+Personal Deletors are left out for auctions: 25 were on sale on 2026-12-24. The salvage rows stay although Hypixel's
+list proves 92 of 101, because they also work before the first download.
 Its `hide_npc_sell` names items that are fine to sell to an NPC. It is left out: our rule already
 knows what an NPC buys and what is worth more at the Bazaar.
 Gear that nothing lists for salvage stays bright, because the lists lack some that works, such as Kuudra armor.
@@ -3956,7 +3972,9 @@ None. This is a display aid.
 Record each menu in the table, including Create Auction, Create BIN Auction and the exact Sack of Sacks
 title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
 dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.
-Check that storage, trade and Create Auction really refuse the listed items, and that the salvage menu takes fossils.
+Check that storage, trade and Create Auction really refuse the listed items and those Hypixel's list names, whether
+Create Auction takes any book or attribute shard, whether a trade takes a Personal Deletor or a Builder's Wand (both
+can be auctioned), and that the salvage menu takes fossils.
 
 ## Tidy inventory (`items.inventory_tidy`)
 

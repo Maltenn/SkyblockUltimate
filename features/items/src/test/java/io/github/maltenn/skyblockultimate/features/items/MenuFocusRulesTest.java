@@ -204,9 +204,11 @@ class MenuFocusRulesTest {
             assertEquals(Optional.of(TRADE_REFUSED), in(MenuFocusRules.Group.TRADE, item(id, "")), id);
         }
         for (String id : List.of("BASKET_OF_SEEDS", "INFINIDIRT_WAND", "NETHER_WART_POUCH", "PRISMAPUMP",
-                "CAT_TALISMAN", "CHEETAH_TALISMAN", "LYNX_TALISMAN", "PERSONAL_DELETOR_5000", "PERSONAL_DELETOR_6000")) {
+                "CAT_TALISMAN", "CHEETAH_TALISMAN", "LYNX_TALISMAN")) {
             assertEquals(Optional.of(AUCTION_REFUSED), reason(item(id, ""), MenuFocusRules.Group.AUCTION, OFFLINE), id);
         }
+        // SkyHanni-REPO lists the Deletors too, but 25 were on sale on 2026-12-24.
+        assertTrue(reason(item("PERSONAL_DELETOR_7000", "ACCESSORY"), MenuFocusRules.Group.AUCTION, OFFLINE).isEmpty());
         // Each list belongs to its own menu.
         assertTrue(in(MenuFocusRules.Group.AUCTION, item("BUILDERS_WAND", "")).isEmpty());
         assertTrue(in(MenuFocusRules.Group.TRADE, item("PRISMAPUMP", "")).isEmpty());
@@ -262,5 +264,91 @@ class MenuFocusRulesTest {
         var grubber = new Menu("unknown", "Motes Grubber", Optional.empty(), 54, List.of());
         assertEquals(MenuFocusRules.Group.MOTES, MenuFocusRules.group(grubber, "the_rift"));
         assertEquals(MenuFocusRules.Group.OTHER, MenuFocusRules.group(grubber, "hub"));
+    }
+
+    /** Hypixel's list as the menus ask it; ids are real, what a test needs that no item has is marked. */
+    static ItemUpgrades list() {
+        return new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public boolean salvageable(String id) {
+                return List.of("MAGMA_LORD_HELMET", "CAGED_WISP").contains(id);
+            }
+            @Override public Optional<Boolean> auctionable(String id) {
+                return switch (id) {
+                    case "AMBER_CRYSTAL", "BOOSTER_COOKIE", "ENCHANTED_BOOK", "ATTRIBUTE_SHARD" -> Optional.of(false);
+                    case "FAKE_SHURIKEN", "PRISMAPUMP" -> Optional.of(true); // Made up for the Prismapump.
+                    default -> Optional.empty();
+                };
+            }
+            @Override public Optional<Boolean> tradeable(String id) {
+                return switch (id) {
+                    case "AMBER_CRYSTAL", "BOOSTER_COOKIE" -> Optional.of(false);
+                    case "FAKE_SHURIKEN", "BUILDERS_WAND" -> Optional.of(true); // Made up for the wand.
+                    default -> Optional.empty();
+                };
+            }
+        };
+    }
+
+    @Test
+    void hypixelsListComesBeforeOurs() {
+        var auction = MenuFocusRules.Group.AUCTION;
+        var trade = MenuFocusRules.Group.TRADE;
+        var facts = new MenuFocus.Market(new FixedPrices(), list());
+        assertEquals(Optional.of(AUCTION_REFUSED), reason(item("AMBER_CRYSTAL", ""), auction, facts));
+        assertEquals(Optional.of(TRADE_REFUSED), reason(item("AMBER_CRYSTAL", ""), trade, facts));
+        // Its yes beats our no, its silence does not.
+        assertTrue(reason(item("PRISMAPUMP", ""), auction, facts).isEmpty());
+        assertTrue(reason(item("BUILDERS_WAND", ""), trade, facts).isEmpty());
+        assertEquals(Optional.of(AUCTION_REFUSED), reason(item("INFINIDIRT_WAND", ""), auction, facts));
+        assertEquals(Optional.of(TRADE_REFUSED), reason(item("CAT_TALISMAN", ""), trade, facts));
+        assertTrue(reason(sword, auction, facts).isEmpty(), "not said");
+        // Soulbound lore first, even against a yes.
+        var bound = item("FAKE_SHURIKEN", "", "* Soulbound *");
+        assertEquals(Optional.of(AUCTION_BOUND), reason(bound, auction, facts));
+        assertEquals(Optional.of(TRADE_BOUND), reason(bound, trade, facts));
+        assertEquals(Optional.of(AUCTION_BOUND), reason(item("AMBER_CRYSTAL", "", "* Co-op Soulbound *"), auction, facts));
+        // Without the list only ours is left.
+        var none = new MenuFocus.Market(new FixedPrices(), null);
+        assertTrue(reason(item("AMBER_CRYSTAL", ""), auction, none).isEmpty());
+        assertTrue(reason(item("AMBER_CRYSTAL", ""), trade, none).isEmpty());
+        assertEquals(Optional.of(AUCTION_REFUSED), reason(item("PRISMAPUMP", ""), auction, none));
+    }
+
+    @Test
+    void booksAndShardsAreNotJudgedByOneId() {
+        var facts = new MenuFocus.Market(new FixedPrices(), list());
+        for (var group : List.of(MenuFocusRules.Group.AUCTION, MenuFocusRules.Group.TRADE)) {
+            assertTrue(reason(book(Map.of("sharpness", 7)), group, facts).isEmpty());
+            assertTrue(reason(item("ATTRIBUTE_SHARD", ""), group, facts).isEmpty());
+        }
+    }
+
+    @Test
+    void aBazaarProductSaysWhereItSells() {
+        var auction = MenuFocusRules.Group.AUCTION;
+        var cookie = item("BOOSTER_COOKIE", "");
+        var loaded = new MenuFocusRules.PriceFacts() {
+            @Override public boolean loaded() { return true; }
+            @Override public boolean product(String id) { return !id.equals("AMBER_CRYSTAL"); }
+            @Override public Optional<Boolean> auctionable(String id) { return list().auctionable(id); }
+        };
+        assertEquals(Optional.of(AUCTION_PRODUCT), reason(cookie, auction, loaded));
+        assertEquals(Optional.of(AUCTION_REFUSED), reason(item("AMBER_CRYSTAL", ""), auction, loaded));
+        assertTrue(reason(item("FAKE_SHURIKEN", ""), auction, loaded).isEmpty());
+        // Before the prices are there.
+        assertEquals(Optional.of(AUCTION_REFUSED), reason(cookie, auction, new MenuFocus.Market(new FixedPrices(), list())));
+    }
+
+    @Test
+    void whatTheListSalvagesStaysBright() {
+        var salvage = MenuFocusRules.Group.SALVAGE;
+        var facts = new MenuFocus.Market(new FixedPrices(), list());
+        assertTrue(reason(gear("MAGMA_LORD_HELMET", "", Map.of()), salvage, facts).isEmpty(), "type line not read");
+        assertTrue(reason(gear("CAGED_WISP", "", Map.of()), salvage, facts).isEmpty());
+        assertEquals(Optional.of(NON_GEAR), reason(gear("IRON_INGOT", "", Map.of()), salvage, facts));
+        assertTrue(reason(gear("NEW_HELMET", "HELMET", Map.of()), salvage, facts).isEmpty(), "on no list");
     }
 }

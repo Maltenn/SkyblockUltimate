@@ -15,6 +15,44 @@ public interface ItemUpgrades {
         return List.of();
     }
 
+    /**
+     * Whether the item list names a way to salvage it, also when {@link #salvages} cannot say what that gives.
+     * False means the list says nothing, not that it cannot be salvaged.
+     */
+    @Experimental
+    default boolean salvageable(String id) {
+        return !salvages(id).isEmpty();
+    }
+
+    /**
+     * Whether the item list lets it be auctioned. Empty when the list does not say, which is no yes. One id can
+     * stand for many things: the list refuses every {@code ENCHANTED_BOOK} and {@code ATTRIBUTE_SHARD} at once.
+     */
+    @Experimental
+    default Optional<Boolean> auctionable(String id) {
+        return Optional.empty();
+    }
+
+    /** Whether the item list lets players trade it. Empty when the list does not say, which is no yes. */
+    @Experimental
+    default Optional<Boolean> tradeable(String id) {
+        return Optional.empty();
+    }
+
+    /** How the item list binds it. Empty when the list does not say: an item can still become soulbound in use. */
+    @Experimental
+    default Optional<Binding> soulbound(String id) {
+        return Optional.empty();
+    }
+
+    @Experimental
+    enum Binding {
+        /** To the player. */
+        SOLO,
+        /** To the co-op. */
+        COOP
+    }
+
     /** Catalogue dye colour (0xRRGGBB), even for items without a category. */
     @Experimental
     default OptionalInt defaultColor(String id) {

@@ -17,6 +17,8 @@ IDS = {
     "Pickonimbus 2000": ["PICKONIMBUS"],
     "Soulstealer Bow": ["CRYPT_BOW"],
 }
+# Listed by the source, but on sale in the auction house: 25 of them on 2026-12-24 (api.hypixel.net/v2/skyblock/auctions).
+AUCTIONED = {f"PERSONAL_DELETOR_{size}" for size in (4000, 5000, 6000, 7000)}
 LISTS = (("storage", "hide_in_storage"), ("trade", "hide_player_trade"), ("auction", "not_auctionable"))
 PIECES = ("Helmet", "Chestplate", "Leggings", "Boots")
 
@@ -41,18 +43,20 @@ def main():
         "# From tools/recipes/build_menu_focus.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,",
         f"# constants/HideNotClickableItems.json, commit {commit},",
         "# MIT, Copyright (c) 2022 hannibal2, text in menu_focus.LICENSE.txt.",
-        "# Changed: SkyBlock ids in place of display names, four pieces for each armor name, hide_npc_sell left out.",
+        "# Changed: SkyBlock ids in place of display names, four pieces for each armor name, hide_npc_sell left out,",
+        "# and no Personal Deletors for auctions, where they are on sale (2026-12-24).",
         "# Not checked in the game by us, and items are missing.",
         "# menu\tid"]
     for menu, key in LISTS:
         names = [name for match in source[key].values() for name in match]
-        lines += [f"{menu}\t{item}" for item in sorted({i for name in names for i in ids(name)})]
+        lines += [f"{menu}\t{item}" for item in sorted({i for name in names for i in ids(name)})
+                  if menu != "auction" or item not in AUCTIONED]
     salvage = source["salvage"]
     names = salvage["items"] + [f"{armor} {piece}" for armor in salvage["armor"] for piece in PIECES]
     lines += [f"salvage\t{item}" for item in sorted({i for name in names for i in ids(name)})]
     OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     OUT.with_name("menu_focus.LICENSE.txt").write_text(licence, encoding="utf-8", newline="\n")
-    print(len(lines) - 7, "rows")
+    print(len(lines) - 8, "rows")
 
 
 if __name__ == "__main__":

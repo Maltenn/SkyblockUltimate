@@ -139,4 +139,26 @@ class ItemCatalogServiceTest {
         assertEquals(5, service.catalog().size());
         assertEquals(0, service.catalog().lastUpdated());
     }
+
+    /** The saved copy is Hypixel's answer as it came, so one from before a field existed just says nothing. */
+    @Test
+    void anOlderSavedListKnowsNoFlagsUntilTheNextDownload() throws IOException {
+        Files.writeString(dir.resolve(ItemCatalogService.CACHE),
+                "{\"items\":[{\"id\":\"PRISMAPUMP\",\"material\":\"PRISMARINE_CRYSTALS\",\"name\":\"Prismapump\"}]}");
+        ItemCatalogService service = service();
+        var upgrades = new CatalogItemUpgrades(service::catalog);
+        assertEquals(Optional.empty(), upgrades.auctionable("PRISMAPUMP"));
+        service.start();
+        assertEquals(1, service.catalog().size());
+        assertEquals(Optional.empty(), upgrades.auctionable("PRISMAPUMP"));
+        now = Instant.now().plusSeconds(25 * 3600);
+        answers.add(new DataFetcher.Response(200, CatalogItemUpgradesTest.FLAGS.getBytes(StandardCharsets.UTF_8),
+                Optional.empty()));
+        service.tick();
+        assertEquals(Optional.of(false), upgrades.auctionable("PRISMAPUMP"));
+        // The next start reads the flags from the new copy.
+        ItemCatalogService restarted = service();
+        restarted.start();
+        assertEquals(Optional.of(false), new CatalogItemUpgrades(restarted::catalog).auctionable("PRISMAPUMP"));
+    }
 }

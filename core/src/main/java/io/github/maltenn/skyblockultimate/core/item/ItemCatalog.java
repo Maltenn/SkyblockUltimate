@@ -36,6 +36,8 @@ public final class ItemCatalog {
     public static final ItemCatalog EMPTY = new ItemCatalog(
             Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
 
+    static final int AUCTION_YES = 1, AUCTION_NO = 2, TRADE_YES = 4, TRADE_NO = 8, SALVAGEABLE = 16, SOLO = 32, COOP = 64;
+
     private final Map<String, ItemAppearance> items;
     private final Map<String, String> byTexture;
     private final Map<String, Double> npcPrices;
@@ -43,6 +45,8 @@ public final class ItemCatalog {
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
     final Map<String, List<UpgradeCost>> salvages;
+    /** The bits above, only for items with one: about 700 of 6,000. */
+    private final Map<String, Byte> flags;
     final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
@@ -64,6 +68,7 @@ public final class ItemCatalog {
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
         salvages = Map.copyOf(upgrades.salvages);
+        flags = Map.copyOf(upgrades.flags);
         gemSlots = Map.copyOf(upgrades.gemSlots);
         prestiges = Map.copyOf(upgrades.prestiges);
         memberships = List.copyOf(upgrades.memberships);
@@ -161,6 +166,7 @@ public final class ItemCatalog {
     private static final class Upgrades {
         final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
         final Map<String, List<UpgradeCost>> salvages = new HashMap<>();
+        final Map<String, Byte> flags = new HashMap<>();
         final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
@@ -194,11 +200,59 @@ public final class ItemCatalog {
             }
         }
 
+        private void flags(String key, JsonObject item) {
+            int bits = switch (truth(item, "can_auction")) {
+                case Boolean yes -> yes ? AUCTION_YES : AUCTION_NO;
+                case null -> 0;
+            };
+            bits |= switch (truth(item, "can_trade")) {
+                case Boolean yes -> yes ? TRADE_YES : TRADE_NO;
+                case null -> 0;
+            };
+            // A false (gold and diamond boss heads have one for rarity) is not taken as "cannot be salvaged".
+            if (Boolean.TRUE.equals(truth(item, "salvageable_from_recipe"))
+                    || Boolean.TRUE.equals(truth(item, "rarity_salvageable"))
+                    || item.get("salvages") instanceof JsonArray returns && !returns.isEmpty()
+                    || item.get("salvage") instanceof JsonObject one && !one.isEmpty()) {
+                bits |= SALVAGEABLE;
+            }
+            if (item.get("soulbound") instanceof JsonPrimitive bound) {
+                bits |= switch (bound.getAsString()) {
+                    case "SOLO" -> SOLO;
+                    case "COOP" -> COOP;
+                    default -> 0;
+                };
+            }
+            if (bits != 0) flags.put(key, (byte) bits);
+        }
+
+        /** Only a real JSON true or false: anything else stays unknown. */
+        private static Boolean truth(JsonObject item, String field) {
+            return item.get(field) instanceof JsonPrimitive value && value.isBoolean() ? value.getAsBoolean() : null;
+        }
+
+        /** {@code "salvage":{"item_id":"FIRE_SOUL","amount":12}}, the older form with one return and no type. */
+        private void salvage(String key, JsonElement one) {
+            try {
+                String product = id(one.getAsJsonObject(), "item_id");
+                int amount = one.getAsJsonObject().getAsJsonPrimitive("amount").getAsBigDecimal().intValueExact();
+                if (product != null && amount > 0) {
+                    salvages.putIfAbsent(key, List.of(new UpgradeCost(UpgradeCost.Kind.ITEM, product, amount)));
+                    return;
+                }
+            } catch (RuntimeException malformed) {
+                // Counted below.
+            }
+            skipped++;
+        }
+
         void read(String key, JsonObject item) {
+            flags(key, item);
             if (item.has("salvages")) {
                 var returns = costs(item.get("salvages"));
                 if (!returns.isEmpty()) salvages.put(key, returns);
             }
+            if (item.has("salvage")) salvage(key, item.get("salvage"));
             try {
                 museum(key, item);
             } catch (RuntimeException malformedMuseumData) {
@@ -314,6 +368,16 @@ public final class ItemCatalog {
     /** The appearance of a SkyBlock item id, in any letter case. */
     public Optional<ItemAppearance> appearance(String skyblockId) {
         return Optional.ofNullable(items.get(skyblockId.toUpperCase(Locale.ROOT)));
+    }
+
+    boolean flag(String skyblockId, int bit) {
+        Byte bits = flags.get(skyblockId.toUpperCase(Locale.ROOT));
+        return bits != null && (bits & bit) != 0;
+    }
+
+    /** Empty when the list says neither. */
+    Optional<Boolean> answer(String skyblockId, int yes, int no) {
+        return flag(skyblockId, yes) ? Optional.of(true) : flag(skyblockId, no) ? Optional.of(false) : Optional.empty();
     }
 
     /** What an NPC pays for one, from the list's {@code npc_sell_price}. */

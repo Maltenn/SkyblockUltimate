@@ -143,6 +143,10 @@ public final class AuctionSearch implements Feature {
         if (display.equals(heard.get(id))) return;
         if (heard.size() >= 3000) heard.clear();
         heard.put(id, display);
+        if (SearchNames.refused(upgrades, id)) {
+            learned.remove(id);
+            return;
+        }
         String name = prices.idForName(display).filter(id::equals).isPresent()
                 ? display : prices.nameForId(id).orElse("");
         name = SearchBook.plain(name);

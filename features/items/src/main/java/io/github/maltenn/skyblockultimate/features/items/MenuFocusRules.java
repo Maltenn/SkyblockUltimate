@@ -25,7 +25,10 @@ final class MenuFocusRules {
         default OptionalDouble npc(String id) { return OptionalDouble.empty(); }
         /** Changes when Hypixel's item list or the kind of profile does: both come without an event. */
         default long version() { return 0; }
-        /** Whether Hypixel's item list says what salvaging this gives. */
+        /** What Hypixel's item list says, empty when it says nothing. */
+        default Optional<Boolean> auctionable(String id) { return Optional.empty(); }
+        default Optional<Boolean> tradeable(String id) { return Optional.empty(); }
+        /** Whether Hypixel's item list says this can be salvaged. */
         default boolean salvages(String id) { return false; }
         default OptionalDouble motes(String id) { return OptionalDouble.empty(); }
         /** Coins for one at the Bazaar, empty on profiles that cannot sell there. */
@@ -159,11 +162,16 @@ final class MenuFocusRules {
                         return Optional.of(auction ? Reason.AUCTION_BOUND : Reason.TRADE_BOUND);
                     }
                 }
+                var allowed = auction ? prices.auctionable(id) : prices.tradeable(id);
+                // Hypixel's own yes beats everything we only conclude.
+                if (allowed.orElse(false)) break;
                 if (sack) return Optional.of(auction ? Reason.AUCTION_SACK : Reason.TRADE_SACK);
-                if ((auction ? MenuFocusItems.NOT_AUCTIONED : MenuFocusItems.NOT_TRADED).contains(id)) {
+                // Before the plain refusal: it says where the item does sell.
+                if (auction && prices.loaded() && prices.product(id)) return Optional.of(Reason.AUCTION_PRODUCT);
+                if (allowed.isPresent()
+                        || (auction ? MenuFocusItems.NOT_AUCTIONED : MenuFocusItems.NOT_TRADED).contains(id)) {
                     return Optional.of(auction ? Reason.AUCTION_REFUSED : Reason.TRADE_REFUSED);
                 }
-                if (auction && prices.loaded() && prices.product(id)) return Optional.of(Reason.AUCTION_PRODUCT);
             }
             case BAZAAR -> {
                 // A shard's item id does not say which product it is, so it stays unknown.

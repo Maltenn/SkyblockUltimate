@@ -29,12 +29,18 @@ final class SearchNames {
     static SearchNames of(SearchPlace place, Prices prices, ItemUpgrades upgrades) {
         Map<String, String> all = prices.itemNames();
         return new SearchNames(switch (place) {
-            case AUCTION -> all.values();
+            case AUCTION -> all.entrySet().stream().filter(e -> !refused(upgrades, e.getKey()))
+                    .map(Map.Entry::getValue).toList();
             case BAZAAR -> all.entrySet().stream().filter(e -> prices.bazaarBuy(e.getKey()).isPresent()
                     || prices.bazaarSell(e.getKey()).isPresent()).map(Map.Entry::getValue).toList();
             case MUSEUM -> upgrades.museumEntries().stream()
                     .flatMap(e -> prices.nameForId(e.id()).stream()).toList();
         });
+    }
+
+    /** Hypixel's item list says the auction house never has it. */
+    static boolean refused(ItemUpgrades upgrades, String id) {
+        return !MenuFocusItems.auctionable(upgrades, id).orElse(true);
     }
 
     List<String> all() { return names.stream().map(Name::text).toList(); }

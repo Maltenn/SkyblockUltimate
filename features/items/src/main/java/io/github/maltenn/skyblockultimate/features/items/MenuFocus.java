@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.features.items.MenuFocusRules.Reason;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
@@ -98,8 +99,16 @@ public final class MenuFocus implements Feature {
             return prices.npcSell(id);
         }
 
+        @Override public Optional<Boolean> auctionable(String id) {
+            return MenuFocusItems.auctionable(upgrades, id);
+        }
+
+        @Override public Optional<Boolean> tradeable(String id) {
+            return upgrades == null ? Optional.empty() : upgrades.tradeable(id);
+        }
+
         @Override public boolean salvages(String id) {
-            return upgrades != null && !upgrades.salvages(id).isEmpty();
+            return upgrades != null && upgrades.salvageable(id);
         }
 
         @Override public OptionalDouble motes(String id) {
@@ -142,10 +151,14 @@ public final class MenuFocus implements Feature {
         repaint();
     }
 
-    private void repaint() {
+    private void forgetDrawn() {
         Arrays.fill(items, null);
         Arrays.fill(reasons, null);
         dimmed.clear();
+    }
+
+    private void repaint() {
+        forgetDrawn();
         current = state.menu().orElse(null);
         Group group = current == null ? Group.OTHER : MenuFocusRules.group(current, island());
         boolean enabled = switch (group) {
@@ -178,6 +191,13 @@ public final class MenuFocus implements Feature {
         if (menu != current && (!current.type().equals(menu.type()) || !current.title().equals(menu.title()))) {
             return OptionalInt.empty();
         }
+        long version = prices.version();
+        if (judgedVersion != version) {
+            // The item list can arrive while the menu stays open, and nothing repaints it.
+            judgedVersion = version;
+            Arrays.fill(judged, null);
+            forgetDrawn();
+        }
         if (items[slot] != item) {
             Reason reason = reason(slot, item);
             SkyblockItem previous = items[slot];
@@ -191,11 +211,9 @@ public final class MenuFocus implements Feature {
     }
 
     private Reason reason(int slot, SkyblockItem item) {
-        long version = prices.version();
-        if (judgedFor != active || judgedVersion != version) {
+        if (judgedFor != active) {
             Arrays.fill(judged, null);
             judgedFor = active;
-            judgedVersion = version;
         }
         if (judged[slot] != item) {
             judged[slot] = item;
