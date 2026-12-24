@@ -1,9 +1,10 @@
 // Small helpers shared by every route: JSON answers, errors, body parsing, ids.
 
 export class HttpError extends Error {
-  /** @param {number} status @param {string} code @param {string} [message] */
-  constructor(status, code, message = code) {
+  /** @param {number} status @param {string} code @param {string} [message] @param {Record<string, string>} [headers] */
+  constructor(status, code, message = code, headers = {}) {
     super(message);
+    this.headers = headers;
     this.status = status;
     this.code = code;
   }
@@ -19,15 +20,29 @@ export function json(body, status = 200, headers = {}) {
 
 /** @param {HttpError} e */
 export function errorResponse(e) {
-  return json({ error: e.code, message: e.message }, e.status);
+  return json({ error: e.code, message: e.message }, e.status, e.headers);
 }
 
 const MAX_BODY = 16 * 1024;
 
+/** The body as text. Stops at the limit, so nobody can make us hold a huge one in memory. */
+async function readText(request) {
+  if (!request.body) return '';
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  // Leaving the loop early also cancels the rest of the body.
+  for await (const chunk of request.body) {
+    size += chunk.byteLength;
+    if (size > MAX_BODY) throw new HttpError(413, 'body_too_large');
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
 /** Reads a JSON object body of at most 16 KiB. */
 export async function readJson(request) {
-  const text = await request.text();
-  if (text.length > MAX_BODY) throw new HttpError(413, 'body_too_large');
+  const text = await readText(request);
   if (!text) return {};
   let value;
   try {
