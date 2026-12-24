@@ -44,9 +44,13 @@ public final class RoomMarks implements Feature {
         /** Secrets of the room's route by step, and the one taken last. */
         final Map<String, Set<Integer>> visited = new HashMap<>();
         final Map<String, Integer> last = new HashMap<>();
+        /** Secrets found by the whole team, as the action bar shows them for the room. */
+        final Map<String, Integer> found = new HashMap<>();
         boolean ended;
     }
 
+    /** The action bar still shows the room before this long. */
+    private static final long SETTLE_MS = 1500;
     private static final KeptRun<Run> RUN = new KeptRun<>();
     private final RunClock clock = new RunClock();
     private final RoomMarkBook book = new RoomMarkBook();
@@ -85,7 +89,7 @@ public final class RoomMarks implements Feature {
     private boolean live = true, holdsWarp, conduit, warps, warping;
     private Vec3 lastFeet;
     private Vec3 clicked;
-    private long clickedAt, knownCount, leftCount;
+    private long enteredAt, clickedAt, knownCount, leftCount;
 
     @Override public void activate(FeatureContext context) {
         live = true;
@@ -141,6 +145,7 @@ public final class RoomMarks implements Feature {
             signals.configure(hold, "opened");
         });
         context.on(BlockUsed.class, this::click);
+        context.on(SecretsShown.class, this::count);
         context.on(ItemGained.class, e -> {
             if (listening) accept(signals.gained(e.id(), e.name(), time.millis()));
         });
@@ -224,9 +229,11 @@ public final class RoomMarks implements Feature {
             clicked = null;
             signals.discardPending();
         }
-        if (next == null || room == null || !room.name().equals(next.name())) recorder.reset();
+        if (next == null || room == null || !room.name().equals(next.name())) {
+            recorder.reset();
+            enteredAt = time.millis();
+        }
         room = next;
-        green = values.get(DungeonMap.ROOM_STATE).filter("green"::equals).isPresent();
         refresh();
         if (listening && room.frame() != null && !waiting.isEmpty()) {
             var ready = List.copyOf(waiting);
@@ -262,6 +269,8 @@ public final class RoomMarks implements Feature {
         }
         round = List.of();
         builtIn = List.of();
+        long open = room == null ? 0 : open();
+        green = room != null && (open == 0 || values.get(DungeonMap.ROOM_STATE).filter("green"::equals).isPresent());
         if (room == null) {
             marks.clear();
             known.clear();
@@ -272,17 +281,18 @@ public final class RoomMarks implements Feature {
             warps = false;
             knownCount = leftCount = 0;
             builtIn = room.frame() != null && settings.get(BUILT_IN)
-                    ? RoomSecrets.open(room.name(), room.frame(), book.inRoom(room.name())) : List.of();
-            for (var m : builtIn) if (!green && !run.taken.contains(m.spot())) leftCount++;
-            for (var m : book.inRoom(room.name())) {
+                    ? RoomSecrets.open(room.name(), room.frame(), mine()) : List.of();
+            for (var m : builtIn) if (m.counts() && !green && !run.taken.contains(m.spot())) leftCount++;
+            for (var m : mine()) {
                 if (!m.learned() && book.shown(m)) {
                     placed++;
                     warps |= m.warp();
                 }
-                if (!m.known()) continue;
+                if (!m.known() || !m.counts()) continue;
                 knownCount++;
                 if (!green && !run.taken.contains(m.spot())) leftCount++;
             }
+            leftCount = Math.min(leftCount, open);
             marks.set(placed);
             known.set(knownCount);
             left.set(leftCount);
@@ -295,9 +305,28 @@ public final class RoomMarks implements Feature {
     }
 
     private List<RoomMark> all() {
-        var all = new ArrayList<>(book.inRoom(room.name()));
+        var all = new ArrayList<>(mine());
         all.addAll(builtIn);
         return all;
+    }
+
+    private List<RoomMark> mine() {
+        var marks = book.inRoom(room.name());
+        if (room.frame() == null) return marks;
+        return marks.stream().filter(m -> !m.learned() || !RoomSecrets.isKey(room.name(), room.frame(), m.kind(), m.position())).toList();
+    }
+
+    /** Secrets that nobody has found, as far as the action bar said. */
+    private long open() {
+        Integer found = run.found.get(room.name());
+        return found == null ? Long.MAX_VALUE : values.get(DungeonRooms.SECRETS).orElse(Long.MAX_VALUE) - found;
+    }
+
+    private void count(SecretsShown shown) {
+        if (room == null || time.millis() - enteredAt < SETTLE_MS || shown.found() > shown.total()
+                || values.get(DungeonRooms.SECRETS).orElse(-1L) != shown.total()) return;
+        Integer before = run.found.put(room.name(), shown.found());
+        if (before == null || before != shown.found()) refresh();
     }
 
     private void publishPlaces() {
@@ -413,7 +442,15 @@ public final class RoomMarks implements Feature {
             clicked = event.position();
             clickedAt = time.millis();
         }
+        if (event.block().equals("minecraft:redstone_block")) placeKey(event.position());
         accept(signals.click(event.block(), event.position(), time.millis()));
+    }
+
+    /** Counts only for the player who took the key. */
+    private void placeKey(Vec3 block) {
+        if (room.frame() == null || run.taken.stream().noneMatch(s -> s.room().equals(room.name()) && s.kind().equals(RoomMark.KEY))) return;
+        var hole = RoomSecrets.taken(builtIn, RoomMark.KEYHOLE, room.frame().toRelative(block), run.taken);
+        if (hole != null && run.taken.add(hole.spot())) refresh();
     }
 
     private void heard(SoundHeard sound) {
@@ -439,8 +476,13 @@ public final class RoomMarks implements Feature {
             }
             boolean learning = settings.get(LEARN);
             Vec3 local = room.frame().toRelative(block);
+            if (RoomSecrets.isKey(room.name(), room.frame(), find.kind(), local)) {
+                for (var m : RoomSecrets.open(room.name(), room.frame(), List.of())) if (m.kind().equals(RoomMark.KEY)) run.taken.add(m.spot());
+                refresh();
+                continue;
+            }
             visited(find.kind(), local);
-            var ours = RoomSecrets.taken(builtIn, kind(find.kind()), local, run.taken);
+            var ours = ours(kind(find.kind()), local);
             var result = book.learn(room.name(), find.kind(), local, run.taken, learning);
             // After learning, which counts a find only once.
             boolean placed = book.take(room.name(), find.kind(), local, run.taken) || ours != null;
@@ -458,6 +500,13 @@ public final class RoomMarks implements Feature {
             else if (hit.mark().known()) triggers.fire(Id.of("dungeons.room_secret_taken"),
                     Map.of("room", room.name(), "kind", hit.mark().kind(), "left", leftCount));
         }
+    }
+
+    /** The built-in place of this find, unless one the player knows is nearer. */
+    private RoomMark ours(String kind, Vec3 local) {
+        var ours = RoomSecrets.taken(builtIn, kind, local, run.taken);
+        return ours == null || mine().stream().anyMatch(m -> m.known() && m.kind().equals(kind)
+                && m.position().distanceTo(local) < ours.position().distanceTo(local)) ? null : ours;
     }
 
     private void save() {

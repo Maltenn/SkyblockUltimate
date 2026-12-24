@@ -37,6 +37,7 @@ class RoomMarksTest {
     private Vec3 target, aimed;
     private boolean sneaking;
     private EditList opened;
+    private Runnable keyRoom;
 
     private static BlockArea column(int cell) {
         var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
@@ -45,8 +46,9 @@ class RoomMarksTest {
     }
 
     @BeforeEach void setup(@TempDir Path folder) {
-        var catalog = Map.of(RoomCore.read(column(0).ids().reversed()).orElseThrow().hash(),
-                new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0));
+        var catalog = new HashMap<>(Map.of(RoomCore.read(column(0).ids().reversed()).orElseThrow().hash(),
+                new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0)));
+        keyRoom = () -> catalog.replaceAll((_, _) -> new RoomCatalog.Room("Redstone Crypt", "normal", "1x1", 3, 0));
         var module = new GeneratedModule().modules().getFirst();
         var features = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))
                 || f.id().equals(Id.of("dungeons.room_marks"))).map(f -> f.id().equals(Id.of("dungeons.rooms"))
@@ -117,6 +119,7 @@ class RoomMarksTest {
     private void rotate(int cell, int degrees) {
         int angle = 0;
         for (var corner : RoomFrame.corners(Set.of(cell), 90)) {
+            if (angle > degrees) break;
             read(cell, new BlockArea(corner, 1, 1, 1, List.of(angle == degrees ? "minecraft:blue_terracotta" : "minecraft:air")));
             game.ticks(5);
             angle += 90;
@@ -319,13 +322,85 @@ class RoomMarksTest {
             assertNotNull(room, name);
             assertTrue(places.size() <= 24, name);
             for (var p : places) {
-                assertTrue(RoomMark.KINDS.contains(p.kind()), name);
+                assertTrue(RoomMark.KINDS.contains(p.kind()) || RoomMark.extra(p.kind()), name);
                 assertTrue(p.x() >= 0 && p.z() >= 0 && p.x() < 128 && p.z() < 64, name + p);
             }
-            long secrets = places.stream().filter(p -> !p.kind().equals("lever")).count();
-            assertTrue(Math.abs(secrets - room.secrets()) <= 1, name + " " + secrets);
+            assertEquals(places.size(), Set.copyOf(places).size(), name);
+            var marks = RoomSecrets.open(name, new RoomFrame(0, 160, 0, 0), List.of());
+            assertEquals(places.size(), marks.size(), name);
+            // The list has one more for Golden Oasis than the game counts.
+            assertEquals(room.secrets() + (name.equals("Golden Oasis") ? 2 : 0), marks.stream().filter(RoomMark::counts).count(), name);
+            for (var key : marks) if (key.kind().equals(RoomMark.KEY)) for (var m : marks)
+                assertFalse(m.kind().equals("essence") && m.position().distanceTo(key.position()) <= 3, name);
         });
-        assertEquals(119, RoomSecrets.ROOMS.size());
+        for (var room : rooms.values()) assertEquals(room.secrets() > 0, RoomSecrets.ROOMS.getOrDefault(room.name(), List.of()).stream()
+                .anyMatch(p -> !p.kind().equals("lever")), room.name());
+        assertEquals(122, RoomSecrets.ROOMS.size());
+    }
+
+    private void bar(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), true));
+        game.ticks(2);
+    }
+
+    @Test void theActionBarEndsTheRoundWhenTheTeamFoundAll() {
+        settings.set(RoomMarks.BUILT_IN, true);
+        settings.set(RoomMarks.ROUTE, true);
+        visit(0);
+        rotate(0, 0);
+        bar("2484/2484❤     2/2 Secrets");
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow(), "may still be the last room's");
+        now += 2000;
+        bar("2484/2484❤     5/5 Secrets");
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow(), "of another room");
+        bar("2484/2484❤     1/2 Secrets");
+        assertEquals(1L, values.get(RoomMarks.LEFT).orElseThrow());
+        assertNotNull(lead());
+        bar("2484/2484❤     2/2 Secrets");
+        assertEquals(0L, values.get(RoomMarks.LEFT).orElseThrow());
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(RoomMarks.PLACES).isEmpty());
+        game.warp("mini9A", "dungeon_hub", "Apple", PROFILE);
+        game.ticks(20);
+        now += 5000;
+        join("1A", 110);
+        visit(0);
+        rotate(0, 0);
+        assertTrue(shapes().isEmpty(), "still so after a rejoin");
+        join("2B", 5);
+        visit(0);
+        rotate(0, 0);
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
+    }
+
+    @Test void oneFindTakesOnePlace() {
+        var frame = new RoomFrame(0, 100, 0, 0);
+        var doors = RoomSecrets.open("Doors", frame, List.of());
+        var levers = doors.stream().filter(m -> m.kind().equals("lever")).toList();
+        for (var lever : levers) {
+            var left = RoomSecrets.open("Doors", frame, List.of(lever));
+            assertEquals(doors.size() - 1, left.size());
+            assertFalse(left.contains(lever));
+        }
+    }
+
+    @Test void aRedstoneKeyIsNoEssence() {
+        keyRoom.run();
+        settings.set(RoomMarks.BUILT_IN, true);
+        visit(0);
+        rotate(0, 0);
+        var frame = values.get(DungeonRooms.INFO).orElseThrow().frame();
+        assertEquals(3L, values.get(RoomMarks.LEFT).orElseThrow());
+        Vec3 hole = frame.toWorld(new Vec3(26, 72 - 90, 6)), key = frame.toWorld(new Vec3(4, 71 - 90, 4));
+        click("redstone_block", hole);
+        assertEquals(3L, values.get(RoomMarks.LEFT).orElseThrow(), "without the key");
+        click("player_head", key);
+        now += 400;
+        game.ticks(10);
+        assertTrue(learned.isEmpty());
+        assertEquals("", settings.get(RoomMarks.SAVED));
+        click("redstone_block", hole);
+        assertEquals(2L, values.get(RoomMarks.LEFT).orElseThrow());
     }
 
     @Test void theRoundDoesNotGoBackAndForth() {
