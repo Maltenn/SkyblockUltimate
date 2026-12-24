@@ -309,4 +309,15 @@ class AttributesTest {
         assertTrue(panel().contains("Attributes"), panel());
         assertEquals("5", mark(9).orElseThrow().text().orElseThrow());
     }
+
+    @Test void shardsSentAfterTheBoxWasReadCount() {
+        open("Hunting Box", icon(7, "Molthorn Shard", "Almighty Echo V (Global)", "Owned: 1 Shard"));
+        page(5);
+        assertEquals(0, values.get(READY).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        chat("You sent 3 Molthorn Shards to your Hunting Box.");
+        assertEquals(1, values.get(READY).orElseThrow());
+        page(5);
+        assertTrue(draw(9, false).contains("4 of 2 in box"), draw(9, false));
+    }
 }

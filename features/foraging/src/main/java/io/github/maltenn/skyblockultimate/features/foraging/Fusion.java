@@ -126,6 +126,12 @@ public final class Fusion implements Feature {
             if (event.previous().isPresent()) reset();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
+        // The box saves a shard sent to it without a page being read.
+        context.own(values.observe(HuntingBox.SENT_PENDING, sent -> {
+            if (profile == null || sent.isEmpty()) return;
+            loadBox();
+            if (menu != null) publish();
+        }));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
         context.on(PricesUpdated.class, ignored -> {
             if (menu != null) publish();

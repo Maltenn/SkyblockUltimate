@@ -281,4 +281,12 @@ class FusionTest {
         assertEquals(1, reads.size());
         assertTrue(draw(-1, false).contains("Fusion"), draw(-1, false));
     }
+
+    @Test void shardsSentAfterTheBoxWasReadCount() {
+        box();
+        game.accept(new Facts.MenuClosed(1));
+        chat("You sent 5 Cinderbat Shards to your Hunting Box.");
+        confirm();
+        assertTrue(draw(-1, false).contains("of 42"), draw(-1, false));
+    }
 }
