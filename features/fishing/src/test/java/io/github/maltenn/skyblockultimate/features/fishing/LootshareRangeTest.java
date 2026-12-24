@@ -96,7 +96,7 @@ class LootshareRangeTest {
         assertFalse(label.showDistance());
         assertTrue(values.get(LootshareRange.IN).orElseThrow());
         assertEquals(20., values.get(LootshareRange.DISTANCE).orElseThrow());
-        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0 m", "In range · 10 m to spare · 40% of damage", Tone.SUCCESS),
+        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0 m", "In range · 10 m to spare · 40% health", Tone.SUCCESS),
                 Ui.meter(20f / 30, Tone.SUCCESS)), LootshareRange.content(values));
         read(33, Facts.SeenEntity.MOB);
         read(33, Facts.SeenEntity.MOB);
@@ -203,5 +203,17 @@ class LootshareRangeTest {
         game.kernel().settings().set(Setting.toggle("fishing.lootshare.enabled", true), false);
         game.kernel().features().refresh();
         assertTrue(shapes().isEmpty());
+    }
+
+    @Test
+    void theCardCountsCreaturesNotPlayers() {
+        String tag = "[Lv100] Thunder 8M/20M\u2764";
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(2, Facts.SeenEntity.MOB, null, 5, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(3, Facts.SeenEntity.NAME_TAG, tag, 5, 67.4, 0, .5, 1.975),
+                new Facts.SeenEntity(4, Facts.SeenEntity.MOB, null, 40, 64, 0, .6, 2.9),
+                new Facts.SeenEntity(5, Facts.SeenEntity.NAME_TAG, tag, 40, 67.4, 0, .5, 1.975))));
+        String card = LootshareRange.content(values).toString();
+        assertTrue(card.contains("1 of 2 creatures in range"), card);
     }
 }
