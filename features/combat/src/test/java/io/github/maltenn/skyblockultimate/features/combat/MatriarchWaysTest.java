@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import io.github.maltenn.skyblockultimate.testkit.Walker;
 import java.nio.file.Path;
@@ -226,12 +227,12 @@ class MatriarchWaysTest {
     }
 
     @Test
-    void theWayOutStaysBesideALineAskedFor() {
+    void theWayOutGoesBeforeALineAskedFor() {
         area(BELLY);
         read(LOW, MIDDLE, HIGH);
         var beyond = way();
         assertUp(beyond);
-        var guide = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class).publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         read(LOW, MIDDLE, HIGH);
         game.ticks(20);

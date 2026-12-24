@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -70,6 +71,7 @@ public final class Matriarch implements Feature {
     private WorldShapes.Handle shapes;
     private WalkedPaths.Trail trail;
     private WayLine exit;
+    private GuideLines.Line ground;
     private Route judged = Route.NONE;
     private boolean climbs;
     private Prices prices;
@@ -102,6 +104,8 @@ public final class Matriarch implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
         exit = new WayLine(context);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.ESCAPE, this::lead));
         context.own(this::release);
         belly = context.own(values.publish(IN_BELLY));
         source = publisher(context, "pile_source", String.class);
@@ -227,6 +231,7 @@ public final class Matriarch implements Feature {
         drawn = List.of();
         shapes.set(List.of());
         exit.hide();
+        ground.rest();
         belly.set(false);
         left.clear();
         source.clear();
@@ -293,25 +298,29 @@ public final class Matriarch implements Feature {
     }
 
     /**
-     * The way out: faint from the last pile while some are left, then from the player. It stays beside a line the player
-     * asked for ({@link OtherLines}): the acid rises, and that line does not know the way out.
+     * The way out: faint from the last pile while some are left, then from the player. It goes before every other
+     * line, also one the player asked for: the acid rises, and that line does not know the way out.
      */
     private void lead() {
         var last = piles.route().isEmpty() ? null : piles.route().getLast();
-        if (died || !settings.get(ROUTE) || !done && last == null) {
+        if (start == null || died || !settings.get(ROUTE) || !done && last == null) {
             exit.hide();
+            ground.rest();
             return;
         }
         if (done) {
             mobs.player().ifPresent(feet -> {
                 Route way = trail.to(feet, MOUTH);
-                exit.show(climbs(way) ? way : Route.NONE, null, LINE);
+                boolean up = climbs(way) && !way.isEmpty();
+                ground.lead(up);
+                exit.show(up ? way : Route.NONE, null, LINE);
             });
             return;
         }
         Vec3 centre = last.centre(), foot = new Vec3(centre.x(), last.box().min().y(), centre.z());
         Route way = trail.to(foot, MOUTH);
         boolean ours = !way.isEmpty() && way.points().getFirst().distanceTo(foot) <= BESIDE && climbs(way);
+        ground.lead(ours);
         exit.show(ours ? way : Route.NONE, centre, Route.faint(LINE));
     }
 
@@ -387,6 +396,7 @@ public final class Matriarch implements Feature {
             piles.forgetPiles();
             shapes.set(List.of());
             exit.hide();
+            ground.rest();
             source.clear();
             left.set(0L);
         }

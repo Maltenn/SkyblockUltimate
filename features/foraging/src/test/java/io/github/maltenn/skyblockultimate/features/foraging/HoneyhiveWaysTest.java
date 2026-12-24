@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -294,7 +295,7 @@ class HoneyhiveWaysTest {
         second();
         var target = led(GREEN);
         var way = way();
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         assertEquals(target, led(GREEN));
         guide.set(true);
@@ -337,7 +338,7 @@ class HoneyhiveWaysTest {
     }
 
     @Test void aLineSetBeforeTheLootAndAWarpWhileWaiting() {
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         loot(hive(0));
         second();

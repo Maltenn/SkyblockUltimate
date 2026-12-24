@@ -88,6 +88,7 @@ public final class ParkQuests implements Feature {
     /** Whether a way to the goal is known, which its mark depends on. */
     private boolean known;
     private WorldShapes.Handle path;
+    private GuideLines.Line ground;
     /** Givers who were not at their bundled place, and the reads so far at the one looked at now. */
     private Set<String> empty = Set.of();
     private int looks;
@@ -109,6 +110,8 @@ public final class ParkQuests implements Feature {
         path.category(MarkerLook.ROUTE);
         position = context.service(PlayerPosition.class);
         trail = context.service(WalkedPaths.class).trail();
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.TASK, this::lead));
         EMPTY.open(context);
         name = context.own(values.publish(NAME));
         index = context.own(values.publish(INDEX));
@@ -162,7 +165,6 @@ public final class ParkQuests implements Feature {
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(CARD, ParkQuestCard.preview()).build()));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> lead()));
         context.scheduler().every(10, this::lead);
     }
 
@@ -405,6 +407,7 @@ public final class ParkQuests implements Feature {
         if (q == null || !settings.get(MARKER) || !island.equals(q.index() == 1 ? "hub" : "the_park")) {
             seen = null;
             goal = null;
+            ground.rest();
             lead();
             return;
         }
@@ -492,15 +495,16 @@ public final class ParkQuests implements Feature {
     /** Also while the player stands still: ways load in the background. Without a way, only what was seen is marked. */
     private void lead() {
         Vec3 feet = goal != null && position.available() ? position.feet().orElse(null) : null;
-        boolean waits = OtherLines.byHand(values);
+        boolean waits = ground.waits();
         var next = WalkedPaths.Route.NONE;
         if (feet == null) known = false;
         else if (!waits || !known) {
-            // While a line the player asked for leads, this is only asked until the mark is settled.
+            // While another guide leads, this is only asked until the mark is settled.
             next = trail.to(feet, goal.end);
             known = !next.isEmpty();
         }
         if (waits) next = WalkedPaths.Route.NONE;
+        else ground.lead(!next.isEmpty());
         if (next != way) {
             way = next;
             path.set(line(next, ACCENT));

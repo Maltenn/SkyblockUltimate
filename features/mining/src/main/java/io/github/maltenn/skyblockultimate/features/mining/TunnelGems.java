@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
@@ -61,13 +62,6 @@ public final class TunnelGems implements Feature {
     public static final ValueKey<Long> DISTANCE = ValueKey.of(ID + "_next_distance", Long.class);
     public static final ValueKey<String> WANTED = ValueKey.of(ID + "_wanted", String.class);
     public static final ValueKey<String> MISSING = ValueKey.of(ID + "_missing", String.class);
-    /**
-     * The line leads to the chosen gem, so the commission route draws none. Only set from what is known here, never
-     * from {@link CommissionRoute#LEADS}: the two would wait for each other.
-     */
-    static final ValueKey<Boolean> LEADS = ValueKey.of(ID + "_leads", Boolean.class);
-    /** How long the line stays ours while no way is found, such as a step beside the known ground. */
-    private static final long PATIENCE = 2000;
     static final ValueKey<VeinCard> CARD = ValueKey.of(ID + "_card", VeinCard.class);
 
     private final VeinBook book = new VeinBook();
@@ -89,15 +83,14 @@ public final class TunnelGems implements Feature {
     private Waypoints waypoints;
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail, ownTrail, chosenTrail, chosenOwnTrail;
-    private boolean leading;
-    private long lastWay;
+    /** To the chosen gem, and to a commission gem while the commission route leads nowhere. */
+    private GuideLines.Line farm, spare;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private boolean wayWalls;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, distance;
     private ValuePublisher<String> next, commissions, missing;
     private ValuePublisher<VeinCard> card;
-    private ValuePublisher<Boolean> leads;
     private VeinCard previous;
     private String area;
     private TargetBlock last;
@@ -124,7 +117,9 @@ public final class TunnelGems implements Feature {
         commissions = context.own(values.publish(WANTED));
         missing = context.own(values.publish(MISSING));
         card = context.own(values.publish(CARD));
-        leads = context.own(values.publish(LEADS));
+        var lines = context.service(GuideLines.class);
+        farm = context.own(lines.join(context.featureId(), GuideLines.Rank.CHOSEN, this::refresh));
+        spare = context.own(lines.join(context.featureId(), GuideLines.Rank.SPARE, this::refresh));
         saved = settings.get(LEARNED);
         book.load(saved);
         context.own((Subscription) this::save);
@@ -146,7 +141,6 @@ public final class TunnelGems implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(waypoints.onChange(this::refresh));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> refresh()));
         MiningTab.watch(context, "Commissions", widget -> {
             var gems = new LinkedHashSet<Gem.Type>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
@@ -293,7 +287,7 @@ public final class TunnelGems implements Feature {
     private Map<Vec3, Long> done(Map<Vec3, Long> ages, List<GemVein> places, Vec3 feet) {
         long now = clock.millis();
         // Passing a place on the way to somewhere else is no visit.
-        boolean passing = OtherLines.byHand(values);
+        boolean passing = farm.waits();
         Map<Vec3, Long> done = new HashMap<>(ages);
         for (GemVein place : places) {
             Vec3 at = place.anchor();
@@ -427,30 +421,23 @@ public final class TunnelGems implements Feature {
 
     /** One line: to the chosen gem, or else to a commission gem while the commission route leads nowhere. */
     private void lead(GemVein first, List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
-        if (feet != null && OtherLines.byHand(values)) {
-            // LEADS stays, so that the same one of the two is back afterwards.
-            lastWay = clock.millis();
-            if (!way.isEmpty()) path.set(List.of());
-            way = WalkedPaths.Route.NONE;
-            return;
-        }
         GemVein to = first != null && first.gem() == chosen && settings.get(MARKERS) ? first : null;
         var next = WalkedPaths.Route.NONE;
-        boolean ours = false;
-        if (to != null) {
+        // The commission route takes the line within this call, before a commission gem can.
+        if (to == null) farm.rest();
+        else if (!farm.waits()) {
             // At the vein, or where the known ground ends beside it, there is no way left to draw.
-            boolean there = leading && to.distance(feet) <= 12;
+            boolean there = farm.leads() && to.distance(feet) <= 12;
             if (to.distance(feet) > 6) next = chosenTrail.to(feet, to.anchor());
             if (next.isEmpty() && to.place() && !there) {
                 to = ranked.stream().filter(v -> !v.place() && v.gem() == chosen && !done.containsKey(v.anchor())
                         && v.distance(feet) > 6).findFirst().orElse(null);
                 if (to != null) next = chosenOwnTrail.to(feet, to.anchor());
             }
-            long now = clock.millis();
-            if (!next.isEmpty() || there) lastWay = now;
-            ours = !next.isEmpty() || leading && now - lastWay < PATIENCE;
+            farm.lead(!next.isEmpty() || there);
         }
-        if (!ours && !values.get(CommissionRoute.LEADS).orElse(false)) {
+        if (feet == null || farm.leads() || values.get(CommissionRoute.LEADS).orElse(false)) spare.rest();
+        else if (!spare.waits()) {
             long range = settings.get(RANGE);
             var near = ranked.stream().filter(v -> asked.contains(v.gem()) && v.distance(feet) <= range).toList();
             to = near.isEmpty() ? null : near.getFirst();
@@ -461,21 +448,14 @@ public final class TunnelGems implements Feature {
                 to = near.stream().filter(v -> !v.place()).findFirst().orElse(null);
                 next = way(ownTrail, to, feet);
             }
-        }
-        // The route takes its line away before ours comes, and draws it again after ours is gone.
-        if (ours && !leading) {
-            leading = true;
-            leads.set(true);
+            if (to == null) spare.rest();
+            else spare.lead(!next.isEmpty());
         }
         boolean walls = settings.get(THROUGH_WALLS);
         if (next != way || walls != wayWalls) {
             way = next;
             wayWalls = walls;
             path.set(next.isEmpty() ? List.of() : next.lines(rgb(to.gem()) | 0xff000000, walls));
-        }
-        if (!ours && leading) {
-            leading = false;
-            leads.clear();
         }
     }
 

@@ -54,6 +54,9 @@ final class FloorDropTour {
         return lead.next(feet, open);
     }
 
+    /** Instead of {@link #next} while another guide leads. */
+    void pause(Vec3 feet) { lead.pause(feet, open); }
+
     /** At least every 10 ticks. */
     WalkedPaths.Route follow(Vec3 feet) { return lead.follow(feet); }
 

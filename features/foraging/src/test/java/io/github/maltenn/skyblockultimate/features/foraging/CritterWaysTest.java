@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -327,7 +328,7 @@ class CritterWaysTest {
         found("foraging_2", "birries", some);
         var target = led();
         var way = way();
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         assertEquals(target, led());
         guide.set(true);
@@ -374,7 +375,7 @@ class CritterWaysTest {
         var place = LEAVES.get(1).add(0, 6, 0);
         found("foraging_2", "birries", List.of(place));
         led();
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         feet = foot(LEAVES.get(1));
         for (int i = 0; i < 5; i++) second();

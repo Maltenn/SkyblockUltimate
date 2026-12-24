@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -72,6 +73,7 @@ public final class CommissionRoute implements Feature {
     private InstantSource clock;
     private WorldShapes.Handle shapes, path;
     private WalkedPaths.Trail trail;
+    private GuideLines.Line ground;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
     private ValuePublisher<String> route, next;
@@ -103,6 +105,8 @@ public final class CommissionRoute implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         trail = context.service(WalkedPaths.class).trail();
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.TASK, () -> lead(feet())));
         values = context.service(Values.class);
         route = context.own(values.publish(ROUTE));
         next = context.own(values.publish(NEXT));
@@ -133,8 +137,6 @@ public final class CommissionRoute implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
-        context.own(values.observe(TunnelGems.LEADS, ignored -> lead(feet())));
-        context.own(values.observe(OtherLines.GUIDE, ignored -> lead(feet())));
         context.scheduler().every(10, this::sample);
     }
 
@@ -234,14 +236,16 @@ public final class CommissionRoute implements Feature {
 
     /** The walked way to the first stop. Nothing is drawn where none is known, as the marker shows the direction. */
     private void lead(Vec3 p) {
-        boolean waits = OtherLines.byHand(values);
-        boolean wanted = p != null && !waits && !arrived && !plan.isEmpty() && settings.get(MARKERS);
-        var next = wanted ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
-        // While both wait for a line the player asked for, it stays settled which of the two is back afterwards.
-        if (!waits || plan.isEmpty()) leads.set(!plan.isEmpty() && !(next.isEmpty()
-                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith("Glacite ")));
-        // The gem the player chose to farm goes first. LEADS above stays what it is without one.
-        if (values.get(TunnelGems.LEADS).orElse(false)) next = WalkedPaths.Route.NONE;
+        boolean waits = ground.waits();
+        boolean wanted = p != null && !plan.isEmpty() && settings.get(MARKERS);
+        var next = wanted && !waits && !arrived ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
+        // While another guide leads it stays settled which of the two, the gem veins or this one, is back afterwards.
+        boolean ours = !plan.isEmpty() && !(next.isEmpty()
+                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith("Glacite "));
+        if (!waits || plan.isEmpty()) leads.set(ours);
+        // At the stop the line stays ours: a few steps out of it and back bring no other one.
+        if (!wanted || !ours) ground.rest();
+        else ground.lead(!next.isEmpty() || arrived && ground.leads());
         int color = next.isEmpty() ? 0 : color(plan.getFirst().place().equals(RETURN) ? COLOR_HAND_IN : COLOR);
         if (next == way && color == wayColor) return;
         way = next;

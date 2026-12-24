@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -293,7 +294,7 @@ class ParkQuestWaysTest {
         gate("Into the Woods");
         assertWay("Charlie?");
         var way = way();
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         assertEquals(way, way());
         guide.set(true);
@@ -336,7 +337,7 @@ class ParkQuestWaysTest {
     @Test
     void whileWaitingAGiverWithoutAWayStaysUnmarked() {
         mapped.close();
-        var guide = game.session().values().publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         gate("Into the Woods");
         game.ticks(20);

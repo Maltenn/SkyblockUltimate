@@ -16,6 +16,7 @@ final class RoundLead<T> {
     private static final double LEFT = 15;
     /** Behind a wall the way there is longer than this: only its end is a visit. */
     private static final double AROUND = 10;
+    private static final double THERE = 6;
     /** What is left of the way grew by this much: the player goes somewhere else. */
     private static final double STRAYED = 15;
 
@@ -33,7 +34,7 @@ final class RoundLead<T> {
     private T target;
     private Vec3 end;
     private boolean visited, strayed;
-    /** Where the player was when a line they asked for took over, or null while this one leads. */
+    /** Where the player was when another guide took over, or null while this one leads. */
     private Vec3 paused;
     private Route way = Route.NONE;
     private double length, left, least;
@@ -91,7 +92,7 @@ final class RoundLead<T> {
     }
 
     /**
-     * Instead of {@link #next} while a line the player asked for leads: the nearest one, for the marks, or null without a
+     * Instead of {@link #next} while another guide leads: the nearest one, for the marks, or null without a
      * round. Asks for nothing, and being at one meanwhile is no visit. The next question goes on with the round, worked
      * out again when the player is somewhere else by then.
      */
@@ -111,6 +112,9 @@ final class RoundLead<T> {
     }
 
     boolean paused() { return paused != null; }
+
+    /** Standing at the place: there is no way left, but the guide goes on from here. */
+    boolean there(Vec3 feet) { return target != null && at.apply(target).distanceTo(feet) <= THERE; }
 
     private void plan(Vec3 feet, Set<T> ahead) {
         // Only the next one was closed: the rest of the round begins right there.

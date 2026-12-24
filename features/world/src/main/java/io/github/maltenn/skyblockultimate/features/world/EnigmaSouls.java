@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.GuideLines;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -93,6 +94,7 @@ public final class EnigmaSouls implements Feature {
     private WorldShapes.Handle shapes;
     private Lead<Soul> lead;
     private LeadLine line;
+    private GuideLines.Line ground;
     /** Whether marks are drawn now, and so the way to the next one. */
     private boolean leads;
     private Subscription timer;
@@ -121,6 +123,8 @@ public final class EnigmaSouls implements Feature {
         shapes.category(MarkerLook.HELPERS);
         lead = new Lead<>(context.service(WalkedPaths.class), settings, s -> s.pos().orElseThrow().center(), Soul::distance, false);
         line = new LeadLine(context);
+        ground = context.own(context.service(GuideLines.class).join(context.featureId(),
+                GuideLines.Rank.COLLECTIBLE, this::refresh));
         values = context.service(Values.class);
         found = context.own(values.publish(FOUND));
         total = context.own(values.publish(TOTAL));
@@ -143,7 +147,6 @@ public final class EnigmaSouls implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> refresh()));
-        context.own(values.observe(GuideLine.ACTIVE, ignored -> refresh()));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), EnigmaPatterns.FOUND, m -> find(false)));
         context.own(chat.on(context.featureId(), EnigmaPatterns.ALREADY, m -> find(true)));
@@ -319,8 +322,8 @@ public final class EnigmaSouls implements Feature {
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
         List<Soul> missing = feet.map(p -> book.nearestMissing(p, Integer.MAX_VALUE, zone, settings.get(RANGE))).orElse(List.of());
         if (feet.isEmpty()) lead.rest();
-        // A line the player asked for: the marks stay, ours waits.
-        else if (values.get(GuideLine.ACTIVE).orElse(false)) lead.pause(feet.get(), missing);
+        // Another guide leads: the marks stay, our line waits.
+        else if (markers && ground.waits()) lead.pause(feet.get(), missing);
         else lead.choose(feet.get(), missing, true);
         List<Soul> ahead = lead.marked(missing, settings.get(MAX_MARKERS).intValue());
         next = ahead.stream().findFirst();
@@ -349,7 +352,10 @@ public final class EnigmaSouls implements Feature {
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
         Vec3 feet = leads ? context.service(PlayerPosition.class).feet().orElse(null) : null;
-        line.show(lead.follow(feet, feet != null), color(settings.get(COLOR)));
+        var way = lead.follow(feet, feet != null);
+        if (feet == null) ground.rest();
+        else ground.lead(!way.isEmpty() || ground.leads() && lead.there(feet));
+        line.show(way, color(settings.get(COLOR)));
     }
 
     private void look() {

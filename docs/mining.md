@@ -291,7 +291,7 @@ and arrival checks run every 10 ticks. Reaching a stop leaves it visible until c
 
 A line leads to the first stop around walls, solid over ground you have walked and dashed over ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)). Without an open commission there is none. In the Tunnels a line to your
-[chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival, with `markers` off and while [a line you asked for](combat-fishing.md#one-line-at-a-time) leads.
+[chosen gem](#glacite-gem-veins-miningtunnel_gems) goes first. It hides on arrival, with `markers` off and while [another guide](combat-fishing.md#one-line-at-a-time) leads.
 
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
@@ -1655,7 +1655,7 @@ marked at any distance, and the way does not turn back when the first vein's tim
 When a commission asks for the nearest marked vein, a line leads there over ground you have walked or ready-made paths
 ([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already leads
 somewhere. A bundled vein without a known way does not count: the line then goes to the nearest one you saw.
-A ready-made path is not checked for dangers. While [a line you asked for](combat-fishing.md#one-line-at-a-time) leads, this one is hidden, and
+A ready-made path is not checked for dangers. While [another guide](combat-fishing.md#one-line-at-a-time) leads, this one is hidden, and
 a bundled place you pass does not count as visited.
 
 The chosen gem goes before every commission, on the card, in the marks and for the line. While a way to it is known, the

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -256,7 +257,7 @@ class SafariWaysTest {
         chat(HIDE);
         second();
         var next = hideyho();
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         second();
         assertEquals(List.of(), way());
@@ -267,11 +268,11 @@ class SafariWaysTest {
         chat(FOUND);
         chat(DROP);
         place();
-        var soul = values.publish(OtherLines.SOUL);
-        soul.set(20.0);
+        // A soul hunt and the tour are equals: whichever leads goes on.
+        var soul = game.kernel().services().get(GuideLines.class).join(Id.of("test.souls"), GuideLines.Rank.STARTED, () -> {});
+        assertFalse(soul.lead(true));
         second();
-        nothingForDrops();
-        // The hunt waits for a search, so the search does not wait for the hunt.
+        place();
         chat(HIDE);
         second();
         hideyho();
@@ -281,11 +282,12 @@ class SafariWaysTest {
         guide.set(false);
         second();
         hideyho();
+        assertFalse(soul.lead(true));
         chat(FOUND);
+        assertTrue(soul.lead(true), "the search ended, and the hunt came first");
         second();
         nothingForDrops();
-        soul.clear();
-        second();
+        soul.close();
         place();
     }
 

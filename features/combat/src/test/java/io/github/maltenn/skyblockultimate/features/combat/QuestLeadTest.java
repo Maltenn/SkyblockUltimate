@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -424,7 +425,7 @@ class QuestLeadTest {
         page("Dragontail", "Dojo", false);
         assertLeads("Volcanic Stonefish");
         var others = labels(true);
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(false);
         assertLeads("Volcanic Stonefish");
         guide.set(true);
@@ -447,7 +448,7 @@ class QuestLeadTest {
 
     @Test
     void whatHappensWhileItWaits() {
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         tab("Barbarian", " ✖ Ashfang x2", " ✖ Bladesoul x2");
         feet = board(KeyFaction.BARBARIAN);

@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.AskedLine;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import io.github.maltenn.skyblockultimate.testkit.Walker;
 import java.nio.file.Path;
@@ -296,7 +297,7 @@ class WalkedWayTest {
     @Test
     void theRouteWaitsForALineAskedFor() {
         var asked = firstVisit();
-        var guide = game.session().values().publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         tab("Peridot Gemstone Collector: 10%", "Royal Mines Titanium: 10%");
         int none = asked.count;
@@ -352,7 +353,7 @@ class WalkedWayTest {
         assertLine(AMBER, "chosen");
         var before = lines();
         var card = values.get(TunnelGems.CARD);
-        var guide = values.publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         assertEquals(List.of(), lines(), "at once");
         assertEquals(card, values.get(TunnelGems.CARD));
@@ -412,7 +413,7 @@ class WalkedWayTest {
         tab("Onyx Gemstone Collector: 10%");
         game.ticks(10);
         assertWay();
-        var guide = game.session().values().publish(OtherLines.GUIDE);
+        var guide = new AskedLine(game);
         guide.set(true);
         game.ticks(20);
         assertEquals(List.of(), lines());

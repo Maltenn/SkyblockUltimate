@@ -2321,7 +2321,6 @@ mining.spread_best	Extra blocks of the best block
 mining.spread_metal	Kind of metal
 mining.spread_target	Extra blocks of the block you aim at
 mining.tunnel_gems_known	Veins known
-mining.tunnel_gems_leads	A line shows the way
 mining.tunnel_gems_missing	Gemstones without a known vein
 mining.tunnel_gems_next	Next vein
 mining.tunnel_gems_next_distance	Distance to the next vein in blocks

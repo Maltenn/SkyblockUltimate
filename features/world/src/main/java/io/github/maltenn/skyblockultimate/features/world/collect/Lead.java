@@ -19,7 +19,7 @@ import java.util.function.ToDoubleBiFunction;
  * when a place is found out of turn, comes new or was visited in vain, or when the player left the way or lost it.
  * Places without a way come after the round, except one at hand.
  *
- * <p>While a line the player asked for leads, the lead is {@linkplain #pause paused}: it keeps its round and asks for
+ * <p>While another guide leads, the lead is {@linkplain #pause paused}: it keeps its round and asks for
  * no way.
  *
  * <p>Without a round the next place is the nearest one, as the crow flies. Once a way leads to it the place is held,
@@ -61,7 +61,7 @@ public final class Lead<T> {
     /** The last is a place at hand that the round leaves out. */
     private T target, visited, detour;
     private Vec3 at;
-    /** Where the player was when another line took over, or null while this one leads. */
+    /** Where the player was when another guide took over, or null while this one leads. */
     private Vec3 paused;
     private boolean held;
     private Route way = Route.NONE;
@@ -121,7 +121,7 @@ public final class Lead<T> {
     }
 
     /**
-     * Instead of {@link #choose} while another line leads: the nearest place, for the marks. Being at one meanwhile is no
+     * Instead of {@link #choose} while another guide leads: the nearest place, for the marks. Being at one meanwhile is no
      * visit. The next choice goes on with the round, worked out again when the player is somewhere else by then.
      */
     public T pause(Vec3 feet, List<T> missing) {
@@ -164,6 +164,10 @@ public final class Lead<T> {
     }
 
     public Route way() { return way; }
+
+    /** Standing at the place: there is no way left, but the guide goes on from here. */
+    public boolean there(Vec3 feet) { return target != null && distance.applyAsDouble(target, feet) <= AT; }
+
     public T target() { return target; }
     /** Whether a known way fixed the place, so that a nearer one does not count. */
     public boolean held() { return held; }
