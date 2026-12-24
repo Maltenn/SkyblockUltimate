@@ -28,6 +28,15 @@ public final class SlowPattern {
         }
     }
 
+    /** Whether the pattern is in the line. One that takes too long to tell is not. */
+    public static boolean finds(Pattern pattern, String line) {
+        try {
+            return pattern.matcher(limited(line)).find();
+        } catch (TooSlow | StackOverflowError slow) {
+            return false;
+        }
+    }
+
     /** The line for a matcher that throws {@link TooSlow} when it takes too many steps. */
     static CharSequence limited(String line) {
         return new Counted(line, new int[] {MOST_STEPS});

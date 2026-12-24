@@ -864,7 +864,7 @@ public final class CustomContent {
         out.add(name, all);
     }
 
-    private static JsonObject json(CustomWidget widget) {
+    static JsonObject json(CustomWidget widget) {
         JsonObject o = new JsonObject();
         o.addProperty("id", widget.id());
         widget.name().ifPresent(n -> o.addProperty("name", n));
@@ -875,7 +875,7 @@ public final class CustomContent {
         return o;
     }
 
-    private static JsonObject json(Rule rule) {
+    static JsonObject json(Rule rule) {
         JsonObject o = new JsonObject();
         o.addProperty("name", rule.name());
         o.addProperty("enabled", rule.enabled());

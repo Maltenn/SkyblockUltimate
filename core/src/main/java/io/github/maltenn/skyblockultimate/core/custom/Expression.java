@@ -51,6 +51,12 @@ public final class Expression {
         return truthy(root.eval(lookup));
     }
 
+    /** The names of the values it reads. */
+    public List<String> names() {
+        return tokenize(source).stream().filter(t -> t.kind == Kind.NAME && !t.text.equalsIgnoreCase("true") && !t.text.equalsIgnoreCase("false"))
+                .map(Token::text).distinct().toList();
+    }
+
     public String source() {
         return source;
     }

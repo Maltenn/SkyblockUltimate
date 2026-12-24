@@ -72,6 +72,12 @@ public final class Segmented extends Component {
         repaint();
     }
 
+    /** Shows an option that something else chose, without reporting it. */
+    public void show(String value) {
+        index = Math.max(0, options.indexOf(value));
+        repaint();
+    }
+
     /** Goes to the next option, wrapping (a click on the row outside the strip). */
     public void next() {
         choose(index + 1);

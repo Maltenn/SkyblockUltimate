@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.features.mining.HollowsLocations;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
+import io.github.maltenn.skyblockultimate.core.custom.ShareCode;
 import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyCombo;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
@@ -372,6 +373,13 @@ final class SbuCommands {
                     mod.requestStudio(false);
                     return 1;
                 }))
+                .then(ClientCommands.literal("share")
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .executes(ctx -> shareCustom(ctx, mod, false))))
+                .then(ClientCommands.literal("import")
+                        .executes(ctx -> importCustom(ctx, mod, Minecraft.getInstance().keyboardHandler.getClipboard()))
+                        .then(ClientCommands.argument("code", StringArgumentType.greedyString())
+                                .executes(ctx -> importCustom(ctx, mod, StringArgumentType.getString(ctx, "code")))))
                 .then(ClientCommands.literal("add")
                         .then(ClientCommands.argument("text", StringArgumentType.greedyString())
                                 .executes(ctx -> putWidget(ctx, mod, mod.services().custom().freeWidgetId()))))
@@ -1049,6 +1057,13 @@ final class SbuCommands {
                     mod.requestStudio(true);
                     return 1;
                 }))
+                .then(ClientCommands.literal("share")
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .executes(ctx -> shareCustom(ctx, mod, true))))
+                .then(ClientCommands.literal("import")
+                        .executes(ctx -> importCustom(ctx, mod, Minecraft.getInstance().keyboardHandler.getClipboard()))
+                        .then(ClientCommands.argument("code", StringArgumentType.greedyString())
+                                .executes(ctx -> importCustom(ctx, mod, StringArgumentType.getString(ctx, "code")))))
                 .then(ClientCommands.literal("add")
                         .then(ClientCommands.argument("name", StringArgumentType.string())
                                 .then(ClientCommands.argument("rule", StringArgumentType.greedyString())
@@ -1067,6 +1082,40 @@ final class SbuCommands {
                 .then(ClientCommands.literal("off")
                         .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> switchRule(ctx, mod, false))));
+    }
+
+    /** Copies one widget or rule as a code. */
+    private static int shareCustom(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, boolean rules) {
+        String name = StringArgumentType.getString(ctx, "name");
+        var custom = mod.services().custom();
+        try {
+            var code = rules ? custom.rules().stream().filter(r -> r.name().equals(name)).findFirst()
+                    .or(() -> custom.rules().stream().filter(r -> r.name().equalsIgnoreCase(name.strip())).findFirst()).map(ShareCode::of)
+                    : custom.widget(name).map(ShareCode::of);
+            if (code.isEmpty()) {
+                ctx.getSource().sendError(Component.literal("[SBU] No " + (rules ? "rule" : "widget") + " called " + name));
+                return 0;
+            }
+            Minecraft.getInstance().keyboardHandler.setClipboard(code.get());
+            say(ctx, "Copied " + name + " as a code. Paste it to a friend");
+            return 1;
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendError(Component.literal("[SBU] Not copied: " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    /** Opens what a code holds in the editor, which asks before it is added. Either word takes either kind. */
+    private static int importCustom(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {
+        // The word that the other imports know.
+        String code = text.strip().equals("clipboard") ? Minecraft.getInstance().keyboardHandler.getClipboard() : text;
+        var read = ShareCode.read(code);
+        if (read instanceof ShareCode.Read.Failed failed) {
+            ctx.getSource().sendError(Component.literal("[SBU] " + failed.why()));
+            return 0;
+        }
+        mod.requestShared(read instanceof ShareCode.Read.OneRule, code);
+        return 1;
     }
 
     /** Lines are separated by " | ". */
