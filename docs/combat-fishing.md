@@ -5717,7 +5717,7 @@ matching creature within 15 blocks of your feet at the dig is a candidate for
 8 seconds, or 90 seconds for a Sphinx to allow for its question. We compare
 arrival distances for one second after the first candidate, up to the deadline.
 The nearest is yours if it leads by at least 3 blocks or is alone. A closer tie
-leaves all candidates marked **Yours?**. An explicit owner tag takes priority.
+leaves all candidates marked **maybe yours**. An explicit owner tag takes priority.
 **Nearby** makes no claim about party membership.
 
 The card follows the nearest open encounter. A reported death means **Killed**,
@@ -5802,7 +5802,7 @@ streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 ## Diana creature counts (#429)
 
 `world.diana_mobs` is SAFE and on by default. In the Hub while the Mythological Ritual is active
-or its status is unknown, **Creatures** counts your creature dig lines by species. The card shows
+or its status is unknown, **Diana mobs** counts your creature dig lines by species. The card shows
 the total, session creatures per active hour, and the most frequent species with their shares.
 Open chat and hover for detail. Click the card to cycle through the numbered pages of species
 and streaks. The shared HUD fits three rows under the header in detail view.
@@ -5868,6 +5868,8 @@ and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
 ## Diana mob info (#440)
+
+In the settings: **Diana mob health**.
 
 `world.diana_info` is SAFE and on by default. It reads visible name tags in the Hub while
 `mayor.perk.mythological_ritual.active` is true or unknown. It shares #429's creature catalogue
@@ -5957,7 +5959,7 @@ of that kind within ten blocks and 20 seconds inherits ownership and starts fres
 result lists the hatch delay separately.
 
 Only confirmed own kills measured from an undamaged baseline enter averages and bests.
-Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
+Partial (`~`), one-hit (upper bound), uncertain (`maybe yours`) and mixed extra-name kills
 count only. Both profile and election histories update together. Under `world.diana_times`,
 `scope` selects profile (default) or term for comparison, `hud` controls the live card,
 `line` controls local results and `record_alert` (off by default) celebrates improvements from the third
@@ -6076,6 +6078,8 @@ Rules can listen for `diana.crown_gain` (`coins`, `crown`, `session`, `term`),
 
 ## Diana lobby
 
+In the settings: **Diana lobby warning**.
+
 `world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.
 Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
 Four strangers arriving within 60 seconds give one local alert. The line shows the
@@ -6091,7 +6095,7 @@ the Hub or stopping the watch clears that history.
 
 With a roster, the watch gives new names three seconds to resolve and removes anyone
 later identified as a party member. Without one it requests a refresh once per lobby,
-counts everyone except you as a stranger and shows `party unknown` on the optional
+counts everyone except you as a stranger and shows `Party not known` on the optional
 `hud` card below the fight timer.
 
 Set `strangers` (2–15) and `window_seconds` (15–300) to tune the alert. Another
@@ -6375,6 +6379,8 @@ reforges, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 
+In the settings: **Diana profit**.
+
 SAFE, display only, enabled by default in the Hub unless Mythological Ritual is known
 to be off. Dig once this session to see the card. It stays current for ten minutes
 after the latest dig or drop. Hold details for all drops and term and profile profit.
@@ -6390,7 +6396,7 @@ seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
 SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
 Add comma-separated IDs to `extra_items` for new drops. Prices follow the profile's
 valuation and refresh with the price service. Unpriced items stay visible and
-contribute no estimate. LS marks shared items.
+contribute no estimate. **(shared)** marks loot share items.
 
 The card starts hidden in the HUD editor (#1118); counting runs either way.
 
@@ -7105,6 +7111,8 @@ bright sky and in caves with walls enabled, and clearing when leaving and re-ent
 No simultaneous targets, waypoint name completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
 
 ## Walked paths (`world.walked_paths`)
+
+In the settings: **Guide lines around walls**.
 
 The mod remembers the ground you cover on foot and leads you along it. Where you have not walked yet it leads
 along ready-made paths, so guides go around walls from the first visit. This is one switch, on by default, for every guide that uses it: `/sbu line` (also with a waypoint's name or from `/sbu area`),
