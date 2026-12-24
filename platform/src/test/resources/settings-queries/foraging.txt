@@ -58,6 +58,8 @@ charlie quest > foraging.quests
 unlock spruce woods > foraging.quests
 safari checklist > foraging.safari
 hideyho > foraging.safari
+duplico > foraging.safari
+honeybug nest > foraging.safari
 critters i have not caught > foraging.safari
 shard profit > foraging.shards
 shards per hour > foraging.shards

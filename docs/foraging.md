@@ -1402,6 +1402,15 @@ The card also names the biome you are in and what is left there this run, rarest
 one, else from the nearest tagged critter within 32 blocks, and stays until something says
 otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
 
+**Critters without a tag** (`untagged`, on) are marked too: the Rockmite mound in the Cavern, Hideonfloor (a green
+shulker, moving or not) in the Forest, Duplico and Bloodbat in the Haunted biome. Only what the game draws counts, in
+the biome it belongs to, and not until the area or a tagged critter names that biome. They follow the same rules as
+the other marks: kinds you still miss, in range, stopped by walls. A tagged critter is marked once. The signs come from
+Skyblocker (LGPL-3.0-or-later).
+
+**Honeybug nests** (`nests`, on): the six nearest bee nests in the Forest you have not right-clicked on this Safari get
+an outline, until you catch a Honeybug.
+
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
 server or switching profile starts a fresh checklist.
@@ -1455,14 +1464,16 @@ find message, titles, action bar or sidebar area names. Confirm Captured Mobs, t
 tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
 for Mantis Shrimp and Hideyho.
 
+Check that each critter without a tag gets one mark, that decorations gliding in the Haunted biome get none, and that
+a nest loses its outline when you open it.
+
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
 none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that
 only open during a visit.
 
 ### Not in this run
 
-No item displays
-(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
+No commands, key binds, clicks or outgoing chat. Moving Gimmiegold heads get a mark only with their tag.
 
 ## Park access quests (`foraging.quests`)
 

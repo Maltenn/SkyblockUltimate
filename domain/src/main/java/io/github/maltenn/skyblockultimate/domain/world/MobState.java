@@ -355,8 +355,12 @@ public final class MobState implements Mobs {
             if (ids.isEmpty()) return;
             ids.forEach(id -> shownWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
             ids.clear();
-            shown = shown.stream().filter(item -> shownWatches.containsKey(item.item())).toList();
+            shown = shown.stream().filter(item -> showing(item.item(), item.glide())).toList();
         };
+    }
+
+    private boolean showing(String item, long glide) {
+        return shownWatches.containsKey(item) || glide > 0 && shownWatches.containsKey(GLIDING);
     }
 
     public Set<String> watchedShown() {
@@ -703,9 +707,10 @@ public final class MobState implements Mobs {
                 continue;
             }
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(e.kind())) {
-                if (shownAvailable && shownWatches.containsKey(e.name())) {
+                long glide = e.age() == null ? 0 : e.age();
+                if (shownAvailable && showing(e.name(), glide)) {
                     if (displays == null) displays = new ArrayList<>();
-                    displays.add(new ShownItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+                    displays.add(new ShownItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z()), glide));
                 }
                 continue;
             }

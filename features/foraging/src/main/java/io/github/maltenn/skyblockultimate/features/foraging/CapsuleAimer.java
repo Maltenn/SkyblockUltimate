@@ -96,7 +96,7 @@ public final class CapsuleAimer implements Feature {
         context.on(ItemUsed.class, event -> {
             if (demand.isEmpty() || !CAPSULES.contains(event.item().id())) return;
             var before = new HashSet<Integer>();
-            for (var item : mobs.shownItems()) before.add(item.id());
+            for (var item : mobs.shownItems()) if (CAPSULES.contains(item.item())) before.add(item.id());
             shot = new Shot(event.eye(), event.look(), event.atMillis(), before);
         });
         aim.decode(tracker.label("aim").orElse(""));
@@ -134,7 +134,7 @@ public final class CapsuleAimer implements Feature {
             return;
         }
         for (ShownItem item : mobs.shownItems()) {
-            if (shot.before().contains(item.id())) continue;
+            if (!CAPSULES.contains(item.item()) || shot.before().contains(item.id())) continue;
             var ratio = CapsuleAim.measure(shot.eye(), shot.look(), item.position());
             if (ratio.isEmpty()) continue;
             aim.learn(ratio.getAsDouble());

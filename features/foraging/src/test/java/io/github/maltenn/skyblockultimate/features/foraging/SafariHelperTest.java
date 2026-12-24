@@ -120,6 +120,53 @@ class SafariHelperTest {
         assertEquals("Haunted", card().area().biome());
     }
 
+    private static SeenEntity display(int id, String item, int x, Long glide) {
+        return new SeenEntity(id, SeenEntity.ITEM_DISPLAY, item, x, 63, 0, 0, 0, glide);
+    }
+
+    private List<String> labels() {
+        return marks().stream().filter(Shape.Label.class::isInstance).map(m -> ((Shape.Label) m).text()).toList();
+    }
+
+    @Test void crittersWithoutATag() {
+        var mound = display(1, SafariBodies.MOUND, 6, null);
+        read(0, mound);
+        // Nothing is told apart before the biome is known.
+        assertTrue(marks().isEmpty());
+        scoreboard("⏣ Cavern Biome");
+        read(0, mound, display(2, SafariBodies.MOUND, 9, 3L));
+        assertEquals(List.of("Rockmite mound"), labels());
+        assertEquals("Rockmite", values.get(NEAREST_NEW).orElseThrow());
+        assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
+        chat("CAPTURE! You caught a Rockmite and gained a Rockmite Shard!");
+        assertTrue(marks().isEmpty());
+
+        scoreboard("⏣ Haunted Biome");
+        var bat = new SeenEntity(5, SeenEntity.BODY, "minecraft:bat", 12, 63, 0, .5, .9, null, 9L, 6.0, 6.0);
+        var haunted = new SeenEntity[] {display(3, "minecraft:painting", 4, 3L), display(4, "minecraft:lantern", 5, null),
+                display(6, "minecraft:player_head", 6, 3L), display(7, "minecraft:lectern", 9, 1L), bat, tag(8, "Bloodbat", 12)};
+        read(0, haunted);
+        read(0, haunted);
+        assertEquals(List.of("Duplico", "Bloodbat"), labels());
+        settings.set(UNTAGGED, false);
+        assertEquals(List.of("Bloodbat"), labels());
+    }
+
+    @Test void honeybugNests() {
+        scoreboard("⏣ Forest Biome");
+        var near = new SeenEntity(0, SeenEntity.BLOCK, SafariBodies.NEST, 4, 66, 0, 0, 0);
+        var far = new SeenEntity(0, SeenEntity.BLOCK, SafariBodies.NEST, 9, 66, 0, 0, 0);
+        read(0, near, far);
+        read(0, near, far);
+        assertEquals(2, marks().size());
+        game.kernel().events().post(new BlockUsed(SafariBodies.NEST, new Vec3(4, 66, 0), now));
+        assertEquals(new Vec3(9, 66, 0), ((Shape.Outline) marks().getFirst()).box().min());
+        assertEquals(1, marks().size());
+        chat("CAPTURE! You caught a Honeybug and gained a Honeybug Shard!");
+        assertTrue(marks().isEmpty());
+        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
+    }
+
     private void scoreboard(String line) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(line))));
     }
