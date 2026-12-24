@@ -7277,7 +7277,7 @@ of the bundled list is read, shown or counted.
 - **"Visited" means you stood there**, within the guide line's `radius` (3 blocks). No mod we know reads a message about a rung bell, so we cannot tell whether you
   rang it. A bell you pass counts too. One you leave after coming within 5 blocks, but not to it, comes last.
 - One small line per bell ("Safari Bell 3 of 7"), the last one "Safari Bell · all 7 visited". `world.guide_line.notify` off hides them.
-  `/sbu area` shows how many are done.
+  `/sbu area near` shows how many are done.
 - `/sbu area off`, any other line or leaving the island ends it. The command again starts over with all seven. Asked for on another island, it begins on landing.
 - With `clear_on_arrival` off the line to the last bell stays, as after every arrival.
 

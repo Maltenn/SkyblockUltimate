@@ -144,7 +144,7 @@ class AreaRoundTest {
         tick();
         assertEquals(List.of("Safari Bell 1 of 7"), lines);
         assertNotEquals(other, led());
-        assertTrue(run("").matches("To Safari Bell · ~?\\d+ m · 1 of 7 visited · .*"), run(""));
+        assertTrue(run("near").matches("To Safari Bell · ~?\\d+ m · 1 of 7 visited · .*"), run("near"));
         // Standing there longer says nothing more.
         for (int i = 0; i < 5; i++) tick();
         assertEquals(1, lines.size());
