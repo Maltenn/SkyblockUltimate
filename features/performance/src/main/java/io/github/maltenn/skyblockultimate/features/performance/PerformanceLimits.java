@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -108,7 +109,7 @@ public final class PerformanceLimits implements Feature {
 
     /** {@code crit, minecraft:enchanted_hit} as full ids. */
     static Set<String> particles(String text) {
-        return Arrays.stream(text.split(",")).map(String::strip).filter(t -> !t.isEmpty())
+        return Arrays.stream(text.toLowerCase(Locale.ROOT).split(",")).map(String::strip).filter(t -> !t.isEmpty())
                 .map(t -> t.contains(":") ? t : "minecraft:" + t).collect(Collectors.toSet());
     }
 }

@@ -408,7 +408,7 @@ Pick a preset in game with `/sbu perf off|light|strong|custom`.
 | `max_damage_numbers` | 30 | cap on floating damage numbers |
 | `max_items` | 0 | cap on ground items |
 | `hide_players` | `off` | works under every preset: `off`, `busy` (hub, Dungeon Hub, Crimson Isle, Dwarven Mines), `everywhere` |
-| `hidden_particles` | | comma list of particle ids (`crit`, `minecraft:flame`) |
+| `hidden_particles` | | comma list of particle ids (`crit`, `minecraft:flame`), capitals do not matter |
 | `particle_percent` | 100 | share of the other particles drawn |
 
 `light`: decorative stands, 30 damage numbers, 150 items. `strong`: plus name tags within 48
