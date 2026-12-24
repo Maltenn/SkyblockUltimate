@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
 
@@ -38,6 +39,12 @@ final class FairPrice {
         return item.stars() > 0 || item.hotPotatoBooks() > 0 || item.recombobulated() || item.artOfWar()
                 || !item.enchantments().isEmpty() || !item.gems().isEmpty()
                 || !item.unlockedGemSlots().isEmpty();
+    }
+
+    /** What to say about the age of auction prices: nothing while they are under an hour old. */
+    static Optional<String> ageNote(Prices prices, Instant now) {
+        return prices.lowestBinUpdated().map(made -> Duration.between(made, now).toHours())
+                .filter(hours -> hours > 0).map(hours -> "Auction prices " + hours + "h old");
     }
 
     static long staleHours(Prices prices, Instant now, long limit) {

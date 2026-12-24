@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalDouble;
@@ -33,7 +34,7 @@ public final class PriceTooltips implements Feature {
         Settings settings = context.service(Settings.class);
         Tooltips tooltips = context.service(Tooltips.class);
         context.own(tooltips.add(context.featureId(), item -> lines(item, prices, settings)));
-        var cards = new PriceCards(prices, settings);
+        var cards = new PriceCards(prices, settings, context.service(InstantSource.class));
         context.on(PricesUpdated.class, event -> cards.refresh());
         for (Setting<Boolean> option : List.of(BAZAAR, LOWEST_BIN, NPC, STACK)) {
             context.own(settings.onChange(option, ignored -> cards.refresh()));

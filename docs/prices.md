@@ -72,7 +72,10 @@ lowest BIN per item (per single item for stacks) and replaces the release asset.
 display data only and is not signed; a broken file just means no lowest BIN lines.
 
 Everything is cached on disk (`.minecraft/skyblockultimate/prices/`), so prices show right after
-joining. `/sbu status` shows when each source last updated.
+joining. `/sbu status` shows when each source last updated and, from one hour on, how old the lowest BINs are.
+`Prices.lowestBinUpdated()` is when the price job read the Auction House (`updated` in the file), not when
+the game downloaded it: GitHub starts the job only a few times a day (#1277). From one hour on, tooltips
+(Shift) and the auction price check say `Auction prices 5h old`.
 
 **Averages are medians.** Each hour the job keeps one lowest BIN per item; the 1-day and 3-day
 figures are the median of those (at least 6 and 18 hours of data). A mean, as other mods show,
@@ -579,7 +582,7 @@ name and positive discount when available. View and confirmation add `items.ah_c
 
 Under `items.ah_compare.`, `slots`, `percent_text`, `tooltip`, `panel`, `classic`, `pets`,
 `upgrades` and `own` default on. `cheap_percent` defaults to 15 (5–90), `over_percent`
-to 25 (5–500) and `max_age_hours` to 2 (1–48). `alert` shows a local title once at
+to 25 (5–500) and `max_age_hours` to 12 (1–48). `alert` shows a local title once at
 Confirm Purchase by default; the listing before it only gets its colour and card, and the trigger
 still fires for both. `sound` adds a ping and defaults off.
 

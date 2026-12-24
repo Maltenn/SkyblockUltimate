@@ -84,6 +84,30 @@ class PriceFeedTest {
     }
 
     @Test
+    void theAgeIsThatOfThePricesNotOfTheDownload() throws IOException {
+        Path cache = Files.writeString(dir.resolve("prices.json"), "old");
+        Files.setLastModifiedTime(cache, FileTime.from(NOW.minusSeconds(600)));
+        var feed = feed(cache);
+        feed.published(body -> Optional.of(NOW.minus(Duration.ofHours(body.length)))); // "old" 3 h, "fresh" 5 h
+        feed.tick(true);
+        assertEquals(Optional.of(NOW.minus(Duration.ofHours(3))), feed.updated());
+        feed.tick(true);
+        assertEquals("fresh", feed.table());
+        assertEquals(Optional.of(NOW.minus(Duration.ofHours(5))), feed.updated());
+        assertEquals(true, feed.status().endsWith("prices 5h old"));
+        assertEquals(Optional.of(new Refresh(NOW.plusSeconds(300), false, false)), feed.schedule());
+    }
+
+    @Test
+    void aStampFromTheFutureCountsAsNow() {
+        var feed = feed(dir.resolve("prices.json"));
+        feed.published(body -> Optional.of(NOW.plusSeconds(60)));
+        feed.tick(true);
+        feed.tick(true);
+        assertEquals(Optional.of(NOW), feed.updated());
+    }
+
+    @Test
     void aCacheFromTheFutureIsRefreshedAtOnce() throws IOException {
         Path cache = Files.writeString(dir.resolve("prices.json"), "old");
         Files.setLastModifiedTime(cache, FileTime.from(NOW.plus(Duration.ofDays(400))));

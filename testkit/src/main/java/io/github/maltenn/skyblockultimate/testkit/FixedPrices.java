@@ -176,7 +176,15 @@ public final class FixedPrices implements Prices {
 
     @Override
     public Optional<Instant> lowestBinUpdated() {
-        return Optional.empty();
+        return Optional.ofNullable(binUpdated);
+    }
+
+    private Instant binUpdated;
+
+    /** When the lowest BIN prices were made. */
+    public FixedPrices binUpdated(Instant when) {
+        binUpdated = when;
+        return this;
     }
 
     private final Map<String, BazaarBook> books = new HashMap<>();

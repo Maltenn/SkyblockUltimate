@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,12 +19,14 @@ import java.util.OptionalDouble;
 final class PriceCards implements Tooltips.PriceProvider {
     private final Prices prices;
     private final Settings settings;
+    private final InstantSource clock;
     private SkyblockItem last;
     private Optional<PriceCard> card = Optional.empty();
 
-    PriceCards(Prices prices, Settings settings) {
+    PriceCards(Prices prices, Settings settings, InstantSource clock) {
         this.prices = prices;
         this.settings = settings;
+        this.clock = clock;
     }
 
     void refresh() {
@@ -64,6 +67,9 @@ final class PriceCards implements Tooltips.PriceProvider {
             rows.addFirst(new PriceCard.Row("Each", "", main.coins() / count, false));
         }
         List<String> notes = new ArrayList<>();
+        if (settings.get(PriceTooltips.LOWEST_BIN) && prices.lowestBin(key).isPresent()) {
+            FairPrice.ageNote(prices, clock.instant()).ifPresent(notes::add);
+        }
         item.pet().ifPresent(pet -> {
             notes.add("Price for any level");
             pet.skin().ifPresent(skin -> row(rows, "Skin", "not counted",
