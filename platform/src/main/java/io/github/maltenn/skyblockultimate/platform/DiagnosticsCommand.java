@@ -10,8 +10,12 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 final class DiagnosticsCommand {
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+
     private enum View { CHAT, FULL, SHORT, SEARCH }
 
     private DiagnosticsCommand() {}
@@ -21,13 +25,13 @@ final class DiagnosticsCommand {
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
-        return ClientCommands.literal("sbu").then(ClientCommands.literal("diagnostics")
+        return CommandTree.finish(ClientCommands.literal("sbu").then(ClientCommands.literal("diagnostics")
                 .executes(ctx -> show(ctx, mod, View.CHAT))
                 .then(ClientCommands.literal("copy")
                         .executes(ctx -> show(ctx, mod, View.FULL))
                         .then(ClientCommands.literal("short").executes(ctx -> show(ctx, mod, View.SHORT))))
                 .then(ClientCommands.literal("search").then(ClientCommands.argument("word", StringArgumentType.greedyString())
-                        .executes(ctx -> show(ctx, mod, View.SEARCH)))));
+                        .executes(ctx -> show(ctx, mod, View.SEARCH))))));
     }
 
     private static int show(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
@@ -38,7 +42,8 @@ final class DiagnosticsCommand {
             if (view == View.SEARCH) {
                 var lines = report.search(StringArgumentType.getString(ctx, "word"));
                 if (lines.isEmpty()) {
-                    source.sendFeedback(Component.literal("No matching diagnostics."));
+                    source.sendFeedback(Component.literal("[SBU] Nothing about \""
+                            + StringArgumentType.getString(ctx, "word") + "\" in the report. See /sbu diagnostics"));
                     return 0;
                 }
                 Minecraft.getInstance().keyboardHandler.setClipboard(String.join("\n", lines));
@@ -47,17 +52,19 @@ final class DiagnosticsCommand {
                 boolean brief = view == View.SHORT;
                 String text = brief ? report.shortText() : report.fullText();
                 Minecraft.getInstance().keyboardHandler.setClipboard(text);
-                source.sendFeedback(Component.literal("Copied the " + (brief ? "short" : "full") + " report ("
+                source.sendFeedback(Component.literal("[SBU] Copied the " + (brief ? "short" : "full") + " report ("
                         + text.lines().count() + " lines). Paste it into #support or a GitHub issue."));
             } else {
                 report.chatLines().forEach(line -> source.sendFeedback(Component.literal(line)));
                 source.sendFeedback(Component.empty().append(button("short", report.shortText()))
                         .append(" ").append(button("full", report.fullText())));
-                source.sendFeedback(Component.literal("/sbu diagnostics search <word>"));
+                source.sendFeedback(CommandTree.clickable("Look for one thing: /sbu diagnostics search prices",
+                        "/sbu diagnostics search ", ""));
             }
             return 1;
         } catch (RuntimeException | LinkageError | AssertionError e) {
-            source.sendError(Component.literal("Diagnostics unavailable: " + e.getClass().getSimpleName()));
+            LOG.error("Skyblock Ultimate could not make the report", e);
+            source.sendError(Component.literal("[SBU] The report could not be made. Please send us the file logs/latest.log"));
             return 0;
         }
     }

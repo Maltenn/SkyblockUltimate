@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -81,6 +82,17 @@ public final class TrackerStore implements Trackers {
     public Tracker tracker(Id id) {
         Objects.requireNonNull(id);
         return handles.computeIfAbsent(id, Handle::new);
+    }
+
+    /** Trackers that counted something this session, for the player to choose from. */
+    public List<String> counting() {
+        thread.check("TrackerStore.counting");
+        return sessions.keySet().stream().filter(id -> !tracker(id).sessionCounters().isEmpty()).map(Id::value).sorted().toList();
+    }
+
+    /** Whether a feature uses this tracker or it holds something. */
+    public boolean has(String name) {
+        return totals.containsKey(name) || handles.keySet().stream().anyMatch(id -> id.value().equals(name));
     }
 
     /** Keep early counters apart until chat identifies the copied profile. */

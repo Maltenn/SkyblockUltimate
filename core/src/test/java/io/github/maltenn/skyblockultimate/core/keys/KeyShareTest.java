@@ -68,12 +68,12 @@ class KeyShareTest {
 
     @Test
     void damagedOrUnsupportedShares() throws IOException {
-        error("bad", KeyShare.PREFIX);
+        error("bad", "no keys code");
         error(KeyShare.PREFIX + "***", "damaged");
         error(KeyShare.PREFIX + "AAAA", "damaged");
         error(pack("{"), "damaged");
-        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too large");
-        error(pack("{\"format\":2}"), "format");
+        error(pack(" ".repeat(KeyShare.MAX_BYTES + 1)), "too long");
+        error(pack("{\"format\":2}"), "newer version");
     }
 
     @Test
