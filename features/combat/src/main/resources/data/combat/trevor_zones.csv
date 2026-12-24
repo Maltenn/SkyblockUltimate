@@ -1,3 +1,13 @@
-# Trevor hunt zone anchors, recorded by us in game or from a /sbu record capture.
-# Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24).
+# Trevor hunt zone anchors. SKYHANNI_REPO rows:
+# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/THE_FARMING_ISLANDS.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2
+# (skyhanni-repo.LICENSE.txt). Built by tools/combat/build_places.py. Not checked live by us.
+# Changed: one path node per zone, the most central of those whose nearest area node has the zone's name.
+# RECORDED rows are our own recordings.
 zone,x,y,z,source,note
+Oasis,148,72,-489,SKYHANNI_REPO,node 445
+Mushroom Gorge,289,57,-491,SKYHANNI_REPO,node 1346
+Overgrown Mushroom Cave,246,57,-390,SKYHANNI_REPO,node 654
+Desert Settlement,167,78,-367,SKYHANNI_REPO,node 181
+Glowing Mushroom Cave,198,44,-500,SKYHANNI_REPO,node 1050
+Desert Mountain,251,144,-482,SKYHANNI_REPO,node 760

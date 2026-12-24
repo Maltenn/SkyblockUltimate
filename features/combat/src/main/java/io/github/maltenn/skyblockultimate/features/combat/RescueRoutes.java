@@ -10,6 +10,7 @@ import java.util.StringJoiner;
 final class RescueRoutes {
     static final List<String> KEYS = List.of("mage_D", "mage_C", "mage_B", "mage_A", "mage_S",
             "barbarian_D", "barbarian_C", "barbarian_B", "barbarian_A", "barbarian_S");
+    /** Keys as in {@link #KEYS}, with the layout's number behind it where a tier has more than one. */
     private static final Map<String, List<Vec3>> BUNDLED = bundled();
     private final Map<String, List<Vec3>> learned = new LinkedHashMap<>();
 
@@ -21,7 +22,7 @@ final class RescueRoutes {
         var routes = new LinkedHashMap<String, List<Vec3>>();
         for (var row : RescuePlaces.rows("routes")) {
             String key = row[0] + "_" + row[1];
-            if (!KEYS.contains(key) || !row[6].equals("RECORDED")) continue;
+            if (!KEYS.contains(key.replaceFirst("_S[12]$", "_S")) || !RescuePlaces.OPEN_SOURCES.contains(row[6])) continue;
             var stops = routes.computeIfAbsent(key, ignored -> new ArrayList<>());
             if (Integer.parseInt(row[2]) != stops.size() + 1) throw new IllegalArgumentException(key);
             stops.add(point(row, 3));
@@ -69,14 +70,26 @@ final class RescueRoutes {
     }
 
     Path get(String key, boolean bundled) {
+        return get(key, bundled, "1");
+    }
+
+    Path get(String key, boolean bundled, String layout) {
         if (learned.containsKey(key)) return new Path(learned.get(key), "learned");
-        if (bundled && BUNDLED.containsKey(key)) return new Path(BUNDLED.get(key), "bundled");
-        return Path.EMPTY;
+        var ready = BUNDLED.getOrDefault(key, BUNDLED.get(key + layout));
+        return bundled && ready != null ? new Path(ready, "bundled") : Path.EMPTY;
+    }
+
+    static boolean hasLayouts(String key) {
+        return BUNDLED.containsKey(key + "2");
     }
 
     boolean save(String key, List<Vec3> points, boolean record, boolean bundled) {
+        return save(key, points, record, bundled, "1");
+    }
+
+    boolean save(String key, List<Vec3> points, boolean record, boolean bundled, String layout) {
         if (!KEYS.contains(key) || points.size() < 4 || points.size() >= RescueBook.LIMIT) return false;
-        var old = get(key, bundled).stops();
+        var old = get(key, bundled, layout).stops();
         if (!record && !old.isEmpty() && length(points) > .9 * length(old)) return false;
         learned.put(key, List.copyOf(points));
         return true;

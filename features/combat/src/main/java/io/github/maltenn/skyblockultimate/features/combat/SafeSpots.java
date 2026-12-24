@@ -7,7 +7,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 record SafeSpots(List<Spot> spots, int skipped) {
-    record Spot(Vec3 block, String label, String tier, boolean uncertain) {}
+    record Spot(Vec3 block, String label, String tier, boolean uncertain, boolean stand) {
+        Spot(Vec3 block, String label, String tier, boolean uncertain) {
+            this(block, label, tier, uncertain, false);
+        }
+    }
+
+    /** Two marks this near are one place. */
+    private static final double SAME = 2;
+
+    /** The player's own spots first, then the bundled ones of this tier that are not already marked. */
+    static List<Spot> merge(List<Spot> own, List<Spot> bundled, String tier, boolean safe, boolean stand) {
+        var result = new ArrayList<Spot>();
+        if (safe) own.stream().distinct().forEach(result::add);
+        for (var spot : bundled) {
+            if (!(spot.stand() ? stand : safe) || !spot.tier().isEmpty() && !spot.tier().equals(tier)) continue;
+            if (result.stream().noneMatch(p -> p.block().distanceTo(spot.block()) <= SAME)) result.add(spot);
+        }
+        return List.copyOf(result);
+    }
 
     static SafeSpots bundled() {
         try (var in = SafeSpots.class.getResourceAsStream("/data/combat/kuudra_spots.csv")) {
@@ -24,14 +42,14 @@ record SafeSpots(List<Spot> spots, int skipped) {
         for (var line : csv.lines().map(String::strip).toList()) {
             if (line.isEmpty() || line.startsWith("#") || line.equals("kind,x,y,z,label,tier,status")) continue;
             var f = line.split(",", -1);
-            if (f.length != 7 || !f[0].equals("safe") || f[4].isBlank()
+            if (f.length != 7 || !(f[0].equals("safe") || f[0].equals("stand")) || f[4].isBlank()
                     || !(f[5].isEmpty() || f[5].matches("[1-5]"))
                     || !(f[6].equals("unverified") || f[6].equals("recorded"))) {
                 skipped++;
                 continue;
             }
             try {
-                rows.add(new Spot(block(f, 1), label(f[4]), f[5], f[6].equals("unverified")));
+                rows.add(new Spot(block(f, 1), label(f[4]), f[5], f[6].equals("unverified"), f[0].equals("stand")));
             } catch (NumberFormatException bad) {
                 skipped++;
             }

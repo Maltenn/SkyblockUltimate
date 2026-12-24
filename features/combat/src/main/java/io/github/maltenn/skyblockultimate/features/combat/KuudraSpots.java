@@ -31,6 +31,7 @@ public final class KuudraSpots implements Feature {
     public static final Setting<Long> MIN_DISTANCE = Setting.wholeNumber(PREFIX + "min_distance", 8, 0, 40);
     public static final Setting<Boolean> SUPPLIES_ONLY = Setting.toggle(PREFIX + "supplies_only", true).more();
     public static final Setting<Boolean> SAFE_SPOTS = Setting.toggle(PREFIX + "safe_spots", true);
+    public static final Setting<Boolean> STAND_SPOTS = Setting.toggle(PREFIX + "stand_spots", true).more();
     public static final Setting<String> OWN_SPOTS = Setting.text(PREFIX + "own_spots", "");
     public static final Setting<Boolean> ADD_HERE = Setting.toggle(PREFIX + "add_here", false);
     public static final Setting<Boolean> CLEAR_OWN = Setting.toggle(PREFIX + "clear_own", false);
@@ -128,7 +129,7 @@ public final class KuudraSpots implements Feature {
             if (!tier().isEmpty() && !tier().equals(tier)) load();
         }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, v -> refresh()));
-        for (var key : List.of(MARKERS, AIM, ARC, TARGET, MIN_DISTANCE, SUPPLIES_ONLY, SAFE_SPOTS, OWN_SPOTS,
+        for (var key : List.of(MARKERS, AIM, ARC, TARGET, MIN_DISTANCE, SUPPLIES_ONLY, SAFE_SPOTS, STAND_SPOTS, OWN_SPOTS,
                 PITCH_OFFSET, TOLERANCE_DEGREES, TOLERANCE, HUD, ALIGNED_SOUND, LANDING_LINE,
                 COLOR_TARGET, COLOR_AIM, COLOR_SAFE)) {
             context.own(settings.onChange(key, v -> {
@@ -177,11 +178,8 @@ public final class KuudraSpots implements Feature {
 
     private void configure() {
         drawn = null;
-        var list = new ArrayList<>(SafeSpots.own(settings.get(OWN_SPOTS)));
-        for (var spot : bundled.spots()) {
-            if (spot.tier().isEmpty() || spot.tier().equals(tier)) list.add(spot);
-        }
-        safe = List.copyOf(list);
+        safe = SafeSpots.merge(SafeSpots.own(settings.get(OWN_SPOTS)), bundled.spots(), tier,
+                settings.get(SAFE_SPOTS), settings.get(STAND_SPOTS));
         refresh();
     }
 
@@ -261,7 +259,7 @@ public final class KuudraSpots implements Feature {
         boolean active = here();
         boolean allowed = active && (hauling || !settings.get(SUPPLIES_ONLY));
         boolean held = allowed && values.get(SkyblockValues.HELD_ITEM).filter(KuudraSpots::pearl).isPresent();
-        boolean showSafe = allowed && settings.get(SAFE_SPOTS) && !safe.isEmpty();
+        boolean showSafe = allowed && !safe.isEmpty();
         var position = context.service(PlayerPosition.class);
         Vec3 feet = held || showSafe ? position.feet().orElse(null) : null;
         Look look = held ? position.look().orElse(null) : null;
@@ -299,7 +297,7 @@ public final class KuudraSpots implements Feature {
                     primary == null ? 0 : primary.yaw());
         }
         update(card, display);
-        draw(feet, showSafe);
+        draw(feet, showSafe, held);
     }
 
     private static <T> void update(ValuePublisher<T> publisher, T value) {
@@ -334,13 +332,24 @@ public final class KuudraSpots implements Feature {
         return SupplyGuide.color(settings.get(key), key.defaultValue());
     }
 
-    private void draw(Vec3 feet, boolean showSafe) {
+    private void draw(Vec3 feet, boolean showSafe, boolean held) {
         List<SafeSpots.Spot> nearby = List.of();
         if (showSafe && feet != null) {
+            SafeSpots.Spot stand = null;
             for (var spot : safe) {
-                if (feet.distanceTo(spot.block()) > 60) continue;
+                double range = feet.distanceTo(spot.block());
+                if (range > 60) continue;
+                if (spot.stand()) {
+                    if (held && (stand == null || range < feet.distanceTo(stand.block()))) stand = spot;
+                    continue;
+                }
                 if (nearby.isEmpty()) nearby = new ArrayList<>();
                 nearby.add(spot);
+            }
+            // One place to throw from is enough: the nearest.
+            if (stand != null) {
+                if (nearby.isEmpty()) nearby = new ArrayList<>();
+                nearby.add(stand);
             }
         }
         var state = new Drawing(target, origin, nearby);
@@ -357,7 +366,7 @@ public final class KuudraSpots implements Feature {
         }
         for (var spot : nearby) {
             if (list.size() > 14) break;
-            marker(list, spot.block(), spot.label() + (spot.uncertain() ? "?" : ""), color(COLOR_SAFE), false);
+            marker(list, spot.block(), spot.label() + (spot.uncertain() ? "?" : ""), color(spot.stand() ? COLOR_TARGET : COLOR_SAFE), false);
         }
         shapes.set(List.copyOf(list));
     }

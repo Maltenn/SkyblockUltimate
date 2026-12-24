@@ -3863,6 +3863,7 @@
           "judge": [
             "Confirm card shows both keys, one Yes takes the hunt",
             "Card shows rarity and zone",
+            "Zone beam stands inside the named zone",
             "Outline only on your animal, not through walls",
             "Likely spot near the animal",
             "Pelts counted, ready line once",
@@ -7899,7 +7900,9 @@
             "Beam marks the right agent",
             "Card shows the tier and the stop",
             "Capture sends the guide back to stop 1",
-            "Route saved line after the finish",
+            "Beam at the start, stops lead to the hostage",
+            "Barbarian S: note which layout fits",
+            "Mage S: route saved line after the finish",
             "Note the Rescue menu slot and tier symbol",
             "Note every line from recruiter to finish"
           ],
@@ -8037,6 +8040,7 @@
           "judge": [
             "Supply spots are marked",
             "Pearl lands where the card said",
+            "Safe and Throw here marks are on the right block",
             "Learned piles are marked in the next run",
             "Kuudra health and outline are right",
             "Poison warning fires if low",
