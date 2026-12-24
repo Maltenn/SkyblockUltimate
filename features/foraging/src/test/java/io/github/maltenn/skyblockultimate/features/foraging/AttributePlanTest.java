@@ -13,8 +13,10 @@ class AttributePlanTest {
             .bazaar("SHARD_C", 5, 3);
     private final AttributeBook book = new AttributeBook();
 
+    private Map<String, Long> orders = Map.of();
+
     private AttributePlan plan(String source, String sort, boolean hide) {
-        return AttributePlan.build(book, Map.of("SHARD_A", 3L), 0, prices, source, true, sort, hide);
+        return AttributePlan.build(book, Map.of("SHARD_A", 3L), orders, 0, prices, source, true, sort, hide);
     }
 
     @Test void spendingAndPrices() {
@@ -62,8 +64,20 @@ class AttributePlanTest {
         assertEquals(List.of("A", "B", "C", "Packrat", "Done"), names("name", false));
         var empty = new AttributeBook();
         empty.merge(page(1, 1, false, entry("Packrat", 0, 1, 64)), 0);
-        var unknown = AttributePlan.build(empty, Map.of(), -1, prices, "insta_buy", true, "next", true);
+        var unknown = AttributePlan.build(empty, Map.of(), Map.of(), -1, prices, "insta_buy", true, "next", true);
         assertEquals(-1, unknown.costToMax());
         assertEquals(-1, unknown.ranked().getFirst().owned());
+    }
+
+    @Test void ordersCoverWhatIsMissing() {
+        book.merge(page(1, 1, false, entry("A", 3, 5, 30), entry("B", 6, 4, 27)), 0);
+        orders = Map.of("SHARD_A", 2L, "SHARD_B", 1L);
+        var plan = plan("insta_buy", "next", true);
+        assertEquals(0, plan.ready());
+        assertEquals(1, plan.coming());
+        assertEquals(List.of("B"), names("next", true));
+        assertEquals(3, plan.byId().get("SHARD_B").buyNext());
+        assertEquals(25 + 26, plan.shardsToMax());
+        assertEquals(25 * 20 + 26 * 10, plan.costToMax());
     }
 }

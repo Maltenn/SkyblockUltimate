@@ -7,11 +7,13 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BuyOrders;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
@@ -291,5 +293,24 @@ class AttributesTest {
         assertFalse(panel().contains("Levels"));
         assertFalse(panel().contains("box not read"));
         assertTrue(draw(2, false).contains("maxed"));
+    }
+
+    @Test void ownBuyOrdersCount() {
+        box();
+        page(5);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        var publisher = values.publish(ValueKey.of("items.bazaar_buy_orders", BuyOrders.class));
+        publisher.set(new BuyOrders(List.of(new BuyOrders.Order("ATTRIBUTE_SHARD", "Starborn Shard", 1),
+                new BuyOrders.Order("SHARD_STARBORN", "Starborn Shard", 4), new BuyOrders.Order("", "Wheat", 64))));
+        assertTrue(values.get(CHEAPEST).isEmpty());
+        assertTrue(panel().contains("On order"), panel());
+        assertTrue(draw(12, false).contains("On order"));
+        settings.set(USE_ORDERS, false);
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        assertFalse(panel().contains("On order"));
+        settings.set(USE_ORDERS, true);
+        assertTrue(panel().contains("On order"));
+        publisher.close();
+        assertFalse(panel().contains("On order"));
     }
 }

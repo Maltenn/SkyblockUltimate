@@ -2429,6 +2429,7 @@ session picks. The guide uses the profile valuation and Craft cost purchase sett
 | `diana.gear_mythos` | Worn Mythos count (Long) only after reading all eight slots |
 | `diana.gear_card` | Optional first upgrade for the Hub HUD |
 | `foraging.attr_table` | API `AttributeLevels` snapshot by shard product ID, completeness and read time in milliseconds |
+| `items.bazaar_buy_orders` | API `BuyOrders`: the player's own buy orders with items still to come or collect; absent after a cancelled order that could not be told apart |
 
 `diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
 within a session. The first reading after a warp or profile switch stays silent.

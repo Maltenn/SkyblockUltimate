@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.BuyOrders;
 import io.github.maltenn.skyblockultimate.features.items.OrderLore.Expiry;
 import io.github.maltenn.skyblockultimate.features.items.OrderLore.OrderLine;
 import java.util.ArrayList;
@@ -24,6 +25,8 @@ final class OrderBook {
         long filled, claimable, progressAt, seenAt, expiresAt, beatenAlertAt = -1;
         double price, best = Double.NaN;
         boolean full, estimated = true, alertedFilled, alertedStale, alertedExpiry;
+        /** Set up by this player, by chat. In a co-op the menu lists everybody's orders. */
+        boolean placed;
         Rank rank = Rank.UNKNOWN;
         Source source = Source.CHAT;
 
@@ -191,6 +194,14 @@ final class OrderBook {
             o.rank = rank;
         }
         return entered;
+    }
+
+    /** Own buy orders with items still to collect. After its time an order only holds what was filled. */
+    List<BuyOrders.Order> buying(long now) {
+        return orders.stream().filter(o -> o.buy && (o.placed || o.owner.isEmpty()))
+                .map(o -> new BuyOrders.Order(o.id, o.product,
+                        o.claimable + (o.full || now >= o.expiresAt ? 0 : o.remaining())))
+                .filter(o -> o.amount() > 0).toList();
     }
 
     record Totals(long open, long claimable, long beaten, long stale, long coins, long offers) {}

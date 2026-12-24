@@ -5783,6 +5783,8 @@
             "Inputs, owned and output match the menu",
             "Profit and repeats look right",
             "Fusion Box counts after one Confirm",
+            "After a fusion the Fusion Box lists it with both shards",
+            "Second preview counts as many shards as you got",
             "Note Owned lines in Fusion Box and Shard Fusion",
             "Note the full PURE REPTILE line if it shows",
             "Card does not cover the item tooltip"
@@ -5805,6 +5807,7 @@
           "judge": [
             "Levels and to-max match the menu",
             "Cheapest list and costs look right",
+            "A shard you have a buy order for is On order",
             "Syphon line updates the level and owned",
             "Note the chat lines after a mass syphon",
             "Note the Search lore while searching",

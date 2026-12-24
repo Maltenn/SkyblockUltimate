@@ -781,6 +781,12 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 - **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
   the required count for a shard. A later reading replaces that count. Unknown requirements
   stay blank. The panel ranks positive counts and shows the value of one input set.
+- **Worth repeating.** Above that, up to three fusions you confirmed before, that your shards
+  allow now and that earn coins at the current prices: result, repeats, what all of them earn
+  and the two inputs. Hover a shard for the fusions it goes into. Without a market the list
+  leaves out finished attributes instead of losses. Each profile learns its fusions from
+  Confirm Fusion (the last 300) and how many shards come out from chat; the smallest result
+  seen counts, so a Pure Reptile double never raises it. Each takes two of the panel's `rows`.
 - **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
   level and remaining shards for the next level. The layout may include inputs too.
 - **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
@@ -797,8 +803,9 @@ repeats unknown. Only a complete copy can infer new shards from absence. The exp
 `NEW SHARD` flag also counts. Locked attributes have no level projection.
 
 Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
-unknown. Ironman, Stranded and Bingo show counts only. The preview assumes one output and
-no extra fee. Chat supplies the real quantity, including special fusions and doubles.
+unknown. Ironman, Stranded and Bingo show counts only. The preview counts the shards this
+fusion gave you before. The first time it counts one and says so, because no menu line is known
+to tell the number. There is no extra fee. Chat supplies the real quantity.
 
 The log accepts `FUSION!` while a readable fusion menu is open or up to ten seconds later.
 Lines before profile identification are dropped. A name matching the last confirmation
@@ -818,7 +825,7 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.fusion.`, panel, hover, slot_text and log default on. require_shift defaults
+Under `foraging.fusion.`, panel, hover, slot_text, known (fusions worth repeating) and log default on. require_shift defaults
 off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
 sell_order (instant buy) and none available.
 
@@ -833,10 +840,11 @@ insufficient stock wording. Capture the full `PURE REPTILE` tail and order relat
 
 ### Not done yet
 
-No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
-and unsuitable for this distribution. Build a future planner from our own recorded input
-pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
-`Sounds.quiet` is separate work. No automated keys or loss guard.
+No fusions you never did: that needs a recipe list. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
+and unsuitable for this distribution. SkyShards (github.com/Campionnn/SkyShards, checked 2026-12-24
+at `dee7f05`) publishes a full list under MIT, but its parser builds it from a page of the same
+kind of wiki, so the MIT label may not cover the data: Marc decides. Until then the planner knows
+what you confirmed yourself. No automated keys or loss guard.
 
 ## Attribute levels (foraging.attributes)
 
@@ -880,8 +888,12 @@ All keys below start with `foraging.`. Unknown values are absent.
 
 ### Settings
 
-Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box and hide_maxed
-default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
+Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box, use_orders and
+hide_maxed default on. use_orders counts shards in your own Bazaar buy orders, still open or ready
+to collect, as bought: the panel says how many levels they cover and the hover how many are on
+order. They never make a level ready. Orders come from `items.bazaar_watch`; when a cancelled order
+could not be told apart they are left out until you open your orders again. In a co-op only orders
+whose setup line you saw count, since the menu lists everybody's. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
 including the header and hint. sort defaults to next, with max, level and name available.
 price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
 coins. stale_hours defaults to 24 (1–720) for the box age hint.
@@ -897,7 +909,7 @@ lines still need examples.
 
 ### Not done yet
 
-Open buy orders, click to buy, planning by stat goal and per-shard Bazaar hover cards.
+Click to buy, planning by stat goal and per-shard Bazaar hover cards.
 
 ## Honeyhives (#589)
 
