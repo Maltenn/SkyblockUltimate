@@ -103,7 +103,7 @@ class AbilityAreasTest {
         click("FIRE_VEIL_WAND");
         assertTrue(hidden());
         assertEquals(127, first().argb() >>> 24);
-        assertTrue(content(values).toString().contains("Casting"));
+        assertTrue(content(values).toString().contains("Maybe burning"));
         held.set(item("GYROKINETIC_WAND"));
         game.accept(new Facts.Chat(GameText.of("-500 Mana (Fire Veil)"), true));
         game.kernel().events().post(new AbilityUsed("Fire Veil", 500));
@@ -209,7 +209,7 @@ class AbilityAreasTest {
         game.ticks(1);
         assertEquals(35L, values.get(FIRE_VEIL_TENTHS).orElseThrow());
         assertFalse(values.get(FIRE_VEIL_CONFIRMED).orElseThrow());
-        assertTrue(content(values).toString().contains("Casting"));
+        assertTrue(content(values).toString().contains("Maybe burning"));
         settings.set(CARD, false);
         assertEquals(io.github.maltenn.skyblockultimate.api.ui.Element.EMPTY, content(values));
         settings.set(VEIL_COLOR, "80112233");

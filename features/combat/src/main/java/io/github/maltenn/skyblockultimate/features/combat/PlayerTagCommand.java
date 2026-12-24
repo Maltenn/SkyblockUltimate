@@ -15,7 +15,7 @@ public final class PlayerTagCommand {
         if (name.isEmpty() || name.equalsIgnoreCase("list")) {
             if (parts.length > 1) throw new IllegalArgumentException("To see all tags: /sbu tag list. To add one: /sbu tag Steve carry");
             var lines = new StringJoiner("\n");
-            if (book.size() == 0) lines.add("No player tags yet. Add one: /sbu tag Steve carry");
+            if (book.size() == 0 && book.problems().isEmpty()) lines.add("No player tags yet. Add one: /sbu tag Steve carry");
             for (var tag : book.entries()) lines.add(tag.label());
             for (String problem : book.problems()) lines.add(problem);
             return new Result(lines.toString(), null);

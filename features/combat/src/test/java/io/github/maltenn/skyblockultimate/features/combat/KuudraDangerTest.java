@@ -102,7 +102,7 @@ class KuudraDangerTest {
                 game.alerts());
         assertEquals(2, fired.size());
         assertEquals(Map.of("kind", "floor", "level", 6L, "distance", -1.0, "phase", "arrival"), fired.getLast());
-        assertTrue(content(values).toString().contains("Level 6"));
+        assertTrue(content(values).toString().contains("Cracks 6/6"));
         assertEquals(0xFFFF687A, ((Shape.Outline) shapes().getFirst()).argb());
         settings.set(COLOR_HIGH, "123456");
         assertEquals(0xFF123456, ((Shape.Outline) shapes().getFirst()).argb());

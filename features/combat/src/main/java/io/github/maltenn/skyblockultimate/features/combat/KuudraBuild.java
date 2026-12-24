@@ -368,7 +368,9 @@ public final class KuudraBuild implements Feature {
         var speed = reader.get(RATE);
         boolean building = reader.get(KuudraSupplies.PHASE).orElse("").equals("build");
         boolean own = building && reader.get(KuudraFresh.SECONDS).isPresent();
-        speed.ifPresent(v -> rows.add(Ui.row("Build speed", "+" + v + "%/s" + (own ? " · ×2 now" : ""))));
+        if (speed.isPresent() || own) {
+            rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s" + (own ? " · ×2 now" : "")).orElse("×2 now")));
+        }
         if (building && reader.get(KuudraFresh.VISIBLE).orElse(false)) {
             reader.get(KuudraFresh.LIST).ifPresent(text -> rows.add(freshRow(text, own)));
         }
