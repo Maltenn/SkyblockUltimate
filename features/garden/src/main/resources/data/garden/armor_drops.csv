@@ -1,0 +1,7 @@
+# Source: SkyHanni-REPO constants/ArmorDrops.json, MIT, see skyhanni_repo.LICENSE.txt
+# Percent per broken crop with one to four pieces. Fermento and Helianthus armor count as every set.
+drop,armor,one,two,three,four
+Cropie,MELON,0,0.03,0.04,0.05
+Squash,CROPIE,0,0.01,0.02,0.03
+Fermento,SQUASH,0,0.005,0.006,0.007
+Helianthus,FERMENTO,0,0.002,0.003,0.004
