@@ -116,7 +116,12 @@ Read the last one before picking up anything the other side started.
   One search there over storage, sacks, wardrobe, Accessory Bag, island chests and what you carry, and one editor screen for
   player lists (`/sbu todo|alias|nav|radial|tag|replace edit`; `EditList` and `ListEditor` in `api.ui`, #1188): use it for any new list.
   Players build their own widgets and rules on a screen (`/sbu widget edit`, `/sbu rule edit`, or Widgets & rules in the settings, #1215).
-  Its names for values and events come from the build (`platform/studio-names.gradle`); better ones go in `core/studio/Names.java`.
+  Its names for values and events come from the build (`platform/studio-names.gradle`, words in `core/studio/NameWords.java`); a better
+  one is a line in `core/src/main/resources/skyblockultimate/studio/names.tsv`, and `StudioNamesTest` says which line is missing.
+  One widget or rule is shared as a code (`ShareCode`, #1326): a pasted code is a stranger's text, so it is only shown until **Add**.
+  Round 11 (#1324, #1325, 2026-12-24) used open data with its licence beside it: `/sbu area` opens a list of places, doors from the
+  held dungeon map, named Goldor terminals, first Blood room defaults, more Glacite veins, Rift Guide places, Diana enchantments.
+  Skyblocker's dungeon secret places stay out: they come from a GPL project (its `dungeons/catacombs/attribution.md`).
   Lines of this work stand here, not in the long list above, which conflicts on every merge.
 
 - **Batch #1205 (2026-12-23):** City Project (`items.city_project`), Fruit Bowl (`everyday.fruit_bowl`), clear shortbows
