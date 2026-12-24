@@ -42,7 +42,7 @@ Links: [marc-steps §0](https://github.com/Maltenn/SkyblockUltimate/blob/main/do
 
 *Marc · 2 min*
 
-**First:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
+**First:** may players import Odin packs (#1042)? Their own routes can be shared by code since #1369. (A dungeon room browser stays on hold without a question for you: the only room layouts found come from a GPL project, which our licence cannot take in.)
 
 **Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready. The same kind of edit (one line in `ContainerStyle`) would let `items.inventory_tidy` hide the 2x2 crafting grid (#1073).
 

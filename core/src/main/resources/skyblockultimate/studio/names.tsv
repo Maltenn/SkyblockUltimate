@@ -689,6 +689,7 @@ dungeon.room_crypts	Crypts in this room
 dungeon.room_known_left	Known secrets left
 dungeon.room_known_secrets	Secrets known in this room
 dungeon.room_marks	Secrets marked now
+dungeon.room_route_secrets	Secrets on your way here
 dungeon.room_rotation	Turn of this room in degrees
 dungeon.room_secrets	Secrets in this room
 dungeon.room_shape	Shape of this room
@@ -788,6 +789,7 @@ dungeon.tick_pillar	Seconds until the pillar falls
 dungeon.tictactoe_move	Best move
 dungeon.tictactoe_outcome	How the game will end
 dungeon.tictactoe_state	State of the puzzle
+dungeon.tracked_secret	Blocks to the tracked secret
 dungeon.water_board_finish	Seconds until the board is done
 dungeon.water_board_gates	Gates of this board
 dungeon.water_board_next	Next lever

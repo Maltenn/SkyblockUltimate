@@ -183,6 +183,9 @@ Read the last one before picking up anything the other side started.
 - **Speedrun roles (#1363, 2026-12-24):** `dungeons.roles` and `/sbu role` pick a job in the run; `RolePlanner` finds the next room from the held map
   alone and publishes it, the Next card (`CopilotRules`) says it. Tables from guides, not yet played: [research](docs/research/dungeon-speedrun-roles.md),
   questions for Lucas in #1365. A new clear-phase step for a role is a `RoleStep`, never a second card.
+- **Routes to secrets (#1369, 2026-12-24):** `dungeons.room_marks` knows secret places from the first visit (`secrets.csv`, plain facts,
+  [decision](docs/decisions.md)), learns the player's best way through each room and leads along it (`/sbu room route`). `dungeons.secret_tracker`
+  marks where the item points. A feature that needs the open secrets of a room reads `RoomMarks.PLACES`.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
