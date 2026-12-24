@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.HudFixes;
 import io.github.maltenn.skyblockultimate.api.render.Screenshots;
 import io.github.maltenn.skyblockultimate.api.render.CameraGlides;
+import io.github.maltenn.skyblockultimate.api.render.FarTerrain;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.render.SocialPlayers;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
@@ -60,6 +61,7 @@ import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SocialPlayerRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatMotionRegistry;
+import io.github.maltenn.skyblockultimate.core.render.FarTerrainRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
@@ -217,6 +219,7 @@ public final class StandardServices {
     private final HudFixRegistry hudFixes;
     private final ScreenshotRegistry screenshots;
     private final CameraGlideRegistry cameraGlides;
+    private final FarTerrainRegistry farTerrain;
     private final ZoomRegistry cameraZoom;
     private final SocialPlayerRegistry socialPlayers;
     private final ChatPeekRegistry chatPeek;
@@ -562,6 +565,7 @@ public final class StandardServices {
         hudFixes = new HudFixRegistry(kernel.clientThread());
         screenshots = new ScreenshotRegistry(kernel.clientThread());
         cameraGlides = new CameraGlideRegistry(kernel.clientThread());
+        farTerrain = new FarTerrainRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         socialPlayers = new SocialPlayerRegistry(kernel.clientThread());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
@@ -588,6 +592,7 @@ public final class StandardServices {
         services.register(HudFixes.class, hudFixes);
         services.register(Screenshots.class, screenshots);
         services.register(CameraGlides.class, cameraGlides);
+        services.register(FarTerrain.class, farTerrain);
         services.register(CameraZoom.class, cameraZoom);
         services.register(SocialPlayers.class, socialPlayers);
         services.register(ChatPeek.class, chatPeek);
@@ -803,6 +808,8 @@ public final class StandardServices {
     public HudFixRegistry hudFixes() { return hudFixes; }
     public ScreenshotRegistry screenshots() { return screenshots; }
     public CameraGlideRegistry cameraGlides() { return cameraGlides; }
+
+    public FarTerrainRegistry farTerrain() { return farTerrain; }
 
     public SocialPlayerRegistry socialPlayers() {
         return socialPlayers;

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.platform.world.RealChunks;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlide;
 import io.github.maltenn.skyblockultimate.core.render.CameraGlideRegistry;
@@ -166,7 +167,7 @@ public final class TeleportHook {
             double t = (double) i / steps;
             cell.set(picture.x + (eye.x - picture.x) * t, picture.y + (eye.y - picture.y) * t,
                     picture.z + (eye.z - picture.z) * t);
-            if (!level.getChunkSource().hasChunk(cell.getX() >> 4, cell.getZ() >> 4)
+            if (!RealChunks.has(level.getChunkSource(), cell.getX() >> 4, cell.getZ() >> 4)
                     || level.getBlockState(cell).canOcclude()) return false;
         }
         return level.clip(new ClipContext(picture, eye, ClipContext.Block.COLLIDER,

@@ -1,4 +1,13 @@
 {
+  "skyblockultimate.feature.performance.far_terrain": "Far terrain",
+  "skyblockultimate.feature.performance.far_terrain.desc": "Keeps ground you have seen in view after the server unloads it. Same job as Bobby.",
+  "skyblockultimate.feature.performance.far_terrain.words": "bobby render distance view distance far chunks fog horizon keep loaded unloaded see further",
+  "skyblockultimate.setting.performance.far_terrain.distance": "Distance, chunks",
+  "skyblockultimate.setting.performance.far_terrain.distance.desc": "How far remembered ground is drawn. Further costs FPS and memory.",
+  "skyblockultimate.setting.performance.far_terrain.distance.words": "range render view radius",
+  "skyblockultimate.setting.performance.far_terrain.keep": "Keep between visits",
+  "skyblockultimate.setting.performance.far_terrain.keep.desc": "Remembers islands with a fixed map, such as the Hub, on your PC. Uses some disk space.",
+  "skyblockultimate.setting.performance.far_terrain.keep.words": "save disk cache remember store",
   "skyblockultimate.feature.performance.whip_trails": "Thin whip trails",
   "skyblockultimate.feature.performance.whip_trails.desc": "Hide dust after the first two points of Flaming Flay and Soul Whip trails, including yours.",
   "skyblockultimate.feature.performance.whip_trails.words": "flaming flay soul whip hide dust particles fishing effects lag",

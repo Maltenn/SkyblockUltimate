@@ -183,6 +183,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             slotsOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.terrain")) {
+            terrainOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.crowd")) {
             crowdOnly(context, mod);
             return;
@@ -399,6 +403,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new CameraViewGameTest(context, mod, this::check).run();
             new HeldItemGameTest(context, world, mod, this::check).run();
             new SmoothTeleportGameTest(context, world, mod, this::check).run();
+            new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
             new HudFixGameTest(context, world, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
@@ -789,6 +794,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new WorldMarksGameTest(context, world, mod, this::check).run();
             new WalkedPathGameTest(context, world, mod, this::check).run();
             new EtherwarpGameTest(context, world, mod, this::check).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTerrain}: only ground that stays in view after the server drops it (docs/performance.md). */
+    private void terrainOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        FarTerrainGameTest.wakeBobby(context);
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new FarTerrainGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {

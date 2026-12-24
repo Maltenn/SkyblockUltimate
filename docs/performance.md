@@ -911,6 +911,73 @@ Check **Smooth teleport** in `/sbu diagnostics`. Missing hooks leave vanilla dra
 in place and a hook error disables smoothing for the session. Live checks remain
 for chained jumps, thin walls, chunk edges and crowds with Smart skip enabled.
 
+## Far terrain (`performance.far_terrain`)
+
+Off by default. Hypixel sends only the chunks near you and the game forgets the rest. With this on, ground you have seen
+stays in view: 16 chunks far by default, 8 to 32 with **Distance, chunks**. `/sbu terrain` says how much is remembered,
+`/sbu terrain forget` deletes all of it.
+
+The idea is [Bobby's](https://github.com/Johni0702/bobby) (by johni0702, LGPL-3.0-or-later). The code is our own (#1278).
+
+**Remembered ground is only drawn.** It never enters the game's chunk store. Collision, block reads, line of sight, our
+features and other mods still see it as not loaded. So an old map can never rule out a Diana guess or show a route that is
+gone. Features ask `RealChunks`, which also refuses the far chunks of Bobby and similar mods.
+
+**Each island keeps its own.**
+
+| Where | Remembered |
+| --- | --- |
+| Hub, Barn, Park, Galatea, Torrhus Canyon, Gold Mine, Deep Caverns, Dwarven Mines, Spider's Den, The End, Crimson Isle, Backwater Bayou, Dungeon Hub, Jerry's Workshop, The Rift | on disk, for the next visit (switch **Keep between visits**) |
+| Private islands, the Garden, Crystal Hollows, any island we do not know | until you leave |
+| Dungeons, Kuudra, Glacite Mineshafts, Limbo | never |
+
+- The Alpha network has its own files. Nothing is shown before Hypixel says which island a new world is.
+- Each arriving chunk is compared with the remembered one. When most of at least twelve differ, the map was replaced:
+  everything from earlier visits goes at once. A chunk that comes back shows as the server sends it.
+- Files are `skyblockultimate/terrain/<island>.bin`: blocks, biomes and light only. No signs, heads, chests, mobs or names.
+  At most 4096 chunks for an island, none older than 45 days. A damaged file, or one from another Minecraft version,
+  starts anew.
+
+**Beside other mods.** With Bobby installed ours stays off and says so in `/sbu terrain`. It also steps aside for any other mod
+that hands out its own far chunks. Sodium has its own hooks; a Sodium version they do not fit switches the feature
+off as a whole, and so does any missing hook in the game.
+
+### How it draws
+
+The renderer asks for a chunk in few places, and only those get the remembered one: `RenderRegionCache`,
+`SectionUpdateTracker`, `LevelExtractor`, the light engine's reads, grass and water tint, and in Sodium
+`ClonedChunkSectionCache`, `LevelSlice` and `RenderSectionManager`. `FarTerrainHook` holds what the mixins call,
+`TerrainVisit` one stay in one world, `TerrainBook` (core, tested without the game) the file. Lessons:
+
+- A chunk leaving the window is still in the game's store without light when it comes back into the window. It needs its stand-in too.
+- Sodium clears a chunk's marks when the server's "forget" arrives, which can be some frames after we took over.
+- The game keeps drawing what it built for a chunk that is gone, so forgetting in plain sight needs a full redraw.
+
+### Checked
+
+`-PsbuTerrain` ([testing.md](testing.md)) builds a landscape, walks off and compares pictures. Remembered ground is
+the same picture as real ground, pixel for pixel, and so is its light. Checked alone, with Sodium 0.9.4 and with Iris 1.12.4,
+Smart skip on. With Complementary Reimagined r5.10.1 a few pixels differ (under 0.001 %). It also covers ground that changed while away, quick teleports in all directions, another world, the next visit
+from disk, a dungeon and forgetting. With Bobby 5.2.18 ours steps aside and our features do not take its ground for loaded.
+
+### Cost
+
+Measured on ordinary Minecraft terrain (637 chunks, a cloud machine that was busy with another test):
+
+| What | Where | Per chunk |
+| --- | --- | --- |
+| Copying blocks and light as a chunk leaves | client thread | about 0.05 ms, 0.3 ms at worst |
+| Packing for the file | writer thread | 0.7 ms |
+| Unpacking | writer thread | 0.3 ms |
+| Memory while in view | | 72 KB, so roughly 80 MB at 16 chunks |
+| On disk | | 9 KB |
+
+New chunks come into view for at most about 2 ms in a tick. Nothing runs while the switch is off.
+
+### Not verified yet
+
+- Real islands on Hypixel, and FPS on a real graphics card. More ground costs FPS, which is why it is off by default.
+
 ## Dropped item outlines (`performance.drop_outline`)
 
 Off by default. On SkyBlock, the closest visible ground items get their exact

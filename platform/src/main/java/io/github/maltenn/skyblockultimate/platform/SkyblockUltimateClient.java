@@ -108,6 +108,7 @@ import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.SocialPlayersHook;
+import io.github.maltenn.skyblockultimate.platform.terrain.FarTerrainHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -510,6 +511,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             stopping("screenshots", ScreenshotHook::close);
             // Each on its own: one that fails must not cost the player the others' data.
             stopping("playtest", playtest::shutdown);
+            stopping("far terrain", FarTerrainHook::close);
             stopping("recording", recorder::shutdown);
             stopping("Discord status", () -> services.richPresence().shutdown());
             stopping("features", () -> kernel.features().shutdown());
@@ -667,6 +669,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
         HudFixHook.install(services.hudFixes());
         CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
+        FarTerrainHook.install(services.farTerrain(), session::location,
+                () -> session.values().get(SkyblockValues.ALPHA).orElse(false), () -> session.context().onSkyblock(),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("terrain"));
         TeleportHook.install(services.cameraGlides(), itemHooks.bridge(), () -> session.context().onSkyblock());
         SocialPlayersHook.install(services.socialPlayers(), () -> session.context().onSkyblock());
         ScreenshotHook.install(services.screenshots());
@@ -791,6 +796,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
             CameraViewHook.tick();
             TeleportHook.tick();
+            FarTerrainHook.tick(client);
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             DropOutlineHook.tick(client, services.dropOutlines(), session.context().onSkyblock());
