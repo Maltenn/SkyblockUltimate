@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -142,7 +143,7 @@ class TunnelsMapTest {
         assertTrue(all > 1);
         assertEquals(0, sapphires("66"));
         assertSame(Element.EMPTY, TunnelsMapCard.render(new TunnelsMapModel(null, null, 3, "", "", "", null,
-                List.of(), null, 0, false, false), false), "nothing before the first step");
+                List.of(), null, 0, 0, false, false), false), "nothing before the first step");
         settings.set(TunnelGems.LEARNED, "sapphire|-9|129|325|-8|130|326|-7.0|129.0|325.0|4");
         assertEquals(1, sapphires("66"));
         assertEquals(all - 1, sapphires("33"));
@@ -153,6 +154,36 @@ class TunnelsMapTest {
         settings.set(VEINS, false);
         settings.set(CommissionRoute.LEARNED, "");
         assertEquals(0, sapphires("33"));
+    }
+
+    @Test void knownGroundFromTheFirstVisit() {
+        var paths = game.kernel().services().get(WalkedPaths.class);
+        paths.learn(Id.of("test.paths"));
+        paths.mapped(Id.of("test.paths"));
+        feet = new Vec3(5.5, 128, 308.5);
+        settings.set(LEARN, false);
+        settings.set(SHOW, "always");
+        long faint = ground();
+        assertTrue(faint > 40, "cells of the Tunnels around the player: " + faint);
+        assertEquals(0, sample().count());
+        assertTrue(values.get(KNOWN).isEmpty());
+        assertNotSame(Element.EMPTY, TunnelsMapCard.render(sample(), true));
+        assertEquals("", settings.get(LEARNED));
+        game.warp("mini56D", "mining_3", "Apple", "00000000-0000-0000-0000-000000000001");
+        server = "mini56D";
+        area("Glacite Tunnels");
+        assertEquals(faint, ground(), "again after a warp");
+        settings.set(LEARN, true);
+        assertEquals(1, sample().count());
+        settings.set(GROUND, false);
+        assertEquals(0, ground());
+    }
+
+    /** The whole map, both faint colours. */
+    private long ground() {
+        game.ticks(4);
+        return sample().fitted().colors().stream()
+                .filter(c -> c.equals(TunnelsMapModel.GROUND) || c.equals(TunnelsMapModel.GROUND_FAR)).count();
     }
 
     private long sapphires(String alpha) {

@@ -284,7 +284,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) | Visible egg or next spot, checks and session rewards | `mining.monolith.hud` |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to tunnel veins, collector and chosen gems first | `mining.tunnel_gems.hud`, `.gem` |
-| [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
+| [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.ground`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
 | [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
@@ -569,8 +569,9 @@ both. Nothing in it needs a command or a code word.
   makes your own copy to change. A rule marked *Not tested live* reads a line or event we know from other mods and
   have not seen in our own recordings yet.
 - **Widget.** Write text and press **Value** to put in something that changes, such as your purse. The list shows plain
-  names in groups with what each says now, and **Search** takes any word of the name, the feature or the id. Under the
-  list you choose how a number is written. The card above shows what you get. *Example values* names each value that
+  names by area and feature with what each says now. **Search** takes any word of the name, the feature or the id, and
+  what players say for it: "money" finds your purse. Facts about how the mod itself works are not in the list, only in
+  the search. Under the list you choose how a number is written. The card above shows what you get. *Example values* names each value that
   has nothing now and is made up in that picture. **Show: Only when** compares one value with something.
 - **Rule.** **When** is a part of a chat line, an event from a list, or a pattern (a regular expression). **Runs: Only
   when** adds a condition. A time is compared as `90s`, `5m` or `1h 30m`; a number alone is seconds. A pattern that
@@ -583,6 +584,17 @@ both. Nothing in it needs a command or a code word.
 - **Names.** A renamed widget stays where it is in the HUD. Its id for the commands stays too (`/sbu widget list` shows
   both, and the commands take either).
 
+- **Share.** **Copy code** puts the chosen widget or rule on your clipboard as one line for a friend. To add one, copy it
+  and press **New**, then **Paste code**. The commands are `/sbu widget share <name>`, `/sbu rule share <name>` and
+  `/sbu widget import` or `/sbu rule import`, which read your clipboard. You see first what it is: a widget as the card it
+  makes, a rule in plain words. A line in the warning color says that a rule hides or changes chat lines, or that this
+  mod does not know a value or event in it. Only **Add** adds it, beside what you have, with a name of its own.
+
+**What a code can do.** A widget shows text. A rule shows text, plays a sound, or hides or changes how a chat line looks
+to you. No code can send a command or a message, or open a link. A code is refused with the reason when it is damaged, too long,
+from a newer version, or holds a pattern that could freeze the game (`core.custom.ShareCode` and `ForeignPattern`). A
+sound file is shared by its name only.
+
 What you made with commands opens as it is. Only what you change is written, and entries or fields in `custom.json`
 that the mod cannot read stay in the file. A `custom.json` that is damaged, or that was changed outside the game while it
 ran, is kept beside the new one as `custom.damaged.json` or `custom.changed.json` (then `-2`, `-3` ...), and the last good
@@ -591,8 +603,12 @@ A condition with more than one comparison is shown as text. A widget has up
 to 20 lines, and there is room for 100 widgets and 200 rules. Rules only show things to you and never send anything.
 
 The names come from the features: the build lists every value and event with its feature
-(`platform/studio-names.gradle`), the common ones have a name by hand in `core.studio.Names`, and the rest are made
-from the id. A new value or event needs nothing for this.
+(`platform/studio-names.gradle`), and `core.studio.NameWords` makes a plain name from the id. A new value or event
+usually needs nothing for this. When the made name is not clear, add a line to
+`core/src/main/resources/skyblockultimate/studio/names.tsv`: the id, a tab, the name. An event has a `!` before its id.
+A value reads like a label with its unit ("Seconds until the next egg"), an event reads on from **When** ("An egg
+appears"). A `~` before the name keeps a value out of the list, for facts about the mod itself. `StudioNamesTest` fails
+with the line to add when a name has code words, says something twice or is taken in its group.
 
 ### Your own widgets
 
@@ -621,11 +637,11 @@ Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available`
 
 [Areas](combat-fishing.md#areas) defaults to `world.areas.enabled` and `world.areas.learn` on,
 `world.areas.enter_line` off. Turning learning off keeps the shared `world.areas.learned` atlas.
-Use `/sbu area [name]`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
+Use `/sbu area` for a list to click (also a key), `/sbu area <name>`, `/sbu area near`, `/sbu area forget <name>` or `/sbu area off` (also `stop`).
 `world.areas_known` counts places you visited here. `world.area_target` names an active destination.
 `world.area_nearest` and `world.area_nearest_distance` give the closest other area and whole blocks.
 `world.area_learned` supplies `island`, `area`, `x`, `y`, `z`, `entrance`.
-`world.area_guide` supplies `area`, `distance`, `source` (`command` or `arrived_by_warp`).
+`world.area_guide` supplies `area`, `distance`, `source` (`command`, `list`, `arrived_by_warp` or the feature that asked).
 
 [Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
 `world.guide_line_target` (coordinates), optional `world.guide_line_name`,
@@ -1154,7 +1170,7 @@ mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
 [Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
 Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),
 `range` (8–128 blocks, default 48) and `max` (1–15 labels, default 5).
-`singles` and `through_walls` start off. Commission mode follows open tab-list
+`singles` and `through_walls` start off, `places` (faint frames where a vein can be) on. Commission mode follows open tab-list
 jobs and hides labels when no gem is wanted. Filters leave learning on.
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
@@ -1190,7 +1206,7 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,
-`dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
+`dungeon.nearest_door`, `dungeon.nearest_door_distance` and `dungeon.nearest_door_map`. Rules can use
 `dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
 
 [Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`
@@ -1287,7 +1303,7 @@ Terminal times supplies `dungeon.term_last`, `dungeon.term_seconds`, `dungeon.te
 
 Terminal practice supplies `dungeon.practice_open`, `dungeon.practice_last`, `dungeon.practice_seconds`, `dungeon.practice_misses` and `dungeon.practice_best_` followed by `order`, `panes`, `starts_with`, `color`, `same_color`, `melody` or `section`. Triggers are `dungeons.term_practice_open`, `dungeon.practice_done` and `dungeon.practice_best` (improvements only).
 
-Goldor tasks supplies `dungeon.p3_section`, `dungeon.p3_done`, `dungeon.p3_total`, `dungeon.p3_left`, `dungeon.p3_terminals_left`, `dungeon.p3_levers_left`, `dungeon.p3_device_done`, `dungeon.p3_gate`, `dungeon.p3_state`, `dungeon.p3_nearest` and `dungeon.p3_nearest_distance`. Rules can use `dungeon.p3_task_done`, `dungeon.p3_last_task`, `dungeon.p3_gate_destroyed`, `dungeon.p3_section_done` and `dungeon.p3_phase_done`.
+Goldor tasks supplies `dungeon.p3_section`, `dungeon.p3_done`, `dungeon.p3_total`, `dungeon.p3_left`, `dungeon.p3_terminals_left`, `dungeon.p3_levers_left`, `dungeon.p3_device_done`, `dungeon.p3_gate`, `dungeon.p3_state`, `dungeon.p3_nearest`, `dungeon.p3_nearest_name` and `dungeon.p3_nearest_distance`. Rules can use `dungeon.p3_task_done`, `dungeon.p3_last_task`, `dungeon.p3_gate_destroyed`, `dungeon.p3_section_done` and `dungeon.p3_phase_done`.
 
 Devices supplies `dungeon.device_at`, `dungeon.device_state`, `dungeon.target_hits`, `dungeon.target_up` and `dungeon.lights_left`. Rules can use `dungeon.target_hit` (hits, seconds), `dungeon.device_done` (device, by_you, how, seconds, hits for Target Practice) and `dungeon.device_reset` (device, hits).
 King relics supplies `dungeon.relic_current`, `dungeon.relic_seconds`, `dungeon.relic_last`, `dungeon.relic_last_seconds`, `dungeon.relic_last_ticks`, `dungeon.relic_best` and `dungeon.relic_delta`. Rules can use `dungeon.relic_picked`, `dungeon.relic_placed` and `dungeon.relic_lost`.

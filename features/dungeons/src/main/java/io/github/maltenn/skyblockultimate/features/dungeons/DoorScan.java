@@ -13,7 +13,7 @@ import java.util.Set;
 final class DoorScan {
     static final String COAL = "minecraft:coal_block";
     static final String RED = "minecraft:red_terracotta";
-    static final int MAX_THICK = 2; // tune from a recording
+    static final int MAX_THICK = 3; // Skyblocker and Odin both draw a door three blocks deep
     static final int MIN_WIDE = 3; // tune from a recording
     static final int MAX_WIDE = 5; // tune from a recording
     static final int MIN_TALL = 3; // tune from a recording

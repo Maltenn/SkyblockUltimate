@@ -235,8 +235,10 @@ a page of its own because a list editor field cannot hold a value picker, a live
   real card, open the sound picker or the HUD editor, clear the view for **Try it**.
 - `WidgetDraft` and `RuleDraft` hold what is being edited. `CustomContent` keeps the read JSON of every entry and
   writes only the fields that changed.
+- `SharePreview` shows what a pasted code holds and asks. Its words come from `ShareFacts`, and long texts go on in the
+  next line, so a stranger's rule can be read to its end.
 
-Tests: `StudioPageTest` (clicks and keys only, `custom.json` byte for byte, 100 widgets, 200 rules and 3,600 values),
+Tests: `ShareCodeTest` (round trip, broken, newer, hostile), `StudioPageTest` (clicks and keys only, `custom.json` byte for byte, 100 widgets, 200 rules and 3,600 values),
 `StudioExamplesTest` in `bench` (each example against the features and the pattern catalogue), `StudioNamesTest` in
 `platform`, and `StudioGameTest` in the slots game test.
 
@@ -511,7 +513,7 @@ The vanilla container skin applies as configured. These screens bypass live menu
 and have no server inventory actions. A model that returns `searchText()` gets a search box above
 the menu and hears each change through `search(text)`. A model that returns `command(slot)` lets a left
 click there send that one command: the platform checks it like a menu button, sends it through the shared
-rate limit, calls `sent(slot)` and closes the screen. A model that returns `pages()` (`ItemPages`) is shown as many
+rate limit, calls `sent(slot)` and closes the screen. A model that returns `pages()` (`ItemPages`, with the `title` the sheet shows) is shown as many
 item grids in one scrolling sheet instead of a chest, with the same search, clicks and commands; `tip(page, place)`
 is asked for the item pointed at. The sheet is `core.item.ItemPagesPage`: it lays out only when the pages or the
 window change, records only pages in view, and draws one kind of thing after the other (wells, icons, veils,

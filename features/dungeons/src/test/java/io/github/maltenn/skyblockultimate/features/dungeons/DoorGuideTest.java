@@ -20,7 +20,7 @@ class DoorGuideTest {
 
     @Test
     void depthAndColours() {
-        var shapes = new DoorGuide(List.of(red, coal), drops, 2, false, feet, defaults, false).shapes();
+        var shapes = new DoorGuide(List.of(red, coal), List.of(), drops, 2, false, feet, defaults, false).shapes();
         assertEquals(new Shape.Outline(red.box().grow(.02), 0x40ffb347, true, true), shapes.get(0));
         assertEquals(new Shape.Outline(red.box().grow(.02), 0xffffb347, false, true), shapes.get(1));
         assertEquals(new Shape.Label(new Vec3(1.5, 65.6, .5), "Blood · Need key", 0xffffb347, true, true),
@@ -39,19 +39,19 @@ class DoorGuideTest {
     @Test
     void lineSkipsWrongKindAndDistantDoors() {
         var line = new Options(false, false, false, true, 8, "abcdef", "", "");
-        var guide = new DoorGuide(List.of(red, far, coal), drops, 1, false, feet, line, false);
+        var guide = new DoorGuide(List.of(red, far, coal), List.of(), drops, 1, false, feet, line, false);
         assertEquals(List.of(new Shape.Line(feet.add(0, 1, 0), coal.box().center(), 0xffabcdef, true)),
                 guide.shapes());
-        assertTrue(new DoorGuide(List.of(red, far), drops, 1, false, feet, line, false).shapes().isEmpty());
-        assertTrue(new DoorGuide(List.of(coal), drops, 0, false, feet, line, false).shapes().isEmpty());
-        var both = new DoorGuide(List.of(far, coal, red), drops, 2, true, feet, defaults, false);
+        assertTrue(new DoorGuide(List.of(red, far), List.of(), drops, 1, false, feet, line, false).shapes().isEmpty());
+        assertTrue(new DoorGuide(List.of(coal), List.of(), drops, 0, false, feet, line, false).shapes().isEmpty());
+        var both = new DoorGuide(List.of(far, coal, red), List.of(), drops, 2, true, feet, defaults, false);
         assertEquals(red.box().center(), assertInstanceOf(Shape.Line.class, both.shapes().getLast()).to());
     }
 
     @Test
     void noLabelsOrLineAndBadColours() {
         var options = new Options(true, true, false, false, 48, "+12345", "x", "zzzzzz");
-        var shapes = new DoorGuide(List.of(red, coal), drops, 0, true, feet, options, false).shapes();
+        var shapes = new DoorGuide(List.of(red, coal), List.of(), drops, 0, true, feet, options, false).shapes();
         assertEquals(8, shapes.size());
         assertEquals(0xff5b8cff, assertInstanceOf(Shape.Outline.class, shapes.get(1)).argb());
         assertEquals(0xffffb347, assertInstanceOf(Shape.Outline.class, shapes.get(3)).argb());
@@ -61,14 +61,14 @@ class DoorGuideTest {
     @Test
     void stepPriority() {
         var doors = List.of(red, coal);
-        var done = new DoorGuide(doors, drops, 1, true, feet, defaults, true);
+        var done = new DoorGuide(doors, List.of(), drops, 1, true, feet, defaults, true);
         assertTrue(done.shapes().isEmpty());
         assertEquals("done", done.step());
-        assertEquals("open_blood_door", new DoorGuide(doors, drops, 1, true, feet, defaults, false).step());
-        assertEquals("open_wither_door", new DoorGuide(doors, drops, 1, false, feet, defaults, false).step());
-        assertEquals("pick_up_key", new DoorGuide(doors, drops, 0, false, feet, defaults, false).step());
-        assertEquals("find_key", new DoorGuide(doors, List.of(), 0, false, feet, defaults, false).step());
-        assertEquals("explore", new DoorGuide(List.of(red), List.of(), 1, false, feet, defaults, false).step());
-        assertEquals("explore", new DoorGuide(List.of(), List.of(), 0, false, feet, defaults, false).step());
+        assertEquals("open_blood_door", new DoorGuide(doors, List.of(), drops, 1, true, feet, defaults, false).step());
+        assertEquals("open_wither_door", new DoorGuide(doors, List.of(), drops, 1, false, feet, defaults, false).step());
+        assertEquals("pick_up_key", new DoorGuide(doors, List.of(), drops, 0, false, feet, defaults, false).step());
+        assertEquals("find_key", new DoorGuide(doors, List.of(), List.of(), 0, false, feet, defaults, false).step());
+        assertEquals("explore", new DoorGuide(List.of(red), List.of(), List.of(), 1, false, feet, defaults, false).step());
+        assertEquals("explore", new DoorGuide(List.of(), List.of(), List.of(), 0, false, feet, defaults, false).step());
     }
 }

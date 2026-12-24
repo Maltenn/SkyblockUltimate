@@ -33,11 +33,23 @@ public interface WalkedPaths {
     /** Whether ways are kept on this island. Private and changing places are left out. */
     boolean here();
 
+    /**
+     * The mapped ground of this island that is walked along, without drops, ladders and pads: for a map, not for a way.
+     * Empty while it is still being read and without {@link #mapped}. The same list comes back until that changes.
+     */
+    default List<Stretch> mappedGround() {
+        return List.of();
+    }
+
     /** Blocks of path known on this island, each stretch counted once. */
     long known();
 
     /** Forgets this island, on disk too. False when nothing was known. */
     boolean forget();
+
+    /** A straight piece of ground, both ends at foot height. */
+    @Experimental
+    record Stretch(Vec3 from, Vec3 to) {}
 
     /** Cheap to ask every tick: the same object comes back until the way changes. */
     @Experimental

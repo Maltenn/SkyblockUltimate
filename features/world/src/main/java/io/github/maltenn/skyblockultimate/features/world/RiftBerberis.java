@@ -46,6 +46,8 @@ public final class RiftBerberis implements Feature {
     public static final ValueKey<Double> PER_HOUR = ValueKey.of("world.berberis_per_hour", Double.class);
     public static final ValueKey<Long> TARGET = ValueKey.of("world.berberis_target", Long.class);
     public static final ValueKey<Long> SPOTS = ValueKey.of("world.berberis_spots", Long.class);
+    /** Bushes the field here is listed with, until the player learned it. */
+    public static final ValueKey<Long> FIELD = ValueKey.of("world.berberis_field", Long.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("world.berberis_distance", Double.class);
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.berberis_active", Boolean.class);
 
@@ -215,8 +217,13 @@ public final class RiftBerberis implements Feature {
         else markers.expire(feet, clock.millis());
         long n = tracking ? (long) tracker.session("berberis") : 0;
         display.totals(n, n > 0 ? tracker.perHour("berberis") : 0);
-        display.update(feet, feet == null || fields == null ? null : fields.guide(feet), markers, hud);
+        display.update(feet, feet == null || fields == null ? null : fields.guide(feet), markers, listed(), hud);
         cover();
+    }
+
+    private long listed() {
+        var field = feet == null || fields == null ? null : BerberisSizes.at(feet);
+        return field == null || fields.learned(field.middle()) ? 0 : field.bushes();
     }
 
     private void particle(ParticleSent event) {

@@ -219,4 +219,81 @@ class DianaGearTest {
         power.set(950L);
         assertTrue(hoverCard("MYTHOS_CLOAK").contains("950"));
     }
+
+    private static SkyblockItem blade(Map<String, Integer> enchantments) {
+        return new SkyblockItem("DAEDALUS_AXE", Optional.empty(), "Daedalus Blade", List.of(), 1, Optional.empty(), "SWORD",
+                false, Optional.empty(), 0, 0, false, enchantments, Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test void theBladeSaysWhichEnchantmentsAreLeft() {
+        values.publish(ACTIVE).set(true);
+        assertFalse(draw("MYTHOS_CLOAK").contains("Blade:"));
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(blade(Map.of("looting", 5, "sharpness", 6, "critical", 7, "giant_killer", 7, "first_strike", 5,
+                "ultimate_chimera", 1, "luck", 6)));
+        String card = hoverCard("Daedalus Blade");
+        for (String line : List.of("Looting", "5 to 7", "Sharpness", "6 to 7", "Chimera", "1 to 5", "Execute or Prosecute", "missing"))
+            assertTrue(card.contains(line), line + "\n" + card);
+        for (String line : List.of("Critical", "Smite", "Titan", "Luck"))
+            assertFalse(card.contains(line), line + "\n" + card);
+        game.ticks(20);
+        assertTrue(draw("MYTHOS_CLOAK").contains("Blade: 4 enchantments"));
+        held.set(DianaGearReadTest.item("DIRT", ""));
+        warp("garden", 1);
+        assertTrue(hoverCard("Daedalus Blade").contains("5 to 7"), "kept across a warp");
+        warp("hub", 2);
+        assertFalse(hoverCard("Daedalus Blade").contains("5 to 7"), "another profile");
+    }
+
+    @Test void aFinishedBladeSaysNothing() {
+        values.publish(ACTIVE).set(true);
+        var all = new HashMap<String, Integer>();
+        DianaBlade.ALL.forEach(e -> all.put(e.id(), e.top()));
+        assertEquals(11, all.size());
+        assertTrue(all.keySet().containsAll(Set.of("looting", "ultimate_chimera", "triple_strike", "prosecute")));
+        values.publish(SkyblockValues.HELD_ITEM).set(blade(all));
+        assertFalse(draw("MYTHOS_CLOAK").contains("Blade:"));
+        assertFalse(hoverCard("Daedalus Blade").contains("Enchantments"));
+    }
+
+    private static MenuItem rule(int slot, String when, String pet, String held, boolean on) {
+        var lore = new ArrayList<>(List.of("Autopet Rule #" + slot, "", "When:", when, "", "Equip: [Lvl 100] " + pet));
+        if (!held.isEmpty()) lore.add("Held Item: " + held);
+        if (!on) lore.add("RULE IS DISABLED");
+        return new MenuItem(slot, "minecraft:paper", Optional.empty(), 1, "Rule", lore);
+    }
+
+    private String rules(MenuItem... rules) {
+        var menu = new Menu("unknown", "Autopet Rules", Optional.empty(), 54, List.of(rules));
+        draw(menu);
+        game.ticks(20);
+        return draw(menu);
+    }
+
+    @Test void petRulesAreComparedWithTheMenu() {
+        String burrow = "You dig a Griffin Burrow.", kill = "You kill a \uE07E Mythological Mob.";
+        assertFalse(rules(rule(1, burrow, "Griffin", "Four-Eyed Fish", true)).contains("Pet rules"), "outside the ritual");
+        values.publish(ACTIVE).set(true);
+        String panel = rules(rule(1, burrow, "Griffin", "Four-Eyed Fish", true));
+        assertTrue(panel.contains("Digging a burrow") && panel.contains("set"), panel);
+        assertFalse(panel.contains("missing"), "one rule can be the page that edits it\n" + panel);
+        panel = rules(rule(1, burrow, "Griffin", "Four-Eyed Fish", false), rule(2, kill, "Griffin", "Minos Relic", true));
+        assertTrue(panel.contains("off") && panel.contains("missing") && panel.contains("+5 MF (~+1."), panel);
+        warp("garden", 1);
+        game.ticks(20);
+        assertTrue(draw("MYTHOS_CLOAK").contains("Autopet: no Griffin rule for digging a burrow, mythological kill"));
+        panel = rules(rule(1, burrow, "Griffin", "Four-Eyed Fish", true), rule(2, kill, "Griffin", "Four-Eyed Fish", true));
+        assertFalse(panel.contains("missing") || panel.contains("off"), panel);
+        game.ticks(20);
+        assertFalse(draw("MYTHOS_CLOAK").contains("Autopet"));
+    }
+
+    @Test void damagedNotesAreReadAgain() {
+        var tracker = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(Id.of("world.diana_gear"));
+        tracker.setLabel("blade1", "looting:x,:,sharpness");
+        tracker.setLabel("rules1", "BURROW:maybe,nothing");
+        assertTrue(DianaPetRules.load(tracker).hint().isEmpty());
+        assertEquals(7, DianaBlade.load(tracker).steps(true, id -> Optional.empty()).size());
+    }
 }

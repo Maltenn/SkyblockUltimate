@@ -924,4 +924,112 @@ class StudioPageTest {
         return new CustomContent.CustomWidget(id, List.of(Template.parse(line)), Optional.empty());
     }
 
+
+    private String code(CustomContent.Rule rule) {
+        return io.github.maltenn.skyblockultimate.core.custom.ShareCode.of(rule);
+    }
+
+    @Test
+    void aWidgetIsCopiedAndAddedBesideTheOldOne() throws Exception {
+        content.putWidget(new CustomContent.CustomWidget("purse", List.of(Template.parse("Purse: {skyblock.purse:short}"), Template.parse("Bank: {skyblock.bank}")),
+                Optional.empty(), Optional.of("My purse")));
+        open(false);
+        String before = json();
+        click("Copy code");
+        assertTrue(clipboard.get().startsWith("SBU-WIDGET1:"));
+        assertEquals("Copied. Send it to a friend", page.message());
+        click("New");
+        click("Paste code");
+        assertTrue(page.sharing());
+        String shown = draw();
+        for (String text : List.of("Add widget \"My purse\"?", "Purse: 1.5M", "Example values: Bank", "You have the same: My purse")) {
+            assertTrue(shown.contains(text), text + " in " + shown);
+        }
+        assertEquals(before, json(), "nothing is added yet");
+        click("Back");
+        assertFalse(page.sharing());
+        assertEquals(before, json());
+        page.paste(clipboard.get());
+        click("Add");
+        assertEquals(List.of("My purse", "My purse 2"), content.widgets().stream().map(CustomContent.CustomWidget::title).toList());
+        assertEquals("Purse: {skyblock.purse:short}", content.widgets().getFirst().lines().getFirst().source());
+        assertEquals(java.util.Set.of("custom.purse", "custom.my_purse_2"), onHud);
+        assertEquals("Added. Move puts it in its place", page.message());
+        assertEquals("My purse 2", page.list().valueText());
+    }
+
+    @Test
+    void aRuleSaysWhatItDoesBeforeItIsAdded() {
+        content.putRule(RuleSpec.parse("Quiet", "chat \"boo\" do hide"));
+        open(false);
+        page.paste(code(RuleSpec.parse("Quiet", "chat \" joined\" if skyblock.purse > 1000000 and cookie.active == true do replace \"gone {no.such}\" sound file:boo.ogg cooldown 5")));
+        String shown = draw();
+        for (String text : List.of("Add rule \"Quiet\"?", "A chat line has \" joined\"", "skyblock.purse > 1000000 and cookie.active == true",
+                "This chat line to: gone [no.such]", "boo.ogg", "no.such. Shows as", "5 seconds between two runs", "It sends nothing to the server")) {
+            assertTrue(shown.contains(text), text + " in " + shown);
+        }
+        assertTrue(page.label().contains("Changes: This chat line to"), "the narrator says it too");
+        assertEquals("Back", root.focused().label(), "a key that was meant for something else adds nothing");
+        click("Add");
+        assertEquals(List.of("Quiet", "Quiet 2"), content.rules().stream().map(CustomContent.Rule::name).toList());
+        assertTrue(content.rules().getFirst().hide(), "the old one is as it was");
+        assertTrue(page.rules(), "it goes to the rules");
+        assertEquals("Added and on", page.message());
+    }
+
+    @Test
+    void aRuleThatHidesTheChatSaysSo() {
+        open(true);
+        page.paste(code(RuleSpec.parse("x", "matches \".\" do hide")));
+        assertTrue(draw().contains("Almost all of your chat"));
+        key(Key.ESCAPE);
+        page.paste(code(RuleSpec.parse("x", "chat \"[Auction]\" do hide")));
+        assertTrue(draw().contains("This chat line. You will not see it"));
+        key(Key.ESCAPE);
+        page.paste(code(RuleSpec.parse("x", "trigger no.such_event do title \"{who}\"")));
+        assertTrue(draw().contains("no.such_event, which this mod does not know"));
+        page.paste(code(RuleSpec.parse("x", "trigger auction.sold if skyblock.purse >= 1500000 do toast \"{item} for {coins:short}\"")));
+        String shown = draw();
+        assertTrue(shown.contains("Purse is at least 1,500,000"), shown);
+        assertTrue(shown.contains("[Item] for [Coins]"), shown);
+        key(Key.ESCAPE);
+        assertTrue(page.choosing());
+        assertEquals(List.of(), content.rules());
+    }
+
+    @Test
+    void whatIsNoCodeSaysWhyAndChangesNothing() {
+        open(true);
+        clipboard.set("hello");
+        click("Paste code");
+        assertFalse(page.sharing());
+        assertTrue(draw().contains("This is no widget or rule code"));
+        for (int i = 0; i < CustomContent.MAX_RULES; i++) content.putRule(RuleSpec.parse("r" + i, "chat \"x\" do sound ping"));
+        page.paste(code(RuleSpec.parse("x", "chat \"y\" do sound ping")));
+        assertFalse(page.sharing());
+        assertEquals("200 is the most. Delete one first", page.message());
+    }
+
+    @Test
+    void aLongTextIsReadToItsEndAndACommandMeanwhileIsNoHarm() {
+        content.putRule(RuleSpec.parse("one", "chat \"a b\" do hide"));
+        open(true);
+        String words = "word ".repeat(60) + "x".repeat(150) + " end.";
+        page.paste(code(new CustomContent.Rule("y".repeat(64), true, CustomContent.When.chatContains("z z"), Optional.empty(), Optional.of(Template.parse(words)),
+                Optional.empty(), Optional.empty(), 0)));
+        content.removeRule("one");
+        page.tick();
+        assertTrue(page.sharing());
+        root.focus(page.shared().first());
+        var all = new StringBuilder(draw());
+        for (int i = 0; i < 20; i++) {
+            root.key(new KeyEvent(Key.DOWN, 0));
+            all.append(draw());
+        }
+        assertTrue(all.toString().contains(" end."), "it scrolls to the last word");
+        click("Add");
+        page.paste(code(content.rules().getFirst()));
+        click("Add");
+        assertEquals(List.of("y".repeat(64), "y".repeat(62) + " 2"), content.rules().stream().map(CustomContent.Rule::name).toList());
+    }
 }

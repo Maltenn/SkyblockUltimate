@@ -16,6 +16,7 @@ final class BloodMotion {
         private final double initialRange;
         Vec3 current, direction;
         int wave;
+        long launched;
         private int samples, still;
         private long seen;
         private boolean present, arrived;
@@ -92,6 +93,7 @@ final class BloodMotion {
             t.step(stand.position());
             if (t.direction != null && t.wave == 0) {
                 if (firstMove == null) firstMove = now;
+                t.launched = now;
                 t.wave = now - firstMove <= 1000 ? 1 : 2;
             }
         }

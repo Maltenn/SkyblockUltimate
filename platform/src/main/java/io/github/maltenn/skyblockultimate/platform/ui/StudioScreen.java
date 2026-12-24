@@ -78,6 +78,12 @@ public final class StudioScreen extends PageScreen<StudioPage> {
         });
     }
 
+    /** The same screen with what a code holds, asking whether to add it. */
+    public StudioScreen with(String code) {
+        page().paste(code);
+        return this;
+    }
+
     @Override
     io.github.maltenn.skyblockultimate.core.ui.widget.Component first() {
         return page().first();

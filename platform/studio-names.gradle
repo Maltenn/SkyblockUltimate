@@ -113,6 +113,20 @@ tasks.register('generateStudioNames') {
                 def args = arguments(s, m.end())
                 def ids = branches(args[0], type)
                 if (ids.isEmpty() && prefix != null && args[0] ==~ /"[a-z0-9_]+"/) ids = [prefix + args[0].replace('"', '')]
+                if (ids.isEmpty() && args[0] ==~ /[a-z]\w*/) {
+                    // Id started = Id.of("mining.event"); a few lines before.
+                    def local = s.substring(0, m.start()) =~ /\bId ${args[0]} = ([^;]{1,200});/
+                    while (local.find()) ids = branches(local.group(1).trim(), type)
+                }
+                def given = args[0] =~ /^(?:[\w.]+\.)?Id\.of\(([a-z]\w*)\)$/
+                if (ids.isEmpty() && given.find()) {
+                    // void change(String id, ...) { triggers.fire(Id.of(id), fields); }
+                    def method = s.substring(0, m.start()) =~ /void (\w+)\(String ${given.group(1)}\b/
+                    String name = null
+                    while (method.find()) name = method.group(1)
+                    def call = s =~ /\b${name}\("([a-z0-9_.]+)"/
+                    while (name != null && call.find()) ids << call.group(1)
+                }
                 def fields = new TreeSet<String>()
                 if (args.size() > 1) {
                     def map = args[1] =~ /Map\.of\(/

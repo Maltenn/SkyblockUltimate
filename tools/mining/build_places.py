@@ -1,13 +1,14 @@
-"""Builds the positions in features/mining/src/main/resources/data/mining from two licensed sources.
+"""Builds the positions in features/mining/src/main/resources/data/mining from three licensed sources.
 
     python tools/mining/build_places.py <sources folder>
 
-The folder holds skyhanni-repo (SkyHanniStudios/SkyHanni-REPO, MIT) and Skyblocker-main (LGPL-3.0-or-later).
-When either is updated, change the commits below. Writes commission_places.csv, monolith_spots.csv and
-metal_chests.csv; their Crystal Hollows commission rows are ours and stay as they are.
+The folder holds skyhanni-repo (SkyHanniStudios/SkyHanni-REPO, MIT), Skyblocker-main (LGPL-3.0-or-later) and
+coleweight-main (Ninjune/coleweight, MIT). When one is updated, change the commits below. Writes commission_places.csv, monolith_spots.csv,
+metal_chests.csv and natural_veins.csv; their Crystal Hollows commission rows are ours and stay as they are.
 """
 import heapq
 import json
+import math
 import re
 import sys
 from collections import defaultdict
@@ -15,7 +16,8 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "features/mining/src/main/resources/data/mining"
 SKYHANNI = "cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9"
-SKYBLOCKER = "81d1d9e5020e764a5ace1268fc0979fb117786d7"
+SKYBLOCKER = "a82a6ab47ce2d773e2fc79404b54d01f7ffc2804"
+COLEWEIGHT = "c5ed23d0bb555ba87d0ea367cc7caaa85739e0f6"
 HEADER = "island,place,x,y,z,source,note"
 MIT = f"""# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit {SKYHANNI},
 #   {{path}}
@@ -23,6 +25,11 @@ MIT = f"""# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit {SKYHANNI},
 LGPL = f"""# https://github.com/SkyblockerMod/Skyblocker, commit {SKYBLOCKER},
 #   {{path}}
 #   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in {{name}}.LICENSE.txt"""
+MIT_CW = f"""# https://github.com/Ninjune/coleweight, commit {COLEWEIGHT},
+#   {{path}}
+#   MIT, Copyright (c) 2022 Ninjune, text in {{name}}.LICENSE.txt"""
+# Places of one gem this close are one vein (twice TunnelSpots.NEAR, so that a vein never stands for two).
+SAME_VEIN = 16
 
 # What the jobs at a place need: ore for "<Area> Mithril" and "<Area> Titanium", the mob for the slayer jobs.
 AREAS = {"Cliffside Veins": "Mithril", "Lava Springs": "Mithril", "Rampart's Quarry": "Mithril",
@@ -33,6 +40,8 @@ NPCS = {"King": "King", "Lissandra": "Emissary Lissandra",
 # Commissions ask for the first four gems and the metals. Gem veins (TunnelSpots.java) uses all ten gems.
 GEMS = {**{g: g + " Gemstone" for g in ("Aquamarine", "Citrine", "Onyx", "Peridot", "Amber", "Amethyst", "Jade", "Ruby",
                                         "Sapphire", "Topaz")}, "Tungsten": "Tungsten", "Umber": "Umber"}
+LABELS = "src/main/java/de/hysky/skyblocker/skyblock/dwarven/MiningLocationLabel.java"
+TUNNELS_CW = "data/glaciteTunnels.json"
 EMPTY = {"Royal Palace": "no job leads here", "Dwarven Base Camp": "no job leads here",
          "Glacite Glacite": "not in the source"}
 
@@ -81,7 +90,27 @@ def write(name, comments, header, rows):
     print(name, len(rows))
 
 
-def commissions(mines, tunnels):
+def more_veins(skyblocker, coleweight, known):
+    """Gem veins of Skyblocker's list that the graph lacks. Coleweight only confirms: where its gem differs from
+    Skyblocker's, the graph sides with Skyblocker (Aquamarine 6 137 411, Onyx -3 139 434), so none is taken from it alone."""
+    lines = (skyblocker / LABELS).read_text(encoding="utf-8").splitlines()
+    other = [(e["type"].capitalize(), tuple(e["coords"]))
+             for e in json.loads((coleweight / TUNNELS_CW).read_text(encoding="utf-8"))]
+    for i, line in enumerate(lines, 1):
+        found = re.match(r'\s*[A-Z]+\("(\w+)", 0x\w+, new BlockPos\[\]', line)
+        if not found or found.group(1) not in GEMS:
+            continue
+        gem = found.group(1)
+        for text in re.findall(r"BlockPos\((-?\d+), (-?\d+), (-?\d+)\)", line):
+            cell = tuple(map(int, text))
+            if any(math.dist(cell, k) <= SAME_VEIN for k in known[gem]):
+                continue
+            known[gem].append(cell)
+            both = any(g == gem and math.dist(cell, c) <= SAME_VEIN for g, c in other)
+            yield gem, cell, f"MiningLocationLabel.java line {i}" + (" and Coleweight" if both else "")
+
+
+def commissions(mines, tunnels, skyblocker, coleweight):
     inside = mines.areas("area")
     rows = []
 
@@ -107,6 +136,9 @@ def commissions(mines, tunnels):
         for key in sorted(tunnels.tagged("grind_ores"), key=int):
             if tunnels.name(key) == name:
                 add("Glacite " + gem, tunnels, key)
+    known = {gem: [r[2:5] for r in rows if r[1] == "Glacite " + gem] for gem in GEMS}
+    for gem, cell, note in more_veins(skyblocker, coleweight, known):
+        rows.append(("mining_3", "Glacite " + gem, *cell, "OPEN_DATA", note))
     for place, why in EMPTY.items():
         rows.append(("mining_3", place, "", "", "", "SEED", why))
     old = (OUT / "commission_places.csv").read_text(encoding="utf-8").splitlines()
@@ -114,7 +146,11 @@ def commissions(mines, tunnels):
     write("commission_places", [
         "# Dwarven Mines and Glacite Tunnels positions from tools/mining/build_places.py:",
         MIT.format(path="constants/island_graphs/DWARVEN_MINES.json and GLACITE_TUNNELS.json", name="commission_places"),
-        "# Changed: only the nodes used, one row each. An area has the ore or mob node inside it with the shortest",
+        "# More gem veins, the rows that name MiningLocationLabel.java:",
+        LGPL.format(path=LABELS, name="commission_places"),
+        "# Compared with (rows marked Coleweight are in both):",
+        MIT_CW.format(path=TUNNELS_CW, name="commission_places"),
+        "# Changed: only the nodes used and the veins they lack, one row each. An area has the ore or mob node inside it with the shortest",
         "# average walk to the rest of the area. y - 1: the feet, not the mapper's eyes. No position was checked in the game by us yet."], HEADER, rows)
 
 
@@ -173,13 +209,26 @@ def chests(repo, skyblocker):
         "what,x,y,z,note", keepers + spots)
 
 
+def natural_veins(coleweight):
+    """Single blocks. Those in the Nucleus are left out: nothing is marked there."""
+    path = "data/naturalCoords.json"
+    all_of_them = {(e["x"], e["y"], e["z"]) for e in json.loads((coleweight / path).read_text(encoding="utf-8"))}
+    rows = sorted(c for c in all_of_them if not (473 <= c[0] <= 553 and 473 <= c[2] <= 553))
+    write("natural_veins", [
+        "# Blocks of the Crystal Hollows where a natural gemstone vein can be, from tools/mining/build_places.py:",
+        MIT_CW.format(path=path, name="natural_veins"),
+        "# Changed: one row each, sorted, without doubles and without the Crystal Nucleus. No gem is known, and a lobby has",
+        "# a vein at only some. Nearly all are in the Precursor Remnants. Not checked in the game by us yet."], "x,y,z", rows)
+
+
 def main():
     sources = Path(sys.argv[1])
     repo, skyblocker = sources / "skyhanni-repo", sources / "Skyblocker-main"
     mines, tunnels = (Graph(repo / f"constants/island_graphs/{n}.json") for n in ("DWARVEN_MINES", "GLACITE_TUNNELS"))
-    commissions(mines, tunnels)
+    commissions(mines, tunnels, skyblocker, sources / "coleweight-main")
     monoliths(mines, skyblocker)
     chests(repo, skyblocker)
+    natural_veins(sources / "coleweight-main")
 
 
 if __name__ == "__main__":

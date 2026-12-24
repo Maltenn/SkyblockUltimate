@@ -9,6 +9,26 @@ import org.junit.jupiter.api.Test;
 
 class GoldorSpotsTest {
     @Test
+    void everyPlaceIsItsOwn() {
+        assertNotNull(GoldorPlaces.class.getResource("/data/dungeons/goldor_tasks.LICENSE.txt"));
+        assertEquals(29, GoldorPlaces.ALL.size());
+        for (int section = 1; section <= 4; section++) {
+            int now = section;
+            var here = GoldorPlaces.ALL.stream().filter(p -> p.section() == now).toList();
+            assertEquals(section == 2 ? 8 : 7, here.size());
+            assertEquals(2, here.stream().filter(p -> p.kind() == LEVER).count());
+            assertEquals(1, here.stream().filter(p -> p.kind() == DEVICE).count());
+        }
+        for (var a : GoldorPlaces.ALL) for (var b : GoldorPlaces.ALL) {
+            assertTrue(a == b || a.kind() != b.kind() || a.middle().distanceTo(b.middle()) > 8, a + " " + b);
+        }
+        assertEquals(1, GoldorPlaces.at(new Vec3(111, 116, 75), TERMINAL).number());
+        assertEquals(2, GoldorPlaces.at(new Vec3(111, 117, 77), TERMINAL).number());
+        assertNull(GoldorPlaces.at(new Vec3(111, 113, 73), LEVER));
+        assertNull(GoldorPlaces.at(new Vec3(111, 113, 60), TERMINAL));
+    }
+
+    @Test
     void nearestAndExpiry() {
         var spots = new GoldorSpots();
         var feet = new Vec3(0, 0, 0);

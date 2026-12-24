@@ -18,7 +18,7 @@ class HollowsMapModelTest {
         assertEquals(HollowsZone.MITHRIL, zones.get(31));
         assertEquals(HollowsZone.GOBLIN, zones.get(992));
         assertEquals(HollowsZone.PRECURSOR, zones.getLast());
-        assertFalse(zones.contains(HollowsZone.NUCLEUS));
+        assertEquals(16, zones.stream().filter(HollowsZone.NUCLEUS::equals).count(), "an estimate before the first visit");
         map.load("west|480|478;east|546|548;north|480|478;south|546|548");
         var learned = HollowsGrid.zones(map);
         assertEquals(HollowsZone.NUCLEUS, learned.get(495));

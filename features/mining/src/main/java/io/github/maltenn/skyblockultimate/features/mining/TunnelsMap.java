@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.features.mining.TunnelsFootprint.Area;
@@ -33,6 +34,7 @@ public final class TunnelsMap implements Feature {
     public static final Setting<String> SIZE = Setting.choice(ID + ".size", "normal", "small", "normal", "large");
     public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 3, 2, 5);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
+    public static final Setting<Boolean> GROUND = Setting.toggle(ID + ".ground", true);
     public static final Setting<Boolean> VEINS = Setting.toggle(ID + ".veins", true);
     public static final Setting<Boolean> LANDMARKS = Setting.toggle(ID + ".landmarks", true);
     public static final Setting<Boolean> PORTAL = Setting.toggle(ID + ".portal", true);
@@ -51,6 +53,9 @@ public final class TunnelsMap implements Feature {
     private Settings settings;
     private Values values;
     private PlayerPosition player;
+    private WalkedPaths paths;
+    private List<WalkedPaths.Stretch> ways = List.of();
+    private List<TunnelsGround.Cell> ground = List.of();
     private InstantSource clock;
     private ValuePublisher<String> cell, level, direction;
     private ValuePublisher<Long> known, distance;
@@ -72,6 +77,7 @@ public final class TunnelsMap implements Feature {
         values = context.service(Values.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        paths = context.service(WalkedPaths.class);
         cell = context.own(values.publish(CELL_VALUE));
         known = context.own(values.publish(KNOWN));
         level = context.own(values.publish(LEVEL));
@@ -98,7 +104,7 @@ public final class TunnelsMap implements Feature {
         context.own(settings.onChange(TunnelGems.LEARNED, this::loadVeins));
         context.own(settings.onChange(CommissionRoute.LEARNED, this::loadPlaces));
         context.own(settings.onChange(Cold.THRESHOLDS, this::thresholds));
-        for (var option : List.of(SHOW, SIZE, CELL, LEARN, VEINS, LANDMARKS, PORTAL, CAMP)) {
+        for (var option : List.of(SHOW, SIZE, CELL, LEARN, GROUND, VEINS, LANDMARKS, PORTAL, CAMP)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
@@ -219,6 +225,12 @@ public final class TunnelsMap implements Feature {
             flush(now);
             return;
         }
+        var mapped = settings.get(GROUND) ? paths.mappedGround() : List.<WalkedPaths.Stretch>of();
+        if (mapped != ways) {
+            ways = mapped;
+            ground = TunnelsGround.cells(mapped);
+            dirty = true;
+        }
         int x = TunnelsFootprint.cell(feet.x()), z = TunnelsFootprint.cell(feet.z());
         long before = map.version();
         if (settings.get(LEARN)) map.mark(x, z, area, (int) Math.floor(feet.y()));
@@ -253,7 +265,7 @@ public final class TunnelsMap implements Feature {
             for (String name : wanted.split(",")) if (!name.isBlank()) names.add(name.strip());
         }
         var layers = new TunnelsMapModel.Layers(settings.get(VEINS) ? veins : List.of(), places,
-                settings.get(LANDMARKS) ? TunnelsMapModel.LANDMARKS : List.of(), names, visible ? opening : null);
+                settings.get(LANDMARKS) ? TunnelsMapModel.LANDMARKS : List.of(), names, visible ? opening : null, ground);
         var model = TunnelsMapModel.build(map, feet, area, heading, settings.get(SIZE),
                 settings.get(CELL).intValue(), cold, layers);
         // The HUD treats the first publication of each activity key as a baseline.

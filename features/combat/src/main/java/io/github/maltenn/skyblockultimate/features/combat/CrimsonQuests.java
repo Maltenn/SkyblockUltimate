@@ -30,6 +30,7 @@ public final class CrimsonQuests implements Feature {
     public static final Setting<Boolean> TITLE_LINE = Setting.toggle(ID + ".title_line", true);
     public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true);
     public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(ID + ".others", true);
 
     public static final ValueKey<String> FACTION = ValueKey.of("combat.crimson_faction", String.class);
     public static final ValueKey<Long> REPUTATION = ValueKey.of("combat.crimson_reputation", Long.class);

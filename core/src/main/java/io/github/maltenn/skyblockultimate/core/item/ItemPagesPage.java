@@ -547,8 +547,8 @@ public final class ItemPagesPage extends Component {
         Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(),
                 Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5)), theme.color(ThemeTokens.SURFACE), true);
         float x = sheet.x() + PAD;
-        text(out, "Storage", x, sheet.y() + 8, 80, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
-        x += ctx.measurer().width("Storage", TextStyle.TITLE) + 7;
+        text(out, shown.title(), x, sheet.y() + 8, 80, TextStyle.TITLE, ThemeTokens.ACCENT_TEXT);
+        x += ctx.measurer().width(shown.title(), TextStyle.TITLE) + 7;
         text(out, shown.summary(), x, sheet.y() + 8, field.bounds().x() - 6 - x, TextStyle.CAPTION, ThemeTokens.TEXT_SECONDARY);
         field.paint(out, ctx);
         if (other != null) other.paint(out, ctx);

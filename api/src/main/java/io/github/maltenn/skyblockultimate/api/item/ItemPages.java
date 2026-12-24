@@ -12,13 +12,20 @@ import java.util.Set;
  * shows in place of its chest. Pressing a page is a left click on its {@code slot}. A place whose slots
  * nobody knows is a {@link Page#list list} of lines instead, and a press on a line clicks the line's slot.
  *
+ * @param title a word or two for the sheet
  * @param summary one short line for all pages together
  * @param empty what to say when there is no page at all
  * @param other a button beside the search box, for example to another view
  */
 @Experimental
-public record ItemPages(String summary, String empty, List<Page> pages, Optional<Action> other) {
+public record ItemPages(String title, String summary, String empty, List<Page> pages, Optional<Action> other) {
+    /** The pages of the storage. */
+    public ItemPages(String summary, String empty, List<Page> pages, Optional<Action> other) {
+        this("Storage", summary, empty, pages, other);
+    }
+
     public ItemPages {
+        Objects.requireNonNull(title, "title");
         Objects.requireNonNull(summary, "summary");
         Objects.requireNonNull(empty, "empty");
         Objects.requireNonNull(other, "other");

@@ -6,7 +6,13 @@ import io.github.maltenn.skyblockultimate.features.dungeons.GoldorBoard.Kind;
 import java.util.*;
 
 final class GoldorSpots {
-    record Mark(Vec3 block, Kind kind) {}
+    /** @param place null when no known task stands there */
+    record Mark(Vec3 block, Kind kind, GoldorPlaces.Place place) {
+        String name(int section) { return place == null ? kind.label : place.name(section); }
+
+        /** Tags of a later section are there early. Without a known place or section, everything counts. */
+        boolean in(int section) { return place == null || section == 0 || place.section() == section; }
+    }
     record Spot(Mark mark, Vec3 position, long seen) {}
 
     private final Map<Vec3, Spot> open = new LinkedHashMap<>();
@@ -31,7 +37,9 @@ final class GoldorSpots {
             var p = tag.position();
             var block = new Vec3(Math.floor(p.x()), Math.floor(p.y()), Math.floor(p.z()));
             present.add(block);
-            open.put(block, new Spot(new Mark(block, kind), p, now));
+            var old = open.get(block);
+            var mark = old != null && old.mark.kind == kind ? old.mark : new Mark(block, kind, GoldorPlaces.at(p, kind));
+            open.put(block, new Spot(mark, p, now));
         }
         open.values().removeIf(s -> !present.contains(s.mark.block)
                 && (distance(s) <= 40 || now - s.seen >= 30_000));
@@ -44,12 +52,23 @@ final class GoldorSpots {
                 .sorted(Comparator.comparingDouble(this::distance)).limit(limit).toList();
     }
 
-    static List<Shape> shapes(List<Spot> spots) {
+    /** Open tasks of this section, by kind and number. */
+    List<Mark> open(int section) {
+        return open.values().stream().map(Spot::mark).filter(m -> m.place != null && m.place.section() == section)
+                .sorted(Comparator.comparing(Mark::kind).thenComparing(m -> m.place.number())).toList();
+    }
+
+    /** The open task closest to the player that can be done now, or null. */
+    Spot next(int section) {
+        return open.values().stream().filter(s -> s.mark.in(section)).min(Comparator.comparingDouble(this::distance)).orElse(null);
+    }
+
+    static List<Shape> shapes(List<Spot> spots, int section) {
         List<Shape> shapes = new ArrayList<>();
         for (var spot : spots) {
             var kind = spot.mark.kind;
             shapes.add(new Shape.Outline(Box.around(spot.position, 1, 1), kind.color, false, false));
-            shapes.add(new Shape.Label(spot.position.add(0, 0.6, 0), kind.label, kind.color, false, true));
+            shapes.add(new Shape.Label(spot.position.add(0, 0.6, 0), spot.mark.name(section), kind.color, false, true));
         }
         return shapes;
     }
