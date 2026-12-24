@@ -34,7 +34,7 @@
 4. **Late:** M7, Kuudra Infernal, Blaze Slayer, Lunar Moth trapping and Moonglade sea creatures.
    Measured at 27M to 80M per hour gross, but keys, fuel and gear cost a lot and the rarer
    rows rest on few hours of data.
-5. **Passive at every stage:** minions with a compactor and an Enchanted Hopper (70% of NPC price),
+5. **Passive at every stage:** minions with a compactor and an Enchanted Golden Hopper (70% of NPC price; what pays best is in [minions.md](minions.md)),
    bank interest, the Greenhouse (Garden level 7), the Forge, daily Matriarch pearls.
 6. **Always compare NPC price with the Bazaar before selling.** Since 0.27.3 many items moved:
    crops pay far less at the NPC, gemstones and some Crimson items more. Selling to NPCs is
@@ -52,7 +52,7 @@ figure rests on: below about 50 hours treat it as a hint, not a rate *(ours)*.
 
 | Method | Needs | Gross per hour | Basis | Notes |
 | --- | --- | --- | --- | --- |
-| Selling gathered items and minion output | nothing | low | all sources | Minions on a compactor and a Budget (50%) or Enchanted (70%) Hopper sell to NPC automatically. Since 0.27.3 a crop minion earns well under half what it did. |
+| Selling gathered items and minion output | nothing | low | all sources | Minions on a compactor and a Golden (50%) or Enchanted Golden (70%) Hopper sell to NPC automatically. Since 0.27.3 a crop minion earns well under half what it did. |
 | Garden visitors | SkyBlock Level 5 | 2.7M to 6M | SkyCofl 293 h (2026-11-28); NEC 2026-11-16 | Visitor rework in October 2026 ([garden.md](garden.md)). Also gives Copper, now Brass. |
 | Arachne | none hard | about 7M | SkyCofl 12 h | About half is Soul String, which NPCs buy for 2,500 since 0.27.3. Small sample. |
 | Wheat farming | SkyBlock Level 5 | 5M (SkyCofl) vs 19M (NEC) | SkyCofl 71 h; NEC pre-0.27.3 | The NEC figure predates the crop nerf. Sell to the Bazaar. |
@@ -179,8 +179,5 @@ were checked on their item pages.
 - **Rates disagree widely** between SkyCofl and NotEnoughCoins (Wheat 5M vs 19M, Revenant 12M vs
   3M, Kuudra 42M vs 80M). NEC's rows predate 0.27.3 for crops and 0.28 for mining and fishing.
   No rate has been measured after 0.28 for Hub fishing, coal or early mining.
-- **Area file:** [economy-minions.md](../economy-minions.md) still says the purse loss is 50% in
-  its HUD idea ("purse value x 50%") and its money summary lists crop minions and NPC crop selling
-  as early money without the 0.27.3 nerf. For the organizer.
 - **Sven Tier V drops:** the 0.28 notes list no drop table, so no rate yet.
 - **Fandom and video:** not read this run.

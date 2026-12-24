@@ -1,7 +1,7 @@
 # First day: from a new profile to your first minion upgrades
 
 > **Topic:** the first session on a new profile · **Area files:** [economy-minions.md](../economy-minions.md) (Minions), [skills-collections-progression.md](../skills-collections-progression.md), [mining.md](../mining.md) (0.28 early mining)
-> **Checked:** 2026-12-16 · **Current as of:** patch 0.28 (2026-12-08): Lazy Miner moved to the Hub, Golemforge, Deep Caverns chapters, 10% coin loss on death. Hub layout as of the 0.24.2 Hub redesign (2026-02-24).
+> **Checked:** 2026-12-16, organizer pass 2026-12-24 (minion unlocks) · **Current as of:** patch 0.28 (2026-12-08): Lazy Miner moved to the Hub, Golemforge, Deep Caverns chapters, 10% coin loss on death. Hub layout as of the 0.24.2 Hub redesign (2026-02-24).
 > **Sources:**
 > - Minecraft Wiki (read 2026-12-16; revision ids could not be read: pages are over the fetch limit and the API and raw view are closed to robots): [Private Island](https://hypixelskyblock.minecraft.wiki/w/Player%27s_Island) (start islands, starter chest), [Cobblestone Minion](https://hypixelskyblock.minecraft.wiki/w/Cobblestone_Minion) (recipes, speeds, storage), [Minion](https://hypixelskyblock.minecraft.wiki/w/Minion) (slots, offline work), [Minion Upgrade](https://hypixelskyblock.minecraft.wiki/w/Minion_Upgrade), [Minion Fuel](https://hypixelskyblock.minecraft.wiki/w/Minion_Fuel), [Quests](https://hypixelskyblock.minecraft.wiki/w/Quests) (early Hub quests and rewards), [Weaponsmith](https://hypixelskyblock.minecraft.wiki/w/Weaponsmith) (prices, changelog), [Elizabeth](https://hypixelskyblock.minecraft.wiki/w/Elizabeth).
 > - Patch notes (wiki mirror): [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (oldid 897066, read for everything a new player meets); 0.24.2, 2026-02-24 (Hub redesign, Rogue Sword added, per the Weaponsmith page); 0.27.1, 2026-09-01 (Flint Arrow 3 to 5 coins).
@@ -33,9 +33,9 @@
    potato, oak, cobblestone II/III...), and take the free profile upgrade for Minion Slots at
    Elizabeth (SkyBlock Level 3).
 7. **First upgrades, in order:** a storage chest beside each minion (Small, Oak Log IV) so it stops
-   filling up; **Budget Hopper** (Iron Ingot V) so a full minion sells to NPC at 50%; **Enchanted
+   filling up; **Golden Hopper** (Gold Ingot IV, the Budget Hopper before 0.28) so a full minion sells to NPC at 50%; **Enchanted
    Bread** fuel (Wheat V, +5% for 12 h, the cheapest fuel per hour); **Compactor** (Cobblestone V)
-   once you mine more than you sell. Leave the Super Compactor 3000 (Cobblestone X) for later.
+   once you mine more than you sell. Leave the Super Compactor 3000 (Cobblestone IX) for later.
 
 ## The full detail
 
@@ -125,20 +125,21 @@ Cobblestone I to IV, then Tier I and II of wheat, carrot, potato, oak, sugar can
 | --- | --- | --- | --- |
 | Small Storage | Oak Log IV | +3 slots, placed next to the minion | first; a full minion stops |
 | Medium / Large Storage | Oak Log VI / IX | +9 / +15 slots | when you are away longer |
-| Budget Hopper | Iron Ingot V | sells overflow at 50% of NPC price | first day, if you log off for long |
-| Enchanted Hopper | Iron Ingot IX | sells overflow at 70% | later |
-| Auto Smelter | Cobblestone III | ores to ingots | iron and gold minions |
+| Golden Hopper (was Budget Hopper) | Gold Ingot IV | sells overflow at 50% of NPC price | once you reach Gold IV, if you log off for long |
+| Enchanted Golden Hopper (was Enchanted Hopper) | Gold Ingot VIII | sells overflow at 70% | later |
+| Auto Smelter | Cobblestone II | ores to ingots | iron and gold minions |
 | Compactor | Cobblestone V | to block form | once stacks pile up |
-| Super Compactor 3000 | Cobblestone X | to enchanted form | mid game; what minion profit tables assume |
+| Super Compactor 3000 | Cobblestone IX | to enchanted form | mid game; what minion profit tables assume |
 | Minion Expander | Nether Quartz V | +1 range, +5% speed | later |
 | Coal | (mine it) | +5%, 30 min | only while playing |
 | Block of Coal | craft | +5%, 5 h | |
 | Enchanted Bread | Wheat V | +5%, 12 h | cheapest per hour; best first fuel |
 | Enchanted Coal / Charcoal | Coal IV / V | +10% 1 day / +20% 1.5 days | |
-| Enchanted Lava Bucket | Coal VIII | +25%, never runs out | the first lasting fuel |
+| Enchanted Lava Bucket | Coal VII | +25%, never runs out | the first lasting fuel |
 | Solar Panel | Nether Quartz IX | +25%, never runs out | daytime only, island loaded only |
 
-Do not put a Compactor on Lapis or Glowstone minions: the block form sells for less (area file).
+On Lapis and Glowstone minions, check first that the compacted form is worth what goes into it (area file; prices move). What each
+upgrade pays back is in [minions.md](minions.md).
 
 ## What changed when
 
@@ -159,10 +160,12 @@ Do not put a Compactor on Lapis or Glowstone minions: the block form sells for l
   - **Death costs 10% of purse coins** instead of 50%; a Cracked Piggy Bank saves 95%.
   - Iron and Gold ore drop Raw Iron and Raw Gold; Sand gives 1 Mining XP instead of 3 (the old
     "mine sand to Mining 12" route `[s 6:00]` is much slower now); reforging needs Mining V; most
-    early mining collection tiers rebalanced (so the Cobblestone III/V/X unlocks above may sit at
-    new amounts).
+    early mining collection tiers rebalanced. Minion unlocks moved with them: Auto Smelter to
+    Cobblestone II, Super Compactor to Cobblestone IX, Lava Bucket to Coal VII, both hoppers from
+    Iron to Gold (IV and VIII) under new names. The table above has the new tiers.
   - NPC sell prices: Iron Ingot 2 to 3, Emerald 4 to 6, Lapis 1 to 0.5.
-  - Fishing Minion split into six fish minions; Lily Pad I now gives a Lily Pad Minion (more cheap
+  - The Fishing Minion became the Cod Minion; Salmon, Tropical Fish, Pufferfish, Squid, Sponge,
+    Copper and Sven Minions are new; Lily Pad I now gives a Lily Pad Minion (more cheap
     unique crafts for slots).
   - Fishing Outpost: new players do Fisherman Gerald's three chapter sets before the ship engine;
     base Fishing Speed on the starter rod 5 to 20; Common Dolphin pet 10,000 to 5,000 coins.
@@ -182,16 +185,15 @@ Do not put a Compactor on Lapis or Glowstone minions: the block form sells for l
 
 ## Open questions
 
-- **Minion slot maximum:** the Minecraft Wiki's Minion page says the total can reach 32; our area
-  file (Fandom) says 31 (5 + 22 from crafts + 5 from the profile upgrade would be 32). Check in game.
+- **Minion slot maximum:** 5 + 22 from crafts + 5 from the profile upgrade is 32. The Minecraft Wiki
+  now says 33, and no source explains the last one. Check in game (see [minions.md](minions.md)).
 - **Elizabeth's first talk:** the area file (Fandom) says 75 free SkyBlock Gems on first talk; the
   Minecraft Wiki page mentions no first-talk gift, only the Booster Cookie after Safety First
   (Level 10). Skyblockopedia says a free cookie on first talk, which looks wrong.
 - **Lazy Miner rewards:** before 0.28 his "Lost and Found" quest gave an Iron Pickaxe; the Quests page
   still lists it. Confirm the 0.28 Hub version only gives the Stone Pickaxe and the Silverfish pet.
-- **Collection thresholds after 0.28:** the Cobblestone, Coal and Iron tier amounts that unlock
-  Auto Smelter, Compactor, Budget Hopper and fuels were rebalanced; the wiki tables may still show
-  old amounts.
+- **Collection thresholds after 0.28:** settled 2026-12-24 from Hypixel's game data (see
+  [collections.md](collections.md)); the unlock table above is corrected.
 - **Starting chest and objectives:** read from the Private Island page, whose last edit date we could
   not see. Confirm on a fresh profile with `/sbu record`.
 - **No video checked:** the route is ours from the wikis and the 0.28 notes. A run with the browser

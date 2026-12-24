@@ -225,6 +225,8 @@ Max-level totals (all skills at their normal cap):
 
 ### Museum
 
+> **Out of date in places (organizer, 2026-12-24):** 0.24.2 (2026-02-24) moved the Museum into the Hub Village (Eleanor 33.5 73 11.5) and sorted donations by skill (Combat, Dungeoneering, Mining, Farming, Fishing, Hunting, Foraging) instead of Weapons, Armor Sets and Rarities. There are 647 donations for 3,698 SkyBlock XP. [guides/museum.md](guides/museum.md) wins where the two differ.
+
 Heavily changed since 2022 (Museum page flagged outdated); the Curator menu and milestone pages are from 2026.
 
 - Location: in the Mountain in the Village; the Curator and **Madame Eleanor Q. Goldsworth III** (appraisal) are the NPCs (the old "Curator" NPC alone is gone in newer pages). A Travel Scroll to Museum unlocks via milestone 5.
