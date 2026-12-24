@@ -815,15 +815,14 @@ public final class StudioPage extends Component {
         pick(page, control("event"));
     }
 
+    /** By area and feature. What only says how the mod works comes last and is found by searching. */
     private static List<Picker.Group> grouped(List<Entry> all) {
-        var out = new ArrayList<Picker.Group>();
-        int from = 0;
-        for (int i = 1; i <= all.size(); i++) {
-            if (i < all.size() && all.get(i).group().equals(all.get(from).group())) continue;
-            if (from < all.size()) out.add(new Picker.Group(all.get(from).group(), all.subList(from, i)));
-            from = i;
-        }
-        return out;
+        var out = new java.util.LinkedHashMap<String, List<Entry>>();
+        all.stream().filter(e -> !e.inner()).forEach(e -> out.computeIfAbsent(e.heading(), ignored -> new ArrayList<>()).add(e));
+        var groups = new ArrayList<Picker.Group>();
+        out.forEach((name, entries) -> groups.add(new Picker.Group(name, entries)));
+        groups.add(new Picker.Group("", all.stream().filter(Entry::inner).toList()));
+        return groups;
     }
 
     // ---- the preview ----------------------------------------------------------------------------

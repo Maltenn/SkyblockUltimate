@@ -66,13 +66,31 @@ class StudioTextTest {
     @Test
     void idsBecomeWords() {
         assertEquals("Purse", NAMES.name("skyblock.purse"));
-        assertEquals("Piles left", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().name());
+        assertEquals("Piles left to build", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().name());
         assertEquals("Kuudra build", NAMES.value("combat.kuudra_build_piles_left").orElseThrow().group());
-        assertEquals("Booster Cookie: Active", NAMES.name("cookie.active"));
+        assertEquals("Cookie is active (Booster Cookie)", NAMES.name("cookie.active"));
         assertEquals(Kind.TIME, NAMES.value("cookie.seconds_left").orElseThrow().kind());
         assertTrue(NAMES.value("hud.card").isEmpty(), "a card cannot stand in a line");
-        assertEquals("Time to Dark Auction", Names.derived("event.dark_auction.seconds", "", Kind.TIME));
+        assertEquals("Time to Dark Auction", Names.derived("event.dark_auction.seconds", "", "", Kind.TIME));
         assertEquals(List.of("item", "coins"), NAMES.event("auction.sold").orElseThrow().fields());
+    }
+
+    @Test
+    void aNewValueGetsAPlainNameWithoutHelp() {
+        var names = new Names(List.of("v\tfishing.shoal_seconds_left\tLong\tfishing.shoal", "v\tfishing.shoal_nearest_distance\tLong\tfishing.shoal",
+                "v\tfishing.shoal_catches_session\tLong\tfishing.shoal", "v\tfishing.shoal_xp_per_hour\tLong\tfishing.shoal",
+                "v\tfishing.shoal_left\tLong\tfishing.shoal", "v\tfishing.shoal_card_shown\tBoolean\tfishing.shoal",
+                "v\tmayor.perk.slayer_xp_buff.active\tBoolean\t", "e\tfishing.shoal_found\tfishing.shoal\t"),
+                id -> id.isEmpty() ? "" : "Fish shoals");
+        assertEquals("Time left", names.value("fishing.shoal_seconds_left").orElseThrow().name());
+        assertEquals("Distance to the nearest shoal in blocks", names.value("fishing.shoal_nearest_distance").orElseThrow().name());
+        assertEquals("Catches this session", names.value("fishing.shoal_catches_session").orElseThrow().name());
+        assertEquals("XP per hour", names.value("fishing.shoal_xp_per_hour").orElseThrow().name());
+        assertEquals("Shoal left", names.value("fishing.shoal_left").orElseThrow().name());
+        assertTrue(names.value("fishing.shoal_card_shown").orElseThrow().inner(), "how the mod shows it is not listed");
+        assertEquals("Slayer XP Buff is active", names.value("mayor.perk.slayer_xp_buff.active").orElseThrow().name());
+        assertEquals("Shoal is found", names.event("fishing.shoal_found").orElseThrow().name());
+        assertEquals("Fishing \u00b7 Fish shoals", names.value("fishing.shoal_left").orElseThrow().heading());
     }
 
     @Test
