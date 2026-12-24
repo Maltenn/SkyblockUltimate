@@ -2994,6 +2994,41 @@
       ]
     },
     {
+      "id": "world",
+      "name": "World",
+      "where": "Hub",
+      "minutes": 3,
+      "steps": [
+        {
+          "id": "fairy_souls",
+          "title": "Fairy Souls",
+          "where": "Hub, near any soul you still miss",
+          "todo": [
+            "Record with /sbu record",
+            "Open the SkyBlock Menu Fairy Souls Guide",
+            "Walk to the marked soul and click it",
+            "Click a soul you already have",
+            "Walk to a second mark, leave without a click",
+            "Warp out and back, open the guide again"
+          ],
+          "judge": [
+            "No marks before you opened the guide",
+            "Marks only on souls you miss",
+            "Line leads to the nearest missing soul",
+            "A soul is there, within a block of the mark",
+            "Line moves on after you left the second mark",
+            "Details say 18 are not on our list",
+            "Card counts up by one after the click",
+            "No line or trigger after the warp",
+            "Note the exact chat lines and the menu lore"
+          ],
+          "features": ["nav-fairy"],
+          "enable": ["world.fairy_souls"],
+          "optional": true
+        }
+      ]
+    },
+    {
       "id": "combat",
       "name": "Combat and slayer",
       "where": "Hub Graveyard",

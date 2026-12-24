@@ -1881,6 +1881,17 @@ backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
 The four keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
 in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
 
+## Fairy Souls
+
+| Key | Confidence | Source and plain example |
+| --- | --- | --- |
+| `chat.world.fairy_soul_new` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.new · `SOUL! You found a Fairy Soul!` |
+| `chat.world.fairy_soul_already` | observed | Skyblocker FairySouls.java and SkyHanni misc.fairy-souls.duplicate · `You have already found that Fairy Soul!` |
+| `menu.world.fairy_souls_island` | observed | SkyHanni FastFairySoulsPathfinder.kt misc.fairy-souls.lore · `Fairy Souls: 11/11`, `Fairy Souls: 3/12`, `Fairy Souls: 0/81` |
+
+Use the verified `menu.fairy_souls` type and only the first lore line. Skip and count
+unknown island names. The verified `tab.fairy_souls` supplies overall finds.
+
 ## Enigma Souls (#382)
 
 | Pattern | Confidence | Expected text or form |

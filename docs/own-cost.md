@@ -79,6 +79,7 @@ same rules: 36 uncounted steps, no randomness, no text from a recording. Its lim
 - **Crowds:** 40 Sludges with labels in the Crystal Hollows, and 60 mobs of which two or three are starred in the Hub.
 - **Dungeon:** an F7 run from Mort to Maxor with split timers, a sidebar every second and ten starred mobs.
 - **Garden and mining:** a harvest is the block, the hoe's counter and the XP line. A mined block is a gemstone and its XP.
+- **Fairy Souls:** a hunt through the Hub with the bundled list, one second a step and a find every third.
 - Each scene names a value (for the Fusion Box a slot mark) that has to change while it plays. If it does not, the bench
   stops: a scene the feature ignores measures nothing. `BudgetTest` also asks for the feature by name.
 - In these scenes the observers of a value are charged to their feature, not to the value.
@@ -838,6 +839,7 @@ only on change. No per-frame feature scan. FPS not measured.
 
 | Feature | Idle work | Active limit |
 | --- | --- | --- |
+| Fairy Souls | Load the bundled data once off-thread. Literal chat anchors on supported islands. No periodic work without locations. | Check movement every 20 ticks. Compare squared distances and retain unchanged marks, at most 40. Outside a hunt nothing is drawn and the position is not read. `FairySoulsTest` holds a walk past 120 places under 30 KB a second (7 KB measured). `AreaScenes` plays a Hub hunt with the bundled list: 700 bytes a tick, 33 KB for a find (new route, card and save). Reorder up to 120 points on progress changes or 24 blocks of movement, with one 2-opt pass and at most 10 visible legs. |
 | Dojo | Check island, area and literal chat anchors before matching. No world watches outside the selected test. | Guides every two ticks, Control and Stamina every four. Centre search stops before two 30 × 1 × 30 slices (1,800 cells). Tenacity retains 64 samples for 250 ms. At most 24 depth-tested marks, published only on change. |
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second

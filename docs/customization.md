@@ -2065,6 +2065,23 @@ Enable `mining.weight` and open [the source menus](mining.md#mining-weight-minin
 | `mining.weight_complete` | `weight` on the first exact score for this profile |
 
 
+## Fairy Souls
+
+[World settings and imports](combat-fishing.md#fairy-souls-worldfairy_souls) follow the current profile.
+
+| Value or trigger | Type or fields | Meaning |
+| --- | --- | --- |
+| `world.fairy_souls_island_found` | Long | Larger of located and reported progress including new finds |
+| `world.fairy_souls_island_total` | Long | Guide total, or how many places the bundled list has there (it is not complete) |
+| `world.fairy_souls_island_missing` | Long | Remaining count |
+| `world.fairy_souls_found` | Long | Larger of tab count and island sum |
+| `world.fairy_souls_next_distance` | Double | Blocks to next destination, absent without one or while nobody hunts |
+| `world.fairy_souls_next` | String | Next x, y, z, absent without a destination or while nobody hunts |
+| `world.fairy_souls_status` | String | Data revision, skipped rows or import result |
+| `world.fairy_soul_found` | island, found, total, new | Live find at a place on the list. Filter on new = true to exclude rediscoveries |
+| `world.fairy_souls_island_complete` | island, total | New find finishes the island |
+
+
 ## For developers
 
 While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses since activation. Both values clear on stop.
