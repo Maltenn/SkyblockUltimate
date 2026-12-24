@@ -1507,7 +1507,7 @@ quantity and Hero widget still need recordings.
 Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
 miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
 without coming nearer. While [another guide](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
-rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
+rescue mission guide is active and in the Matriarch's belly, where the two minutes wait too, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
 
 **The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
 three, quests before minibosses, nearest first. A miniboss outside a quest is named while it can still give reputation today and is not
@@ -1549,6 +1549,7 @@ Talk to the Rescue Recruiter to show the card and a distance beam at the Underco
 The reputation header supplies your faction. If unknown, a recruiter within 16 blocks
 identifies it. The Rescue menu supplies the circled tier from any slot. Faction and
 tier are remembered per profile. Completion or a new UTC day clears the tier.
+A route already under way keeps it until the mission ends.
 Missing information gets a short tab or menu hint.
 
 With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
