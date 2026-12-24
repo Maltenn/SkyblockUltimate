@@ -786,7 +786,7 @@
   "skyblockultimate.feature.garden.visitors": "Garden visitors",
   "skyblockultimate.feature.garden.visitors.desc": "Lists waiting visitors and shows when the next arrives.",
   "skyblockultimate.feature.items.ah_undercut": "Auction pricing",
-  "skyblockultimate.feature.items.ah_undercut.desc": "Suggests a listing price based on the lowest BIN.",
+  "skyblockultimate.feature.items.ah_undercut.desc": "Suggests a listing price and shows what you keep. /sbu fee works out any price.",
   "skyblockultimate.feature.items.bazaar_orders": "Bazaar orders",
   "skyblockultimate.feature.items.bazaar_orders.desc": "Colours your orders in the Bazaar: green is filled, red is outbid or undercut.",
   "skyblockultimate.feature.items.bazaar_quantity": "Bazaar quantities",

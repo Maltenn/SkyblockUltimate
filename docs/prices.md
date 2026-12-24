@@ -176,7 +176,7 @@ the title and size only. Check the optional Harp step in The Park.
 | [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
-| `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
+| `items.ah_undercut` | Stack price, typical BIN, estimated proceeds, Tab in the sign, what you keep of a typed price and `/sbu fee` | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title`, `.levels`, `.levels_from` |
@@ -532,7 +532,16 @@ use the same breakdown as Item Value and never raise the suggestion.
 **You keep** estimates proceeds at the suggested price, excluding duration fees. Assumed listing
 rates are 1% below 10M, 2% from 10M through 100M and 2.5% above for BIN, or 5% for classic.
 Claim tax is 1% above 1M, limited to the excess over 1M. The actual final bid may differ.
-`fees` hides this row when off. The `panel`, `fees` and `sign` switches default on and work independently.
+**Fee to list** is what leaves the purse when listing. The rate jumps at 10M and above 100M, so a BIN just
+over a step keeps less than one just below it: 10.1M keeps 9.797M, 9,999,999 keeps 9.8M. `round` mode
+then suggests the last price below the step and says so.
+
+**Your own price:** while the price sign of a listing is open, a typed whole number shows what you keep and
+the fee to list, or the price just below a step that keeps more. This also works for an item without a lowest BIN.
+Shorthand such as `5m` belongs to the calculator, whose Enter turns it into a number. Anywhere,
+`/sbu fee 12.5m` answers for a BIN, `/sbu fee 12.5m auction` for a classic auction and
+`/sbu fee keep 10m` names the lowest BIN price that keeps 10M. Nothing is sent.
+`fees` hides these rows and the sign line when off. The `panel`, `fees` and `sign` switches default on and work independently.
 
 Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items.ah_undercut_net`
 (whole-stack coins when known) and `items.ah_undercut_flag` (`ok`, `low_outlier`, `above_usual`,

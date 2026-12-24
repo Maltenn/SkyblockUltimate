@@ -717,11 +717,14 @@
             "In the Auction House menu",
             "Click Create Auction",
             "Put in any item you own",
+            "Open the price sign, press Tab, then type 5000000",
+            "Click Done, hover the confirm button for its fees",
             "Stop before you confirm"
           ],
           "judge": [
             "A suggested price appears",
-            "The copy button copies it"
+            "Tab fills the price in the right line",
+            "Under the sign: what you keep, as on the button"
           ],
           "features": [
             "ah-undercut",
