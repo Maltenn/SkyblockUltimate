@@ -7065,14 +7065,16 @@
           "where": "Dungeon Hub",
           "todo": [
             "Start /sbu record, then start any race",
-            "Finish the race once",
+            "Follow the marks to the end, fall once",
             "Run it again, then cancel one run",
-            "Try another race category"
+            "Run one with the way back",
+            "Start the other two races"
           ],
           "judge": [
             "No card before the race timer shows",
             "Time matches Hypixel's timer",
-            "Second run follows your route",
+            "Marks show on the first run, on the platforms",
+            "No marks and no line on the way back",
             "Ahead or behind shown at each stop",
             "Cancelled run gives no line",
             "Note the finish and cancel lines"

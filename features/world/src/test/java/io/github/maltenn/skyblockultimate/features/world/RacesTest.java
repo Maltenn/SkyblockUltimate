@@ -76,7 +76,7 @@ class RacesTest {
     private void lift() { game.accept(new Facts.Chat(GameText.of(RacePatterns.LOCKED.examples().getFirst()), false)); }
 
     private void bar(int seconds) {
-        game.accept(new Facts.Chat(GameText.of("PRECURSOR RUINS RACE 00:" + (seconds < 10 ? "0" : "")
+        game.accept(new Facts.Chat(GameText.of("WINDY LEDGE RACE 00:" + (seconds < 10 ? "0" : "")
                 + seconds + ".000"), true));
     }
 
@@ -110,14 +110,14 @@ class RacesTest {
     void learnsThenGuidesAndCompares() {
         quiet();
         bar(0);
-        assertEquals("Precursor Ruins", card().name());
+        assertEquals("Windy Ledge", card().name());
         assertTrue(card().recording());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
         walk(3);
         assertEquals(15000L, finishes.getFirst().get("millis"));
         assertEquals(1, lines.size());
         assertEquals(1, learned.size());
-        assertEquals("Race Precursor Ruins 6", points.savedOn("dungeon_hub").getLast().name());
+        assertEquals("Race Windy Ledge 6", points.savedOn("dungeon_hub").getLast().name());
         game.ticks(101);
         quiet();
         move(0, 1);
@@ -289,8 +289,8 @@ class RacesTest {
     }
 
     private void imported() {
-        points.put("dungeon_hub", new Waypoint("Race Precursor Ruins 1", 0, 70, 0, -1));
-        points.put("dungeon_hub", new Waypoint("Race Precursor Ruins 2", 40, 70, 0, -1));
+        points.put("dungeon_hub", new Waypoint("Race Windy Ledge 1", 0, 70, 0, -1));
+        points.put("dungeon_hub", new Waypoint("Race Windy Ledge 2", 40, 70, 0, -1));
     }
 
     @Test
@@ -304,7 +304,7 @@ class RacesTest {
         }
         end();
         assertTrue(card().splits() >= 6);
-        points.put("dungeon_hub", new Waypoint("Race Precursor Ruins 2", 14, 70, 0, -1));
+        points.put("dungeon_hub", new Waypoint("Race Windy Ledge 2", 14, 70, 0, -1));
         bar(0);
         assertEquals(15000L, card().best());
         assertEquals(0, card().splits());
@@ -602,5 +602,196 @@ class RacesTest {
         bar(0);
         assertEquals(2, card().runs());
         assertEquals("learned", card().source());
+    }
+
+    private String hubRace = "PRECURSOR RUINS";
+    private int time;
+
+    private RouteBook.Route way() { return RaceWays.of(hubRace); }
+
+    private int size() { return way().stops().size(); }
+
+    private void time(int seconds) {
+        time = seconds;
+        game.accept(new Facts.Chat(GameText.of("%s RACE %02d:%02d.000".formatted(hubRace, seconds / 60, seconds % 60)), true));
+    }
+
+    /** Onto a stop of the built-in route, two seconds after the one before. */
+    private void hop(int number) {
+        feet = way().stops().get(number - 1).waypoint().center().add(0, .5, 0);
+        now += 2000;
+        game.ticks(5);
+        time(time + 2);
+        game.ticks(35);
+    }
+
+    private void race(int from, int to) {
+        for (int i = from; i <= to; i++) hop(i);
+    }
+
+    private void begin(String name) {
+        game.ticks(101);
+        hubRace = name;
+        feet = way().stops().getFirst().waypoint().center().add(0, .5, 0);
+        time(0);
+        game.ticks(40);
+    }
+
+    private boolean drawn(int number) {
+        return game.services().worldShapes().shapes().stream().anyMatch(shape -> shape instanceof Shape.Label label
+                && label.text().startsWith(number + " · Race"));
+    }
+
+    @Test
+    void theFirstRunOfEachRaceHasARoute() {
+        for (String name : List.of("PRECURSOR RUINS", "GIANT MUSHROOM", "CRYSTAL CORE")) {
+            begin(name);
+            assertEquals("built in", card().source());
+            assertFalse(card().recording());
+            assertEquals(2, card().stop(), "a player who waits at the start");
+            assertTrue(drawn(2));
+            int before = 2;
+            for (int i = 2; i < size(); i++) {
+                hop(i);
+                assertTrue(card().stop() > i && card().stop() <= i + 3 && card().stop() >= before, name + " " + i);
+                assertTrue(drawn(card().stop()));
+                before = card().stop();
+            }
+            hop(size());
+            assertTrue(game.services().worldShapes().shapes().isEmpty(), "the timer runs, so nothing is done");
+            assertTrue(finishes.isEmpty());
+            end();
+            assertEquals(1, finishes.size());
+            assertEquals(1000L * time, card().best());
+            assertTrue(card().splits() > 30);
+            assertEquals(1, lines.size());
+            finishes.clear();
+            lines.clear();
+        }
+        assertTrue(learned.isEmpty() && points.savedOn("dungeon_hub").isEmpty(), "an ordinary run does not replace it");
+        begin("CRYSTAL CORE");
+        hop(2);
+        assertEquals(0L, card().delta());
+    }
+
+    @Test
+    void theOwnRaceRouteWinsAndRemovingItBringsTheBuiltInBack() {
+        begin("PRECURSOR RUINS");
+        settings.set(RECORD, "next_run");
+        assertTrue(card().recording());
+        race(2, 46);
+        end();
+        assertEquals("record", learned.getFirst().get("how"));
+        assertEquals("off", settings.get(RECORD));
+        long best = card().best();
+        begin("PRECURSOR RUINS");
+        assertEquals("learned", card().source());
+        assertTrue(card().splits() > 0);
+        for (var point : List.copyOf(points.savedOn("dungeon_hub"))) points.remove("dungeon_hub", point.name());
+        assertEquals("built in", card().source());
+        assertEquals(46, card().count());
+        assertEquals(best, card().best());
+        assertEquals(0, card().splits(), "splits belong to the other route");
+    }
+
+    /** Down by falling, back by whatever way: we know none, and the time is no match for the way out alone. */
+    @Test
+    void aRaceWithTheWayBackGoesOnPastTheEnd() {
+        begin("PRECURSOR RUINS");
+        race(2, 46);
+        end();
+        long out = card().best();
+        begin("PRECURSOR RUINS");
+        race(2, 46);
+        assertEquals(out, card().best());
+        for (int i = 45; i > 1; i--) {
+            hop(i);
+            assertTrue(game.services().worldShapes().shapes().isEmpty(), "back at " + i);
+        }
+        assertEquals(0, card().count());
+        assertFalse(card().recording());
+        assertEquals(0, card().best());
+        assertEquals(1, finishes.size());
+        hop(1);
+        end();
+        assertEquals(2, finishes.size());
+        assertEquals(1000L * time, card().best());
+        assertTrue(lines.getLast().startsWith("Precursor Ruins and back · "));
+        // Given up on the way back: no time.
+        begin("PRECURSOR RUINS");
+        assertEquals(out, card().best());
+        race(2, 46);
+        hop(40);
+        hop(30);
+        end();
+        assertEquals(2, finishes.size());
+        assertEquals(1, ended.size());
+        assertTrue(learned.isEmpty());
+        quiet();
+    }
+
+    @Test
+    void skippedStopsAFallAndThePearlToTheEnd() {
+        begin("GIANT MUSHROOM");
+        race(2, 12);
+        hop(30);
+        assertEquals(31, card().stop());
+        // Off the course: the stop stays, and coming back further up goes on from there.
+        feet = new Vec3(40.5, 5, 60.5);
+        game.ticks(40);
+        assertEquals(31, card().stop());
+        hop(25);
+        assertEquals(26, card().stop());
+        // Running past close stops without a pause, after a skip.
+        for (int i = 44; i < 60; i++) {
+            Vec3 a = way().stops().get(i - 1).waypoint().center(), b = way().stops().get(i).waypoint().center();
+            for (int s = 0; s < 10; s++) {
+                feet = new Vec3(a.x() + (b.x() - a.x()) * s / 10, a.y() + .5 + (b.y() - a.y()) * s / 10,
+                        a.z() + (b.z() - a.z()) * s / 10);
+                game.ticks(1);
+            }
+            if (i > 48) assertTrue(card().stop() > i, i + " shows " + card().stop());
+        }
+        begin("CRYSTAL CORE");
+        race(2, 5);
+        feet = way().stops().getLast().waypoint().center().add(0, .5, 0);
+        game.ticks(2);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        time(time + 1);
+        end();
+        assertEquals(1, finishes.size());
+    }
+
+    @Test
+    void racesWithOneStartKeepTheirOwnStopsAndAWarpEndsTheRun() {
+        begin("GIANT MUSHROOM");
+        race(2, 12);
+        assertEquals(63, card().count());
+        begin("CRYSTAL CORE");
+        assertEquals(50, card().count());
+        race(2, 27);
+        assertEquals(28, card().stop());
+        game.warp("mini2B", "dungeon_hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        quiet();
+        hubRace = "CRYSTAL CORE";
+        time(time + 1);
+        assertEquals(50, card().count());
+        end();
+        assertTrue(finishes.isEmpty() && lines.isEmpty());
+        begin("CRYSTAL CORE");
+        assertEquals("built in", card().source());
+    }
+
+    @Test
+    void timesFromBeforeTheBuiltInRoutesStay() {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("world_races"));
+        tracker.setLabel("best.precursor ruins", "61000,12345,0,0,1,2000");
+        tracker.setLabel("best.crystal core", "71000,0");
+        tracker.setLabel("index", "best.precursor ruins,best.crystal core");
+        begin("PRECURSOR RUINS");
+        assertEquals(61000, card().best());
+        assertEquals(0, card().splits());
+        begin("CRYSTAL CORE");
+        assertEquals(71000, card().best());
     }
 }

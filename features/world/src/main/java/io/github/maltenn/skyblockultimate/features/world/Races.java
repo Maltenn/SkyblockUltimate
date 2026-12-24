@@ -104,6 +104,8 @@ public final class Races implements Feature {
     /** Began below the top or took a lift: the time says nothing. */
     private boolean joined;
     private boolean lifted;
+    /** Past the end of a built-in route with the timer still running: a race with the way back. */
+    private boolean returning;
     private Vec3 sampled;
     private RouteBook.Route route;
     private RouteWalker walker;
@@ -235,9 +237,24 @@ public final class Races implements Feature {
             timer = time;
             barAt = clock.millis();
             lastFeet = feet();
+            if (!returning && builtIn() && walker.finished() && !near(lastFeet, route.stops().getLast())) turnBack();
         }
         publish();
     }
+
+    private boolean near(Vec3 feet, RouteBook.Stop stop) {
+        long radius = settings.get(FINISH_RADIUS);
+        return feet != null && RouteWalker.squared(feet, stop.waypoint(), false) <= radius * radius;
+    }
+
+    /** No text names the category. There is no data for the way back, and its time is no match for the way out alone. */
+    private void turnBack() {
+        returning = true;
+        book.routeChanged(history.read(bestKey(), null));
+        draw();
+    }
+
+    private String bestKey() { return returning ? historyKey + " return" : historyKey; }
 
     private void waitForEnd() {
         if (!active() || waiting != null) return;
@@ -249,7 +266,7 @@ public final class Races implements Feature {
     private void checkEnd() {
         if (!active()) return;
         if (clock.millis() - missingAt < 10000 && hasCancelItem()) return;
-        finish(book.finished(timer, lastFeet, route, walker != null && walker.finished(), settings.get(FINISH_RADIUS)));
+        finish(returning ? near(lastFeet, route.stops().getFirst()) : book.finished(timer, lastFeet, route, walker != null && walker.finished(), settings.get(FINISH_RADIUS)));
     }
 
     private boolean hasCancelItem() {
@@ -379,12 +396,15 @@ public final class Races implements Feature {
     }
 
     private RouteWalker.Rules rules() {
-        return new RouteWalker.Rules(settings.get(RADIUS), false, 3, true, false, false);
+        // The mushroom's course ends in a spiral: two stops further is overhead. A larger skip waits for the slow check.
+        int catchUp = layers == null && builtIn() ? 1 : 3;
+        return new RouteWalker.Rules(settings.get(RADIUS), false, catchUp, true, false, false);
     }
 
     private void reload() {
         if (layers == null) {
-            use(find(), 0);
+            var own = find();
+            use(own != null || gunther ? own : RaceWays.of(race), 0);
             return;
         }
         var next = DescentWay.of(find());
@@ -413,6 +433,7 @@ public final class Races implements Feature {
         if (source != null && Objects.equals(next, route)) return;
         if (sampling != null) sampling.close();
         route = next;
+        returning = false;
         book.routeChanged(history.read(historyKey, route));
         source = route != null && Objects.equals(learned.get(historyKey), route.version()) ? "learned"
                 : builtIn() ? "built in" : "imported";
@@ -423,7 +444,9 @@ public final class Races implements Feature {
         publish();
     }
 
-    private boolean builtIn() { return way != null && DescentWay.BUNDLED.contains(way); }
+    private boolean builtIn() {
+        return way != null ? DescentWay.BUNDLED.contains(way) : route != null && RaceWays.BUNDLED.containsValue(route);
+    }
 
     private void sample() {
         if (!active() || waiting != null || walker.finished()) return;
@@ -434,8 +457,12 @@ public final class Races implements Feature {
             if (sampled != null && sampled.distanceTo(feet) > LIFTED) lifted = joined = true;
             sampled = feet;
         }
+        // However much was skipped, being at the end of a built-in race is its end: the way back must not lead there again.
+        if (layers == null && builtIn()
+                && RouteWalker.squared(feet, route.stops().getLast().waypoint(), false) <= settings.get(RADIUS) * settings.get(RADIUS))
+            walker.aim(route.stops().size() - 1);
         var outcome = walker.sample(feet, now);
-        if (outcome == RouteWalker.Outcome.NONE && ++samples % 5 == 0) {
+        if (outcome == RouteWalker.Outcome.NONE && ++samples % 5 == 0 && (layers != null || !walker.atLast(feet))) {
             outcome = walker.resync(feet, now);
             // Fell past the next stop: go on from here instead of climbing back to it.
             if (outcome == RouteWalker.Outcome.NONE && layers != null
@@ -467,7 +494,8 @@ public final class Races implements Feature {
         if (gunther && active()) {
             follow(walker == null || walker.finished() ? feet() : route.stops().get(walker.target()).waypoint().center());
         }
-        if (!active() || walker == null || !settings.get(GUIDE)) {
+        // The timer says when a race is over, not the last stop.
+        if (!active() || walker == null || walker.finished() || !settings.get(GUIDE)) {
             shapes.set(List.of());
             return;
         }
@@ -479,7 +507,7 @@ public final class Races implements Feature {
     private void finish(boolean complete) {
         recorder.sample(lastFeet, timer, settings.get(SPACING));
         var points = recorder.points();
-        // The built-in way is better than one stroll with detours: only an asked-for recording replaces it.
+        // A built-in way is better than one run with detours or skips: only an asked-for recording replaces it.
         var result = !complete ? book.cancel(timer)
                 : joined ? new RaceBook.Result(true, timer, false, 0, false)
                 : book.finish(timer, route, points, settings.get(FINISH_RADIUS), settings.get(LEARN) && !builtIn(), force());
@@ -494,7 +522,7 @@ public final class Races implements Feature {
         shapes.set(List.of());
         if (result.learn()) save(points);
         var updated = book.resultBest(result, route, points);
-        if (result.best() || result.learn()) history.save(historyKey, updated);
+        if (result.best() || result.learn()) history.save(bestKey(), updated);
         book.saved(updated);
         publish();
         String line;
@@ -503,7 +531,7 @@ public final class Races implements Feature {
             line = "Deep Caverns · bottom reached";
         } else {
             triggers.fire(FINISHED, Map.of("race", race, "millis", timer, "best", result.best(), "delta", result.delta()));
-            line = race + " · " + RaceCard.exact(timer) + " · " + (result.best() ? "new best"
+            line = race + (returning ? " and back · " : " · ") + RaceCard.exact(timer) + " · " + (result.best() ? "new best"
                     : "+" + result.delta() / 1000 + "." + RaceCard.fraction(result.delta()));
         }
         if (settings.get(RESULT_LINE)) context.service(Alerts.class).line(line, 3);
@@ -538,7 +566,7 @@ public final class Races implements Feature {
         long time = expiry == null && (gunther || layers != null) ? elapsed() : timer;
         name.set(race);
         millis.set(time);
-        int count = route == null ? 0 : route.stops().size();
+        int count = route == null || returning ? 0 : route.stops().size();
         int target = walker == null || walker.finished() ? count : walker.target() + 1;
         if (count == 0) {
             stop.clear();
@@ -560,7 +588,7 @@ public final class Races implements Feature {
         else card.set(new RaceCard(race, time, target, count, pb, book.delta(),
                 layers == null ? 0 : layers.number(), layers == null ? "" : layers.area(),
                 layers == null ? "" : layers.next(), expiry == null && !book.partial()
-                        && (force() || count == 0 && settings.get(LEARN)),
+                        && (force() || route == null && settings.get(LEARN)),
                 runs.get(historyKey), book.previous().splits().size(), source));
     }
 
@@ -583,7 +611,7 @@ public final class Races implements Feature {
         layers = null;
         ways = List.of();
         way = null;
-        joined = lifted = false;
+        joined = lifted = returning = false;
         sampled = null;
         route = null;
         source = null;
