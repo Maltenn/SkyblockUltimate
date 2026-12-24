@@ -1323,7 +1323,14 @@ ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since t
 world counter and heartbeat windows when that is not available. The card shows lag above
 0.2 s. A `~` on Move means we had to use client time.
 
-The first visit to each floor says **Learning**. Stay near the room so the client can see the
+**The first room on a floor** uses starting values, marked as such: **Kill in about 12s** counts down to 410 server
+ticks after the greeting, when the Watcher moves, and slows down with the server. A head's stop is 16.1 blocks from its start and its
+mob stands 78 ticks after the first step, 11.9 blocks and 38 ticks after the Watcher's line. The time beside a stop has a `~`.
+The numbers are those of [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause, commit `925f0863`, `BloodTimes.java`), the same on
+every floor, and not checked in the game by us. The first room we measure on a floor replaces them there. Without the greeting,
+for example when you arrive late, the card says **Learning**.
+
+Stay near the room so the client can see the
 moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
 line gives the estimate and **Kill blood** appears a little early. The box, line and label
 mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
@@ -1353,7 +1360,7 @@ the floor median, stopping at zero.
 
 | Trigger | Fields |
 | --- | --- |
-| `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/none, `timing` server/client |
+| `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/default/none, `timing` server/client |
 | `dungeon.blood_kill_now` | `wave`, `source` |
 | `dungeon.blood_cleared` | `floor`, `seconds`, `spawn_seconds` (zero if missing), `summons`, `predicted_error` in ms when both landing and prediction are known (positive means late) |
 
@@ -1372,7 +1379,7 @@ whether “handle this” occurs every run and when, unnamed head visibility dur
 paths and stop distances per wave, the Watcher's name tag, dungeon `gameTime` packet rate,
 summons per floor and whether `MobDied` fires for Blood mobs.
 
-Outside #438 are shipped floor defaults through the data repo (need recordings), skin hash
+Outside #438 are shipped defaults per floor (need recordings), skin hash
 identification, predicting the next case from the Watcher's position, Wandering Soul alerts,
 party sharing and changes to Callouts or Splits. No blood skip, automated input or server messages.
 

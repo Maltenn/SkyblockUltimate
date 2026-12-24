@@ -55,6 +55,11 @@ final class BloodBook {
         return rooms(floor).stream().map(Room::encode).collect(Collectors.joining(";"));
     }
 
+    /** Whether a first landing was seen on this floor. */
+    boolean measured(String floor) {
+        return rooms(floor).stream().anyMatch(Room::complete);
+    }
+
     OptionalDouble prediction(String floor, double delay) {
         var data = rooms(floor).stream().filter(Room::complete).toList();
         if (data.isEmpty()) return OptionalDouble.empty();

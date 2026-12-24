@@ -163,7 +163,8 @@ class BloodCampTest {
         now = 2000;
         watcher(MOVE);
         assertEquals("client", events.getFirst().get("timing"));
-        assertEquals("Learning", values.get(CARD).orElseThrow().chip());
+        assertEquals("default", events.getFirst().get("source"));
+        assertEquals("Kill in about 19s", values.get(CARD).orElseThrow().chip());
         assertNotNull(values.get(CARD).orElseThrow().render());
         scan(head(1, 1));
         now = 2400;
@@ -176,13 +177,68 @@ class BloodCampTest {
         watcher(OPEN);
         now += 2000;
         watcher(MOVE);
-        assertEquals(1.0, values.get(KILL_IN).orElseThrow());
+        assertEquals(1.0, values.get(KILL_IN).orElseThrow(), "the measured room replaces the starting value");
+        assertEquals("learned", events.getLast().get("source"));
+        assertEquals("Kill in 1.0s", values.get(CARD).orElseThrow().chip());
         tracker.setLabel("M5.history", HISTORY);
         settings.set(RESET_FLOOR, "F5");
         assertEquals("", settings.get(RESET_FLOOR));
         assertTrue(tracker.label("F5.history").isEmpty());
         assertEquals(HISTORY, tracker.label("M5.history").orElseThrow());
         assertTrue(values.get(KILL_IN).isEmpty());
+    }
+
+    @Test
+    void theFirstRoomOfAProfileUsesStartingValues() {
+        var kills = listen("kill_now");
+        chat("The BLOOD DOOR has been opened!");
+        assertEquals("Learning", values.get(CARD).orElseThrow().chip(), "nothing to count from yet");
+        now = 1000;
+        watcher(OPEN);
+        assertEquals(20.5, values.get(KILL_IN).orElseThrow());
+        scan(head(1, 1));
+        now += 200;
+        scan(head(1, 2));
+        assertEquals(17.1, ((Shape.Outline) shapes().getFirst()).box().center().x(), 1e-9);
+        assertEquals("~3.9s", ((Shape.Label) shapes().getLast()).text());
+        now += 3900;
+        scan(head(1, 14));
+        assertEquals("Now", ((Shape.Label) shapes().getLast()).text());
+        now = 18000;
+        watcher(MOVE);
+        scan();
+        now += 200;
+        scan(head(2, 1));
+        now += 200;
+        scan(head(2, 2));
+        assertEquals(12.9, ((Shape.Outline) shapes().getFirst()).box().center().x(), 1e-9);
+        assertEquals("~1.9s", ((Shape.Label) shapes().getLast()).text());
+        now = 21240;
+        game.ticks(2);
+        assertTrue(kills.isEmpty());
+        now = 21260;
+        game.ticks(2);
+        assertEquals("default", kills.getFirst().get("source"));
+        now = 30000;
+        game.ticks(4);
+        assertEquals(1, kills.size());
+        assertEquals("Now", values.get(CARD).orElseThrow().chip());
+        assertEquals(List.of("title Kill blood"), game.alerts());
+    }
+
+    @Test
+    void theStartingValueWaitsForASlowServer() {
+        for (int i = 0; i <= 10; i++) {
+            now = i * 1000L;
+            if (i == 2) watcher(OPEN);
+            network(500 + i * 10);
+        }
+        // Ten ticks a second: 80 of 410 passed in eight seconds.
+        assertEquals(16.5, values.get(KILL_IN).orElseThrow(), 1.1);
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
     }
 
     @Test
