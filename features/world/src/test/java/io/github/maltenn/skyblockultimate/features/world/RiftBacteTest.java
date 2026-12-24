@@ -194,6 +194,24 @@ class RiftBacteTest {
         assertEquals(1, shapes().size());
     }
 
+    private static SeenEntity flash(int id, String source, long age) {
+        return new SeenEntity(id, SeenEntity.HURT, "minecraft:slime", id, 64, 0, 0, 0, source, age);
+    }
+
+    @Test
+    void hitsOfOtherPlayersCountOnceEach() {
+        area("Colosseum");
+        read("Bac", 1, body(4, ""));
+        read("Bac", 1, body(4, ""), flash(4, "generic", 100));
+        // The same flash at the next read, a wall that crushes it, then another player's hit.
+        read("Bac", 1, body(4, ""), flash(4, "generic", 100));
+        read("Bac", 1, body(4, ""), flash(4, "inWall", 120));
+        read("Bac", 1, body(4, ""), flash(4, "generic", 140));
+        assertEquals("2/4 hits", shapes().stream().filter(Shape.Label.class::isInstance).map(x -> ((Shape.Label) x).text()).findFirst().orElseThrow());
+        area("Village");
+        assertFalse(game.session().mobs().hurtsWanted());
+    }
+
     @Test
     void enteringByAttackAndTimeout() {
         area("Colosseum");

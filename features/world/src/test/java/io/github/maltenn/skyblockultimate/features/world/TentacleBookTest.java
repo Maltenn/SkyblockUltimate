@@ -34,6 +34,19 @@ class TentacleBookTest {
     }
 
     @Test
+    void hitsOfEveryoneCountOnce() {
+        scan(0, slime(1, 0, 0, 3, 4));
+        var a = book.ground.getFirst();
+        book.hurt(1);
+        book.hurt(1);
+        book.hit(1, 600);
+        assertEquals("2/4 hits", a.label(3), "the own hit flashes a moment later");
+        book.hurt(1);
+        assertEquals("3/4 hits", a.label(3));
+        assertFalse(book.hurt(2));
+    }
+
+    @Test
     void hitsHealthAndExpiry() {
         var s = slime(1, 0, 0, 3, 4);
         scan(0, s);
