@@ -29,16 +29,16 @@ final class TeleportMarks {
         if (view.answer.pad().isPresent()) {
             var pad = view.answer.pad().get();
             shapes.add(outline(pad, view.good, true));
-            shapes.add(label(pad, view.answer.exact() ? "go" : "go ?", view.good, true));
+            shapes.add(label(pad, view.answer.exact() ? "Go" : "Go?", view.good, true));
         } else {
             int faded = (view.good & 0xffffff) | ((view.good >>> 25) << 24);
             for (Pad pad : view.candidates) {
                 shapes.add(outline(pad, faded, false));
-                shapes.add(label(pad, "?", view.good, false));
+                shapes.add(label(pad, "Maybe", view.good, false));
             }
         }
-        view.start.ifPresent(p -> shapes.add(label(p, "start", view.good, false)));
-        view.end.ifPresent(p -> shapes.add(label(p, "end ?", view.good, false)));
+        view.start.ifPresent(p -> shapes.add(label(p, "Start", view.good, false)));
+        view.end.ifPresent(p -> shapes.add(label(p, "End?", view.good, false)));
         handle.set(List.copyOf(shapes));
     }
 

@@ -106,7 +106,7 @@ class BreakerTest {
         hand.set(tool("Charges: 1/20"));
         hand.set(zero);
         game.accept(DungeonsTest.chat(BreakerPatterns.EMPTY.examples().getFirst()));
-        assertEquals("Breaker empty", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("Dungeonbreaker is empty", values.get(Id.of("sbu.alert.line")).orElseThrow());
         assertEquals(1L, values.get(Id.of("sbu.alert.line_count")).orElseThrow());
         assertEquals(1, events.size());
     }

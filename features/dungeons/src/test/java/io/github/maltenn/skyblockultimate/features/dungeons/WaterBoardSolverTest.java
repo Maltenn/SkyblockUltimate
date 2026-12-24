@@ -184,7 +184,7 @@ class WaterBoardSolverTest {
         game.kernel().events().post(new BlockChanged("minecraft:gold_block", AIR, FRAME.at(15,77,26), 500));
         game.ticks(10);
         assertEquals(List.of(Map.of("reason","identity")), changes);
-        assertEquals("Levers re-read", values.get(CARD).orElseThrow().hint());
+        assertEquals("Levers checked again", values.get(CARD).orElseThrow().hint());
     }
 
     @Test void timedRecoveryCountsDownFromObservedEntrance() {

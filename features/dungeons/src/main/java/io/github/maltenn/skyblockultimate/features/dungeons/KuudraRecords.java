@@ -73,7 +73,7 @@ public final class KuudraRecords implements Feature {
         last = publisher(LAST);
         offer = publisher(OFFER);
         card = publisher(CARD);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Kuudra history")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Kuudra run history")
                 .placement(Placement.below(Id.of("dungeons.kuudra_splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(KuudraRecords::content)
                 .preview(CARD, KuudraRecordCard.preview()).build()));

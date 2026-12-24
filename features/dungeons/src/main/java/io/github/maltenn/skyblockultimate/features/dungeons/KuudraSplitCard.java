@@ -59,7 +59,7 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
         if (!live && row.time() == 0) return Ui.row(row.name(), "–");
         String time = SplitTime.seconds(row.time(), !live) + "s";
         if (!live && i < ticks.size() && ticks.get(i) >= 0) {
-            time += String.format(Locale.ROOT, " · %.2fs ticks", ticks.get(i));
+            time += String.format(Locale.ROOT, " · %.2fs in ticks", ticks.get(i));
         }
         if (row.best() == 0) return Ui.row(row.name(), time);
         return Ui.row(row.name() + " " + time, difference(row.time(), row.best(), true) + "s vs best",

@@ -16,7 +16,7 @@ record SpringCard(int steps, Double blocks, float progress, boolean crystals) {
         var rows = new ArrayList<Element>();
         if (card.blocks != null) rows.add(Ui.value(String.format(Locale.ROOT, "%.1f blocks", card.blocks), tone));
         rows.add(Ui.meter(card.progress, tone));
-        if (card.crystals) rows.add(Ui.hint("Crystals"));
+        if (card.crystals) rows.add(Ui.hint("For the crystals"));
         return Ui.card(Ui.header("Spring Boots", Ui.value("Charge " + card.steps, tone)), rows);
     }
 }

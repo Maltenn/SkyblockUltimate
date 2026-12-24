@@ -221,7 +221,7 @@ public final class SpiritLeap implements Feature {
 
     private Element row(Target t) {
         var spans = new ArrayList<Span>();
-        String role = t.cls().map(cls -> cls.display).orElse("?");
+        String role = t.cls().map(cls -> cls.display).orElse("Class not known");
         if (t.level().isPresent()) role += " " + t.level().getAsInt();
         spans.add(Span.of(role, Tone.NEUTRAL.text()));
         if (t.status() == Status.DEAD) {
@@ -238,7 +238,7 @@ public final class SpiritLeap implements Feature {
             }
             if (t.bloodKey()) spans.add(Span.of(" · Blood key", Tone.WARNING.text()));
         }
-        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last", Tone.INFO.text()));
+        if (settings.get(LAST) && t.last()) spans.add(Span.of(" · Last leap", Tone.INFO.text()));
         Element row = Ui.row(t.name(), spans.toArray(Span[]::new));
         if (!settings.get(CHIPS)) return row;
         return Element.row(Ui.ROW_GAP, Ui.chip(t.cls().map(cls -> cls.letter).orElse("?"), Tone.ACCENT), row);

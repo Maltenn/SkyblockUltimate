@@ -267,7 +267,7 @@ class PartyFinderTest {
         assertEquals(1, events.size());
         open("Party Finder", icon(12, HOST, CATA, MAGE, "Dungeon Level Required: 24"));
         assertTrue(panel(12).contains("2× Mage"));
-        assertTrue(panel(12).contains("Cata 24"));
+        assertTrue(panel(12).contains("Catacombs 24"));
         game.kernel().services().get(Settings.class).set(PartyFinder.PANEL, false);
         assertFalse(panel(12).contains("Mage"));
         open("Other", one);

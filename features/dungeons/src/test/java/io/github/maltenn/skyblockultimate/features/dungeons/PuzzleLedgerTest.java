@@ -18,7 +18,7 @@ class PuzzleLedgerTest {
         assertTrue(card.contains("9 open"));
         assertTrue(card.contains("Room 6"));
         assertFalse(card.contains("Room 7"));
-        assertTrue(card.contains("9 of 10 read"));
+        assertTrue(card.contains("9 of 10 puzzles read"));
         assertTrue(card.contains("+3 more"));
     }
 

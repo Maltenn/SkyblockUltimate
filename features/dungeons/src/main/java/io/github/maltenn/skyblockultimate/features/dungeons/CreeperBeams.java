@@ -32,7 +32,7 @@ public final class CreeperBeams implements Feature {
 
     private record Card(int done, int total, String hint, String chip, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Creeper", Ui.value(done + "/" + total + " beams", Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Creeper", Ui.value(done + "/" + total + " pairs", Tone.NEUTRAL)),
                     List.of(Ui.hint(hint), Ui.chip(chip, tone)));
         }
     }
@@ -91,7 +91,7 @@ public final class CreeperBeams implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.creeper").takesTurns("dungeons.score", 50).name("Creeper Beams")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(CreeperBeams::content)
-                .preview(CARD, new Card(1, 4, "Next: beam 2", "plan", Tone.ACCENT)).build()));
+                .preview(CARD, new Card(1, 4, "Next: pair 2", "Pairs found", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(HUD, MARKS, SHOW_DONE, COLOR_NEXT, COLOR_LATER)) {
             context.own(settings.onChange(setting, value -> redraw()));
@@ -332,18 +332,19 @@ public final class CreeperBeams implements Feature {
     }
 
     private Card view() {
-        if ("no_creeper".equals(status)) return new Card(0, 0, "Creeper not seen", "no creeper", Tone.DANGER);
-        if (plan == null) return new Card(0, 0, "Reading the room", status, Tone.WARNING);
+        if ("no_creeper".equals(status)) return new Card(0, 0, "Creeper not seen", "No answer", Tone.DANGER);
+        if (plan == null) return new Card(0, 0, "Reading the room", "Reading", Tone.WARNING);
         int count = plan.beams().size();
         boolean highTarget = reach() > 0;
         String hint = highTarget ? "Some lanterns out of reach: look up"
-                : nearest >= 0 ? "Next: beam " + (nearest + 1)
-                : count > 0 ? "All known beams linked" : "Reading the room";
-        String chip = plan.greedy() ? "tentative (greedy)" : plan.tentative() ? "tentative"
-                : highTarget ? "out of reach" : count > 0 && nearest < 0 ? "done" : status;
+                : nearest >= 0 ? "Next: pair " + (nearest + 1)
+                : count > 0 ? "All pairs hit" : "Reading the room";
+        String chip = plan.tentative() ? "Not sure"
+                : highTarget ? "Out of reach" : count > 0 && nearest < 0 ? "Done"
+                : status.equals("plan") ? "Pairs found" : "Reading";
         Tone tone = switch (chip) {
-            case "plan" -> Tone.ACCENT;
-            case "done" -> Tone.SUCCESS;
+            case "Pairs found" -> Tone.ACCENT;
+            case "Done" -> Tone.SUCCESS;
             default -> Tone.WARNING;
         };
         return new Card(done, count, hint, chip, tone);

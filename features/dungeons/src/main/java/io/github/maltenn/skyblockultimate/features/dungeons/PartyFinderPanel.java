@@ -20,7 +20,7 @@ final class PartyFinderPanel {
                     Span.of(" " + member.level(), (member.level() < minimum ? Tone.WARNING : Tone.NEUTRAL).text())));
         }
         if (verdict.copies() > 0) {
-            rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display, Tone.WARNING));
+            rows.add(Ui.chip((verdict.copies() + 1) + "× " + own.selected().orElseThrow().display + " with you", Tone.WARNING));
         }
         if (!verdict.missing().isEmpty() && !party.members().isEmpty()) {
             rows.add(Ui.chip("Missing " + verdict.missing().stream()
@@ -31,12 +31,12 @@ final class PartyFinderPanel {
             String check = verdict.ownLevel() < 0 ? "" : verdict.ownLevel() >= party.classMinimum() ? " ✓" : " ✗";
             requirements.add("Class " + party.classMinimum() + check);
         }
-        if (party.dungeonMinimum() > 0) requirements.add("Cata " + party.dungeonMinimum());
+        if (party.dungeonMinimum() > 0) requirements.add("Catacombs " + party.dungeonMinimum());
         if (requirements.length() > 0) rows.add(Ui.line(requirements.toString()));
         if (!party.blocked().isEmpty()) rows.add(Ui.chip(party.blocked(), Tone.DANGER));
         if (!party.note().isBlank()) rows.add(Ui.line(party.note()));
         if (party.carry() && settings.get(PartyFinder.CARRIES)) rows.add(Ui.chip("Carry", Tone.WARNING));
-        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Non-pug", Tone.INFO));
+        if (party.nonPug() && settings.get(PartyFinder.NON_PUG)) rows.add(Ui.chip("Fixed group", Tone.INFO));
         return Ui.card(Ui.header(party.leader(), Ui.value(party.floor())), rows);
     }
 }
