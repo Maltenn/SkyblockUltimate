@@ -3623,7 +3623,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
 - **Boss phase** shows Voidgloom's hit shield (`12 hits`) from its name tags using `slayer.boss_phase`.
 - **Blaze daggers (#275, `combat.blaze_daggers`)** adds Shield and Dagger rows to the slayer
   card on the Crimson Isle. Your tagged Inferno Demonlord takes priority, then the nearest
-  shielded mob without a different owner. A strike prompt fills gaps for up to three seconds.
+  shielded mob without a different owner. That second one needs your own Blaze quest or a dagger
+  you hold or held in the last ten seconds, so other players' demons stay quiet. A strike prompt fills gaps for up to three seconds.
   The card reads the held item's lore and tells you to hit, right-click, swap to the highest
   matching tier (and flip it if needed), or wait through immunity. It flags missing daggers
   and shows `next soon` with two hits or fewer when ready. Unknown held mode shows just
