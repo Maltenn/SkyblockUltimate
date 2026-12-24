@@ -475,6 +475,8 @@
   "skyblockultimate.choice.items.museum.sort.cheapest": "Cheapest",
   "skyblockultimate.choice.items.museum.sort.xp": "Most XP",
   "skyblockultimate.setting.items.museum.owned_first": "Items you own first",
+  "skyblockultimate.setting.items.museum.guard": "Ask before selling",
+  "skyblockultimate.setting.items.museum.guard.desc": "Stops the first click that sells or salvages an item your Museum still misses.",
   "skyblockultimate.setting.items.museum.hide_soulbound": "Hide soulbound items",
   "skyblockultimate.feature.items.npc_shop": "NPC shop profit",
   "skyblockultimate.feature.items.npc_shop.desc": "Shows which NPC trades you can resell for more than they cost.",

@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 import static io.github.maltenn.skyblockultimate.features.items.MuseumBook.Status.*;
 
 @RegisterFeature(id = "items.museum")
-public final class Museum implements Feature {
+public final class Museum implements Feature, ItemGuard.Guard {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle("items.museum.tooltip", true);
     public static final Setting<Boolean> SPECIAL = Setting.toggle("items.museum.tooltip_special", false);
     public static final Setting<Boolean> PANEL = Setting.toggle("items.museum.panel", true);
@@ -25,6 +25,13 @@ public final class Museum implements Feature {
     public static final Setting<String> SORT = Setting.choice("items.museum.sort", "xp_per_coin", "xp_per_coin", "cheapest", "xp");
     public static final Setting<Boolean> OWNED = Setting.toggle("items.museum.owned_first", true);
     public static final Setting<Boolean> HIDE = Setting.toggle("items.museum.hide_soulbound", false);
+
+    public static final Setting<Boolean> GUARD = Setting.toggle("items.museum.guard", true);
+    /** Items already asked about in this game session, per profile. */
+    private static final AcrossWarps<Set<String>> ASKED = new AcrossWarps<>(HashSet::new);
+    private Set<String> asked = new HashSet<>();
+    private Values values;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
 
     private final Map<String, ValuePublisher<Long>> counts = new HashMap<>();
     private ValuePublisher<Double> percent, value;
@@ -67,7 +74,9 @@ public final class Museum implements Feature {
         triggers = ctx.service(Triggers.class);
         tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
         storage = () -> StorageStore.lookUp(ctx);
-        var values = ctx.service(Values.class);
+        values = ctx.service(Values.class);
+        settings.get(GUARD);
+        ctx.own(ctx.service(ItemGuard.class).add(ctx.featureId(), this));
         for (String key : List.of("donated", "total", "special", "milestone", "xp", "xp_total", "missing")) {
             counts.put(key, ctx.own(values.publish(ValueKey.of("items.museum_" + key, Long.class))));
         }
@@ -105,7 +114,7 @@ public final class Museum implements Feature {
         ctx.own(ctx.service(Tooltips.class).add(ctx.featureId(), this::tooltip));
         ctx.own(ctx.service(MenuPanels.class).add(ctx.featureId(), contents ->
                 settings.get(PANEL) && contents.menu().filter(menu -> menu.title().equals(title)).isPresent()
-                        ? panel : Element.EMPTY));
+                        ? panel : Element.EMPTY, element -> Optional.ofNullable(parts.get(element))));
         ctx.scheduler().every(1200, this::save);
         ctx.own((Subscription) this::save);
     }
@@ -133,6 +142,7 @@ public final class Museum implements Feature {
         // Trackers already point at a different new profile when the observer runs.
         else if (dirty && profile != null) unsaved.put(profile, book);
         profile = id;
+        asked = id == null ? new HashSet<>() : ASKED.of(values, id);
         ranked.clear();
         inventory = List.of();
         book = id == null ? new MuseumBook() : MuseumBook.decode(tracker.label("museum").orElse(""));
@@ -173,6 +183,28 @@ public final class Museum implements Feature {
             if (missing || entry.special()) return MuseumTooltip.lines(entry, missing, settings.get(SPECIAL));
         }
         return List.of();
+    }
+
+    /** Selling or salvaging what the Museum still misses is asked about once per kind of item. */
+    @Override
+    public Optional<String> reason(SkyblockItem item, ItemGuard.Action action) {
+        if (action != ItemGuard.Action.SELL && action != ItemGuard.Action.SALVAGE || profile == null
+                || !settings.get(GUARD) || asked.contains(catalog().base(item.id())) || MuseumTooltip.donated(item)) {
+            return Optional.empty();
+        }
+        for (String id : catalog().keys(item.id())) {
+            var entry = chains.entries.get(id);
+            if (!entry.special() && entry.xp() > 0 && !covered.contains(id) && book.status(id, clock.millis()) == MISSING) {
+                return Optional.of("not in your Museum yet, +" + entry.xp() + " XP");
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Runnable blocked(List<SkyblockItem> stopped, ItemGuard.Action action) {
+        for (var item : stopped) asked.add(catalog().base(item.id()));
+        return () -> { };
     }
 
     private void apply(MuseumMenuRead read) {
@@ -265,6 +297,7 @@ public final class Museum implements Feature {
         }
         if (best == null) cheapest.clear();
         else cheapest.set(best.name() + " · " + best.cost() + " · " + best.xp());
-        panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices);
+        parts.clear();
+        panel = MuseumPanel.build(rows, book, settings.get(ROWS), prices, parts);
     }
 }

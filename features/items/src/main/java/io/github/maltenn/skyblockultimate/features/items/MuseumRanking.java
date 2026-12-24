@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import java.util.*;
 
 final class MuseumRanking {
-    record Row(MuseumChains.Entry entry, String name, double price, boolean owned) {
+    record Row(MuseumChains.Entry entry, String name, double price, boolean owned, List<String> lacking) {
         String cost() {
             return entry.bound() ? "Soulbound" : Double.isFinite(price) ? Format.shortNumber(price) : "?";
         }
@@ -27,7 +27,8 @@ final class MuseumRanking {
             price += cost > 0 ? cost : Double.POSITIVE_INFINITY;
         }
         return new Row(entry, name(entry, prices), entry.bound() ? Double.POSITIVE_INFINITY : price,
-                owned.containsAll(entry.pieces()));
+                owned.containsAll(entry.pieces()),
+                entry.pieces().stream().filter(piece -> !owned.contains(piece)).toList());
     }
 
     static Comparator<Row> order(String sort, boolean first) {

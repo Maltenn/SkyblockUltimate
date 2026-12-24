@@ -14,7 +14,7 @@ class MuseumRankingTest {
         var cheap = row(x, prices, null, Set.of());
         assertEquals(120, cheap.price());
         assertEquals(7, row(x, prices.valuation(Valuation.NPC), null, Set.of()).price());
-        var high = new Row(new MuseumChains.Entry("H", 20, "", false, false, List.of("H")), "H", 200, false);
+        var high = new Row(new MuseumChains.Entry("H", 20, "", false, false, List.of("H")), "H", 200, false, List.of());
         assertTrue(order("xp_per_coin", false).compare(high, cheap) < 0);
         assertTrue(order("cheapest", false).compare(high, cheap) > 0);
         assertTrue(order("xp", false).compare(high, cheap) < 0);
