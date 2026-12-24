@@ -4,6 +4,7 @@
 import { FLAG_BANNED, FLAG_SHADOW } from './auth.js';
 import { cosmetic } from './catalogue.js';
 import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http.js';
+import { forgetEverywhere } from './party.js';
 
 export function requireAdmin(request, env) {
   const header = request.headers.get('authorization') ?? '';
@@ -25,11 +26,12 @@ export function audit(env, actor, action, target, detail) {
   );
 }
 
-async function existingAccount(env, uuidRaw) {
+/** `markers`: also accept what is left of a deleted account that was flagged (it has no name). */
+async function existingAccount(env, uuidRaw, { markers = true } = {}) {
   const uuid = normalizeUuid(uuidRaw);
   if (!uuid) throw new HttpError(400, 'bad_uuid');
-  const row = await env.DB.prepare('SELECT uuid FROM accounts WHERE uuid = ?1').bind(uuid).first();
-  if (!row) throw new HttpError(404, 'no_account', 'that player has not signed in to the mod yet');
+  const row = await env.DB.prepare('SELECT name FROM accounts WHERE uuid = ?1').bind(uuid).first();
+  if (!row || (!markers && row.name === '')) throw new HttpError(404, 'no_account', 'that player has not signed in to the mod yet');
   return uuid;
 }
 
@@ -37,7 +39,7 @@ async function existingAccount(env, uuidRaw) {
 export async function grant(request, env) {
   const actor = requireAdmin(request, env);
   const body = await readJson(request);
-  const uuid = await existingAccount(env, body.uuid);
+  const uuid = await existingAccount(env, body.uuid, { markers: false });
   if (!cosmetic(body.cosmeticId)) throw new HttpError(404, 'unknown_cosmetic');
   const source = typeof body.source === 'string' && body.source ? body.source.slice(0, 64) : 'admin';
   await env.DB.batch([
@@ -56,6 +58,8 @@ export async function grant(request, env) {
 export async function revoke(request, env) {
   const actor = requireAdmin(request, env);
   const body = await readJson(request);
+  // Any id, also one no longer in the catalogue; it goes into the log, so it has a length limit.
+  if (typeof body.cosmeticId !== 'string' || !/^[a-z0-9_.]{1,64}$/.test(body.cosmeticId)) throw new HttpError(400, 'bad_cosmetic');
   const uuid = await existingAccount(env, body.uuid);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1 AND cosmetic_id = ?2').bind(uuid, body.cosmeticId),
@@ -65,7 +69,10 @@ export async function revoke(request, env) {
   return new Response(null, { status: 204 });
 }
 
-/** POST /v1/admin/flags {uuid, banned?, shadow?}. A ban also ends every session at once. */
+/**
+ * POST /v1/admin/flags {uuid, banned?, shadow?}. A ban also ends every session and closes the player's party
+ * listings; `listingsRemoved: false` says a lobby did not answer (the ban counts, the listing runs out by itself).
+ */
 export async function setFlags(request, env) {
   const actor = requireAdmin(request, env);
   const body = await readJson(request);
@@ -81,11 +88,23 @@ export async function setFlags(request, env) {
       env.DB.prepare(`UPDATE accounts SET flags = ${body[key] ? 'flags | ?2' : 'flags & ~?2'} WHERE uuid = ?1`).bind(uuid, bit),
     );
   }
+  // Without this a misspelled key would look like a success.
+  if (stmts.length === 0) throw new HttpError(400, 'bad_request', 'give banned or shadow');
   if (body.banned === true) stmts.push(env.DB.prepare('UPDATE accounts SET session_gen = session_gen + 1 WHERE uuid = ?1').bind(uuid));
   stmts.push(audit(env, actor, 'flags', uuid, { banned: body.banned, shadow: body.shadow }));
   await env.DB.batch(stmts);
+  const answer = {};
+  if (body.banned === true) {
+    try {
+      await forgetEverywhere(env, uuid);
+      answer.listingsRemoved = true;
+    } catch (e) {
+      console.error('listings of a banned player', e?.message ?? e);
+      answer.listingsRemoved = false;
+    }
+  }
   const row = await env.DB.prepare('SELECT flags FROM accounts WHERE uuid = ?1').bind(uuid).first();
-  return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0 });
+  return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0, ...answer });
 }
 
 /**
@@ -120,7 +139,7 @@ export async function setVoiceChannels(request, env) {
 /** GET /v1/admin/audit?limit=50 */
 export async function auditLog(request, env) {
   requireAdmin(request, env);
-  const limit = Math.min(Math.max(Number(new URL(request.url).searchParams.get('limit')) || 50, 1), 500);
+  const limit = Math.min(Math.max(Math.trunc(Number(new URL(request.url).searchParams.get('limit'))) || 50, 1), 500);
   const { results } = await env.DB.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT ?1').bind(limit).all();
   return json({ entries: results });
 }
