@@ -214,7 +214,7 @@ synthetic alternatives. The dungeon steps in `/sbu guide` cover the remaining ga
 - Croesus accepts both capitalisations of Opened Chest and fractional coin costs. The menu
   reader accepts numeric page prefixes. Stored snapshots still cover pages 1–3 only.
 
-## Live score (`dungeons.score`)
+## Dungeon score (`dungeons.score`)
 
 Every half second it reads the sidebar and the whole tab list (searching every line, since we do
 not know yet how the dungeon tab list splits into widgets):
@@ -261,10 +261,10 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 
 The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
 
-## Bonus events (`dungeons.special`, #250)
+## Mimic, Prince and Bat (`dungeons.special`, #250)
 
 Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and
-`Mimic ?` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
+`Mimic likely ✓` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
 The row turns green at full bonus points and amber when the Mimic is still open at 80% cleared.
 Only F6, F7, M6 and M7 show the Mimic or request mob tracking. Prince and Bat availability
 on every floor is unverified.
@@ -384,7 +384,7 @@ both door types before and after opening. Pick up both keys yourself and watch a
 - Look for a direct count in tab or sidebar to replace chat estimates. Check how the 12-block
   scan feels in large rooms.
 
-## Run stats (`dungeons.stats`)
+## Dungeon records (`dungeons.stats`)
 
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
@@ -392,7 +392,7 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 
-## Run splits (`dungeons.splits`, #228)
+## Dungeon splits (`dungeons.splits`, #228)
 
 Mort starts the clock once. The card compares the current segment against its fastest
 successful time, shows completed deltas (green ahead, red behind) and previews the next best.
@@ -475,7 +475,7 @@ The panel reads `Contents` up to the blank line and checks cost and claim state 
 An open chest needs both reward and reroll buttons. Its stacks use item price keys.
 Books, shards and essence have dedicated keys. Spirit uses the cheaper of Epic and
 Legendary because colour is unavailable. Missing quotes on known unsold drops show
-`no market`. Other unknown drops give a minimum (+), unknown costs give `?`.
+`not sold`. Other unknown drops give `at least`, unknown costs give `not known`.
 Only complete positive profits can win. Cheaper openings win ties. The second tint
 requires enough profit to cover a Dungeon Chest Key plus the chosen margin. Once a
 chest is claimed, all remaining costs include one key. No clicks or chat are sent.
@@ -681,7 +681,7 @@ recorded evidence.
 
 In Higher or Lower, green marks the next blaze. A white line leads to the one after it.
 The dungeon panel shows remaining/total with ↑ for lowest health first and ↓ for highest first.
-**Next ?** means a height guess. **Tie** means equal health keys make the order ambiguous.
+**Next?** means a height guess. **Next, same health** means equal health keys make the order ambiguous.
 With no direction, check the orange **Lowest?** and **Highest?** ends. Only visible bodies
 get marks. Nothing shows through walls, aims, attacks, clicks, edits entities or sends chat.
 
@@ -1389,11 +1389,11 @@ ticks after the greeting, when the Watcher moves, and slows down with the server
 mob stands 78 ticks after the first step, 11.9 blocks and 38 ticks after the Watcher's line. The time beside a stop has a `~`.
 The numbers are those of [Odin](https://github.com/odtheking/Odin) (BSD-3-Clause, commit `925f0863`, `BloodTimes.java`), the same on
 every floor, and not checked in the game by us. The first room we measure on a floor replaces them there. Without the greeting,
-for example when you arrive late, the card says **Learning**.
+for example when you arrive late, the card says **Time not known yet**.
 
 Stay near the room so the client can see the
 moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
-line gives the estimate and **Kill blood** appears a little early. The box, line and label
+line gives the estimate and **Kill Blood** appears a little early. The box, line and label
 mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
 without a tag, near your position at open (first available mob read). The first second of
 movers forms wave one. Two still reads after a block of travel, or a moving head disappearing,
@@ -1468,9 +1468,9 @@ respect walls. Nothing moves the player, clicks, presses keys or sends
 anything to the server.
 
 If the block above a tile is unknown, the solver assumes that tile is open.
-The card says **obstacles not seen** and a `?` marks the entry on a tentative
+The card says **Not sure** and a `?` marks the entry on a tentative
 route. With incomplete evidence or a search limit, an unsuccessful search
-shows **unreadable** and draws nothing. **No route** means the solver ruled
+shows **No answer** and draws nothing. **Stuck** means the solver ruled
 out every path on a fully read board. Step off to reset.
 
 ### Values and rules
@@ -1517,7 +1517,7 @@ The reader looks for groups of 3×3 plank footprints on the same layer in
 any rotation. It uses the chest to locate the middle column and the goal
 side, without room recognition. Otherwise it takes the entrance from where
 you stand outside the boxes and fits the grid to their outer edges. A
-short span can leave the frame uncertain. Look for **tentative** and a
+short span can leave the frame uncertain. Look for **Not sure** and a
 `?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
 Without evidence beyond the usual 12-block cube it keeps earlier readings
 outside the cube. **Move closer** means more of the board needs a reading.
@@ -1703,7 +1703,7 @@ movement assistance beyond drawing, and other puzzles are outside #540.
 
 While Teleport Maze is open in the dungeon tab, the card counts unused
 outer pads. Used pads have a thin outline. A faint outline with `?` marks
-a possible answer. Look for a filled pad marked `go` or `go ?`. The card
+a possible answer. Look for a filled pad marked `Go` or `Go?`. The card
 gives its distance and compass direction. All marks respect walls.
 
 The solver reads placed End Portal Frames within 32 blocks horizontally
@@ -1799,8 +1799,8 @@ its countdown and the predicted total time once running. Marks respect walls.
 Entrance water starts the clock. When joining mid-flow or missing the event, the first
 wet entrance scan supplies the time origin, so times are relative to observation.
 Movement of a switch within one second of lever use checks its identity. A correction
-shows `Levers re-read`. Wrong or missed flips and water deviations trigger a fresh search
-with a short `Re-planned` hint. Nothing clicks, changes input or sends chat.
+shows `Levers checked again`. Wrong or missed flips and water deviations trigger a fresh search
+with a short `New plan` hint. Nothing clicks, changes input or sends chat.
 
 Under `dungeons.water_board.`, `enabled`, `hud`, `marks`, `path` and `preview` start on.
 `color_next` and `color_later` accept optional RRGGBB overrides.
@@ -1839,14 +1839,14 @@ button clears the sequence. A wrong press leaves progress intact and can give a 
 The experimental `BlockChanges.watch` subscription requests sea lanterns and stone buttons.
 `BlockChanged` reports server changes on the client thread when either vanilla id is watched,
 with the old and new ids, integer corner and time. Chunk loads and state-only changes are
-excluded. Flashes count when they light. If the hook is unavailable, a `~` on Stage indicates
-four-tick polling. Simultaneous detections are sorted by cell name and flagged Unsure.
+excluded. Flashes count when they light. If the hook is unavailable, the game is
+polled every four ticks. Simultaneous detections are sorted by cell name and flagged Not sure.
 `BlockUsed` reports one local right-click on a block with any item or empty hand, including
 the id, corner and time. It cannot confirm server acceptance.
 
-Each showing should replay the last sequence plus one flash. Repaired means the previous
-order filled gaps in a compatible partial showing. We cannot infer an unseen new step.
-Conflicting observations are kept and flagged Unsure. Five correct final presses finish
+Each showing should replay the last sequence plus one flash. The previous
+order fills gaps in a compatible partial showing. We cannot infer an unseen new step.
+Conflicting observations are kept and flagged Not sure. Five correct final presses finish
 the device locally. After 20 seconds without another showing at stage five we infer completion
 by someone else. Done stays on the card for five seconds.
 
@@ -1965,7 +1965,7 @@ The **unverified** dye table applies to both block families. Plain terracotta is
 One matching tag identifies the target. Endermen are excluded. Multiple matches keep
 the previous target only if it still matches the same signal. With no matches the last
 target can stay at half opacity briefly while its id is still present. A dye change
-cancels that hold. Unresolved matches show **Unsure** with a count and no body mark.
+cancels that hold. Unresolved matches show **Not sure** with a count and no body mark.
 Only a reported body gets an outline, a Real Livid label and a distance. Both marks
 respect walls.
 
@@ -1984,9 +1984,9 @@ only afterwards, and no more once he is dead.
 
 Experimental `Mobs.tagColor(id)` reads the first visible character of the top tag line
 as RGB while mob reads are requested. Old recordings, uncoloured text and unavailable
-capture yield no colour. With no usable body colours, **Tags only** compares rendered
+capture yield no colour. With no usable body colours, **By name only** compares rendered
 spans against the dye. A single pending position can supply a provisional dye for those
-edits without selecting a body. **No signal** means block updates are unavailable and
+edits without selecting a body. **Color not seen** means block updates are unavailable and
 all marks are off. The real kill shows **Done** for up to 20 seconds. The run end,
 a restart, a profile change or leaving the dungeon clears the watch and values.
 
@@ -2009,7 +2009,7 @@ adds a ping and defaults off, as does `hide_wrong_tags`. `hold_seconds` defaults
 ### Not verified yet
 
 The generic mob reader drops a standalone line like `﴾ Livid 7M❤ ﴿` with a closing
-bracket after the heart. Replay covers this case through Tags only. Body marks require
+bracket after the heart. Replay covers this case through By name only. Body marks require
 the reader to report a mob, as it does for `Livid 7M❤`.
 
 Use `/sbu record` for F5 and M5. Check the exact tag, the first visible character's
@@ -2117,7 +2117,7 @@ the picture before seeing a Phoenix and crosshair visibility during a boss fight
 
 ## Tick timers (`dungeons.tick_timers`, #496)
 
-On by default, rated **SAFE**. The card below [Run splits](#run-splits-dungeonssplits-228)
+On by default, rated **SAFE**. The card below [Dungeon splits](#dungeon-splits-dungeonssplits-228)
 adds phase and run lag alongside the real-time splits. It accepts F7, M7 or an unknown floor.
 All times start when the client receives the boss line. The mod cannot see the pad,
 damage pulse, platform break or the precise server tick that sent the line.
@@ -2272,14 +2272,14 @@ Seeing a damaged Guardian first can make its percentage look too high.
 Zero health counts as down. So does losing a tag last seen within 40 blocks with
 no sidebar number, or losing a numbered sidebar line while another Guardian line
 remains and there is no current tag. The first death with others alive starts a
-countdown. At zero the card says `Late`. Only positive health after a death counts
+countdown. At zero the card says `Too late`. Only positive health after a death counts
 as a revival. It clears the window and re-arms the calls.
 
 `Hold Laser`, for example, means Laser is low and another Guardian is more than
 the configured gap above it. `Kill now` means all four are known and every survivor
 is low. Hold alerts fire once per kind and ready once per phase, then again after
 a revive. The chip prioritises a revival for three seconds, then the countdown,
-Late, Hold and Kill now. Labels above living tags stay in sight only.
+Too late, Hold and Kill now. Labels above living tags stay in sight only.
 
 The “one weakness” line or three seconds with all four down ends the phase. The
 Professor's own health and percentage follow on one line with a meter, hiding
@@ -3211,7 +3211,7 @@ and whether a multi-cell room shows a single check. Use video or a live playtest
 
 ## Dungeonbreaker (`dungeons.breaker`)
 
-Hold a Dungeonbreaker in the Catacombs to see **Breaker 17/20**. By default, the
+Hold a Dungeonbreaker in the Catacombs to see **Charges 17/20**. By default, the
 card sits four HUD pixels to the right of the dungeon map at 60% size, with
 their bottom edges aligned. It stays visible alongside puzzle and boss cards.
 The slot number is yellow while partly charged and red at zero. Both displays
@@ -3225,7 +3225,7 @@ items in between starts over, since part of an interval would look too fast. The
 with the count. Nothing is saved to disk.
 
 Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
-Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
+Enable `empty_line` for a quiet "Dungeonbreaker is empty" when charges drop to zero.
 The first reading after changing islands stays quiet.
 
 Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
