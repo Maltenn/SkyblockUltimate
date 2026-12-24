@@ -38,6 +38,9 @@ public record StandIns(Map<Id, Placement> placements, Set<Id> untouched, List<Id
             while (p.target() instanceof Placement.Target.Widget(Id target) && !shown.containsKey(target)
                     && !added.containsKey(target)) {
                 Optional<WidgetCatalog.Away> away = catalog.away(target);
+                if (away.isEmpty() && catalog.widgets().contains(target)) {
+                    away = Optional.of(new WidgetCatalog.Away(catalog.place(target), catalog.defaultPlacement(target)));
+                }
                 if (away.isEmpty()) {
                     break; // an add-on that was removed: the screen takes its place
                 }

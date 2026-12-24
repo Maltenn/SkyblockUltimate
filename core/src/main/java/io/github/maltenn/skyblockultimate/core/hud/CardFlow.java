@@ -250,9 +250,10 @@ public final class CardFlow {
             float gap = !solid(r) && stacked(p) ? 0 : p.offsetY();
             r = r.withPosition(p.at().xIn(parent) + p.offsetX() - p.self().fx() * r.width(),
                     p.at().yIn(parent) + gap - p.self().fy() * r.height());
-            if (free && stacked(p) && solid(parent) && solid(r) && rightSide(parent, screen)) {
+            Rect beside = free && stacked(p) && solid(r) ? cardAbove(above, rects, placements, stack) : null;
+            if (beside != null && rightSide(beside, screen)) {
                 // Cards differ in width (round 11): at the right of the screen they line up on the right.
-                r = r.withPosition(parent.right() - r.width(), r.y());
+                r = r.withPosition(beside.right() - r.width(), r.y());
             }
         }
         if (solid(r)) {
@@ -267,6 +268,22 @@ public final class CardFlow {
             own.add(r);
         }
         rects.put(id, r);
+    }
+
+    /** The nearest card of the column that is really there: hidden ones at its left edge do not count. Null for none. */
+    private static Rect cardAbove(Id above, Map<Id, Rect> rects, Function<Id, Placement> placements, List<Id> stack) {
+        Id at = above;
+        for (int i = 0; i <= stack.size(); i++) {
+            if (solid(rects.get(at))) {
+                return rects.get(at);
+            }
+            Placement p = placements.apply(at);
+            if (!stacked(p) || p.at().fx() != 0 || !(p.target() instanceof Placement.Target.Widget(Id next)) || !stack.contains(next)) {
+                return null;
+            }
+            at = next;
+        }
+        return null;
     }
 
     /** Where a stack goes: down its column past what is taken, then one column further in. */
