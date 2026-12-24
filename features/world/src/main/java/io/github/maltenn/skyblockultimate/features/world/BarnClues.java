@@ -160,7 +160,8 @@ public final class BarnClues implements Feature {
         }
         var p = book.hint.position().get();
         var point = new Waypoint("Treasure", p.x(), p.y(), p.z(), COLOR);
-        marker = context.service(Waypoints.class).temporary("farming_islands", point);
+        marker = context.service(Waypoints.class)
+                .temporary(values.get(SkyblockValues.ISLAND).orElse("farming_1"), point);
         shapes.set(List.of(new Shape.Beam(point.center(), COLOR),
                 new Shape.Label(point.center().add(0, 1.5, 0), book.hint.place(), COLOR, true, true),
                 new Shape.Outline(Box.block(p.x(), p.y(), p.z()), COLOR, false, false)));
