@@ -225,6 +225,28 @@ class FarmGuideTest {
     }
 
     @Test
+    void mousematSignTakesBothAngles() {
+        advance(2);
+        var lines = List.of("", "Set Yaw Above!", "Set Pitch Below!", "");
+        var signs = replay.services().signSuggestions();
+        rotation = new Look(88, -20);
+        settings.set(SAVE_LOOK, true);
+        rotation = new Look(-93.26f, 3);
+        var all = signs.suggestAll(lines);
+        assertEquals("-92", all.getFirst().text());
+        assertEquals("-20", all.getFirst().last().orElseThrow());
+        assertTrue(all.getFirst().label().startsWith("Melon"), all.toString());
+        assertEquals("-93.3", all.get(1).text());
+        assertEquals("3", all.get(1).last().orElseThrow());
+        assertTrue(all.stream().anyMatch(s -> s.label().contains("Carrot, Nether Wart, Potato, Wheat")), all.toString());
+        assertTrue(all.stream().allMatch(s -> s.last().isPresent()));
+        assertTrue(signs.suggest(List.of("1", "^^^^", "Set Pitch Below!", "")).isEmpty());
+        settings.set(SIGN_SUGGEST, false);
+        assertTrue(signs.suggest(lines).isEmpty());
+        assertEquals("0", MousematSign.number(-0.04f));
+    }
+
+    @Test
     void preview() {
         String card = content(widget().previewReader()).toString();
         for (String row : List.of("Melon", "160 → 155", "152", "90.2° · off by +0.2°", "-57.9° · ok",
