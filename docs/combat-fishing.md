@@ -3531,6 +3531,11 @@ in either order. A second catch can still count. An inventory ID fills an empty 
 regardless of stack size. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
+Hovering a frog adds what Ribery gives for it, `Ribery: 16 Lotus (~16k)`: Lotus for its tier and the coins
+that Lotus sells for on the Bazaar (the NPC price where nobody trades). Shift counts the whole stack, and the
+Frogs card adds the Lotus for all frogs you carry. The amounts are the wiki's table, the same as Feesh
+`TrophyFrogs.kt`, and are not checked live. There is no slot mark: it would sit on every frog alike.
+
 While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
 ten minutes after a frog chat catch or discovery. It shows species and tier totals, the last new
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
@@ -3547,8 +3552,8 @@ records the sync time, and the first change fires a sync event.
 
 #### Settings
 
-Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback` and
-`menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
+Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `item_fallback`,
+`lotus_tooltip` and `menu_panel` default on, `new_tier_alert` off. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
 `(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
 readers still count them. `off` keeps the original line.
 
@@ -3557,13 +3562,13 @@ readers still count them. `off` keeps the original line.
 The `trophy_frogs` tracker stores profile totals. Values under `trophy_frog.` include `cells`
 (out of 48), `found` (out of 12), `total`, `session_new`, `last_new`, `missing` (names joined by
 ` · `), `tier_masks` (one hex digit per frog, Bronze in the low bit), `synced`, `synced_minutes`
-(absent until sync), `recent` and `hud_enabled`. Triggers share the prefix and include
+(absent until sync), `held_lotus` (Lotus for the frogs in your inventory), `recent` and `hud_enabled`. Triggers share the prefix and include
 `new_tier` (frog, tier, cells, new_frog, source of chat/discovery/item), `duplicate` (frog, tier,
 count), `complete` and `synced` (changed row count).
 
 #### Not verified yet
 
-Record the catch icon, wording and punctuation, discovery tiers and order, menu title, item
+Compare the Lotus on a frog with the trade at Ribery. Record the catch icon, wording and punctuation, discovery tiers and order, menu title, item
 names, hidden rows and lore. Confirm live item IDs, inventory versus sack delivery and where
 each frog bites. The two island checks are provisional.
 
@@ -7683,6 +7688,13 @@ lowest BIN, falling back to the one-day average. Missing prices add zero and inc
 `unpriced`. Prices stay fixed at catch time. Where only NPC prices count both use those, and `~` marks
 a value that misses something without one.
 
+**Dye chance** adds up a small chance for every treasure since your last dye: 1 in 1,000,000 for Good, 1 in 100,000
+for Great and 1 in 10,000 for Outstanding. `about 1.2% by now` is how many players in a hundred would have a dye after the
+same catches, and `1 in 91.7k` is one treasure at your own mix of grades. It never counts down: a long dry spell
+does not bring the dye closer. The three odds are Feesh's (`TreasureFishingTracker.kt`) and not checked against the game,
+so read them as a rough size. Older profiles kept one number for all grades: without a dye their totals are used, after
+one that number is shared out by the profile's own mix.
+
 ### Settings
 
 Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
@@ -7697,7 +7709,8 @@ at the threshold. Zero disables either threshold. For example, set `dry_alert` t
 All keys below start with `fishing.treasure_`. Session values are `session`, `good`,
 `great`, `outstanding`, `per_hour`, `value`, `share` (percent after 20 reels),
 `streak` and `last` (for example `GREAT · 133,431 Coins`). Profile values are
-`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes` and `dry_dye`.
+`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes`, `dry_dye` and
+`dye_percent` (chance of a dye by now).
 
 | Trigger | Fields |
 | --- | --- |
@@ -7718,7 +7731,7 @@ Check whether other players' dye announcements reach you too.
 ### Not in this run
 
 Double hook streaks, sharks per festival and Moby-Ducks belong to fish-records.
-There is no proven Treasure Dye chance for an expected reel count. This feature
+The Treasure Dye odds are unproven, so there is no expected reel count. This feature
 doesn't read Treasure Chance from stats, share streaks with a party or post to chat.
 
 ## Ready to fish (#568, `fishing.ready_check`)

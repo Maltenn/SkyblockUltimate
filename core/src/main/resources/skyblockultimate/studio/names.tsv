@@ -1053,6 +1053,7 @@ fishing.treasure_dry	Catches since the last treasure
 fishing.treasure_dry_dye	Catches since the last dye
 fishing.treasure_dry_great	Catches since the last GREAT one
 fishing.treasure_dry_outstanding	Catches since the last OUTSTANDING one
+fishing.treasure_dye_percent	Chance of a dye by now in %
 fishing.treasure_dyes	Dyes caught
 fishing.treasure_good	GOOD treasures
 fishing.treasure_great	GREAT treasures
@@ -2706,6 +2707,7 @@ trophy.synced_minutes	Minutes since Odger was read
 trophy.total	Trophy Fish caught
 trophy_frog.cells	Frogs and tiers you have
 trophy_frog.found	Kinds of frog found
+trophy_frog.held_lotus	Lotus for the frogs in your inventory
 trophy_frog.last_new	Last new frog or tier
 trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session

@@ -65,11 +65,13 @@ totem of corruption timer > fishing.totem
 corruption totem range > fishing.totem
 treasure catch tracker > fishing.treasure
 outstanding catch > fishing.treasure
+treasure dye odds > fishing.treasure
 trophy fish list > fishing.trophy_collection
 odger fillet > fishing.trophy_collection
 trophy fish chat > fishing.trophy_collection
 trophy frogs > fishing.trophy_frogs
 frog collection > fishing.trophy_frogs
+how much lotus for a frog > fishing.trophy_frogs
 sulphur skitter > fishing.trophy_spots
 steaming hot flounder > fishing.trophy_spots
 volcano eruption > fishing.volcano
