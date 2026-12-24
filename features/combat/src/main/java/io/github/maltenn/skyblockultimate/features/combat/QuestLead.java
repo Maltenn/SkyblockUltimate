@@ -71,6 +71,7 @@ final class QuestLead {
         // Their own guides take over at once.
         context.own(values.observe(Rescue.ACTIVE, ignored -> update()));
         context.own(values.observe(Matriarch.IN_BELLY, ignored -> update()));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> update()));
         context.own(this::cancel);
     }
 
@@ -143,7 +144,8 @@ final class QuestLead {
             aim(null);
             idle = 0;
         }
-        if (target == null) target = choose(places, feet);
+        boolean waits = OtherLines.byHand(values);
+        if (target == null) target = waits ? nearest(places, feet) : choose(places, feet);
         if (target == null) {
             hide();
             return;
@@ -152,7 +154,8 @@ final class QuestLead {
             end();
             return;
         }
-        follow(feet);
+        if (waits) pause();
+        else follow(feet);
         if (target != marked) {
             marked = target;
             mark.set(List.of(new Shape.Beam(target.point(), COLOR),
@@ -216,10 +219,22 @@ final class QuestLead {
         var order = round.from(feet);
         if (order == null && idle < WAIT) return null;
         if (order != null && !order.isEmpty()) return places.get(order.getFirst());
+        return nearest(places, feet);
+    }
+
+    private static QuestPlace nearest(List<QuestPlace> places, Vec3 feet) {
         QuestPlace nearest = places.getFirst();
         for (var place : places)
             if (feet.distanceTo(place.point()) < feet.distanceTo(nearest.point())) nearest = place;
         return nearest;
+    }
+
+    /** While a line the player asked for leads: mark and place stay, and the time to follow begins again afterwards. */
+    private void pause() {
+        way = Route.NONE;
+        walked = false;
+        least = Double.POSITIVE_INFINITY;
+        idle = 0;
     }
 
     private void follow(Vec3 feet) {

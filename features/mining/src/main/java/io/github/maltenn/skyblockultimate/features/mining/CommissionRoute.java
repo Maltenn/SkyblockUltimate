@@ -134,6 +134,7 @@ public final class CommissionRoute implements Feature {
         }
         MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
         context.own(values.observe(TunnelGems.LEADS, ignored -> lead(feet())));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> lead(feet())));
         context.scheduler().every(10, this::sample);
     }
 
@@ -233,10 +234,12 @@ public final class CommissionRoute implements Feature {
 
     /** The walked way to the first stop. Nothing is drawn where none is known, as the marker shows the direction. */
     private void lead(Vec3 p) {
-        boolean wanted = p != null && !arrived && !plan.isEmpty() && settings.get(MARKERS);
+        boolean waits = OtherLines.byHand(values);
+        boolean wanted = p != null && !waits && !arrived && !plan.isEmpty() && settings.get(MARKERS);
         var next = wanted ? trail.to(p, plan.getFirst().pos()) : WalkedPaths.Route.NONE;
-        leads.set(!plan.isEmpty() && !(next.isEmpty() && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA
-                && plan.getFirst().place().startsWith("Glacite ")));
+        // While both wait for a line the player asked for, it stays settled which of the two is back afterwards.
+        if (!waits || plan.isEmpty()) leads.set(!plan.isEmpty() && !(next.isEmpty()
+                && plan.getFirst().source() == CommissionPlaces.Source.OPEN_DATA && plan.getFirst().place().startsWith("Glacite ")));
         // The gem the player chose to farm goes first. LEADS above stays what it is without one.
         if (values.get(TunnelGems.LEADS).orElse(false)) next = WalkedPaths.Route.NONE;
         int color = next.isEmpty() ? 0 : color(plan.getFirst().place().equals(RETURN) ? COLOR_HAND_IN : COLOR);

@@ -151,6 +151,7 @@ public final class Honeyhives implements Feature {
             update();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> update()));
         context.own(settings.onChange(REFILL_MINUTES, ignored -> {
             learning = RefillLearn.EMPTY;
             dirty = true;
@@ -426,7 +427,10 @@ public final class Honeyhives implements Feature {
         // Beam, line, card and value all follow this one choice. Without a known way it is the nearest.
         Vec3 goal = null;
         if (here == null || !collecting || !settings.get(BEAM)) lead.rest();
-        else goal = lead.next(here, open.isEmpty() ? listed : open.stream().map(t -> t.hive.position()).toList());
+        else {
+            var hives = open.isEmpty() ? listed : open.stream().map(t -> t.hive.position()).toList();
+            goal = OtherLines.byHand(values) ? lead.pause(here, hives) : lead.next(here, hives);
+        }
         if (goal != null && closest != null) {
             for (var timer : open) if (timer.hive.position().equals(goal)) closest = timer;
             if (!timers.contains(closest)) timers.add(closest);

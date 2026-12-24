@@ -309,4 +309,78 @@ class CritterWaysTest {
         for (int i = 0; i < 2; i++) walk(led());
         assertEquals(List.of(), marks());
     }
+
+    /** The marks without the line. */
+    private Vec3 waits() {
+        assertEquals(List.of(), way());
+        var first = marked().getFirst();
+        assertEquals(1, marks().stream().filter(Shape.Beam.class::isInstance).count());
+        assertEquals(first.distanceTo(feet), values.get(Critters.NEXT).orElseThrow(), .06);
+        assertTrue(values.get(CritterCard.KEY).isPresent());
+        return first;
+    }
+
+    @Test void aLineAskedForGoesFirstAndTheRoundGoesOnAfterwards() {
+        game.kernel().settings().set(Critters.SPOT_RANGE, 500L);
+        var asked = new AskedWays(game);
+        var some = LEAVES.subList(0, 8);
+        found("foraging_2", "birries", some);
+        var target = led();
+        var way = way();
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        assertEquals(target, led());
+        guide.set(true);
+        var nearest = some.stream().skip(1).min(Comparator.comparingDouble(p -> p.distanceTo(feet))).orElseThrow();
+        assertEquals(nearest, waits(), "at once, and one you pass is marked");
+        int before = asked.count;
+        for (int i = 0; i < 20; i++) second();
+        waits();
+        assertEquals(before, asked.count, "no way that is not drawn");
+        guide.set(false);
+        assertEquals(target, led(), "the round goes on");
+        assertEquals(way, way());
+
+        // One checked on the way elsewhere, and out of range for a while.
+        guide.set(true);
+        var passed = some.stream().filter(p -> !p.equals(target) && !p.equals(some.getFirst())).findFirst().orElseThrow();
+        var from = feet;
+        feet = foot(passed);
+        second();
+        assertNotEquals(passed, waits());
+        feet = new Vec3(5000, 70, 5000);
+        second();
+        assertEquals(List.of(), marks());
+        feet = from;
+        second();
+        waits();
+        guide.set(false);
+        var seen = new HashSet<Vec3>(Set.of(passed, some.getFirst()));
+        for (int i = 0; i < 3; i++) {
+            var next = led();
+            assertTrue(seen.add(next), "not one that was checked");
+            walk(next);
+        }
+
+        guide.set(true);
+        warp("foraging_2");
+        waits();
+        guide.close();
+        led();
+    }
+
+    @Test void standingWhereAWayEndsChecksNothingWhileWaiting() {
+        warp("foraging_2");
+        var place = LEAVES.get(1).add(0, 6, 0);
+        found("foraging_2", "birries", List.of(place));
+        led();
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(true);
+        feet = foot(LEAVES.get(1));
+        for (int i = 0; i < 5; i++) second();
+        assertEquals(place, waits());
+        guide.set(false);
+        second();
+        assertEquals(List.of(), marks(), "as near as it gets, now that the guide leads");
+    }
 }

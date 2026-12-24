@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -15,6 +16,7 @@ import java.util.List;
 final class HotspotWay {
     /** A last fall of more than this ends the line above it: below may be lava. */
     private static final double FALL = 4;
+    private final Values values;
     private final WorldShapes.Handle shapes;
     private final WalkedPaths.Trail trail;
     private final int argb;
@@ -23,20 +25,22 @@ final class HotspotWay {
 
     HotspotWay(FeatureContext context, int argb) {
         this.argb = argb;
+        values = context.service(Values.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.ROUTE);
         trail = context.service(WalkedPaths.class).trail();
     }
 
     /**
-     * Ask often, also while the player stands still: ways load in the background.
+     * Ask often, also while the player stands still: ways load in the background, and a line the player asked for goes first.
      *
      * @param player null to hide the line
      * @param shore where to stand near the target, or null when only the target is known
      * @param target where the faint last stretch points, or null to hide the line
      */
     void lead(Vec3 player, Vec3 shore, Vec3 target) {
-        Route way = player == null || target == null ? Route.NONE : trail.to(player, shore == null ? target : shore);
+        Route way = player == null || target == null || OtherLines.byHand(values) ? Route.NONE
+                : trail.to(player, shore == null ? target : shore);
         if (way == drawn && (way.isEmpty() || target.equals(end))) return;
         drawn = way;
         end = target;

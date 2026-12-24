@@ -285,4 +285,74 @@ class HoneyhiveWaysTest {
         assertEquals(target, led(GREEN));
         walk(target);
     }
+
+    @Test void aLineAskedForGoesFirstAndTheRoundGoesOnAfterwards() {
+        var asked = new AskedWays(game);
+        warp("foraging_3");
+        full(1, 2, 3, 4, 5, 6, 7);
+        loot(hive(0));
+        second();
+        var target = led(GREEN);
+        var way = way();
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        assertEquals(target, led(GREEN));
+        guide.set(true);
+        assertEquals(List.of(), way(), "at once");
+        assertTrue(beam().isPresent());
+        assertTrue(card().contains("Next hive"));
+        int before = asked.count;
+        // At a hive and away again without a loot: no visit in vain.
+        var from = feet;
+        for (int stop : List.of(1, 2, 3)) {
+            feet = foot(PLACES.get(stop));
+            second();
+            assertEquals(hive(stop), beam().orElseThrow(), "the nearest is marked");
+        }
+        feet = from;
+        second();
+        assertEquals(List.of(), way());
+        assertEquals(before, asked.count, "no way that is not drawn");
+        guide.set(false);
+        assertEquals(target, led(GREEN), "the round goes on");
+        assertEquals(way, way());
+
+        // Emptied on the way elsewhere.
+        guide.set(true);
+        int other = target.equals(hive(5)) ? 6 : 5;
+        feet = foot(PLACES.get(other));
+        loot(hive(other));
+        second();
+        assertNotEquals(hive(other), beam().orElseThrow());
+        guide.set(false);
+        second();
+        var seen = new HashSet<Vec3>(Set.of(hive(0), hive(other)));
+        for (int i = 0; i < 6; i++) {
+            var next = led(GREEN);
+            assertTrue(seen.add(next), "each once");
+            walk(next);
+            loot(next);
+            second();
+        }
+    }
+
+    @Test void aLineSetBeforeTheLootAndAWarpWhileWaiting() {
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(true);
+        loot(hive(0));
+        second();
+        assertEquals(List.of(), way());
+        assertTrue(PLACES.contains(beam().orElseThrow()));
+        assertTrue(card().contains("Look at"));
+        guide.set(false);
+        second();
+        led(GREY);
+        guide.set(true);
+        warp("foraging_3");
+        assertEquals(List.of(), way());
+        assertTrue(beam().isPresent());
+        guide.close();
+        second();
+        led(GREY);
+    }
 }

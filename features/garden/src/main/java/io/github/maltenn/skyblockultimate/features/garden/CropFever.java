@@ -49,7 +49,8 @@ public final class CropFever implements Feature {
     static final ValueKey<Panel> PANEL = ValueKey.of("garden.fever_panel", Panel.class);
 
     private record Panel(long left, long duration, long count, long outside, long during, long seconds,
-            Map<String, Long> tiers, Map<String, Long> missing, long unknown, long profit, long rate) {}
+            Map<String, Long> tiers, Map<String, Long> missing, long unknown, long profit, long rate,
+            boolean unvalued) {}
 
     private ValuePublisher<Boolean> active;
     private ValuePublisher<Long> secondsLeft;
@@ -134,7 +135,7 @@ public final class CropFever implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(PANEL)
                 .content(v -> v.get(PANEL).map(CropFever::card).orElse(Element.EMPTY))
                 .preview(PANEL, new Panel(32, 60, 3, 2520, 1800, 148, Map.of("Rare", 2L),
-                        Map.of(), 0, 24500, 165000)).build()));
+                        Map.of(), 0, 24500, 165000, false)).build()));
         refresh();
     }
 
@@ -169,7 +170,7 @@ public final class CropFever implements Feature {
         var known = prices.idForName(item);
         if (known.isEmpty()) return OptionalDouble.empty();
         String id = known.get();
-        String source = settings.get(FarmingRate.PRICE_SOURCE);
+        String source = FarmingRate.source(settings, prices);
         var price = FarmingRate.price(prices, id, source);
         if (!source.equals("npc") && (price.isEmpty()
                 || (prices.bazaarSell(id).isEmpty() && prices.bazaarBuy(id).isEmpty()))) {
@@ -221,7 +222,9 @@ public final class CropFever implements Feature {
         update(PANEL, panel, running || now < visibleUntil || settings.get(ALWAYS)
                 ? new Panel(running ? left : -1, session.ledger.duration() / 1000, n, outside, session.ledger.during(),
                         session.ledger.elapsed(now) / 1000, session.ledger.tiers(), Map.copyOf(session.missing),
-                        session.ledger.unknownCount(), session.coins, rate) : null);
+                        session.ledger.unknownCount(), session.coins, rate,
+                        session.coins == 0 && !session.missing.isEmpty()
+                                && FarmingRate.npcOnly(settings, prices)) : null);
     }
 
     private static Element card(Panel p) {
@@ -239,8 +242,10 @@ public final class CropFever implements Feature {
                 String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever x" + p.unknown));
         p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "Unpriced", Tone.WARNING)));
-        rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
-        rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
+        if (!p.unvalued) {
+            rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
+            rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
+        }
         return Ui.card("Crop Fever", rows.toArray(Element[]::new));
     }
 }

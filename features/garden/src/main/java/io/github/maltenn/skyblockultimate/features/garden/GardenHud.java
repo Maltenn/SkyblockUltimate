@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
@@ -81,7 +82,7 @@ public final class GardenHud implements Feature {
                 .preview(ContestWatch.RUNNING, false)
                 // Round 5: a click in the open chat cycles the price the profit counts at.
                 .onClick(() -> settings.set(FarmingRate.PRICE_SOURCE,
-                        FarmingRate.next(settings.get(FarmingRate.PRICE_SOURCE))))
+                        FarmingRate.clicked(settings, context.service(Prices.class))))
                 .build()));
     }
 

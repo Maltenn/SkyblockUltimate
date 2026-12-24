@@ -146,6 +146,7 @@ public final class TunnelGems implements Feature {
         context.own(values.observe(SkyblockValues.AREA, ignored -> location()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> location()));
         context.own(waypoints.onChange(this::refresh));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> refresh()));
         MiningTab.watch(context, "Commissions", widget -> {
             var gems = new LinkedHashSet<Gem.Type>();
             for (var job : CommissionTargets.open(widget.map(TabWidget::lines).orElse(List.of()))) {
@@ -291,10 +292,12 @@ public final class TunnelGems implements Feature {
     /** What comes last, with the seconds since the player was there: mined veins, and places that had none. */
     private Map<Vec3, Long> done(Map<Vec3, Long> ages, List<GemVein> places, Vec3 feet) {
         long now = clock.millis();
+        // Passing a place on the way to somewhere else is no visit.
+        boolean passing = OtherLines.byHand(values);
         Map<Vec3, Long> done = new HashMap<>(ages);
         for (GemVein place : places) {
             Vec3 at = place.anchor();
-            if (at.distanceTo(feet) <= 6) visits.put(at, now);
+            if (!passing && at.distanceTo(feet) <= 6) visits.put(at, now);
             Long last = visits.get(at);
             Mining mined = mining.get(at);
             // A place where the player mined a whole vein comes back like any other vein.
@@ -424,6 +427,13 @@ public final class TunnelGems implements Feature {
 
     /** One line: to the chosen gem, or else to a commission gem while the commission route leads nowhere. */
     private void lead(GemVein first, List<GemVein> ranked, Map<Vec3, Long> done, Vec3 feet) {
+        if (feet != null && OtherLines.byHand(values)) {
+            // LEADS stays, so that the same one of the two is back afterwards.
+            lastWay = clock.millis();
+            if (!way.isEmpty()) path.set(List.of());
+            way = WalkedPaths.Route.NONE;
+            return;
+        }
         GemVein to = first != null && first.gem() == chosen && settings.get(MARKERS) ? first : null;
         var next = WalkedPaths.Route.NONE;
         boolean ours = false;

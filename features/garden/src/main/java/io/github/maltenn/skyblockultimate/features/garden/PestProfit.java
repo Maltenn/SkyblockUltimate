@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
@@ -75,13 +76,15 @@ public final class PestProfit implements Feature {
     private static final long COIN_MS = 2000;
     private static final long PET_MS = 10_000;
 
-    private record Bucket(String name, long value, long kills) {
+    /** @param unknown whether nothing of it has an NPC price, on a profile that only sells there */
+    private record Bucket(String name, long value, long kills, boolean unknown) {
         String summary() {
+            if (unknown) return name + " (" + kills + ")";
             return name + " " + signed(value) + " (" + kills + ")"
                     + (kills == 0 ? "" : " " + compact(Math.round((double) value / kills)) + "/kill");
         }
     }
-    private record Ranking(List<Bucket> buckets) {}
+    private record Ranking(List<Bucket> buckets, boolean unknown) {}
     private static final ValueKey<Ranking> RANKING = ValueKey.of("garden.pest_profit_rows", Ranking.class);
     private ValuePublisher<Ranking> ranking;
     private Settings settings;
@@ -163,6 +166,13 @@ public final class PestProfit implements Feature {
             tracker.resetSession();
             refresh();
         }));
+        context.own(settings.onChange(FarmingRate.PRICE_SOURCE, ignored -> publish()));
+        context.on(PricesUpdated.class, event -> {
+            if (event.source() != PricesUpdated.Source.VALUATION) return;
+            // A profile can be read after a drop. What is not booked yet follows it, what is booked stays.
+            waiting.forEach(this::value);
+            publish();
+        });
         context.own(this::finishPending);
         context.scheduler().every(20, this::tick);
         refresh();
@@ -171,7 +181,7 @@ public final class PestProfit implements Feature {
                 .show(Show.WHEN_ACTIVE).activity(PROFIT_SESSION, LAST_DROP).content(PestProfit::content)
                 .preview(PROFIT_SESSION, 1_200_000L).preview(PROFIT_PER_HOUR, 2_100_000L)
                 .preview(PROFIT_PER_KILL, 30_000L).preview(PROFIT_UNPRICED, false)
-                .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40)))).preview(SPRAY_COST, 0L)
+                .preview(RANKING, new Ranking(List.of(new Bucket("Locust", 1_200_000, 40, false)), false)).preview(SPRAY_COST, 0L)
                 .preview(LAST_DROP, "Enchanted Potato x7 4.5k").build()));
     }
 
@@ -244,20 +254,32 @@ public final class PestProfit implements Feature {
     private Drop quote(TextMatch line, boolean pet) {
         String name = line.group("item");
         long count = line.group("amount") == null ? 1 : line.number("amount");
-        var known = prices.idForName(name);
-        String id = known.orElseGet(() -> name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_"));
+        String id = prices.idForName(name)
+                .orElseGet(() -> name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]+", "_"));
+        var drop = new Drop(id, name, count, clock.millis(), pet);
+        value(drop);
+        return drop;
+    }
+
+    /** Pets, vinyls and most books have no NPC price: where only that counts they stay unpriced. */
+    private void value(Drop drop) {
+        String id = drop.id;
         OptionalDouble price = OptionalDouble.empty();
-        if (pet) {
+        drop.npc = FarmingRate.npcOnly(settings, prices);
+        drop.estimate = drop.pet;
+        if (drop.npc) {
+            if (!drop.pet) price = prices.worthOf(id);
+        } else if (drop.pet) {
             price = IntStream.rangeClosed(0, 5).mapToObj(tier -> prices.lowestBin(id + ";" + tier))
                     .flatMapToDouble(OptionalDouble::stream).min();
-        } else if (known.isPresent()) {
-            price = FarmingRate.price(prices, id, settings.get(FarmingRate.PRICE_SOURCE));
+        } else if (prices.idForName(drop.name).isPresent()) {
+            price = FarmingRate.price(prices, id, FarmingRate.source(settings, prices));
             if (price.isEmpty() || (prices.bazaarSell(id).isEmpty() && prices.bazaarBuy(id).isEmpty())) {
                 price = prices.lowestBin(id);
                 if (price.isEmpty()) price = prices.npcSell(id);
             }
         }
-        return new Drop(id, name, count, clock.millis(), price, pet);
+        drop.price(price);
     }
 
     private ChatFilter.Decision filter(String text) {
@@ -281,6 +303,9 @@ public final class PestProfit implements Feature {
         final String name;
         final long count;
         final long time;
+        final boolean pet;
+        /** Whether it was valued at NPC prices only. */
+        boolean npc;
         boolean estimate;
         boolean priced;
         boolean alerted;
@@ -288,12 +313,15 @@ public final class PestProfit implements Feature {
         String owner;
         long kill;
 
-        Drop(String id, String name, long count, long time, OptionalDouble price, boolean estimate) {
+        Drop(String id, String name, long count, long time, boolean pet) {
             this.id = id;
             this.name = name;
             this.count = count;
             this.time = time;
-            this.estimate = estimate;
+            this.pet = pet;
+        }
+
+        void price(OptionalDouble price) {
             priced = price.isPresent();
             value = Math.round(price.orElse(0) * count);
         }
@@ -322,7 +350,7 @@ public final class PestProfit implements Feature {
         profit(drop.owner, delta);
         if (drop.kill == killNumber) {
             killValue += delta;
-            lastKill.set(display(pest) + " " + signed(killValue));
+            lastKill.set(display(pest) + (killValue == 0 && drop.npc && !drop.priced ? "" : " " + signed(killValue)));
         }
         if (last == drop) lastDrop.set(drop.label());
         if (drop.priced && (best == drop || drop.value > tracker.session("best_value"))) {
@@ -350,16 +378,21 @@ public final class PestProfit implements Feature {
         long now = clock.millis();
         String key = event.priceKey();
         if (key.startsWith("ENCHANTMENT_") && ledger.recentKill(now, PestLedger.RARE_MS)) {
-            var price = prices.lowestBin(key);
-            if (price.isEmpty()) price = prices.valueOf(key);
-            book(new Drop(key, prices.nameForId(key).orElseGet(() -> bookName(event)), event.count(), now, price, false), pest, true);
+            var drop = new Drop(key, prices.nameForId(key).orElseGet(() -> bookName(event)), event.count(), now, false);
+            drop.npc = FarmingRate.npcOnly(settings, prices);
+            var price = drop.npc ? prices.worthOf(key) : prices.lowestBin(key);
+            if (price.isEmpty() && !drop.npc) price = prices.valueOf(key);
+            drop.price(price);
+            book(drop, pest, true);
             publish();
             return;
         }
+        // The inventory tells the rarity for the market price. It adds none where only NPC prices count.
+        if (FarmingRate.npcOnly(settings, prices)) return;
         var iterator = pets.iterator();
         while (iterator.hasNext()) {
             Drop drop = iterator.next();
-            if (now - drop.time > PET_MS || !key.startsWith(drop.id + ";")) continue;
+            if (drop.npc || now - drop.time > PET_MS || !key.startsWith(drop.id + ";")) continue;
             var exact = prices.lowestBin(key);
             if (exact.isEmpty()) return;
             iterator.remove();
@@ -428,6 +461,11 @@ public final class PestProfit implements Feature {
         var price = SprayTable.idForMaterial(line.group("material")).map(prices::bazaarBuy)
                 .orElse(OptionalDouble.empty());
         tracker.add("spray_count", count);
+        // Nobody bought these at the Bazaar where only NPC prices count.
+        if (FarmingRate.npcOnly(settings, prices)) {
+            publish();
+            return;
+        }
         if (price.isEmpty()) tracker.add("unpriced", 1);
         double cost = count * price.orElse(0);
         tracker.add("sprays", -cost);
@@ -452,13 +490,15 @@ public final class PestProfit implements Feature {
         bitsSession.set(session("bits"));
         sprayCost.set(-session("sprays"));
         profitUnpriced.set(session("unpriced") > 0);
+        boolean unknown = session("unpriced") > 0 && FarmingRate.npcOnly(settings, prices);
         var buckets = tracker.sessionCounters().stream()
                 .filter(key -> key.startsWith("kills_") || key.startsWith("profit_"))
                 .map(key -> key.substring(key.indexOf('_') + 1)).distinct()
                 .sorted(Comparator.<String>comparingDouble(id -> tracker.session("profit_" + id))
                         .reversed().thenComparing(id -> id))
-                .map(id -> new Bucket(display(id), session("profit_" + id), session("kills_" + id))).toList();
-        ranking.set(new Ranking(buckets));
+                .map(id -> new Bucket(display(id), session("profit_" + id), session("kills_" + id),
+                        unknown && session("profit_" + id) == 0)).toList();
+        ranking.set(new Ranking(buckets, unknown && session("profit") == 0));
         profitByPest.set(buckets.stream().map(Bucket::summary).collect(Collectors.joining(" · ")));
     }
 
@@ -478,10 +518,15 @@ public final class PestProfit implements Feature {
         if (buckets.isEmpty() && spray == 0 && mark.isEmpty()) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         for (Bucket bucket : buckets) {
-            rows.add(Ui.row(bucket.name, mark + signed(bucket.value) + " · " + bucket.kills + " kills", Tone.SUCCESS));
+            rows.add(bucket.unknown ? Ui.row(bucket.name, bucket.kills + " kills")
+                    : Ui.row(bucket.name, mark + signed(bucket.value) + " · " + bucket.kills + " kills", Tone.SUCCESS));
             if (rows.size() == (spray > 0 ? 2 : 3)) break;
         }
         if (spray > 0) rows.add(amount("Spray cost", mark, -spray));
+        // A pet alone on Ironman is worth an unknown amount, not nothing.
+        if (values.get(RANKING).filter(Ranking::unknown).isPresent()) {
+            return rows.isEmpty() ? Element.EMPTY : Ui.card("Pest profit", rows.toArray(Element[]::new));
+        }
         rows.add(amount("Session profit", mark, values.get(PROFIT_SESSION).orElse(0L)));
         values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
                 .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));

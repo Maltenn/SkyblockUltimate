@@ -422,8 +422,8 @@ card opens like the details key (up to four lines), gets a hairline in the accen
 `HudWidget.HOVERED` as true, so it can show a control (the Garden card's price source strip). A
 widget built with `.onClick(…)` also shows a small tab with a chevron under its foot ("it opens
 further") and a left click runs the action: client-side only, never a message to the server. The
-Garden card's click cycles the price its `Profit/h` counts at: Bazaar insta-sell (default),
-Bazaar sell order, NPC (`garden.farming.price_source`).
+Garden card's click cycles the price its `Profit/h` counts at: Bazaar insta-sell (default; NPC on
+Ironman), Bazaar sell order, NPC (`garden.farming.price_source`).
 
 ![Round 5: the Garden card hovered in the open chat, Sell order chosen](design/overhaul/round5/hud-hover.png)
 ![Round 6: the scoreboard styles, Overhaul picks Fade and Lite picks Pixel](design/overhaul/round6/scoreboard-styles.png)

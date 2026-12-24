@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
@@ -91,6 +92,26 @@ class CropFeverTest {
         assertEquals(true, ends.getFirst().get("timeout"));
         assertEquals(4L, ends.getFirst().get("seconds"));
         assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test void aDropFollowsTheProfileAndIsNeverNothing() {
+        var match = FarmEventPatterns.DROP.compiled().matcher(FarmEventPatterns.DROP.examples().getFirst());
+        assertTrue(match.matches());
+        long amount = Long.parseLong(match.group("amount").replace(",", ""));
+        game.prices().name("DROP", match.group("item")).bazaar("DROP", 9, 8).valuation(Valuation.NPC);
+        begin();
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        assertEquals(0L, values.get(PROFIT).orElseThrow());
+        assertTrue(values.get(UNPRICED).orElseThrow());
+        String card = String.valueOf(values.get(PANEL).orElseThrow());
+        assertTrue(card.contains("unvalued=true"), card);
+        game.prices().npc("DROP", 2);
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        assertEquals(2 * amount, values.get(PROFIT).orElseThrow());
+        assertTrue(String.valueOf(values.get(PANEL).orElseThrow()).contains("unvalued=false"));
+        game.prices().valuation(Valuation.MARKET);
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        assertEquals(10 * amount, values.get(PROFIT).orElseThrow());
     }
 
     @Test void graceAndExit() {

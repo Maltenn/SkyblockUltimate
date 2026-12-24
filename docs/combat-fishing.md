@@ -1300,7 +1300,7 @@ the ready-made way (dashed): over the ledges, up to the "tonsils" you punch and 
 way exists in the data from all 179 places there, from the floor at y 12 up; between ledges it dips by up to 3 blocks. A way
 that leads further down than 4 blocks is not shown. It belongs to `route` and ends when the sidebar leaves the Belly or you
 die. Without a known way there is only `Pearls done · exit`, as before. A pickup counts after the pile is gone for a second,
-so the bright line comes with those words. Not checked live: where real piles lie, and how the ledges read in the acid.
+so the bright line comes with those words. It also shows beside [a line you asked for](#one-line-at-a-time). Not checked live: where real piles lie, and how the ledges read in the acid.
 
 The helper keeps the three lowest candidates. Once a visible slime appears, each
 pile needs a slime touching its pearl column. Without readable slimes, two or more
@@ -1502,7 +1502,7 @@ quantity and Hero widget still need recordings.
 
 Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
 miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
-without coming nearer. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
+without coming nearer. While [a line you asked for](#one-line-at-a-time) leads, mark and names stay without a line, and the two minutes wait. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
 rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
 
 **The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
@@ -1549,9 +1549,10 @@ Missing information gets a short tab or menu hint.
 
 With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
 It belongs to `agent` and uses `color`. Without a known way the beam stands alone, as before.
+It waits while [a line you asked for](#one-line-at-a-time) leads.
 
 **After the briefing a line leads on to the first stop** (`route`), and again after a capture. It ends once you are on the route,
-where the stops take over. The first stop is that of the route in use, ready-made or learned; without a route there is no line.
+where the stops take over. It also shows beside a line you asked for. The first stop is that of the route in use, ready-made or learned; without a route there is no line.
 For Barbarians it keeps three blocks away from four guard places in and outside the Cathedral, on your own ground too. Only this line avoids them:
 `/sbu line` and every other guide go on as before. Where nothing leads around them there is no line, only the beam. If you stand in
 such a place, the line leads out and not back in.
@@ -7146,8 +7147,8 @@ With `world.walked_paths` off nothing is held.
 
 #### One line at a time
 
-While a line you asked for leads (`/sbu line`, `/sbu area`, or a chat marker with `follow_chat` on), these three guides draw no line. The
-value `world.guide_line_active` tells them.
+While a line you asked for leads (`/sbu line`, `/sbu area`, or a chat marker with `follow_chat` on), the other guides draw no line along
+the ground. The value `world.guide_line_active` tells them. For Fairy Souls, relics and Enigma Souls:
 
 - Marks, cards, counts and values stay, and go by the nearest place in a straight line, so one you pass is marked.
 - A place you stand at meanwhile does not count as visited in vain, and a find still counts.
@@ -7156,6 +7157,20 @@ value `world.guide_line_active` tells them.
 - With the guide line feature off or paused nothing waits.
 - The [Hideyho search](foraging.md#critter-safari-foragingsafari) and [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) wait as well. Straight lines that are something else stay: `/sbu route`,
   races and Diana's burrows.
+
+The guides outside this module wait too. Marks, cards, counts, values and alerts stay, they ask for no ways meanwhile, and the line is back from where
+you stand. Each was judged by what giving way would cost you:
+
+| Guide | Its line | Why, and what is special |
+| --- | --- | --- |
+| [Rescue](#rescue-missions-combatrescue), to the agent | waits | The beam still shows where he is |
+| Rescue, from the briefing to the first stop | **stays** | The mission has a time limit, and your line knows no guard places |
+| [Matriarch](#matriarch-combatmatriarch), out of the Belly | **stays** | The acid rises, and your line does not know the way out |
+| [Next faction quest](#faction-reputation-and-quests-combatcrimson_quests) | waits | Its two minutes without coming nearer begin again afterwards. Being there still ends it |
+| [Hotspot Radar](#fishing-hotspots-fishinghotspots) | waits | The guess still ends after 90 seconds |
+| [Commission route](mining.md#commission-route-362), [gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | wait | The one of the two that led is back. Passing a gem place meanwhile is no visit |
+| [Park quests](foraging.md#park-access-quests-foragingquests) | waits | A giver you never met is marked only where a way is known, so that is asked until it is |
+| [Critters](foraging.md#critters-395), [Honeyhives](foraging.md#honeyhives-589) | wait | The nearest place of the round is marked. The round goes on, worked out again from more than 15 blocks away |
 
 **What counts as a step.** A place is kept every three blocks and at every bend, and joined only to the
 place you came from. Warps, Etherwarp and every other position set by the server, launch pads, hooks,
@@ -8249,6 +8264,7 @@ known ground, dashed where you have not walked yet. For a guess it leads to the 
 bundled place within 15 blocks of it, where one can stand, else towards the guess itself.
 Its faint, straight last stretch always points at the beam. It has the same `radar`
 switch, ends with the beam or once you reach the end of known ground, and blocks hide it.
+While [a line you asked for](#one-line-at-a-time) leads, there is only the beam.
 Where the mapped way ends in a steep fall of more than 4 blocks (some places in the
 Crimson lava), the solid part stops at the ledge above it. Lotus Atoll has no mapped
 ways, so there is only the beam. A line does not mean that the way is free of danger.

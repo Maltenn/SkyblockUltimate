@@ -629,7 +629,8 @@ stays in it up to 32 blocks beyond `spot_range`. Places no known way leads to co
 paths off, the nearest place in a straight line is next.
 
 With `spot_beam` on, a line leads there, dashed where you have not walked yet. Without a known way there is only the
-beam. A way says nothing about dangers.
+beam. While [a line you asked for](combat-fishing.md#one-line-at-a-time) leads, the round waits: there is no line, the nearest places are marked,
+and only looking at a place yourself checks it. A way says nothing about dangers.
 
 ### Invisibug (395)
 
@@ -928,7 +929,8 @@ Nothing is known about their state, so they are never ready, timed, saved or cou
 hive: green to a ready one, grey to a listed place when none is ready. Dashed parts are mapped ground you have not walked
 yet. The hives are visited in a round by walking distance, which only changes when a hive comes or goes out of turn, when you
 leave one behind after a visit, or when you go another way. So two hives about as far away do not take turns. Line, beam,
-“Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. The line may end below
+“Next hive” on the card and `honeyhive_nearest_ready` always mean the same hive, also beyond `range`. While
+[a line you asked for](combat-fishing.md#one-line-at-a-time) leads there is no line, they mean the nearest one, and the round goes on afterwards. The line may end below
 the hive, since it hangs on a tree. It says nothing about dangers on the way. Outside a round, where no known way leads or
 with `beam` off, there is no line and the nearest hive counts, as the crow flies.
 
@@ -1494,6 +1496,7 @@ Initial inventory and sack reads are silent. No input or chat is sent.
 [known ground](combat-fishing.md#walked-paths-worldwalked_paths) to its giver, also one you have never met. A live
 tag comes first, then your own sighting, then a place that comes with the mod, marked “Charlie?” until you have seen
 the NPC. The line shows whenever the giver is marked, also while you gather, and ends at the NPC.
+While [a line you asked for](combat-fishing.md#one-line-at-a-time) leads, only the mark shows.
 Where no way is known, or with `world.walked_paths` off, only live tags and your own sightings are marked.
 If the NPC is not at the ready-made place after two seconds within five blocks of it, that place is dropped for this
 profile until the game closes. For The Rebuild the line goes to Worker Xavier, and to Melody once you have been within
