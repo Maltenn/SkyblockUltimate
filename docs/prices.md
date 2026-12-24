@@ -93,7 +93,8 @@ Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU conventio
 
 Search settings for **Ironman** or open Items > Item values. **Automatic** (`auto`) uses NPC
 sell prices on Ironman, Stranded and Bingo, and market prices elsewhere. It remembers the last
-mode across a transfer until the sidebar returns or the profile ID changes. **Market** (`market`)
+mode across a transfer until the sidebar returns or the profile ID changes, and while you visit
+someone, whose sidebar says nothing about your own profile. **Market** (`market`)
 and **NPC only** (`npc`) override profile detection. Explicit feature choices such as instant sell,
 sell order, NPC and experiment buy prices still win.
 
