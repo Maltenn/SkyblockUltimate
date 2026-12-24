@@ -86,6 +86,9 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 61 | price-pet-levels | Lowest BIN of level 100 and level 200 pets, published by the data repository, so pet leveling profit and Fann resale show money | #585 | done: data PR 4 merged 2026-12-24 with data PR 3; 143 level prices published |
 | 62 | nav-graph | Guide lines know the way from the first visit (island path graphs from SkyHanni-REPO, MIT; brief nav-graph.md) | #1296 | done: PR #1301 |
 | 63 | nav-graph-collect | Fairy Soul, relic and Enigma Soul guides lead along the known ways (`WalkedPaths`) instead of a straight line; world module, no new data | #1302 | done: PR #1303 |
+| 64 | nav-graph-round | Fairy Soul, relic and Enigma Soul rounds ordered by walking distance, not in a straight line | #1304 | claude: started 2026-12-24 05:35 |
+| 65 | nav-graph-crimson | Rescue missions lead to the agent and the Matriarch helper to the way out, along known ways | #1305 | claude: started 2026-12-24 05:35 |
+| 66 | nav-graph-park | Park quest givers the player has not met yet, along known ways | #1306 | claude: started 2026-12-24 05:35 |
 
 ## Milestones
 
