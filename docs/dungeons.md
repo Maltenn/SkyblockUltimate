@@ -1144,7 +1144,8 @@ in their original slots. A missing tab match gets `?` and stays in the list.
 Lore takes priority over the tab. Offline (`OFF`) wins over dead (`DEAD`), and both
 dim the head. The last known class and level survive a death. A death message starts
 the timer and a living tab line clears it. Wither key pickups and door uses count per
-player. The Blood key stays with its last observed holder until the blood door opens.
+player. Keys belong to the team: a door opened by someone without a key uses up the only
+holder's key, and with several holders nobody's. The Blood key stays with its last observed holder until the blood door opens.
 These are estimates from observed messages. A confirmed leap marks the last target.
 Changing floors or starting another run clears the history.
 
@@ -2399,9 +2400,9 @@ the step count and a meter. After a jump, the same step also shows your highest 
 rise on this profile, in blocks. The card stays for one second after charging ends.
 The feature is on by default, rated SAFE and display only.
 
-The API has no sneak read. While the boots are equipped, each relative pling or pling
-within two blocks of your body centre (one block above your feet) counts once. That
-filters distant teammates, though another sound close enough can still count. The same
+The API has no sneak read. While the boots are equipped, each pling within two blocks
+of your body centre (one block above your feet) counts once. Relative sounds are the
+interface's own, such as another alert's ping, and never count. That filters distant teammates, though another sound close enough can still count. The same
 rule applies to the firework launch and eating sounds. Eating, silence or taking the
 boots off cancels the charge. A launch starts sampling your feet every tick until you
 fall one block from the peak or three seconds pass. Missing feet or a rise below one

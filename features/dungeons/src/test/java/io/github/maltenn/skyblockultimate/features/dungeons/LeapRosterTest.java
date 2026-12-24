@@ -93,4 +93,16 @@ class LeapRosterTest {
         roster.tab(List.of("Bob (DEAD)", "Sam (Tank)"));
         assertEquals(12, bob().deadSeconds().orElseThrow());
     }
+
+    @Test
+    void theTeamsKeyLeavesItsHolderWhenSomebodyElseOpensTheDoor() {
+        roster.key("Bob", "Wither");
+        roster.witherUsed("Sam");
+        assertEquals(0, bob().witherKeys());
+        roster.key("Bob", "Wither");
+        roster.key("Zed", "Wither");
+        // Nobody can tell whose key went, so both stay.
+        roster.witherUsed("Sam");
+        assertEquals(1, bob().witherKeys());
+    }
 }

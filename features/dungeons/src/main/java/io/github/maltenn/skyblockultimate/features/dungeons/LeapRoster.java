@@ -85,7 +85,10 @@ final class LeapRoster {
     }
 
     void witherUsed(String player) {
-        wither.computeIfPresent(id(player), (ignored, count) -> count > 1 ? count - 1 : null);
+        String owner = id(player);
+        // Keys belong to the team: anyone opens a door with the key a teammate picked up.
+        if (!wither.containsKey(owner) && wither.size() == 1) owner = wither.keySet().iterator().next();
+        wither.computeIfPresent(owner, (ignored, count) -> count > 1 ? count - 1 : null);
     }
 
     void bloodUsed() {
