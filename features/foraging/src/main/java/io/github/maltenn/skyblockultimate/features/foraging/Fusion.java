@@ -67,6 +67,8 @@ public final class Fusion implements Feature {
     /** Age of the box in the open view. */
     private long shownMinutes;
     private Menu menu;
+    /** The menu opened before the profile was known, read once it is. */
+    private Menu early;
     private FusionRead.Kind kind;
     private List<FusionRead.Icon> icons = List.of();
     private FusionRead.Plan current, last;
@@ -133,9 +135,12 @@ public final class Fusion implements Feature {
                 ShardLines.read(ShardLines.Source.FUSION, match).ifPresent(this::fused)));
         context.own(chat.on(owner, FusionPatterns.PURE, ignored -> reptile()));
         context.on(MenuChanged.class, event -> {
-            if (profile == null) return;
-            // Equal menus compare every lore line: only worth it for a menu of the machine.
             var next = event.menu().orElse(null);
+            if (profile == null) {
+                early = next;
+                return;
+            }
+            // Equal menus compare every lore line: only worth it for a menu of the machine.
             if (next == null || reader.kind(next.title()).isEmpty() || !event.menu().equals(event.previous())) read(next);
         });
         context.service(SkyblockState.class).menu().ifPresent(this::read);
@@ -143,6 +148,7 @@ public final class Fusion implements Feature {
 
     private void reset() {
         profile = null;
+        early = null;
         menu = null;
         last = current = null;
         pending = null;
@@ -155,6 +161,7 @@ public final class Fusion implements Feature {
 
     private void load(String id) {
         if (id.equals(profile)) return;
+        var waiting = early;
         reset();
         profile = id;
         book = FusionBook.decode(tracker::label);
@@ -162,6 +169,7 @@ public final class Fusion implements Feature {
         else sessions.put(id, book.session());
         loadBox();
         publish();
+        if (waiting != null) read(waiting);
     }
 
     private void loadBox() {

@@ -292,4 +292,21 @@ class AttributesTest {
         assertFalse(panel().contains("box not read"));
         assertTrue(draw(2, false).contains("maxed"));
     }
+
+    /** A warp whose profile lines come after the player already opened something. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+    }
+
+    @Test void aMenuOpenedBeforeTheProfileIsKnownIsRead() {
+        warp();
+        page(5);
+        assertTrue(reads.isEmpty());
+        profile(1);
+        assertEquals(1, reads.size());
+        assertTrue(panel().contains("Attributes"), panel());
+        assertEquals("5", mark(9).orElseThrow().text().orElseThrow());
+    }
 }

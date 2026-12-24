@@ -264,4 +264,21 @@ class FusionTest {
         assertEquals(0, values.get(REPTILES_SESSION).orElseThrow());
         assertEquals("6", mark(7).orElseThrow().text().orElseThrow());
     }
+
+    /** A warp whose profile lines come after the player already opened something. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+    }
+
+    @Test void aMachineOpenedBeforeTheProfileIsKnownIsRead() {
+        box();
+        warp();
+        confirm();
+        assertTrue(reads.isEmpty());
+        profile(1);
+        assertEquals(1, reads.size());
+        assertTrue(draw(-1, false).contains("Fusion"), draw(-1, false));
+    }
 }
