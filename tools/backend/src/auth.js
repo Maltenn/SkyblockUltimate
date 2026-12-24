@@ -79,10 +79,12 @@ export async function finish(request, env) {
   const profile = await confirmJoin(request, env);
   const t = now();
   // session_gen starts at the current time, not at 0: an account deleted and made again must not accept the tokens
-  // of the old one. A banned account is not touched, because its marker holds no data besides the uuid.
+  // of the old one. A shadow marker has no creation date and gets one, or the 0 would show the player that there
+  // is a marker. A banned account is not touched, because its marker holds no data besides the uuid.
   const account = await env.DB.prepare(
     `INSERT INTO accounts (uuid, name, created, last_seen, session_gen) VALUES (?1, ?2, ?3, ?3, ?3)
-     ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen
+     ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, last_seen = excluded.last_seen,
+       created = iif(created = 0, excluded.created, created)
      WHERE (flags & ${FLAG_BANNED}) = 0
      RETURNING uuid, name, session_gen`,
   )

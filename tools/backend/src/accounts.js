@@ -28,6 +28,8 @@ export async function requireAccount(env, uuid) {
 export async function me(request, env) {
   const account = await requireSession(request, env);
   const row = await env.DB.prepare('SELECT created FROM accounts WHERE uuid = ?1').bind(account.uuid).first();
+  // Deleted since the session was checked.
+  if (!row) throw new HttpError(401, 'unauthorized', 'sign in again');
   const { results: profiles } = await env.DB.prepare(
     'SELECT profile_id, cute_name, game_mode, last_seen FROM profiles WHERE uuid = ?1 ORDER BY last_seen DESC',
   )
@@ -106,11 +108,11 @@ export async function setLeaderboardOptIn(request, env) {
   return json({ leaderboardOptIn: optIn });
 }
 
-/** The caller's open listings in every lobby, with their voice channel. */
+/** The caller's open listings in every lobby, as they see them: with the voice channel, and also a hidden one. */
 async function openListings(env, uuid) {
   const lists = await Promise.all(
     Object.keys(ACTIVITIES).map(async (activity) => {
-      const { body } = await env.LOBBIES.get(env.LOBBIES.idFromName(activity)).list();
+      const { body } = await env.LOBBIES.get(env.LOBBIES.idFromName(activity)).list(uuid);
       return body.listings.filter((l) => l.leaderUuid === uuid).map((l) => ({ activity, ...l }));
     }),
   );
@@ -135,6 +137,7 @@ export async function exportData(request, env) {
   ]);
   const [partyListings, reports] = await Promise.all([openListings(env, account.uuid), exportReports(env, account.uuid)]);
   const a = acc.results[0];
+  if (!a) throw new HttpError(401, 'unauthorized', 'sign in again');
   return json({
     exported: now(),
     account: {
@@ -162,6 +165,23 @@ export async function exportData(request, env) {
 }
 
 /**
+ * Another request of the player can open a listing or send a report after the lobbies were cleared and before the
+ * session ended. Then they are cleared once more. The account is gone by now, so a failure is only logged.
+ */
+async function forgetLate(env, uuid) {
+  try {
+    const late = await env.DB.prepare(
+      'SELECT EXISTS (SELECT 1 FROM party_open WHERE uuid = ?1) OR EXISTS (SELECT 1 FROM reports WHERE reporter = ?1) AS late',
+    )
+      .bind(uuid)
+      .first('late');
+    if (late) await forgetEverywhere(env, uuid);
+  } catch (e) {
+    console.error('party data after a privacy delete', e?.message ?? e);
+  }
+}
+
+/**
  * DELETE /v1/privacy/account: deletes the caller's account and everything tied to it
  * (/sbu privacy delete). A ban or shadow flag is kept as a bare marker so deleting cannot be used
  * to escape moderation; it holds no other data. The admin log keeps its lines, with the uuid, for two years.
@@ -172,19 +192,19 @@ export async function deleteAccount(request, env) {
   // The lobbies first: if one does not answer, the account and the session still stand and the player can try
   // again. The other way round they would be signed out with a listing left open.
   await forgetEverywhere(env, account.uuid);
-  const keepMarker = (account.flags & (FLAG_BANNED | FLAG_SHADOW)) !== 0;
   const stmts = [
     env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM equipped WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1').bind(account.uuid),
-    keepMarker
-      ? env.DB.prepare(
-          "UPDATE accounts SET name = '', created = 0, last_seen = 0, flags = flags & ?2, session_gen = session_gen + 1 WHERE uuid = ?1",
-        ).bind(account.uuid, FLAG_BANNED | FLAG_SHADOW)
-      : env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1').bind(account.uuid),
+    // The flags as they are now, not as they were when the request came in: a ban can arrive in between.
+    env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1 AND (flags & ?2) = 0').bind(account.uuid, FLAG_BANNED | FLAG_SHADOW),
+    env.DB.prepare(
+      "UPDATE accounts SET name = '', created = 0, last_seen = 0, flags = flags & ?2, session_gen = session_gen + 1 WHERE uuid = ?1",
+    ).bind(account.uuid, FLAG_BANNED | FLAG_SHADOW),
   ];
   await env.DB.batch(stmts);
+  await forgetLate(env, account.uuid);
   const bought = await env.DB.prepare('SELECT 1 AS x FROM client_access WHERE uuid = ?1').bind(account.uuid).first();
   if (bought) return json({ kept: ['clientPurchases'], note: PURCHASE_KEPT });
   return new Response(null, { status: 204 });

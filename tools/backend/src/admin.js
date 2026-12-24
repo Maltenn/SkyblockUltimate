@@ -1,6 +1,7 @@
 // Admin endpoints (docs/backend.md §10). Bearer ADMIN_TOKEN; every action is written to audit_log.
 // Later these are wrapped by Discord slash commands on the existing Worker.
 
+import { ACCOUNT_EXISTS } from './accounts.js';
 import { FLAG_BANNED, FLAG_SHADOW } from './auth.js';
 import { cosmetic } from './catalogue.js';
 import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http.js';
@@ -26,12 +27,14 @@ export function audit(env, actor, action, target, detail) {
   );
 }
 
+const noAccount = () => new HttpError(404, 'no_account', 'that player has not signed in to the mod yet, or deleted their account');
+
 /** `markers`: also accept what is left of a deleted account that was flagged (it has no name). */
 async function existingAccount(env, uuidRaw, { markers = true } = {}) {
   const uuid = normalizeUuid(uuidRaw);
   if (!uuid) throw new HttpError(400, 'bad_uuid');
   const row = await env.DB.prepare('SELECT name FROM accounts WHERE uuid = ?1').bind(uuid).first();
-  if (!row || (!markers && row.name === '')) throw new HttpError(404, 'no_account', 'that player has not signed in to the mod yet');
+  if (!row || (!markers && row.name === '')) throw noAccount();
   return uuid;
 }
 
@@ -42,15 +45,14 @@ export async function grant(request, env) {
   const uuid = await existingAccount(env, body.uuid, { markers: false });
   if (!cosmetic(body.cosmeticId)) throw new HttpError(404, 'unknown_cosmetic');
   const source = typeof body.source === 'string' && body.source ? body.source.slice(0, 64) : 'admin';
+  // The player may delete the account right now: then nothing is stored, or it would stay behind for good.
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO unlocks (uuid, cosmetic_id, source, at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(
-      uuid,
-      body.cosmeticId,
-      source,
-      now(),
-    ),
+    env.DB.prepare(
+      `INSERT INTO unlocks (uuid, cosmetic_id, source, at) SELECT ?1, ?2, ?3, ?4 WHERE ${ACCOUNT_EXISTS} ON CONFLICT DO NOTHING`,
+    ).bind(uuid, body.cosmeticId, source, now()),
     audit(env, actor, 'unlock.grant', uuid, { cosmeticId: body.cosmeticId, source }),
   ]);
+  await existingAccount(env, uuid, { markers: false });
   return json({ uuid, cosmeticId: body.cosmeticId, source }, 201);
 }
 
@@ -102,6 +104,7 @@ export async function setFlags(request, env) {
     lobbiesReached = false;
   }
   const row = await env.DB.prepare('SELECT flags FROM accounts WHERE uuid = ?1').bind(uuid).first();
+  if (!row) throw noAccount();
   return json({ uuid, banned: (row.flags & FLAG_BANNED) !== 0, shadow: (row.flags & FLAG_SHADOW) !== 0, lobbiesReached });
 }
 

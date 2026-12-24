@@ -43,3 +43,11 @@ export function callerOf(request) {
   }
   return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
 }
+
+const LIMITERS = ['SIGN_IN_IP', 'SIGN_IN_NAME', 'ACCOUNT_READS', 'ACCOUNT_WRITES', 'ACCOUNT_RARE'];
+
+/**
+ * For /v1/health: whether every limiter is there and we see the caller's address. Without them everything still
+ * works, so nobody would notice a deployment that lost its limits.
+ */
+export const limitsWork = (request, env) => callerOf(request) !== null && LIMITERS.every((name) => Boolean(env[name]));

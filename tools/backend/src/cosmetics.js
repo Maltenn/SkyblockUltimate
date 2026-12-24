@@ -74,24 +74,26 @@ export async function equip(request, env) {
 /**
  * POST /v1/cosmetics/lookup {uuids: [...≤100]} -> {players: {uuid: {slot: id}}}.
  * Only mod users who wear something appear; everyone else is simply absent. Needs a session so
- * the endpoint cannot be scraped anonymously. Banned and shadow-flagged accounts are left out.
+ * the endpoint cannot be scraped anonymously. Banned and shadow-flagged accounts are left out, except for
+ * the caller: the own shadow flag must not show.
  *
  * Not cached on the server on purpose. Cloudflare's Cache API works per data centre and cannot be cleared
  * everywhere, so a ban or a privacy delete would keep showing; and it would save only D1 reads, the cheapest part
  * of a call. The mod keeps answers for 5 to 10 minutes, which is what saves whole calls.
  */
 export async function lookup(request, env) {
-  await requireSession(request, env);
+  const me = await requireSession(request, env);
   const { uuids } = await readJson(request);
   if (!Array.isArray(uuids)) throw new HttpError(400, 'bad_request');
   if (uuids.length > MAX_LOOKUP) throw new HttpError(400, 'too_many', `at most ${MAX_LOOKUP} uuids`);
   const wanted = [...new Set(uuids.map(normalizeUuid).filter(Boolean))];
   const players = {};
   if (wanted.length > 0) {
+    const own = wanted.indexOf(me.uuid) + 1;
     const marks = wanted.map((_, i) => `?${i + 1}`).join(',');
     const { results } = await env.DB.prepare(
       `${WORN} JOIN accounts a ON a.uuid = e.uuid
-       WHERE e.uuid IN (${marks}) AND (a.flags & 3) = 0`,
+       WHERE e.uuid IN (${marks}) AND ((a.flags & 3) = 0${own ? ` OR a.uuid = ?${own}` : ''})`,
     )
       .bind(...wanted)
       .all();

@@ -6,7 +6,7 @@ import * as admin from './admin.js';
 import * as auth from './auth.js';
 import * as cosmetics from './cosmetics.js';
 import { HttpError, errorResponse, json } from './http.js';
-import { callerOf, limit } from './limits.js';
+import { callerOf, limit, limitsWork } from './limits.js';
 import * as moderation from './moderation.js';
 import * as party from './party.js';
 import * as progress from './progress.js';
@@ -104,7 +104,7 @@ function decode(params) {
 async function route(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname === '/v1/health') {
-    return json({ ok: true, version: API_VERSION, enabled: env.BACKEND_ENABLED === 'true' });
+    return json({ ok: true, version: API_VERSION, enabled: env.BACKEND_ENABLED === 'true', limits: limitsWork(request, env) });
   }
   if (env.BACKEND_ENABLED !== 'true') {
     return json({ error: 'disabled', message: 'the online features are switched off for now' }, 503, { 'retry-after': '600' });
@@ -159,7 +159,8 @@ async function step(name, work) {
  * and old audit entries and reports: those read every row, and D1 counts rows read, while a day more or less changes nothing.
  */
 export async function housekeeping(env, at = Date.now(), daily = true) {
-  await step('nonces', () => env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at).run());
+  // Not at once: a second call with the same nonce may still be waiting for Mojang and store it a little late.
+  await step('nonces', () => env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at - auth.NONCE_TTL_MS).run());
   await step('voice leases', () => releaseExpired(env));
   // On failure the last good catalogue stays.
   await step('quest catalogue', () => refreshQuests(env));
