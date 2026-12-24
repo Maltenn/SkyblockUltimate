@@ -31,7 +31,7 @@ import java.util.function.BiFunction;
 /** One of many values or events: searched by any word, grouped by feature, each with what it says now. */
 final class Picker extends Component {
     private static final float ROW = 18;
-    /** The groups first in the list are open lists of their own; an entry can stand in two of them. */
+    /** An entry can stand in two of them. One without a name is only searched, never listed. */
     record Group(String name, List<Entry> entries) {
     }
 
@@ -79,14 +79,22 @@ final class Picker extends Component {
         return chosen;
     }
 
-    /** Starts on the entry that is in use now. */
+    /** Starts on the entry that is in use now. One that is not listed is searched. */
     void start(String id) {
+        if (!choose(id) && groups.stream().anyMatch(g -> g.entries().stream().anyMatch(e -> e.id().equals(id)))) {
+            search.setText(id);
+            choose(id);
+        }
+    }
+
+    private boolean choose(String id) {
         for (int i = 0; i < lines.size(); i++) {
             if (lines.get(i).entry() != null && lines.get(i).entry().id().equals(id)) {
                 choose(lines.get(i).entry(), i);
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     private void filter() {
@@ -94,7 +102,7 @@ final class Picker extends Component {
         var next = new ArrayList<Line>();
         if (query.isEmpty()) {
             for (Group group : groups) {
-                if (group.entries().isEmpty()) continue;
+                if (group.entries().isEmpty() || group.name().isEmpty()) continue;
                 next.add(new Line(null, group.name()));
                 group.entries().forEach(e -> next.add(new Line(e, "")));
             }
@@ -290,7 +298,7 @@ final class Picker extends Component {
             out.text(name, b.x() + 7, b.y() + 4, TextStyle.BODY,
                     ctx.theme().color(selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             if (!search.state().text().isBlank() && !line.entry().group().equals(line.entry().name()) && room - nw > 30) {
-                text(out, ctx, line.entry().group(), b.x() + 7 + nw + 8, b.y() + 5, room - nw - 8, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
+                text(out, ctx, line.entry().heading(), b.x() + 7 + nw + 8, b.y() + 5, room - nw - 8, TextStyle.CAPTION, ThemeTokens.TEXT_MUTED);
             }
             out.text(value, b.right() - 5 - vw, b.y() + 5, TextStyle.CAPTION,
                     ctx.theme().color(value.equals("-") ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);

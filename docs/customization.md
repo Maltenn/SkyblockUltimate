@@ -569,8 +569,9 @@ both. Nothing in it needs a command or a code word.
   makes your own copy to change. A rule marked *Not tested live* reads a line or event we know from other mods and
   have not seen in our own recordings yet.
 - **Widget.** Write text and press **Value** to put in something that changes, such as your purse. The list shows plain
-  names in groups with what each says now, and **Search** takes any word of the name, the feature or the id. Under the
-  list you choose how a number is written. The card above shows what you get. *Example values* names each value that
+  names by area and feature with what each says now. **Search** takes any word of the name, the feature or the id, and
+  what players say for it: "money" finds your purse. Facts about how the mod itself works are not in the list, only in
+  the search. Under the list you choose how a number is written. The card above shows what you get. *Example values* names each value that
   has nothing now and is made up in that picture. **Show: Only when** compares one value with something.
 - **Rule.** **When** is a part of a chat line, an event from a list, or a pattern (a regular expression). **Runs: Only
   when** adds a condition. A time is compared as `90s`, `5m` or `1h 30m`; a number alone is seconds. A pattern that
@@ -583,6 +584,17 @@ both. Nothing in it needs a command or a code word.
 - **Names.** A renamed widget stays where it is in the HUD. Its id for the commands stays too (`/sbu widget list` shows
   both, and the commands take either).
 
+- **Share.** **Copy code** puts the chosen widget or rule on your clipboard as one line for a friend. To add one, copy it
+  and press **New**, then **Paste code**. The commands are `/sbu widget share <name>`, `/sbu rule share <name>` and
+  `/sbu widget import` or `/sbu rule import`, which read your clipboard. You see first what it is: a widget as the card it
+  makes, a rule in plain words. A line in the warning color says that a rule hides or changes chat lines, or that this
+  mod does not know a value or event in it. Only **Add** adds it, beside what you have, with a name of its own.
+
+**What a code can do.** A widget shows text. A rule shows text, plays a sound, or hides or changes how a chat line looks
+to you. No code can send a command or a message, or open a link. A code is refused with the reason when it is damaged, too long,
+from a newer version, or holds a pattern that could freeze the game (`core.custom.ShareCode` and `ForeignPattern`). A
+sound file is shared by its name only.
+
 What you made with commands opens as it is. Only what you change is written, and entries or fields in `custom.json`
 that the mod cannot read stay in the file. A `custom.json` that is damaged, or that was changed outside the game while it
 ran, is kept beside the new one as `custom.damaged.json` or `custom.changed.json` (then `-2`, `-3` ...), and the last good
@@ -591,8 +603,12 @@ A condition with more than one comparison is shown as text. A widget has up
 to 20 lines, and there is room for 100 widgets and 200 rules. Rules only show things to you and never send anything.
 
 The names come from the features: the build lists every value and event with its feature
-(`platform/studio-names.gradle`), the common ones have a name by hand in `core.studio.Names`, and the rest are made
-from the id. A new value or event needs nothing for this.
+(`platform/studio-names.gradle`), and `core.studio.NameWords` makes a plain name from the id. A new value or event
+usually needs nothing for this. When the made name is not clear, add a line to
+`core/src/main/resources/skyblockultimate/studio/names.tsv`: the id, a tab, the name. An event has a `!` before its id.
+A value reads like a label with its unit ("Seconds until the next egg"), an event reads on from **When** ("An egg
+appears"). A `~` before the name keeps a value out of the list, for facts about the mod itself. `StudioNamesTest` fails
+with the line to add when a name has code words, says something twice or is taken in its group.
 
 ### Your own widgets
 

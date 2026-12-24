@@ -49,6 +49,7 @@ final class StudioGameTest {
                 clear();
                 widget(size);
                 rule(size);
+                share(size);
             }
                 settings();
         } finally {
@@ -135,6 +136,47 @@ final class StudioGameTest {
         context.runOnClient(c -> mod.session().accept(new Facts.Chat(GameText.of("Alex says boo to you"), false)));
         context.waitTicks(4);
         check.accept("studio: the rule runs " + title(), "Alex says boo to you".equals(title()));
+    }
+
+    /** Copies both with the button and the command, and adds them again from the clipboard. */
+    private void share(int size) {
+        clear();
+        context.runOnClient(c -> {
+            custom().putWidget(new CustomContent.CustomWidget("money", List.of(Template.parse("Purse: {skyblock.purse:short}"),
+                    Template.parse("Bank: {skyblock.bank}")), java.util.Optional.of(
+                    io.github.maltenn.skyblockultimate.core.custom.Expression.parse("skyblock.island == \"hub\"")), java.util.Optional.of("My money")));
+            custom().putRule(io.github.maltenn.skyblockultimate.core.custom.RuleSpec.parse("No sales",
+                    "matches \"^(?<who>\\w+) is selling \" if skyblock.purse < 1000000 do replace \"{who} sells something\" sound ping cooldown 30"));
+        });
+        command("widget edit");
+        press("Copy code");
+        String code = client(() -> Minecraft.getInstance().keyboardHandler.getClipboard());
+        check.accept("studio: a widget is copied as a code of " + code.length(), code.startsWith("SBU-WIDGET1:"));
+        picture("copied", size);
+        press("New");
+        press("Paste code");
+        check.accept("studio: a pasted code asks first", client(() -> page().sharing() && custom().widgets().size() == 1));
+        picture("paste-widget", size);
+        press("Add");
+        check.accept("studio: and is added beside the old one", client(() -> custom().widgets().stream().map(CustomContent.CustomWidget::title).toList())
+                .equals(List.of("My money", "My money 2")));
+        picture("pasted-widget", size);
+        type(InputConstants.KEY_ESCAPE);
+        command("rule share no sales");
+        command("rule import");
+        check.accept("studio: the command opens the same question", client(() -> screen() instanceof StudioScreen && page().sharing()));
+        picture("paste-rule", size);
+        press("Add");
+        check.accept("studio: the rule is added beside the old one", client(() -> custom().rules().stream().map(CustomContent.Rule::name).toList())
+                .equals(List.of("No sales", "No sales 2")));
+        press("New");
+        context.runOnClient(c -> c.keyboardHandler.setClipboard("SBU-RULE9:abc"));
+        press("Paste code");
+        picture("paste-wrong", size);
+        type(InputConstants.KEY_ESCAPE, InputConstants.KEY_ESCAPE);
+        command("widget import");
+        check.accept("studio: a wrong code opens nothing", client(() -> screen() == null));
+        clear();
     }
 
     private void settings() {
