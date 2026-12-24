@@ -65,6 +65,11 @@ class GardenTest {
     /** The tab list as the live recording shows it in the Garden, with some lines replaced. */
     private static Facts.TabList tab(String alive, String visitorsHeader, List<String> visitors, String timeLeft,
             String startsIn) {
+        return tab(alive, visitorsHeader, visitors, timeLeft, startsIn, visitors.size() == 5 ? "Queue Full!" : "4m");
+    }
+
+    private static Facts.TabList tab(String alive, String visitorsHeader, List<String> visitors, String timeLeft,
+            String startsIn, String next) {
         List<String> entries = new ArrayList<>(List.of("          Coop (3)", "Player15", "", "               Info",
                 "Area: Garden", " Server: mini70CE", " Garden Level: XV",
                 "Composter:", " Organic Matter: 2k", " Fuel: 220k", " Time Left: " + timeLeft, " Stored Compost: 60",
@@ -74,7 +79,7 @@ class GardenTest {
                 "Pest Traps: 1/3", " Full Traps: #1", " No Bait: #1",
                 visitorsHeader));
         visitors.forEach(v -> entries.add(" " + v));
-        entries.add(" Next Visitor: Queue Full!");
+        entries.add(" Next Visitor: " + next);
         return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
     }
 
@@ -107,7 +112,7 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5/5\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5 · full\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nOrganic matter 2k\nCompost fuel 220k"), panel);
         assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
     }
@@ -176,6 +181,27 @@ class GardenTest {
         int seen = harness.alerts().size();
         harness.accept(tab("5", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "1m"));
         assertEquals(seen, harness.alerts().size(), "each alert once");
+    }
+
+    /** Max Occupancy raises the queue to ten, so five visitors are not always a full queue. */
+    @Test
+    void theTabListSaysWhenTheQueueIsFull() {
+        enterGarden();
+        harness.accept(tab("0", "Visitors: (4)", List.of("A", "B", "C", "D"), "1h", "9m", "3m"));
+        harness.accept(tab("0", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "1h", "9m", "4m 12s"));
+        assertEquals(Optional.of(false), values.get(Visitors.FULL));
+        assertFalse(harness.alerts().contains("title Visitor queue full"), harness.alerts().toString());
+        String panel = plain(GardenHud.content(values));
+        assertTrue(panel.contains("Visitors 5\nNext visitor in 4m 12s"), panel);
+
+        List<String> seven = List.of("A", "B", "C", "D", "E", "F", "G");
+        harness.accept(tab("0", "Visitors: (7)", seven, "1h", "9m", "Queue Full!"));
+        harness.accept(tab("1", "Visitors: (7)", seven, "1h", "9m", "Queue Full!"));
+        assertEquals(1, harness.alerts().stream().filter("title Visitor queue full"::equals).count());
+        assertTrue(plain(GardenHud.content(values)).contains("Visitors 7 · full"));
+
+        harness.accept(tab("0", "Visitors: (0)", List.of(), "1h", "9m", "Not Unlocked!"));
+        assertFalse(plain(GardenHud.content(values)).contains("Not Unlocked"));
     }
 
     @Test

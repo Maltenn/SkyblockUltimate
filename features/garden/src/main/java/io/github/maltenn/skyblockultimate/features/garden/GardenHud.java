@@ -67,6 +67,7 @@ public final class GardenHud implements Feature {
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
                 .preview(Visitors.COUNT, 3L)
+                .preview(Visitors.FULL, false)
                 .preview(Visitors.NEXT, "4m 12s")
                 .preview(Composter.TIME_LEFT, "2h 5m")
                 .preview(Composter.ORGANIC_MATTER, 12_000L)
@@ -178,10 +179,11 @@ public final class GardenHud implements Feature {
         });
         values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
         values.get(Visitors.COUNT).ifPresent(n -> {
-            lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
-            if (n < Visitors.MAX) {
-                values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
-            }
+            boolean full = values.get(Visitors.FULL).orElse(false);
+            lines.add(Ui.row("Visitors", full ? n + " · full" : n.toString(), full ? Tone.WARNING : Tone.NEUTRAL));
+            // The line can also say that visitors are not unlocked: only a time belongs here.
+            values.get(Visitors.NEXT).filter(t -> !full && GardenTab.seconds(t).isPresent())
+                    .ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);

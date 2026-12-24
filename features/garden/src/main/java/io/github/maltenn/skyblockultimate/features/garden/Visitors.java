@@ -19,7 +19,8 @@ import java.util.Map;
 /**
  * Garden visitors (roadmap area 6, feature 1), from the tab list's {@code Visitors: (5)} widget:
  * who is waiting and when the next one comes. Alerts when a new visitor arrives (off by default)
- * and when the queue is full (five waiting), since farming on then wastes visitors. Fires
+ * and when the queue is full, since farming on then wastes visitors. SkyMart's Max Occupancy raises the queue
+ * from five to ten, so the widget's own {@code Next Visitor: Queue Full!} decides, never a count. Fires
  * {@code garden.visitor_arrived} (field {@code name}). Verified in the 2026-12-14 live recording.
  */
 @RegisterFeature(id = "garden.visitors", islands = {"garden"})
@@ -29,10 +30,12 @@ public final class Visitors implements Feature {
     public static final ValueKey<String> NEXT = ValueKey.of("garden.next_visitor", String.class);
     public static final Setting<Boolean> FULL_ALERT = Setting.toggle("garden.visitors.full_alert", true);
     public static final Setting<Boolean> ARRIVAL_ALERT = Setting.toggle("garden.visitors.arrival_alert", false);
-    /** The most visitors that can wait; a sixth waits unseen. */
-    static final int MAX = 5;
+    public static final ValueKey<Boolean> FULL = ValueKey.of("garden.visitor_queue_full", Boolean.class);
+    /** The longest queue there is, with every Max Occupancy upgrade. */
+    static final int LONGEST = 10;
 
     private List<String> last;
+    private boolean wasFull;
 
     @Override
     public void activate(FeatureContext context) {
@@ -43,7 +46,9 @@ public final class Visitors implements Feature {
         ValuePublisher<Long> count = context.own(values.publish(COUNT));
         ValuePublisher<String> names = context.own(values.publish(NAMES));
         ValuePublisher<String> next = context.own(values.publish(NEXT));
+        ValuePublisher<Boolean> fullQueue = context.own(values.publish(FULL));
         last = null;
+        wasFull = false;
 
         GardenTab.watch(context, "Visitors", widget -> {
             if (widget.isEmpty()) {
@@ -58,7 +63,11 @@ public final class Visitors implements Feature {
             long n = GardenTab.number(w.headerValue()).orElse(waiting.size());
             count.set(n);
             names.set(String.join(", ", waiting));
-            w.value("Next Visitor").ifPresentOrElse(next::set, next::clear);
+            var timer = w.value("Next Visitor");
+            timer.ifPresentOrElse(next::set, next::clear);
+            boolean full = n >= LONGEST
+                    || timer.filter(t -> GardenPatterns.QUEUE_FULL.compiled().matcher(t.strip()).matches()).isPresent();
+            fullQueue.set(full);
             if (last != null) {
                 for (String name : waiting) {
                     if (!last.contains(name)) {
@@ -69,12 +78,13 @@ public final class Visitors implements Feature {
                         }
                     }
                 }
-                if (settings.get(FULL_ALERT) && n >= MAX && last.size() < MAX) {
+                if (settings.get(FULL_ALERT) && full && !wasFull) {
                     alerts.notice("minecraft:emerald", "Visitor queue full", 2);
                     alerts.sound(Alerts.Sound.BELL);
                 }
             }
             last = List.copyOf(waiting);
+            wasFull = full;
         });
     }
 }
