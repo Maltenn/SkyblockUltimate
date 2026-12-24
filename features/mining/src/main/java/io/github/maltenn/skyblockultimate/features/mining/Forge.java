@@ -27,8 +27,10 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
@@ -63,6 +65,8 @@ public final class Forge implements Feature {
     private static final AcrossWarps<AtomicBoolean> IDENTIFIED = new AcrossWarps<>(AtomicBoolean::new);
 
     private final Map<Integer, Slot> slots = new TreeMap<>();
+    /** Slots the tab list itself called ready. A time there again is the next process, however short. */
+    private final Set<Integer> calledReady = new HashSet<>();
     private boolean known;
 
     @Override
@@ -78,6 +82,7 @@ public final class Forge implements Feature {
         // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
         Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         slots.clear();
+        calledReady.clear();
         slots.putAll(decode(settings.get(SAVED)));
         known = false;
         AtomicBoolean identified = IDENTIFIED.of(values);
@@ -91,6 +96,7 @@ public final class Forge implements Feature {
             identified.set(true);
             String saved = tracker.label("slots").orElseGet(() -> settings.get(SAVED));
             slots.clear();
+            calledReady.clear();
             slots.putAll(decode(saved));
             settings.reset(SAVED);
             context.service(SkyblockState.class).tabList().widget("Forges")
@@ -147,6 +153,7 @@ public final class Forge implements Feature {
             } else {
                 known = false;
                 slots.clear();
+                calledReady.clear();
             }
             tick.run();
         }));
@@ -175,7 +182,9 @@ public final class Forge implements Feature {
             String line = raw.strip();
             Matcher free = empty.match(line);
             if (free != null) {
-                changed |= slots.remove(Integer.parseInt(free.group("slot"))) != null;
+                int slot = Integer.parseInt(free.group("slot"));
+                calledReady.remove(slot);
+                changed |= slots.remove(slot) != null;
                 continue;
             }
             Matcher m = busy.match(line);
@@ -187,8 +196,10 @@ public final class Forge implements Feature {
             String time = m.group("time");
             long left = Character.isDigit(time.charAt(0)) ? MiningTab.seconds(time).orElse(0) : 0;
             long readyAt = now.getEpochSecond() + left;
+            boolean restarted = left > 0 && calledReady.remove(index);
+            if (left == 0) calledReady.add(index);
             Slot old = slots.get(index);
-            if (old != null && old.item().equals(item) && (left == 0 ? old.readyAt() <= readyAt
+            if (!restarted && old != null && old.item().equals(item) && (left == 0 ? old.readyAt() <= readyAt
                     : Math.abs(old.readyAt() - readyAt) < 90)) {
                 continue; // same process; keep the finer countdown and the alerted flag
             }

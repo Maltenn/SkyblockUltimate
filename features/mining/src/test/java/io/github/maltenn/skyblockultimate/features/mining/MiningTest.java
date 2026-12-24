@@ -510,6 +510,27 @@ class MiningTest {
         assertEquals(before, harness.alerts().size());
     }
 
+    /** Bejeweled Handles take 30 seconds: the next one ends close to the last, and is still another one. */
+    @Test
+    void theSameShortItemAgainIsANewProcess() {
+        tab("Forges:\n 1) Bejeweled Handle: 30s");
+        later(30);
+        tab("Forges:\n 1) Bejeweled Handle: 1s"); // the tab list may lag behind our own clock
+        tab("Forges:\n 1) Bejeweled Handle: Ready!");
+        assertEquals(1, handles());
+        later(10);
+        tab("Forges:\n 1) Bejeweled Handle: 29s");
+        assertEquals(Optional.of("Bejeweled Handle: 29s"), values.get(Forge.SLOTS));
+        assertEquals(Optional.of(0L), values.get(Forge.READY));
+        later(29);
+        tab("Forges:\n 1) Bejeweled Handle: Ready!");
+        assertEquals(2, handles());
+    }
+
+    private long handles() {
+        return harness.alerts().stream().filter("title Bejeweled Handle ready"::equals).count();
+    }
+
     @Test
     void forgeSlotsBelongToTheirProfile() {
         String first = "Profile ID: 00000000-0000-0000-0000-000000000001";
