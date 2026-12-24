@@ -91,6 +91,13 @@ final class RouteWalker {
         }
     }
 
+    /** Heads for the stop at this index without counting anything as walked. */
+    void aim(int index) {
+        target = index;
+        candidate = -1;
+        finished = false;
+    }
+
     boolean jump(int number) {
         for (int i = 0; i < size(); i++) {
             if (route.stops().get(i).number() >= number) {

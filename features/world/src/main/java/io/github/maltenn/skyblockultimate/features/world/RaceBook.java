@@ -11,7 +11,7 @@ final class RaceBook {
         static final Best NONE = new Best(0, 0, Map.of());
 
         Best forRoute(RouteBook.Route route) {
-            return route != null && route.hashCode() == version ? this : new Best(millis, 0, Map.of());
+            return route != null && route.version() == version ? this : new Best(millis, 0, Map.of());
         }
     }
 
@@ -87,6 +87,6 @@ final class RaceBook {
             splits.clear();
             for (int i = 0; i < points.size(); i++) splits.put(i, Math.min(result.millis(), points.get(i).millis()));
         }
-        return new Best(result.millis(), route.hashCode(), Map.copyOf(splits));
+        return new Best(result.millis(), route.version(), Map.copyOf(splits));
     }
 }

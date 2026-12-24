@@ -146,7 +146,7 @@ public final class BarnClues implements Feature {
         }
         if (arrived) {
             String name = book.hint.place();
-            if (settings.get(ARRIVE_LINE)) context.service(Alerts.class).line("Treasure here · " + name, 3);
+            if (settings.get(ARRIVE_LINE)) context.service(Alerts.class).line("Treasure around here · " + name, 3);
             triggers.fire(ARRIVED, Map.of("place", name));
         }
     }

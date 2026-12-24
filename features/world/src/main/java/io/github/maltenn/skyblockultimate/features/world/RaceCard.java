@@ -35,7 +35,7 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
     private Element render(boolean details) {
         var rows = new ArrayList<Element>();
         if (layer > 0) {
-            Element current = Ui.row("Layer " + layer + "/6", area + (next.isEmpty() ? "" : " · next " + next));
+            Element current = Ui.row("Layer " + layer + "/" + DescentLayers.NAMES.size(), area + (next.isEmpty() ? "" : " · next " + next));
             rows.add(current);
         }
         if (count > 0) {

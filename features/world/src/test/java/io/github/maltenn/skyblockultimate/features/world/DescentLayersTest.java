@@ -9,14 +9,14 @@ class DescentLayersTest {
     @Test
     void followsKnownAreasOnly() {
         var layers = new DescentLayers();
-        var names = List.of("Gunpowder Mines", "Lapis Quarry", "Pigmen's Den",
-                "Slimehill", "Diamond Reserve", "Obsidian Sanctuary");
+        var names = List.of("Lapis Quarry", "Redstone Caverns", "Slimehill", "Diamond Reserve");
         for (int i = 0; i < names.size(); i++) {
             layers.update(names.get(i));
-            assertFalse(layers.update("Side area"));
+            for (String inside : List.of("Enchanted Cultgrounds", "Piglin's Den", "Slimehold", "Hidden Caverns", "", "Gunpowder Mines"))
+                assertFalse(layers.update(inside), inside);
             assertEquals(names.get(i), layers.area());
-            assertEquals(i, layers.index());
-            assertEquals(i == 5 ? "" : names.get(i + 1), layers.next());
+            assertEquals(i + 1, layers.number());
+            assertEquals(i == 3 ? "" : names.get(i + 1), layers.next());
         }
         assertTrue(layers.bottom());
     }

@@ -208,7 +208,7 @@ Source names are file stems in the snapshots above. “Same” points to the nam
 
 | Suggested ID | What it does | Mod and file | Game text or other signal | What we have today | Value | Effort | Needs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `nav-deep-caverns` | **Option** · Guide the next descent from the Gunpowder Mines when a lift destination is locked. Survey the route independently. | SH DeepCavernsGuide | Same features.mining.deepcavernsguide.notunlocked | `world.areas` lacks that unlock route | med | M | data we may not copy |
+| `nav-deep-caverns` | **Option** · Guide the next descent when a lift destination is locked. Done with the map since 0.28 (#1287). | SH DeepCavernsGuide | Same features.mining.deepcavernsguide.notunlocked | `world.areas` lacks that unlock route | med | M | data we may not copy |
 | `nav-carrolyn` | **Option** · Offer local directions to Carrolyn when hovering an item with her delivery instructions. | SH CarrolynHelper | Same garden.carrolyn.lore | `world.areas` provides general directions | low | S | a recording |
 
 ## Misc QoL

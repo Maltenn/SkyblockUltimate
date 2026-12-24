@@ -63,6 +63,7 @@ ordered waypoints > world.ordered_route
 import coleweight route > world.ordered_route
 gemstone route > world.ordered_route
 dungeon hub race > world.races
+way down deep caverns > world.races
 giant mushroom race checkpoints > world.races
 bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte

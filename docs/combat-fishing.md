@@ -5137,7 +5137,7 @@ hint and counts of unmatched hints or requests. Unknown lines alone never open
 the card. Changing island, server or profile clears both rows silently.
 
 - `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
-  gives **Gorge cave** and **Position unknown**. Each new known hint replaces the
+  gives **Gorge cave** and its distance. Each new known hint replaces the
   last one. An unanswered hint expires after 30 minutes.
 - `[NPC] Hungry Hiker: The food I want is from a cow.` gives **Steak** and
   **Carried** or **Not carried**. The reminder starts with `I asked for food that is`.
@@ -5146,18 +5146,18 @@ the card. Changing island, server or profile clears both rows silently.
   Losing the last matching item within five blocks of the conversation clears
   the row. This can mistake dropping the food for a hand-in.
 
-All 23 rows in `features/world/src/main/resources/data/world/treasure_hunter.csv`
-start with blank positions. Fill all three block coordinates together. Use
-`WIKI` for hand transcription from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter)
-(Hypixel SkyBlock Wiki contributors, CC BY-SA) or `RECORDED` for our own
-capture. SkyHanni-REPO's Farming Islands graph (checked 2026-12-24, commit `cf1cf3a7`) names people and
-areas but none of these places, so nothing was filled from it. Skyblocker's `TreasureHunter.java`
-(LGPL-3.0-or-later) has a position for all 23 hints: a possible source.
+The 23 riddles in `features/world/src/main/resources/data/world/treasure_hunter.csv` have the positions of Skyblocker's
+`TreasureHunter.java` (commit `32ed6346`, LGPL-3.0-or-later, notice beside the file), joined by the riddle's text with
+`tools/world/build_places.py`. The place names are ours. Rows of our own with source `RECORDED`, or `WIKI`
+(by hand from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter), CC BY-SA), win: the script keeps them.
+SkyHanni-REPO's Farming Islands graph (commit `cf1cf3a7`) has no treasures, but its people and areas fit: the
+animal collector's place is one block from Spaceman, the shepherd's five from Shepherd.
 
-When a position is available, a temporary waypoint, beam, label and block
+A temporary waypoint, beam, label and block
 outline appear automatically. The card shows rounded distance. Within four
-horizontal blocks, **Treasure here · Gorge cave** appears once for that example.
-The marker and row stay for another 60 seconds to allow digging.
+blocks sideways and six up or down, **Treasure around here · Gorge cave** appears once for that example.
+The marker and row stay for another 60 seconds to allow digging, then go, found or not.
+Before a riddle nothing shows.
 
 All switches under `world.barn_clues.` default on. `enabled` controls the feature,
 `card` controls the HUD, `treasure` and `hiker` control each solver, `marker`
@@ -5176,13 +5176,13 @@ only for positioned targets. The inventory check runs on request and every
 
 - Record both prefixes, optional ✆, trailing spaces and any additional hints or foods.
 - Capture the found-treasure and thank-you lines, plus the dug block for each hint.
-- Check all 23 positions and whether each NPC repeats daily, per visit or only once.
+- **None of the 23 positions is checked live by us.** Check them and whether each NPC repeats daily, per visit or only once.
 - Check Steak versus Cooked Beef, Melon Slice versus Melon, whether a hand-in
   removes exactly one item and how reliably the five-block estimate clears the row.
 
 ### Not in this run
 
-Bundled coordinates, learning from a dig, completion detection, chat rewriting,
+Learning from a dig, completion detection, chat rewriting,
 clickable waypoints, a guide line and languages beyond English remain out of scope.
 
 ## Glowing Mushrooms (`world.glowing_mushrooms`)
@@ -6614,7 +6614,7 @@ The first qualifying finish with at least six points saves a route automatically
 A faster finish replaces it only if the recorded end is close to the old end.
 Use `record = next_run` to save a complete race regardless of speed. It resets
 after saving. Recording uses spaced feet blocks and stable landings, up to 200
-points. No coordinates ship with the feature.
+points. No coordinates ship for races.
 
 Export Gunther's route with `/sbu waypoint export sbu Race Gunther @the_rift`.
 Reserved groups are `Race Gunther <n>` on `the_rift`, `Race <Name> <n>` on `dungeon_hub` and
@@ -6626,27 +6626,34 @@ The formats above work when the reserved names and order are preserved.
 
 ### Deep Caverns
 
-In Gunpowder Mines the locked Lift Operator message or a populated Lift menu
-without Obsidian Sanctuary starts the descent. There is no menu change or start
-message. Follow the current and next sidebar area even without a route, from
-Gunpowder Mines through Lapis Quarry, Pigmen's Den, Slimehill and Diamond Reserve
-to Obsidian Sanctuary. The bottom gives one line and can save the route under
-the same learning rules. Other areas retain the last layer. Returning to the top
-or spending 30 minutes without a layer change stops the guide quietly.
+The way from the `/warp deep` arrival to Rhys is built in, through the four layers since patch 0.28: Lapis Quarry,
+Redstone Caverns, Slimehill and Diamond Reserve. Small areas inside a layer (Piglin's Den, Slimehold, the Enchanted
+Cultgrounds, Hidden Caverns) leave the layer as it is.
 
-**No built-in way down, and the layers above are out of date (found 2026-12-24, #1287).** Patch 0.28 (2026-12-08)
-rebuilt the Deep Caverns: four layers from Lapis Quarry to Diamond Reserve ([guide](game/guides/mining-chapters.md)),
-no Gunpowder Mines and no Obsidian Sanctuary. SkyHanni-REPO's `DeepCavernsParkour.json` (commit `cf1cf3a7`) is still
-the way through the old map: its 92 points lie at z -21 to 66, while the same commit's `island_graphs/DEEP_CAVERNS.json` and
-NotEnoughUpdates-REPO's fairy souls put the island at z -524 to -380. It would lead through rock, so it is
-not shipped. Because `auto` and `always` both wait for the Gunpowder Mines, the descent should no longer start at all.
-A new way could come from that island graph (MIT), from the `/warp deep` arrival (-28 110 -387) to Rhys (-40 13 -411).
+- **When it shows (`descent = auto`):** the Lift Operator says his menu is locked, or the Lift menu names a layer but
+  not the Diamond Reserve. Any other menu, and mining down there, shows nothing. If the layer names in the real menu
+  look different, it stays silent. `always` starts it in the Lapis Quarry, `off` never.
+- **Where it starts:** at the nearest stop of your layer that needs no climb. The Redstone Caverns and Slimehill lifts have
+  their own way to where it meets the main one. Below the top a run keeps no best time.
+- **After a fall** past the next stop it goes on from the nearest stop at your height or lower in that layer. If all are above you, it
+  shows the one that leads out of the layer.
+- **It ends** at Rhys with one line, quietly after five minutes without a new stop or layer, and when a lift or a
+  warp takes you back to the top. One step back over a border does not end it.
+- **Your own way wins:** a saved `Deep Caverns Descent` group replaces the built-in one, and removing its points brings
+  that back. Ordinary runs no longer save one here; `record = next_run` does, for a run from the Lapis Quarry. A group
+  saved on the map before 0.28 stays saved but is not used. Best times start afresh.
+
+**Source:** `features/world/src/main/resources/data/world/deep_caverns_route.csv`, computed by `tools/world/build_places.py` from
+SkyHanni-REPO's `island_graphs/DEEP_CAVERNS.json` (MIT, commit `cf1cf3a7`): the shortest way, one-way drops respected, thinned from 75
+nodes to 52 stops at turns and height changes, no leg longer than 16.7 blocks. Its nodes lie at the mapper's eyes, so our
+blocks are two lower. The same project's `DeepCavernsParkour.json` leads through the old map and is not used.
+A few steps on it are drops with no way back, the longest 13 blocks into the Diamond Reserve.
 
 ### Settings and cost
 
 Under `world.races`, `enabled`, `hud`, `guide`, `learn` and `result_line` default on.
 `record` defaults off. `descent` defaults to `auto`, with `always` starting in
-Gunpowder Mines and `off` disabling descents. Defaults are `ahead` 3 (0–10),
+the Lapis Quarry and `off` disabling descents. Defaults are `ahead` 3 (0–10),
 `radius` 3 (1–8), `finish_radius` 6 and `spacing` 6 (both 2–16 blocks).
 Invalid `color_target` and `color_ahead` fall back to FF66FF99 and FFFFD166.
 
@@ -6669,12 +6676,13 @@ and any category text. Capture start, finish with and without personal best,
 cancel lines and time limits to replace the position guess. Confirm
 `CANCEL_RACE_ITEM` in 26.4, race and category names beyond Precursor Ruins,
 and whether finishes coincide. Check the Lift Operator text, Lift title and
-destination names, all six sidebar areas, Rhys's layer and whether stored feet
-blocks land on the platform or one block above.
+destination names (what does a locked layer look like since 0.28?), the four sidebar areas and
+whether stored feet blocks land on the platform or one block above. The built-in way down is computed and
+**not checked live by us**: every stop, the drops and both lift ways.
 
 ### Not in this run
 
-Bundled routes, shortcut boxes, category detection, skip or
+Bundled race routes, shortcut boxes, category detection, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
 ## Block outline (`world.block_outline`)

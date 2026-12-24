@@ -30,10 +30,12 @@ class BarnBookTest {
     }
 
     @Test
-    void horizontalArrivalOnceAndGracePeriod() {
+    void arrivalOnceAtTheRightHeightAndGracePeriod() {
         book.treasure(cave, now);
-        assertFalse(book.approach(Optional.of(new Vec3(4.51, 20, .5)), now));
-        assertTrue(book.approach(Optional.of(new Vec3(4.5, 20, .5)), now));
+        assertFalse(book.approach(Optional.of(new Vec3(4.51, 70, .5)), now));
+        assertFalse(book.approach(Optional.of(new Vec3(4.5, 64.4, .5)), now), "a floor below");
+        assertFalse(book.approach(Optional.of(new Vec3(4.5, 100, .5)), now), "on the plateau above");
+        assertTrue(book.approach(Optional.of(new Vec3(4.5, 64.5, .5)), now));
         assertFalse(book.approach(origin, now.plusSeconds(30)));
         assertFalse(book.expired(now.plusSeconds(59)));
         assertTrue(book.expired(now.plusSeconds(60)));

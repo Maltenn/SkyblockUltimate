@@ -40,11 +40,16 @@ class BarnCluesTest {
     private Instant now = Instant.EPOCH;
 
     private void start(boolean positioned) throws IOException {
+        // The Cave at a round place, or with nothing known about it; the other places stay as they are.
+        play(TreasureHints.csv(TreasureHintsTest.fixture(positioned ? "42,70,0,WIKI,test" : ",,,,")));
+    }
+
+    /** With null the feature as it ships. */
+    private void play(TreasureHints table) {
         var module = new GeneratedModule().modules().getFirst();
         var feature = module.features().stream().filter(f -> f.id().equals(Id.of("world.barn_clues")))
                 .findFirst().orElseThrow();
-        if (positioned) {
-            var table = TreasureHints.csv(TreasureHintsTest.fixture("42,70,0,WIKI,test"));
+        if (table != null) {
             feature = new FeatureDescriptor(feature.id(), feature.scope(), feature.rating(), feature.enabledByDefault(),
                     () -> new BarnClues(table), feature.settings());
         }
@@ -148,9 +153,32 @@ class BarnCluesTest {
         feet = new Vec3(38.5, 70.5, .5);
         game.ticks(30);
         assertEquals(4L, values.get(DISTANCE).orElseThrow());
-        assertEquals(List.of("Treasure here · Gorge cave"), lines);
+        assertEquals(List.of("Treasure around here · Gorge cave"), lines);
         assertEquals(List.of(Map.of("place", "Gorge cave")), arrivals);
         assertEquals(1, waypoints.on("farming_islands").size());
+        now = now.plusSeconds(60);
+        game.ticks(10);
+        empty();
+    }
+
+    @Test
+    void aFirstVisitWithTheBundledPlaces() {
+        play(null);
+        game.ticks(40);
+        empty();
+        chat(CAVE);
+        assertEquals("258 70 -492", values.get(TARGET).orElseThrow());
+        assertEquals(1, waypoints.on("farming_islands").size());
+        assertTrue(waypoints.savedOn("farming_islands").isEmpty());
+        assertTrue(lines.isEmpty());
+        // On the desert above the cave, then in it.
+        feet = new Vec3(258.5, 100, -491.5);
+        game.ticks(10);
+        assertTrue(lines.isEmpty() && arrivals.isEmpty());
+        feet = new Vec3(260, 70, -491.5);
+        game.ticks(20);
+        assertEquals(List.of("Treasure around here · Gorge cave"), lines);
+        // Nothing found there: the marker does not stay.
         now = now.plusSeconds(60);
         game.ticks(10);
         empty();
@@ -166,9 +194,9 @@ class BarnCluesTest {
         assertEquals(1, arrivals.size());
         assertTrue(lines.isEmpty());
         chat(BarnPatterns.HINT.examples().get(1));
-        noMarker();
-        assertTrue(values.get(DISTANCE).isEmpty());
         assertEquals("Desert ruins", values.get(PLACE).orElseThrow());
+        assertEquals("320 102 -471", values.get(TARGET).orElseThrow());
+        assertEquals(1, waypoints.on("farming_islands").size());
         settings.set(TREASURE, false);
         chat(CAVE);
         empty();

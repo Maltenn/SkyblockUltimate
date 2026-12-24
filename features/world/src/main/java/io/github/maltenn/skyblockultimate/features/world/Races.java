@@ -55,6 +55,11 @@ public final class Races implements Feature {
 
     public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
 
+    /** Without a new stop or layer for this long, the player has other plans down here. */
+    private static final long IDLE_MILLIS = 300_000;
+    /** More than anyone falls or runs between two samples: a lift or a warp. */
+    private static final int LIFTED = 20;
+
     static final ValueKey<String> NAME = ValueKey.of("world.race_name", String.class);
     static final ValueKey<Long> MILLIS = ValueKey.of("world.race_millis", Long.class);
     static final ValueKey<Long> STOP = ValueKey.of("world.race_stop", Long.class);
@@ -94,6 +99,12 @@ public final class Races implements Feature {
     private RaceBook book;
     private RaceRecorder recorder;
     private DescentLayers layers;
+    private List<DescentWay> ways = List.of();
+    private DescentWay way;
+    /** Began below the top or took a lift: the time says nothing. */
+    private boolean joined;
+    private boolean lifted;
+    private Vec3 sampled;
     private RouteBook.Route route;
     private RouteWalker walker;
     private Vec3 lastFeet;
@@ -142,7 +153,7 @@ public final class Races implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RiftRacePatterns.START, ignored -> {
             if (!westVillage()) return;
-            start("Gunther", 0, false);
+            start("Gunther", 0, null);
             triggers.fire(STARTED, Map.of("race", race, "route", route != null, "partial", false));
         }));
         context.own(chat.on(context.featureId(), RiftRacePatterns.FINISH, this::riftFinish));
@@ -156,9 +167,10 @@ public final class Races implements Feature {
                 ignored -> lift()));
         // Opening sends an empty snapshot first. Only inspect populated contents.
         context.on(MenuChanged.class, event -> event.menu().ifPresent(menu -> {
-            // MenuItem names are already colour-stripped. SkyHanni DeepCavernsGuide.kt.
-            if (caverns() && menu.type().equals("lift") && !menu.items().isEmpty()
-                    && menu.item(DescentLayers.NAMES.getLast()).isEmpty()) lift();
+            // MenuItem names are already colour-stripped. SkyHanni DeepCavernsGuide.kt reads a missing last layer as
+            // locked. One layer by name must be there: since 0.28 the Lift Operator has a chapter menu too.
+            if (caverns() && menu.type().equals("lift") && menu.item(DescentLayers.NAMES.getLast()).isEmpty()
+                    && DescentLayers.NAMES.stream().anyMatch(layer -> menu.item(layer).isPresent())) lift();
         }));
         context.own(waypoints.onChange(() -> {
             if (active() && !saving) reload();
@@ -215,7 +227,7 @@ public final class Races implements Feature {
         String next = values.get(SkyblockValues.RACE).orElse(null);
         if (next == null) return;
         if (!active() || !next.equals(race) || time < timer) {
-            start(next, time, false);
+            start(next, time, null);
             triggers.fire(STARTED, Map.of("race", race, "route", route != null, "partial", book.partial()));
         } else {
             if (waiting != null) waiting.close();
@@ -251,7 +263,21 @@ public final class Races implements Feature {
     }
 
     private void lift() {
-        if (caverns() && book == null && settings.get(DESCENT).equals("auto") && atTop()) start("Deep Caverns", 0, true);
+        if (!caverns() || book != null || !settings.get(DESCENT).equals("auto")) return;
+        int at = DescentLayers.NAMES.indexOf(values.get(SkyblockValues.AREA).orElse(""));
+        Vec3 feet = feet();
+        // A lift may stand in a small area inside its layer.
+        if (at < 0 && feet != null && !DescentWay.BUNDLED.isEmpty()) {
+            var join = DescentWay.join(DescentWay.BUNDLED, feet, 0);
+            at = join.way().layer(join.stop()) - 1;
+        }
+        if (at >= 0 && at < DescentLayers.NAMES.size() - 1) descend(at);
+    }
+
+    private void descend(int layer) {
+        var descent = new DescentLayers();
+        descent.update(DescentLayers.NAMES.get(layer));
+        start("Deep Caverns", 0, descent);
     }
 
     private boolean atTop() {
@@ -260,15 +286,23 @@ public final class Races implements Feature {
 
     private void updateLayer() {
         if (!caverns()) return;
-        if (book == null && settings.get(DESCENT).equals("always") && atTop()) start("Deep Caverns", 0, true);
+        if (book == null && settings.get(DESCENT).equals("always") && atTop()) descend(0);
         if (!active() || layers == null || !layers.update(values.get(SkyblockValues.AREA).orElse(""))) return;
         layerAt = clock.millis();
-        if (layers.index() == 0) reset();
-        else if (layers.bottom()) {
-            timer = elapsed();
-            lastFeet = feet();
-            finish(true);
-        } else publish();
+        // One step back over the border is not giving up, a lift or a warp to the top is.
+        if (layers.index() == 0 && (lifted || walker == null)) reset();
+        else if (layers.bottom() && walker == null) arrive();
+        else {
+            if (walker != null && way.layer(walker.target()) != 0
+                    && way.layer(walker.target()) != layers.number()) aim();
+            publish();
+        }
+    }
+
+    private void arrive() {
+        timer = elapsed();
+        lastFeet = feet();
+        finish(true);
     }
 
     static String group(String name) {
@@ -280,14 +314,16 @@ public final class Races implements Feature {
         return result;
     }
 
-    private void start(String next, long time, boolean descent) {
+    private void start(String next, long time, DescentLayers descent) {
         reset();
         race = next;
         gunther = westVillage();
-        historyKey = gunther ? "the_rift." + race : race;
+        // Times from the map before patch 0.28 were saved under the plain name.
+        historyKey = gunther ? "the_rift." + race : descent != null ? "deep_caverns." + race : race;
         runs.merge(historyKey, 1, Integer::sum);
-        group = descent ? "Deep Caverns Descent" : group(next);
-        if (descent) layers = new DescentLayers();
+        group = descent != null ? DescentWay.NAME : group(next);
+        layers = descent;
+        joined = descent != null && descent.index() > 0;
         timer = time;
         layerAt = barAt = clock.millis();
         lastFeet = feet();
@@ -302,7 +338,7 @@ public final class Races implements Feature {
 
     private void record() {
         if (!active() || waiting != null) return;
-        if (layers != null && clock.millis() - layerAt >= 1800000) {
+        if (layers != null && clock.millis() - layerAt >= IDLE_MILLIS) {
             reset();
             return;
         }
@@ -312,7 +348,7 @@ public final class Races implements Feature {
         if (layers != null || gunther) publish();
     }
 
-    private boolean force() { return layers == null && settings.get(RECORD).equals("next_run"); }
+    private boolean force() { return !joined && settings.get(RECORD).equals("next_run"); }
 
     private String island() { return gunther ? "the_rift" : layers == null ? "dungeon_hub" : "deep_caverns"; }
 
@@ -325,27 +361,73 @@ public final class Races implements Feature {
     }
 
     private void reload() {
-        var next = find();
+        if (layers == null) {
+            use(find(), 0);
+            return;
+        }
+        var next = DescentWay.of(find());
+        if (source != null && next.equals(ways)) return;
+        ways = next;
+        aim();
+    }
+
+    /** Down here the way starts where the player is. */
+    private void aim() {
+        Vec3 feet = feet();
+        if (ways.isEmpty()) {
+            use(null, 0);
+            return;
+        }
+        var join = feet == null ? new DescentWay.Join(ways.getFirst(), 0) : DescentWay.join(ways, feet, layers.number());
+        way = join.way();
+        use(way.route(), join.stop());
+        if (walker.target() == join.stop()) return;
+        walker.aim(join.stop());
+        draw();
+        publish();
+    }
+
+    private void use(RouteBook.Route next, int from) {
         if (source != null && Objects.equals(next, route)) return;
         if (sampling != null) sampling.close();
         route = next;
         book.routeChanged(history.read(historyKey, route));
-        source = route != null && Objects.equals(learned.get(historyKey), route.hashCode()) ? "learned" : "imported";
+        source = route != null && Objects.equals(learned.get(historyKey), route.version()) ? "learned"
+                : builtIn() ? "built in" : "imported";
         walker = route == null ? null : new RouteWalker(route, rules());
+        if (from > 0) walker.aim(from);
         sampling = walker == null ? null : context.scheduler().every(2, this::sample);
         draw();
         publish();
     }
+
+    private boolean builtIn() { return way != null && DescentWay.BUNDLED.contains(way); }
 
     private void sample() {
         if (!active() || waiting != null || walker.finished()) return;
         Vec3 feet = feet();
         if (feet == null) return;
         long now = clock.millis();
+        if (layers != null) {
+            if (sampled != null && sampled.distanceTo(feet) > LIFTED) lifted = joined = true;
+            sampled = feet;
+        }
         var outcome = walker.sample(feet, now);
-        if (outcome == RouteWalker.Outcome.NONE && ++samples % 5 == 0) outcome = walker.resync(feet, now);
+        if (outcome == RouteWalker.Outcome.NONE && ++samples % 5 == 0) {
+            outcome = walker.resync(feet, now);
+            // Fell past the next stop: go on from here instead of climbing back to it.
+            if (outcome == RouteWalker.Outcome.NONE && layers != null
+                    && route.stops().get(walker.target()).waypoint().y() + 1 - feet.y() > 4) aim();
+        }
         if (outcome == RouteWalker.Outcome.NONE) return;
-        book.split(walker.behind(), elapsed());
+        if (!joined) book.split(walker.behind(), elapsed());
+        if (layers != null) {
+            layerAt = now;
+            if (walker.finished()) {
+                arrive();
+                return;
+            }
+        }
         draw();
         publish();
     }
@@ -375,8 +457,10 @@ public final class Races implements Feature {
     private void finish(boolean complete) {
         recorder.sample(lastFeet, timer, settings.get(SPACING));
         var points = recorder.points();
-        var result = complete ? book.finish(timer, route, points, settings.get(FINISH_RADIUS),
-                settings.get(LEARN), force()) : book.cancel(timer);
+        // The built-in way is better than one stroll with detours: only an asked-for recording replaces it.
+        var result = !complete ? book.cancel(timer)
+                : joined ? new RaceBook.Result(true, timer, false, 0, false)
+                : book.finish(timer, route, points, settings.get(FINISH_RADIUS), settings.get(LEARN) && !builtIn(), force());
         if (!result.finished()) {
             triggers.fire(ENDED, Map.of("race", race, "millis", timer));
             reset();
@@ -417,7 +501,7 @@ public final class Races implements Feature {
                 waypoints.put(island(), new Waypoint(group + " " + ++number, block.x(), block.y(), block.z(), color));
             }
             route = find();
-            learned.put(historyKey, route.hashCode());
+            learned.put(historyKey, route.version());
             source = "learned";
             walker = null;
         } finally {
@@ -447,12 +531,12 @@ public final class Races implements Feature {
         if (book.delta() == null) delta.clear();
         else delta.set(book.delta());
         if (layers != null) {
-            layer.set((long) layers.index() + 1);
+            layer.set((long) layers.number());
             area.set(layers.area());
         }
         if (!settings.get(HUD)) card.clear();
         else card.set(new RaceCard(race, time, target, count, pb, book.delta(),
-                layers == null ? 0 : layers.index() + 1, layers == null ? "" : layers.area(),
+                layers == null ? 0 : layers.number(), layers == null ? "" : layers.area(),
                 layers == null ? "" : layers.next(), expiry == null && !book.partial()
                         && (force() || count == 0 && settings.get(LEARN)),
                 runs.get(historyKey), book.previous().splits().size(), source));
@@ -475,6 +559,10 @@ public final class Races implements Feature {
         recorder = null;
         walker = null;
         layers = null;
+        ways = List.of();
+        way = null;
+        joined = lifted = false;
+        sampled = null;
         route = null;
         source = null;
         shapes.set(List.of());

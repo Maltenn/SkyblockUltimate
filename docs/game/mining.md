@@ -9,7 +9,7 @@
 Mining is a gathering skill (max level 60) built around two systems: a custom block-breaking system on "Mining Islands" (stats Mining Speed and Breaking Power replace vanilla tool speed), and the Heart of the Mountain (HotM) skill tree, which is fed by three powders. Progression, in order:
 
 1. Coal Mine, Gold Mine (Mining 1), Deep Caverns (Mining 5): vanilla-style ores, early gear.
-2. Dwarven Mines (Mining 12 + Rhys' quest in the Obsidian Sanctuary): Mithril, Titanium, commissions, events, the Forge (HotM 2), Mithril Powder.
+2. Dwarven Mines (since 0.28 after Deep Caverns Chapter IV, talk to Rhys in the Diamond Reserve; before that Mining 12 and his quest): Mithril, Titanium, commissions, events, the Forge (HotM 2), Mithril Powder.
 3. Crystal Hollows (HotM 4): gemstones, Gemstone Powder, treasure chests, Crystal Nucleus runs, Perfect Gemstone forging.
 4. Dwarven Base Camp and Glacite Tunnels (HotM 7): Glacite, Umber, Tungsten, Glacite Powder, cold mechanic, Glacite Mineshafts (instanced), Frozen Corpses, fossils.
 
@@ -59,7 +59,7 @@ Current state (Dec 2026): the HotM tree was fully reworked in 0.20.6 (Peak of th
 - Mining Wisdom raises Mining XP; Cold Resistance, Heat Resistance are stats for the two environmental hazards below.
 
 ### Heart of the Mountain (current tree, post-0.20.6 rework)
-Unlock: Rhys' quest in the Obsidian Sanctuary (15 of any enchanted ore). Open via SkyBlock Menu, the Mining skill menu, or `/hotm` (also inside Dwarven Mines/Crystal Hollows). Tier XP: T1 0; T2 3,000; T3 12,000; T4 37,000; T5 97,000; T6 197,000; T7 347,000; T8 557,000; T9 847,000; T10 1,247,000 (cumulative; per-tier 3k, 9k, 25k, 60k, 100k, 150k, 210k, 290k, 400k). Each tier also gives SkyBlock XP (e.g. T4 75, T5 90, T7 130).
+Unlock: before 0.28 Rhys' quest (15 of any enchanted ore), now with the Dwarven Mines ([guide](guides/mining-chapters.md)). Open via SkyBlock Menu, the Mining skill menu, or `/hotm` (also inside Dwarven Mines/Crystal Hollows). Tier XP: T1 0; T2 3,000; T3 12,000; T4 37,000; T5 97,000; T6 197,000; T7 347,000; T8 557,000; T9 847,000; T10 1,247,000 (cumulative; per-tier 3k, 9k, 25k, 60k, 100k, 150k, 210k, 290k, 400k). Each tier also gives SkyBlock XP (e.g. T4 75, T5 90, T7 130).
 
 HotM XP sources: commissions (Dwarven Mines 100 at tier 1, 200 at tier 2, 400 from tier 3; Crystal Hollows 400; Glacite Tunnels 750), events, Crystal Nucleus runs (800). First 4 commissions each day give +900 HotM XP while tier < 10; at tier 10 they give powder instead (+1,600 Mithril, +3,200 Gemstone or +4,000 Glacite). Commissions reset at midnight server time (ET).
 
