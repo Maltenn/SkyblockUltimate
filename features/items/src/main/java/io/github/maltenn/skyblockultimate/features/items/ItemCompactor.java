@@ -44,6 +44,7 @@ public final class ItemCompactor implements Feature {
     private ValuePublisher<String> deletor;
     private ValuePublisher<CompactorCard.Contents> card;
     private Subscription marks;
+    private boolean profileKnown;
 
     @Override
     public void activate(FeatureContext context) {
@@ -56,7 +57,13 @@ public final class ItemCompactor implements Feature {
         listed = context.own(values.publish(LISTED));
         deletor = context.own(values.publish(DELETOR));
         card = context.own(values.publish(CARD));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, next -> {
+            // After a warp the id arrives after the inventory, and the next snapshot only comes with a change.
+            boolean switched = profileKnown;
+            profileKnown = next.isPresent();
+            if (switched) reset();
+        }));
         context.on(InventorySnapshot.class, this::inventory);
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this::tooltip));
         refreshMarks(context, settings.get(SLOT_MARK));

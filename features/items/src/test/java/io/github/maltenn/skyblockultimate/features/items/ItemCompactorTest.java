@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -116,6 +117,19 @@ class ItemCompactorTest {
         var stack = item(compactor.id(), fields.toString());
         assertEquals("+2 more", lines(stack).getLast().text());
         assertEquals("Drop 7", game.services().tooltips().lines(stack, true).getLast().text());
+    }
+
+    /** The profile id arrives seconds after the inventory, and no new snapshot follows it. */
+    @Test
+    void inventoryReadBeforeTheProfileIdStays() {
+        carry(Map.of(0, device("1")));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000001"), false));
+        assertEquals(1L, game.session().values().get(CARRIED).orElseThrow());
+        assertEquals("Personal Deletor removes this when picked up", lines(coal).getFirst().text());
+        assertTrue(game.services().slotOverlays()
+                .playerSlotDecoration(0, Optional.of(device("1")), SlotSurface.HOTBAR).isPresent());
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        assertTrue(game.session().values().get(CARRIED).isEmpty());
     }
 
     @Test
