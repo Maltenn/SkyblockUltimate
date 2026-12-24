@@ -150,7 +150,7 @@ class PickobulusTest {
         chat(USED);
         chat(RESULT);
         var expected = new PickobulusCard(2, List.of(new PickobulusModel.Material("Hard Stone", 2)),
-                null, 0, new PickobulusCard.Pair(2, 38));
+                null, 0, 0, new PickobulusCard.Pair(2, 38));
         for (var target : snapshot) {
             aim = target;
             game.ticks(2);

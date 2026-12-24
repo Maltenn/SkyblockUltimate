@@ -2219,6 +2219,8 @@ mining.mineshaft_corpses_looted	Corpses looted
 mining.mineshaft_corpses_total	All corpses
 mining.mineshaft_elapsed	Seconds inside the Mineshaft
 mining.mineshaft_exit_distance	Distance to the exit in blocks
+mining.mineshaft_kind	Kind of this Mineshaft
+mining.mineshaft_kind_since	Mineshafts since the last one of this kind
 mining.mineshaft_pity	Pity points
 mining.mineshaft_pity_age	Seconds since the pity was read
 mining.mineshaft_pity_direction	Pity goes up or down
@@ -3747,6 +3749,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.mineshaft_cave_in	A Mineshaft closes soon or has closed
 !mining.mineshaft_corpse_found	A corpse is found in a Mineshaft
 !mining.mineshaft_corpses_complete	All corpses of a Mineshaft are looted
+!mining.mineshaft_entered	You enter a Mineshaft
 !mining.mineshaft_left	You leave a Mineshaft
 !mining.mineshaft_pity	You get closer to a sure Mineshaft
 !mining.mineshaft_portal_closing	The way into a Mineshaft closes soon
@@ -3761,6 +3764,7 @@ zealots.since_eye	Zealots since the last eye
 !mining.muncher_reset	The Fossil Muncher wants a new fossil
 !mining.muncher_unknown	The Fossil Muncher's riddle is not known
 !mining.nucleus_completed	You finish a Crystal Nucleus run
+!mining.nucleus_profit_bal	Bal drops a pet or a shard
 !mining.nucleus_profit_run	The profit of a Nucleus run is counted
 !mining.nucleus_profit_valuable	The Nucleus gives something valuable
 !mining.nucleus_ready	You have placed all five crystals

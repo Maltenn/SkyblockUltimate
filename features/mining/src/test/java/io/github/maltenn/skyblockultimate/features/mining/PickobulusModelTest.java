@@ -61,4 +61,12 @@ class PickobulusModelTest {
         assertNull(outside.pity());
         assertEquals(7, outside.blocks());
     }
+
+    @Test
+    void mithrilPowderFollowsTheKindOfMithril() {
+        var ids = Map.of("minecraft:gray_wool", 2, "minecraft:prismarine", 3, "minecraft:light_blue_wool", 1);
+        assertEquals(16, PickobulusModel.at("mining_3", "Royal Mines").estimate(visible(ids), DEFAULT).powder());
+        // Grey wool is rock in the Hollows.
+        assertEquals(14, PickobulusModel.at("crystal_hollows", "Mithril Deposits").estimate(visible(ids), DEFAULT).powder());
+    }
 }

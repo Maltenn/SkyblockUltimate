@@ -352,4 +352,22 @@ class FossilSolverTest {
         nothing();
         assertEquals(List.of(), lost);
     }
+
+    private String tooltip(int slot) {
+        var menu = replay.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return replay.services().tooltips().menuLines(menu, menu.item(slot).orElseThrow()).stream()
+                .map(line -> line.line().text()).filter(text -> text.contains("ossil")).findFirst().orElse("");
+    }
+
+    @Test
+    void everyTileTellsItsChance() {
+        open("Fossil Excavator");
+        long first = Long.lowestOneBit(place);
+        show(first, 17);
+        assertEquals("", tooltip(Long.numberOfTrailingZeros(first)), "it is already dug");
+        assertTrue(tooltip(best()).endsWith("% fossil"), tooltip(best()));
+        assertEquals("No fossil here", tooltip(53));
+        replay.kernel().services().get(Settings.class).set(FossilSolver.TILE_CHANCE, false);
+        assertEquals("", tooltip(best()));
+    }
 }
