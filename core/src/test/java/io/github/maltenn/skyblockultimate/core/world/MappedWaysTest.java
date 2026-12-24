@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Avoided;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Ground;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Trail;
@@ -250,6 +251,50 @@ class MappedWaysTest {
         for (int i = 2; i < route.ground().size(); i++) if (route.ground().get(i) != route.ground().get(i - 1)) changes++;
         assertEquals(1, changes, "" + route.ground());
         assertTrue(route.ground().get(1) == first && route.ground().getLast() == then, "" + route.ground());
+    }
+
+    /** From the player to the target, against a place to avoid. */
+    private void keepsOut(Route route, Avoided place) {
+        assertFalse(route.isEmpty(), "no way around " + place);
+        var line = new ArrayList<>(route.points());
+        line.addFirst(feet);
+        line.add(route.target());
+        for (int i = 1; i < line.size(); i++) {
+            Vec3 a = line.get(i - 1), b = line.get(i);
+            for (int s = 0; s <= 100; s++) {
+                Vec3 p = a.add((b.x() - a.x()) * s / 100, (b.y() - a.y()) * s / 100, (b.z() - a.z()) * s / 100);
+                assertTrue(p.distanceTo(place.middle()) > place.radius() - 0.05, a + " to " + b);
+            }
+        }
+    }
+
+    @Test
+    void mappedGroundLeadsAroundAPlaceOnOwnGround() {
+        teleport(HUB);
+        Route before = book.trail().to(feet, FARMING_PAD);
+        for (Vec3 p : before.points()) walk(p);
+        teleport(HUB);
+        var trail = book.trail();
+        assertTrue(all(trail.to(feet, FARMING_PAD), Ground.WALKED));
+        Vec3 on = before.points().get(before.points().size() / 2);
+        var place = new Avoided(on.add(0.4, 0, 0.4), 3);
+        trail.avoid(List.of(place));
+        Route around = trail.to(feet, FARMING_PAD);
+        keepsOut(around, place);
+        assertTrue(around.ground().contains(Ground.WALKED) && around.ground().contains(Ground.MAPPED), "" + around.ground());
+        assertTrue(length(around) > length(before));
+        assertSame(around, trail.to(feet, FARMING_PAD));
+        assertTrue(all(book.trail().to(feet, FARMING_PAD), Ground.WALKED), "every other trail goes on as before");
+        for (int i = 0; i < 2000 && !around.isEmpty(); i++) {
+            keepsOut(around, place);
+            walk(around.points().get(ahead(around)));
+            around = trail.to(feet, FARMING_PAD);
+        }
+        assertTrue(feet.distanceTo(FARMING_PAD) < 4, "stopped at " + feet);
+        // All round the target: no way.
+        teleport(HUB);
+        trail.avoid(List.of(new Avoided(FARMING_PAD, 6)));
+        assertSame(Route.NONE, trail.to(feet, FARMING_PAD));
     }
 
     @Test
@@ -562,6 +607,41 @@ class MappedWaysTest {
         double each = (System.nanoTime() - start) / 100 / 1e6;
         System.out.println("way over the Crimson Isle and 6000 walked places: " + each + " ms");
         assertTrue(each < 25, each + " ms");
+    }
+
+    /** Nothing in the way: a search that tries every step ends as the ordinary one. Something in the way: never through it. */
+    @Test
+    void avoidingFindsTheSameWayOrOneAround() throws IOException {
+        var open = new Footing() {
+            @Override public boolean read(Step into) { return false; }
+            @Override public boolean walkable(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+            @Override public boolean blocked(double ax, double ay, double az, double bx, double by, double bz) { return false; }
+        };
+        var random = new java.util.Random(1312);
+        var ways = MappedWays.load("crimson_isle");
+        var graph = new WalkGraph();
+        var ground = new MappedGround(ways, new BitSet());
+        var search = new WalkSearch();
+        var far = new WalkAvoid(List.of(new Avoided(new Vec3(5000, 0, 5000), 3)));
+        int around = 0, none = 0;
+        for (int i = 0; i < 300; i++) {
+            Vec3 from = beside(ways, random), to = beside(ways, random);
+            WalkWay plain = search.find(graph, -1, false, ground, open, from, to.x(), to.y(), to.z());
+            WalkWay same = search.find(graph, -1, false, ground, open, from, to.x(), to.y(), to.z(), far);
+            assertEquals(plain == null ? null : plain.points.getLast(), same == null ? null : same.points.getLast());
+            if (plain == null || plain.size() < 5) continue;
+            Vec3 on = plain.points.get(plain.size() / 2);
+            var place = new Avoided(on, 3);
+            if (from.distanceTo(on) < 3) continue;
+            feet = from;
+            WalkWay other = search.find(graph, -1, false, ground, open, from, to.x(), to.y(), to.z(), new WalkAvoid(List.of(place)));
+            if (other == null) none++;
+            else {
+                around++;
+                keepsOut(new Route(other.points, true, to, other.ground), place);
+            }
+        }
+        assertTrue(around > 100 && none > 0, around + " around, " + none + " without");
     }
 
     /** A search ends early once its answer is settled: always the way that a search of the whole island finds. */

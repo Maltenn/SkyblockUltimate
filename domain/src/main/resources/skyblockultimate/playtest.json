@@ -7972,6 +7972,7 @@
             "Open the Rescue menu for your rescue quest",
             "Talk to the Rescue Recruiter",
             "Follow the beam to the Undercover Agent",
+            "Follow the line to the start",
             "Do the rescue, get caught once",
             "Finish the rescue"
           ],
@@ -7980,6 +7981,8 @@
             "Card shows the tier and the stop",
             "Capture sends the guide back to stop 1",
             "Beam at the start, stops lead to the hostage",
+            "Line to the start: did a guard catch you on it?",
+            "Line comes back after the capture",
             "Barbarian S: note which layout fits",
             "Mage S: route saved line after the finish",
             "Note the Rescue menu slot and tier symbol",

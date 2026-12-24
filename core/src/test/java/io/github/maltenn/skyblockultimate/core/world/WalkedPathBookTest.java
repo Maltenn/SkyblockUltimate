@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Avoided;
 import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
@@ -212,6 +213,116 @@ class WalkedPathBookTest {
         assertEquals(new Vec3(0, 70, -8), rest.to());
         assertEquals(0x557aa2f7, rest.argb());
         assertTrue(rest.throughWalls());
+    }
+
+    private static double nearest(Vec3 from, Vec3 to, Vec3 middle) {
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i <= 200; i++) {
+            double t = i / 200.0;
+            least = Math.min(least, middle.distanceTo(from.add((to.x() - from.x()) * t, (to.y() - from.y()) * t, (to.z() - from.z()) * t)));
+        }
+        return least;
+    }
+
+    /** From the player over every point to the target, nothing nearer to the middle than this. */
+    private void keepsOut(Route route, Vec3 middle, double radius) {
+        assertFalse(route.isEmpty());
+        Vec3 from = feet();
+        for (Vec3 to : route.points()) {
+            assertTrue(nearest(from, to, middle) > radius - 0.05, from + " to " + to);
+            from = to;
+        }
+        assertTrue(nearest(from, route.target(), middle) > radius - 0.05, "the last stretch");
+    }
+
+    /** A straight stretch of own ground from 0 to 40, and a longer one round it by z = 12. */
+    private void twoWays() {
+        teleport(0, 70, 0);
+        walk(40, 0);
+        walk(40, 12);
+        walk(0, 12);
+        walk(0, 0);
+        walk(1, 0);
+    }
+
+    @Test
+    void oneTrailKeepsOutAndAnotherToTheSameTargetDoesNot() {
+        twoWays();
+        var target = new Vec3(40, 70, 0);
+        // Smaller than one step: both ends of the step lie outside.
+        var small = new Avoided(new Vec3(20.4, 70, 0.3), 0.6);
+        var round = book.trail();
+        var straight = book.trail();
+        round.avoid(List.of(small));
+        for (int i = 0; i < 3; i++) {
+            keepsOut(round.to(feet(), target), small.middle(), small.radius());
+            assertTrue(open(round.to(feet(), target)) > 55);
+            assertTrue(open(straight.to(feet(), target)) < 45);
+        }
+        Route same = round.to(feet(), target);
+        round.avoid(List.of(new Avoided(new Vec3(20.4, 70, 0.3), 0.6)));
+        assertSame(same, round.to(feet(), target), "the same places are no news");
+        round.avoid(List.of(new Avoided(new Vec3(20, 70, 12), 3)));
+        assertTrue(open(round.to(feet(), target)) < 45, "another place, another way");
+        round.avoid(List.of(small, new Avoided(new Vec3(20, 70, 12), 3)));
+        assertSame(Route.NONE, round.to(feet(), target), "none around: no way, not one through");
+        round.avoid(List.of());
+        assertTrue(open(round.to(feet(), target)) < 45);
+        assertThrows(IllegalArgumentException.class, () -> new Avoided(target, 0));
+    }
+
+    @Test
+    void walkedToTheEndItNeverComesBackThroughThePlace() {
+        twoWays();
+        var target = new Vec3(40, 70, 0);
+        var middle = new Vec3(20, 70, 6);
+        // Reaches almost to both ways: beside the line, the straight stretch to it could cut through.
+        var trail = book.trail();
+        trail.avoid(List.of(new Avoided(middle, 5.5), new Avoided(new Vec3(30, 70, 0), 1)));
+        int asked = 0;
+        for (Route route = trail.to(feet(), target); !route.isEmpty() && asked < 400; route = trail.to(feet(), target), asked++) {
+            keepsOut(route, middle, 5.5);
+            Vec3 next = route.points().stream().filter(p -> p.distanceTo(feet()) > 0.3).findFirst().orElse(target);
+            double away = next.distanceTo(feet());
+            walk(x + (next.x() - x) * Math.min(1, 1 / away), z + (next.z() - z) * Math.min(1, 1 / away));
+        }
+        assertTrue(feet().distanceTo(target) < 4, "ended at " + feet());
+        // Off the way on the far side of the place, the line does not point through it.
+        teleport(20, 70, 12);
+        assertFalse(trail.to(feet(), target).isEmpty());
+        for (double off = 11.8; off > 11.5; off -= 0.1) walk(20, off);
+        keepsOut(trail.to(feet(), target), middle, 5.5);
+        placed = true;
+        tick(20, 70, 0.2, Kind.CARRIED);
+        for (int i = 0; i < 12; i++) {
+            Route route = trail.to(feet(), target);
+            if (!route.isEmpty()) keepsOut(route, middle, 5.5);
+            tick(20, 70, 0.2, Kind.CARRIED);
+        }
+        keepsOut(trail.to(feet(), target), middle, 5.5);
+    }
+
+    @Test
+    void insideAPlaceTheWayLeadsOutAndNotBackIn() {
+        twoWays();
+        var place = new Avoided(new Vec3(20, 70, 0), 3);
+        var trail = book.trail();
+        trail.avoid(List.of(place));
+        teleport(18.5, 70, 0);
+        Route out = trail.to(feet(), new Vec3(40, 70, 0));
+        assertFalse(out.isEmpty());
+        assertTrue(open(out) > 60, "out the way they came, then round: " + out);
+        boolean left = false;
+        Vec3 from = feet();
+        for (Vec3 to : out.points()) {
+            assertTrue(nearest(from, to, place.middle()) > (left ? 2.95 : 0.45));
+            left |= to.distanceTo(place.middle()) > 3;
+            from = to;
+        }
+        assertTrue(left);
+        // A target inside has no way to it.
+        teleport(0, 70, 0);
+        assertSame(Route.NONE, trail.to(feet(), new Vec3(19, 70, 0)));
     }
 
     @Test

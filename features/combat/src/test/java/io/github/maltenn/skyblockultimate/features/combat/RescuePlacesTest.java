@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Test;
 
 class RescuePlacesTest {
     @Test void wiki() {
-        assertEquals(4, RescuePlaces.ALL.size());
+        assertEquals(8, RescuePlaces.ALL.size());
+        assertEquals(4, RescuePlaces.guards("barbarian").size());
+        assertEquals(java.util.List.of(), RescuePlaces.guards("mage"), "none is known");
         assertEquals(2, RescuePlaces.ALL.stream().filter(p -> p.kind().equals("recruiter")).count());
         assertEquals(2, RescuePlaces.ALL.stream().filter(p -> p.kind().equals("agent")).count());
         assertEquals("Cathedral", RescuePlaces.agent("barbarian").place());

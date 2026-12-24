@@ -29,6 +29,10 @@ final class WalkSearch {
     boolean whole;
     private final MappedWays.Near near = new MappedWays.Near(), goal = new MappedWays.Near();
     private final double[] price = new double[4];
+    /** Whether the mapped step beside the target may be walked from its beginning, or from its end, up to there. */
+    private final boolean[] forth = new boolean[4], back = new boolean[4];
+    /** Places to keep out of, or null. Never looked at per step of an ordinary search: that has its own loop. */
+    private WalkAvoid avoid;
 
     /**
      * @param own the walked place to begin at, or -1
@@ -39,13 +43,27 @@ final class WalkSearch {
      */
     WalkWay find(WalkGraph graph, int own, boolean joined, MappedGround mapped, Footing footing, Vec3 feet,
             double x, double y, double z) {
+        return find(graph, own, joined, mapped, footing, feet, x, y, z, null);
+    }
+
+    /** @param avoid places that no part of the way may pass through, or null */
+    WalkWay find(WalkGraph graph, int own, boolean joined, MappedGround mapped, Footing footing, Vec3 feet,
+            double x, double y, double z, WalkAvoid avoid) {
         int walked = graph.size(), size = clear(graph, mapped);
+        this.avoid = avoid;
+        if (avoid != null) {
+            avoid.stand(feet);
+            if (own >= 0 && !avoid.open(feet, at(graph, own))) own = -1;
+        }
         double ownGap = own < 0 || joined ? 0 : graph.distance(own, feet.x(), feet.y(), feet.z());
         begin(graph, own, ownGap, mapped, footing, feet);
         // The target may lie beside a long mapped step, far from both its ends.
         goal.count = 0;
         if (mapped != null) mapped.ways.near(x, y, z, THERE, THERE, goal);
-        double nearest = spread(graph, mapped, walked, x, y, z, whole ? Double.NEGATIVE_INFINITY : closest(graph, mapped, size, x, y, z));
+        if (avoid != null) keepEnds(mapped, x, y, z);
+        sides(mapped);
+        double nearest = avoid != null ? spreadAround(graph, mapped, walked, size, x, y, z)
+                : spread(graph, mapped, walked, x, y, z, whole ? Double.NEGATIVE_INFINITY : closest(graph, mapped, size, x, y, z));
 
         for (int i = 0; i < goal.count; i++) {
             if (arrival(mapped, i, walked) < Double.POSITIVE_INFINITY) nearest = Math.min(nearest, left(mapped, i, y));
@@ -57,7 +75,8 @@ final class WalkSearch {
         for (int n = 0; n < size; n++) {
             if (cost[n] == Double.POSITIVE_INFINITY) continue;
             double left = distance(graph, mapped, walked, n, x, y, z);
-            if (left <= (n < walked ? ownThere : there) && cost[n] + left < best) {
+            if (left <= (n < walked ? ownThere : there) && cost[n] + left < best
+                    && (avoid == null || ends(place(graph, mapped, walked, n), x, y, z))) {
                 best = cost[n] + left;
                 end = n;
             }
@@ -71,6 +90,79 @@ final class WalkSearch {
         }
         if (end < 0 && onto < 0) return null;
         return build(graph, mapped, walked, feet, own, ownGap, end, onto, x, y, z);
+    }
+
+    /** Whether the last stretch, which nobody knows, keeps out too. */
+    private boolean ends(Vec3 last, double x, double y, double z) {
+        return avoid.open(last, new Vec3(x, Double.isNaN(y) ? last.y() + 1 : y, z));
+    }
+
+    /** Leaves out the steps beside the target from which the last stretch would lead through a place to avoid. */
+    private void keepEnds(MappedGround mapped, double x, double y, double z) {
+        int kept = 0;
+        for (int i = 0; i < goal.count; i++) {
+            if (!ends(on(mapped.ways, goal.step[i], goal.along[i]), x, y, z)) continue;
+            goal.step[kept] = goal.step[i];
+            goal.along[kept] = goal.along[i];
+            goal.beside[kept++] = goal.beside[i];
+        }
+        goal.count = kept;
+    }
+
+    private void sides(MappedGround mapped) {
+        for (int i = 0; i < goal.count; i++) {
+            int step = goal.step[i];
+            double t = goal.along[i];
+            forth[i] = mapped.open(step) && (avoid == null || open(mapped.ways, step, 0, t));
+            back[i] = mapped.open(mapped.ways.twin(step)) && (avoid == null || open(mapped.ways, step, 1, t));
+        }
+    }
+
+    /** Part of a mapped step, from one point along it to another. */
+    private boolean open(MappedWays ways, int step, double from, double to) {
+        return avoid.open(ways.x(step, from), ways.y(step, from), ways.z(step, from), ways.x(step, to), ways.y(step, to), ways.z(step, to));
+    }
+
+    /** As {@link #spread}, but it tries every step against the places to avoid and visits all that is left. */
+    private double spreadAround(WalkGraph graph, MappedGround mapped, int walked, int size, double x, double y, double z) {
+        while (queued > 0) {
+            int node = pop();
+            double here = cost[node];
+            Vec3 at = place(graph, mapped, walked, node);
+            if (node < walked) {
+                for (int s = 0; s < WalkGraph.DEGREE; s++) {
+                    int next = graph.link(node, s);
+                    if (next < 0) break;
+                    around(at, at(graph, next), next, here + graph.distance(node, next), node, 0);
+                }
+                if (mapped == null) continue;
+                for (int j = mapped.firstOfOwn(node); j >= 0; j = mapped.nextOfOwn(j)) {
+                    if (mapped.leadsOut(j)) around(at, at(mapped.ways, mapped.far(j)), walked + mapped.far(j), here + mapped.cost(j), node, j);
+                }
+                continue;
+            }
+            int place = node - walked;
+            var ways = mapped.ways;
+            for (int step = ways.first(place), last = ways.first(place + 1); step < last; step++) {
+                if (mapped.open(step)) {
+                    around(at, at(ways, ways.to(step)), walked + ways.to(step), here + ways.cost(step) * MappedGround.WEIGHT, node, step);
+                }
+            }
+            for (int j = mapped.firstOfMapped(place); j >= 0; j = mapped.nextOfMapped(j)) {
+                if (mapped.leadsIn(j)) around(at, at(graph, mapped.own(j)), mapped.own(j), here + mapped.cost(j), node, j);
+            }
+        }
+        double nearest = Double.POSITIVE_INFINITY;
+        for (int n = 0; n < size; n++) {
+            if (cost[n] == Double.POSITIVE_INFINITY) continue;
+            double left = distance(graph, mapped, walked, n, x, y, z);
+            if (left < nearest && ends(place(graph, mapped, walked, n), x, y, z)) nearest = left;
+        }
+        return nearest;
+    }
+
+    private void around(Vec3 from, Vec3 to, int node, double total, int before, int how) {
+        if (total < cost[node] && avoid.open(from, to)) reach(node, total, before, how);
     }
 
     /** Known ground nearest to the target, whether a way leads there or not. */
@@ -98,6 +190,7 @@ final class WalkSearch {
         Arrays.fill(slot, 0, size, -1);
         queued = 0;
         near.count = 0;
+        avoid = null;
         return size;
     }
 
@@ -155,6 +248,9 @@ final class WalkSearch {
         for (int i = 0; i < goal.count; i++) {
             goal.step[i] = spot.steps.step[i];
             goal.along[i] = spot.steps.along[i];
+        }
+        sides(mapped);
+        for (int i = 0; i < goal.count; i++) {
             if (arrival(mapped, i, walked) < none) nearest = Math.min(nearest, spot.stepLeft[i]);
         }
         double there = nearest + BAND, ownThere = mapped == null || nearest > THERE ? there : Math.max(there, THERE);
@@ -179,6 +275,7 @@ final class WalkSearch {
             double t = near.along[i], beside = near.beside[i];
             price[i] = Double.POSITIVE_INFINITY;
             if (!mapped.open(step) && !mapped.open(twin)) continue;
+            if (avoid != null && !avoid.open(feet, on(ways, step, t))) continue;
             price[i] = beside * UNKNOWN;
             if (beside > ON && footing.blocked(feet.x(), feet.y(), feet.z(), ways.x(step, t), ways.y(step, t), ways.z(step, t))) {
                 price[i] += WALLED;
@@ -192,8 +289,8 @@ final class WalkSearch {
         var ways = mapped.ways;
         int step = near.step[seed], twin = ways.twin(step);
         double length = ways.cost(step) * MappedGround.WEIGHT, t = near.along[seed];
-        if (mapped.open(step)) reach(walked + ways.to(step), price[seed] + length * (1 - t), -1, seed);
-        if (mapped.open(twin)) reach(walked + ways.from(step), price[seed] + length * t, -1, seed);
+        if (mapped.open(step) && (avoid == null || open(ways, step, t, 1))) reach(walked + ways.to(step), price[seed] + length * (1 - t), -1, seed);
+        if (mapped.open(twin) && (avoid == null || open(ways, step, t, 0))) reach(walked + ways.from(step), price[seed] + length * t, -1, seed);
     }
 
     /**
@@ -271,11 +368,11 @@ final class WalkSearch {
     /** What the way costs up to the point of a mapped step beside the target. */
     private double arrival(MappedGround mapped, int i, int walked) {
         var ways = mapped.ways;
-        int step = goal.step[i], twin = ways.twin(step);
+        int step = goal.step[i];
         double length = ways.cost(step) * MappedGround.WEIGHT, t = goal.along[i];
         double total = Double.POSITIVE_INFINITY;
-        if (mapped.open(step)) total = cost[walked + ways.from(step)] + length * t;
-        if (mapped.open(twin)) total = Math.min(total, cost[walked + ways.to(step)] + length * (1 - t));
+        if (forth[i]) total = cost[walked + ways.from(step)] + length * t;
+        if (back[i]) total = Math.min(total, cost[walked + ways.to(step)] + length * (1 - t));
         int same = beginning(mapped, i);
         return same < 0 ? total : Math.min(total, price[same] + length * Math.abs(t - near.along[same]));
     }
@@ -284,7 +381,8 @@ final class WalkSearch {
     private int beginning(MappedGround mapped, int i) {
         for (int n = 0; n < near.count; n++) {
             if (near.step[n] == goal.step[i] && price[n] < Double.POSITIVE_INFINITY
-                    && mapped.open(goal.along[i] >= near.along[n] ? near.step[n] : mapped.ways.twin(near.step[n]))) return n;
+                    && mapped.open(goal.along[i] >= near.along[n] ? near.step[n] : mapped.ways.twin(near.step[n]))
+                    && (avoid == null || open(mapped.ways, near.step[n], near.along[n], goal.along[i]))) return n;
         }
         return -1;
     }
@@ -299,7 +397,7 @@ final class WalkSearch {
             double length = ways.cost(step) * MappedGround.WEIGHT, t = goal.along[onto], total = arrival(mapped, onto, walked);
             int same = beginning(mapped, onto);
             direct = same >= 0 && price[same] + length * Math.abs(t - near.along[same]) <= total;
-            boolean forth = mapped.open(step) && cost[walked + ways.from(step)] + length * t <= total;
+            boolean forth = this.forth[onto] && cost[walked + ways.from(step)] + length * t <= total;
             if (!forth) step = ways.twin(step);
             end = direct ? -1 : walked + (forth ? ways.from(goal.step[onto]) : ways.to(goal.step[onto]));
             if (direct) step = t >= near.along[same] ? goal.step[onto] : ways.twin(goal.step[onto]);
@@ -364,11 +462,16 @@ final class WalkSearch {
         return goal.count > 0;
     }
 
-    private static void append(WalkWay way, Vec3 to, byte kind, int ref) {
-        if (way.points.getLast().distanceTo(to) >= SAME) way.mapped(to, kind, ref);
+    /** Around places to avoid every bend counts: leaving one out would draw a line nobody tried. */
+    private void append(WalkWay way, Vec3 to, byte kind, int ref) {
+        if (way.points.getLast().distanceTo(to) >= (avoid == null ? SAME : 0.01)) way.mapped(to, kind, ref);
     }
 
     private static Vec3 at(WalkGraph graph, int node) { return new Vec3(graph.x(node), graph.y(node), graph.z(node)); }
+    private static Vec3 on(MappedWays ways, int step, double t) { return new Vec3(ways.x(step, t), ways.y(step, t), ways.z(step, t)); }
+    private static Vec3 place(WalkGraph graph, MappedGround mapped, int walked, int node) {
+        return node < walked ? at(graph, node) : at(mapped.ways, node - walked);
+    }
     private static Vec3 at(MappedWays ways, int place) { return new Vec3(ways.x(place), ways.y(place), ways.z(place)); }
 
     private static double distance(Vec3 feet, double x, double y, double z) {

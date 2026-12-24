@@ -42,10 +42,29 @@ public interface WalkedPaths {
     /** Cheap to ask every tick: the same object comes back until the way changes. */
     @Experimental
     interface Trail {
+        /**
+         * Keeps this trail alone out of these places from now on, on every kind of ground; an empty list ends it. No step
+         * of a way passes through one, nor does the stretch from the player to it or from its end to the target: where
+         * that is not possible there is no way. A player inside one is led out, not nearer to its middle and never back
+         * in. The same places again cost nothing. This does not make a way safe: it knows only the places it is given.
+         */
+        default void avoid(List<Avoided> places) {
+            throw new UnsupportedOperationException("This trail cannot avoid places");
+        }
+
         Route to(Vec3 feet, Vec3 target);
 
         /** To a column of blocks, at any height. */
         Route to(Vec3 feet, double x, double z);
+    }
+
+    /** A round place to keep out of, with its middle at foot height. */
+    @Experimental
+    record Avoided(Vec3 middle, double radius) {
+        public Avoided {
+            Objects.requireNonNull(middle, "middle");
+            if (!(radius > 0)) throw new IllegalArgumentException("A place needs a size");
+        }
     }
 
     /**

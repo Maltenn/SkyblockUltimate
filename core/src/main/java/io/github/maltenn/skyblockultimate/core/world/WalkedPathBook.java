@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -53,6 +54,8 @@ public final class WalkedPathBook implements WalkedPaths {
     private static final double SIGHT = 8;
     /** A mapped way ends this close to its last point, and is looked for again after this many blocks without one. */
     private static final double ARRIVED = 3, MOVED = 8;
+    /** The same, where a place to avoid may be all that is in the way: a few steps can change the answer. */
+    private static final double STEPPED = 2;
 
     /**
      * @param file null for a lobby, which is never saved
@@ -408,19 +411,56 @@ public final class WalkedPathBook implements WalkedPaths {
         /** The walked place the last search began at, and where the player was. */
         private int start = -1;
         private Vec3 origin;
+        /** How far the player goes from there before no way is asked for again. */
+        private double again;
         private WalkWay way;
         private int next;
         private boolean joined;
         private Route route = Route.NONE;
+        private WalkAvoid avoid;
+        /** The point of the way beside the player that the line goes to first, or null for the next one on it. */
+        private Vec3 bend;
+
+        @Override
+        public void avoid(List<Avoided> places) {
+            if (places.equals(avoid == null ? List.of() : avoid.places)) return;
+            avoid = places.isEmpty() ? null : new WalkAvoid(places);
+            made = -1;
+        }
 
         @Override
         public Route to(Vec3 feet, Vec3 target) {
-            return follow(feet, target.x(), target.y(), target.z());
+            return kept(feet, target.x(), target.y(), target.z());
         }
 
         @Override
         public Route to(Vec3 feet, double x, double z) {
-            return follow(feet, x, Double.NaN, z);
+            return kept(feet, x, Double.NaN, z);
+        }
+
+        private Route kept(Vec3 feet, double tx, double ty, double tz) {
+            follow(feet, tx, ty, tz);
+            if (avoid == null || route.isEmpty() || beginsClear(feet)) return route;
+            // The way keeps out, but not the straight stretch to it from here. Another may begin on this side.
+            if (ticks < rested) return Route.NONE;
+            search(feet);
+            return route.isEmpty() || beginsClear(feet) ? route : Route.NONE;
+        }
+
+        /** Whether the straight stretch from the player to the line keeps out, if need be by way of the ground beside them. */
+        private boolean beginsClear(Vec3 feet) {
+            avoid.stand(feet);
+            if (avoid.open(feet, way.points.get(next))) {
+                if (bend != null) show();
+                return true;
+            }
+            if (next == 0 || way.ground.get(next) == Ground.LEAP) return false;
+            Vec3 a = way.points.get(next - 1), b = way.points.get(next);
+            double t = along(a, b, feet);
+            Vec3 beside = a.add((b.x() - a.x()) * t, (b.y() - a.y()) * t, (b.z() - a.z()) * t);
+            if (!avoid.open(feet, beside)) return false;
+            if (bend == null || bend.distanceTo(beside) > 1 || !avoid.open(feet, bend)) show(beside);
+            return true;
         }
 
         private Route follow(Vec3 feet, double tx, double ty, double tz) {
@@ -440,7 +480,7 @@ public final class WalkedPathBook implements WalkedPaths {
         }
 
         private boolean moved(Vec3 feet) {
-            return start != from(feet) || ground != null && origin.distanceTo(feet) > MOVED;
+            return start != from(feet) || (ground != null || avoid != null) && origin.distanceTo(feet) > again;
         }
 
         private void search(Vec3 feet) {
@@ -448,11 +488,12 @@ public final class WalkedPathBook implements WalkedPaths {
             rested = ticks + REST;
             route = Route.NONE;
             origin = feet;
+            again = avoid == null ? MOVED : STEPPED;
             // Each try ends at a way that is still open or closes a step that is not.
             do {
                 start = from(feet);
                 way = start < 0 && ground == null ? null
-                        : search.find(graph, start, start == learner.at(), ground, footing, feet, x, y, z);
+                        : search.find(graph, start, start == learner.at(), ground, footing, feet, x, y, z, avoid);
                 next = 0;
             } while (way != null && closed(way, 0, feet));
             made = epoch;
@@ -496,6 +537,7 @@ public final class WalkedPathBook implements WalkedPaths {
                 way = null;
                 start = from(feet);
                 origin = feet;
+                again = MOVED;
                 route = Route.NONE;
                 return true;
             }
@@ -513,9 +555,21 @@ public final class WalkedPathBook implements WalkedPaths {
         }
 
         private void show() {
+            show(null);
+        }
+
+        private void show(Vec3 begin) {
+            bend = begin;
+            var points = way.points.subList(next, way.size());
+            var made = way.ground.subList(next, way.size());
+            if (begin != null) {
+                points = new ArrayList<>(points);
+                points.addFirst(begin);
+                made = new ArrayList<>(made);
+                made.addFirst(made.getFirst());
+            }
             // A column has no height of its own: end at eye level, as the straight line does.
-            route = new Route(way.points.subList(next, way.size()), joined,
-                    new Vec3(x, Double.isNaN(y) ? way.points.getLast().y() + 1 : y, z), way.ground.subList(next, way.size()));
+            route = new Route(points, joined, new Vec3(x, Double.isNaN(y) ? way.points.getLast().y() + 1 : y, z), made);
         }
     }
 
@@ -628,10 +682,15 @@ public final class WalkedPathBook implements WalkedPaths {
         }
     }
 
-    private static double beside(Vec3 a, Vec3 b, Vec3 p) {
+    /** How far along the line from a to b the point nearest to p is, 0 to 1. */
+    private static double along(Vec3 a, Vec3 b, Vec3 p) {
         double dx = b.x() - a.x(), dy = b.y() - a.y(), dz = b.z() - a.z();
         double length = dx * dx + dy * dy + dz * dz;
-        double t = length == 0 ? 0 : Math.clamp(((p.x() - a.x()) * dx + (p.y() - a.y()) * dy + (p.z() - a.z()) * dz) / length, 0, 1);
+        return length == 0 ? 0 : Math.clamp(((p.x() - a.x()) * dx + (p.y() - a.y()) * dy + (p.z() - a.z()) * dz) / length, 0, 1);
+    }
+
+    private static double beside(Vec3 a, Vec3 b, Vec3 p) {
+        double dx = b.x() - a.x(), dy = b.y() - a.y(), dz = b.z() - a.z(), t = along(a, b, p);
         double ox = p.x() - a.x() - t * dx, oy = p.y() - a.y() - t * dy, oz = p.z() - a.z() - t * dz;
         return Math.sqrt(ox * ox + oy * oy + oz * oz);
     }

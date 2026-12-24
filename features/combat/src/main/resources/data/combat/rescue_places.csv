@@ -1,7 +1,14 @@
 # WIKI attribution: Hypixel SkyBlock Wiki contributors, Crimson Isle (NPCs), https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle (CC BY-SA).
+# SKYHANNI_REPO rows: nodes of constants/island_graphs/CRIMSON_ISLE.json in SkyHanni-REPO,
+# https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2
+# (skyhanni-repo.LICENSE.txt), at foot height (y - 1). Which of them are guarded follows SkyHanni's behaviour. None is known for Mages.
 # Data from other mods only when its licence allows it, with project, commit and notice named here (docs/decisions.md, 2026-12-24). Needs a live check (/sbu record).
 kind,faction,x,y,z,place,source
 recruiter,barbarian,-581.5,100,-690.5,Dragontail,WIKI
 recruiter,mage,-120.5,92,-751.5,Community Center,WIKI
 agent,barbarian,-15,93,-845,Cathedral,WIKI
 agent,mage,-624.5,120,-961.5,The Bastion,WIKI
+guard,barbarian,4.5,104,-851.5,Outside the Cathedral,SKYHANNI_REPO
+guard,barbarian,-9.5,114,-881.5,Cathedral,SKYHANNI_REPO
+guard,barbarian,-30.5,114,-883.5,Cathedral,SKYHANNI_REPO
+guard,barbarian,-37.5,114,-888.5,Cathedral,SKYHANNI_REPO
