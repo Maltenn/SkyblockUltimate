@@ -26,6 +26,9 @@ hide dungeon clutter > dungeons.cleanup
 what do i do now in dungeon > dungeons.copilot
 dungeon guide for beginners > dungeons.copilot
 next step dungeon > dungeons.copilot
+what to do in the boss fight > dungeons.boss_guide
+how to beat scarf > dungeons.boss_guide
+when to use my ultimate > dungeons.boss_guide
 blood rush route > dungeons.roles
 speedrun role > dungeons.roles
 pick my job in dungeons > dungeons.roles

@@ -7254,6 +7254,28 @@
           ]
         },
         {
+          "id": "boss_phases",
+          "title": "Boss phases",
+          "where": "F1 to F4, F6 and F7 boss rooms, normal or Master",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Read the Next card in every phase",
+            "Compare each countdown with your first real hit",
+            "Let your ultimate become ready before the boss"
+          ],
+          "judge": [
+            "Each countdown ends as the boss can be hurt",
+            "The line changes when the phase does",
+            "Your class's part is what your party expects",
+            "The ultimate is named once, at a good moment",
+            "The line for a ready Wish: exact words in chat",
+            "Note any step that was wrong or late"
+          ],
+          "features": ["dungeon-copilot"],
+          "enable": ["dungeons.boss_guide", "dungeons.copilot", "dungeons.teammates"]
+        },
+        {
           "id": "livid",
           "title": "Livid",
           "where": "F5 or M5 boss room",

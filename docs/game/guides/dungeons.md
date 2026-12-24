@@ -80,11 +80,12 @@ Saul's Recommendation in every case.
 
 ### Boss notes a first-timer needs
 
-- **Bonzo (F1):** a short fight; the page gives no phase list. Up to five reward chests appear
-  after he dies.
-- **Scarf (F2):** four undead helpers (Archer, Mage, Priest, Warrior); MCW gives no kill order.
-  *(ours)* The Priest revives the others, so most parties kill it early; check against a guide.
-- **The Professor (F3):** MCW's readable part has no phase list; read Fandom or a video.
+- **Bonzo (F1):** two phases. He comes back once with full health and throws balloons: hide behind a pillar.
+- **Scarf (F2):** kill his four undead (Archer, Mage, Priest, Warrior), the Priest first because he heals. Then
+  Scarf joins and all four are back. In Master Mode there are two of each, and Scarf cannot be hurt until four are dead.
+- **The Professor (F3):** four guardians that must fall within 10 s of each other (7 s in Master Mode), then the
+  Professor to 25%, then the Professor as a guardian.
+- Phases, times and sources for every floor: [dungeon-boss-phases.md](../../research/dungeon-boss-phases.md).
 - **Thorn (F4):** only Spirit Bow arrows hurt Thorn. Kill 25 Spirit Animals to make a Spirit Bear,
   kill the Bear for a Spirit Bow, land the shot; four hits in total (six in Master Mode). Bats
   chase players in the air, sheep explode, chickens call lightning and drop mines.
@@ -154,6 +155,5 @@ run *(area file)*.
 4. **Party sizes:** MCW floor pages say 1 to 5 for F5 and F7 but 2 to 5 for others; the area file
    says solo is the same everywhere after Saul's Recommendation.
 5. **Master Mode level for M1:** 24 on data pages, XXV in Mort's menu per the area file.
-6. **Boss mechanics for Bonzo, Scarf and the Professor**, and Scarf's kill order: not on the readable
-   MCW pages; need Fandom or a video.
+6. **Boss mechanics for Bonzo, Scarf and the Professor:** answered from their own MCW pages on 2026-12-24, see the boss notes above.
 7. **Fandom and video** not read; this guide stays `draft` until both are checked.
