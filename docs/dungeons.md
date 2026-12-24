@@ -235,6 +235,7 @@ there), assuming the boss dies and open puzzles count as failed:
 - exploration = 60 × rooms cleared + 40 × secrets found / the floor's secret requirement
 - speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
 - bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1)
+  + 10 while Paul's EZPZ perk is active (as mayor, as minister, or borrowed by Jerry when the Mayor panel knows it)
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,

@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -23,6 +25,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalLong;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -174,5 +177,34 @@ class DungeonBonusTest {
         assertEquals(List.of("Mimic not found yet"), lines);
         game.accept(chat("Mimic Killed!"));
         assertFalse(values.get(DungeonSpecial.MISSING).orElseThrow());
+    }
+
+    @Test
+    void paulsPerkCountsTenPoints() {
+        sidebar("F3", 10, 50);
+        game.ticks(10);
+        long base = values.get(DungeonRun.SCORE).orElseThrow();
+        var perk = new Election.Perk("EZPZ", "");
+        game.election(Optional.of(term("Paul", List.of(perk), Optional.empty())));
+        game.ticks(10);
+        assertEquals(base + 10, values.get(DungeonRun.SCORE).orElseThrow());
+        game.election(Optional.of(term("Paul", List.of(new Election.Perk("Marauder", "")), Optional.empty())));
+        game.ticks(10);
+        assertEquals(base, values.get(DungeonRun.SCORE).orElseThrow(), "Paul without the perk");
+        game.election(Optional.of(term("Cole", List.of(), Optional.of(new Election.Minister("Paul", perk)))));
+        game.ticks(10);
+        assertEquals(base + 10, values.get(DungeonRun.SCORE).orElseThrow(), "as minister");
+        game.election(Optional.empty());
+        game.ticks(10);
+        assertEquals(base, values.get(DungeonRun.SCORE).orElseThrow());
+        try (var borrowed = values.publish(ValueKey.of("mayor.perk.ezpz.active", Boolean.class))) {
+            borrowed.set(true);
+            game.ticks(10);
+            assertEquals(base + 10, values.get(DungeonRun.SCORE).orElseThrow(), "borrowed by Jerry");
+        }
+    }
+
+    private static Election.Snapshot term(String name, List<Election.Perk> perks, Optional<Election.Minister> minister) {
+        return new Election.Snapshot(name, name, perks, minister, 400, Instant.EPOCH, List.of(), false);
     }
 }
