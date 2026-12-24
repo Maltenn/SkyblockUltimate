@@ -308,9 +308,11 @@ Tunnels places in `data/mining/commission_places.csv` come from the island graph
   the same jobs, 28 to 66 blocks from ours.
 - **King, six emissaries, Lissandra:** within two blocks of the wiki's coordinates
   ([commissions](game/guides/commissions.md#where-to-claim)) and three of Skyblocker's marks.
-- **Tunnels veins:** 4 Aquamarine, 4 Citrine, 4 Onyx, 5 Peridot, 43 Tungsten and 56 Umber spots, of which the
-  nearest is the stop. Skyblocker's Onyx marks are the same within 4 blocks; it has some Citrine, Peridot and Aquamarine
-  veins this list lacks, so there are more than we know. If you have seen a vein yourself and there is no known way to the
+- **Tunnels veins:** 6 Aquamarine, 8 Citrine, 4 Onyx, 8 Peridot, 43 Tungsten and 56 Umber spots, of which the
+  nearest is the stop. Nine of the gem spots are from [Skyblocker](https://github.com/SkyblockerMod/Skyblocker)'s list
+  (LGPL-3.0-or-later), those further than 16 blocks from every known one of that gem; closer ones are the same vein. Its Onyx marks are
+  the same as ours within 4 blocks. The 14 spots of [Coleweight](https://github.com/Ninjune/coleweight) (MIT) add none:
+  9 are ours already, and 5 name another gem than the newer lists do for the same place. If you have seen a vein yourself and there is no known way to the
   bundled one, the line leads to yours. The file's other six gems are for [gem veins](#glacite-gem-veins-miningtunnel_gems) only.
 - **Empty:** Glacite (not in the source), Royal Palace and Dwarven Base Camp (no job leads there).
 
@@ -1617,9 +1619,9 @@ mining blocks per second, sharing bests and a reset command.
 
 ## Glacite gem veins (`mining.tunnel_gems`)
 
-Gem veins knows 46 places for ten gems from the first visit: 4 Onyx, 4 Aquamarine, 4 Citrine, 5 Peridot, 2 Ruby,
+Gem veins knows 55 places for ten gems from the first visit: 4 Onyx, 6 Aquamarine, 8 Citrine, 8 Peridot, 2 Ruby,
 6 Amethyst, 6 Jade, 7 Sapphire, 6 Amber and 2 Topaz. They are in the commission route's file (`commission_places.csv`,
-SkyHanni-REPO, MIT). Each is where the mapper stood, not the vein itself, and there are more veins than these. So a
+SkyHanni-REPO, MIT, and nine from Skyblocker, LGPL-3.0-or-later). Each is where the mapper stood, not the vein itself, and there are more veins than these. So a
 place is drawn as a faint disc to go to, labelled “Onyx spot”, and its row on the card ends in “not seen yet”. It is
 never saved, shared or counted as seen.
 
@@ -1693,14 +1695,18 @@ deletion and imports from other mods are outside this feature.
 
 ## Glacite Tunnels map (`mining.tunnels_map`)
 
-Walk out of your first cell to see a north-up map. It follows you and fades
+Walk out of your first cell to see a north-up map. From the first visit it shows the known ways through the tunnels as
+a faint grey, so you see where the tunnels go before you have been there. Ground you walk takes the colour of its area over it.
+The ways are the ready-made ones of the guide line (SkyHanni-REPO, MIT, [walked paths](combat-fishing.md#walked-paths-worldwalked_paths)):
+they show while that feature and its `mapped` setting are on, are never saved or counted as walked, and nobody checked
+them in the game. `ground` switches them off here. It follows you and fades
 while you mine. A new portal or reaching the first Cold warning with a known
 way home also wakes it. Arrival alone stays quiet. Hold details for a fitted
 view, heading, nearby level, wanted gems, nearest landmark and walked count.
 
-We have no tunnel geometry licensed for reuse. Every four ticks the map
+Every four ticks the map
 records only the 6 × 6 block cell under your feet. A warp leaves a gap.
-Transparent space means unexplored. Icy blue marks Glacite Tunnels, deep blue
+Transparent space means unknown. Icy blue marks Glacite Tunnels, deep blue
 Great Glacite Lake, amber Dwarven Base Camp and violet Fossil Research Center.
 A cell is bright when its recorded height range overlaps your height ±12
 blocks. Other levels dim. Upper and lower compare your height with the
@@ -1721,7 +1727,7 @@ mineshaft instances. See [Mineshaft markers](#mineshaft-markers-miningmineshaft_
 Under `mining.tunnels_map.`, `enabled` defaults on. Set `show` to `moving` or
 `always`, `size` to `small`, `normal` (default) or `large`, and `cell` to 2–5 gp
 (default 3). Switch off `learn` to keep the map without recording. Toggle
-`veins`, `landmarks`, `portal` and `camp` separately. Changes save every 30
+`ground`, `veins`, `landmarks`, `portal` and `camp` separately. Changes save every 30
 seconds and on deactivation. Copy `learned` to share, paste to replace, or
 clear to start over. At 4,000 cells or 65,536 encoded bytes, “Map full”
 means learning stopped. Old cells stay. Oversized imports keep complete
@@ -1742,8 +1748,7 @@ campfire and save size after a full walk.
 
 ### Not in this run
 
-Paths need a walkable graph. Warp keys, reading the Commissions menu, a
-shipped full map (needs a recorded footprint), corpses, a full-screen map
+Warp keys, reading the Commissions menu, the width of the tunnels (we know the ways, not the walls), corpses, a full-screen map
 and click-to-waypoint are outside this run.
 
 ## Spread map (`mining.spread_map`)

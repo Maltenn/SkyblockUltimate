@@ -9,7 +9,7 @@ final class TunnelsMapCard {
     private TunnelsMapCard() {}
 
     static Element render(TunnelsMapModel m, boolean expanded) {
-        if (m == null || m.count() == 0 && !m.portal()) return Element.EMPTY;
+        if (m == null || m.count() == 0 && m.ground() == 0 && !m.portal()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         var hint = m.caption();
         rows.add(hint == null ? Ui.row(m.here(), m.heading())
@@ -23,6 +23,7 @@ final class TunnelsMapCard {
             if (m.landmark() != null) details.add(Ui.row(m.landmark().name(), m.landmark().text()));
             if (m.full()) details.add(Ui.row("Map", "full"));
             else if (m.count() > 0) details.add(Ui.row("Walked", m.count() + " cells"));
+            if (m.ground() > 0) details.add(Ui.row("Faint", "not walked"));
             if (!details.isEmpty()) rows.add(Element.row(0, Element.column(0, details)));
         } else if (m.full()) {
             rows.set(0, Element.row(0, Element.column(0, java.util.List.of(rows.getFirst(), Ui.row("Map", "full")))));

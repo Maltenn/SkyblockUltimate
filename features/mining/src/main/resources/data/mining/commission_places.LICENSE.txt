@@ -1,9 +1,45 @@
-The mining_3 positions in commission_places.csv come from SkyHanni-REPO
+The mining_3 positions in commission_places.csv that name an island graph come from SkyHanni-REPO
 (https://github.com/SkyHanniStudios/SkyHanni-REPO, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9), under this licence:
 
 MIT License
 
 Copyright (c) 2022 hannibal2
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The gem veins that name MiningLocationLabel.java come from Skyblocker
+(https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804).
+
+Copyright the Skyblocker contributors
+
+This data is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The full text is in COPYING.LESSER and COPYING of
+Skyblock Ultimate, and at https://www.gnu.org/licenses/lgpl-3.0.html.
+
+They were compared with data/glaciteTunnels.json of Coleweight
+(https://github.com/Ninjune/coleweight, commit c5ed23d0bb555ba87d0ea367cc7caaa85739e0f6), under this licence:
+
+MIT License
+
+Copyright (c) 2022 Ninjune
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

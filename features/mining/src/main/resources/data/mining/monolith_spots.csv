@@ -1,5 +1,5 @@
 # Places where a Dark Monolith can appear, from tools/mining/build_places.py. Positions:
-# https://github.com/SkyblockerMod/Skyblocker, commit 81d1d9e5020e764a5ace1268fc0979fb117786d7,
+# https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
 #   src/test/java/de/hysky/skyblocker/utils/waypoint/WaypointsTest.java (DARK_MONOLITHS_WAYPOINTS)
 #   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in monolith_spots.LICENSE.txt
 # Area names, from the nearest node:

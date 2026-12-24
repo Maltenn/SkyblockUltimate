@@ -1,6 +1,6 @@
 # Mines of Divan, from tools/mining/build_places.py. A keeper row leads from that Keeper to the centre,
 # a chest row from the centre to a place where a treasure chest can be.
-# https://github.com/SkyblockerMod/Skyblocker, commit 81d1d9e5020e764a5ace1268fc0979fb117786d7,
+# https://github.com/SkyblockerMod/Skyblocker, commit a82a6ab47ce2d773e2fc79404b54d01f7ffc2804,
 #   src/main/java/de/hysky/skyblocker/skyblock/dwarven/MetalDetector.java
 #   Copyright the Skyblocker contributors, LGPL-3.0-or-later, notice in metal_chests.LICENSE.txt
 # Compared with (rows marked SkyHanni are in both):

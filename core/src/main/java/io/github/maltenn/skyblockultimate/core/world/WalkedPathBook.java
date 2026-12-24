@@ -109,6 +109,8 @@ public final class WalkedPathBook implements WalkedPaths {
     private Place place;
     private Known known;
     private MappedGround ground;
+    /** The steps of {@link #ground} for a map, null until somebody asks. */
+    private List<Stretch> stretches;
     private int learners, mappers;
     private long ticks, nextSave, epoch, visit;
 
@@ -220,6 +222,7 @@ public final class WalkedPathBook implements WalkedPaths {
     /** Loads the mapped ways of this island for this visit, and drops those of the last. */
     private void map() {
         ground = null;
+        stretches = null;
         long wanted = ++visit;
         if (mappers == 0 || known == null || place.map == null || unmapped.contains(place.map)) return;
         String island = place.map;
@@ -321,6 +324,27 @@ public final class WalkedPathBook implements WalkedPaths {
     @Override
     public boolean here() {
         return place != null;
+    }
+
+    @Override
+    public List<Stretch> mappedGround() {
+        thread.check("WalkedPaths.mappedGround");
+        if (ground == null) return List.of();
+        if (stretches == null) {
+            var ways = ground.ways;
+            var all = new ArrayList<Stretch>(ways.steps() / 2);
+            for (int step = 0; step < ways.steps(); step++) {
+                // Once for both directions.
+                if (ways.twin(step) > step || !ways.level(step) || !ground.open(step)) continue;
+                all.add(new Stretch(place(ways, ways.from(step)), place(ways, ways.to(step))));
+            }
+            stretches = List.copyOf(all);
+        }
+        return stretches;
+    }
+
+    private static Vec3 place(MappedWays ways, int place) {
+        return new Vec3(ways.x(place), ways.y(place), ways.z(place));
     }
 
     @Override

@@ -17,10 +17,12 @@ import java.util.Arrays;
 import java.util.List;
 
 record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String heading, String level,
-                       Hint camp, List<Hint> gems, Hint landmark, int count, boolean full, boolean portal) {
+                       Hint camp, List<Hint> gems, Hint landmark, int count, int ground, boolean full, boolean portal) {
     // Gold-white identifies fixed wiki landmarks across themes.
     static final ColorRef LANDMARK = ColorRef.rgb(0xffefac);
     static final ColorRef UNKNOWN = ColorRef.argb(0);
+    // Without the hue of any area, and weaker than walked ground of another level.
+    static final ColorRef GROUND = ColorRef.argb(0x20ffffff), GROUND_FAR = ColorRef.argb(0x10ffffff);
     static final List<Pin> LANDMARKS = landmarks();
     static final TunnelsMapModel PREVIEW = preview();
 
@@ -45,7 +47,7 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
     }
 
     TunnelsMapModel facing(String arrow) {
-        return new TunnelsMapModel(local, fitted, size, here, arrow, level, camp, gems, landmark, count, full, portal);
+        return new TunnelsMapModel(local, fitted, size, here, arrow, level, camp, gems, landmark, count, ground, full, portal);
     }
 
     Hint caption() {
@@ -88,7 +90,9 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
         Grid finish() { return new Grid(cols, rows, scale, List.of(colors)); }
     }
 
-    record Layers(List<Pin> veins, List<Pin> places, List<Pin> landmarks, List<String> wanted, Pin portal) {}
+    /** @param ground known to be there, but not walked by the player */
+    record Layers(List<Pin> veins, List<Pin> places, List<Pin> landmarks, List<String> wanted, Pin portal,
+                  List<TunnelsGround.Cell> ground) {}
 
     static TunnelsMapModel build(TunnelsFootprint map, Vec3 feet, Area area, String heading,
                                  String window, int size, boolean cold, Layers layers) {
@@ -114,26 +118,36 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
                 if (nearestCamp == null || feet.distanceTo(p) < feet.distanceTo(nearestCamp)) nearestCamp = p;
             }
         }
+        for (var c : layers.ground) {
+            west = Math.min(west, c.x());
+            east = Math.max(east, c.x());
+            north = Math.min(north, c.z());
+            south = Math.max(south, c.z());
+        }
         String level = (long) high - low < 12 ? "" : feet.y() >= (low + (double) high) / 2 ? "upper" : "lower";
         int scale = 1;
         while ((east - west) / scale >= 40 || (south - north) / scale >= 24) scale *= 2;
         Window fitted = new Window(west, north, (east - west) / scale + 1, (south - north) / scale + 1, scale);
         for (Window w : new Window[] {local, fitted}) {
+            for (var c : layers.ground) {
+                boolean near = near(c.low(), c.high(), feet);
+                w.paint(c.x(), c.z(), near ? 2 : 1, near ? GROUND : GROUND_FAR);
+            }
             for (int i = 0; i < map.size(); i++) {
                 var c = map.get(i);
-                boolean near = c.high() >= feet.y() - 12 && c.low() <= feet.y() + 12;
-                w.paint(c.x(), c.z(), near ? 2 : 1, near ? c.area().bright : c.area().dim);
+                boolean near = near(c.low(), c.high(), feet);
+                w.paint(c.x(), c.z(), near ? 4 : 3, near ? c.area().bright : c.area().dim);
             }
-            for (Pin p : layers.places) w.paint(p.x, p.z, 3, Tone.ACCENT.color());
+            for (Pin p : layers.places) w.paint(p.x, p.z, 5, Tone.ACCENT.color());
             for (Pin p : layers.veins) {
                 boolean wanted = layers.wanted.contains(p.name);
                 // Half as strong as a vein the player saw, and never over one or over a known commission place.
                 int alpha = (wanted ? 0xff : 0x66) / (p.spot ? 2 : 1);
-                w.paint(p.x, p.z, (wanted ? 5 : 4) - (p.spot ? 1 : 0), ColorRef.argb(alpha << 24 | TunnelGems.rgb(p.gem)));
+                w.paint(p.x, p.z, (wanted ? 7 : 6) - (p.spot ? 1 : 0), ColorRef.argb(alpha << 24 | TunnelGems.rgb(p.gem)));
             }
-            for (Pin p : layers.landmarks) w.paint(p.x, p.z, 6, LANDMARK);
-            if (layers.portal != null) w.paint(layers.portal.x, layers.portal.z, 7, Tone.WARNING.color());
-            w.paint(x, z, 8, ThemeTokens.TEXT);
+            for (Pin p : layers.landmarks) w.paint(p.x, p.z, 8, LANDMARK);
+            if (layers.portal != null) w.paint(layers.portal.x, layers.portal.z, 9, Tone.WARNING.color());
+            w.paint(x, z, 10, ThemeTokens.TEXT);
         }
         var gems = new ArrayList<Hint>();
         for (String name : layers.wanted) {
@@ -142,7 +156,11 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
         }
         return new TunnelsMapModel(local.finish(), fitted.finish(), size, area.label, heading, level,
                 nearestCamp == null ? null : Hint.to("Camp", feet, nearestCamp), List.copyOf(gems),
-                nearest(feet, layers.landmarks, null), map.size(), map.full(), layers.portal != null);
+                nearest(feet, layers.landmarks, null), map.size(), layers.ground.size(), map.full(), layers.portal != null);
+    }
+
+    private static boolean near(int low, int high, Vec3 feet) {
+        return high >= feet.y() - 12 && low <= feet.y() + 12;
     }
 
     private static Hint nearest(Vec3 feet, List<Pin> pins, String name) {
@@ -183,8 +201,13 @@ record TunnelsMapModel(Grid local, Grid fitted, int size, String here, String he
         }
         var veins = List.of(new Pin("Onyx", new Vec3(24, 100, -24), Gem.Type.ONYX),
                 new Pin("Onyx", new Vec3(42, 80, 42), Gem.Type.ONYX));
+        var ground = new ArrayList<TunnelsGround.Cell>();
+        for (int i = -10; i <= 10; i++) {
+            ground.add(new TunnelsGround.Cell(i, -6, 100, 100));
+            ground.add(new TunnelsGround.Cell(-6, i / 2, 100, 100));
+        }
         return build(map, new Vec3(0, 100, 0), Area.TUNNELS, HollowsMapModel.facing(-135),
                 "normal", 3, false, new Layers(veins, List.of(), List.of(), List.of("Onyx"),
-                        new Pin("Portal", new Vec3(-24, 100, 0), null)));
+                        new Pin("Portal", new Vec3(-24, 100, 0), null), ground));
     }
 }
