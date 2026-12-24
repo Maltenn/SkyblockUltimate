@@ -81,7 +81,7 @@ the game downloaded it: GitHub starts the job only a few times a day (#1277). Fr
 figures are the median of those. Runs come hours apart, so each value counts for the hours until the next run,
 6 at most; an average needs 3 values over 12 hours, or 6 over 36 (#1277, live since 2026-12-24). A mean, as other mods show,
 moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
-on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
+on the lowest BIN line: `Lowest BIN: 950M · average 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
 
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
@@ -1156,12 +1156,12 @@ With only 500k XP left, the same offer costs 6.00 coins/XP and gives 1,000 XP pe
 
 **Resale** estimates what training adds to an Auction House sale after fees, less Fann's
 coins. It uses the level 1 to cap rate above, including negative rates. A `~` means the
-sale has no one-day median. **Per Bit** divides that balance by the Bits spent. Compare
+sale has no one-day median. **Coins per Bit** divides that balance by the Bits spent. Compare
 this with other ways to spend Bits. The card assigns no coin price to them. Missing
 level prices (#585) hide both money rows. Without exactly one readable pet the card
 uses the full promised XP for ratios and skips the level, comparison and resale estimate.
 
-**Compared** lists the types you selected for this pet in game order and highlights
+**Compared** lists the types you selected for this pet in game order and marks as **cheapest**
 the lowest coin cost per useful XP. Changing pets or closing the menu (including to
 enter days on a sign) clears comparisons. The training offer uses the displayed total
 or daily XP times selected days. Until Specific Level uses daily XP times the duration
@@ -1185,13 +1185,13 @@ slot. Rounded bonuses carry a `~` and never replace a fresh, precise bonus.
 
 The selected template is highlighted green. Hover Load to compare the template with your
 current points, for example `Strength 34 → 0`. Unchanged entries share one row. When the lore
-has names alone the card lists them with “Amounts unknown”. The hover uses the menu panel
+has names alone the card lists them with “Points not shown here”. The hover uses the menu panel
 beside the tooltip. An optional HUD card below Magical Power shows up to four bonuses and
 the unspent count. It starts hidden and stays out of the Rift.
 
 [Magical Power](everyday.md#magical-power) supplies totals, the next MP threshold, the only
 unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
-means an estimate and `?` means unknown. Without Magical Power the overview still sums the
+means an estimate and “Open it once” means unknown. Without Magical Power the overview still sums the
 stat slots and uses the menu's unassigned count, but cannot detect auto-assignment.
 `items.slot_text` still owns both the stat and summary numbers inside Stats Tuning.
 
@@ -1307,7 +1307,7 @@ At Maxwell, hover a power to see gains in green and losses in red against your s
 Hold Shift for totals. A star marks stats with a unique bonus. The comparison sits beside the
 menu and leaves the tooltip alone. Without a known baseline the card shows totals.
 
-The Powers card shows your top three stats, the best learned power for your focus and its lead,
+The Power Stones card shows your top three stats, the best learned power for your focus and its lead,
 plus favourites and their focus values. Auto uses your largest scaled stat before unique bonuses.
 Visit each page to fill in the book for this profile. The mod reads selection from
 `everyday.magical_power` and uses the guide and selectable powers to identify learned powers.
@@ -1535,7 +1535,7 @@ Hover breakdown with slot highlight, item scale and yearly reminder. See [factor
 ## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
 
 A meal egg, Hitman egg or accepted Hoppity visitor starts a 30-second wait when
-the factory is open. **Stray wait** shows the remaining time beside the menu even
+the factory is open. **Next stray within** shows the remaining time beside the menu even
 with statistics hidden. Closing early restarts the wait on reopening. A stray,
 expiry, island change or profile switch clears it. The countdown never sounds or
 blocks clicks or closing. The existing appearance sound has its own setting.
@@ -1699,7 +1699,7 @@ are covered, with `type`, `owned` and `needed`.
 The tooltip, storage, trade and auction estimates use the same upgrade prices. Start with the
 lowest BIN and add installed parts at Bazaar sell, lowest BIN or NPC value, in that order.
 Each part counts at its resale weight (`data/items/value_weights.tsv`, reasons in
-[estimated-value.md](design/overhaul/estimated-value.md)); **Raw cost** on Shift is the unweighted sum.
+[estimated-value.md](design/overhaul/estimated-value.md)); **Cost to build** on Shift is the unweighted sum.
 The base is the lowest BIN of a copy without upgrades when `clean_bin.json` has one (read beside
 `lowest_bin.json`; not published yet). Otherwise it is the lowest of any copy, named so, and the
 estimate is marked `rough` because that copy may already carry upgrades. No server action, extra library or community data service is involved.
@@ -1713,7 +1713,7 @@ and slots that are open from the start cost nothing. A slot the list does not kn
 A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built with
 `python3 -I tools/recipes/build_reforge_fees.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
 beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
-`aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Raw cost**.
+`aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Cost to build**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
 Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
@@ -1971,7 +1971,7 @@ counts too, also after a restart, and it holds the pages Storage lists that were
 The tracker flushes on shutdown, but a crash before its ten-second delayed write
 can lose recent changes. A pane in Storage clears the corresponding removed backpack or locked page.
 
-Base value uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
+The value (**Without upgrades**) uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
 multiplied by its stack count. A `+` means at least one SkyBlock item lacked a price.
 Items without a SkyBlock ID still occupy slots and contribute no coins.
 
@@ -2784,7 +2784,7 @@ the upgrade icon name, tier marks, whether icons carry IDs, widget lines and sta
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
 Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
-the materials of the [shopping list](#shopping-list).
+the materials of the [Buy list](#buy-list-itemsshopping_list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
@@ -2913,7 +2913,7 @@ keeping both endpoints for variable amounts. One fifth produces Crude Gabagool a
 combined value. Missing inputs or Turbo Minions hide the estimate. Hypergolic's separate Rare
 row shows Vertex/day. The independent wiki revisions in Skysoft obtain_sources.json give
 Chili and Vertex per harvest, Reaper and Apex per item (double Apex at X and XI), and one
-Ceramics at expiry. These rates are unverified live. None contributes to Expected. No eyedrop
+Ceramics at expiry. These rates are unverified live. None contributes to **Profit per day**. No eyedrop
 boost is assumed without evidence of active charges. Gabagool the Fish has no known rate here.
 
 The first snapshot with pickup present sets a baseline. Only a new stack high for each fuel ID
@@ -3102,7 +3102,7 @@ of crafts, rounding up. Without a selected amount we assume one craft.
 The button's owned counts take priority and appear to include sacks. When a line is
 missing, we use available inventory and saved sack counts for this profile. A tilde
 (`~`) marks estimates. The Sacks row gives the oldest contributing sack age when known.
-With no count for an ingredient, the tooltip names it and the card shows `Max ?`.
+With no count for an ingredient, the tooltip names it and the card shows `Max unknown`.
 
 ### Settings
 
@@ -3137,17 +3137,17 @@ This feature only displays information. Craft plans now check presets. Sign fill
 is still pending. A Craft Item list would need a recipe source. There are no buy
 or sack commands, click blocking or profit verdicts.
 
-## Shopping list (items.shopping_list)
+## Buy list (items.shopping_list)
 
-Search settings for **shopping** and set **Items** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
+Search settings for **Buy list** and set **What you want to craft** to e.g. `Hyperion:1; Enchanted Hay Bale:1k`.
 Names or IDs work, separated by commas or semicolons. Amounts include finished items you
 already own. The Buy list saves these goals per profile. With `follow_plans` on it adds
 Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
-? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate or that
+the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -3189,7 +3189,7 @@ locked recipe may have another requirement.
 
 ### Targets and presets
 
-In `/sbu settings craft`, set **Targets** to
+In `/sbu settings craft`, set **What you want to craft** to
 `Enchanted Cookie:64; Enchanted Hay Bale:1k`. Use names or IDs, commas or
 semicolons and optional k, m or b suffixes. Up to 12 targets share stock in list
 order. Goals include items already held. Omit the amount for one craft's output.
@@ -3202,11 +3202,11 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. `?` means the sacks are unknown:
+sack or a recent recipe count with its age. "maybe" means the sacks are unknown:
 only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
-Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
+Set **Craft amounts to check** to `64, 160, 1k` for up to four preset numbers of **crafts**.
 The second card checks each directly against stock before you open the sign.
 It shows the first shortage and the number of others. It never types into the sign.
 
