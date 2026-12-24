@@ -47,7 +47,7 @@ class RadialBookTest {
         assertEquals("", edit(saved, "reset"));
         assertEquals("sbu settings zoom", new RadialBook(edit("[]",
                 "add options STONE \"sbu settings zoom\" Settings")).entries.getFirst().command());
-        for (String command : List.of("move hub 0", "move hub x", "add full STONE pets", "remove nope",
+        for (String command : List.of("move hub 0", "move hub x", "add", "nonsense", "add full STONE pets", "remove nope",
                 "label hub", "icon hub bad", "import bogus", "import sbu-radial1:!", "import sbu-radial1:e30=")) {
             assertThrows(IllegalArgumentException.class, () -> edit("", command));
         }
@@ -70,6 +70,6 @@ class RadialBookTest {
         String extra = new RadialBook("").format();
         extra = extra.substring(0, extra.length() - 1) + "," + mixed.substring(1);
         assertEquals(8, new RadialBook(extra).entries.size());
-        assertTrue(RadialCommand.run(extra, "list", KeyShare::risk).message().contains("limit 8"));
+        assertTrue(RadialCommand.run(extra, "list", KeyShare::risk).message().contains("the wheel holds 8"));
     }
 }

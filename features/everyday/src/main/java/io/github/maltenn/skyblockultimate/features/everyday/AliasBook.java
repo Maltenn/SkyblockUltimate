@@ -36,7 +36,7 @@ final class AliasBook {
         if (text.isBlank() || text.length() > 256 || !text.equals(text.strip()) || text.startsWith("/")
                 || text.contains(";") || text.contains("&&") || text.contains("§")
                 || text.chars().anyMatch(c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029)) {
-            throw new IllegalArgumentException("Use one plain command of 1 to 256 characters.");
+            throw new IllegalArgumentException("Use one plain command, without ; or &&, up to 256 characters.");
         }
         return text;
     }

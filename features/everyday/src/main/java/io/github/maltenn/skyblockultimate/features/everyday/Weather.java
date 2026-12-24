@@ -450,12 +450,12 @@ public final class Weather implements Feature {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row(view.island(), view.current(), view.accent() ? Tone.ACCENT : Tone.NEUTRAL));
         boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
-        if (view.hint() && !details) rows.add(Ui.row("Turn on the Weather tab widget", ""));
+        if (view.hint() && !details) rows.add(Ui.row("Turn on Weather in /tab", ""));
         for (String entry : view.upcoming()) {
             rows.add(Ui.row("Next", entry));
             if (!details) break;
         }
-        if (details && !view.away().isEmpty()) rows.add(Ui.row("Away", view.away()));
+        if (details && !view.away().isEmpty()) rows.add(Ui.row("Elsewhere", view.away()));
         return Ui.card(Element.EMPTY, rows);
     }
 }

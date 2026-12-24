@@ -15,7 +15,7 @@ public final class AliasCommand {
 
     public static Result run(String custom, String off, String input, Predicate<String> declared) {
         if (input.chars().anyMatch(c -> Character.isISOControl(c) || c == 0x2028 || c == 0x2029)) {
-            throw new IllegalArgumentException("Use one line.");
+            throw new IllegalArgumentException("Write it on one line.");
         }
         String[] parts = input.strip().split(" +", 3);
         String action = parts[0].toLowerCase(Locale.ROOT);
@@ -23,21 +23,21 @@ public final class AliasCommand {
         var disabled = AliasBook.disabled(off);
         if (parts.length == 1 && (action.isEmpty() || action.equals("list"))) {
             var lines = new StringJoiner("\n");
-            own.forEach((name, target) -> lines.add("Own " + describe(name, target, disabled.contains(name), declared)));
+            own.forEach((name, target) -> lines.add("Yours: " + describe(name, target, disabled.contains(name), declared)));
             AliasDefaults.ROWS.forEach((name, row) -> {
                 if (!own.containsKey(name)) lines.add(describe(name, row.command(), disabled.contains(name), declared));
             });
             return new Result(lines.toString(), null, null, null, null);
         }
-        if (parts.length == 1 && action.equals("reset")) return new Result("Aliases reset.", "", "", null, null);
+        if (parts.length == 1 && action.equals("reset")) return new Result("Your own short commands are gone, the built-in ones are on.", "", "", null, null);
         if (parts.length != (action.equals("add") ? 3 : 2)) throw usage();
         String name = parts[1].toLowerCase(Locale.ROOT);
-        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("Invalid or reserved alias: " + name);
+        if (!AliasBook.allowed(name)) throw new IllegalArgumentException("/" + name + " cannot be used: it is a game command, or not 1 to 24 letters, digits or _");
         boolean builtIn = AliasDefaults.ROWS.containsKey(name);
         switch (action) {
             case "add" -> {
                 if (!own.containsKey(name) && own.size() >= AliasBook.LIMIT) {
-                    throw new IllegalArgumentException("At most 64 custom aliases.");
+                    throw new IllegalArgumentException("The list is full: 64 short commands. Remove one first.");
                 }
                 String target = AliasBook.target(parts[2]);
                 own.put(name, target);
@@ -45,15 +45,15 @@ public final class AliasCommand {
                         save(own), null, name, target);
             }
             case "remove" -> {
-                if (own.remove(name) == null) throw new IllegalArgumentException("No custom alias /" + name);
+                if (own.remove(name) == null) throw new IllegalArgumentException("You have no short command /" + name + ". See /sbu alias");
                 if (!builtIn) disabled.remove(name);
                 return new Result("Removed /" + name, save(own), String.join(" ", disabled), null, null);
             }
             case "on", "off" -> {
-                if (!builtIn && !own.containsKey(name)) throw new IllegalArgumentException("Unknown alias /" + name);
+                if (!builtIn && !own.containsKey(name)) throw new IllegalArgumentException("No short command /" + name + ". See /sbu alias");
                 if (action.equals("on")) disabled.remove(name);
                 else disabled.add(name);
-                return new Result("/" + name + " " + action, null, String.join(" ", disabled), null, null);
+                return new Result("/" + name + " is " + action, null, String.join(" ", disabled), null, null);
             }
             default -> throw usage();
         }
@@ -71,6 +71,7 @@ public final class AliasCommand {
     }
 
     private static IllegalArgumentException usage() {
-        return new IllegalArgumentException("/sbu alias edit | list | add <name> <command> | remove/on/off <name> | reset");
+        return new IllegalArgumentException(
+                "Try /sbu alias add cry warp crypt, or change them with /sbu alias edit");
     }
 }

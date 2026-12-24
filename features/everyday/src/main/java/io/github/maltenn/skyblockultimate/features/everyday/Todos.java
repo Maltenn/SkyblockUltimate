@@ -278,7 +278,7 @@ public final class Todos implements Feature {
             if (hover && row.tone != Tone.SUCCESS) rows.add(Ui.hint("/sbu todo done " + row.id));
         }
         if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));
-        if (c.invalidZone) rows.add(Ui.hint("Invalid zone · using " + DEFAULT_ZONE));
+        if (c.invalidZone) rows.add(Ui.hint("Time zone not found · using " + DEFAULT_ZONE));
         return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total,
                 c.done == c.total ? Tone.SUCCESS : Tone.ACCENT)), rows);
     }

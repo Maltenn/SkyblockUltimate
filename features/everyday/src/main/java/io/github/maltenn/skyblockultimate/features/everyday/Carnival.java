@@ -221,7 +221,7 @@ public final class Carnival implements Feature {
         calendar();
         if (!was && !quiet && identified && settings.get(SHOW_TICKETS) && book.remind(today)) {
             save();
-            line("Daily Carnival Tickets ready at the Carnival Leader");
+            line("Daily Carnival Tickets: claim them at the Carnival Leader");
             fire("tickets_ready", Map.of());
         }
         if (run.sidebar(sky.sidebar().lines(), clock.millis())) started(quiet);

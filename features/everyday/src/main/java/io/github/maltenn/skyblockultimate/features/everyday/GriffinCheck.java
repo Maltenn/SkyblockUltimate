@@ -288,7 +288,7 @@ public final class GriffinCheck implements Feature {
                 default -> throw new IllegalStateException(state);
             };
             alerts.line(message, 3);
-            if (settings.get(TITLE)) alerts.notice("minecraft:feather", "Griffin!", 2);
+            if (settings.get(TITLE)) alerts.notice("minecraft:feather", "Check your Griffin pet", 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
             triggers.fire(Id.of("diana.wrong_pet"), Map.of("verdict", state, "pet", name, "rarity", rank,
                     "stage", stage.name().toLowerCase(Locale.ROOT)));

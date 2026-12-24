@@ -286,7 +286,7 @@ class BitsStatusTest {
         sidebar(200);
         assertEquals(200.0, values.get(BitsStatus.RATE).orElseThrow());
         assertEquals(12.0, values.get(BitsStatus.HOURS).orElseThrow());
-        row("~2.4k · 12h to claim", Tone.NEUTRAL);
+        row("~2.4k · 12h to earn", Tone.NEUTRAL);
         now = now.plusSeconds(3600);
         sidebar(700);
         now = now.plusSeconds(1800);
@@ -343,7 +343,7 @@ class BitsStatusTest {
     @Test
     void waitingOncePerProfileAndExpiry() {
         menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 12,000", "Status: Not active!"));
-        row("12k · cookie off", Tone.WARNING);
+        row("12k · no Cookie active", Tone.WARNING);
         pool(12000);
         now = now.plusSeconds(4 * 86400);
         game.ticks(20);
@@ -351,7 +351,7 @@ class BitsStatusTest {
         menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 2,000", "Status: Not active!"));
         profile("Apple", 1);
         assertEquals(2, fired("waiting_no_cookie"));
-        row("~12k · cookie off", Tone.WARNING);
+        row("~12k · no Cookie active", Tone.WARNING);
     }
 
     @Test
@@ -359,7 +359,7 @@ class BitsStatusTest {
         // SkyHanni BitsApi: in the Booster Cookie menu the "no buff" lines are on the Booster Cookie stack.
         menu("Booster Cookie", button(1, "Bits", "Bits Available: 12,000"),
                 button(2, "Booster Cookie", "You do not currently have a", "Booster Cookie active!"));
-        row("12k · cookie off", Tone.WARNING);
+        row("12k · no Cookie active", Tone.WARNING);
     }
 
     @Test
@@ -426,7 +426,7 @@ class BitsStatusTest {
         for (String lore : List.of("", "Amount: 3x", "Booster Cookie x3")) {
             var cookie = ItemReader.read(Map.of("id", "BOOSTER_COOKIE"), "Cookie", List.of(lore),
                     lore.isEmpty() ? 3 : 1).orElseThrow();
-            assertEquals("+14,400 Bits Available (pool 1,000 to 15,400), +12d buff",
+            assertEquals("+14,400 Bits Available (1,000 to 15,400 left to earn), 12 more days of Cookie Buff",
                     game.services().tooltips().lines(cookie).getFirst().text());
         }
         game.kernel().settings().set(BitsStatus.TOOLTIP, false);
