@@ -40,7 +40,7 @@ final class CouponCard {
                 .distinct().forEach(name -> rows.add(Ui.hint("no price: " + name)));
         var hints = new StringJoiner(" · ");
         hints.add(rates.npc() ? "NPC values" : rates.offer() ? "Sell offer" : "Instant sell");
-        if (auction) hints.add("AH before fees");
+        if (auction) hints.add("AH after fees");
         if (rates.unread() > 0) hints.add(rates.unread() + " unread");
         if (rates.noResale() > 0) hints.add(rates.noResale() + " no resale");
         rows.add(Ui.hint(hints.toString()));

@@ -15,11 +15,11 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         }
     }
 
-    static ShopRates price(ShopBook book, Prices prices, boolean offer) {
+    static ShopRates price(ShopBook book, Prices prices, boolean offer, long tax) {
         boolean npc = prices.valuation() == Valuation.NPC;
         var rows = new ArrayList<Row>();
         for (var sheet : book.all().values()) {
-            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, offer && !npc));
+            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, offer, tax));
         }
         rows.sort(Comparator.comparingDouble((Row r) -> r.rate.orElse(Double.NEGATIVE_INFINITY))
                 .reversed().thenComparing(r -> r.entry.name()));
@@ -28,13 +28,11 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
         return new ShopRates(List.copyOf(rows), Map.copyOf(best), npc);
     }
 
-    private static Row quote(ShopBook.Entry e, long seen, Prices prices, boolean offer) {
+    private static Row quote(ShopBook.Entry e, long seen, Prices prices, boolean offer, long tax) {
         var none = OptionalDouble.empty();
         if (!e.readable()) return new Row(e, seen, none, none, "");
-        var price = offer ? prices.bazaarBuy(e.key()) : none;
-        if (price.isEmpty()) price = prices.worthOf(e.key());
-        if (price.isEmpty()) return new Row(e, seen, none, none, "");
-        var value = OptionalDouble.of(price.getAsDouble() * Math.max(1, e.count()));
+        var value = resale(e.key(), Math.max(1, e.count()), prices, offer, tax);
+        if (value.isEmpty()) return new Row(e, seen, none, none, "");
         double extras = e.coins();
         for (var material : e.materials()) {
             var id = material.id().or(() -> prices.idForName(material.name()));
@@ -43,6 +41,25 @@ record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
             extras += cost.getAsDouble() * material.amount();
         }
         return new Row(e, seen, value, OptionalDouble.of((value.getAsDouble() - extras) / e.amount()), "");
+    }
+
+    /** What selling the stack pays, so that this card agrees with Resale beside the same menu. */
+    private static OptionalDouble resale(String key, int count, Prices prices, boolean offer, long tax) {
+        if (prices.valuation() == Valuation.NPC) return times(prices.worthOf(key), count);
+        var bazaar = offer ? prices.bazaarBuy(key) : OptionalDouble.empty();
+        if (bazaar.isEmpty()) bazaar = prices.bazaarSell(key);
+        if (bazaar.isPresent()) return times(bazaar, count * (1 - tax / 10000.0));
+        var bin = prices.lowestBin(key);
+        var median = prices.averageBin(key, 1);
+        // One overpriced listing must not win. An offer can wait for the usual price.
+        var auction = bin.isEmpty() || median.isPresent() && (offer || median.getAsDouble() < bin.getAsDouble())
+                ? median : bin;
+        return auction.isPresent() ? OptionalDouble.of(AuctionFees.afterBin(auction.getAsDouble() * count))
+                : times(prices.npcSell(key), count);
+    }
+
+    private static OptionalDouble times(OptionalDouble price, double factor) {
+        return price.isPresent() ? OptionalDouble.of(price.getAsDouble() * factor) : price;
     }
 
     Optional<Double> worth(Unit unit, ShopWallet wallet) {

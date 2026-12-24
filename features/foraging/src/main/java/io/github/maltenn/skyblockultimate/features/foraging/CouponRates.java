@@ -38,9 +38,12 @@ record CouponRates(List<Row> rows, OptionalDouble sell, OptionalLong owned, bool
                 if (!auction) value = prices.npcSell(item.id());
             }
             if (!(value.orElse(0) > 0)) continue;
-            double proceeds = value.orElseThrow() * item.count() - trade.coins();
+            // Auction rates depend on what the whole stack is listed for.
+            double resale = value.orElseThrow() * item.count();
+            if (auction) resale = AuctionFees.afterBin(resale);
+            double proceeds = resale - trade.coins();
             var details = new ArrayList<String>();
-            details.add("Resale x" + item.count() + " · " + coins(value.orElseThrow() * item.count()));
+            details.add("Resale x" + item.count() + " · " + coins(resale));
             details.add("Coupons · " + trade.coupons());
             if (trade.coins() > 0) details.add("Coins · -" + coins(trade.coins()));
             String missing = "";

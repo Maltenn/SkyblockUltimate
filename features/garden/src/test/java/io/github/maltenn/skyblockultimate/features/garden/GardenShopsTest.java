@@ -138,7 +138,7 @@ class GardenShopsTest {
         var book = new ShopBook();
         book.put(ShopRead.Kind.SKYMART, "Tools", List.of(new ShopBook.Entry("A", "A", 1, BRASS, 10,
                 0, List.of(), true)), 0);
-        var rates = ShopRates.price(book, game.prices(), false);
+        var rates = ShopRates.price(book, game.prices(), false, 0);
         var cards = new ShopCards(rates, new ShopWallet(), 9 * 86400, 7);
         assertTrue(cards.panel(ShopRead.Kind.ANITA, 1, true).toString().contains("seen 9d ago"));
     }

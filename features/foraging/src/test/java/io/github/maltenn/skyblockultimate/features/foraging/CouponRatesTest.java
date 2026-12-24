@@ -33,20 +33,35 @@ class CouponRatesTest {
         assertTrue(missing.best().isEmpty());
         assertEquals("Moonglade Talisman", missing.rows().getFirst().missing());
         prices.lowestBin("TALISMAN", 3000);
-        assertEquals(190, quote(ring, true, 30).best().orElseThrow().rate().orElseThrow());
+        assertEquals(187, quote(ring, true, 30).best().orElseThrow().rate().orElseThrow());
         prices.bazaar("TALISMAN", 9000, 30).lowestBin("RING", 8700);
         var loss = quote(ring, false, 30).best().orElseThrow();
-        assertEquals(List.of("Resale x1 · 8700", "Coupons · 30", "Coins · -300",
-                "Moonglade Talisman x1 · -9000", "Profit per purchase · -600", "Profit per coupon · -20"),
+        assertEquals(List.of("Resale x1 · 8613", "Coupons · 30", "Coins · -300",
+                "Moonglade Talisman x1 · -9000", "Profit per purchase · -687", "Profit per coupon · -22.9"),
                 loss.breakdown());
         assertTrue(loss.auction());
-        assertEquals(-20, loss.rate().orElseThrow());
+        assertEquals(-22.9, loss.rate().orElseThrow());
         assertFalse(loss.affordable());
         prices.valuation(Valuation.NPC).npc("RING", 2100).npc("TALISMAN", 300);
         var npc = quote(ring, true, 30);
         assertEquals(50, npc.best().orElseThrow().rate().orElseThrow());
         assertTrue(npc.sell().isEmpty());
         assertFalse(npc.best().orElseThrow().auction());
+    }
+
+    @Test void feesDecideBetweenAuctionAndBazaar() {
+        // Listed for 10.1M an auction reward looks better than 10M on the Bazaar, but fees leave 9.797M.
+        prices.lowestBin("RELIC", 10_100_000).bazaar("CORE", 11_000_000, 10_000_000);
+        var rates = quote(read(item("RELIC", "Relic", 1, "Cost", "Agatha's Coupon x100", "Click to buy!"),
+                item("CORE", "Core", 1, "Cost", "Agatha's Coupon x100", "Click to buy!")), false, 100);
+        assertEquals("Core", rates.best().orElseThrow().name());
+        assertEquals(97_970, rates.rows().getLast().rate().orElseThrow(), 1e-6);
+    }
+
+    @Test void aStackIsListedAsOne() {
+        prices.lowestBin("RELIC", 6_000_000);
+        var rates = quote(read(item("RELIC", "Relic", 2, "Cost", "Agatha's Coupon", "Click to buy!")), false, 1);
+        assertEquals(11_640_000, rates.best().orElseThrow().rate().orElseThrow(), 1e-6);
     }
 
     @Test void affordabilityRequiresSnapshotAndTradePrompt() {
