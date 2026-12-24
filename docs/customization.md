@@ -1154,7 +1154,7 @@ mute Crystal Hollows chest cues. Both start off. The expiry ping has its own
 [Hollows gemstone veins](mining.md#hollows-gemstone-veins) is off by default.
 Under `mining.hollows_veins`, choose `gem` (all, commission or one gem),
 `range` (8–128 blocks, default 48) and `max` (1–15 labels, default 5).
-`singles` and `through_walls` start off. Commission mode follows open tab-list
+`singles` and `through_walls` start off, `places` (faint frames where a vein can be) on. Commission mode follows open tab-list
 jobs and hides labels when no gem is wanted. Filters leave learning on.
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.

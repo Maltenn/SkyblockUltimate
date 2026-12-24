@@ -3,8 +3,8 @@
     python tools/mining/build_places.py <sources folder>
 
 The folder holds skyhanni-repo (SkyHanniStudios/SkyHanni-REPO, MIT), Skyblocker-main (LGPL-3.0-or-later) and
-coleweight-main (Ninjune/coleweight, MIT). When one is updated, change the commits below. Writes commission_places.csv, monolith_spots.csv and
-metal_chests.csv; their Crystal Hollows commission rows are ours and stay as they are.
+coleweight-main (Ninjune/coleweight, MIT). When one is updated, change the commits below. Writes commission_places.csv, monolith_spots.csv,
+metal_chests.csv and natural_veins.csv; their Crystal Hollows commission rows are ours and stay as they are.
 """
 import heapq
 import json
@@ -209,6 +209,18 @@ def chests(repo, skyblocker):
         "what,x,y,z,note", keepers + spots)
 
 
+def natural_veins(coleweight):
+    """Single blocks. Those in the Nucleus are left out: nothing is marked there."""
+    path = "data/naturalCoords.json"
+    all_of_them = {(e["x"], e["y"], e["z"]) for e in json.loads((coleweight / path).read_text(encoding="utf-8"))}
+    rows = sorted(c for c in all_of_them if not (473 <= c[0] <= 553 and 473 <= c[2] <= 553))
+    write("natural_veins", [
+        "# Blocks of the Crystal Hollows where a natural gemstone vein can be, from tools/mining/build_places.py:",
+        MIT_CW.format(path=path, name="natural_veins"),
+        "# Changed: one row each, sorted, without doubles and without the Crystal Nucleus. No gem is known, and a lobby has",
+        "# a vein at only some. Nearly all are in the Precursor Remnants. Not checked in the game by us yet."], "x,y,z", rows)
+
+
 def main():
     sources = Path(sys.argv[1])
     repo, skyblocker = sources / "skyhanni-repo", sources / "Skyblocker-main"
@@ -216,6 +228,7 @@ def main():
     commissions(mines, tunnels, skyblocker, sources / "coleweight-main")
     monoliths(mines, skyblocker)
     chests(repo, skyblocker)
+    natural_veins(sources / "coleweight-main")
 
 
 if __name__ == "__main__":

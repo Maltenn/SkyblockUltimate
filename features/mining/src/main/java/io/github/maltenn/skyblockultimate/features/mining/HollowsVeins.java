@@ -17,11 +17,15 @@ import java.util.stream.Collectors;
 public final class HollowsVeins implements Feature {
     static final String ID = "mining.hollows_veins";
     public static final Setting<Boolean> SINGLES = Setting.toggle(ID + ".singles", false);
+    public static final Setting<Boolean> PLACES = Setting.toggle(ID + ".places", true);
     public static final Setting<Boolean> WALLS = Setting.toggle(ID + ".through_walls", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(ID + ".range", 48, 8, 128);
     public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 5, 1, 15);
     public static final Setting<String> FILTER = Setting.choice(ID + ".gem", "all", "all", "commission",
             "ruby", "amethyst", "jade", "sapphire", "amber", "topaz", "jasper");
+
+    /** How far a place to look at shows, and how far from a vein of the player's own it stands for the same one. */
+    private static final int LOOK = 24, SAME = 8;
 
     private record Mark(Gem.Type gem, Vec3 center) {}
     private static final class Visit {
@@ -158,7 +162,8 @@ public final class HollowsVeins implements Feature {
 
     private void refresh() {
         Vec3 feet = player.feet().orElse(null);
-        if (!ready() || feet == null || player.blinded() || book.size() == 0) {
+        boolean look = settings.get(PLACES);
+        if (!ready() || feet == null || player.blinded() || book.size() == 0 && !look) {
             stopWatching();
             draw(List.of());
             return;
@@ -169,7 +174,9 @@ public final class HollowsVeins implements Feature {
             }
         }
         int range = settings.get(RANGE).intValue();
-        var nearby = book.near(feet, range).stream().filter(this::include).limit(settings.get(MAX)).toList();
+        int most = settings.get(MAX).intValue();
+        var own = book.near(feet, range);
+        var nearby = own.stream().filter(this::include).limit(most).toList();
         int close = 0;
         List<Shape> marks = new ArrayList<>();
         for (Spot s : nearby) {
@@ -181,8 +188,18 @@ public final class HollowsVeins implements Feature {
             String label = s.gem.label() + (s.known() ? "" : " ?");
             marks.add(new Shape.Label(center.add(0, 1, 0), label, alpha << 24 | rgb & 0xffffff, settings.get(WALLS), true));
         }
+        List<Spot> checks = new ArrayList<>(nearby.subList(0, close));
+        if (look && nearby.size() < most) {
+            for (Spot s : places(feet, Math.min(LOOK, range), most - nearby.size(), own)) {
+                Vec3 center = s.center();
+                double distance = feet.distanceTo(center);
+                if (distance <= 12) checks.add(s);
+                int alpha = (int) (150 - 100 * distance / LOOK);
+                marks.add(new Shape.Outline(new Box(s.min, s.max.add(1, 1, 1)).grow(.05), alpha << 24 | 0xffffff, false, false));
+            }
+        }
         draw(marks);
-        Spot next = close == 0 || !visible.available() ? null : nearby.get(Math.floorMod(cursor++, close));
+        Spot next = checks.isEmpty() || !visible.available() ? null : checks.get(Math.floorMod(cursor++, checks.size()));
         if (next == null) stopWatching();
         else if (next != checking) {
             if (watch != null) watch.close();
@@ -191,6 +208,28 @@ public final class HollowsVeins implements Feature {
             int pad = padding(next);
             watch = mobs.watchArea(next.min.add(-pad, -pad, -pad), next.max.add(pad, pad, pad));
         }
+    }
+
+    // A place has no gem. In sight without any gem it is hidden for this lobby, like a vein.
+    private List<Spot> places(Vec3 feet, int range, int most, List<Spot> own) {
+        if (settings.get(FILTER).equals("commission") && wanted.stream().noneMatch(HollowsVeins::gemJob)) return List.of();
+        var zone = HollowsZone.of(values.get(SkyblockValues.AREA).orElse(""));
+        if (zone == null || zone == HollowsZone.NUCLEUS) return List.of();
+        return NaturalPlaces.bundled().near(feet, range, most, p -> {
+            Vec3 center = p.add(.5, .5, .5);
+            return !visit.gone.contains(new Mark(null, center))
+                    && own.stream().noneMatch(s -> s.center().distanceTo(center) <= SAME);
+        }).stream().map(p -> {
+            // Kept while it is being checked, so that its watched box stays the same one.
+            if (checking != null && checking.gem == null && checking.min.equals(p)) return checking;
+            Spot s = new Spot(null);
+            s.add(p);
+            return s;
+        }).toList();
+    }
+
+    private static boolean gemJob(String material) {
+        return material.equals("Gemstone") || NaturalVeins.GEMS.stream().anyMatch(g -> g.label().equals(material));
     }
 
     // A player may have broken only the outermost block. Include neighbours where the
@@ -209,7 +248,10 @@ public final class HollowsVeins implements Feature {
         Vec3 eye = feet.add(0, 1.5, 0);
         var hit = visible.pathHit(List.of(eye, s.center()));
         if (!visible.available() || hit.isPresent() && !s.blocks.contains(hit.get().block())) return false;
-        for (String id : area.ids()) if (gem(id) == s.gem) return false;
+        for (String id : area.ids()) {
+            Gem.Type found = gem(id);
+            if (found != null && (s.gem == null || found == s.gem)) return false;
+        }
         return true;
     }
 

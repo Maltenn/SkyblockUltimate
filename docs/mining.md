@@ -1955,7 +1955,15 @@ See the [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) for the l
 
 ## Hollows gemstone veins
 
-Enable `mining.hollows_veins` to remember your own gemstone breaks. It starts empty.
+Enable `mining.hollows_veins` to remember your own gemstone breaks. Your list starts empty, so until it fills
+there are places to look at: 5,345 blocks where a natural vein can be, from [Coleweight](https://github.com/Ninjune/coleweight)
+(MIT, commit `c5ed23d0`, notice beside `natural_veins.csv`, built by `tools/mining/build_places.py`). All but eight lie in the
+Precursor Remnants, so the other zones still start empty. The list has no gems, and a lobby has a vein at only some.
+Within 24 blocks the nearest get a faint white frame, never through walls. They only fill the marks your own veins leave
+free (`max`), one per vein, and none where you have a vein within eight blocks. Seen in clear view without any gem, one is
+gone for that lobby. Under the `commission` filter they show while a gem is wanted. They are never saved, counted or
+copied. `places` switches them off.
+
 By default a vein needs breaks in two different lobbies before it gets a label. Turn on
 **Show single finds** for a question mark after the first visit. Returning to the same
 server, even after a warp, contributes only once. The five nearest matching veins within
@@ -1999,8 +2007,8 @@ Compass target until its place is known. Solid pins come from NPCs, compass
 solutions or manual edits. Faded pins with a ? in details come from area entry
 or party chat. Large areas cover four cells. Open commissions brighten their
 zone. The grid uses the stored [zone borders](#crystal-hollows-zone-borders-miningarea_walls)
-even with walls off. The centre keeps its quarter colours until all four
-Nucleus sides are learned. Below the floor, zone and place colours dim and
+even with walls off. The centre shows the Nucleus,
+at its estimated size until you have crossed its sides. Below the floor, zone and place colours dim and
 the summary reads Magma Fields. The two theme markers keep their normal opacity.
 
 **Caves you have seen.** With `terrain` on, the map draws the shape of the caves at three times the detail

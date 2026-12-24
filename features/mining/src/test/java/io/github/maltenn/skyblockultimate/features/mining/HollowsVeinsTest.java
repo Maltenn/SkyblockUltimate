@@ -28,6 +28,7 @@ class HollowsVeinsTest {
     private boolean blocked;
     private final Set<String> watched = new HashSet<>();
     private TargetBlock target;
+    private Vec3 feet = P.add(-3, 0, 0);
 
     @BeforeEach void start(@TempDir Path folder) {
         assertEquals(MODE, Islands.id(MiningTab.CRYSTAL_HOLLOWS));
@@ -48,7 +49,7 @@ class HollowsVeinsTest {
         });
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
-            @Override public Optional<Vec3> feet() { return Optional.of(P.add(-3, 0, 0)); }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
             @Override public boolean targetAvailable() { return true; }
             @Override public Optional<TargetBlock> target() { return Optional.ofNullable(target); }
         });
@@ -185,6 +186,64 @@ class HollowsVeinsTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines.stream().map(GameText::of).toList()));
         assertEquals(1, shapes().size());
         assertEquals("Jade ?", ((Shape.Label) shapes().getFirst()).text());
+    }
+
+    @Test void placesToLookAtUntilSeenEmptyOrMined() {
+        Vec3 place = NaturalPlaces.bundled().near(new Vec3(660, 120, 670), 40, 1, p -> true).getFirst();
+        feet = place.add(1.5, 0, .5);
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<PathHit> pathHit(List<Vec3> path) {
+                return blocked ? Optional.of(new PathHit(0, P, P.add(-2, 0, 0))) : Optional.empty();
+            }
+        });
+        area("mini1A", "Precursor Remnants");
+        assertTrue(looks(place));
+        assertTrue(shapes().size() <= 5);
+        for (Shape s : shapes()) {
+            var box = (Shape.Outline) s;
+            assertFalse(box.throughWalls());
+            assertTrue(box.argb() >>> 24 <= 150, "faint");
+        }
+        settings.set(FILTER, "commission");
+        assertTrue(shapes().isEmpty(), "no gem wanted");
+        settings.set(FILTER, "ruby");
+        area("mini1A", "Crystal Nucleus");
+        assertTrue(shapes().isEmpty());
+        area("mini1A", "Precursor Remnants");
+        settings.set(PLACES, false);
+        assertTrue(shapes().isEmpty());
+        settings.set(PLACES, true);
+        settings.set(MAX, 1L);
+        blocked = true;
+        read(place, "minecraft:air");
+        assertTrue(looks(place), "a wall in between says nothing");
+        read(place, "minecraft:light_blue_stained_glass");
+        blocked = false;
+        assertTrue(looks(place));
+        read(place, "minecraft:air");
+        assertFalse(looks(place));
+        enter("mini2A");
+        area("mini2A", "Precursor Remnants");
+        assertTrue(looks(place), "another lobby");
+        enter("mini1A");
+        area("mini1A", "Precursor Remnants");
+        assertFalse(looks(place), "still remembered after the warps");
+        enter("mini2A");
+        area("mini2A", "Precursor Remnants");
+        game.kernel().events().post(new BlockBroken(RED, place.add(1, 0, 0), 1));
+        assertFalse(looks(place), "the own vein stands for it");
+        assertEquals("1 vein, 0 known", command("count"));
+    }
+
+    private boolean looks(Vec3 place) {
+        return shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().min().distanceTo(place) < .2);
+    }
+
+    private void read(Vec3 place, String block) {
+        shapes();
+        var box = new BlockArea(place.add(-1, -1, -1), 3, 3, 3, new ArrayList<>(Collections.nCopies(27, block)));
+        game.accept(new Facts.Entities(name, (int) feet.x(), 100, (int) feet.z(), List.of(AreaFact.encode(box))));
     }
 
     @Test void onlyClearSightAndCompleteReadHideInThisLobby() {
