@@ -83,6 +83,7 @@ public final class CollectionLogPage extends Component {
     private float mouseX = -1;
     private float mouseY = -1;
     private Rect sheet = Rect.EMPTY;
+    private boolean opened;
     private double openedAt = Double.NaN;
     private double switchedAt = Double.NaN;
     private UiContext context;
@@ -213,6 +214,15 @@ public final class CollectionLogPage extends Component {
         float h = Math.min(MAX_H, b.height() - 24);
         sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2),
                 Math.round(w), Math.round(h));
+        if (!opened) showSource();
+        opened = true;
+    }
+
+    /** Scrolls the list as far as the chosen source needs. */
+    private void showSource() {
+        float top = source * ROW_H;
+        listScroll = Math.clamp(listScroll, Math.clamp(top + ROW_H - listRect().height(), 0, top), top);
+        repaint();
     }
 
     // Areas of the sheet.
@@ -338,8 +348,14 @@ public final class CollectionLogPage extends Component {
                 if (query.isEmpty()) return false;
                 setQuery("");
             }
-            case UP -> selectSource(source - 1);
-            case DOWN -> selectSource(source + 1);
+            case UP -> {
+                selectSource(source - 1);
+                showSource();
+            }
+            case DOWN -> {
+                selectSource(source + 1);
+                showSource();
+            }
             case LEFT -> selectTab(tab - 1);
             case RIGHT -> selectTab(tab + 1);
             default -> {
