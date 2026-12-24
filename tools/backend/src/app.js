@@ -144,18 +144,18 @@ async function step(name, work) {
 }
 
 /**
- * Every 10 minutes: used nonces, voice leases, old reports, the quest catalogue. With `daily` also accounts unused for 18 months
- * and old audit entries: those read every row, and D1 counts rows read, while a day more or less changes nothing.
+ * Every 10 minutes: used nonces, voice leases, the quest catalogue. With `daily` also accounts unused for 18 months
+ * and old audit entries and reports: those read every row, and D1 counts rows read, while a day more or less changes nothing.
  */
 export async function housekeeping(env, at = Date.now(), daily = true) {
   await step('nonces', () => env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at).run());
   await step('voice leases', () => releaseExpired(env));
-  await step('reports', () => cleanReports(env, at));
   // On failure the last good catalogue stays.
   await step('quest catalogue', () => refreshQuests(env));
   if (daily) {
     await step('unused accounts', () => forgetUnused(env, at - INACTIVE_MS));
     await step('audit log', () => env.DB.prepare('DELETE FROM audit_log WHERE at < ?1').bind(at - AUDIT_MS).run());
+    await step('reports', () => cleanReports(env, at));
   }
 }
 
