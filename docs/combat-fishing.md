@@ -1505,6 +1505,10 @@ miniboss or fish), when nothing is left to do or claim there, on a new day, when
 without coming nearer. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
 rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
 
+**The other open places** (`others`) get their name and distance while the way shows, half as strong and without a beam or line: up to
+three, quests before minibosses, nearest first. A miniboss outside a quest is named while it can still give reputation today and is not
+known to be dead. A kill the mod did not see still counts as open. The names go away with the way. They mark places, not the boss itself.
+
 **This is not a safe way.** Boards stand in the factions' towns, and we do not know where guards or hostile mobs are.
 
 | Known places (`quest_places.csv`) | Not known, so no guide |
@@ -1516,7 +1520,7 @@ That file's x and z are one more than the graph's; its y is a node's eye height 
 height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
 but none was walked live. Built by `tools/combat/build_places.py`.
 
-All six switches under `combat.crimson_quests.` default on. `lead` is the way above. Use `hud` for the card,
+All seven switches under `combat.crimson_quests.` default on. `lead` is the way above and `others` the names beside it. Use `hud` for the card,
 `hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
 sources, and `ready_line` and `title_line` for the two short alerts.
 
