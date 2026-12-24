@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.price;
 import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.data.HttpStatusException;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import java.io.IOException;
 import java.net.URI;
@@ -19,11 +20,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 
 /**
  * One price file that is downloaded on a background executor at a fixed interval, kept in a disk
  * cache, and offered as an immutable table. Downloads happen only while {@link #tick} is told the
- * player is on SkyBlock, so a player elsewhere costs nothing.
+ * player is on SkyBlock, so a player elsewhere costs nothing. Whatever goes wrong, the last good
+ * table stays and {@link #updated} goes on telling its real age.
  *
  * @param <T> the parsed table
  */
@@ -31,6 +34,17 @@ final class PriceFeed<T> {
     interface Parser<T> {
         T parse(byte[] body) throws DataFormatException;
     }
+
+    /** After failures in a row the wait doubles up to this. */
+    static final Duration LONGEST_WAIT = Duration.ofMinutes(30);
+    /** The server may ask for more than our own waits, within reason. */
+    static final Duration LONGEST_ASKED = Duration.ofHours(1);
+    /** A file that is older or far smaller than ours is taken for damaged until ours is this old. */
+    static final Duration GOOD_FOR = Duration.ofDays(1);
+    /** Below this many entries nothing can be said about a shrinking table. */
+    static final int ENOUGH_TO_COMPARE = 200;
+    /** A source that rebuilds its data all the time may lag this much and still count as current. */
+    static final Duration NORMAL_LAG = Duration.ofMinutes(15);
 
     private final String name;
     private final URI uri;
@@ -52,14 +66,46 @@ final class PriceFeed<T> {
     private Runnable beforeCache = () -> {};
     private BiConsumer<T, Instant> onDownload = (data, when) -> {};
     private Function<byte[], Optional<Instant>> published = body -> Optional.empty();
+    private Function<T, Optional<Instant>> rebuilt = data -> Optional.empty();
+    private ToIntFunction<T> size;
+    private Duration whenMissing;
+    /** Of the table in use. These and the count are touched only by the background jobs, one at a time. */
+    private Instant stamp;
+    private Optional<String> etag = Optional.empty();
+    private int failures;
 
     /** Reads when the source made the file, so {@link #updated} is the age of the prices, not of the download. */
     void published(Function<byte[], Optional<Instant>> reader) {
         published = reader;
     }
 
-    private Instant made(byte[] body, Instant received) {
-        return published.apply(body).filter(when -> when.isBefore(received)).orElse(received);
+    /** The same for a source that rebuilds its data all the time: only one that stands still is called old. */
+    void rebuilt(Function<T, Optional<Instant>> reader) {
+        rebuilt = reader;
+    }
+
+    /**
+     * Keeps out files that are older than ours or lost most of their entries.
+     *
+     * @param counter how many entries a table has; 0 where it may well shrink to nothing
+     */
+    void guarded(ToIntFunction<T> counter) {
+        size = counter;
+    }
+
+    /** For a file that may not exist yet: how long to wait after a 404 while we never had one. */
+    void whenMissing(Duration wait) {
+        whenMissing = wait;
+    }
+
+    private Instant made(T data, Instant fileStamp, Instant received) {
+        if (fileStamp != null) return fileStamp;
+        return rebuilt.apply(data).filter(when -> when.isBefore(received.minus(NORMAL_LAG))).orElse(received);
+    }
+
+    /** A stamp from the future says nothing: either the file or this PC's clock is wrong. */
+    private Instant stampOf(byte[] body, Instant received) {
+        return published.apply(body).filter(when -> !when.isAfter(received)).orElse(null);
     }
 
     /** Both hooks run in the feed's serialized background jobs, before notifying client listeners. */
@@ -91,9 +137,21 @@ final class PriceFeed<T> {
             return;
         }
         Refresh current = schedule;
-        if (active && current != null && !current.downloading() && !clock.instant().isBefore(current.next())) {
-            run(this::refresh, current);
+        if (active && current != null && !current.downloading()) {
+            Instant now = clock.instant();
+            // Further off than any wait of ours: the PC's clock was set back meanwhile.
+            if (!now.isBefore(current.next()) || current.next().isAfter(now.plus(longestWait()))) {
+                run(this::refresh, current);
+            }
         }
+    }
+
+    private Duration longestWait() {
+        Duration longest = LONGEST_ASKED;
+        for (Duration wait : new Duration[] {interval, retry, whenMissing}) {
+            if (wait != null && wait.compareTo(longest) > 0) longest = wait;
+        }
+        return longest;
     }
 
     /** True once after each new table, so the owner can post one event on the client thread. */
@@ -133,6 +191,11 @@ final class PriceFeed<T> {
                 try {
                     task.run();
                 } finally {
+                    Refresh after = schedule;
+                    if (after == null || after.downloading()) {
+                        // An error such as a full memory skipped the job's own ending; try again later.
+                        schedule = new Refresh(clock.instant().plus(retry), false, true);
+                    }
                     inFlight.set(false);
                 }
             });
@@ -147,24 +210,28 @@ final class PriceFeed<T> {
         try {
             beforeCache.run();
             var parsed = new AtomicReference<T>();
+            boolean[] backup = {!Files.exists(cacheFile)};
             Optional<byte[]> cached = AtomicFiles.read(cacheFile, content -> {
                 try {
                     parsed.set(parser.parse(content));
                     return true;
                 } catch (DataFormatException | RuntimeException e) {
+                    backup[0] = true;
                     return false;
                 }
             });
             if (cached.isPresent()) {
                 Instant now = clock.instant();
-                Instant written = Files.getLastModifiedTime(cacheFile).toInstant();
+                Instant written = Files.getLastModifiedTime(backup[0] ? AtomicFiles.backupOf(cacheFile) : cacheFile)
+                        .toInstant();
                 if (written.isAfter(now)) {
                     written = Instant.EPOCH; // the PC's clock was set back: the real age is unknown
                 }
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
                 schedule = new Refresh(due.isAfter(now) ? due : now, false, false);
-                install(parsed.get(), made(cached.get(), written));
+                stamp = stampOf(cached.get(), written.equals(Instant.EPOCH) ? now : written);
+                install(parsed.get(), made(parsed.get(), stamp, written));
                 return;
             }
             lastResult = "no cached copy";
@@ -177,11 +244,20 @@ final class PriceFeed<T> {
     void refresh() {
         Instant now = clock.instant();
         try {
-            DataFetcher.Response response = fetcher.fetch(uri, Optional.empty(), maxBytes);
+            DataFetcher.Response response = fetcher.fetch(uri, etag, maxBytes);
+            if (response.status() == 304) {
+                if (etag.isEmpty()) throw new IOException("HTTP 304 without asking for it");
+                unchanged(now);
+                return;
+            }
             T fresh = parser.parse(response.body());
+            Instant freshStamp = stampOf(response.body(), now);
+            compare(fresh, freshStamp, now);
             onDownload.accept(fresh, now);
-            schedule = new Refresh(now.plus(interval), false, false);
-            install(fresh, made(response.body(), now));
+            succeeded(now);
+            stamp = freshStamp;
+            etag = response.etag();
+            install(fresh, made(fresh, stamp, now));
             lastResult = "updated at " + now;
             try {
                 AtomicFiles.write(cacheFile, response.body());
@@ -190,7 +266,53 @@ final class PriceFeed<T> {
             }
         } catch (IOException | DataFormatException | RuntimeException e) {
             lastResult = "download failed at " + now + ": " + e.getMessage();
-            schedule = new Refresh(now.plus(retry), false, true);
+            schedule = new Refresh(now.plus(waitAfter(e)), false, true);
+        }
+    }
+
+    /** The server says the table in use is still the current one. */
+    private void unchanged(Instant now) {
+        T data = snapshot.table();
+        onDownload.accept(data, now);
+        succeeded(now);
+        Instant when = made(data, stamp, now);
+        if (!when.equals(snapshot.updated())) install(data, when);
+        lastResult = "unchanged at " + now;
+    }
+
+    private void succeeded(Instant now) {
+        failures = 0;
+        schedule = new Refresh(now.plus(interval), false, false);
+    }
+
+    private Duration waitAfter(Exception problem) {
+        if (problem instanceof HttpStatusException answer) {
+            if (whenMissing != null && answer.status() == 404 && snapshot.updated() == null) return whenMissing;
+            Duration asked = answer.retryAfter();
+            Duration own = nextWait();
+            if (asked.compareTo(own) > 0) return asked.compareTo(LONGEST_ASKED) > 0 ? LONGEST_ASKED : asked;
+            return own;
+        }
+        return nextWait();
+    }
+
+    private Duration nextWait() {
+        Duration wait = retry.multipliedBy(1L << Math.min(failures++, 10));
+        if (wait.compareTo(LONGEST_WAIT) <= 0) return wait;
+        return retry.compareTo(LONGEST_WAIT) > 0 ? retry : LONGEST_WAIT;
+    }
+
+    /** Keeps a file out that is worse than ours. Once ours is old too, whatever the source has wins. */
+    private void compare(T fresh, Instant freshStamp, Instant now) throws DataFormatException {
+        Instant updated = snapshot.updated();
+        if (size == null || updated == null || updated.isAfter(now) || !now.isBefore(updated.plus(GOOD_FOR))) return;
+        if (stamp != null && freshStamp != null && freshStamp.isBefore(stamp)) {
+            throw new DataFormatException("the file is from " + freshStamp + ", older than ours");
+        }
+        int before = size.applyAsInt(snapshot.table());
+        int after = size.applyAsInt(fresh);
+        if (before >= ENOUGH_TO_COMPARE && after < before / 2) {
+            throw new DataFormatException("the file has only " + after + " entries, ours " + before);
         }
     }
 

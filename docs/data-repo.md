@@ -203,8 +203,8 @@ also check normalized version uniqueness and the total entry limit across files.
 
 - The update check reads the verified release and adds no request or network host.
 - **HTTPS** to GitHub only. `HttpDataFetcher` allows `github.com`,
-  `objects.githubusercontent.com` and `release-assets.githubusercontent.com`, checked on the final
-  host after redirects, with timeouts and size limits.
+  `objects.githubusercontent.com` and `release-assets.githubusercontent.com`, checked before every
+  request, redirects included, with timeouts and size limits.
 - **Signature**: Ed25519 (in the JDK, no library). The public key is built into the mod
   (`core/src/main/resources/skyblockultimate/data-keys.txt`); several keys may be listed so a
   key can be rotated without breaking older releases. The private key lives only in the data
@@ -215,7 +215,11 @@ also check normalized version uniqueness and the total entry limit across files.
   (`Config.allowUnsigned`) exists for testing against a local build.
 - **Rollback protection**: an index with a lower sequence than the data in use is ignored.
 - **Bounded input**: sizes, entry counts, string lengths and regex length are capped; text shown
-  to players cannot contain colour codes or control characters.
+  to players cannot contain colour codes or control characters. Entries per data set, all files
+  together: 500 islands, 5000 pattern overrides, 2000 kill switch entries, 50 notices, 500 menus, 100 releases.
+  One more and the data set keeps its previous copy.
+- **Slow expressions**: an override that reads millions of characters on its own examples, stretched to a long line, is
+  refused (`SlowExpressions`): a match runs on the client thread and cannot be stopped.
 
 ## Signing key (done 2026-12-14; for a new key)
 
