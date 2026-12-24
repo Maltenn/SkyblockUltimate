@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import static io.github.maltenn.skyblockultimate.features.garden.FarmWeightPatterns.*;
 import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import org.junit.jupiter.api.Test;
@@ -9,23 +10,25 @@ import org.junit.jupiter.api.Test;
 class FarmWeightPatternsTest {
     @Test void catalogue() {
         var catalog = new PatternCatalog();
-        catalog.observed("SkyHanni SkillApi.kt skill.menu.name", SKILL);
+        catalog.add(SKILL, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(SKILL, "Farming Collections", "Farming Fortune", "+1 Farming Level Cap", "Farming Stats");
-        catalog.observed("SkyHanni CollectionApi.kt counter.new", COUNTER);
+        catalog.add(COUNTER, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(COUNTER, "Progress to Level LV: 63.8%", "Stored: 0/22.2k");
-        catalog.observed("SkyHanni CollectionApi.kt singlecounter.new", TOTAL);
+        catalog.add(TOTAL, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(TOTAL, "Total Collected: ", "Total Collected: 1.4M");
-        catalog.observed("SkyHanni CollectionApi.kt", COOP);
+        catalog.add(COOP, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(COOP, "Co-op Contributions");
-        catalog.observed("SkyHanni CollectionApi.kt playercounter.new", MEMBER);
+        catalog.add(MEMBER, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(MEMBER, "Total Collected: 1,371,960", "View all your Cactus Collection");
-        catalog.observed("SkyOcean MinionStorage.kt", MINION);
+        catalog.add(MINION, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(MINION, "Crafted Minions", "Cobblestone Minion", "Wheat Minion XII");
-        catalog.observed("Skyblocker MinionWidget.java, SkyOcean MinionStorage.kt", MINION_TIER);
+        catalog.add(MINION_TIER, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(MINION_TIER, "Tier XII", "Click to view recipes!");
+        catalog.unverified(FAMILY);
+        reject(FAMILY, "", "Your Island", "The Garden Pests");
         catalog.observed("SkyHanni BestiaryApi.kt, PestType.kt", PEST);
         reject(PEST, "[Lv1] Beetle", "Garden", "Go Back");
-        catalog.observed("SkyHanni BestiaryApi.kt", KILLS);
+        catalog.add(KILLS, Confidence.VERIFIED, "SBU raw recording 2026-12-14_09-51-05");
         reject(KILLS, "Kills: ");
         assertEquals(ALL.size(), catalog.entries().size());
         for (var pattern : ALL) for (String example : pattern.examples())
