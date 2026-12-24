@@ -315,4 +315,15 @@ class SpringBootsTest {
             assertTrue(values.get(key).isEmpty(), key.toString());
         }
     }
+
+    @Test
+    void anotherFeaturesPingIsNoCharge() {
+        wear();
+        // Sounds of the interface are relative. The game server never sends those.
+        game.kernel().events().post(new SoundHeard(PLING, 2, 1, new Vec3(0, 0, 0), true, now));
+        hidden();
+        charge(1);
+        game.kernel().events().post(new SoundHeard(PLING, 2, 1, new Vec3(0, 0, 0), true, now));
+        assertEquals(1L, values.get(SpringBoots.STEPS).orElseThrow());
+    }
 }
