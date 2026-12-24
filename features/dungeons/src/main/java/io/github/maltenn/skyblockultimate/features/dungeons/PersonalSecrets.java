@@ -140,6 +140,7 @@ public final class PersonalSecrets implements Feature {
         })));
         context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
         context.on(ItemUsed.class, this::click);
+        // Left clicks only: Combat XP from the rest of the room would credit a teammate's bat.
         context.on(MobDied.class, death -> {
             if (live() && death.hitByPlayerRecently() && BAT.compiled().matcher(death.name().strip()).matches()) {
                 ledger.evidence("bat", instants.millis());

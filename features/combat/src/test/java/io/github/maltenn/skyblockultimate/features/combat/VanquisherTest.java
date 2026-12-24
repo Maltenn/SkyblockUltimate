@@ -184,7 +184,7 @@ class VanquisherTest {
     @Test
     void savesAtTwentyFiveAndOnLeave() {
         for (int i = 0; i < 26; i++) {
-            game.kernel().events().post(new MobDied(i, "Blaze", OptionalLong.empty(), List.of(), true));
+            Deaths.post(game, new MobDied(i, "Blaze", OptionalLong.empty(), List.of(), true));
         }
         assertEquals(Optional.of("25"), tracker.label("kills_since"));
         visit("mini2A", "hub");
@@ -194,9 +194,19 @@ class VanquisherTest {
     }
 
     @Test
+    void bowKillsRaiseTheEstimateButAVanquisherDoesNot() {
+        for (String name : List.of("Blaze", "Vanquisher")) {
+            var death = new MobDied(3, name, OptionalLong.empty(), List.of(), false);
+            Deaths.post(game, death);
+            Deaths.creditLate(game, death);
+        }
+        assertEquals(1L, value("kills_since"));
+    }
+
+    @Test
     void attributedKillsOnlyAndImmediateSaveOnSpawn() {
         for (int i = 0; i < 21; i++) {
-            game.kernel().events().post(new MobDied(i + 2, "Blaze", OptionalLong.empty(), List.of(), i < 20));
+            Deaths.post(game, new MobDied(i + 2, "Blaze", OptionalLong.empty(), List.of(), i < 20));
         }
         assertEquals(20L, value("kills_since"));
         line();

@@ -83,7 +83,7 @@ class SpecialMobsTest {
     }
 
     private void death(int id, String line, boolean own) {
-        game.kernel().events().post(new MobDied(id, "Zombie", OptionalLong.empty(), List.of(line), own));
+        Deaths.post(game, new MobDied(id, "Zombie", OptionalLong.empty(), List.of(line), own));
     }
 
     private List<Shape> shapes() {

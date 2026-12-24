@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -163,13 +164,32 @@ class ScathaTest {
         assertTrue(game.alerts().containsAll(List.of("title Worm ready", "sound PING")));
     }
 
+    private void died(MobDied death) {
+        game.kernel().events().post(death);
+        if (death.hitByPlayerRecently()) {
+            game.kernel().events().post(new KillCredited(death, KillCredited.Proof.HIT));
+        }
+    }
+
+    @Test
+    void bowKillCountsWithItsCombatXp() {
+        var kills = listen("worm_killed");
+        mob(7, "[Lv10] Scatha 100/100❤");
+        game.accept(new Facts.Entities("Me", 0, 0, 0, List.of(
+                new SeenEntity(7, SeenEntity.DEAD, null, 3, 0, 0, 0, 0))));
+        assertEquals(List.of(), kills);
+        var xp = new Facts.Chat(GameText.of("5,470/5,095❤     +438.3 Combat (81.41%)     623/663✎ Mana"), true);
+        game.accept(xp).accept(xp);
+        assertEquals(List.of(Map.of("kind", "scatha")), kills);
+    }
+
     @Test
     void kills() {
         var kills = listen("worm_killed");
         for (boolean hit : List.of(false, true)) {
-            game.kernel().events().post(new MobDied(7, "Scatha", OptionalLong.empty(), List.of(), hit));
+            died(new MobDied(7, "Scatha", OptionalLong.empty(), List.of(), hit));
         }
-        game.kernel().events().post(new MobDied(8, "", OptionalLong.empty(), List.of("[Lv5] Worm"), true));
+        died(new MobDied(8, "", OptionalLong.empty(), List.of("[Lv5] Worm"), true));
         var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("mining.scatha"));
         assertEquals(1, tracker.total("scatha_kills"));
         assertEquals(1, tracker.session("worm_kills"));

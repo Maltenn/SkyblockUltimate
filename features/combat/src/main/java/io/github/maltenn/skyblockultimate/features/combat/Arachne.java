@@ -147,7 +147,7 @@ public final class Arachne implements Feature {
             scan(event.mobs());
             if (fight.running() && settings.get(HIDE_BROOD_TAGS)) refreshBroodTags(context);
         });
-        context.on(MobDied.class, this::death);
+        context.on(KillCredited.class, kill -> death(kill.death()));
         context.on(ParticleSeen.class, event -> {
             if (watch == null || !DUST.equals(event.type())) return;
             timer.particle(event.position(), event.atMillis());
@@ -310,7 +310,7 @@ public final class Arachne implements Feature {
     }
 
     private void death(MobDied event) {
-        if (event.hitByPlayerRecently() && ArachnePatterns.FAMILY.compiled().matcher(event.name()).matches()
+        if (ArachnePatterns.FAMILY.compiled().matcher(event.name()).matches()
                 && event.name().endsWith("Keeper")) {
             tracker.add("keeper_kills", 1);
             update();

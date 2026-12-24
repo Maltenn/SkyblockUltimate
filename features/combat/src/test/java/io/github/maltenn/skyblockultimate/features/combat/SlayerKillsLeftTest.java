@@ -59,7 +59,7 @@ class SlayerKillsLeftTest {
     }
 
     private void death(String name, boolean own) {
-        harness.kernel().events().post(new MobDied(++id, name, OptionalLong.empty(), List.of(), own));
+        Deaths.post(harness, new MobDied(++id, name, OptionalLong.empty(), List.of(), own));
     }
 
     private void kill(int amount) {
@@ -128,6 +128,52 @@ class SlayerKillsLeftTest {
         kill(200);
         assertEquals(100.0, values.get(SlayerTracker.KILL_TARGET_XP).orElseThrow());
         assertEquals(18L, values.get(SlayerTracker.KILLS_LEFT).orElseThrow());
+    }
+
+    private MobDied bow(String name) {
+        var death = new MobDied(++id, name, OptionalLong.empty(), List.of(), false);
+        Deaths.post(harness, death);
+        return death;
+    }
+
+    @Test
+    void bowKillsTeachOnceTheirXpShows() {
+        xp(0);
+        var first = bow("Crypt Ghoul");
+        var second = bow("Crypt Ghoul");
+        bow("Revenant");
+        xp(200);
+        assertTrue(history.label(KEY).isEmpty());
+        now = now.plusMillis(300);
+        Deaths.creditLate(harness, first);
+        Deaths.creditLate(harness, second);
+        assertTrue(history.label(KEY).isEmpty());
+        now = now.plusMillis(1000);
+        harness.ticks(20);
+        assertEquals("100.0;1", history.label(KEY).orElseThrow());
+        assertEquals("Crypt Ghoul", values.get(SlayerTracker.KILL_TARGET).orElseThrow());
+        assertEquals(18L, values.get(SlayerTracker.KILLS_LEFT).orElseThrow());
+        assertTrue(history.label("Revenant Horror|Revenant").isEmpty());
+        // The proof can also come before the sidebar moves.
+        var third = bow("Crypt Ghoul");
+        bow("Revenant");
+        Deaths.creditLate(harness, third);
+        xp(300);
+        assertEquals("100.0;2", history.label(KEY).orElseThrow());
+    }
+
+    @Test
+    void lateProofAfterANewQuestTeachesNothing() {
+        xp(0);
+        var kill = bow("Crypt Ghoul");
+        bow("Revenant");
+        xp(100);
+        chat("SLAYER QUEST STARTED!");
+        xp(0);
+        Deaths.creditLate(harness, kill);
+        now = now.plusSeconds(1);
+        harness.ticks(20);
+        assertTrue(history.label(KEY).isEmpty());
     }
 
     @Test
@@ -205,7 +251,7 @@ class SlayerKillsLeftTest {
         xp(100);
         now = now.plusSeconds(2);
         death("Crypt Ghoul", true);
-        harness.kernel().events().post(new MobDied(++id, "Revenant Horror", OptionalLong.empty(),
+        Deaths.post(harness, new MobDied(++id, "Revenant Horror", OptionalLong.empty(),
                 List.of("☠ Revenant Horror"), false));
         xp(200);
         death("Atoned Champion", true);

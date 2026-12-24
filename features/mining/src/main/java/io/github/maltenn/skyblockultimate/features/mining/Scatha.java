@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -112,7 +113,7 @@ public final class Scatha implements Feature {
             }
         }));
         context.on(MobsUpdated.class, ignored -> resolve());
-        context.on(MobDied.class, this::death);
+        context.on(KillCredited.class, kill -> death(kill.death()));
         context.on(ItemGained.class, this::gain);
         context.scheduler().every(20, this::tick);
     }
@@ -194,7 +195,7 @@ public final class Scatha implements Feature {
     }
 
     private void death(MobDied event) {
-        if (!settings.get(COUNT_KILLS) || !event.hitByPlayerRecently()) return;
+        if (!settings.get(COUNT_KILLS)) return;
         WormRead.kind(event.name()).or(() -> event.lines().stream()
                 .flatMap(line -> WormRead.kind(line).stream()).findFirst()).ifPresent(kind -> {
             tracker.add(kind.id() + "_kills", 1);

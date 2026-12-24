@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -128,7 +129,7 @@ public final class SpecialMobs implements Feature {
             }));
         }
         context.on(MobsUpdated.class, event -> update(event.mobs()));
-        context.on(MobDied.class, death -> died(death, refresh));
+        context.on(KillCredited.class, kill -> died(kill.death(), refresh));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SpecialPatterns.RUNE_DROP, match -> {
             if (need == null) {
                 return;
@@ -335,7 +336,7 @@ public final class SpecialMobs implements Feature {
     }
 
     private void died(MobDied death, Runnable refresh) {
-        if (need == null || !death.hitByPlayerRecently()) {
+        if (need == null) {
             return;
         }
         long now = clock.millis();
