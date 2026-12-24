@@ -2,9 +2,13 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -15,59 +19,170 @@ class RoomRouteTest {
 
     private static Vec3 at(double x, double y, double z) { return new Vec3(-200 + x, y, -200 + z); }
 
-    private void walk(double x1, double z1, double x2, double z2) {
+    private void walk(double x1, double z1, double x2, double z2) { run(x1, z1, x2, z2, .5); }
+
+    /** @param stride blocks between two readings: 2.8 at 500 speed */
+    private void run(double x1, double z1, double x2, double z2, double stride) {
         double length = Math.hypot(x2 - x1, z2 - z1);
-        for (double d = 0; d <= length; d += .5) step(x1 + (x2 - x1) * d / length, z1 + (z2 - z1) * d / length);
+        for (double d = 0; d < length + stride; d += stride) {
+            double t = Math.min(1, d / length);
+            step(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t);
+        }
     }
 
-    private void step(double x, double z) { recorder.feet(at(x + .5, 70, z + .5), now += 100); }
+    private void step(double x, double z) { step(x, 70, z); }
+    private void step(double x, double y, double z) { recorder.feet(at(x + .5, y, z + .5), now += 100); }
+    private void warp(boolean sneaking) { recorder.used("ASPECT_OF_THE_VOID", sneaking, now); }
+
+    private RouteRecorder.Leg leg(String kind, double x, double y, double z) {
+        recorder.reach(kind, at(x, y, z));
+        return recorder.take("Andesite", FRAME, kind, at(x, y, z));
+    }
 
     private RoomRoute secret(String kind, double x, double y, double z) {
-        return recorder.secret("Andesite", FRAME, kind, at(x, y, z));
+        var leg = leg(kind, x, y, z);
+        return leg == null ? null : leg.route();
     }
 
     private static List<String> kinds(RoomRoute route) { return route.steps().stream().map(RoomRoute.Step::kind).toList(); }
 
-    @Test void straightWalkKeepsItsEndsAndASecretSplitsIt() {
+    @Test void aSecretEndsOneWayAndBeginsTheNext() {
         walk(1, 1, 20, 1);
         var route = secret("chest", 20, 70, 3);
         assertEquals(List.of("walk", "walk", "chest"), kinds(route));
         assertEquals(19, route.cost(), 1.1);
+        assertNull(route.from());
         walk(20, 1, 20, 12);
         walk(20, 12, 5, 12);
         route = secret("lever", 4, 71, 12);
-        assertEquals(2, route.secrets());
-        assertEquals(new Vec3(4, -19, 12), route.steps().getLast().position());
-        assertTrue(route.steps().size() <= 8, route.toString());
+        assertEquals("chest", route.from().kind());
+        assertEquals(new Vec3(4, -19, 12), route.to().position());
+        assertEquals(26, route.cost(), 1.5);
+        assertTrue(route.steps().size() <= 6, route.toString());
         assertEquals(route, RoomRoute.read(route.write()));
     }
 
-    @Test void detoursAndFightsDropOut() {
-        walk(1, 1, 10, 1);
-        walk(10, 1, 10, 20);
-        walk(10, 20, 10, 1);
-        walk(10, 1, 20, 1);
-        var route = secret("chest", 21, 70, 1);
-        assertEquals(19, route.cost(), 2);
-        assertTrue(route.steps().stream().allMatch(s -> s.z() < 4), route.toString());
+    @Test void detoursAndFightsDropOutAtAnySpeed() {
+        for (double stride : new double[] {.5, 1.4, 2.8, 3.6}) {
+            recorder.reset();
+            run(1, 1, 10, 1, stride);
+            run(10, 1, 10, 20, stride);
+            run(11, 20, 11, 1, stride);
+            run(11, 1, 24, 1, stride);
+            var route = secret("chest", 25, 70, 1);
+            assertEquals(23, route.cost(), 4, stride + " " + route);
+            assertTrue(route.steps().stream().allMatch(s -> s.z() < 5), stride + " " + route);
+        }
+    }
+
+    @Test void jumpsAreDrawnOnTheGroundAndFallsWhereTheyHappen() {
+        double[] arc = {0, 1.001, 1.249, .754, 0};
+        for (int i = 0; i < 24; i++) step(1 + i, 70 + arc[i % 4], 1);
+        var route = secret("chest", 25, 70, 1);
+        assertTrue(route.between().stream().allMatch(s -> s.y() == -20), route.toString());
+        // Off a ledge, twenty blocks down, then on.
+        step(24, 70, 4);
+        for (double y = 69.4, v = .8; y > 50; y -= v, v += .3) step(25, y, 4.5);
+        step(25, 50, 5);
+        step(25, 50, 9);
+        route = secret("chest", 25, 50, 10);
+        assertTrue(route.between().size() >= 3, route.toString());
+        assertFalse(kinds(route).contains("warp"));
     }
 
     @Test void onlyTheirOwnWarpsJoinTwoPlaces() {
         walk(1, 1, 5, 1);
-        recorder.used("ASPECT_OF_THE_VOID", now);
+        warp(true);
         step(25, 1);
         assertEquals(List.of("walk", "walk", "warp", "chest"), kinds(secret("chest", 26, 70, 1)));
-        recorder.used("ENDER_PEARL", now);
+        recorder.used("ENDER_PEARL", false, now);
         now += 2000;
         step(25, 20);
         assertTrue(kinds(secret("item", 26, 70, 20)).contains("pearl"));
-        // A leap to a teammate starts over.
+        // A leap to a teammate starts over, in the middle of the room.
         step(3, 3);
-        assertEquals(List.of("walk", "bat"), kinds(secret("bat", 3, 72, 3)));
-        recorder.used("ASPECT_OF_THE_VOID", now);
+        walk(3, 3, 6, 3);
+        var leaped = leg("bat", 7, 72, 3);
+        assertFalse(leaped.whole());
+        assertNull(leaped.route().from());
+        warp(true);
         now += 5000;
         step(25, 20);
-        assertEquals(1, secret("chest", 26, 70, 20).secrets(), "an old click is no warp");
+        walk(25, 20, 28, 20);
+        assertNull(secret("chest", 29, 70, 20).from(), "an old click is no warp");
+    }
+
+    @Test void aChainOfWarpsWithPingBetween() {
+        walk(1, 1, 3, 1);
+        // Three clicks before the first answer.
+        warp(false);
+        now += 50;
+        warp(false);
+        now += 50;
+        warp(false);
+        step(14, 74, 1);
+        step(25, 78, 1);
+        step(25, 78, 12);
+        var route = secret("chest", 26, 78, 13);
+        assertEquals(List.of("walk", "walk", "warp", "warp", "warp", "chest"), kinds(route));
+        assertEquals(12, route.steps().get(2).distance(route.steps().get(1)), 1.5);
+        // Two hops within one reading are two hops.
+        warp(false);
+        warp(false);
+        step(1, 78, 12);
+        route = secret("chest", 1, 78, 13);
+        assertEquals(2, kinds(route).stream().filter("warp"::equals).count(), route.toString());
+        recorder.used("HYPERION", false, now);
+        step(11, 78, 12);
+        assertTrue(kinds(secret("chest", 12, 78, 12)).contains("warp"));
+    }
+
+    @Test void aWarpDownThroughTheFloorIsNoFall() {
+        walk(1, 1, 5, 1);
+        warp(true);
+        step(6, 55, 2);
+        assertEquals(List.of("walk", "walk", "warp", "chest"), kinds(secret("chest", 7, 55, 2)));
+    }
+
+    @Test void aPearlLeavesFromWhereItWasThrown() {
+        walk(1, 1, 8, 1);
+        recorder.used("ENDER_PEARL", false, now);
+        walk(9, 1, 9, 9);
+        step(28, 75, 1);
+        var route = secret("chest", 29, 75, 1);
+        assertEquals(List.of("walk", "walk", "pearl", "chest"), kinds(route));
+        assertTrue(route.steps().stream().allMatch(s -> s.z() < 3), route.toString());
+        // Straight up, too short to tell from the distance alone.
+        recorder.used("ENDER_PEARL", false, now);
+        now += 700;
+        step(28, 80, 1);
+        assertTrue(kinds(secret("item", 28, 80, 1)).contains("pearl"));
+    }
+
+    @Test void aGhostLeavesNoWay() {
+        walk(1, 1, 10, 1);
+        recorder.died();
+        for (int i = 0; i < 10; i++) step(10 + i, 70 + i * 2, 1);
+        assertNull(secret("chest", 20, 70, 1), "walked there as a ghost");
+        walk(20, 2, 20, 10);
+        assertEquals(new Vec3(20, -20, 1), secret("chest", 20, 70, 11).from().position());
+    }
+
+    @Test void lootAndLateRotationKeepTheWay() {
+        walk(1, 1, 10, 1);
+        recorder.reach("item", at(10, 70, 1));
+        walk(10, 1, 20, 1);
+        recorder.reach("chest", at(21, 70, 1));
+        walk(20, 1, 20, 9);
+        recorder.reach("chest", at(20, 70, 10));
+        // Only now the room's rotation is known, and the item was loot.
+        recorder.drop("item", at(10, 70, 1));
+        var one = recorder.take("Andesite", FRAME, "chest", at(21, 70, 1));
+        var two = recorder.take("Andesite", FRAME, "chest", at(20, 70, 10));
+        assertEquals(19, one.route().cost(), 1.5);
+        assertTrue(one.whole());
+        assertEquals(one.route().to(), two.route().from());
+        assertEquals(8, two.route().cost(), 1.5);
     }
 
     @Test void nothingWithoutAWayAndLongVisitsStillFit() {
@@ -80,66 +195,100 @@ class RoomRouteTest {
         }
     }
 
-    @Test void moreSecretsThenClearlyShorterWins() {
-        var one = RoomRoute.read(route(false, 20, 1));
-        var two = RoomRoute.read(route(false, 20, 2));
-        assertTrue(one.beats(null));
-        assertTrue(two.beats(one));
-        assertFalse(one.beats(two));
-        assertFalse(RoomRoute.read(route(false, 18, 1)).beats(one));
-        assertTrue(RoomRoute.read(route(false, 10, 1)).beats(one));
-        for (String bad : List.of("", "Andesite|own|", "Nowhere" + route(false, 9, 1).substring(8), "Andesite|own|x000000",
+    /** From (x, 1) along x to a chest behind the end. */
+    private static RoomRoute way(int x, int length, int z) {
+        return new RoomRoute("Andesite", false, List.of(new RoomRoute.Step("walk", x, -20, 1), new RoomRoute.Step("walk", x, -20, 1 + length),
+                new RoomRoute.Step("chest", 40, -20, z)));
+    }
+
+    private RoomRoutes routes() {
+        return new RoomRoutes(new ClipboardText() {
+            @Override public Optional<String> read() { return Optional.empty(); }
+            @Override public boolean write(String text) { return true; }
+        }, () -> Instant.ofEpochMilli(now), () -> null, () -> {});
+    }
+
+    @Test void aRoomSlowlyGetsACompleteWay() {
+        var routes = routes();
+        assertTrue(routes.offer(way(1, 20, 1), true));
+        assertFalse(routes.offer(way(2, 18, 1), true), "hardly shorter");
+        assertTrue(routes.offer(way(2, 10, 1), true), "clearly shorter from the same door");
+        assertEquals(1, routes.in("Andesite").size());
+        assertTrue(routes.offer(way(30, 25, 1), true), "another door has its own way");
+        assertFalse(routes.offer(way(15, 1, 1), false), "after a leap: only where nothing is known");
+        assertTrue(routes.offer(way(15, 1, 9), false));
+        assertEquals(2, routes.secrets("Andesite"));
+        // Never more than a few per secret, and the longest goes.
+        for (int x = 40; x < 100; x += 8) routes.offer(way(x, 30 - x / 8, 1), true);
+        assertEquals(4, routes.in("Andesite").stream().filter(r -> r.to().z() == 1).count());
+        assertEquals(2, routes.secrets("Andesite"));
+        var again = routes();
+        again.load(routes.save() + ";Andesite|own|zz");
+        assertEquals(routes.in("Andesite"), again.in("Andesite"));
+        for (String bad : List.of("", "Andesite|own|", "Nowhere" + way(1, 9, 1).write().substring(8), "Andesite|own|x000000",
                 "Andesite|own|.zzzzzz", "Andesite|own|.404040")) {
             assertThrows(IllegalArgumentException.class, () -> RoomRoute.read(bad), bad);
         }
     }
 
-    private static String route(boolean imported, int length, int secrets) {
-        var steps = new java.util.ArrayList<>(List.of(new RoomRoute.Step("walk", 1, -20, 1), new RoomRoute.Step("walk", 1 + length, -20, 1)));
-        for (int i = 0; i < secrets; i++) steps.add(new RoomRoute.Step("chest", 2 + length, -20, 1 + i * 3));
-        return new RoomRoute("Andesite", imported, steps).write();
-    }
-
-    @Test void theNextSecretComesAfterTheLastOne() {
-        var route = RoomRoute.read(route(false, 9, 3));
-        assertEquals(2, route.next(Set.of(), -1));
-        assertEquals(4, route.next(Set.of(3), 3));
-        assertEquals(2, route.next(Set.of(3, 4), 4), "one that was left out");
-        assertEquals(-1, route.next(Set.of(2, 3, 4), 4));
-        assertEquals(3, route.secret("chest", new Vec3(11, -20, 4), Set.of()));
-        assertEquals(-1, route.secret("chest", new Vec3(11, -20, 4), Set.of(3)));
-        assertEquals(-1, route.secret("lever", new Vec3(11, -20, 4), Set.of()));
-    }
-
-    @Test void theLineBeginsWhereThePlayerIs() {
-        walk(1, 1, 20, 1);
-        walk(20, 1, 20, 20);
-        var route = secret("chest", 22, 70, 20);
-        var guide = new RouteGuide();
-        var lines = lines(guide.draw(route, FRAME, at(10.5, 70, 1.5), Set.of(), -1));
-        assertTrue(lines.size() == 3 || lines.size() == 4, lines.toString());
-        assertEquals(at(10.5, 70.6, 1.5), lines.getFirst().from());
-        assertEquals(at(22.5, 70.5, 20.5), lines.getLast().to());
-        assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
-        lines = lines(guide.draw(route, FRAME, at(20.5, 70, 10.5), Set.of(), -1));
-        assertEquals(2, lines.size());
-        // Off the way: a faint line leads back to it.
-        assertEquals(at(12, 70.6, 10), lines(guide.draw(route, FRAME, at(12, 70, 10), Set.of(), -1)).getFirst().from());
-        assertEquals("chest", guide.target().kind());
-        assertTrue(guide.draw(route, FRAME, at(1, 70, 1), Set.of(route.steps().size() - 1), route.steps().size() - 1).isEmpty());
+    @Test void aChainFromAnOlderVersionBecomesItsLegs() {
+        var steps = new ArrayList<>(way(1, 9, 1).steps());
+        steps.add(new RoomRoute.Step("walk", 39, -20, 5));
+        steps.add(new RoomRoute.Step("lever", 40, -20, 9));
+        steps.add(new RoomRoute.Step("bat", 40, -20, 12));
+        var legs = RoomRoute.read(new RoomRoute("Andesite", false, steps).write()).split();
+        assertEquals(List.of("chest", "lever", "bat"), legs.stream().map(l -> l.to().kind()).toList());
+        assertNull(legs.getFirst().from());
+        assertEquals("lever", legs.getLast().from().kind());
+        assertTrue(legs.getLast().between().isEmpty());
     }
 
     private static List<Shape.Line> lines(List<Shape> shapes) {
         return shapes.stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).toList();
     }
 
-    @Test void aWarpShowsWhereToLand() {
+    private static RoomWay shown(RoomRoute route) {
+        var goal = new RoomGoal(route.to(), FRAME.toWorld(route.to().position()));
+        return new RoomWay(goal, route.between().stream().map(s -> FRAME.toWorld(s.position()).add(.5, 0, .5)).toList(),
+                route.between().stream().map(RoomRoute.Step::kind).toList(), true, true);
+    }
+
+    @Test void theLineBeginsWhereThePlayerIs() {
+        walk(1, 1, 20, 1);
+        walk(20, 1, 20, 20);
+        var way = shown(secret("chest", 22, 70, 20));
+        var guide = new RouteGuide();
+        var lines = lines(guide.draw(way, "1/2", at(10.5, 70, 1.5)));
+        assertTrue(lines.size() == 3 || lines.size() == 4, lines.toString());
+        assertEquals(at(10.5, 70.6, 1.5), lines.getFirst().from());
+        assertEquals(at(22.5, 70.5, 20.5), lines.getLast().to());
+        assertTrue(lines.stream().noneMatch(Shape.Line::throughWalls));
+        lines = lines(guide.draw(way, "1/2", at(20.5, 70, 10.5)));
+        assertEquals(2, lines.size());
+        // Off the way: a faint line leads back to it.
+        assertEquals(at(12, 70.6, 10), lines(guide.draw(way, "1/2", at(12, 70, 10))).getFirst().from());
+        // Worked out, not walked: dashes, and the unknown rest shows its direction only.
+        var guess = new RoomWay(way.goal(), List.of(at(1.5, 70, 1.5), at(11.5, 70, 1.5)), List.of("walk", "walk"), false, false);
+        lines = lines(guide.draw(guess, "1/2", at(1.5, 70, 1.5)));
+        assertEquals(6, lines.size());
+        assertTrue(lines.getLast().throughWalls() && (lines.getLast().argb() >>> 24) < 128);
+        assertTrue(lines.subList(0, 5).stream().allMatch(l -> l.from().distanceTo(l.to()) < 2 && !l.throughWalls()));
+    }
+
+    @Test void onlyTheNextWarpHasAName() {
         walk(1, 1, 5, 1);
-        recorder.used("ETHERWARP_CONDUIT", now);
+        recorder.used("ETHERWARP_CONDUIT", false, now);
         step(25, 1);
-        var shapes = new RouteGuide().draw(secret("item", 26, 70, 1), FRAME, at(1.5, 70, 1.5), Set.of(), -1);
-        assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Warp")
-                && l.position().equals(at(25.5, 71.2, 1.5))), shapes.toString());
-        assertTrue(shapes.stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("1/1 Item")));
+        warp(false);
+        step(25, 12);
+        var way = shown(secret("item", 26, 70, 12));
+        var guide = new RouteGuide();
+        assertEquals(List.of("1/1 Item", "Etherwarp"), labels(guide.draw(way, "1/1", at(1.5, 70, 1.5))));
+        assertEquals(List.of("1/1 Item", "Warp"), labels(guide.draw(way, "1/1", at(25.5, 70, 1.5))));
+        assertEquals(List.of("1/1 Item"), labels(guide.draw(way, "1/1", at(25.5, 70, 12.5))));
+    }
+
+    private static List<String> labels(List<Shape> shapes) {
+        return shapes.stream().filter(Shape.Label.class::isInstance).map(s -> ((Shape.Label) s).text()).toList();
     }
 }

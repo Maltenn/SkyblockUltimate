@@ -5,91 +5,90 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
-/** The stretch of a route up to the next open secret. Blocks in front hide it, but for a mere direction. */
+/**
+ * The rest of a way to a secret: solid where the player walked it before, dashed where it was worked out. Blocks in front
+ * hide it, but for a mere direction.
+ */
 final class RouteGuide {
-    private static final double LIFT = .6, ON_WAY = 4;
+    private static final double LIFT = .6, JOIN = 2.5;
     private static final int AHEAD = 4;
-    private RoomRoute route;
-    private int next = -1, at;
+    /** Dashes in blocks, and how many are drawn. */
+    private static final double DASH = 2, OPEN = .5;
+    private static final int DASHES = 40;
+    private RoomWay way;
+    private String number = "";
+    private Vec3 feet;
+    private int at;
+    private List<Shape> drawn = List.of();
 
-    /** Of the last drawing. */
-    RoomRoute.Step target() { return route.steps().get(next); }
+    /** @param number which secret of the room this is, like "2/5" */
+    List<Shape> draw(RoomWay way, String number, Vec3 feet) {
+        if (way == this.way && number.equals(this.number) && feet.distanceTo(this.feet) < .05) return drawn;
+        boolean fresh = way != this.way;
+        this.way = way;
+        this.number = number;
+        this.feet = feet;
+        return drawn = List.copyOf(shapes(fresh));
+    }
 
-    /** @param last the secret of this route taken last, -1 for none */
-    List<Shape> draw(RoomRoute route, RoomFrame frame, Vec3 feet, Set<Integer> taken, int last) {
-        int target = route.next(taken, last);
-        if (target < 0) return List.of();
-        boolean fresh = route != this.route || target != next;
-        this.route = route;
-        next = target;
-        int begin = target;
-        while (begin > 0 && !route.steps().get(begin - 1).secret()) begin--;
-        var way = new ArrayList<Vec3>();
-        for (int i = begin; i < target; i++) way.add(frame.toWorld(route.steps().get(i).position()).add(.5, 0, .5));
-        var secret = route.steps().get(target);
-        Vec3 block = frame.toWorld(secret.position()), centre = block.add(.5, .5, .5);
-        int color = RoomMarkLook.kindColor(secret.kind());
+    private List<Shape> shapes(boolean fresh) {
+        var goal = way.goal();
+        var points = way.points();
+        int color = RoomMarkLook.kindColor(goal.kind());
         var out = new ArrayList<Shape>();
-        out.add(new Shape.Outline(new Box(block, block.add(1, 1, 1)), color, false, false));
-        out.add(new Shape.Label(centre.add(0, 1.1, 0), (way.isEmpty() ? "" : number(route, target) + " ") + RoomMark.kindName(secret.kind()), color,
-                way.isEmpty(), true));
-        if (way.isEmpty()) {
-            // Nobody walked there yet: only the direction, like the way to another room.
-            out.add(new Shape.Line(feet.add(0, 1, 0), centre, faint(color), true));
-            return List.copyOf(out);
+        out.add(new Shape.Outline(new Box(goal.block(), goal.block().add(1, 1, 1)), color, false, false));
+        out.add(new Shape.Label(goal.centre().add(0, 1.1, 0), (points.isEmpty() ? "" : number + " ") + RoomMark.kindName(goal.kind()),
+                color, points.isEmpty(), true));
+        if (points.isEmpty()) {
+            // Only the direction, like the way to another room.
+            out.add(new Shape.Line(feet.add(0, 1, 0), goal.centre(), faint(color), true));
+            return out;
         }
 
         // Stay with the part ahead: a way may cross itself.
         if (fresh) at = 0;
-        var spot = fresh ? null : nearest(route, begin, way, feet, at, Math.min(way.size(), at + AHEAD));
-        if (spot == null || spot.point.distanceTo(feet) > ON_WAY) spot = nearest(route, begin, way, feet, 0, way.size());
-        at = spot.index;
-        Vec3 from = spot.point.add(0, LIFT, 0);
-        if (spot.point.distanceTo(feet) > 2.5) out.add(new Shape.Line(feet.add(0, LIFT, 0), from, faint(color), false));
-        for (int i = at + 1; i < way.size(); i++) {
-            Vec3 to = way.get(i).add(0, LIFT, 0);
-            String kind = route.steps().get(begin + i).kind();
-            boolean walk = kind.equals(RoomRoute.WALK);
-            out.add(new Shape.Line(from, to, walk ? color : faint(color), false));
-            if (!walk) {
-                Vec3 land = way.get(i);
+        var spot = fresh ? null : way.nearest(feet, at, at + AHEAD);
+        if (spot == null || spot.off() > RoomWay.ON) spot = way.nearest(feet, 0, points.size());
+        at = spot.index();
+        Vec3 from = spot.point().add(0, LIFT, 0);
+        if (spot.off() > JOIN) out.add(new Shape.Line(feet.add(0, LIFT, 0), from, faint(color), false));
+        boolean named = false;
+        for (int i = at + 1; i < points.size(); i++) {
+            Vec3 to = points.get(i).add(0, LIFT, 0);
+            if (way.onFoot(i)) ground(from, to, color, out);
+            else {
+                out.add(new Shape.Line(from, to, faint(color), false));
+                Vec3 land = points.get(i);
                 int tint = RoomMarkLook.kindColor(RoomMark.WARP);
-                out.add(new Shape.Outline(new Box(land.add(-.4, .01, -.4), land.add(.4, .06, .4)), tint, true, false));
-                out.add(new Shape.Label(land.add(0, 1.2, 0), kind.equals(RoomRoute.WARP) ? "Warp" : "Pearl", tint, false, true));
+                out.add(new Shape.Outline(new Box(land.add(-.4, .01, -.4), land.add(.4, .06, .4)), named ? faint(tint) : tint, true, false));
+                // Only the next one has a name, so that a chain of them stays readable.
+                if (!named) out.add(new Shape.Label(land.add(0, 1.2, 0), way.kinds().get(i).equals(RoomRoute.PEARL) ? "Pearl"
+                        : points.get(i - 1).distanceTo(land) > RouteRecorder.REACH + 1 ? "Etherwarp" : "Warp", tint, false, true));
+                named = true;
             }
             from = to;
         }
-        out.add(new Shape.Line(from, centre, color, false));
-        return List.copyOf(out);
+        if (way.arrives()) out.add(new Shape.Line(from, goal.centre(), color, false));
+        else out.add(new Shape.Line(from, goal.centre(), faint(color), true));
+        return out;
     }
 
-    /** "2/5": which secret of the route this is. */
-    private static String number(RoomRoute route, int target) {
-        long at = route.steps().subList(0, target + 1).stream().filter(RoomRoute.Step::secret).count();
-        return at + "/" + route.secrets();
-    }
-
-    /** @param index the point of the way that this one lies at or after */
-    private record Spot(int index, Vec3 point) {}
-
-    private static Spot nearest(RoomRoute route, int begin, List<Vec3> way, Vec3 feet, int from, int to) {
-        Spot best = null;
-        for (int i = from; i < to; i++) {
-            boolean walk = i + 1 < way.size() && route.steps().get(begin + i + 1).kind().equals(RoomRoute.WALK);
-            Vec3 point = walk ? closest(way.get(i), way.get(i + 1), feet) : way.get(i);
-            if (best == null || point.distanceTo(feet) < best.point.distanceTo(feet)) best = new Spot(i, point);
+    private void ground(Vec3 from, Vec3 to, int color, List<Shape> out) {
+        if (way.walked()) {
+            out.add(new Shape.Line(from, to, color, false));
+            return;
         }
-        return best;
+        double length = from.distanceTo(to);
+        int parts = Math.max(1, (int) Math.round(length / DASH));
+        for (int i = 0; i < parts && out.size() < DASHES; i++) {
+            double open = OPEN / 2 / Math.max(length, OPEN * 2);
+            out.add(new Shape.Line(between(from, to, i / (double) parts + open), between(from, to, (i + 1) / (double) parts - open), color, false));
+        }
     }
 
-    /** The point of a straight stretch that is closest to p. */
-    static Vec3 closest(Vec3 a, Vec3 b, Vec3 p) {
-        double x = b.x() - a.x(), y = b.y() - a.y(), z = b.z() - a.z(), length = x * x + y * y + z * z;
-        if (length == 0) return a;
-        double t = Math.clamp(((p.x() - a.x()) * x + (p.y() - a.y()) * y + (p.z() - a.z()) * z) / length, 0, 1);
-        return a.add(x * t, y * t, z * t);
+    private static Vec3 between(Vec3 a, Vec3 b, double t) {
+        return a.add((b.x() - a.x()) * t, (b.y() - a.y()) * t, (b.z() - a.z()) * t);
     }
 
     private static int faint(int argb) { return (argb >>> 24) / 3 << 24 | argb & 0xffffff; }

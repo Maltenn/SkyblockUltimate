@@ -344,7 +344,7 @@
   "skyblockultimate.setting.dungeons.room_marks.built_in": "Secrets from the first visit",
   "skyblockultimate.setting.dungeons.room_marks.built_in.desc": "Also places you have not found yet. A few may be off.",
   "skyblockultimate.setting.dungeons.room_marks.route": "Lead to the next secret",
-  "skyblockultimate.setting.dungeons.room_marks.route.desc": "Along your best way so far, or just the direction.",
+  "skyblockultimate.setting.dungeons.room_marks.route.desc": "Around walls. Solid is a way you walked before, dashed is worked out.",
   "skyblockultimate.setting.dungeons.room_marks.routes": "Your routes as text",
   "skyblockultimate.setting.dungeons.room_marks.routes.desc": "Share them with /sbu room route copy.",
   "skyblockultimate.setting.dungeons.room_marks.hide_taken": "Hide secrets already taken",

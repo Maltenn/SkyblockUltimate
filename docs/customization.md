@@ -2185,7 +2185,7 @@ Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (
 | `dungeon.room_marks` | Placed and imported here, in packs that are on |
 | `dungeon.room_known_secrets` | Learned here with enough finds to show |
 | `dungeon.room_known_left` | Known or built in and still untaken this run, zero in a green room |
-| `dungeon.room_route_secrets` | Secrets on the way kept for this room |
+| `dungeon.room_route_secrets` | Secrets of this room that your own ways lead to |
 | `dungeon.tracked_secret` | Blocks to where the Secret Tracker pointed (`dungeons.secret_tracker`) |
 | `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
 | `dungeons.room_secret_taken` | Repeat find on a later run, with `room`, `kind`, `left` |
