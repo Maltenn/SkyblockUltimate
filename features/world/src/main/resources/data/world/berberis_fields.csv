@@ -1,0 +1,12 @@
+# SKYHANNI_REPO rows: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/rift/WiltedBerberisLocations.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (berberis_fields.LICENSE.txt).
+# Built by tools/world/build_places.py. Not checked live by us.
+# Changed: numbered in the file's order. The middle of each field and how many bushes it has; the order is not in the file.
+# What the player sees in the field replaces it.
+index,x,y,z,bushes,source,note
+1,-29,71,-179,12,SKYHANNI_REPO,
+2,-65,72,-184,15,SKYHANNI_REPO,
+3,-79,72,-162,19,SKYHANNI_REPO,
+4,-69,71,-134,21,SKYHANNI_REPO,
+5,-33,70,-140,36,SKYHANNI_REPO,
+6,-49,69,-123,8,SKYHANNI_REPO,

@@ -872,9 +872,22 @@ the_rift,npc,Unhinged Kloon,-57 79 -15
 the_rift,npc,Vreike,-125 73 171
 the_rift,npc,Wizardman,-47 90 70
 the_rift,npc,Yoshua,-69 71 -117
+the_rift,place,Bacte,-135 69 -52
+the_rift,place,Beanstalk Sprout,-96 72 -148
 the_rift,place,Cake House,-92 70 -79
+the_rift,place,Dark Cauldron,-49 70 -64
 the_rift,place,Ender Chest,-96 75 191
+the_rift,place,Leech Supreme,-151 33 52
+the_rift,place,Photon Island,141 71 -13
+the_rift,place,The 7th Sin,47 169 39
+the_rift,place,The Baba Yaga,-15 71 -174
+the_rift,place,The Bankster,31 69 -37
+the_rift,place,The Gill-Man,-205 65 50
+the_rift,place,The Gooey,-166 77 -54
+the_rift,place,The Intruder,-50 104 70
+the_rift,place,The Prince,158 74 80
 the_rift,place,Vermin Bin,-37 70 -91
+the_rift,place,Windmill,-73 71 -149
 dungeon_hub,npc,Adventurer Saul,-54 119 -3
 dungeon_hub,npc,Crag,-47 121 -24
 dungeon_hub,npc,Croesus,-28 120 34

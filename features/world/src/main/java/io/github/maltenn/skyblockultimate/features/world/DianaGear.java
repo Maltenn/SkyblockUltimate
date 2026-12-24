@@ -53,6 +53,8 @@ public final class DianaGear implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private DianaGearBook book;
+    private DianaBlade blade = new DianaBlade();
+    private DianaPetRules rules = new DianaPetRules();
     private DianaHunter hunter;
     private boolean identified;
     private ValuePublisher<String> next;
@@ -195,6 +197,8 @@ public final class DianaGear implements Feature {
     private void restore() {
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         book = identified ? DianaGearBook.load(tracker) : new DianaGearBook();
+        blade = identified ? DianaBlade.load(tracker) : new DianaBlade();
+        rules = identified ? DianaPetRules.load(tracker) : new DianaPetRules();
         reset();
         if (!inRift()) for (var key : ARMOR)
             values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
@@ -213,6 +217,7 @@ public final class DianaGear implements Feature {
         if (!relevant(item) || inRift()) return;
         Piece p = piece(item);
         read(p.blade() ? "weapon" : "carried/" + p.identity(), p);
+        if (p.blade() && blade.read(item.enchantments()) && identified) blade.save(tracker);
         changed();
     }
 
@@ -246,7 +251,7 @@ public final class DianaGear implements Feature {
     private Element contents(MenuContents contents) {
         var menu = contents.menu().orElse(null);
         if (menu == null) return Element.EMPTY;
-        if (!equipment(menu) && !menu.type().equals("pets") && !menu.type().equals("wardrobe")
+        if (!equipment(menu) && !menu.type().equals("pets") && !menu.type().equals("wardrobe") && !DianaPetRules.menu(menu)
                 && !menu.title().contains("Equipment Sets")
                 && !DianaGearPatterns.STORAGE.compiled().matcher(menu.title()).matches()) {
             return shown(menu);
@@ -262,7 +267,9 @@ public final class DianaGear implements Feature {
     }
 
     private Element shown(Menu menu) {
-        if (!visible() || !settings.get(PANEL) || !panel(menu)) return Element.EMPTY;
+        if (!visible() || !settings.get(PANEL)) return Element.EMPTY;
+        if (DianaPetRules.menu(menu)) return rules.panel(math());
+        if (!panel(menu)) return Element.EMPTY;
         build();
         return panel;
     }
@@ -270,6 +277,12 @@ public final class DianaGear implements Feature {
     private void scan(MenuContents contents) {
         if (inRift()) return;
         var menu = contents.menu().orElseThrow();
+        if (DianaPetRules.menu(menu)) {
+            if (!rules.read(menu)) return;
+            if (identified) rules.save(tracker);
+            refresh();
+            return;
+        }
         boolean pets = menu.type().equals("pets");
         boolean worn = equipment(menu);
         var seenSlots = new HashSet<String>();
@@ -323,10 +336,14 @@ public final class DianaGear implements Feature {
         else out.set(value);
     }
 
+    private DianaGearMath math() {
+        return new DianaGearMath(values.get(DianaRates.FIND).orElse(null), values.get(DianaRates.TOTAL).orElse(null),
+                values.get(DianaRates.TIER).flatMap(DianaRateInputs::rarity).orElse(null));
+    }
+
     private void refresh() {
         if (loading) return;
-        var math = new DianaGearMath(values.get(DianaRates.FIND).orElse(null), values.get(DianaRates.TOTAL).orElse(null),
-                values.get(DianaRates.TIER).flatMap(DianaRateInputs::rarity).orElse(null));
+        var math = math();
         var attrs = values.get(ATTR).orElse(null);
         var hide = new HashSet<>(Arrays.asList(DianaGearPatterns.IDS.split(settings.get(HIDE).toUpperCase(Locale.ROOT))));
         var options = new DianaGearPlan.Options(ctx.service(Prices.class).valuation(), settings.get(SORT),
@@ -370,7 +387,12 @@ public final class DianaGear implements Feature {
         if (note.isEmpty() && helmet != null && !helmet.id().equals("EMPTY") && !book.owns("CROWN_OF_GREED")
                 && !helmet.id().equals("UNKNOWN") && !hide.contains("CROWN_OF_GREED") && (helmet.mf() == null || helmet.tracking() == null))
             note = "Crown of Greed · worn bonus unknown";
-        panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, note);
+        var prices = ctx.service(CraftCosts.class);
+        boolean npc = ctx.service(Prices.class).valuation() == Valuation.NPC;
+        var steps = blade.steps(plan.rows().stream().noneMatch(r -> r.id().equals("ENCHANTMENT_LOOTING_7")),
+                id -> npc ? Optional.empty() : prices.quote(id));
+        panel = DianaGearCard.panel(plan, math, settings.get(ROWS).intValue(), age, List.of(note, rules.hint(),
+                steps.isEmpty() ? "" : "Blade: " + steps.size() + " enchantments to add · hover it"));
         hovers.clear();
         for (var entry : book.entries()) {
             Piece p = entry.piece();
@@ -398,7 +420,8 @@ public final class DianaGear implements Feature {
             var hover = DianaGearCard.hover(p, slot, plan, state, values.get(MP).orElse(null),
                     book.source("Magic Find", p.name()), book.source("Tracking", p.name()),
                     slot.equals("helmet") && p.id().equals("CROWN_OF_AVARICE") && p.equals(book.get(slot))
-                            ? values.get(CROWN).orElse(null) : null);
+                            ? values.get(CROWN).orElse(null) : null,
+                    p.blade() && p.equals(book.get("weapon")) ? DianaBlade.rows(steps) : List.of());
             hovers.put(p.name(), hover);
             hovers.put(p.id(), hover);
             ctx.service(Prices.class).nameForId(p.id()).ifPresent(name -> hovers.putIfAbsent(name, hover));
@@ -407,7 +430,7 @@ public final class DianaGear implements Feature {
             if (!DianaGearTable.DATA.containsKey(id)) return;
             Piece p = new Piece(id, level.name(), null, null, -1, -1, -1, level.level(), "");
             var view = DianaGearCard.hover(p, id, plan, level.enabled() ? "Level " + level.level() : "Disabled",
-                    null, null, null, null);
+                    null, null, null, null, List.of());
             hovers.put(level.name(), view);
             hovers.put(id, view);
         });
@@ -419,7 +442,7 @@ public final class DianaGear implements Feature {
             Piece p = new Piece(id, name, null, null, -1, -1, -1, values.get(LEVEL).orElse(-1L).intValue(),
                     values.get(ITEM).orElse(""));
             hovers.putIfAbsent(name, DianaGearCard.hover(p, "griffin", plan, "Active Griffin",
-                    null, null, null, null));
+                    null, null, null, null, List.of()));
         }
     }
 

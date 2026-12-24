@@ -51,6 +51,23 @@ final class BerberisFields {
         return BerberisBook.encode(fields.stream().filter(f -> f.order != null).map(f -> f.order).toList());
     }
 
+    /** Whether the player already saw the field with this middle grow back. */
+    boolean learned(Vec3 middle) {
+        for (int i = 0; i < fields.size(); i++) {
+            var order = fields.get(i).order;
+            if (order == null) continue;
+            double x = 0, z = 0;
+            for (var spot : order.spots()) {
+                x += spot.x();
+                z += spot.z();
+            }
+            x = x / order.spots().size() - middle.x();
+            z = z / order.spots().size() - middle.z();
+            if (x * x + z * z <= BerberisSizes.APART * BerberisSizes.APART) return true;
+        }
+        return false;
+    }
+
     void respawn(Vec3 spot, long now) {
         Field field = null;
         for (int i = 0; i < fields.size(); i++) {

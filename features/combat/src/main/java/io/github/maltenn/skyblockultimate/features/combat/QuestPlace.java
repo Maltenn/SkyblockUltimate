@@ -23,6 +23,10 @@ record QuestPlace(String name, Vec3 point, double reach) {
         };
     }
 
+    static QuestPlace of(CrimsonBoss boss) {
+        return ALL.get("Miniboss," + boss.displayName());
+    }
+
     static QuestPlace board(KeyFaction faction) {
         return ALL.get("Board," + (faction == KeyFaction.MAGE ? "Mage" : "Barbarian"));
     }

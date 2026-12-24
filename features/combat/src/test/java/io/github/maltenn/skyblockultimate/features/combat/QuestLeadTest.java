@@ -100,13 +100,19 @@ class QuestLeadTest {
 
     /** The names the marks carry, nothing when none is drawn. */
     private List<String> marks() {
+        return labels(false);
+    }
+
+    private List<String> labels(boolean others) {
         return game.services().worldShapes().shapes().stream().filter(Shape.Label.class::isInstance)
-                .map(s -> ((Shape.Label) s).text()).toList();
+                .map(Shape.Label.class::cast).filter(l -> l.argb() == QuestLead.OTHER_COLOR == others)
+                .map(Shape.Label::text).toList();
     }
 
     private void assertNothing(String why) {
         assertEquals(List.of(), way(), why);
         assertEquals(List.of(), marks(), why);
+        assertEquals(List.of(), labels(true), why);
     }
 
     private void assertLeads(String name) {
@@ -224,6 +230,47 @@ class QuestLeadTest {
         chat(RescuePatterns.RECRUITER.examples().getFirst());
         done("rescue");
         assertLeads("Town Board");
+    }
+
+    @Test
+    void namesTheOtherOpenPlacesQuietly() {
+        feet = board(KeyFaction.BARBARIAN);
+        tab("Barbarian", " ✖ Force Rank A", " ✖ Kill Kuudra Basic Tier", " ✔ Moldfin x1", " ✖ Volcanic Stonefish x1");
+        game.ticks(40);
+        assertNothing("nothing by itself");
+        chat("ASHFANG DOWN!");
+        page("Dragontail", "Dojo", false);
+        assertLeads("Volcanic Stonefish");
+        var others = labels(true);
+        assertEquals(3, others.size(), "few");
+        assertEquals(Set.of("Dojo", "Kuudra"), Set.copyOf(others.subList(0, 2)), "quests first");
+        assertNotEquals("Ashfang", others.get(2), "no more reputation today");
+        assertEquals(1, game.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance).count());
+        feet = DOJO;
+        done("Dojo");
+        assertLeads("Town Board");
+        assertFalse(labels(true).contains("Dojo"));
+        settings.set(CrimsonQuests.OTHERS, false);
+        assertEquals(List.of(), labels(true));
+        assertLeads("Town Board");
+        settings.set(CrimsonQuests.OTHERS, true);
+        assertEquals(3, labels(true).size());
+        warp("mini2B", "crimson_isle");
+        tab("Barbarian", " ✔ Force Rank A", " ✖ Kill Kuudra Basic Tier");
+        game.ticks(40);
+        assertNothing("another lobby");
+    }
+
+    @Test
+    void theOtherBossesGoOnceTheyGaveReputation() {
+        feet = board(KeyFaction.MAGE);
+        tab("Mage", " ✖ Force Rank A");
+        for (String boss : List.of("BLADESOUL", "MAGE OUTLAW", "BARBARIAN DUKE X")) chat(boss + " DOWN!");
+        now = now.plusSeconds(600);
+        game.ticks(20);
+        page("Community Center", "Dojo", false);
+        assertLeads("Dojo");
+        assertEquals(Set.of("Ashfang", "Magma Boss"), Set.copyOf(labels(true)));
     }
 
     @Test
