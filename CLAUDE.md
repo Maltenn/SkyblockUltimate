@@ -160,6 +160,8 @@ Read the last one before picking up anything the other side started.
   The Crimson Isle's live mode is `crimson_isle`; `combat_3` is The End.
 - **Batch #1323 (2026-12-24):** ready-made ways on the Safari and Lotus Atoll, Floor Drop places after a pickup, minion XP before the first collection (marked `base`),
   Menu focus lists, and known head skins (`HeadSkins` in `features/combat`). Before a feature waits for a recorded skin or table, look in SkyHanni-REPO's `constants/`.
+- **Batch #1332 (2026-12-24):** `/sbu area` on the Safari and Lotus Atoll, the edge of a deployable's reach (off by default) and its mana bonus, and
+  Hypixel's own item flags in `ItemUpgrades` (`auctionable`, `tradeable`, `salvageable`, `soulbound`): ask those before a bundled list, and never for `ENCHANTED_BOOK` or `ATTRIBUTE_SHARD`.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
