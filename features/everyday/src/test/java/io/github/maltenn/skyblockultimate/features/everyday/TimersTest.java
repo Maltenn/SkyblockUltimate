@@ -379,7 +379,7 @@ class TimersTest {
         assertTrue(game.services().modCommands().suggest("timer start").contains("timer start a"));
         settings.set(ENABLED, false);
         game.kernel().features().refresh();
-        assertEquals("/sbu timer is not on here. See /sbu settings everyday.timers", type("4m"));
+        assertEquals("everyday.timers is off. Turn it on in /sbu settings everyday.timers", type("4m"));
         assertEquals(List.of(), game.services().modCommands().suggest("timer "));
         settings.set(ENABLED, true);
         game.kernel().features().refresh();

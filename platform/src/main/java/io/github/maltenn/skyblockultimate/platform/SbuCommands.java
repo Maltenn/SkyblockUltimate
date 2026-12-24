@@ -381,9 +381,9 @@ final class SbuCommands {
         if (help.off(word)) unavailable(ctx, mod, word);
     }
 
-    /** Says what is missing and returns true when a command needs more than was typed. */
-    private static boolean missing(CommandContext<FabricClientCommandSource> ctx, String word, String input) {
-        var needs = CommandHelp.missing(word, input);
+    /** Says what is missing or wrong and returns true when a command cannot use what was typed. */
+    private static boolean wrong(CommandContext<FabricClientCommandSource> ctx, String word, String input) {
+        var needs = CommandHelp.check(word, input);
         needs.ifPresent(answer -> CommandTree.answer(ctx, answer));
         return needs.isPresent();
     }
@@ -629,6 +629,8 @@ final class SbuCommands {
 
     private static int practice(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
         if (unavailable(ctx, mod, "practice")) return 0;
+        input = input.strip().toLowerCase(Locale.ROOT);
+        if (wrong(ctx, "practice", input)) return 0;
         var result = PracticeCommand.run(input);
         if (!result.error().isEmpty()) {
             say(ctx, result.error());
@@ -644,7 +646,7 @@ final class SbuCommands {
 
     /** {@code /sbu log}: opens the collection log, or edits it (docs/collection-log.md). */
     private static int log(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
-        if (missing(ctx, "log", input)) return 0;
+        if (wrong(ctx, "log", input)) return 0;
         var result = io.github.maltenn.skyblockultimate.features.everyday.CollectionCommand.run(input);
         if (result.edit() != null) {
             if (unavailable(ctx, mod, "log")) return 0;
@@ -673,7 +675,7 @@ final class SbuCommands {
         var values = mod.session().values();
         if (unavailable(ctx, mod, "hollows")) return 0;
         args = CommandHelp.translate("hollows", args);
-        if (missing(ctx, "hollows", args)) return 0;
+        if (wrong(ctx, "hollows", args)) return 0;
         var pos = ctx.getSource().getPlayer().blockPosition();
         var result = HollowsCommand.run(values.get(HollowsLocations.DETAILS).orElse(""),
                 Optional.of(new io.github.maltenn.skyblockultimate.api.world.Vec3(pos.getX(), pos.getY(), pos.getZ())), args);
@@ -687,7 +689,7 @@ final class SbuCommands {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.Todos.TASKS;
         if (PlayerLists.edit(mod, key, edit)) return 1;
-        if (missing(ctx, "todo", edit)) return 0;
+        if (wrong(ctx, "todo", edit)) return 0;
         try {
             if (edit.strip().matches("(?i)import( clipboard)?")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -711,7 +713,7 @@ final class SbuCommands {
         var settings = mod.kernel().settings();
         if (PlayerLists.edit(mod, WarpAlias.CUSTOM, edit)) return 1;
         edit = CommandHelp.translate("alias", edit);
-        if (missing(ctx, "alias", edit)) return 0;
+        if (wrong(ctx, "alias", edit)) return 0;
         try {
             var result = AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF),
                     edit, AliasHost::declared);
@@ -737,7 +739,7 @@ final class SbuCommands {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.QuickNav.BUTTONS;
         if (PlayerLists.edit(mod, key, edit)) return 1;
-        if (missing(ctx, "nav", edit)) return 0;
+        if (wrong(ctx, "nav", edit)) return 0;
         try {
             if (edit.strip().matches("(?i)import( clipboard)?")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -759,7 +761,7 @@ final class SbuCommands {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.everyday.Radial.SLICES;
         if (PlayerLists.edit(mod, key, edit)) return 1;
-        if (missing(ctx, "radial", edit)) return 0;
+        if (wrong(ctx, "radial", edit)) return 0;
         try {
             if (edit.strip().matches("(?i)import( clipboard)?")) {
                 edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
@@ -1005,7 +1007,8 @@ final class SbuCommands {
             say(ctx, "Add them within a minute: /sbu waypoint import confirm");
             return 1;
         } catch (IllegalArgumentException ex) {
-            say(ctx, CommandHelp.sentence(ex.getMessage()));
+            say(ctx, action.equals("confirm") ? "Nothing to add. Copy waypoints, then type /sbu waypoint import"
+                    : CommandHelp.sentence(ex.getMessage()));
             return 0;
         }
     }
@@ -1493,7 +1496,8 @@ final class SbuCommands {
         var settings = mod.kernel().settings();
         var key = io.github.maltenn.skyblockultimate.features.combat.PlayerTags.ENTRIES;
         if (PlayerLists.edit(mod, key, edit)) return 1;
-        if (missing(ctx, "tag", edit)) return 0;
+        // "/sbu tag <player> <note>" works too, so only a verb alone is wrong here.
+        if (!edit.strip().contains(" ") && List.of("add", "remove").contains(edit.strip()) && wrong(ctx, "tag", edit)) return 0;
         edit = CommandHelp.translate("tag", edit);
         try {
             var result = io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run(settings.get(key), edit);

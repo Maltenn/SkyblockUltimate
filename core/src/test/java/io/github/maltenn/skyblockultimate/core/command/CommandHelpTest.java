@@ -116,11 +116,14 @@ class CommandHelpTest {
     }
 
     @Test
-    void missingWordsOnlyWhereTheCommandNeedsThem() {
-        assertTrue(CommandHelp.missing("todo", "done").isPresent());
-        assertTrue(CommandHelp.missing("tag", "remove").isPresent());
-        for (String fine : List.of("", "list", "add g", "reset", "whatever")) {
-            assertEquals(Optional.empty(), CommandHelp.missing("alias", fine), fine);
+    void aListCommandIsCheckedBeforeItRuns() {
+        assertTrue(CommandHelp.check("todo", "done").isPresent());
+        assertTrue(CommandHelp.check("tag", "remove").isPresent());
+        assertEquals("/sbu alias remove cg", CommandHelp.check("alias", "remvoe cg").orElseThrow().fill());
+        assertEquals("No /sbu nav zzz. See /sbu help nav", CommandHelp.check("nav", "zzz").orElseThrow().text());
+        assertEquals(Optional.empty(), CommandHelp.check("log", "zealot"));
+        for (String fine : List.of("", "list", "add g", "reset")) {
+            assertEquals(Optional.empty(), CommandHelp.check("alias", fine), fine);
         }
     }
 

@@ -959,7 +959,7 @@ with a backup. Hypixel aliases share a file. Singleplayer worlds share one and R
 another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
 unreadable after an update display as plain text.
 
-`/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
+`/sbu chat history` shows how many messages are saved, their size and how many the chat shows. Add `clear` to erase
 the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
 100 messages. If the chat view is unavailable, persistence stops. Check diagnostics for Chat history.
 Widgets can read `chat.history_limit` and `chat.history_restored`. The `chat.history_restored`

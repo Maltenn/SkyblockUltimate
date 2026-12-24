@@ -283,11 +283,16 @@ public final class CommandHelp {
         return n;
     }
 
-    /** For a command that needs more than was typed, by the table; empty when it can run. */
-    public static Optional<Answer> missing(String word, String input) {
+    /** For a command whose words are read elsewhere: what is missing or unknown by the table; empty when it can run. */
+    public static Optional<Answer> check(String word, String input) {
         var entry = CommandTable.of(word).orElse(null);
         if (entry == null) return Optional.empty();
         List<String> typed = input.isBlank() ? List.of() : List.of(input.strip().split("\\s+"));
+        boolean fixed = entry.forms().stream().noneMatch(form -> form.open() && form.fixed().isEmpty());
+        if (fixed && !typed.isEmpty() && entry.forms().stream().map(Form::fixed)
+                .noneMatch(words -> !words.isEmpty() && words.getFirst().equals(typed.getFirst()))) {
+            return Optional.of(wrong(word + " " + input));
+        }
         boolean needs = false;
         for (Form form : entry.forms()) {
             if (form.fixed().size() != typed.size() || shared(form.fixed(), typed) != typed.size()) continue;
