@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
@@ -237,6 +238,17 @@ final class TerrainVisit {
         old.remove(key);
     }
 
+    private void hideAll() {
+        if (columns.size() == 0) return;
+        for (var column : columns.all()) hide(column.x(), column.z());
+        redraw();
+    }
+
+    /** The renderer keeps what it built for a chunk that is gone, so ground removed in sight needs this. Rare. */
+    private static void redraw() {
+        Minecraft.getInstance().levelExtractor.allChanged();
+    }
+
     /** The chunk the server keeps loaded here, or null. */
     private LevelChunk real(int x, int z) {
         var chunk = level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false);
@@ -266,7 +278,9 @@ final class TerrainVisit {
         var pos = chunk.getPos();
         if (!book.arrived(pos.x(), pos.z(), TerrainCodec.sample(chunk.getSections()))) return;
         LOG.info("The map of {} has changed: ground from earlier visits is forgotten", place.id());
+        if (old.isEmpty()) return;
         for (long key : old.toLongArray()) hide(ChunkPos.getX(key), ChunkPos.getZ(key));
+        redraw();
     }
 
     /** The real light is in place, so the remembered column has done its part. */
@@ -372,7 +386,7 @@ final class TerrainVisit {
 
     /** Forgets this place; what is loaded now is remembered again when it leaves. */
     void forget() {
-        for (var column : columns.all()) hide(column.x(), column.z());
+        hideAll();
         book = new TerrainBook(began);
     }
 
@@ -380,7 +394,7 @@ final class TerrainVisit {
     void end(boolean stays) {
         ended = true;
         if (stays) {
-            for (var column : columns.all()) hide(column.x(), column.z());
+            hideAll();
             frame();
         }
         if (!store) return;
