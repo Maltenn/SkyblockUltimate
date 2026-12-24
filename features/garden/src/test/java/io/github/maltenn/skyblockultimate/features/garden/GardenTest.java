@@ -200,4 +200,38 @@ class GardenTest {
         assertTrue(crops.contains("Mushroom, Carrot, Pumpkin"), crops.toString());
         assertEquals(List.of(), harness.errors());
     }
+
+    /** The names of the widget: Skyblocker JacobsContestWidget.java. The running header: SkyHanni GardenNextJacobContest.kt. */
+    @Test
+    void aMelonContestWarnsAMelonFarmer() {
+        harness.kernel().services().get(Settings.class).set(ContestWatch.WANTED, "Melon");
+        enterGarden();
+        harness.accept(contest("Jacob's Contest:", " Starts in: 2m", " ○ Melon Slice", " ○ Cactus", " ○ Wheat"));
+        assertEquals(Optional.of("Melon, Cactus, Wheat"), values.get(ContestWatch.CROPS));
+        assertTrue(harness.alerts().contains("title Jacob's contest in 2m · Melon, Cactus, Wheat"), harness.alerts().toString());
+        assertTrue(ContestWatch.wanted("Melon Slice", List.of("Melon")));
+        assertEquals("Earthworm", SprayAdvice.target("contest", "", values.get(ContestWatch.CROPS).orElseThrow())
+                .orElseThrow().pest());
+    }
+
+    @Test
+    void theCropsOfARunningContestAreNotTheNextOnes() {
+        enterGarden();
+        try (var running = values.publish(ContestWatch.RUNNING)) {
+            running.set(false);
+            harness.accept(contest("Jacob's Contest:", " Starts in: 2m", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
+            assertTrue(plain(GardenHud.content(values)).contains("Next contest Carrot, Cactus, Wheat"));
+            running.set(true);
+            harness.accept(contest("Jacob's Contest: 19m left", " ○ Carrot", " ○ Cactus", " ○ Wheat"));
+            String panel = plain(GardenHud.content(values));
+            assertTrue(panel.contains("Contest crops Carrot, Cactus, Wheat"), panel);
+            assertFalse(panel.contains("Next contest"), panel);
+        }
+    }
+
+    private static Facts.TabList contest(String... widget) {
+        List<String> entries = new ArrayList<>(List.of("               Info", "Area: Garden"));
+        entries.addAll(List.of(widget));
+        return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
+    }
 }

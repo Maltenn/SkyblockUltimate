@@ -215,7 +215,9 @@ public final class GardenHud implements Feature {
                     SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
         }
         values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
-            lines.add(Ui.row("Next contest", c));
+            // While one runs the widget lists its own crops and has no start time.
+            boolean now = values.get(ContestWatch.RUNNING).orElse(false) && values.get(ContestWatch.STARTS_IN).isEmpty();
+            lines.add(Ui.row(now ? "Contest crops" : "Next contest", c));
             values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Contest in",
                     Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.HUD_LABEL))));
         });

@@ -68,7 +68,7 @@ public final class ContestWatch implements Feature {
                 var start = GardenPatterns.START.compiled().matcher(line);
                 var crop = GardenPatterns.CROP.compiled().matcher(line);
                 if (start.matches()) seconds = GardenTab.seconds(start.group("time"));
-                else if (crop.matches()) next.add(crop.group("crop").strip());
+                else if (crop.matches()) next.add(name(crop.group("crop").strip()));
             }
             crops.set(String.join(", ", next));
             if (seconds.isEmpty()) {
@@ -91,10 +91,16 @@ public final class ContestWatch implements Feature {
         });
     }
 
+    /** The widget says Melon Slice (Skyblocker JacobsContestWidget.java). Everything else here says Melon. */
+    private static String name(String crop) {
+        String known = ContestPace.crop(crop);
+        return known.isEmpty() ? crop : known;
+    }
+
     /** True when no crop is chosen, or one of the contest's crops is. */
     static boolean wanted(String setting, List<String> crops) {
         List<String> wanted = Arrays.stream(setting.split(",")).map(c -> c.strip().toLowerCase(Locale.ROOT))
-                .filter(c -> !c.isEmpty()).toList();
+                .map(c -> c.equals("melon slice") ? "melon" : c).filter(c -> !c.isEmpty()).toList();
         return wanted.isEmpty() || crops.stream().anyMatch(c -> wanted.contains(c.toLowerCase(Locale.ROOT)));
     }
 }
