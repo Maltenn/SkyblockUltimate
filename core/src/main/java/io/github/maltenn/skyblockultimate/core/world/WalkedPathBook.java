@@ -39,7 +39,7 @@ public final class WalkedPathBook implements WalkedPaths {
     /** The same map for everyone, on every server. A new island is left out until it is known to be one. All have mapped ways. */
     private static final Set<String> SHARED = Set.of("hub", "farming_islands", "the_park", "galatea", "torrhus_canyon",
             "gold_mine", "deep_caverns", "dwarven_mines", "spiders_den", "the_end", "crimson_isle", "backwater_bayou",
-            "jerrys_workshop", "the_rift", "dungeon_hub");
+            "jerrys_workshop", "the_rift", "dungeon_hub", "safari", "lotus_atoll");
     private static final Set<String> PER_LOBBY = Set.of("crystal_hollows", "glacite_mineshafts");
     /** Hollows lobbies close after about this long, and their names are used again. */
     private static final long LOBBY_MILLIS = 520 * 60_000L;

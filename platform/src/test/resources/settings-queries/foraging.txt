@@ -25,6 +25,7 @@ desert temple buttons > foraging.desert_temple
 torrhus glass floor puzzle > foraging.desert_temple
 floor drops > foraging.floor_drops
 green sparkles on the ground > foraging.floor_drops
+where are floor drops on the safari > foraging.floor_drops
 fusion machine profit > foraging.fusion
 shard fusion > foraging.fusion
 honeyhive timer > foraging.honeyhive

@@ -7085,23 +7085,26 @@ is searched again. New ground is learned as you walk it. A ready-made step close
 when the wall also stands a block higher, as these steps are straight lines over ground that may rise between.
 
 **Ready-made paths.** From the island graphs of [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO)
-(MIT, commit `cf1cf3a7`, notice beside the files): 27,451 places and 74,189 steps on the fifteen public islands
-below, about 100 KB in `core/src/main/resources/skyblockultimate/ways/`. `python tools/world/build_ways.py <folder> <commit>`
+(MIT, commit `cf1cf3a7`, notice beside the files): 29,574 places and 79,638 steps on the seventeen public islands
+below, about 110 KB in the jar, in `core/src/main/resources/skyblockultimate/ways/`. `python tools/world/build_ways.py <folder> <commit>`
 builds them again, byte for byte. We take positions, neighbours and lengths; a place there is the mapper's eyes, ours the
-feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 45 steps further than 48 blocks sideways
-(portals, flights), 23 up to ledges the source marks as reached with an item, 61 climbs too steep to walk and too
+feet. Drops stay one-way. Left out by rule, counted per island in `ways.csv`: 47 steps further than 48 blocks sideways
+(portals, flights), 23 up to ledges the source marks as reached with an item, 62 climbs too steep to walk and too
 far sideways for a ladder, and 19 up to ledges joined to all the ground below them. The way down stays. Such
 a ledge can then have no way up: the line ends below it and the rest is faint.
 
 - The Mines and the Glacite Tunnels are one island in two parts that the source does not join. There is no way from one to
   the other (use `/warp base`), so no line that would end at a wall.
-- Not included: the Crystal Hollows and Mineshafts (differ per lobby), the Alpha network (its maps can be newer), and
-  Lotus Atoll and the Safari. The source has graphs of those two, but we have not confirmed their mode names or that
-  everyone gets the same map, so nothing is learned there either.
+- Not included: the Crystal Hollows and Mineshafts (differ per lobby) and the Alpha network (its maps can be newer).
+- Lotus Atoll and the Safari came later (#1320), on this evidence and not on a visit of ours. SkyHanni and Skyblocker both know
+  the modes as `lotus_atoll` and `safari`, and NotEnoughUpdates-REPO keys their Fairy Souls the same way. All 10 souls there
+  lie within three blocks of a place in SkyHanni-REPO's graphs, and the [wiki list](game/guides/fairy-souls.md) agrees. SkyHanni leads
+  everyone by one fixed graph, and neither mod treats the Safari's map as different per visit. Not known: whether parts
+  of the Safari open or close during a visit.
 - One island is loaded per visit, on the worker. A file that does not load is one line in the log.
 
 **Where.** Hub, Farming Islands, Park, Galatea, Torrhus Canyon, Gold Mine, Deep Caverns, Dwarven Mines,
-Spider's Den, End, Crimson Isle, Backwater Bayou, Jerry's Workshop, Rift and Dungeon Hub: one file each
+Spider's Den, End, Crimson Isle, Backwater Bayou, Jerry's Workshop, Rift, Dungeon Hub, Safari and Lotus Atoll: one file each
 in `config/skyblockultimate/paths/`, at most 6,000 places (165 KB). A full island drops the tenth walked
 longest ago. The Crystal Hollows and Mineshafts differ per lobby, so the last few are kept in memory only.
 Private islands, the Garden, dungeons, Kuudra and islands we do not know are left out. The Alpha network has its own files.
@@ -7185,7 +7188,7 @@ one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
 
 - **No position was checked live by us**, and there are more places than these. A point is where the mapper stood: beside an NPC, just inside an area.
   Seasonal NPCs are in the list all year.
-- Not included: the Crystal Hollows (differ per lobby), Lotus Atoll and the Safari (not confirmed that everyone gets the same map),
+- Not included: the Crystal Hollows (differ per lobby), Lotus Atoll and the Safari (their names were not looked through yet; areas you visited there are learned as elsewhere),
   private islands, the Garden, and the Alpha network, whose map can be newer.
 
 ### What gets saved

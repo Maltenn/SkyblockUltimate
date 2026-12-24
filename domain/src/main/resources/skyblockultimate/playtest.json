@@ -5969,7 +5969,8 @@
           "where": "Critter Safari, then Galatea and Torrhus Canyon",
           "todo": [
             "Walk until a Floor Drop sparkles on the ground",
-            "Look at it from behind a wall, then pick it up"
+            "Look at it from behind a wall, then pick it up",
+            "On the Safari follow the line to two places"
           ],
           "judge": [
             "A box sits on the drop block, hidden behind walls",
@@ -5977,7 +5978,9 @@
             "No box where no drop is (other green sparkles)",
             "Box stays while the drop lies there quietly",
             "Note how often it sparkles and how long it lies",
-            "Check the pickup line (foraging.shards.floor)"
+            "Check the pickup line (foraging.shards.floor)",
+            "No line before the first pickup",
+            "Note whether drops lie at the named places"
           ],
           "features": [
             "forage-floor-drop"
@@ -6029,6 +6032,7 @@
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Marked places are where he could hide; note where he was",
+            "The line to the next place can be walked",
             "Note any Sparkling critter and its tag",
             "Check the Hideyho lines (foraging.hideyho.*)"
           ],

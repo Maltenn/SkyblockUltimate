@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -14,12 +15,17 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
 
-/** Marks Floor Drops on Galatea, Torrhus Canyon and the Critter Safari from their sparkles, depth-tested only. */
+/**
+ * Marks Floor Drops on Galatea, Torrhus Canyon and the Critter Safari from their sparkles, depth-tested only. After a
+ * pickup on the Safari a line leads on to places where drops can lie.
+ */
 @RegisterFeature(id = "foraging.floor_drops",
         islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3", "safari"})
 public final class FloorDrops implements Feature {
     private static final String PARTICLE = "minecraft:happy_villager";
     private static final String STRING = "minecraft:string";
+    private static final String SAFARI = "safari";
+    private static final double EYES = 1.62;
     /** Item displays are read within 48 blocks. */
     private static final double SURE = 44;
     private static final String PREFIX = "foraging.floor_drops.";
@@ -29,6 +35,8 @@ public final class FloorDrops implements Feature {
     /** Only mark sparkles with the three strings of a Floor Drop in them. */
     public static final Setting<Boolean> CONFIRM = Setting.toggle(PREFIX + "confirm", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
+    /** After a pickup on the Safari, lead to places where drops can lie. */
+    public static final Setting<Boolean> PLACES = Setting.toggle(PREFIX + "places", true);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.floor_drops_nearby", Long.class);
     public static final ValueKey<Double> DISTANCE = ValueKey.of("foraging.floor_drop_distance", Double.class);
@@ -42,6 +50,16 @@ public final class FloorDrops implements Feature {
     private Scheduler scheduler;
     private InstantSource clock;
     private Mobs mobs;
+    private Values values;
+    private VisibleBlocks blocks;
+    private FloorDropTour tour;
+    private Subscription touring;
+    /** The line to the next place, and the sign over it. */
+    private WorldShapes.Handle path, sign;
+    private WalkedPaths.Route way = WalkedPaths.Route.NONE;
+    private Vec3 led;
+    /** Marked drops the player has had in sight. They come before any place, until they are gone or out of range. */
+    private final Set<Vec3> sighted = new HashSet<>();
     private final Set<Vec3> announced = new HashSet<>();
     private Subscription timer, need, watch;
     private WorldShapes.Handle shapes;
@@ -53,7 +71,7 @@ public final class FloorDrops implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         nearby = context.own(values.publish(NEARBY));
         distance = context.own(values.publish(DISTANCE));
         found = context.own(values.publish(FOUND));
@@ -71,7 +89,12 @@ public final class FloorDrops implements Feature {
         clock = context.service(InstantSource.class);
         spots = new FloorDropSpots(settings.get(MIN_PARTICLES).intValue());
         color = parseColor(settings.get(COLOR));
+        blocks = context.service(VisibleBlocks.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        path = context.own(context.service(WorldShapes.class).add(List.of()));
+        path.category(MarkerLook.ROUTE);
+        sign = context.own(context.service(WorldShapes.class).add(List.of()));
+        tour = new FloorDropTour(context.service(WalkedPaths.class));
         context.own(this::stop);
         context.on(MobsUpdated.class, ignored -> displays());
         context.own(settings.onChange(CONFIRM, ignored -> {
@@ -87,11 +110,17 @@ public final class FloorDrops implements Feature {
             found.set(++pickups);
             refresh();
             triggers.fire(Id.of("foraging.floor_drop_found"), Map.of("shard", match.group("name")));
+            if (!Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals(SAFARI)) return;
+            tour.pickedUp(player.feet().orElse(null), clock.millis());
+            guide();
         }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             spots.clear();
+            leave();
             refresh();
         }));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> leave()));
+        context.own(settings.onChange(PLACES, ignored -> guide()));
         context.own(settings.onChange(MIN_PARTICLES, n -> {
             spots = new FloorDropSpots(n.intValue());
             refresh();
@@ -99,8 +128,14 @@ public final class FloorDrops implements Feature {
         context.own(settings.onChange(COLOR, text -> {
             color = parseColor(text);
             refresh();
+            lead(null, WalkedPaths.Route.NONE);
+            guide();
         }));
-        context.own(settings.onChange(LABEL, ignored -> refresh()));
+        context.own(settings.onChange(LABEL, ignored -> {
+            refresh();
+            lead(null, WalkedPaths.Route.NONE);
+            guide();
+        }));
         context.own(settings.onChange(RANGE, ignored -> refresh()));
         context.own(settings.onChange(LINGER_SECONDS, ignored -> refresh()));
     }
@@ -160,8 +195,70 @@ public final class FloorDrops implements Feature {
         if (spots.removeAt((int) block.x(), (int) block.y(), (int) block.z())) refresh();
     }
 
+    /** Another visit: the places are open again, and nobody asked for them yet. */
+    private void leave() {
+        tour.reset();
+        sighted.clear();
+        guide();
+    }
+
+    /** Every 10 ticks from a pickup until the player has not found one for a while, also while they stand still. */
+    private void guide() {
+        boolean wanted = settings.get(PLACES) && tour.wanted(clock.millis());
+        if (wanted && touring == null) touring = scheduler.every(10, this::guide);
+        if (!wanted) stopTouring();
+        var here = player.feet();
+        if (!wanted || here.isEmpty()) {
+            lead(null, WalkedPaths.Route.NONE);
+            return;
+        }
+        Vec3 feet = here.get();
+        tour.check(feet, place -> sees(feet, place.add(0, EYES, 0)));
+        Vec3 next = yields(feet) ? null : tour.next(feet);
+        lead(next, next == null ? WalkedPaths.Route.NONE : tour.follow(feet));
+    }
+
+    /** A drop in sight comes first, and so does whatever else leads the player or needs their eyes. */
+    private boolean yields(Vec3 feet) {
+        var marked = new HashSet<Vec3>();
+        for (var spot : spots.live(clock.millis(), lingerMs(), confirming())) {
+            if (spot.centre().distanceTo(feet) > settings.get(RANGE)) continue;
+            marked.add(spot.corner());
+            if (!sighted.contains(spot.corner()) && sees(feet, spot.centre())) sighted.add(spot.corner());
+        }
+        sighted.retainAll(marked);
+        return !sighted.isEmpty() || values.get(SafariHelper.HIDEYHO_SEARCHING).orElse(false)
+                || values.get(CapsuleHelper.STATE).filter("catching"::equals).isPresent()
+                || OtherLines.drawn(values, settings);
+    }
+
+    /** Whether nothing stands in between, or it cannot be told. The block of the point itself does not count. */
+    private boolean sees(Vec3 feet, Vec3 point) {
+        return blocks.pathHit(List.of(feet.add(0, EYES, 0), point)).filter(hit -> !hit.block().equals(
+                new Vec3(Math.floor(point.x()), Math.floor(point.y()), Math.floor(point.z())))).isEmpty();
+    }
+
+    /** Only a line and a sign: a box would say that a drop lies there. Without a known way there is neither. */
+    private void lead(Vec3 place, WalkedPaths.Route next) {
+        Vec3 shown = next.isEmpty() ? null : place;
+        if (next != way) {
+            way = next;
+            path.set(ParkQuests.line(next, color));
+        }
+        if (Objects.equals(shown, led)) return;
+        led = shown;
+        sign.set(shown == null || !settings.get(LABEL) ? List.of()
+                : List.of(new Shape.Label(shown.add(0, 2, 0), "Look for drops", color, false, true)));
+    }
+
+    private void stopTouring() {
+        if (touring != null) touring.close();
+        touring = null;
+    }
+
     private void stop() {
         stopTimer();
+        stopTouring();
         if (need == null) return;
         watch.close();
         need.close();

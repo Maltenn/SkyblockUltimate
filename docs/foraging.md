@@ -1107,10 +1107,27 @@ stay hidden. A mark expires after the last sparkle or sight of its strings, clea
 block or the block above, and clears when you change islands. The pickup line
 (`foraging.shards.floor`) removes the closest spot within four blocks of your feet.
 
+**Places on the Safari.** Sparkles only show close by. Once you pick up a Floor Drop on the Safari, an amber line leads
+to the next place where drops can lie, in walking order along [known ways](combat-fishing.md#walked-paths-worldwalked_paths),
+with the words “Look for drops” there. It is no mark of a drop: there is no box, and nothing says that one lies there now.
+
+- Only a pickup starts it. Seeing or passing drops does not, so whoever ignores them sees nothing new.
+- It ends five minutes after the last pickup, and when you leave.
+- A place counts as looked at within six blocks with nothing in between, within two blocks in any case, and where the way ends.
+  It is not named again this visit. Whether a drop comes back there is not known.
+- A marked drop that you have had in sight comes first: the line is gone until that drop is taken or out of range. A drop
+  behind a wall changes nothing, so the line does not give it away.
+- It also gives way to a running Hideyho search, a thrown capsule, a line set by hand (`/sbu area`) and a Fairy Soul hunt.
+- Without a known way, or with `world.walked_paths` off, there is no line and no sign.
+
+113 places come with the mod, from [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, `hunt_places.csv`,
+built by `tools/foraging/build_places.py`). They stand at the height of the paths beside them and some are only three blocks apart,
+so each is where the mapper stood near a drop, not the block of the drop. There may be more.
+
 Under `foraging.floor_drops.`, `range` defaults to 32 blocks (8–48), `linger_seconds`
 to 20 (5–120) and `min_particles` to 1 (1–5 within five seconds). Raise the threshold
 if unrelated sparkles cause boxes. Changing it clears existing spots. `label` defaults
-on, and so does `confirm`. Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
+on, and so do `confirm` and `places` (the line on the Safari). Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
 
 Under `foraging.`, `floor_drops_nearby` counts confirmed spots in range and
 `floor_drop_distance` gives the nearest distance to one decimal. Both clear when none
@@ -1126,6 +1143,9 @@ may suppress sparkles before capture. Check other green sparkles for false marks
 that all three strings sit in one block, visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
 lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
 form has a reference.
+
+On the Safari: whether drops lie near the 113 places, how far beside them, whether a taken one comes back during a
+visit, and whether five minutes suit a tour.
 
 ## Critter Capsules (`foraging.capsule`)
 
@@ -1382,12 +1402,17 @@ server or switching profile starts a fresh checklist.
 Your own finds on this computer, shared across profiles, come on top. Each replaces the listed place
 nearest to it within six blocks; listed places are never saved or counted as known. We save
 the nearest Hideyho tag within 12 blocks or use your feet, merging finds within four
-blocks and keeping 40 places. The last find is excluded. The nearest place comes first, then a short round over the
-others that counts climbing double. The round stays as it is and is worked out again only when you check a place out of
-turn or walk 15 blocks away from the next one. Only the next place has a beam and “Next Hideyho spot”.
+blocks and keeping 40 places. The last find is excluded.
+
+A line leads to the next place along [known ways](combat-fishing.md#walked-paths-worldwalked_paths), and the places are
+visited in walking order. Marks, beam, line and card follow that one choice. It is worked out again only when you check a
+place out of turn or go somewhere else. Where no known way leads to any place, or with `world.walked_paths` off, there is
+no line: the nearest place comes first, then a short round over the others that counts climbing double. The line hides
+while a line set by hand (`/sbu area`) or a Fairy Soul hunt leads you; the marks stay.
+Only the next place has a beam and “Next Hideyho spot”.
 When every place is checked off, only the timer stays.
-Walking within six blocks checks one off unless Hideyho is within ten blocks of it.
-Seeing his tag replaces place markers with his live mark and distance.
+Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,
+up to nine blocks from it. Seeing his tag replaces place markers and line with his live mark and distance.
 
 ### Values and rules
 
@@ -1421,11 +1446,12 @@ tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gai
 for Mantis Shrimp and Hideyho.
 
 The 20 listed places were not checked in the game by us, and there may be more. Note where he hides when it is at
-none of them.
+none of them. No way on the Safari was walked by us on the live server: look for steps through walls, and for ways that
+only open during a visit.
 
 ### Not in this run
 
-No ways on the Safari: guidance there is straight. No item displays
+No item displays
 (Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
 
 ## Park access quests (`foraging.quests`)
