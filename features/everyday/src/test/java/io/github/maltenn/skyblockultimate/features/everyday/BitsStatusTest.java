@@ -433,4 +433,19 @@ class BitsStatusTest {
         assertTrue(game.services().tooltips().lines(ItemReader.read(Map.of("id", "BOOSTER_COOKIE"),
                 "Cookie", List.of(), 3).orElseThrow()).isEmpty());
     }
+
+    /** The sidebar shows the Bits before the chat names the profile. */
+    @Test
+    void firstGainAfterAWarpCountsWhenTheProfileIsNamedLate() {
+        pool(4850);
+        game.services().flush();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        sidebar(100);
+        profile("Apple", 1);
+        sidebar(350);
+        assertEquals(List.of("+250 Bits · ~4.6k left to earn"), lines);
+        assertEquals(4600, count());
+    }
 }

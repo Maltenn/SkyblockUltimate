@@ -56,7 +56,8 @@ public final class CoinTracker implements Feature {
             total.set(Math.round(tracker.total(NET)));
         };
         context.on(ProfileChanged.class, e -> {
-            skipNext = true;
+            // The first name after a warp is no switch: a purse change is never measured across connections.
+            if (e.previous().isPresent()) skipNext = true;
             publish.run();
         });
         context.on(PurseChanged.class, e -> {

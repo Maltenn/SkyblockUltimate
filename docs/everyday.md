@@ -907,7 +907,7 @@ within five seconds count once. Further changes during the title cooldown still 
 the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
 
 The `auctions` tracker saves bids by display name on each profile. Identically named auctions
-can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
+can overlap. Entries leave the card at the estimated end and are removed ten minutes later. An expired one is remembered for a day after you last saw it, so it is named once.
 Without a known end they age out after fourteen days. The leading reminder is saved with
 the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
 await live verification.

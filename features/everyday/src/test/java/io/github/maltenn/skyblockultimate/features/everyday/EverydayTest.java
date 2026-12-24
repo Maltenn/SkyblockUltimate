@@ -318,4 +318,18 @@ class EverydayTest {
         harness.accept(new Facts.Chat(GameText.of("You caught a Moldfin!"), false));
         assertEquals(List.of("sound PING"), harness.alerts(), "the rule's other actions still run");
     }
+
+    @Test
+    void coinTrackerCountsTheFirstSaleAfterAWarp() {
+        start();
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        harness.accept(sidebar(1_000_000));
+        harness.accept(sidebar(6_000_000));
+        assertEquals(Optional.of(5_000_000L), values.get(CoinTracker.SESSION));
+        // Another profile on the same connection brings its own purse, which nobody earned.
+        harness.accept(new Facts.Chat(GameText.of("You are playing on profile: Banana"), false));
+        harness.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
+        harness.accept(sidebar(40_000_000));
+        assertEquals(0L, Math.round(harness.services().trackers().tracker(CoinTracker.TRACKER).total(CoinTracker.NET)));
+    }
 }

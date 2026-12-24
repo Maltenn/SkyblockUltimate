@@ -224,4 +224,14 @@ class AuctionsTest {
                 events.stream().map(Event::id).toList());
         assertTrue(game.alerts().isEmpty());
     }
+
+    @Test
+    void anUnclaimedExpiredAuctionIsNamedOnceNotAtEveryVisit() {
+        menu("Manage Auctions", "Status: Expired!");
+        for (int visit = 0; visit < 4; visit++) {
+            advance(900);
+            menu("Manage Auctions", "Status: Expired!");
+        }
+        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+    }
 }

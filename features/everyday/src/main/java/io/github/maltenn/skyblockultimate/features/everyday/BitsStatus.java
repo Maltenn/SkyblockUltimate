@@ -121,8 +121,8 @@ public final class BitsStatus implements Feature {
         context.on(ProfileChanged.class, change -> {
             String networkKey = Profiles.nameKey(values, change.current());
             if (change.previous().isEmpty()) {
+                // The first name on this connection. The balance read so far is already its own.
                 profiles.put(networkKey, pool);
-                purse = null;
             } else {
                 pool = profiles.computeIfAbsent(networkKey, key -> new BitsPool());
                 pool.detach();
@@ -170,14 +170,17 @@ public final class BitsStatus implements Feature {
     private void identify(String id) {
         // An ID can also change without a name event. Never attach the old profile to a new file.
         BitsPool known = profiles.get(id);
+        boolean switched = known == null ? pool.attached() : known != pool;
         if (known != null) pool = known;
         else {
-            if (pool.attached()) pool = new BitsPool();
+            if (switched) pool = new BitsPool();
             profiles.put(id, pool);
         }
         pending = PENDING.of(readings);
         pool.attach(tracker);
-        reset();
+        // After a warp the sidebar comes before the ID: keep its balance, or the next gain is lost.
+        if (switched) reset();
+        else publish();
     }
 
     private void reset() {
