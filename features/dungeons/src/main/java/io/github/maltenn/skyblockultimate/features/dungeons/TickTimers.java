@@ -95,15 +95,18 @@ public final class TickTimers implements Feature {
                 .build()));
 
         var chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), SplitCues.MAXOR.cue(), m -> begin(Kind.STORM, false)));
-        context.own(chat.on(context.featureId(), TickPatterns.STORM_DEFEATED, m -> begin(Kind.GOLDOR_START, false)));
+        context.own(chat.on(context.featureId(), SplitCues.MAXOR.cue(), m -> begin(Kind.STORM)));
+        context.own(chat.on(context.featureId(), TickPatterns.STORM_DEFEATED, m -> begin(Kind.GOLDOR_START)));
         context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), m -> goldor()));
         context.own(chat.on(context.featureId(), TickPatterns.STORM_CHARGE, m -> charge()));
         context.own(chat.on(context.featureId(), SplitCues.TERMS.cue(), m -> {
             if (phase.kind() == Kind.GOLDOR || phase.kind() == Kind.GOLDOR_START) finish();
         }));
-        context.own(chat.on(context.featureId(), TickPatterns.NECRON_INTRO, m -> begin(Kind.NECRON_START, false)));
-        context.own(chat.on(context.featureId(), SplitCues.GOLDOR.cue(), m -> begin(Kind.NECRON_START, true)));
+        context.own(chat.on(context.featureId(), TickPatterns.NECRON_DROP, m -> begin(Kind.NECRON_START)));
+        context.own(chat.on(context.featureId(), SplitCues.GOLDOR.cue(), m -> {
+            // Necron talks on for a while before he drops. Goldor is over in any case.
+            if (phase.kind() == Kind.GOLDOR || phase.kind() == Kind.GOLDOR_START) finish();
+        }));
         context.own(chat.on(context.featureId(), SplitCues.END, m -> reset()));
         context.on(ConnectionSample.class, sample -> {
             if (sample.fresh()) reset();
@@ -139,7 +142,7 @@ public final class TickTimers implements Feature {
         else stop();
     }
 
-    private void begin(Kind kind, boolean estimated) {
+    private void begin(Kind kind) {
         var state = context.service(SkyblockState.class);
         floor = DungeonText.floor(DungeonText.lines(state.sidebar()))
                 .or(() -> context.service(Values.class).get(DungeonRun.FLOOR)).orElse("");
@@ -148,7 +151,7 @@ public final class TickTimers implements Feature {
         if (phase.kind().ordinal() >= kind.ordinal()) return;
         if (task != null) finish();
         if (!enabled(kind)) return;
-        phase.start(kind, time.millis(), estimated);
+        phase.start(kind, time.millis(), false);
         if (kind == Kind.STORM) storm.start();
         started();
         task = context.scheduler().every(1, this::tick);
@@ -158,7 +161,7 @@ public final class TickTimers implements Feature {
     /** Goldor's cycle runs from this line, whether or not Storm's death started the countdown. */
     private void goldor() {
         if (task == null || phase.kind() != Kind.GOLDOR_START && phase.kind() != Kind.GOLDOR) {
-            begin(Kind.GOLDOR, false);
+            begin(Kind.GOLDOR);
             return;
         }
         long now = time.millis();

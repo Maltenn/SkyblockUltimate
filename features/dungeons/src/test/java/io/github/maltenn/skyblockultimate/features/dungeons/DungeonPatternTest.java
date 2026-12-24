@@ -41,7 +41,8 @@ class DungeonPatternTest {
                 SplitCues.TERRACOTTAS.cue(), SplitCues.GIANTS.cue(), SplitCues.MAXOR.cue(),
                 SplitCues.STORM.cue(), SplitCues.TERMS.cue(), SplitCues.GOLDOR.cue(), SplitCues.NECRON.cue(),
                 TeamPatterns.TEAMMATE, TeamPatterns.REVIVED, TeamPatterns.ULT, TeamPatterns.STONES,
-                TerminalMenu.PREFIX, TickPatterns.STORM_DEFEATED, TickPatterns.STORM_CHARGE, TickPatterns.NECRON_INTRO, WeirdoLines.JOIN,
+                TerminalMenu.PREFIX, TickPatterns.STORM_DEFEATED, TickPatterns.STORM_CHARGE, TickPatterns.NECRON_INTRO, TickPatterns.NECRON_DROP,
+                DragonPatterns.ADMITTED, RelicSpots.PICKED, WeirdoLines.JOIN,
                 WeirdoPatterns.NPC, WeirdoPatterns.SOLVED, WeirdoPatterns.FAILED));
         for (var clause : WeirdoPatterns.values()) patterns.add(clause.pattern());
         patterns.addAll(QuizData.ALL);
