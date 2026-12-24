@@ -237,7 +237,7 @@ public final class SlayerTracker implements Feature {
             }
             triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
             kept.questStart = null;
-            bossUp = false;
+            // The sidebar still says "Slay the boss!" for a moment: bossUp waits for its next line.
             publishRates.run();
         }));
         context.scheduler().every(100, publishRates);

@@ -314,4 +314,24 @@ class WarpTest {
         chat(SLAIN);
         assertEquals(60.0, tracker("slayer").session("seconds"), 5);
     }
+
+    @Test
+    void aLateSidebarAfterTheKillIsNoSecondBoss() {
+        var spawned = listen("slayer.boss_spawned");
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "(0/1,000) Combat XP");
+        quest(BOSS, "Slay the boss!");
+        chat(SLAIN);
+        // The purse line changes first, the boss line a moment later.
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                Stream.of("12/14/26 m1A", "Purse: 1,200", "Slayer Quest", BOSS, "Slay the boss!")
+                        .map(GameText::of).toList()));
+        quest(BOSS, "Boss slain!");
+        assertEquals(1, spawned.size());
+        assertEquals(1, alerts("Boss spawned"));
+        chat("  SLAYER QUEST STARTED!");
+        quest(BOSS, "(0/1,000) Combat XP");
+        quest(BOSS, "Slay the boss!");
+        assertEquals(2, spawned.size());
+    }
 }
