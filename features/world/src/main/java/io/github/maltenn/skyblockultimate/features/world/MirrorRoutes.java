@@ -366,6 +366,7 @@ public final class MirrorRoutes implements Feature {
             run = new MirrorRun();
             run.awaitStart(key, now);
             way = recording == null ? ways.get(key) : null;
+            keepOldBest();
         } else at = index();
         pending = key;
         waitSamples = 5;
