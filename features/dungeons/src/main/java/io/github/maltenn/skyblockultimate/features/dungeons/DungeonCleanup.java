@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -57,6 +59,8 @@ public final class DungeonCleanup implements Feature {
     private Subscription skulls;
     private Subscription mute;
     private Map<String, Integer> muted = Map.of();
+    /** The floor while the score card, which publishes it, is switched off. */
+    private final RunClock clock = new RunClock();
     private boolean bossRoom;
     private ValuePublisher<Boolean> defeated;
     private ValuePublisher<Boolean> active;
@@ -85,10 +89,12 @@ public final class DungeonCleanup implements Feature {
                 CLEAN_END, END_PLAYERS, END_MUSIC, END_SOUNDS, BOSS_SPLASHES, KEEP_GUARDIANS)) {
             context.own(settings.onChange(option, ignored -> dirty = true));
         }
+        context.on(SidebarChanged.class, change -> clock.update(DungeonText.lines(change.sidebar())));
+        clock.update(DungeonText.lines(context.service(SkyblockState.class).sidebar()));
         var chat = context.service(ChatPatterns.class);
         for (var cue : List.of(BossDeathCues.DEATH, SplitCues.NECRON.cue(), LividPatterns.FOUND, SplitCues.END)) {
             context.own(chat.on(context.featureId(), cue, match -> {
-                String floor = values.get(DungeonRun.FLOOR).orElse("");
+                String floor = values.get(DungeonRun.FLOOR).orElse(clock.floor() == null ? "" : clock.floor());
                 if (cue == SplitCues.END) end.defeat(floor);
                 else if (BossDeathCues.ends(floor, match)) end.death(floor);
                 else return;

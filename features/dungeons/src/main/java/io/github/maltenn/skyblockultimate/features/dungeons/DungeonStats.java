@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -50,6 +52,8 @@ public final class DungeonStats implements Feature {
         return Setting.wholeNumber("dungeons.stats.best." + floor.toLowerCase(Locale.ROOT), 0, 0, 86_400);
     }
 
+    /** Read here, not from the score card, which the player can switch off. */
+    private final RunClock clock = new RunClock();
     private Settings settings;
     private Alerts alerts;
     /** The defeat line came before the score. */
@@ -68,21 +72,23 @@ public final class DungeonStats implements Feature {
         ValuePublisher<Long> runs = context.own(values.publish(RUNS));
         ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
         runs.set(Math.round(tracker.session("runs")));
+        context.on(SidebarChanged.class, change -> clock.update(DungeonText.lines(change.sidebar())));
+        clock.update(DungeonText.lines(context.service(SkyblockState.class).sidebar()));
 
-        Runnable showBest = () -> values.get(DungeonRun.FLOOR).ifPresentOrElse(f -> {
-            long b = settings.get(best(f));
+        Runnable showBest = () -> {
+            long b = clock.floor() == null ? 0 : settings.get(best(clock.floor()));
             if (b > 0) {
                 best.set(b);
             } else {
                 best.clear();
             }
-        }, best::clear);
+        };
         context.scheduler().every(40, showBest);
         showBest.run();
 
         context.own(context.service(ChatPatterns.class).on(context.featureId(), TEAM_SCORE, m -> {
-            String floor = values.get(DungeonRun.FLOOR).orElse("");
-            long seconds = values.get(DungeonRun.SECONDS).orElse(0L);
+            String floor = clock.floor() == null ? "" : clock.floor();
+            long seconds = clock.seconds();
             long score = m.number("score");
             String rank = m.group("rank");
             String f = floor.toLowerCase(Locale.ROOT);
