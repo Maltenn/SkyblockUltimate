@@ -707,7 +707,7 @@ dungeon.seconds	Run time
 dungeon.secret_chimes	Sounds this run
 dungeon.secret_chimes_confirmed	Chests confirmed this run
 dungeon.secret_last_kind	Kind of the last secret
-dungeon.secrets_needed	Secrets needed for the next rank
+dungeon.secrets_needed	Secrets needed for S+
 dungeon.shadow_alert	A warning is on
 dungeon.shadow_jumps	Jumps this run
 dungeon.silverfish_next	Direction of the next push

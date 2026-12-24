@@ -183,11 +183,17 @@ public final class DungeonSpecial implements Feature {
         missing.set(events.missing(cleared, settings.get(HINT_CLEARED)));
         prince.set(events.source(PRINCE) != null);
         bat.set(events.source(BAT) != null);
-        points.set((long) events.points());
+        points.set((long) events.points(self()));
+    }
+
+    private String self() {
+        return values.get(MapMarks.ROSTER).stream().flatMap(r -> r.mates().stream()).filter(TeamBook.Mate::self)
+                .map(TeamBook.Mate::name).findFirst().orElse("");
     }
 
     private void report(BonusEvent event, Source source, String player) {
         boolean first = events.report(event, source);
+        if (event == BAT && events.source(BAT) != null) events.bat(source, player);
         publish();
         if (!first) {
             return;

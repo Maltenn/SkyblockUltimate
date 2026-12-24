@@ -78,6 +78,23 @@ class DungeonBonusTest {
     }
 
     @Test
+    void everyTeammatesBatCountsButAnEchoDoesNot() {
+        BonusEvents events = new BonusEvents(new RunClock());
+        events.update(List.of("The Catacombs (F7)", "Time Elapsed: 1s"));
+        events.report(BonusEvent.BAT, Source.HYPIXEL);
+        events.bat(Source.HYPIXEL, "");
+        events.bat(Source.PARTY, "Me");
+        assertEquals(1, events.points("Me"));
+        assertEquals(1, events.points(""), "the call may be ours");
+        events.bat(Source.PARTY, "Alex");
+        events.bat(Source.PARTY, "Alex");
+        assertEquals(2, events.points("Me"));
+        assertEquals(2, events.points(""));
+        for (String name : List.of("A", "B", "C", "D")) events.bat(Source.PARTY, name);
+        assertEquals(5, events.points("Me"));
+    }
+
+    @Test
     void onlyExactPartyReportsDuringEligibleRuns() {
         var reports = listen("dungeon.mimic_killed");
         String line = "Party > [MVP+] Alex: Mimic dead!";

@@ -55,6 +55,9 @@ public final class DungeonRun implements Feature {
     public static final ValueKey<String> PUZZLES = ValueKey.of("dungeon.puzzles", String.class);
     public static final ValueKey<Long> FULL_SPEED_LEFT = ValueKey.of("dungeon.full_speed_left", Long.class);
 
+    /** Paul's perk, from the mayor panel (everyday). */
+    static final ValueKey<Boolean> EZPZ = ValueKey.of("mayor.perk.ezpz.active", Boolean.class);
+
     public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
 
@@ -65,6 +68,32 @@ public final class DungeonRun implements Feature {
         private boolean sPlusAlerted;
         private boolean bloodDone;
         private String stage;
+        private final Counted blood = new Counted();
+        private final Counted boss = new Counted();
+    }
+
+    /**
+     * Whether "Completed Rooms" has a room that was just finished. It follows a few seconds later, and until then the
+     * score would drop for a moment.
+     */
+    static final class Counted {
+        private static final int WAIT = 6;
+        private boolean finished;
+        private boolean counted;
+        private long at;
+        private int before;
+
+        void finish(long seconds, int rooms) {
+            if (finished) return;
+            finished = true;
+            at = seconds;
+            before = rooms;
+        }
+
+        int pending(long seconds, int rooms) {
+            counted |= finished && (rooms > before || seconds - at >= WAIT);
+            return counted ? 0 : 1;
+        }
     }
 
     private static final KeptRun<Progress> RUN = new KeptRun<>();
@@ -95,11 +124,16 @@ public final class DungeonRun implements Feature {
         ValuePublisher<Boolean> blood = context.own(values.publish(DungeonCard.BLOOD_DONE));
         ValuePublisher<Boolean> host = context.own(values.publish(DungeonCard.HOST));
         ChatPatterns chat = context.service(ChatPatterns.class);
+        var tabScore = new TabScore();
         context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
             progress.bloodDone = true;
+            progress.blood.finish(clock.seconds(), tabScore.rooms);
             showStage.run();
         }));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> stage("boss")));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> {
+            progress.boss.finish(clock.seconds(), tabScore.rooms);
+            stage("boss");
+        }));
         context.own(chat.on(context.featureId(), SplitCues.END, m -> stage("done")));
         showStage = () -> {
             if (progress.stage == null) stage.clear();
@@ -109,7 +143,6 @@ public final class DungeonRun implements Feature {
         };
         context.on(SidebarChanged.class, change -> updateClock(DungeonText.lines(change.sidebar())));
         updateClock(DungeonText.lines(state.sidebar()));
-        var tabScore = new TabScore();
         Runnable read = () -> {
             List<String> side = DungeonText.lines(state.sidebar());
             String floor = clock.floor();
@@ -117,7 +150,8 @@ public final class DungeonRun implements Feature {
                 return;
             }
             long now = clock.seconds();
-            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
+            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue()
+                    + (values.get(EZPZ).orElse(false) ? DungeonScore.EZPZ : 0);
             tabScore.read(state.tabList());
             var cleared = DungeonText.percent(side, DungeonText.CLEARED);
             floorValue.set(floor);
@@ -132,7 +166,9 @@ public final class DungeonRun implements Feature {
                 return;
             }
             var p = tabScore.puzzles;
-            var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms,
+            int pending = progress.blood.pending(now, tabScore.rooms)
+                    + (floor.equals("E") ? 0 : progress.boss.pending(now, tabScore.rooms));
+            var r = new DungeonScore.Run(floor, now, cleared.orElse(0), tabScore.rooms, pending,
                     tabScore.percent.orElse(0), tabScore.secrets, tabScore.crypts, tabScore.deaths,
                     p.failed(), p.open(), specialBonus);
             int total = DungeonScore.of(r).total();
