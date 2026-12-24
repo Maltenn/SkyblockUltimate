@@ -424,8 +424,12 @@ public final class WalkedPathBook implements WalkedPaths {
 
         /** Where a way over own ground can begin: on foot the last place passed, else one close by. */
         private int from(Vec3 feet) {
+            var graph = known.graph;
             int here = learner.at();
-            return here >= 0 ? here : known.graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, -1);
+            if (here >= 0 && graph.link(here, 0) >= 0) return here;
+            // A place that leads nowhere yet, such as a pillar: a way beside it helps more, unless the player just came from there.
+            int beside = graph.near(feet.x(), feet.y(), feet.z(), APPROACH, APPROACH / 4, here);
+            return here >= 0 && (beside < 0 || graph.linked(beside, here)) ? here : beside;
         }
 
         private void search(Vec3 feet) {
@@ -437,13 +441,13 @@ public final class WalkedPathBook implements WalkedPaths {
             do {
                 start = from(feet);
                 way = start < 0 && ground == null ? null
-                        : search.find(graph, start, learner.at() >= 0, ground, footing, feet, x, y, z);
+                        : search.find(graph, start, start == learner.at(), ground, footing, feet, x, y, z);
                 next = 0;
             } while (way != null && closed(way, 0, feet));
             made = epoch;
             trims = graph.trims();
             if (way == null) return;
-            joined = own(0) ? learner.at() >= 0 : way.gap <= ON;
+            joined = own(0) ? start == learner.at() : way.gap <= ON;
             show();
             advance(feet);
         }
