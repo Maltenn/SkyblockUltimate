@@ -3528,7 +3528,7 @@ The catalogue follows Skyblocker's `TrophySpecialEffects.java` order. The Hypixe
 
 A catch adds one. A discovery for the same frog and tier within three seconds counts only once,
 in either order. A second catch can still count. An inventory ID fills an empty tier with one
-regardless of stack size. If inventory arrives first, matching chat within three seconds shares
+regardless of stack size. Items count only once the profile id is known. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
 While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for

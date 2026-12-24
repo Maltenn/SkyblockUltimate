@@ -85,6 +85,7 @@ public final class TrophyFrogs implements Feature {
     private final FrogBook book = new FrogBook();
     private FrogDedupe dedupe;
     private final Map<String, Long> pending = new HashMap<>();
+    private Values values;
     private Tracker tracker;
     private Settings settings;
     private Alerts alerts;
@@ -96,7 +97,7 @@ public final class TrophyFrogs implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -206,7 +207,9 @@ public final class TrophyFrogs implements Feature {
     }
 
     private void inventory(InventorySnapshot snapshot) {
-        if (!settings.get(ITEM_FALLBACK)) return;
+        // After a switch the new profile's items arrive before its id, while the tracker still holds the old
+        // profile. The inventory is sent again once the id is known.
+        if (!settings.get(ITEM_FALLBACK) || values.get(SkyblockValues.PROFILE_ID).isEmpty()) return;
         for (int slot = 0; slot < 36; slot++) {
             var item = snapshot.slots().get(slot);
             var variant = item == null ? null : FrogCatalog.byItemId(item.id()).orElse(null);
