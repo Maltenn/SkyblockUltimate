@@ -1793,7 +1793,7 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
 | `foraging.shards.hunt` | observed | SkyHanni AttributeShardsData.kt. `LASSO! You caught x2 Hideonleaf Shards!` Also matches `You caught x2 Bal Shards!`. |
-| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities. |
+| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities, and the doubled article in `You caught an a Shinyfish Shard!`. |
 | `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
 | `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
 | `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
