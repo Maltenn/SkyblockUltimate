@@ -16,9 +16,9 @@ class SimonSequenceTest {
     }
 
     @Test
-    void fiveStagesAndOwnPresses() {
-        var all = List.of(b, a, c, a, b);
-        for (int n = 1; n <= 5; n++) {
+    void everyStageAndOwnPresses() {
+        var all = List.of(b, a, c, a);
+        for (int n = 1; n <= SimonSequence.STAGES; n++) {
             var stage = all.subList(0, n);
             seq.buttonsGone(0);
             show(stage.toArray(Vec3[]::new));
@@ -65,7 +65,7 @@ class SimonSequenceTest {
         show(c,b);
         assertTrue(seq.uncertain());
         assertEquals(List.of(c,b), seq.sequence());
-        show(a,b,c,a,b);
+        show(a,b,c,a);
         seq.tick(20_000);
         assertEquals(SimonSequence.State.INPUT, seq.state());
         seq.tick(20_001);

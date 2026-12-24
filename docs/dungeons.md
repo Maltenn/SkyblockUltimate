@@ -293,8 +293,8 @@ Each kill is one small line, without a banner or a chat line.
 
 ## Callouts (`dungeons.callouts`)
 
-Each callout is a small line, because the game says the same in chat. Only `deaths` makes a sound
-and starts off.
+Each callout is a small line, because the game says the same in chat. Only `puzzles` starts on:
+keys are on the copilot card, and Blood is on the dungeon card. `deaths` makes a sound.
 
 | Chat line | Callout | Trigger |
 | --- | --- | --- |
@@ -1883,8 +1883,8 @@ the id, corner and time. It cannot confirm server acceptance.
 
 Each showing should replay the last sequence plus one flash. Repaired means the previous
 order filled gaps in a compatible partial showing. We cannot infer an unseen new step.
-Conflicting observations are kept and flagged Unsure. Five correct final presses finish
-the device locally. After 20 seconds without another showing at stage five we infer completion
+Conflicting observations are kept and flagged Unsure. Four correct final presses finish
+the device locally (four stages since 0.27.2, five before). After 20 seconds without another showing at stage four we infer completion
 by someone else. Done stays on the card for five seconds.
 
 ### Values and rules

@@ -130,7 +130,7 @@ class SimonSaysTest {
         source();
         var done = listen("done");
         game.accept(chat(GREETING));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         var settings = game.kernel().services().get(Settings.class);
         settings.set(MARKS, false);
         assertTrue(game.services().worldShapes().shapes().isEmpty());
@@ -138,7 +138,7 @@ class SimonSaysTest {
         settings.set(MARKS, true);
         assertEquals(0xFF112233, assertInstanceOf(Shape.Outline.class,
                 game.services().worldShapes().shapes().getFirst()).argb());
-        for (var cell : List.of(a,b,c,b,a)) press(cell);
+        for (var cell : List.of(a,b,c,b)) press(cell);
         assertEquals(true, done.getFirst().get("by_you"));
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
@@ -149,7 +149,7 @@ class SimonSaysTest {
         var done = listen("done");
         floor("M7");
         game.accept(chat("Bob completed a device! (1/7)"));
-        show(a,b,c,b,a);
+        show(a,b,c,b);
         now = 20_000;
         game.ticks(5);
         assertEquals(false, done.getFirst().get("by_you"));

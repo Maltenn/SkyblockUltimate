@@ -6,6 +6,9 @@ import java.util.*;
 final class SimonSequence {
     enum State { IDLE, SHOWING, INPUT, DONE }
 
+    /** Four since SkyBlock 0.27.2 (October 2026), five before. */
+    static final int STAGES = 4;
+
     private State state = State.IDLE;
     private List<Vec3> previous = List.of();
     private final List<Vec3> steps = new ArrayList<>();
@@ -55,7 +58,7 @@ final class SimonSequence {
     void lit(Vec3 cell, long now) {
         if (cell == null || state == State.DONE) return;
         buttonsGone(now);
-        if (stage() < 5) steps.add(cell);
+        if (stage() < STAGES) steps.add(cell);
         else uncertain = true;
     }
 
@@ -87,7 +90,7 @@ final class SimonSequence {
                 boolean extra = matched < stage();
                 steps.clear();
                 steps.addAll(previous);
-                if (extra && n < 5) steps.add(last);
+                if (extra && n < STAGES) steps.add(last);
                 else uncertain = true;
                 repaired = true;
             } else uncertain = true;
@@ -102,11 +105,11 @@ final class SimonSequence {
         var expected = next(0);
         if (expected.isEmpty()) return;
         offSequence = !expected.get().equals(cell);
-        if (!offSequence && ++progress == 5) finish(now);
+        if (!offSequence && ++progress == STAGES) finish(now);
     }
 
     void tick(long now) {
-        if (state == State.INPUT && stage() == 5 && now - input >= 20_000) finish(now);
+        if (state == State.INPUT && stage() == STAGES && now - input >= 20_000) finish(now);
     }
 
     private void finish(long now) {
