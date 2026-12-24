@@ -273,6 +273,23 @@ class ItemsWarpTest {
     }
 
     @Test
+    void pinsAndWatchCountOnWithSackContentsOff() {
+        settings.set(SackPins.ITEMS, "Coal");
+        settings.set(SackWatch.ITEMS, "Coal");
+        coalSack();
+        settings.set(SackBook.SAVED, false);
+        game.kernel().features().refresh();
+        sacks(50);
+        assertTrue(get(SackPins.TEXT).contains("150"), get(SackPins.TEXT));
+        String watch = get(SackWatch.TEXT);
+        warp(1);
+        assertTrue(get(SackPins.TEXT).contains("150"), get(SackPins.TEXT));
+        assertEquals(watch, get(SackWatch.TEXT));
+        warp(2);
+        assertFalse(get(SackPins.TEXT).contains("150"), get(SackPins.TEXT));
+    }
+
+    @Test
     void stackingRateRunsOn() {
         var held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(drill(152004));

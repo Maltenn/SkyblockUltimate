@@ -2265,6 +2265,7 @@ Add **Pinned sacks** in `/sbu hud`. The feature is on by default and the card st
 It reads the current profile's saved Sack contents labels into a private copy. Sack menus
 and the hover rows of `[Sacks]` summaries update that copy. Forgetting sacks clears it.
 The feature never writes those labels, opens a sack, clicks or sends anything to the server.
+With Sack contents switched off, the private copy (also Sack watch's) lasts across warps until the game closes.
 
 ### Picking pins
 

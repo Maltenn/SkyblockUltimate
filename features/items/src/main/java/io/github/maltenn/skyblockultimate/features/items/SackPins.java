@@ -88,6 +88,9 @@ public final class SackPins implements Feature {
     private PinBoard board = new PinBoard();
     /** Rates cover up to an hour of changes. */
     private static final AcrossWarps<PinBoard> BOARDS = new AcrossWarps<>(PinBoard::new);
+    /** The counts go on here while Sack contents is off and saves none. */
+    private static final class Mirror { private SackBook book; }
+    private static final AcrossWarps<Mirror> MIRRORS = new AcrossWarps<>(Mirror::new);
     private final List<SackMessage.Early> early = new ArrayList<>();
     private SkyblockState state;
     private Values values;
@@ -130,6 +133,7 @@ public final class SackPins implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
             if (board != null) board.forget();
+            MIRRORS.of(values).book = null;
             reset(profile);
         }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
@@ -160,7 +164,10 @@ public final class SackPins implements Feature {
         var waiting = List.copyOf(early);
         reset(id);
         board = BOARDS.of(values, id);
-        restore();
+        var mirror = MIRRORS.of(values, id);
+        if (mirror.book != null && !settings.get(SackBook.SAVED)) book = mirror.book;
+        else restore();
+        mirror.book = book;
         refresh(Map.of());
         for (var one : waiting) apply(one.summary(), one.hover(), one.millis());
         state.menu().ifPresent(this::menu);
