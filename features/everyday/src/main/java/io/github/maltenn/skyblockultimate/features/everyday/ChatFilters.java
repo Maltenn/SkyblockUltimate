@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -9,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -30,7 +32,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Display-only filters (#339). Hidden lines still reach every chat subscriber and rule. */
 @RegisterFeature(id = "everyday.chat_filter")
@@ -92,10 +96,34 @@ public final class ChatFilters implements Feature {
     public static final Category SPADE = category("spade", false, Set.of("hub"), Set.of(), FilterPatterns.SPADE);
     public static final Category RADIO = category("radio", false, FilterPatterns.RADIO);
 
+    public static final Category SLAYER_QUESTS = category("slayer_quests", false, FilterPatterns.SLAYER_QUESTS);
+    public static final Category ORDER_SETUP = category("order_setup", false, FilterPatterns.ORDER_SETUP);
+    public static final Category GIFTS = category("gifts", false, GiftPatterns.REWARD, GiftPatterns.STARS, GiftPatterns.UNIQUE,
+            GiftPatterns.REFUNDED, GiftPatterns.WRONG);
+    public static final Category EVENT_LEVELS = category("event_levels", false, FilterPatterns.EVENT_LEVELS);
+    public static final Category FACTORY = category("factory", false, FilterPatterns.FACTORY);
+    public static final Category EGGS = category("eggs", false, FilterPatterns.EGGS);
+    public static final Category SACRIFICES = category("sacrifices", false, FilterPatterns.SACRIFICES);
+    public static final Category PARKOUR = category("parkour", false, FilterPatterns.PARKOUR);
+    public static final Category REWARD_REMINDERS = category("reward_reminders", false, FilterPatterns.REWARD_REMINDERS);
+    public static final Category TREES = category("trees", false, FilterPatterns.TREES);
+    public static final Category HUNTING = category("hunting", false, FilterPatterns.HUNTING);
+    public static final Category NPC_TIPS = category("npc_tips", false, FilterPatterns.NPC_TIPS);
+    public static final Category HOTF_BUFFS = category("hotf_buffs", false, FilterPatterns.HOTF_BUFFS);
+    public static final Category BLOCKED_ACTIONS = category("blocked_actions", false, FilterPatterns.BLOCKED_ACTIONS);
+    public static final Category SNOW_CANNON = category("snow_cannon", false, FilterPatterns.SNOW_CANNON);
+    public static final Category PICKAXE_ABILITY = category("pickaxe_ability", false, FilterPatterns.PICKAXE_ABILITY);
+    public static final Category SMALL_NOTICES = category("small_notices", false, FilterPatterns.SMALL_NOTICES);
+    public static final Category BURROWS = category("burrows", false, FilterPatterns.BURROWS);
+    public static final Category CHEAP_DROPS = category("cheap_drops", false, ChatAlerts.RARE_DROP, FilterPatterns.RARE_CROP);
+
     public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
             LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
             SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS,
-            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO);
+            CHEST_NOTICES, TOOL_WARNINGS, METAL, SPADE, RADIO,
+            SLAYER_QUESTS, ORDER_SETUP, GIFTS, EVENT_LEVELS, FACTORY, EGGS, SACRIFICES, PARKOUR, 
+            REWARD_REMINDERS, TREES, HUNTING, NPC_TIPS, HOTF_BUFFS, BLOCKED_ACTIONS, 
+            SNOW_CANNON, PICKAXE_ABILITY, SMALL_NOTICES, BURROWS, CHEAP_DROPS);
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     // Listed in this order: what most players hide, then the rest, then where each kind goes instead.
@@ -153,6 +181,47 @@ public final class ChatFilters implements Feature {
     public static final Setting<String> ROUTE_SPADE = SPADE.route();
     public static final Setting<Boolean> RADIO_ON = RADIO.setting();
     public static final Setting<String> ROUTE_RADIO = RADIO.route();
+    public static final Setting<Boolean> SLAYER_QUESTS_ON = SLAYER_QUESTS.setting();
+    public static final Setting<Boolean> ORDER_SETUP_ON = ORDER_SETUP.setting();
+    public static final Setting<Boolean> GIFTS_ON = GIFTS.setting();
+    public static final Setting<Boolean> EVENT_LEVELS_ON = EVENT_LEVELS.setting();
+    public static final Setting<Boolean> FACTORY_ON = FACTORY.setting();
+    public static final Setting<Boolean> EGGS_ON = EGGS.setting();
+    public static final Setting<Boolean> SACRIFICES_ON = SACRIFICES.setting();
+    public static final Setting<Boolean> PARKOUR_ON = PARKOUR.setting();
+    public static final Setting<Boolean> REWARD_REMINDERS_ON = REWARD_REMINDERS.setting();
+    public static final Setting<Boolean> TREES_ON = TREES.setting();
+    public static final Setting<Boolean> HUNTING_ON = HUNTING.setting();
+    public static final Setting<Boolean> NPC_TIPS_ON = NPC_TIPS.setting();
+    public static final Setting<Boolean> HOTF_BUFFS_ON = HOTF_BUFFS.setting();
+    public static final Setting<Boolean> BLOCKED_ACTIONS_ON = BLOCKED_ACTIONS.setting();
+    public static final Setting<Boolean> SNOW_CANNON_ON = SNOW_CANNON.setting();
+    public static final Setting<Boolean> PICKAXE_ABILITY_ON = PICKAXE_ABILITY.setting();
+    public static final Setting<Boolean> SMALL_NOTICES_ON = SMALL_NOTICES.setting();
+    public static final Setting<Boolean> BURROWS_ON = BURROWS.setting();
+    public static final Setting<Boolean> CHEAP_DROPS_ON = CHEAP_DROPS.setting();
+    /** Coins for the whole line, so three cheap ones can stay. */
+    public static final Setting<Long> CHEAP_DROPS_BELOW =
+            Setting.wholeNumber("everyday.chat_filter.cheap_drops_below", 10_000, 100, 10_000_000).more();
+    public static final Setting<String> ROUTE_SLAYER_QUESTS = SLAYER_QUESTS.route();
+    public static final Setting<String> ROUTE_ORDER_SETUP = ORDER_SETUP.route();
+    public static final Setting<String> ROUTE_GIFTS = GIFTS.route();
+    public static final Setting<String> ROUTE_EVENT_LEVELS = EVENT_LEVELS.route();
+    public static final Setting<String> ROUTE_FACTORY = FACTORY.route();
+    public static final Setting<String> ROUTE_EGGS = EGGS.route();
+    public static final Setting<String> ROUTE_SACRIFICES = SACRIFICES.route();
+    public static final Setting<String> ROUTE_PARKOUR = PARKOUR.route();
+    public static final Setting<String> ROUTE_REWARD_REMINDERS = REWARD_REMINDERS.route();
+    public static final Setting<String> ROUTE_TREES = TREES.route();
+    public static final Setting<String> ROUTE_HUNTING = HUNTING.route();
+    public static final Setting<String> ROUTE_NPC_TIPS = NPC_TIPS.route();
+    public static final Setting<String> ROUTE_HOTF_BUFFS = HOTF_BUFFS.route();
+    public static final Setting<String> ROUTE_BLOCKED_ACTIONS = BLOCKED_ACTIONS.route();
+    public static final Setting<String> ROUTE_SNOW_CANNON = SNOW_CANNON.route();
+    public static final Setting<String> ROUTE_PICKAXE_ABILITY = PICKAXE_ABILITY.route();
+    public static final Setting<String> ROUTE_SMALL_NOTICES = SMALL_NOTICES.route();
+    public static final Setting<String> ROUTE_BURROWS = BURROWS.route();
+    public static final Setting<String> ROUTE_CHEAP_DROPS = CHEAP_DROPS.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false).more();
 
     public static final Setting<Long> ROUTE_LINE_SECONDS =
@@ -201,14 +270,20 @@ public final class ChatFilters implements Feature {
             if (delivery.destination().equals("action_bar")) {
                 alerts.line(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
             } else {
-                String label = Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
-                alerts.toast(label, delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
+                alerts.toast(words(category), delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
             }
             triggers.fire(ROUTED.id(), Map.of("category", category, "destination", delivery.destination(),
                     "line", delivery.text()));
         });
         context.scheduler().every(5, desk::flush);
+        Prices prices = context.service(Prices.class);
         FilterCounts counts = new FilterCounts();
+        context.own(context.service(ModCommands.class).add(context.featureId(), "hidden", input -> {
+            var lines = counts.recent(input);
+            for (var line : lines) alerts.chat(words(line.category()) + " · " + line.text());
+            if (lines.isEmpty()) return input.isEmpty() ? "Nothing hidden yet." : "Nothing hidden with that in it.";
+            return lines.size() == FilterCounts.SHOWN ? "The newest " + lines.size() + ". Search with /sbu hidden <text>." : "";
+        }));
         RadioSignal radio = new RadioSignal();
         context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
             boolean pickup = pickupUntil != Long.MIN_VALUE && clock.millis() <= pickupUntil
@@ -216,7 +291,8 @@ public final class ChatFilters implements Feature {
             pickupUntil = Long.MIN_VALUE;
             // Read with the category off too, so switching it on does not lose the current state.
             boolean radioDropped = radio.dropped(line);
-            var hit = pickup ? Optional.of(METAL) : match(line, settings, island);
+            var hit = pickup ? Optional.of(METAL) : match(line, settings, island,
+                    drop -> cheap(drop, prices, settings.get(CHEAP_DROPS_BELOW)));
             if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
             Category category = hit.get();
             if (category == RADIO && radioDropped) return ChatFilter.Decision.KEEP;
@@ -265,13 +341,41 @@ public final class ChatFilters implements Feature {
         context.own(settings.onChange(HUD, enabled -> showCard(hud, enabled)));
     }
 
+    private static String words(String category) {
+        return Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
+    }
+
+    /** Only what has a price for this profile, and never a pet. */
+    private static boolean cheap(String line, Prices prices, long limit) {
+        var crop = FilterPatterns.RARE_CROP.compiled().matcher(line);
+        String item;
+        long count = 1;
+        if (crop.matches()) {
+            item = crop.group("item");
+        } else {
+            var match = ChatAlerts.RARE_DROP.compiled().matcher(line);
+            if (!match.matches() || match.group("kind").startsWith("PET")) return false;
+            item = match.group("item") != null ? match.group("item") : match.group("ditem");
+            for (String name : new String[] {"count", "xcount", "dcount"}) {
+                if (match.group(name) != null) count = Long.parseLong(match.group(name).replace(",", ""));
+            }
+        }
+        var worth = prices.idForName(item.strip()).map(prices::worthOf).orElse(OptionalDouble.empty());
+        return worth.isPresent() && worth.getAsDouble() * count < limit;
+    }
+
     static Optional<Category> match(String line, Settings settings, String island) {
+        return match(line, settings, island, drop -> false);
+    }
+
+    static Optional<Category> match(String line, Settings settings, String island, Predicate<String> cheap) {
         boolean quiet = settings.get(PRESET).equals("quiet");
         for (Category category : CATEGORIES) {
             if (!category.active(settings, island, quiet)) continue;
             for (TextPattern pattern : category.patterns()) {
                 if (pattern.anchor().isPresent() && !line.contains(pattern.anchor().get())) continue;
                 if (!pattern.compiled().matcher(line).matches()) continue;
+                if (category == CHEAP_DROPS && !cheap.test(line)) continue;
                 if (category == METAL && line.startsWith("You found Scavenged ")) continue;
                 // The generic teleport cooldown group also includes the blocked-spade line.
                 if (category == COOLDOWNS && SPADE.active(settings, island, quiet)

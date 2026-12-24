@@ -1242,8 +1242,8 @@ Existing settings carry over. Changes apply to the next line.
 | `announcements` | Fire Sale, store and rank promotions | Any | Yes |
 | `watchdog` | Announcement frame, ban totals and warning | Any | Yes |
 | `deaths` | Other players’ deaths, never your own | Outside `dungeon` | No |
-| `dungeon_class` | Solo class bonus and milestones | `dungeon` only | Yes |
-| `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
+| `dungeon_class` | Solo class bonus, class stats and milestones | `dungeon` only | Yes |
+| `dungeon_noise` | Locked or searched chests, idle levers and stones, blocked digging, Fairy revive stones | `dungeon` only | No |
 | `achievements` | Achievement unlocks and rewards | Any | No |
 | `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
 | `ads` | Public player messages containing advertising keywords | Any | No |
@@ -1252,6 +1252,31 @@ Existing settings carry over. Changes apply to the next line.
 | `spade` | Arrow hint, blocked path, missing burrow and defender warning | Hub | No |
 | `tool_warnings` | Insufficient Breaking Power | Any | No |
 | `radio` | Blazetekk™ Ham Radio signal lines, except the first after a drop | Any | No |
+| `slayer_quests` | Quest started and complete, boss slain, level and mini-boss credit lines | Any | No |
+| `order_setup` | Bazaar orders set up or cancelled, the auction pickup hint | Any | No |
+| `gifts` | Gift rewards, North Stars, unique gifts, refunds and gifts meant for someone else | Any | No |
+| `event_levels` | Event Level, Event Silver and their level-up line | Any | No |
+| `factory` | Promoted rabbits, barn capacity and Chocolate Factory upgrades | Any | No |
+| `eggs` | Hoppity egg appeared and hunt started | Any | No |
+| `sacrifices` | Other players’ dragon sacrifices and their bonus loot, never yours | Any | No |
+| `parkour` | Parkour starts, checkpoints, finishes and cancels | Any | No |
+| `reward_reminders` | Unclaimed seasonal rewards and legacy items | Any | No |
+| `trees` | Trees that regrow or are too tough | Any | No |
+| `hunting` | Side comments of a catch, never the catch | Any | No |
+| `npc_tips` | Jacob’s contest and accessory lines, Feast Chef Ted’s thanks, Swoop’s axe hint | Any | No |
+| `hotf_buffs` | Daily Lottery and Beekeeper buffs | Any | No |
+| `blocked_actions` | Slow down, please wait, not in combat, not salvageable, no Pests | Any | No |
+| `snow_cannon` | Who mounted a Snow Cannon | Any | No |
+| `pickaxe_ability` | Pickaxe ability used, expired and available | Any | No |
+| `small_notices` | 0 coin interest, tips, bait catches, Blessing drops, removed Power Orbs | Any | No |
+| `burrows` | Dug Griffin Burrows, finished chains, coins and Griffin Feathers, never a mob or a rare drop | Any | No |
+| `cheap_drops` | Rare drop and rare crop lines worth less than `cheap_drops_below` (10,000 coins) for the whole line | Any | No |
+
+`cheap_drops` asks the price your profile uses, so Ironman, Stranded and Bingo compare NPC prices. A drop without a
+known price stays, and so does every pet. SkyHanni hides a fixed list instead.
+
+**Read hidden lines again:** `/sbu hidden` shows the newest 12 with their kind. `/sbu hidden slayer` looks through the
+last 200 of this session, by text or kind. Nothing is saved to disk.
 
 The Hub spade switch takes priority over cooldowns for the shared blocked path warning.
 The first active whole-line match wins. An unknown island permits the deaths filter and
@@ -1285,14 +1310,12 @@ also includes hides by other filters.
 Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat channel.
 It shows the total and last category when the count changes and fades after idle time.
 
-Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
-`/sbu chat hidden` command (needs platform work), Crystal Nucleus compaction,
-Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
-drop list that could hide valuable loot.
+Not hidden: a slayer quest call (`RING...`), because the same line announces an Abiphone call.
+Crystal Nucleus lines are folded by [Compact chat](#reward-summaries) and Arachne's by the Arachne helper.
 
 ### Destinations (#366)
 
-Under `/sbu settings chat`, each of the 27 switches has a matching
+Under `/sbu settings chat`, each of the 46 switches has a matching
 `everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
 which lines match. A destination alone never enables a category. Player rules that hide
 or replace a line take priority. All features and rules still receive the original chat.
@@ -1317,8 +1340,7 @@ After four new cards in a second, up to ten wait for space. A full queue drops i
 
 [Rules](customization.md#rules) can use `bar` or `toast` with optional `hide`.
 This release leaves out vanilla overlay delivery, item icons, a dedicated slide animation,
-custom rule durations or toast headings, a graphical rule editor, separate chat tabs and
-a recent hidden-lines view. Routing adds no text patterns.
+custom rule durations or toast headings, and separate chat tabs. Routing adds no text patterns.
 
 ### Not verified yet
 

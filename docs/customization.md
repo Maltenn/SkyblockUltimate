@@ -1781,12 +1781,13 @@ Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
-has 27 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+has 46 category switches, all off by default. The `quiet` preset adds warping, profile and welcome,
 lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
 promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
 You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
 Autopet swaps, heals, `/show`, Sky Mall, other players’ deaths outside dungeons, minor
-dungeon messages, achievements, blank lines and separators, and public chat ads.
+dungeon messages, achievements, blank lines and separators, public chat ads, drops below a price and
+more. `/sbu hidden [text]` shows what was hidden.
 The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
 `/sbu status` counts all filters, including other features using `ChatFilter`.
 `ChatFilter.Decision.styled` adds coloured spans, bold text and optional hover text, with the joined plain text as the fallback if styling is unavailable.
