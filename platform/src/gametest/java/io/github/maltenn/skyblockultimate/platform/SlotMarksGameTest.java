@@ -485,6 +485,8 @@ final class SlotMarksGameTest {
         if (gui == 3) {
             Rect card = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
             check.accept("the essence card stands beside the shop", card != null);
+            check.accept("recipe viewers are told where the card lies", card != null && context.computeOnClient(c ->
+                    RecipeAccess.around(c.gui.screen()).contains(card)));
             if (card != null) {
                 sent.clear();
                 // Header, Owned, Next tiers, All tiers, then Instant buy.

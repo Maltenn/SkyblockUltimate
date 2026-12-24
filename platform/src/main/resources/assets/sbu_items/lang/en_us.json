@@ -688,7 +688,7 @@
   "skyblockultimate.setting.items.shopping_list.islands": "Only on these islands",
   "skyblockultimate.setting.items.shopping_list.islands.desc": "Island ids with commas between. Empty shows it everywhere.",
   "skyblockultimate.feature.items.slot_lock": "Slot locks",
-  "skyblockultimate.feature.items.slot_lock.desc": "Press K on a slot to lock it, so its item cannot be dropped, moved or sold.",
+  "skyblockultimate.feature.items.slot_lock.desc": "Press the lock key (H) on a slot, so its item cannot be dropped, moved or sold.",
   "skyblockultimate.feature.items.slot_lock.words": "locking favorite favourite hotbar protect drop slots bind keep",
   "skyblockultimate.setting.items.slot_lock.slots": "Locked slots",
   "skyblockultimate.setting.items.slot_lock.slots.desc": "0 to 8 is the hotbar, 9 to 35 the rows above. The key fills this in.",

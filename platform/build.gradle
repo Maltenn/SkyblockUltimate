@@ -36,6 +36,7 @@ dependencies {
     compileOnly('me.shedaniel.cloth:basic-math:0.6.1') { transitive = false }
     compileOnly('dev.architectury:architectury-fabric:23.3.4') { transitive = false }
     compileOnly('maven.modrinth:jei:91ezNmj9') { transitive = false }
+    compileOnly('maven.modrinth:rrv:tejIDnls') { transitive = false } // Reliable Recipe Viewer 9.0.4+26.4 (MIT)
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"

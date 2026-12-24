@@ -63,7 +63,7 @@ Results of the first round (issue #1249): [stress-test.md](audits/2026-12-23/str
   `-PsbuWindow=3440x1440` (any size), `-PsbuEverything` (every feature on, every card on the HUD) and
   `-PsbuLanguage=de_de`. It fails when a feature failed; look at the pictures for the rest.
 - **Other mods:** `-PsbuMods=<folder>` with `-PsbuSlots`. The clicks on our cards show at once when another mod lies over
-  them. Cards beside a menu are handed to JEI and REI (`MenuExtras.around`), so their item lists keep off; a new kind of
+  them. Cards beside a menu are handed to JEI, REI and Reliable Recipe Viewer (`MenuExtras.around`), so their item lists keep off; a new kind of
   card beside menus belongs in that list.
 - **Shader packs:** `-PsbuShaders` with `-PsbuMods=<folder with Sodium and Iris>` and `-PsbuShaderPack=<zip>`; see below.
 

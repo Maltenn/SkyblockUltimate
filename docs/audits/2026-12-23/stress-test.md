@@ -26,7 +26,7 @@ Athen, CaribouStonks and others): the game starts, and all our hooks apply. SkyH
 | Found | Now |
 | --- | --- |
 | JEI and REI drew their item list over our cards beside a menu and took the clicks | They get our cards' places and keep off (`MenuExtras.around`) |
-| Reliable Recipe Viewer draws its list under our cards; clicks reach us, but its tooltip can lie over a card | Open. Handing it our places through its own API had no effect in a first try, so that was taken out again |
+| Reliable Recipe Viewer draws its list under our cards; clicks reach us, but its tooltip can lie over a card | Fixed on 2026-12-24 (`SbuRrvPlugin`). The first try had no effect because our side only answered when JEI or REI was installed |
 | Stella 1.0.8 crashes the game on a click outside an open menu | Its own bug (`onClickedSlot` gets no slot), not ours |
 | FancyMenu's welcome window takes every click until it is closed | Nothing to fix: it is a window in front, shown once |
 
