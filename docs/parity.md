@@ -94,6 +94,7 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 69 | nav-places | `/sbu area` leads to areas and NPCs the player has not visited | #1310 | done: PR #1311 |
 | 70 | crimson-guarded-ways | Way from the Undercover Agent to the mission start around the guards (`WalkedPaths` closes places); core and api, then combat. | #1312 | claude: started 2026-12-24 07:22 |
 | 71 | fish-spot-data | Fishing hotspot (107) and wormhole (39) places from SkyHanni-REPO's graphs for `fishing.hotspots` and `fishing.wormholes`. | #1313 | claude: started 2026-12-24 07:22 |
+| 72 | hive-ways | Honeyhives leads along known ways to the next hive, in walking order | #1314 | claude: started 2026-12-24 07:35 |
 
 ## Milestones
 
