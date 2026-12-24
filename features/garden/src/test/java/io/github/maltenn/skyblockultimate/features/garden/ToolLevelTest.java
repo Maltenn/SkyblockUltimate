@@ -109,6 +109,23 @@ class ToolLevelTest {
         assertTrue(values.get(ToolLevelCard.KEY).isEmpty());
     }
 
+    @Test void levelInTheCapsuleLineAndACorrectedCount() {
+        hold(41, 10);
+        String line = ToolLevelPatterns.CAPSULE.examples().getFirst();
+        var insert = game.services().chatFilter().decide(line).inserts().getFirst();
+        assertEquals(" (level 41)", insert.spans().getFirst().text());
+        assertEquals("Mk. III", line.substring(insert.at() - 7, insert.at()));
+        game.kernel().settings().set(ToolLevel.CHAT, false);
+        assertTrue(game.services().chatFilter().decide(line).keeps());
+        chat(line);
+        var commands = game.services().modCommands();
+        assertTrue(commands.run("capsules 40").text().endsWith("has dropped 40"));
+        assertEquals(40L, values.get(ToolLevel.CAPSULES).orElseThrow());
+        chat(line);
+        assertEquals(41L, values.get(ToolLevel.CAPSULES).orElseThrow());
+        assertTrue(commands.run("capsules many").text().contains("/sbu capsules 40"));
+    }
+
     @Test void damagedDataShowsNothing() {
         for (var data : List.of(Map.<String, Object>of("levelable_lvl", 3), Map.<String, Object>of("levelable_exp", 3),
                 Map.<String, Object>of("levelable_lvl", 0, "levelable_exp", 3),
