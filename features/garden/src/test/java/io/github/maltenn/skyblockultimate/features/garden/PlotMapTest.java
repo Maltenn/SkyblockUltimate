@@ -98,12 +98,27 @@ class PlotMapTest {
     @Test
     void worksBeforeTheMenuWasEverOpened() {
         var tiles = tiles();
-        assertEquals(25, tiles.size());
+        assertEquals(25 + 3, tiles.size(), "24 plots, the Barn and the three buttons");
         assertEquals(List.of("§bPlot 21", "§bPlot 13", "§bPlot 9", "§bPlot 14", "§bPlot 22"),
                 tiles.keySet().stream().limit(5).toList());
         assertEquals("tptoplot 9", command(tiles.get("§bPlot 9")));
         assertEquals("tptoplot barn", command(tiles.get("§bThe Barn")));
         assertTrue(tiles.get("§bPlot 9").tip().orElseThrow().lore().getFirst().contains("Open Configure Plots"));
+    }
+
+    @Test
+    void buttonsBelowTheMap() {
+        var tiles = tiles();
+        assertEquals("desk", command(tiles.get("Desk")));
+        assertEquals("warp garden", command(tiles.get("Spawn")));
+        assertTrue(tiles.get("Set spawn").click().isEmpty(), "one stray click must not move the spawn");
+        tiles.get("Set spawn").local().orElseThrow().run();
+        assertEquals("setspawn", command(tiles().get("Click again")));
+        now = now.plusSeconds(4);
+        assertTrue(tiles().containsKey("Set spawn"));
+        assertFalse(tiles().containsKey("Call Phillip"));
+        settings.set(PlotMap.BUTTONS, false);
+        assertEquals(25, tiles().size());
     }
 
     @Test
