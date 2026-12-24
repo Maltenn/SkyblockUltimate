@@ -331,7 +331,7 @@ public final class Rescue implements Feature {
         } else if (book.approaching() && settings.get(ROUTE)) {
             to = book.target().add(.5, 0, .5);
             // Close enough to be on the route at the next look.
-            if (feet != null && feet.distanceTo(book.target()) <= settings.get(RADIUS)) to = null;
+            if (feet != null && RescueBook.away(feet, book.target()) <= settings.get(RADIUS)) to = null;
         }
         if (feet == null || to == null) {
             way.hide();
