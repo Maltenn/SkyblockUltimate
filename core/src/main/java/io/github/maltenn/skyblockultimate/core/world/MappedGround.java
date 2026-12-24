@@ -36,6 +36,26 @@ final class MappedGround {
         Arrays.fill(ofMapped, -1);
     }
 
+    private MappedGround(MappedGround of) {
+        ways = of.ways;
+        closed = (BitSet) of.closed.clone();
+        own = Arrays.copyOf(of.own, of.joins);
+        far = Arrays.copyOf(of.far, of.joins);
+        out = Arrays.copyOf(of.out, of.joins);
+        in = Arrays.copyOf(of.in, of.joins);
+        cost = Arrays.copyOf(of.cost, of.joins);
+        nextOwn = Arrays.copyOf(of.nextOwn, of.joins);
+        nextMapped = Arrays.copyOf(of.nextMapped, of.joins);
+        joins = of.joins;
+        ofOwn = of.ofOwn.clone();
+        ofMapped = of.ofMapped.clone();
+        joined = of.joined;
+        trims = of.trims;
+    }
+
+    /** For searching ways on another thread, once everything is joined. It is never changed. */
+    MappedGround copy() { return new MappedGround(this); }
+
     /** Off the client thread, for the places known when the island was entered. */
     void join(double[][] places, int trims) {
         this.trims = trims;

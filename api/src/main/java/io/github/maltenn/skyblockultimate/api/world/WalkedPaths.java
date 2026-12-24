@@ -27,6 +27,9 @@ public interface WalkedPaths {
     /** One destination followed over time. Keep it in a field; it needs no closing. */
     Trail trail();
 
+    /** An order to visit several places in. Keep it in a field; it needs no closing. */
+    Round round();
+
     /** Whether ways are kept on this island. Private and changing places are left out. */
     boolean here();
 
@@ -43,6 +46,30 @@ public interface WalkedPaths {
 
         /** To a column of blocks, at any height. */
         Route to(Vec3 feet, double x, double z);
+    }
+
+    /**
+     * A good order over known ground, not a proven shortest one. It is worked out in the background, once for each
+     * {@link #over} and again when the ways themselves change: following it costs nothing.
+     */
+    @Experimental
+    interface Round {
+        /**
+         * Asks for an order over these places instead of the last ones.
+         *
+         * @param before the order followed until now, as numbers of {@code places}, or empty. Its first place stays
+         *     first unless another beginning saves a good stretch
+         */
+        void over(List<Vec3> places, List<Integer> before);
+
+        /**
+         * The order from where the player was when it was worked out, as numbers of the places. Ask now and then
+         * until it is there: the same object comes back until there is a new one.
+         *
+         * @return null while it is worked on. Places no known way leads to are left out, so it is empty where no way
+         *     is known. Where the player cannot get back from a place, that place comes after those they can
+         */
+        List<Integer> from(Vec3 feet);
     }
 
     /** What a step of a way is made of. */

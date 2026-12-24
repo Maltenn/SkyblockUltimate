@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.features.world.fairy.FairySoulData.Pos;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 final class SoulRoute {
@@ -27,6 +28,21 @@ final class SoulRoute {
             }
         }
         return List.of(order);
+    }
+
+    /**
+     * @param first where to go first, or null for the nearest
+     * @param round the order by walking distance, which comes next as it is. The places it leaves out are last
+     */
+    static List<Pos> plan(Vec3 feet, Pos first, List<Pos> round, List<Pos> missing) {
+        if (round.isEmpty()) return plan(feet, first, missing);
+        if (round.getFirst().equals(first) && round.size() == missing.size()) return round;
+        var order = new LinkedHashSet<Pos>();
+        if (first != null) order.add(first);
+        order.addAll(round);
+        var rest = missing.stream().filter(p -> !order.contains(p)).toList();
+        if (!rest.isEmpty()) order.addAll(plan(round.getLast().center(), rest));
+        return List.copyOf(order);
     }
 
     private static double length(Pos p, Pos q) { return q == null ? 0 : Math.sqrt(p.squared(q)); }

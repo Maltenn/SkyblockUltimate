@@ -4034,10 +4034,11 @@ the line. They last across warps, until 30 minutes after the last find or look a
 off to see them always.
 
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
-feet, visits the closest first and shortens the remaining order in one pass. To the first soul it follows
+feet and visits the souls in a [round by walking distance](#which-place-a-guide-leads-to). Where no way is known it takes the closest
+first and shortens the remaining order in one pass. To the first soul it follows
 [known ground](#walked-paths-worldwalked_paths) around walls, and [holds that soul](#which-place-a-guide-leads-to) on the way. Where no way is known, and between later souls
 (`route_length` above 1), it is straight. When you stood at a place (5 blocks) and walked on (15 blocks) without a find, the line leaves it for last, so
-a wrong position never holds you up. Its mark stays. Find a soul, or without a known way move 24 blocks from the start, to get a new order. The card
+a wrong position never holds you up. Its mark stays. Without a known way, a find or 24 blocks from the start give a new order. The card
 hides on a completed island and shares its place with Enigma Souls.
 Hold HUD details for overall progress, the four other islands with the most souls left and how many earlier finds still lack
 a location. Where the Guide counts more souls on an island than the list holds, the card says so ("2 here not on our list"),
@@ -4079,8 +4080,8 @@ the mod saw: if you found 30 before installing it, nobody knows which, so the ca
 `?` was not checked in the Guide yet. Three marks at once, one beam at the next one.
 
 **The way there.** A line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the soul with the beam, around walls, and
-[holds that soul](#which-place-a-guide-leads-to) on the way. No line where no way is known: from 40 of the 52 places the ready-made
-paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves. It ends with the marks, so `markers` off
+[holds that soul](#which-place-a-guide-leads-to) on the way. The souls come in a round by walking distance. No line where no way is known: from 40 of the 52 places the ready-made
+paths lead on to others, twelve (Stillgore Château, parts of the Mountaintop) have none or only one among themselves, so they come last. It ends with the marks, so `markers` off
 or a soul outside `range` or `zone_only` has no line.
 
 A new message checks the closest missing block centre within eight blocks. An already-found message means the closest soul,
@@ -4136,7 +4137,7 @@ All keys start with `world.enigma_souls.`.
 - `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
   are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
 - `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal, straight) are the soul the guide leads to,
-  the nearest one unless a known way holds another. They clear when no
+  the next of the round, or without known ways the nearest. They clear when no
   eligible destination or player position is available.
 - `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
   `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
@@ -4160,7 +4161,7 @@ without a place) and marks for the three nearest missing relics, with a beam at 
 another click brings them back. After the last relic everything goes away.
 
 **The way there.** While the card shows, a line in the marks' colour follows [known ground](#walked-paths-worldwalked_paths) to the relic with the beam, around
-walls, and [holds that relic](#which-place-a-guide-leads-to) on the way. No line where no way is known: some places are on ledges the ready-made paths have no
+walls, and [holds that relic](#which-place-a-guide-leads-to) on the way. The relics come in a round by walking distance. No line where no way is known: some places are on ledges the ready-made paths have no
 way up to. `markers` off also removes the line.
 
 **How a find is matched.** `+10,000 Coins! (2/28 Relics)` ticks the closest place within eight blocks of your feet and
@@ -4179,15 +4180,15 @@ Settings under `world.relics.`: `markers` (on), `max_markers` (3, 1–28), `beam
 `/sbu relics none` correct the list. The command works in the Spider's Den.
 
 Values: `world.relics_found`, `world.relics_total`, `world.relics_left`, `world.relics_unknown` (finds without a place),
-`world.relics_done` and `world.relic_nearest_distance` (one decimal, straight, to the relic the guide leads to: the nearest
-unless a known way holds another; absent when done). Triggers: `world.relic_found`
+`world.relics_done` and `world.relic_nearest_distance` (one decimal, straight, to the relic the guide leads to: the next of
+the round, or without known ways the nearest; absent when done). Triggers: `world.relic_found`
 (`index`, 0 without a place, `found`, `total`, `left`, and `x`, `y`, `z` when matched) and `world.relics_all_found` (`total`), once.
 
 **Not verified yet.** No place was checked in the game by us. Record a new relic, a second click and the line after the
 last one, and whether the first or last find adds other lines. Check that eight blocks cover a click from below or above.
 No way was walked by us either.
 
-**Not done yet.** The order is one relic at a time, not the shortest round over all of them.
+**Not done yet.** Ready-made paths reach 20 of the 28 relics from the warp. The other eight come last, without a line, until you have walked there.
 
 ## Rift Guide (#401)
 
@@ -6965,8 +6966,32 @@ the [commission route](mining.md#commission-route-362) to its first stop, the gi
 
 ### Which place a guide leads to
 
-The guides to Fairy Souls, relics and Enigma Souls share one rule (`features/world` `collect/Lead`). Without a known way the nearest place in a
-straight line is next, as before. Once a way leads to it, that place is **held**: line, beam, card and warp suggestion stay on it, because a way
+The guides to Fairy Souls, relics and Enigma Souls share one rule (`features/world` `collect/Lead`): **a round by walking distance** over
+known ground, yours and the ready-made paths. It is a good order, not a proven shortest one: nearest first, then parts are
+turned round or moved while that saves something. A pad counts as ten blocks, and ways that lead one way only are used that way.
+
+- The round is followed as it is, so the guide does not go back and forth. A find in turn just goes on to the next place. A new round is
+  worked out when a place is found out of turn, comes new or was visited in vain, when what is left of the way grew by 15 blocks (you go
+  somewhere else, or fell), when no way was known for about four seconds, and when the ways themselves change. The next place then stays,
+  unless another beginning saves 30 blocks.
+- **Places without a known way come after the round** and are never dropped. One within four blocks is taken along. From the last place of
+  the round the nearest of them is next, and once you stand on ground that leads on, a new round begins.
+- **A place without a way back waits** until everything that is open from here is done, so nobody has to climb out of a pit early.
+- It is worked out in the background, in well under a second. Until then, with `world.walked_paths` off or where no way
+  is known, the older rule below decides.
+
+Walked in a test on the bundled paths, from the warp along the line, over the places that have a way (2026-12-24):
+
+| Round | Nearest in a straight line | Round |
+| --- | --- | --- |
+| Hub, 81 Fairy Souls | 8,586 blocks | 7,806 (9% less) |
+| Spider's Den, 20 of 28 relics | 2,604 | 2,397 (8% less) |
+| Rift, 40 of 52 Enigma Souls | 8,130 | 6,424 (21% less) |
+
+With the unreachable places counted straight through walls, the Den is 3,278 against 3,150, and the Rift 8,329 against 8,436: there, leaving
+the twelve for last costs what the round saves. No round was walked by us on the live server.
+
+**Without a round** the nearest place in a straight line is next. Once a way leads to it, that place is **held**: line, beam, card and warp suggestion stay on it, because a way
 around a wall first goes away from it and past others. It is given up only when
 
 - it is found, or no longer missing for another reason;

@@ -428,6 +428,72 @@ class MappedWaysTest {
     }
 
     @Test
+    void aRoundIsWorkedOutOnTheWorker() {
+        var worker = new ArrayDeque<Runnable>();
+        start(worker::add);
+        var round = book.round();
+        var places = List.of(FARMING_PAD, new Vec3(38.5, 67, -35.5), new Vec3(-38.5, 56.5, -10.5));
+        round.over(places, List.of());
+        assertNull(round.from(feet), "own ground is not read yet");
+        worker.poll().run();
+        teleport(HUB);
+        assertNull(round.from(feet), "nor the map");
+        worker.poll().run();
+        teleport(HUB);
+        assertNull(round.from(feet));
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size(), "the distances, once");
+        worker.poll().run();
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size(), "then the order");
+        worker.poll().run();
+        var order = round.from(feet);
+        assertEquals(3, order.size());
+        assertEquals(0, order.getLast(), "the far one");
+
+        // One was found: the distances are known, only the order is new.
+        round.over(places.subList(0, 2), List.of(1, 0));
+        assertNull(round.from(feet));
+        assertEquals(1, worker.size());
+        // Asked again before it was ready: the late answer is dropped.
+        round.over(places.subList(1, 3), List.of());
+        assertNull(round.from(feet));
+        worker.poll().run();
+        assertNull(round.from(feet));
+        worker.poll().run();
+        assertEquals(List.of(0, 1), round.from(feet).stream().sorted().toList());
+
+        // Another island: nothing of the old map is left.
+        round.over(places, List.of());
+        assertNull(round.from(feet));
+        island.set("mining_3");
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(new Vec3(-48.5, 200, -121.5));
+        while (!worker.isEmpty()) worker.poll().run();
+        teleport(feet);
+        for (int i = 0; i < 3; i++) {
+            round.from(feet);
+            while (!worker.isEmpty()) worker.poll().run();
+        }
+        assertEquals(List.of(), round.from(feet));
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void aRoundIsAskedAgainWhenTheWaysChange() {
+        teleport(HUB);
+        var round = book.round();
+        round.over(List.of(FARMING_PAD, new Vec3(38.5, 67, -35.5)), List.of());
+        var order = round.from(feet);
+        assertEquals(List.of(1, 0), order);
+        assertSame(order, round.from(feet));
+        mapped.close();
+        assertEquals(List.of(), round.from(feet));
+        mapped = book.mapped(OWNER);
+        assertEquals(order, round.from(feet));
+    }
+
+    @Test
     void followingCostsNoMemory() {
         teleport(HUB);
         var trail = book.trail();

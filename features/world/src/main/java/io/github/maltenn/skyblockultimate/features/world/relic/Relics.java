@@ -205,7 +205,7 @@ public final class Relics implements Feature {
             if (book.done()) stop();
             else if (timer == null) {
                 var looks = context.scheduler().every(20, () -> refresh(false));
-                var steps = context.scheduler().every(10, this::follow);
+                var steps = context.scheduler().every(10, this::step);
                 timer = () -> {
                     looks.close();
                     steps.close();
@@ -238,6 +238,11 @@ public final class Relics implements Feature {
     private void follow() {
         Vec3 feet = guiding ? position.feet().orElse(null) : null;
         line.show(lead.follow(feet, feet != null && settings.get(MARKERS)), RelicMarks.COLOR);
+    }
+
+    private void step() {
+        follow();
+        if (lead.news()) refresh(true);
     }
 
     private List<Mark> marks(Vec3 feet, List<Relic> ahead) {

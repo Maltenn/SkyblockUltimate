@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,10 @@ class LeadTest {
     private final Map<Vec3, Route> given = new HashMap<>();
     private Settings settings;
     private int searches;
+    /** The round that is ready, or null while it is worked on. */
+    private List<Integer> plan;
+    private final List<List<Vec3>> asked = new ArrayList<>();
+    private List<Integer> followed;
 
     private final WalkedPaths paths = new WalkedPaths() {
         @Override public Subscription learn(Id owner) { return () -> { }; }
@@ -35,6 +40,15 @@ class LeadTest {
         @Override public boolean here() { return true; }
         @Override public long known() { return 0; }
         @Override public boolean forget() { return false; }
+        @Override public Round round() {
+            return new Round() {
+                @Override public void over(List<Vec3> places, List<Integer> before) {
+                    asked.add(places);
+                    followed = before;
+                }
+                @Override public List<Integer> from(Vec3 feet) { return plan; }
+            };
+        }
         @Override public Trail trail() {
             return new Trail() {
                 @Override public Route to(Vec3 feet, Vec3 target) {
@@ -150,6 +164,91 @@ class LeadTest {
         }
     }
 
+    /** B is nearer, but the round goes to C first. D has no way. */
+    @Test
+    void theRoundDecidesAndIsFollowed() {
+        var lead = lead(false);
+        var d = new Vec3(0, 70, -8);
+        var all = List.of(d, A, B, C);
+        var here = new Vec3(0, 70, 0);
+        for (var p : List.of(A, B, C)) ways.put(p, List.of(here, p));
+        assertEquals(d, step(lead, here, all), "until it is there: the nearest");
+        assertTrue(lead.news(), "wants to be asked");
+        assertEquals(d, step(lead, here, all));
+        assertFalse(lead.news());
+        assertEquals(List.of(all), asked);
+        plan = List.of(3, 1, 2);
+        lead.follow(here, true);
+        assertTrue(lead.news(), "for a player who stands still");
+        assertEquals(C, step(lead, here, all));
+        assertFalse(lead.news());
+        assertEquals(List.of(C, A, B), lead.round());
+        assertEquals(List.of(C, d, A), lead.marked(all, 3));
+        for (int x = 4; x < 200; x += 4) {
+            var at = new Vec3(x, 70, 0);
+            ways.put(C, List.of(at, C));
+            assertEquals(C, step(lead, at, all), "past B at " + x);
+        }
+        assertEquals(1, asked.size(), "nothing asked on the way");
+        assertEquals(A, step(lead, C, List.of(d, A, B)), "found: the next one");
+        assertEquals(1, asked.size(), "in turn: the round goes on");
+        plan = null;
+        assertEquals(A, step(lead, C, List.of(d, A)), "another was found by chance");
+        assertEquals(2, asked.size());
+        assertEquals(List.of(1), followed);
+        plan = List.of();
+        assertEquals(d, step(lead, A, List.of(d)), "the one without a way comes last, but it comes");
+    }
+
+    @Test
+    void aSkipAStrayAndALossAskAgain() {
+        var lead = lead(false);
+        var all = List.of(A, B, C);
+        var here = new Vec3(0, 70, 0);
+        for (var p : all) ways.put(p, List.of(here, p));
+        plan = List.of(0, 1, 2);
+        step(lead, here, all);
+        assertEquals(A, step(lead, here, all));
+        // Somewhere else: what is left of the way grows.
+        ways.put(A, List.of(new Vec3(-10, 70, 0), here, A));
+        step(lead, new Vec3(-10, 70, 0), all);
+        assertEquals(1, asked.size());
+        ways.put(A, List.of(new Vec3(-20, 70, 0), here, A));
+        step(lead, new Vec3(-20, 70, 0), all);
+        plan = List.of(2, 0, 1);
+        assertEquals(C, step(lead, new Vec3(-20, 70, 0), all));
+        assertEquals(2, asked.size());
+        assertEquals(List.of(0, 1, 2), followed, "with what was followed");
+        // A fall is short, a loss is not.
+        ways.remove(C);
+        for (int i = 0; i < 4; i++) step(lead, here, all);
+        assertEquals(2, asked.size());
+        for (int i = 0; i < 20; i++) step(lead, here, all);
+        assertEquals(3, asked.size(), "once");
+        // Stood at it and left: not on the round any more.
+        ways.put(C, List.of(C, C));
+        step(lead, C, all);
+        plan = List.of(1, 0);
+        assertEquals(B, step(lead, new Vec3(180, 70, 0), all));
+        assertEquals(List.of(A, B), asked.getLast());
+    }
+
+    @Test
+    void aPlaceAtHandWithoutAWayIsTakenAlong() {
+        var lead = lead(false);
+        var d = new Vec3(20, 73, 0);
+        var all = List.of(B, C, d);
+        var here = new Vec3(0, 70, 0);
+        for (var p : List.of(B, C)) ways.put(p, List.of(here, p));
+        plan = List.of(0, 1);
+        step(lead, here, all);
+        assertEquals(B, step(lead, new Vec3(14, 70, 0), all));
+        assertEquals(d, step(lead, new Vec3(19, 70, 0), all));
+        assertEquals(d, step(lead, new Vec3(25, 70, 0), all));
+        assertEquals(B, step(lead, new Vec3(36, 70, 0), all), "nothing there: back to the round");
+        assertEquals(B, step(lead, new Vec3(20, 70, 0), all), "and not again");
+    }
+
     @Test
     void offIsOff() {
         var lead = lead(false);
@@ -161,5 +260,9 @@ class LeadTest {
         assertEquals(B, step(lead, new Vec3(25, 70, 0), all));
         assertTrue(lead.way().isEmpty());
         assertFalse(lead.held());
+        plan = List.of(1, 0);
+        assertEquals(A, step(lead, new Vec3(0, 70, 0), all), "no round either");
+        assertEquals(List.of(), lead.round());
+        assertFalse(lead.news());
     }
 }

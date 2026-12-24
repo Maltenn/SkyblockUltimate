@@ -303,7 +303,7 @@ public final class EnigmaSouls implements Feature {
         boolean tick = markers && (book.hasWanted() || settings.get(SHOW_FOUND) && book.known() > 0);
         if (tick && timer == null) {
             var looks = context.scheduler().every(20, this::refresh);
-            var steps = context.scheduler().every(10, this::follow);
+            var steps = context.scheduler().every(10, this::look);
             timer = () -> {
                 looks.close();
                 steps.close();
@@ -347,6 +347,11 @@ public final class EnigmaSouls implements Feature {
     private void follow() {
         Vec3 feet = leads ? context.service(PlayerPosition.class).feet().orElse(null) : null;
         line.show(lead.follow(feet, feet != null), color(settings.get(COLOR)));
+    }
+
+    private void look() {
+        follow();
+        if (lead.news()) refresh();
     }
 
     private static int color(String text) {
