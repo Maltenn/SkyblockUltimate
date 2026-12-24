@@ -109,7 +109,9 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 84 | auction-old-products | Menu focus calls an old Bazaar product unsellable at auction though it is on sale there (`AMALGAMATED_CRIMSONITE`, `TOIL_LOG`): ask for a live Bazaar offer, not only for the name in its product list. features/items |  | skip: already right. A product without offers has no price in our table, so Menu focus leaves it bright. Pinned by a test in PR #1336 |
 | 85 | guide-one-line | A Fairy Soul, relic or Enigma Soul hunt gives way to a line the player asked for with `/sbu area` or `/sbu line`, so two lines never lead at once; `/sbu area safari bell` as a round over the seven. features/world | #1335 | done: PR #1336 |
 | 86 | orb-owner | Your own click decides whose power orb it is, as it does for flares, instead of a guess from its lifetime (the lore says 1 minute for every orb, ours expects 30 seconds for two). features/combat | #1334 | done: PR #1336 |
-| 87 | one-line-elsewhere | The other guides give way to a line the player asked for (`world.guide_line_active`), as the soul hunts do since #1335 and `OtherLines` in foraging does for Hideyho: Rescue, QuestLead, Matriarch, HotspotWay, CommissionRoute, TunnelGems, ParkQuests, Critters, Honeyhives. Their marks stay |  | next |
+| 87 | one-line-elsewhere | The other guides give way to a line the player asked for (`world.guide_line_active`), as the soul hunts do since #1335 and `OtherLines` in foraging does for Hideyho: Rescue, QuestLead, Matriarch, HotspotWay, CommissionRoute, TunnelGems, ParkQuests, Critters, Honeyhives. Their marks stay | #1339 | claude |
+| 88 | value-farm-minion | Farming, pest and minion income follow the profile (prices.valuation: NPC prices on Ironman, Stranded and Bingo). features/garden, features/items | #1340 | claude |
+| 89 | value-gather | The same for mining (GemPrices, CorpseLedger), fishing (FishingProfit) and foraging (WoodRate, HuntingBox, ShardTracker), after row 88 |  | next |
 
 ## Milestones
 
