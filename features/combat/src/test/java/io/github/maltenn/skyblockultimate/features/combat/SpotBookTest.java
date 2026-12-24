@@ -30,6 +30,19 @@ class SpotBookTest {
     }
 
     @Test
+    void theKnownPlacesAreTargetsUntilTheyAreFilled() {
+        assertEquals(CrateSpot.drops(), book.targets());
+        var shop = CrateSpot.SHOP.drop.orElseThrow();
+        book.learn(List.of(new NameTag(1, "✓ SUPPLIES RECEIVED ✓", new Vec3(-98.5, 81, -112.5))));
+        assertEquals(List.of(shop), book.all(), "The tag names the place under it");
+        assertEquals(5, book.targets().size());
+        assertFalse(book.targets().contains(shop));
+        for (var place : CrateSpot.drops()) book.learn(List.of(new NameTag(2, "✓ SUPPLIES RECEIVED ✓", place)));
+        assertEquals(6, book.targets().size(), "With every place filled all of them");
+        assertEquals(List.of(shop), SpotBook.decode("-98,81,-112,0,0").all());
+    }
+
+    @Test
     void requiresThreeNearbyMissesAcrossReloads() {
         book.learn(List.of(open));
         book.visit(point);

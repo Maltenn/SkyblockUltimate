@@ -22,6 +22,12 @@ final class SpotBook {
     }
 
     List<Vec3> all() { return List.copyOf(misses.keySet()); }
+    /** The open places, with those of the six known ones no tag was seen at. Every place once all are filled. */
+    List<Vec3> targets() {
+        var result = new ArrayList<>(open());
+        for (var place : CrateSpot.drops()) if (!misses.containsKey(place)) result.add(place);
+        return result.isEmpty() ? all() : result;
+    }
     List<Vec3> open() { return misses.keySet().stream().filter(p -> !filled.contains(p)).toList(); }
 
     void visit(Vec3 player) {
@@ -36,7 +42,7 @@ final class SpotBook {
             if (drop == KuudraPatterns.Drop.OTHER) continue;
             var pos = tag.position();
             var rounded = new Vec3(Math.round(pos.x()), Math.round(pos.y()), Math.round(pos.z()));
-            var point = known(rounded);
+            var point = known(CrateSpot.drop(rounded));
             if (misses.size() == CAP && !misses.containsKey(point)) continue;
             Integer missed = misses.put(point, 0);
             if (missed == null || missed != 0) changed = true;
@@ -85,7 +91,8 @@ final class SpotBook {
             for (String row : text.split(";", -1)) {
                 var fields = row.split(",", -1);
                 if (fields.length != 5 || book.misses.size() == CAP) return new SpotBook();
-                var p = new Vec3(Integer.parseInt(fields[0]), Integer.parseInt(fields[1]), Integer.parseInt(fields[2]));
+                var p = CrateSpot.drop(new Vec3(
+                        Integer.parseInt(fields[0]), Integer.parseInt(fields[1]), Integer.parseInt(fields[2])));
                 int count = Integer.parseInt(fields[3]);
                 if (count < 0 || count > 2 || book.misses.put(p, count) != null) return new SpotBook();
                 if (fields[4].equals("1")) book.visited.add(p);

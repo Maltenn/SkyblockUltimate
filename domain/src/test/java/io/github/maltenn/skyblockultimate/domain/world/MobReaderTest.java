@@ -79,7 +79,7 @@ class MobReaderTest {
         assertEquals(Set.of(id), state.watchedBlocks());
         state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
                 tag(1, "☠ Voidgloom Seraph 15M❤", 1, 66, 0),
-                new SeenEntity(3, SeenEntity.CARRIED_BLOCK, id, 3, 64, 0, 1, 2),
+                new SeenEntity(3, SeenEntity.CARRIED_BLOCK, id, 3, 64, 0, 1, 2, null, null, 135d, null),
                 new SeenEntity(2, SeenEntity.WORN_BLOCK, id, 2, 64, 0, 1, 2),
                 new SeenEntity(0, SeenEntity.BLOCK, id, 1, 64, 0, 1, 2),
                 new SeenEntity(9, "future", null, 1, 64, 0, 1, 2))));
@@ -87,6 +87,8 @@ class MobReaderTest {
                 new BlockSeen(id, new Vec3(1, 64, 0), BlockSeen.Holder.PLACED, OptionalInt.empty()),
                 new BlockSeen(id, new Vec3(2, 64, 0), BlockSeen.Holder.WORN, OptionalInt.of(2)),
                 new BlockSeen(id, new Vec3(3, 64, 0), BlockSeen.Holder.CARRIED, OptionalInt.of(3))), state.blocks());
+        assertEquals(135, state.holderYaw(3).orElseThrow());
+        assertTrue(state.holderYaw(2).isEmpty());
         assertEquals(1, state.nearby().getFirst().id());
         assertTrue(state.nearby().getFirst().box().isEmpty());
         second.close();
