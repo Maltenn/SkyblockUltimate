@@ -72,7 +72,7 @@ final class ProfitCommands implements ModCommands.Command {
         if (verb.equals("list")) {
             require(rest.isEmpty(), "Use /sbu profit list");
             var lines = new ArrayList<String>();
-            for (Spec s : book.entries) lines.add(s.name() + " (price: " + s.price() + "): "
+            for (Spec s : book.entries) lines.add(s.name() + " (price: " + s.price() + ", id: " + s.id() + "): "
                     + String.join(", ", s.items().keySet().stream().map(k -> prices.nameForId(k).orElse(k)).toList()));
             for (String draft : drafts) lines.add(draft + ": empty, add an item with /sbu profit add " + draft + " held");
             if (book.skipped > 0) lines.add(book.skipped + " saved lists cannot be read");

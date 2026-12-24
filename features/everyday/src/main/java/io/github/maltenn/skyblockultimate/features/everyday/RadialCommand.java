@@ -21,7 +21,7 @@ public final class RadialCommand {
         switch (args[0]) {
             case "", "list" -> {
                 var text = new StringBuilder(book.entries.isEmpty()
-                        ? "The wheel is empty. Add one: " + EXAMPLE : "Command wheel, change it with /sbu radial edit");
+                        ? "The wheel is empty. Add one: " + EXAMPLE : "Shortcut wheel, change it with /sbu radial edit");
                 for (var e : book.entries) {
                     text.append('\n').append(e.id()).append(" (").append(e.label()).append(") /").append(e.command());
                     if (!e.islands().isEmpty()) text.append(" only ").append(e.islands());
