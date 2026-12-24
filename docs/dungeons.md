@@ -228,13 +228,27 @@ not know yet how the dungeon tab list splits into widgets):
 | `Crypts: 2`, `Team Deaths: 1`, `Completed Rooms: 18` | tab | bonus, skill |
 | `Water Board: [✔]` / `[✖]` / `[✦]` | tab | puzzles solved, failed, open |
 
-Score = skill + exploration + speed + bonus, the community formula from the wiki (marked "Confirm"
-there), assuming the boss dies and open puzzles count as failed:
+Score = skill + exploration + speed + bonus, the community formula, assuming the boss dies and open
+puzzles count as failed. Read on 2026-12-21: hypixelskyblock.minecraft.wiki "Dungeon Score" (edited 2026-11-14,
+some parts marked as unconfirmed), compared with Skyblocker's `DungeonScore.java` and Odin of that month.
 
-- skill = 100 − 2 per death − 14 per failed or open puzzle (min 20)
-- exploration = 60 × rooms cleared + 40 × secrets found / the floor's secret requirement
-- speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
-- bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1)
+- skill = 20 + 80 × rooms done − 10 per failed or open puzzle − 2 per death (min 20). The Blood room and the
+  boss room count as done ahead, since the tab list adds them late.
+- exploration = 60 × rooms done + 40 × secrets found / the floor's requirement: F1 30 %, F2 40, F3 50, F4 60,
+  F5 70, F6 85, F7 and Master Mode 100
+- speed = 100 within the limit: F1–F3 and F5 10 min, F4 and F6 12, F7 14, M1–M5 8, M6 10, M7 14. Then one
+  point per 12 s down to 90, per 24 s to 80, per 30 s to 70, per 40 s below.
+- bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + one Bat per player (max 5) + 10 while
+  Paul's EZPZ perk is active (from the mayor panel)
+- The Entrance counts 70 % of every part. Its limit of 20 min is only in Skyblocker.
+
+S+ needs 300, S 270 (269.5 rounds up), A 230, B 160, C 100. **Secrets for S+** on the card counts deaths, puzzles,
+time and bonus so far. With S+ out of reach it shows all secrets that still count.
+
+Known gap: a first death with a legendary Spirit pet costs one point less. Whose pet that was needs the API, so we
+count two. Skyblocker's speed steps follow a share of the limit and differ from the wiki on floors without a
+10-minute limit; ours follow the wiki. Nobody reads the sidebar's own number (`Cleared: 90% (275)`): what it
+includes needs a recording.
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
@@ -261,6 +275,14 @@ Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card,
 
 The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
 
+### After the run
+
+At `Team Score` the same card turns into the summary (`RunSummary`, made by `dungeons.stats`) and stays until you
+leave or another run starts: final score and rank, the two biggest losses in points (`Secrets 8 · Time 5`) or that
+the boss was not beaten, time against your best, your secrets, and the best chest once you have looked at one. The
+losses come from our estimate just before the end, so they can miss a point. With `dungeons.stats` off
+the running card stays as it was.
+
 ## Bonus events (`dungeons.special`, #250)
 
 Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and
@@ -273,7 +295,7 @@ Tracking starts with a sidebar floor and positive elapsed time. A new floor, a c
 or leaving the dungeon resets the run. Strongest evidence wins, in descending order:
 
 1. An exact server line (`hypixel`). The Mimic announcement may not exist.
-2. A mob named Mimic dying nearby (`seen`).
+2. A small zombie without armour dying nearby before the boss (`seen`): the Mimic has no name tag of its own.
 3. An exact Party channel call such as `Party > [MVP+] Alex: Mimic dead!` (`party`).
    The channel identifies party messages. A false call during a run can still count.
 4. All secrets found on a Mimic floor (`inferred`).
@@ -284,7 +306,7 @@ updates the display silently. A local Mimic sighting or server announcement prom
 player to tell the party. Nothing is sent automatically.
 
 Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
-`dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (0–4).
+`dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (Mimic 2, Prince 1, one per player with a Bat, at most 5).
 `dungeon.mimic_missing` tracks the warning and fires once per run with elapsed `seconds`.
 The `dungeons.special` settings `enabled`, `mimic_alert`, `prince_alert`, `bat_alert` and
 `mimic_hint` default on. Set `mimic_hint_cleared` to change the threshold (0–100).
@@ -386,6 +408,9 @@ both door types before and after opening. Pick up both keys yourself and watch a
 
 ## Run stats (`dungeons.stats`)
 
+Works without the score card. Another run on the same connection starts clean: a boss line or a missing score of the
+run before changes nothing in the next.
+
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
 `dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
@@ -433,21 +458,22 @@ Open every page of Croesus to refresh the count. The tracker stores the latest o
 each page per profile, using the title prefix for page numbers. A plain title means page 1 of 1.
 Vesuvius currently shares the same storage estimate. Confirm that assumption in a Kuudra recording.
 Loading screens leave counts alone. A shorter page count removes old pages and `No Treasures!`
-clears an empty menu. Unvisited pages can be missing or stale when runs move.
+(any case) clears an empty menu. Unvisited pages can be missing or stale when runs move.
 
 The 28 inner slots count toward the 60-run limit when their lore identifies a run.
 `No chests opened yet!` gets a light tint and counts as unclaimed. `Opened Chest: Wood` and
 `No more chests to open!` count only toward capacity. Short labels show the floor or Kuudra tier.
-Each `dungeon.run_finished` adds one estimated unopened run until the next populated or confirmed
+Each won run above the Entrance and each finished Kuudra run adds one estimated unopened run until the next populated or confirmed
 empty storage menu. Expiry uses the displayed duration when available. Otherwise it is estimated
 at 72 hours from first sight of that slot and floor/tier, or completion for provisional runs.
 Reordering can change this estimate. Expired entries leave both counts.
 
 On the open Croesus page, **Finished runs** defaults to `dim`. Choose `keep` to leave the
-usual floor label and brightness. A Catacombs or Master Mode run is finished when it says
+usual floor label and brightness, or `hide` for an empty-looking slot. It still opens. A Catacombs or Master Mode run is finished when it says
 `No more chests to open!` or shows an opened chest and a crossed-out Dungeon Chest Key.
 Without formatting only the first signal works. A small `+1` on an opened run means you own
-a Dungeon Chest Key and may have another chance. All slots keep their tooltips and clicks.
+a Dungeon Chest Key and may have another chance. A `K` on a run still to open means its Kismet
+Feather is used (the feather line is crossed out, as SkyHanni reads it). All slots keep their tooltips and clicks.
 Chest profit marks clear on return from the rewards list.
 
 - `dungeon.croesus_finished` counts confirmed finishes on the open page only.
@@ -457,6 +483,8 @@ Chest profit marks clear on return from the rewards list.
 - At run completion or Dungeon Hub entry, `dungeon.croesus_near_full` fires with `stored` and
   `unclaimed` and posts a chat warning once at or above `dungeons.croesus.threshold`
   (default 50). Falling below the threshold re-arms it.
+- At the same moments `dungeon.croesus_expiring` fires with `count` and `seconds` and posts one chat line for
+  unopened runs gone within `dungeons.croesus.expiry_hours` (default 6, 0 turns it off).
 
 Kuudra icons retain the coin-only estimate using live item names and essence. Missing
 prices or costs show `?`. Catacombs labels and tints use Chest profit below.
@@ -482,15 +510,19 @@ chest is claimed, all remaining costs include one key. No clicks or chat are sen
 
 Under `dungeons.chest_profit.`, `panel`, `breakdown`, `hover`, `slot_marks`, `essence`,
 `steady_prices`, `key_advice` and `kismet_cost` default on. Steady prices cap lowest BIN
-at the three-day average when available. Bazaar `price` defaults to `sell` and accepts
-`buy`. Set `key_margin` in coins (default 0). Positive `reroll_below` suggests a feather
+at the three-day average when available. `price` defaults to `auto`, which follows
+`prices.valuation`: NPC prices on Ironman, Stranded and Bingo, where a drop without one is unknown and keys and
+feathers cost nothing, else the Bazaar's sell price. `sell` and `buy` always use the market. Set `key_margin` in coins (default 0). Positive `reroll_below` suggests a feather
 for the highest tier seen. Positive `alert_value` enables valuable-drop rules. Both default
-to 0. See [customization](customization.md) for `dungeon.chest_*` values and triggers.
+to 0. From `keep_from` (default 5,000,000, 0 turns it off) the Reroll button of a chest you have not rerolled is
+tinted red and the panel says **Keep this**. Names in `favorites`, separated by commas, get a star on the
+chest, the drop and the panel, and count as worth keeping at any price. While a chest is being revealed
+none of these marks show. See [customization](customization.md) for `dungeon.chest_*` values and triggers.
 
 Record all six tiers, both title forms, button slots, key and coin order, opened and
 rerolled lore, single essence and shard quantities, books, starred and shiny drops and
 Spirit. Iron is supported only by Odin and excluded here. A used feather is charged
-only from the open reroll button. Croesus overview strikethrough needs styled lore.
+only from the open reroll button.
 
 ### Chest reveal (`dungeons.chest_reveal`)
 
@@ -2989,7 +3021,8 @@ the attempt. The percentage uses finished and unfinished attempts together.
 
 **Kuudra history** shows the current or last tier, runs, last time, best and typical
 time (median of up to 20 recent timed runs). Expand for today's local count, the median
-of up to 20 known paid offers, unfinished attempts, and the last five times and offers.
+of up to 20 known paid offers (after their cost), unfinished attempts, and the last five times and offers.
+`/sbu kuudra` (or `/sbu kuudra 5`) answers in one line with a tier's totals and its last ten runs.
 Trend compares the median of the last five times with the previous five. Green means faster.
 
 The first Paid Chest opened on the fight server supplies the offer from the first item
@@ -3014,7 +3047,7 @@ server, what a failed run prints and whether `KUUDRA DOWN!` can appear twice.
 
 ### Not in this run
 
-Key costs and profit, Vesuvius, free chests, rerolls, a history screen, party statistics
+Vesuvius, free chests, rerolls, a full history screen, party statistics
 or messages, and changes to KuudraSplits, SplitRecords or Croesus.
 
 ## Rare rewards (`dungeons.rare_rewards`)
@@ -3120,10 +3153,11 @@ there is space and all listed minimums are satisfied. Amber means your class is 
 Other parties stay neutral. Hover to see the roster, missing classes, how many of your
 class there would be with you, requirements, lock reason and note. A tick or cross
 compares the class minimum with your last observed level. Unknowns have no check.
-There is no own Catacombs level source, so a positive Cata minimum prevents green.
+Your own Catacombs level comes from the Dungeoneering menu (Skills), with all class levels.
+Open it once. Until then a Cata minimum prevents green.
 
 The tracker saves the selection and each observed class level per profile. Only your
-own named listing and dungeon tab lines teach levels. No name or level is inferred from
+own named listing, dungeon tab lines and the Dungeoneering menu teach levels. No name or level is inferred from
 the leader, a party join or the selected class.
 
 Settings under `dungeons.party_finder.` are `tint`, `floor_label`, `panel`, `dim_blocked`
