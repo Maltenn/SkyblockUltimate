@@ -1803,8 +1803,10 @@ or during the wait explains the loss. Changing context clears the roster silentl
 Otherwise a summon last seen in range gets a local death message with its name and
 maximum health. A more distant summon counts as lost.
 
-A listed head texture identifies a soul even without a spawn message. Without a match,
-guessing requires a spawn message this session, an itemless head at most 40 ticks old
+A soul is known by the skin of its head, also without a spawn message (#1321). The skin comes from
+SkyHanni-REPO (MIT); your own `soul_textures` count beside it. Until the first soul with a known skin
+since the game started we may guess instead, and after it never again. A guess
+requires a spawn message this session, an itemless head at most 40 ticks old
 and a death within 2.5 blocks in the past two seconds. A mob disappearing within 16
 blocks also counts as a possible death. The nearest such mob supplies the name, level
 and health when known. A confirmed head without a nearby death reads “Soul”. Labels
@@ -1821,8 +1823,8 @@ All keys start with `combat.summons.`. The feature is on by default on SkyBlock.
 - A low summon gives a small line. `warn_title` and `warn_sound` (both off) make it a banner
   and a sound. `death_alert` (on) tells a death in local chat, with a title and sound only once
   you set `valuable_health` or `valuable_names`.
-- `soul_labels` and `soul_guess` start on. `soul_textures` takes comma-separated hashes,
-  initially empty.
+- `soul_labels` and `soul_guess` start on. `soul_textures` takes comma-separated hashes of further
+  skins, initially empty.
 - `compact_chat` and `short_tags` start off. Compact chat shows the name and mana cost
   with the original on hover and hides despawn and recall lines. Readers still see them.
   Short tags remove your ownership prefix and keep the remaining colours.
@@ -1838,12 +1840,12 @@ and `summons.gone`.
 #### Not verified yet
 
 Record the ownership tag with levels, icons and optional maximum, mana above 999,
-despawn timing, silent deaths, Seraph recall and soul texture, frequency and lifetime.
+despawn timing, silent deaths, Seraph recall and how often souls appear and how long they stay.
+Nobody has checked the soul's skin live with our mod, nor whether you also see other players' souls.
 
 #### Not done yet
 
-The summon cap is unknown. A default soul texture and coverage of Seraph recall in
-other contexts need recordings.
+The summon cap is unknown. Coverage of Seraph recall in other contexts needs recordings.
 
 <a id="deployables"></a>
 ### Runic and corrupted mobs (#583, `combat.special_mobs`)
@@ -1909,14 +1911,23 @@ before those tags can have outlines.
 One card below the sidebar shows nearby power orbs, flares, Umberella, lanterns and Black Hole.
 Each timed row has an icon and a meter. The strongest in-range tier wins within each category.
 “Radiant covered by Plasmaflux” means Radiant takes over immediately if Plasmaflux ends or
-leaves range. An orb head alone shows a name. A flare without a known age shows ≥ beside
-a countdown estimated from first sight. Check `/sbu status` for flare availability.
-The current cached Hypixel item list lacks all three flare skins, so live detection needs more data.
-Checked again on 2026-12-22: SkyHanni finds a flare by the head of its stand, but keeps the three
-skins in its own remote data, and NotEnoughUpdates-REPO lists the flares as fireworks without a skin.
-Nothing visible names the kind, so we do not guess. One recorded launch of each flare closes this.
+leaves range. An orb head alone shows a name.
 
-The card uses an owner line when available. Otherwise it guesses a placement is yours if first
+**Flares** (#1321) have no name and no timer. We know the three by the skin on their stand, worn or held;
+the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and reaches 40 blocks from its stand.
+
+- **Launched near you:** the stand appears within 24 blocks while you have been there for three seconds.
+  The time is exact, and stays so when you walk off and come back.
+- **Already burning** when you arrive, on foot, by teleport or by warp: the client cannot tell its age.
+  The card says "up to 2m 10s left", without a meter. It gives no `flare_seconds`, no `placed` trigger and no
+  warning before the end.
+- **Yours** is the one that appears within three seconds of your click with that flare. One click claims one
+  flare; a neighbour's is mistaken for yours only when it appears between your click and your own flare.
+  Only your own counts for the reminder, shows as out of range and warns before the end (`warn_others` adds
+  the rest). An owner line would win, if Hypixel shows one.
+- Of two equal flares the row follows yours, then one with a known time, then the one that lasts longer.
+
+For everything else the card uses an owner line when available. Otherwise it guesses a placement is yours if first
 seen within four blocks and within two seconds of full time. For durations learned from tags,
 a partly used first sighting can look full. A nearby stranger's placement can also fool the guess.
 
@@ -1936,6 +1947,10 @@ Widgets can use `deployable.active`, `orb`, `orb_seconds`, `flare`, `flare_secon
 and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `expiring`,
 `expired`, `left_range` and `missing` under the same prefix. See the
 [recording checklist](game-state.md#deployables-261) for unverified assumptions.
+
+**Not verified yet.** Nobody has checked the three flare skins live with our mod. Also open: whether the
+effect is centred on the stand, whether a new flare removes the old one, from how far a stand stays in view, and
+whether the stand carries a visible name (then we would not read its head).
 
 ### Ragnarock (#491, `combat.ragnarock`)
 
@@ -2233,10 +2248,12 @@ Earlier losses and blocks still present three seconds after expiry count as neit
 at five seconds, then uses the median of the last five inferred explosions, limited to 3–8 seconds.
 Leaving scan range late can look like a miss. Counts and learning reset on profile change.
 
-**Skulls** shows the count and nearest distance within 20 blocks. The built-in skin list is empty
-pending verification. Paste comma-separated skin hashes in `skull_textures` to use exact matches.
-With no hashes, `skull_guess` marks **guessed** skulls, unknown-item heads first seen under 60 ticks
-old within eight blocks of your boss. Other heads can match. Turn guessing off to silence these.
+**Skulls** shows the count and nearest distance within 20 blocks. A skull is known by its skin (#1321), from
+SkyHanni-REPO (MIT); Skyblocker uses the same one. `skull_textures` adds comma-separated hashes of further skins.
+Until the first known skin since the game started, `skull_guess` marks **guessed** skulls: unknown heads first
+seen under 60 ticks old within eight blocks of your boss. After it, or with your own hashes, nothing is guessed.
+Skulls count only during your own fight. One that first shows more than eight blocks from your
+boss and nearer to another player's Voidgloom is left to that player.
 
 Settings under `combat.void_glyph` include `warn_carried`, `title`, `sound`, `urgent`, `marker`, `line`,
 `skulls`, `glyph_color` and `skull_color`. Optional `miss_chat` and `skull_alert` start off.
@@ -2302,9 +2319,9 @@ changes and ride timers for other bosses remain separate work.
 On by default in The End during your own Voidgloom fight, including Tier IV lasers.
 The Heads card sits below Slayer. It uses the same unnamed player-head stands within
 20 blocks as [the glyph feature](#yang-glyphs-and-nukekubi-skulls-329-combatvoid_glyph).
-Configure detection once under `combat.void_glyph`. Until we record the skin, `skull_guess`
-accepts young stands with no known item first seen near your boss. This can miss heads or
-pick up unrelated stands. Setting `skull_textures` replaces guesses with exact matches.
+Configure detection once under `combat.void_glyph`. Heads are known by their skin. `skull_guess`
+is only a fallback until the first known skin since the game started. A warp during a fight
+does not repeat the warning or count the same wave twice.
 
 The card estimates damage per second as `base × n × 2^(n−1)` for n live heads. The
 unverified base is 800 at Tier III and 2,000 at Tier IV. With a known tier and maximum
@@ -2338,10 +2355,9 @@ percent when known), `slayer.void_head_broken` (age in seconds, left) and
 `slayer.void_heads_cleared` (seconds, heads, broken).
 
 **Not verified yet**. Use `/sbu record` through a Tier III and a Tier IV fight.
-Check the skin hash and stand height, movement after arrival, gaze duration,
-damage at each count, delay before a broken stand disappears and heads per wave
-by tier. Add the recorded hash to `combat.void_glyph.skull_textures` and the data
-repo. No hash is built into code.
+Check the skin (known from two mods, never seen live by ours) and stand height, movement
+after arrival, how far from the boss heads appear, gaze duration, damage at each count,
+delay before a broken stand disappears and heads per wave by tier.
 
 This feature never aims, moves the camera or clicks. Particle hiding, total fight
 damage, Tier V and Riftstalker heads are out of scope. The existing Slayer card
@@ -7277,7 +7293,7 @@ list or HUD card, world border labels and sharing.
 - **Unverified (#329)**. Record higher-tier fights with `/sbu record`. Check the carried block,
   flying helmet and real placed `minecraft:beacon` versus a display entity, explosion timing,
   local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
-  skull skin hash, height and count by tier, and which tiers use each mechanic. Watch tick time
+  skull skin (built in, not seen live), height and count by tier, and which tiers use each mechanic. Watch tick time
   in `/sbu status` during the 25³ scan.
 - Hiding Voidgloom particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`; the laser countdown is `combat.void_laser` (#393).
 - Record the shield and hit glyph, immunity, demon ownership tags (`Spawned by`), both chat

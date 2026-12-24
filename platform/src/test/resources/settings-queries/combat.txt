@@ -42,6 +42,7 @@ damage splash too long > combat.damage
 my dps > combat.damage
 plasmaflux timer > combat.deployables
 flare running out > combat.deployables
+sos flare time left > combat.deployables
 power orb time left > combat.deployables
 umberella > combat.deployables
 dojo helper > combat.dojo

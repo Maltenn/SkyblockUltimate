@@ -3436,6 +3436,27 @@
           "optional": true
         },
         {
+          "id": "flares",
+          "title": "Flares",
+          "todo": [
+            "Launch a Warning, Alert or SOS Flare",
+            "Walk 45 blocks away and back",
+            "Warp away and back while it burns"
+          ],
+          "judge": [
+            "Card names the right flare, 3 minutes",
+            "One line when you leave its range",
+            "After the warp it says up to, and nothing twice"
+          ],
+          "features": [
+            "combat-deployables"
+          ],
+          "enable": [
+            "combat.deployables"
+          ],
+          "optional": true
+        },
+        {
           "id": "area_bosses",
           "title": "Area boss timers",
           "where": "Spider's Den, Arachne's Sanctuary",
@@ -3569,7 +3590,8 @@
           ],
           "judge": [
             "Hit shield count is right",
-            "Glyph, heads, laser warned"
+            "Glyph, heads, laser warned",
+            "Every Nukekubi head is counted, nothing else"
           ],
           "features": [
             "slayer-void-hits",
@@ -3862,7 +3884,7 @@
             "One low-health line, before death",
             "Death names the summon; despawn shows no death",
             "Soul label names the mob that died",
-            "Note the soul head texture from /sbu record"
+            "Every soul has a label, nothing else"
           ],
           "features": [
             "combat-summons"

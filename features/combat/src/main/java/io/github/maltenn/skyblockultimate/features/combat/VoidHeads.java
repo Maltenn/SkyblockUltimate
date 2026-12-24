@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -28,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +37,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "combat.void_heads", islands = {"the_end", "combat_3"})
 public final class VoidHeads implements Feature {
@@ -66,11 +70,15 @@ public final class VoidHeads implements Feature {
     private static final ValueKey<Boolean> VISIBLE = ValueKey.of("combat.void_heads_visible", Boolean.class);
 
     private static final Map<Values, Session> SESSIONS = new WeakHashMap<>();
+    private static final Told TOLD = new Told(Duration.ofMinutes(2));
 
     private static final class Session {
         String profile;
         long waves, heads, broken;
         Double best, last;
+        /** The latest heads and their fight: met again after a restart they are neither a new wave nor news. */
+        String fight = "";
+        Set<Integer> latest = Set.of();
     }
 
     private ValuePublisher<Long> dps;
@@ -85,6 +93,8 @@ public final class VoidHeads implements Feature {
     private ValuePublisher<Double> lastClear;
     private ValuePublisher<Boolean> visible;
     private Session session;
+    private Told.News news;
+    private boolean resumed;
     private Mobs mobs;
     private PlayerPosition player;
     private Values values;
@@ -125,6 +135,7 @@ public final class VoidHeads implements Feature {
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         values = context.service(Values.class);
+        news = TOLD.open(context);
         dps = context.own(values.publish(DPS));
         dpsPercent = context.own(values.publish(DPS_PERCENT));
         oldest = context.own(values.publish(OLDEST));
@@ -226,8 +237,8 @@ public final class VoidHeads implements Feature {
         if (watch != null && bossId != own.get().id()) reset();
         bossId = own.get().id();
         missingSince = -1;
-        if (watch == null) watch = new SkullWatch();
-        var skulls = watch.update(mobs.heads(), own, feet, VoidGlyphs.SKULL_TEXTURES,
+        if (watch == null) watch = new SkullWatch(VoidGlyphs.SKIN_SEEN.of(values));
+        var skulls = watch.update(mobs.heads(), own, feet, VoidGlyphs.rivals(mobs), HeadSkins.NUKEKUBI,
                 settings.get(VoidGlyphs.EXTRA_TEXTURES), settings.get(VoidGlyphs.SKULL_GUESS)).skulls();
         if (skulls.isEmpty()) {
             if (wave.hasHeads()) {
@@ -245,6 +256,12 @@ public final class VoidHeads implements Feature {
         }
         confirmAt = -1;
         sample(now);
+        session.fight = fight();
+        session.latest = live.stream().map(SkullWatch.Skull::id).collect(Collectors.toSet());
+    }
+
+    private String fight() {
+        return values.get(SkyblockValues.SERVER).orElse("") + " " + bossId;
     }
 
     private void tick() {
@@ -268,6 +285,9 @@ public final class VoidHeads implements Feature {
         for (var event : events) {
             switch (event) {
                 case HeadWaves.WaveStarted start -> {
+                    resumed = session.fight.equals(fight())
+                            && live.stream().anyMatch(head -> session.latest.contains(head.id()));
+                    if (resumed) continue;
                     session.waves++;
                     publishSession();
                     fire("heads_wave", Map.of("count", (long) start.count()));
@@ -356,7 +376,7 @@ public final class VoidHeads implements Feature {
         boolean warn = damageWarning || many && !countHigh;
         countHigh = many;
         damageHigh = high;
-        if (!warn) return;
+        if (!warn || news.again(fight()) && resumed) return;
         String text = damageWarning ? "Heads " + damage(estimate.orElseThrow())
                 : count + (count == 1 ? " head" : " heads");
         if (values.get(VoidGlyphs.STATE).orElse("").equals("placed")) alerts.line(text, 2);

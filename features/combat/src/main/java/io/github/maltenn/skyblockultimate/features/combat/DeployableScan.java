@@ -6,15 +6,26 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
-/** Reads one snapshot at a time. A null deadline means an orb head with no visible timer. */
+/**
+ * Reads one snapshot at a time. A null deadline means an orb head with no visible timer. A flare's deadline is
+ * counted from its age on this client, so for one that was already burning it is the latest possible end.
+ */
 final class DeployableScan {
     /** What a name tag says: whose deployable it is, a deployable's time left, or neither. */
     private record Line(String owner, DeployableKind kind, long seconds) {
         static final Line NONE = new Line(null, null, 0);
     }
+
+    /** The kinds whose stand wears its item: orbs, and flares should Hypixel's item list ever name their skins. */
+    private static final Map<String, DeployableKind> ITEMS = Stream.of(DeployableKind.values())
+            .filter(kind -> kind.flare() || kind.category.equals("orb"))
+            .collect(Collectors.toUnmodifiableMap(kind -> kind.item, kind -> kind));
 
     private final Pattern timer;
     private final Pattern owner;
@@ -63,7 +74,7 @@ final class DeployableScan {
         }
     }
 
-    List<Seen> read(List<NameTag> tags, List<HeadStand> heads, Vec3 player, Instant now) {
+    List<Seen> read(List<NameTag> tags, List<HeadStand> heads, List<HeadStand> held, Vec3 player, Instant now) {
         lines.begin(timer, owner);
         List<Seen> result = new ArrayList<>();
         List<NameTag> owners = new ArrayList<>();
@@ -80,37 +91,41 @@ final class DeployableScan {
             }
         }
         for (var head : heads) {
-            if (head.item().isEmpty()) {
+            DeployableKind flare = HeadSkins.FLARES.get(head.texture());
+            var kind = flare != null || head.item().isEmpty() ? flare : ITEMS.get(head.item().get());
+            if (kind == null) {
                 continue;
             }
-            for (var kind : DeployableKind.values()) {
-                if (!kind.item.equals(head.item().get())) {
-                    continue;
-                }
-                Instant end = null;
-                boolean estimate = false;
-                if (kind.category.equals("flare")) {
-                    estimate = head.ageTicks().isEmpty();
-                    long elapsed = Math.clamp(head.ageTicks().orElse(0) / 20, 0, kind.duration);
-                    end = now.plusSeconds(kind.duration - elapsed);
-                } else if (!kind.category.equals("orb")) {
-                    continue;
-                } else {
-                    // Prefer the body's stable id even if a timer line disappears or is replaced.
-                    var tag = result.stream().filter(s -> s.kind == kind && s.end != null
-                            && stacked(head.position(), s.position)).findFirst();
-                    if (tag.isPresent()) {
-                        var timed = tag.get();
-                        result.set(result.indexOf(timed), new Seen(head.id(), kind, head.position(),
-                                head.position().distanceTo(player), timed.owner(), timed.end(), false));
-                        break;
-                    }
-                }
+            if (kind.flare()) {
+                result.add(flare(head, kind, owners, player, now));
+                continue;
+            }
+            // Prefer the body's stable id even if a timer line disappears or is replaced.
+            var tag = result.stream().filter(s -> s.kind == kind && s.end != null
+                    && stacked(head.position(), s.position)).findFirst();
+            if (tag.isPresent()) {
+                var timed = tag.get();
+                result.set(result.indexOf(timed), new Seen(head.id(), kind, head.position(),
+                        head.position().distanceTo(player), timed.owner(), timed.end(), false));
+            } else {
                 result.add(new Seen(head.id(), kind, head.position(), head.position().distanceTo(player),
-                        ownerAt(owners, head.position()), end, estimate));
+                        ownerAt(owners, head.position()), null, false));
+            }
+        }
+        // It is not known which slot of the stand holds a flare's head, so read the hand too.
+        for (var head : held) {
+            var kind = HeadSkins.FLARES.get(head.texture());
+            if (kind != null && result.stream().noneMatch(s -> s.id == head.id())) {
+                result.add(flare(head, kind, owners, player, now));
             }
         }
         return List.copyOf(result);
+    }
+
+    private Seen flare(HeadStand head, DeployableKind kind, List<NameTag> owners, Vec3 player, Instant now) {
+        long elapsed = Math.clamp(head.ageTicks().orElse(0) / 20, 0, kind.duration);
+        return new Seen(head.id(), kind, head.position(), head.position().distanceTo(player),
+                ownerAt(owners, head.position()), now.plusSeconds(kind.duration - elapsed), head.ageTicks().isEmpty());
     }
 
     private String ownerAt(List<NameTag> owners, Vec3 pos) {
