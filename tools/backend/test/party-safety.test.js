@@ -1,7 +1,7 @@
 // Safety, abuse and cost limits of the party finder: who sees an invite, what a ban or a shadow flag
 // does to open listings and sockets, and the limits that keep one player from flooding everybody.
 import { runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { housekeeping } from '../src/app.js';
 import { forgetEverywhere, moderateEverywhere } from '../src/party.js';
 import { admin, call, env, player, setDiscord, signIn } from './helpers.js';
@@ -14,6 +14,8 @@ const drop = (activity, token) => call('DELETE', `/v1/party/${activity}/listings
 const joinPath = (activity, id) => `/v1/party/${activity}/listings/${id}/join`;
 const sql = (activity, text, ...args) => runInDurableObject(stubOf(activity), (_o, state) => [...state.storage.sql.exec(text, ...args)]);
 const pause = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+/** Messages and closes arrive a moment later: tries again until it holds, for slow CI machines. */
+const soon = (check) => vi.waitFor(check, { timeout: 3000, interval: 10 });
 const flag = (uuid, flags) => env.DB.prepare('UPDATE accounts SET flags = ?2 WHERE uuid = ?1').bind(uuid, flags).run();
 
 /** Signs a new player in: {name, uuid, token}. */
@@ -35,7 +37,7 @@ async function open(activity, token) {
     closed.push(e.code);
   });
   ws.accept();
-  await pause(20);
+  await soon(() => expect(seen.length).toBeGreaterThan(0));
   return { status: 101, ws, seen, closed };
 }
 
@@ -83,8 +85,7 @@ describe('voice invites', () => {
     expect((await call('POST', accept, { token: leader.token })).status).toBe(200);
     expect((await call('GET', voicePath, { token: joiner.token })).body.voice).toEqual(listing.voice);
     expect((await call('GET', voicePath, { token: viewer.token })).status).toBe(403);
-    await pause();
-    expect(waiting.seen.find((m) => m.type === 'join.accepted')).toMatchObject({ listingId: listing.id, voice: listing.voice });
+    await soon(() => expect(waiting.seen.find((m) => m.type === 'join.accepted')).toMatchObject({ listingId: listing.id, voice: listing.voice }));
     expect(JSON.stringify(watching.seen)).not.toMatch(/join\.|discord/);
     await drop('slayer', leader.token);
     watching.ws.close();
@@ -230,8 +231,8 @@ describe('limits', () => {
       await call('POST', joinPath('rift', listing.id), { token: joiner.token });
       await call('DELETE', joinPath('rift', listing.id), { token: joiner.token });
     }
-    await pause();
-    expect(sock.seen.filter((m) => m.type === 'join.request')).toHaveLength(1);
+    await pause(); // time for a second ring, should there be one
+    await soon(() => expect(sock.seen.filter((m) => m.type === 'join.request')).toHaveLength(1));
     sock.ws.close();
     await drop('rift', leader.token);
   });
@@ -251,8 +252,7 @@ describe('sockets', () => {
     const p = await someone();
     const socks = [];
     for (let i = 0; i < 4; i++) socks.push(await open('garden', p.token));
-    await pause();
-    expect(socks.map((s) => s.closed.length)).toEqual([1, 0, 0, 0]);
+    await soon(() => expect(socks.map((s) => s.closed.length)).toEqual([1, 0, 0, 0]));
     for (const s of socks) s.ws.close();
   });
 
@@ -273,19 +273,16 @@ describe('sockets', () => {
       for (const ws of state.getWebSockets(p.uuid)) ws.serializeAttachment({ until: 1 });
     });
     expect(await runDurableObjectAlarm(stubOf('garden'))).toBe(true);
-    await pause();
-    expect(s.closed).toHaveLength(1);
+    await soon(() => expect(s.closed).toHaveLength(1));
   });
 
   it('closes a client that talks instead of listening, but answers the ping', async () => {
     const p = await someone();
     const s = await open('garden', p.token);
     s.ws.send('{"type":"ping"}');
-    await pause();
-    expect(s.seen.at(-1)).toEqual({ type: 'pong' });
+    await soon(() => expect(s.seen.at(-1)).toEqual({ type: 'pong' }));
     s.ws.send('hello');
-    await pause();
-    expect(s.closed).toEqual([1008]);
+    await soon(() => expect(s.closed).toEqual([1008]));
   });
 
   it('leaves no alarm running once nothing is open', async () => {
@@ -331,9 +328,8 @@ describe('moderation reaches the lobbies', () => {
     expect(await list('diana', other.token)).toHaveLength(0);
     expect((await call('POST', joinPath('diana', made.body.listing.id), { token: other.token })).status).toBe(404);
     await drop('diana', quiet.token);
-    await pause();
-    expect(watching.seen.map((m) => m.type)).toEqual(['snapshot']);
-    expect(own.seen.map((m) => m.type)).toEqual(['snapshot', 'listing.upsert', 'listing.upsert', 'listing.remove']);
+    await soon(() => expect(own.seen.map((m) => m.type)).toEqual(['snapshot', 'listing.upsert', 'listing.upsert', 'listing.remove']));
+    await soon(() => expect(watching.seen.map((m) => m.type)).toEqual(['snapshot']));
     watching.ws.close();
     own.ws.close();
   });
@@ -361,8 +357,7 @@ describe('moderation reaches the lobbies', () => {
     expect(await list('diana', quiet.token)).toHaveLength(1);
     await moderateEverywhere(env, quiet.uuid, { shadow: false });
     expect(await list('diana', other.token)).toHaveLength(1);
-    await pause();
-    expect(watching.seen.map((m) => m.type)).toEqual(['snapshot', 'listing.remove', 'listing.upsert']);
+    await soon(() => expect(watching.seen.map((m) => m.type)).toEqual(['snapshot', 'listing.remove', 'listing.upsert']));
     watching.ws.close();
     await drop('diana', quiet.token);
   });
@@ -433,8 +428,7 @@ describe('reports', () => {
     expect((await call('DELETE', `/v1/admin/party/carries/listings/${listing.id}`, { token: a.token })).status).toBe(401);
     expect((await admin('DELETE', `/v1/admin/party/carries/listings/${listing.id}`)).body).toEqual({ removed: listing.id });
     expect((await admin('DELETE', `/v1/admin/party/carries/listings/${listing.id}`)).status).toBe(404);
-    await pause();
-    expect(sock.seen.at(-1)).toEqual({ type: 'listing.remove', id: listing.id });
+    await soon(() => expect(sock.seen.at(-1)).toEqual({ type: 'listing.remove', id: listing.id }));
     // Their next listing is not blocked by the one taken down.
     expect((await post('mining', leader.token)).status).toBe(201);
     await drop('mining', leader.token);
@@ -492,8 +486,7 @@ describe('what stays in the database', () => {
       expect(await sql('mining', `SELECT * FROM ${table} WHERE ${column} = ?`, p.uuid), table).toEqual([]);
     }
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM party_open WHERE uuid = ?1').bind(p.uuid).first('n')).toBe(0);
-    await pause();
-    expect(sock.closed).toHaveLength(1);
+    await soon(() => expect(sock.closed).toHaveLength(1));
     await drop('mining', other.token);
   });
 
