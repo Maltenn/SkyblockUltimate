@@ -5684,6 +5684,7 @@
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
             "After a Hideonleaf, visit the next three marked spots",
+            "Turn on Light beam at places and follow the line to a spot",
             "Check Shellwise, Coralot, Blue Jays and all Hideonsun dyes",
             "Check the held Hunting Toolkit name if available",
             "Open your Hunting Box",
@@ -5693,7 +5694,8 @@
             "Lasso card shows progress",
             "Shards and box value right",
             "In a crowd the card follows your own leash",
-            "No spot marks before the first Hideonleaf; note empty spots"
+            "No spot marks before the first Hideonleaf; note empty spots",
+            "The next spot is the next one on foot, and does not jump"
           ],
           "features": [
             "hunt-lasso",

@@ -90,6 +90,7 @@
   "skyblockultimate.setting.foraging.critters.spot_markers": "Remembered places to mark",
   "skyblockultimate.setting.foraging.critters.spot_range": "Look for places within, blocks",
   "skyblockultimate.setting.foraging.critters.spot_beam": "Light beam at places",
+  "skyblockultimate.setting.foraging.critters.spot_beam.desc": "Also draws a line along known ground to the next place.",
   "skyblockultimate.setting.foraging.critters.recheck_seconds": "Skip a checked place for, seconds",
   "skyblockultimate.setting.foraging.critters.color": "Colours",
   "skyblockultimate.setting.foraging.critters.color.desc": "For example birries=7AA2F7,hideonleaf=9ECE6A.",

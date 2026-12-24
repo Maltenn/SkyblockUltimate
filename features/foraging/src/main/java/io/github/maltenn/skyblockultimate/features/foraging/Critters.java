@@ -92,10 +92,11 @@ public final class Critters implements Feature {
     private boolean dirty;
     private long lastSave = -10_000;
     private long caughtUntil;
-    /** The way to the first place, under the same switch as its beam. */
-    private WalkedPaths.Trail trail;
+    private CritterLead lead;
+    /** The line to the first place, under the same switch as its beam. */
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private WorldShapes.Handle path;
+    /** The first place while it is marked. */
     private Spot led;
     private Settings settings;
     private Values values;
@@ -127,7 +128,7 @@ public final class Critters implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
-        trail = context.service(WalkedPaths.class).trail();
+        lead = new CritterLead(context.service(WalkedPaths.class));
         nearby = context.own(values.publish(NEARBY));
         known = context.own(values.publish(KNOWN));
         session = context.own(values.publish(SESSION));
@@ -167,7 +168,6 @@ public final class Critters implements Feature {
         context.own(settings.onChange(COLOR, text -> {
             parseColors(text);
             way = WalkedPaths.Route.NONE;
-            follow();
             redraw(clock.millis());
         }));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::caught));
@@ -181,6 +181,7 @@ public final class Critters implements Feature {
         baseline = true;
         followed = null;
         sight = new CritterSight();
+        lead.rest();
         alerted.clear();
         subscribe();
         redraw(clock.millis());
@@ -398,7 +399,8 @@ public final class Critters implements Feature {
         if (here.isPresent() && count > 0) {
             Vec3 feet = here.get();
             var first = sight.nearest(feet).orElseThrow();
-            lead(null);
+            // The round waits: the critter in sight comes first.
+            follow(null);
             nearest.set(first.kind().display());
             distance.set(rounded(first.position().distanceTo(feet)));
             next.clear();
@@ -418,22 +420,23 @@ public final class Critters implements Feature {
             nearest.clear();
             distance.clear();
             int limit = settings.get(SPOT_MARKERS).intValue();
+            long range = settings.get(SPOT_RANGE);
             var places = here.isPresent() && settings.get(SPOTS) && limit > 0
-                    ? spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
-                            settings.get(SPOT_RANGE), settings.get(RECHECK_SECONDS) * 1000, now)
+                    ? lead.order(here.get(), spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
+                            range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now)
                     : List.<Spot>of();
             if (places.isEmpty()) {
                 next.clear();
-                lead(null);
+                follow(null);
+                if (here.isPresent()) lead.rest();
             } else {
                 Vec3 feet = here.orElseThrow();
-                Spot first = choose(places, feet);
-                lead(first);
+                Spot first = places.getFirst();
+                follow(first);
                 next.set(rounded(first.position().distanceTo(feet)));
                 rows.add(new CritterCard.Row("Next spot", first.kind().display() + " · "
                         + CritterCard.direction(feet, first.position(), player.look())));
-                mark(first, marks);
-                places.stream().filter(s -> !s.equals(first)).limit(limit - 1).forEach(s -> mark(s, marks));
+                for (var place : places) mark(place, marks);
             }
         }
         shapes.set(marks);
@@ -441,34 +444,29 @@ public final class Critters implements Feature {
         else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
     }
 
-    /** The nearest place, or the one a known way leads to: a way around a wall passes nearer ones on the other side. */
-    private Spot choose(List<Spot> open, Vec3 feet) {
-        Spot nearest = open.getFirst();
-        if (way.isEmpty() || !open.contains(led)) return nearest;
-        return nearest.position().distanceTo(feet) * 2 < left(feet) ? nearest : led;
-    }
-
-    private double left(Vec3 feet) {
-        var points = way.points();
-        double sum = points.getFirst().distanceTo(feet);
-        for (int i = 1; i < points.size(); i++) sum += points.get(i).distanceTo(points.get(i - 1));
-        return sum;
-    }
-
-    private void lead(Spot next) {
-        if (Objects.equals(next, led)) return;
-        led = next;
-        follow();
-    }
-
     /** Also while the player stands still: ways load in the background. */
     private void follow() {
-        Vec3 feet = led == null || !settings.get(SPOT_BEAM) ? null : feet().orElse(null);
-        var next = feet == null ? WalkedPaths.Route.NONE : trail.to(feet, led.position().add(.5, 0, .5));
+        var feet = led == null ? Optional.<Vec3>empty() : feet();
+        var ended = feet.flatMap(here -> lead.ended(here, settings.get(RANGE)));
+        if (ended.isEmpty()) {
+            follow(led);
+            return;
+        }
+        // No critter is in sight, or none of this would be shown.
+        long now = clock.millis();
+        spots.checked(ended.get(), now);
+        redraw(now);
+    }
+
+    /** The way is followed without a line too: it tells when the player goes somewhere else. */
+    private void follow(Spot first) {
+        led = first;
+        var next = first == null ? WalkedPaths.Route.NONE : feet().map(lead::follow).orElse(WalkedPaths.Route.NONE);
+        if (!settings.get(SPOT_BEAM)) next = WalkedPaths.Route.NONE;
         if (next == way) return;
         way = next;
         path.set(next.isEmpty() ? List.of()
-                : ParkQuests.line(next, colors.getOrDefault(led.kind(), led.kind().argb())));
+                : ParkQuests.line(next, colors.getOrDefault(first.kind(), first.kind().argb())));
     }
 
     private String hint(long caught, long learned) {

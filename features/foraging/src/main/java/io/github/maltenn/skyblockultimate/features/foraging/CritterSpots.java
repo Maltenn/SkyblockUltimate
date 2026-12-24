@@ -16,8 +16,13 @@ final class CritterSpots {
     /** Listed places are only for a player who met that critter lately: most visits are for something else. */
     static final long HUNTING_MS = 30 * 60_000;
 
+    /** The same place however often it was seen, so that a sighting does not make it a new one. */
     record Spot(String island, CritterKind kind, int x, int y, int z, int seen, long lastSeen) {
         Vec3 position() { return new Vec3(x, y, z); }
+        @Override public boolean equals(Object other) {
+            return other instanceof Spot s && x == s.x && y == s.y && z == s.z && kind == s.kind && island.equals(s.island);
+        }
+        @Override public int hashCode() { return ((x * 31 + z) * 31 + y) * 31 + kind.ordinal(); }
         boolean matches(String world, CritterKind type) { return island.equals(world) && kind == type; }
     }
 
@@ -49,6 +54,7 @@ final class CritterSpots {
 
     private void insert(Spot spot) {
         spots.add(spot);
+        checked.remove(spot);
         listedFor = null;
         int count = 0;
         Spot oldest = null;
@@ -97,6 +103,9 @@ final class CritterSpots {
                         .min(Comparator.comparingDouble(s -> s.position().distanceTo(feet))))
                 .ifPresent(s -> checked.put(s, now));
     }
+
+    /** The player was as near to it as a known way leads. */
+    void checked(Spot spot, long now) { checked.put(spot, now); }
 
     void check(String island, Vec3 feet, Set<CritterKind> seenNear, long now) {
         check(island, feet, s -> seenNear.contains(s.kind), now);
