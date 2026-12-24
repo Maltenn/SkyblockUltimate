@@ -2427,6 +2427,23 @@ five-minute checks even if the built-in line is switched off.
 currently applies. `garden.quiet_muted` and `garden.quiet_muted_total` count suppressed plays
 for this session and across sessions on this profile.
 
+[Farming tool level](garden.md#farming-tool-level-gardentool_level), for the held levelled tool:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `garden.tool_level` | Long | Level |
+| `garden.tool_xp`, `garden.tool_xp_needed` | Long | XP into the level, and what the level or capsule takes |
+| `garden.tool_percent` | Long | Whole percent, 100 only when the amount is there |
+| `garden.tool_seconds_left` | Long | To the next level or capsule, only while measured |
+| `garden.tool_stuck` | String | `upgrade` or `overclock`, only while stuck |
+| `garden.tool_capsules` | Long | Capsules seen from this tool, from the first one on |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `garden.tool_level_up` | `tool`, `level` | The held tool's level rises |
+| `garden.tool_stopped` | `tool`, `level`, `needs` | The tool becomes stuck while you hold it, also with the line off |
+| `garden.tool_capsule` | `tool`, `count` | A capsule drops (`count` 0 when the tool is not known) |
+
 ## Garden income
 
 Use `garden.income_per_hour` for the Garden card's total priced coins per hour.

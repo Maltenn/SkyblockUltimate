@@ -6098,6 +6098,24 @@
       "minutes": 21,
       "steps": [
         {
+          "id": "tool_level",
+          "title": "Farming tool level",
+          "todo": [
+            "Add Tool level in /sbu hud, hold a levelled hoe",
+            "Read level and XP in its tooltip, compare the card",
+            "Farm one minute, then compare both again",
+            "Swap to another tool and back, then warp to the barn"
+          ],
+          "judge": [
+            "Level and XP match the tooltip",
+            "Time shows after 20 s of farming, not after a swap",
+            "A tool that was already stuck gives no message"
+          ],
+          "features": ["farm-tool-level"],
+          "enable": ["garden.tool_level"],
+          "optional": true
+        },
+        {
           "id": "mantid",
           "title": "Mantid and tool sounds",
           "todo": [

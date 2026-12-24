@@ -390,7 +390,7 @@ final class AreaScenes {
     private static SkyblockItem hoe(int step) {
         long count = 1_000_000 + step * 400L;
         return ItemReader.read(Map.of("id", "THEORETICAL_HOE_WHEAT_3", "uuid", "00000000-0000-0000-0000-000000000200",
-                "mined_crops", count), "Made Up Hoe", List.of("Farming Fortune: +120", "", "Counter: "
+                "mined_crops", count, "levelable_lvl", 41, "levelable_exp", 100_000 + step * 40.5), "Made Up Hoe", List.of("Farming Fortune: +120", "", "Counter: "
                 + String.format(Locale.ROOT, "%,d", count) + " Wheat", "", "LEGENDARY HOE"), 1).orElseThrow();
     }
 

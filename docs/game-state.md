@@ -1069,6 +1069,7 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `menu.garden.pest_trap` | observed | SkyHanni PestTrapApi.kt, SkyOcean PestBaitType.kt |
 | `chat.garden.pest_loot` | observed | SkyHanni PestApi.kt |
 | `chat.garden.pest_rare_drop` | observed | SkyHanni PestProfitTracker.kt |
+| `chat.garden.tool_capsule` | OBSERVED | SkyHanni HoeLevelDisplay.kt (hoe.levels levelup-nocolor), Skysoft ProfitDropMessages.kt (also "an") |
 | `lore.garden.greenhouse_next_stage` | observed | SkyHanni GrowthCycle.kt |
 | `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
 | `lore.garden.greenhouse_drops` | observed | SkyHanni HarvestableHighlight.kt |

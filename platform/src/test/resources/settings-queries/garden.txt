@@ -106,3 +106,7 @@ mantid ping > garden.mantid
 quiet garden tools > garden.quiet
 mute vacuum > garden.quiet
 hoe level up > garden.quiet
+farming tool level > garden.tool_level
+hoe xp > garden.tool_level
+overclocker 3000 needed > garden.tool_level
+tool exp capsule > garden.tool_level

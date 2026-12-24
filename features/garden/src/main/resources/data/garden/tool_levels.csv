@@ -1,0 +1,55 @@
+# XP a levelled farming tool needs. Source: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,
+# constants/Garden.json, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT License, Copyright (c) 2022 hannibal2
+# (tool_levels.LICENSE.txt). Changed: only hoe_exp_levels and hoe_exp_overflow, one row per level. Not checked live by us.
+# A level's row is the XP from that level to the next. capsule: XP per Tool Exp Capsule at the last level.
+level,xp
+1,1000
+2,2000
+3,3000
+4,5000
+5,8000
+6,12000
+7,16000
+8,20000
+9,25000
+10,40000
+11,60000
+12,80000
+13,100000
+14,120000
+15,140000
+16,160000
+17,180000
+18,200000
+19,250000
+20,300000
+21,350000
+22,400000
+23,450000
+24,500000
+25,550000
+26,600000
+27,650000
+28,700000
+29,750000
+30,800000
+31,850000
+32,900000
+33,950000
+34,1000000
+35,1050000
+36,1100000
+37,1150000
+38,1200000
+39,1250000
+40,1300000
+41,1500000
+42,2000000
+43,2500000
+44,3000000
+45,3500000
+46,4000000
+47,4500000
+48,5000000
+49,5500000
+capsule,200000

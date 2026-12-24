@@ -1,4 +1,12 @@
 {
+  "skyblockultimate.feature.garden.tool_level": "Farming tool level",
+  "skyblockultimate.feature.garden.tool_level.desc": "Time to your tool's next level, and what it needs when it stops levelling.",
+  "skyblockultimate.feature.garden.tool_level.words": "hoe xp, hoe exp, dicer level, overclocker 3000, overclock, tool exp capsule, overflow, max level",
+  "skyblockultimate.setting.garden.tool_level.alert": "Tell me when it is stuck",
+  "skyblockultimate.setting.garden.tool_level.alert.desc": "One small line when the tool stops levelling while you farm.",
+  "skyblockultimate.setting.garden.tool_level.alert.words": "upgrade required, overclock required, notice, reminder",
+  "skyblockultimate.setting.garden.tool_level.sound": "Play a sound when stuck",
+  "skyblockultimate.setting.garden.tool_level.sound.words": "ping bell audio",
   "skyblockultimate.feature.garden.mantid": "Mantid stacks",
   "skyblockultimate.feature.garden.mantid.desc": "See when your pest bonus stacks expire in the Garden card details.",
   "skyblockultimate.feature.garden.mantid.words": "reforge armor pest kill timer farming fortune",
