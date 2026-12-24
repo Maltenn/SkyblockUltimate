@@ -211,6 +211,24 @@ final class RouteWalker {
                 started, lapMillis, best, times.clone());
     }
 
+    /** Goes on where {@code old} was after stops were added or removed: their numbers stay, their places move. */
+    void take(RouteWalker old) {
+        restore(old.snapshot());
+        if (old.last >= 0) last = nearest(old.number(old.last), !rules.reverse(), -1);
+        if (!finished) target = nearest(old.number(old.target), rules.reverse(), rules.loop() ? first() : size() - 1 - first());
+    }
+
+    private int number(int index) { return route.stops().get(index).number(); }
+
+    /** The stop with this number, or the closest one below or above it. */
+    private int nearest(int number, boolean below, int none) {
+        for (int n = 0; n < size(); n++) {
+            int i = below ? size() - 1 - n : n;
+            if (below ? number(i) <= number : number(i) >= number) return i;
+        }
+        return none;
+    }
+
     void restore(Snapshot s) {
         target = Math.min(size() - 1, s.target());
         last = Math.min(size() - 1, s.last());

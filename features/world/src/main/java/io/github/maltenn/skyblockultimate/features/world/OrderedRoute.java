@@ -369,9 +369,9 @@ public final class OrderedRoute implements Feature {
             var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);
             if (replacement == null) memory.remove(visit());
             else if (!active.equals(replacement) && walker != null) {
-                var snapshot = walker.snapshot();
+                var old = walker;
                 walker = new RouteWalker(replacement, rules());
-                walker.restore(snapshot);
+                walker.take(old);
             }
             active = replacement;
         }

@@ -6607,7 +6607,7 @@ Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
 completes a lap. Skipping the last or the first stop there counts too, when more than two thirds of
-the stops were reached. Turn looping off to finish at the end. Starting over from the first stop
+the stops were reached. Adding or removing stops keeps the one you are heading for. Turn looping off to finish at the end. Starting over from the first stop
 after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
