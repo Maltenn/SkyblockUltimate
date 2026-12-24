@@ -767,6 +767,8 @@ dungeon.terminal_letter	Letter to look for
 dungeon.terminal_lights_left	Panes left
 dungeon.terminal_lights_rule	How panes change
 dungeon.terminal_lights_total	All panes
+dungeon.terminal_melody_left	Rows left
+dungeon.terminal_melody_total	All rows
 dungeon.terminal_order_left	Numbers left
 dungeon.terminal_order_next	Next number
 dungeon.terminal_order_total	All numbers

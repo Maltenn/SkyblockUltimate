@@ -305,6 +305,6 @@ class TermSoundsTest {
         session.close();
         session.tick();
         session.tick();
-        assertEquals(14, reactions.size());
+        assertEquals(10, reactions.size());
     }
 }

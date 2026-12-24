@@ -115,6 +115,51 @@ class TermPracticeTest {
     }
 
     @Test
+    void marksAloneSolveEveryBoard() {
+        assertFalse(settings.get(PING) != 0);
+        settings.set(PING, 200L);
+        for (var kind : PracticeKind.values()) {
+            open(kind.id());
+            assertTrue(model.rapidClicks());
+            model.tick();
+            String title = model.title();
+            int clicks = 0;
+            for (int t = 0; t < 4000 && model.title().equals(title); t++) {
+                now += 50;
+                for (int slot = 0; slot < model.rows() * 9; slot++) {
+                    var mark = model.hint(slot).orElse(null);
+                    if (mark == null || mark.equals(ColorTerminal.DIM)) continue;
+                    int light = mark.highlight().orElse(0);
+                    boolean go = switch (kind) {
+                        case ORDER -> light == 0x403adf86;
+                        case MELODY -> slot % 9 == 7;
+                        default -> true;
+                    };
+                    if (!go || kind == PracticeKind.MELODY && t % 5 != 0) continue;
+                    model.click(slot, mark.text().orElse("").endsWith("R") ? 1 : 0);
+                    clicks++;
+                    break;
+                }
+                model.tick();
+            }
+            assertEquals("Terminal practice", model.title(), kind + " after " + clicks);
+            assertTrue(model.hint(10).isEmpty());
+            if (kind != PracticeKind.MELODY) assertEquals(0, done.getLast().get("misses"), kind.id());
+            assertFalse(model.rapidClicks());
+            close();
+        }
+        open("");
+        assertEquals("Marks on", model.items().get(18).name());
+        long version = model.version();
+        model.click(18, 0);
+        assertTrue(model.version() > version);
+        assertEquals("Marks off", model.items().get(18).name());
+        model.click(10, 0);
+        for (int slot = 0; slot < 36; slot++) assertTrue(model.hint(slot).isEmpty());
+        close();
+    }
+
+    @Test
     void customAudioWorksOutsideTheDungeon() {
         var notes = new ArrayList<String>();
         game.services().setOutput(new ClientOutput() {

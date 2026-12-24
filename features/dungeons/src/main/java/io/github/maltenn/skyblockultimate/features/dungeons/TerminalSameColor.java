@@ -36,6 +36,12 @@ public final class TerminalSameColor extends ColorTerminal<SameColorBoard.Board>
         super("same_color", TermKind.SAME_COLOR, INSTANT, FLOOR7_ONLY, List.of(BOTH_WAYS, SHOW_BUTTON, DIM_DONE));
     }
 
+    static SlotDecoration mark(int move, boolean button) {
+        if (move == 0) return DIM;
+        return move < 0 ? SlotDecoration.text(-move + (button ? "R" : ""), 0xffb86b)
+                : new SlotDecoration(Optional.of(Integer.toString(move)), 0xffffff, OptionalInt.of(0x283adf86));
+    }
+
     @Override
     List<ValuePublisher<?>> publish(Values values) {
         target = values.publish(TARGET);
@@ -74,11 +80,8 @@ public final class TerminalSameColor extends ColorTerminal<SameColorBoard.Board>
             if (move == 0) {
                 done++;
                 if (dim) marks.put(pane.getKey(), DIM);
-            } else if (move < 0) {
-                marks.put(pane.getKey(), SlotDecoration.text(-move + (button ? "R" : ""), 0xffb86b));
             } else {
-                marks.put(pane.getKey(), new SlotDecoration(Optional.of(Integer.toString(move)),
-                        0xffffff, OptionalInt.of(0x283adf86)));
+                marks.put(pane.getKey(), mark(move, button));
             }
         }
         int count = board.steps().size();

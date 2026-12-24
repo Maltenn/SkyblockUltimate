@@ -7573,7 +7573,7 @@
             "Do a Color or Same Color terminal",
             "Look at Arrow Align and compare the click numbers",
             "Finish each terminal kind once, one of them twice",
-            "Do a Melody terminal and note its menu title"
+            "Do a Melody terminal and record it with /sbu record"
           ],
           "judge": [
             "The right items are marked",
@@ -7581,7 +7581,8 @@
             "Arrow Align numbers reach zero when solved",
             "Terminal time matches the video, menu open to chat line",
             "Hear accepted clicks, one finish and gate and Core notes",
-            "Melody title matches menu.dungeon.terminal_melody",
+            "Melody: purple column right, button green when to click",
+            "Marks move on with each click and never jump back",
             "Section time restarts when the counter is full"
           ],
           "features": [
@@ -7592,6 +7593,7 @@
           ],
           "enable": [
             "dungeons.terminal_text",
+            "dungeons.terminal_melody",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
@@ -7805,7 +7807,8 @@
           "todo": [
             "Run /sbu practice and pick Order",
             "Solve it, then try Panes with ping 100",
-            "Try Melody and a full section"
+            "Try Melody and a full section",
+            "Click Marks on and play one without marks"
           ],
           "judge": [
             "Menu looks like a real terminal",
