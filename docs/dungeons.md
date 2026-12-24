@@ -170,7 +170,7 @@ and Kuudra.
 ## Disconnecting and rejoining a run
 
 A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
-class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+class milestone, room names, your secrets) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
 floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
 or a solved puzzle, is a baseline and fires nothing. Not kept: see
 [the audit](audits/2026-12-22/new-dungeons-world.md).
@@ -932,7 +932,8 @@ an equal share or better in a party and stays neutral otherwise. The party heade
 over counting members. Dead players still count, empty slots do not. Solo is the fallback.
 
 Every five ticks during a run we check for a changed tab list. The first count sets a
-baseline, so joining late gives nobody credit for earlier finds. A decrease sets a new
+baseline, so joining late gives nobody credit for earlier finds. After a rejoin
+your count goes on, finds made while you were away count for the others, and a saved run is not saved twice. A decrease sets a new
 baseline without undoing credits. Each increase uses the oldest recent local clues first,
 one per secret, with at most 16 clues waiting for up to three seconds. Remaining finds
 count for everyone else together. The tab percentage measures floor progress separately.
@@ -1139,8 +1140,9 @@ in their original slots. A missing tab match gets `?` and stays in the list.
 
 Lore takes priority over the tab. Offline (`OFF`) wins over dead (`DEAD`), and both
 dim the head. The last known class and level survive a death. A death message starts
-the timer and a living tab line clears it. Wither key pickups and door uses count per
-player. The Blood key stays with its last observed holder until the blood door opens.
+the timer and a living tab line clears it. Wither key pickups count per player. A door takes
+a key of whoever opened it. If they hold none, it takes one whose finder no line named, else
+the one held longest, because any teammate can use any key. The Blood key stays with its last observed holder until the blood door opens.
 These are estimates from observed messages. A confirmed leap marks the last target.
 Changing floors or starting another run clears the history.
 
@@ -2991,7 +2993,7 @@ it closes, and only if listed or worth at least the threshold. Island and server
 changes clear the window, recent matches and floor. The first matching line wins
 for two seconds per item. A party announcement for the same item within three
 seconds of your claim is treated as an echo. This can suppress a teammate's
-simultaneous find.
+simultaneous find. An announcement that names you is yours, whichever line comes first.
 
 Under `dungeons.rare_rewards.`, `own` defaults to a three-second icon `notice`
 with a rare sound (`sound`), with `line` and `off` alternatives. `party` defaults
@@ -3014,8 +3016,8 @@ banner. This feature never fires `drop.rare` or credits the log.
 ### Not verified yet
 
 Record claim indentation, which items get a prefix, headers, separators and
-glyphs. Compare Croesus claims in the Dungeon Hub. Check for your own party
-echo, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
+glyphs. Compare Croesus claims in the Dungeon Hub. Check whether your own
+announcement reaches you, before or after the personal line, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
 
 ### Not in this run
 

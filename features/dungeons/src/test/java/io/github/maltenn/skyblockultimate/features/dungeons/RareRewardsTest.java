@@ -7,8 +7,10 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -17,6 +19,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -170,6 +173,30 @@ class RareRewardsTest {
         chat("   Recombobulator 3000");
         assertEquals(2, rewards.size());
         assertEquals("", rewards.getLast().get("floor"));
+        assertEquals(2L, values.get(SESSION).orElseThrow());
+    }
+
+    @Test
+    void theAnnouncementOfYourOwnRewardIsYours() {
+        game.services().setParty(new Party() {
+            @Override public Optional<String> localName() { return Optional.of("Leebys"); }
+            @Override public boolean available() { return false; }
+            @Override public boolean refresh() { throw new AssertionError("Unexpected request"); }
+            @Override public Optional<String> name(String uuid) { return Optional.empty(); }
+            @Override public Optional<String> uuid(String name) { return Optional.empty(); }
+            @Override public Optional<Vec3> position(String uuid) { return Optional.empty(); }
+        });
+        chat(PARTY_LINE);
+        chat(FLAG);
+        assertEquals(List.of("title Recombobulator 3000 · Obsidian · 6.1M", "sound RARE"), game.alerts());
+        assertTrue(values.get(LINE).isEmpty());
+        assertEquals(1, rewards.size());
+        assertEquals("", rewards.getFirst().get("player"));
+        assertEquals(1L, values.get(SESSION).orElseThrow());
+        now = now.plusSeconds(4);
+        chat(FLAG);
+        now = now.plusMillis(2500);
+        chat(PARTY_LINE);
         assertEquals(2L, values.get(SESSION).orElseThrow());
     }
 }
