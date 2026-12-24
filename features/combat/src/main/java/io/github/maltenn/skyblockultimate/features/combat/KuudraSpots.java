@@ -69,6 +69,7 @@ public final class KuudraSpots implements Feature {
     private ValuePublisher<PearlCard> card;
     private final SafeSpots bundled = SafeSpots.bundled();
     private List<SafeSpots.Spot> safe = List.of();
+    private List<SafeSpots.Spot> stands = List.of();
     private SpotBook book;
     private String tier, saved;
     private boolean hauling;
@@ -180,6 +181,7 @@ public final class KuudraSpots implements Feature {
         drawn = null;
         safe = SafeSpots.merge(SafeSpots.own(settings.get(OWN_SPOTS)), bundled.spots(), tier,
                 settings.get(SAFE_SPOTS), settings.get(STAND_SPOTS));
+        stands = settings.get(STAND_SPOTS) ? SafeSpots.stands(bundled.spots(), tier) : List.of();
         refresh();
     }
 
@@ -337,17 +339,16 @@ public final class KuudraSpots implements Feature {
         if (showSafe && feet != null) {
             SafeSpots.Spot stand = null;
             for (var spot : safe) {
-                double range = feet.distanceTo(spot.block());
-                if (range > 60) continue;
-                if (spot.stand()) {
-                    if (held && (stand == null || range < feet.distanceTo(stand.block()))) stand = spot;
-                    continue;
-                }
+                if (spot.stand() || feet.distanceTo(spot.block()) > 60) continue;
                 if (nearby.isEmpty()) nearby = new ArrayList<>();
                 nearby.add(spot);
             }
-            // One place to throw from is enough: the nearest.
-            if (stand != null) {
+            if (held) for (var spot : stands) {
+                double range = feet.distanceTo(spot.block());
+                if (range <= 60 && (stand == null || range < feet.distanceTo(stand.block()))) stand = spot;
+            }
+            // One place to throw from is enough: the nearest. A mark already there does for it.
+            if (stand != null && !SafeSpots.marked(stand, nearby)) {
                 if (nearby.isEmpty()) nearby = new ArrayList<>();
                 nearby.add(stand);
             }

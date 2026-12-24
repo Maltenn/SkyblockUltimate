@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -77,12 +78,17 @@ final class MetalSpots {
     /** The player's own finds first, then the bundled places that are not one of them. */
     static List<Vec3> with(List<Vec3> own, Vec3 centre) {
         if (centre == null) return own;
-        List<Vec3> all = new ArrayList<>(own);
+        List<Vec3> places = new ArrayList<>();
         for (Vec3 chest : CHESTS) {
-            Vec3 p = centre.add(chest.x(), chest.y() + MetalSolver.REFERENCE_ABOVE_CHEST, chest.z());
-            if (own.stream().noneMatch(o -> o.distanceTo(p) < 2)) all.add(p);
+            places.add(centre.add(chest.x(), chest.y() + MetalSolver.REFERENCE_ABOVE_CHEST, chest.z()));
         }
-        return all;
+        // A find replaces one place only: two chests can be a block apart.
+        for (Vec3 find : own) {
+            places.stream().filter(p -> p.distanceTo(find) < 2)
+                    .min(Comparator.comparingDouble(find::distanceTo)).ifPresent(places::remove);
+        }
+        places.addAll(0, own);
+        return places;
     }
 
     static Anchor nearest(List<Mob> mobs, Vec3 feet) {

@@ -1570,7 +1570,8 @@ the guide or settings. Distance labels update in the renderer.
 Record where Rescue opens (Town Board or recruiter), slot and glyph, all chat in order,
 whether completion happens at the hostage or agent, where capture sends you and the
 timeout duration. Check all four wiki positions, both tab marks and both reported
-Barbarian S layouts. A learned route describes the layout you ran and replaces both.
+Barbarian S layouts. A learned route describes the layout you ran and replaces both. Without `record` it has to
+be shorter than both.
 No ready-made route was run live by us: check that each tier starts at the beam and ends at the hostage. The straight
 beam to the start ignores walls and guards, so the way there can still get you caught.
 

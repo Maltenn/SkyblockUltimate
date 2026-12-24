@@ -16,13 +16,22 @@ record SafeSpots(List<Spot> spots, int skipped) {
     /** Two marks this near are one place. */
     private static final double SAME = 2;
 
+    /** The bundled places of this tier to throw from, also those {@link #merge} leaves to another mark. */
+    static List<Spot> stands(List<Spot> bundled, String tier) {
+        return bundled.stream().filter(s -> s.stand() && (s.tier().isEmpty() || s.tier().equals(tier))).toList();
+    }
+
+    static boolean marked(Spot spot, List<Spot> marks) {
+        return marks.stream().anyMatch(m -> m.block().distanceTo(spot.block()) <= SAME);
+    }
+
     /** The player's own spots first, then the bundled ones of this tier that are not already marked. */
     static List<Spot> merge(List<Spot> own, List<Spot> bundled, String tier, boolean safe, boolean stand) {
         var result = new ArrayList<Spot>();
         if (safe) own.stream().distinct().forEach(result::add);
         for (var spot : bundled) {
             if (!(spot.stand() ? stand : safe) || !spot.tier().isEmpty() && !spot.tier().equals(tier)) continue;
-            if (result.stream().noneMatch(p -> p.block().distanceTo(spot.block()) <= SAME)) result.add(spot);
+            if (!marked(spot, result)) result.add(spot);
         }
         return List.copyOf(result);
     }
