@@ -8,7 +8,7 @@ live Hypixel today.
 
 | Fault | Fix | Test |
 | --- | --- | --- |
-| **The area was never read in the Rift.** The sidebar there has no time line, and the reader only looked below the time. In the live recording of 2026-12-14 "Wizard Tower", "Wyld Woods" and "Enigma's Crib" were all missed, so Rift features that wait for an area stayed silent. Their own tests used the old `ф` line, which is no longer sent. | The line with Hypixel's area glyph is the area wherever it stands (U+E067, in the Rift U+E020: the recording, Skyblocker `SkyBlockIcons.java`) | `DamagedRecordingsTest.theAreaIsReadInTheRiftAndNeverFromAnotherSection` |
+| **The area was never read in the Rift.** The sidebar there has no time line, and the reader only looked below the time. In the live recording of 2026-12-14 "Wizard Tower", "Wyld Woods" and "Enigma's Crib" were all missed, so Rift features that wait for an area stayed silent. Their own tests used the old `⏣` line, which is no longer sent. | The line with Hypixel's area glyph is the area wherever it stands (U+E067, in the Rift U+E020: the recording, Skyblocker `SkyBlockIcons.java`) | `DamagedRecordingsTest.theAreaIsReadInTheRiftAndNeverFromAnotherSection` |
 | **"Slayer Quest" was read as the area.** Hypixel can leave the area line blank for a while (at least 160 ticks in the Hub in the same recording). The reader then took the first line of the next section. Area alerts, Discord status and shared coordinates could show it. | A blank line ends the search, and the last known area stays | same test, and `aMissingRowInventsNothing` |
 | "www.hypixel.net" was read as the objective when the objective's text came late | The same | `aMissingRowInventsNothing` |
 
