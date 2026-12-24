@@ -13,9 +13,19 @@ import java.util.Set;
 
 /** Stable profile keys, independent of display names and chat wording. */
 final class SeaCreatureCatalog {
+    /** Creatures that take no damage for {@link #IMMUNE_SECONDS} after they appear. Source: Feesh SeaCreatures.kt. */
+    private static final Set<String> IMMUNE = Set.of("blue_ringed_octopus", "wiki_tiki", "great_white_shark", "yeti",
+            "phantom_fisher", "grim_reaper", "fiery_scuttler", "thunder", "vanquisher", "abyssal_miner", "nessie",
+            "loch_emperor", "frog_prince", "silkbreeze", "giant_isopod");
+    static final int IMMUNE_SECONDS = 5;
+
     record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
         Species {
             messages = List.copyOf(messages);
+        }
+
+        boolean immune() {
+            return IMMUNE.contains(key);
         }
 
         String counter() {
@@ -47,6 +57,10 @@ final class SeaCreatureCatalog {
     }
 
     private SeaCreatureCatalog() {
+    }
+
+    static Optional<Species> byName(String name) {
+        return ALL.stream().filter(species -> species.name().equalsIgnoreCase(name.strip())).findFirst();
     }
 
     static Optional<Species> byKey(String key) {

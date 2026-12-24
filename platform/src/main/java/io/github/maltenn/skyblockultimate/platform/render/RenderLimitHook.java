@@ -250,7 +250,8 @@ public final class RenderLimitHook {
             case "blue" -> 0x509aff;
             case "red" -> 0xff4030;
             case "ember" -> 0xff8028;
-            default -> 0;
+            // Zero means the water colour of the biome, so black becomes almost black.
+            default -> rule.tint().startsWith("#") ? Math.max(1, Integer.parseInt(rule.tint().substring(1), 16)) : 0;
         };
         int next = see ? (((rule.opacity() * 255 + 50) / 100) << 24) | rgb : 0;
         if (next != lavaArgb) {

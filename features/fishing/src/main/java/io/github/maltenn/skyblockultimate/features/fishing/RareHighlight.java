@@ -46,9 +46,11 @@ public final class RareHighlight implements Feature {
     public static final Setting<Boolean> OTHERS_TITLE = Setting.toggle(PREFIX + "others_title", true);
     public static final Setting<Boolean> OTHERS_SOUND = Setting.toggle(PREFIX + "others_sound", true);
     public static final Setting<Boolean> DESPAWN_ALERT = Setting.toggle(PREFIX + "despawn_alert", true);
+    public static final Setting<Boolean> VULNERABLE_SOUND = Setting.toggle(PREFIX + "vulnerable_sound", false).more();
     public static final Setting<Long> DESPAWN_MINUTES = Setting.wholeNumber(PREFIX + "despawn_minutes", 6, 1, 15);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 10, 1, 30);
     public static final Setting<String> MIN_RARITY = Setting.text(PREFIX + "min_rarity", "legendary").main();
+    public static final Setting<String> CREATURES = Setting.text(PREFIX + "creatures", "").more();
     public static final Setting<String> COLOR_EPIC = Setting.text(PREFIX + "color_epic", "FFAA00AA");
     public static final Setting<String> COLOR_LEGENDARY = Setting.text(PREFIX + "color_legendary", "FFFFAA00");
     public static final Setting<String> COLOR_MYTHIC = Setting.text(PREFIX + "color_mythic", "FFFF55FF");
@@ -57,6 +59,7 @@ public final class RareHighlight implements Feature {
     public static final ValueKey<Long> OWN = ValueKey.of("fishing.rare_own", Long.class);
     public static final ValueKey<String> NEAREST = ValueKey.of("fishing.rare_nearest", String.class);
     public static final ValueKey<Long> DESPAWN_SECONDS = ValueKey.of("fishing.rare_despawn_seconds", Long.class);
+    public static final ValueKey<Long> IMMUNE = ValueKey.of("fishing.rare_immune_seconds", Long.class);
     private static final ValueKey<Rows> ROWS = ValueKey.of("fishing.rare_rows", Rows.class);
 
     private final RareCreatures tracker = new RareCreatures();
@@ -73,6 +76,7 @@ public final class RareHighlight implements Feature {
     private ValuePublisher<Long> own;
     private ValuePublisher<String> nearest;
     private ValuePublisher<Long> seconds;
+    private ValuePublisher<Long> immune;
     private ValuePublisher<Rows> rows;
 
     @Override
@@ -88,6 +92,7 @@ public final class RareHighlight implements Feature {
         own = context.own(values.publish(OWN));
         nearest = context.own(values.publish(NEAREST));
         seconds = context.own(values.publish(DESPAWN_SECONDS));
+        immune = context.own(values.publish(IMMUNE));
         rows = context.own(values.publish(ROWS));
         context.own((Subscription) this::release);
         context.own(values.observe(FishingTracker.ACTIVE, ignored -> demand()));
@@ -98,6 +103,9 @@ public final class RareHighlight implements Feature {
             Instant now = clock.instant();
             int count = counter.count(now, inline, true);
             if (allowed()) tracker.caught(species, count, now);
+        });
+        SeaCreatureSpecies.cocoons(context, species -> {
+            if (allowed()) tracker.cocooned(species, clock.instant());
         });
         context.on(MobsUpdated.class, event -> {
             if (need == null) return;
@@ -114,6 +122,7 @@ public final class RareHighlight implements Feature {
             context.own(settings.onChange(setting, ignored -> draw(tracker.alive(clock.instant()))));
         }
         context.own(settings.onChange(MIN_RARITY, ignored -> configure()));
+        context.own(settings.onChange(CREATURES, ignored -> configure()));
         context.own(settings.onChange(DESPAWN_MINUTES, ignored -> configure()));
         configure();
         reset();
@@ -121,7 +130,7 @@ public final class RareHighlight implements Feature {
     }
 
     private void configure() {
-        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES));
+        tracker.configure(settings.get(MIN_RARITY), settings.get(DESPAWN_MINUTES), settings.get(CREATURES));
         tick();
     }
 
@@ -162,9 +171,11 @@ public final class RareHighlight implements Feature {
                 .ifPresentOrElse(c -> nearest.set(c.species().name()), nearest::clear);
         alive.stream().filter(RareCreature::own).mapToLong(RareCreature::seconds).min()
                 .ifPresentOrElse(seconds::set, seconds::clear);
+        alive.stream().mapToLong(RareCreature::immune).filter(n -> n > 0).min()
+                .ifPresentOrElse(immune::set, immune::clear);
         if (alive.isEmpty()) rows.clear();
         else rows.set(new Rows(alive.stream().limit(4)
-                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds())).toList()));
+                .map(c -> new Row(c.species(), c.own(), c.health(), c.seconds(), c.immune())).toList()));
         draw(alive);
         demand();
         tracker.drain().forEach(this::fire);
@@ -186,6 +197,11 @@ public final class RareHighlight implements Feature {
                     alerts.sound(Alerts.Sound.WARNING);
                 }
             }
+            case RareCreatures.Vulnerable(Species s) -> {
+                triggers.fire(Id.of("fishing.creature_vulnerable"), Map.of("species", s.key(), "name", s.name(),
+                        "rarity", s.rarity()));
+                if (settings.get(VULNERABLE_SOUND)) alerts.sound(Alerts.Sound.PING);
+            }
             case RareCreatures.Gone(Species s, boolean mine, String reason, long alive) ->
                     triggers.fire(Id.of("fishing.rare_gone"), Map.of("species", s.key(), "name", s.name(),
                             "own", mine, "reason", reason, "seconds_alive", alive));
@@ -201,7 +217,7 @@ public final class RareHighlight implements Feature {
                 shapes.add(new Shape.Outline(box, color, false, false));
                 if (settings.get(LABEL)) {
                     Vec3 at = new Vec3(box.center().x(), box.max().y() + .25, box.center().z());
-                    String text = c.species().name() + "  " + health(c.health()) + "  " + time(c.seconds())
+                    String text = c.species().name() + "  " + (c.immune() > 0 ? "Immune " + c.immune() + "s" : health(c.health())) + "  " + time(c.seconds())
                             + (c.own() ? "" : " · other");
                     shapes.add(new Shape.Label(at, text, color, false, false));
                 }
@@ -238,7 +254,7 @@ public final class RareHighlight implements Feature {
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
     private record Rows(List<Row> entries) {}
-    private record Row(Species species, boolean mine, OptionalLong hp, long left) {
+    private record Row(Species species, boolean mine, OptionalLong hp, long left, long immune) {
         Element element() {
             Tone tone = !mine ? Tone.INFO : switch (species.rarity()) {
                 case "mythic" -> Tone.DANGER;
@@ -246,6 +262,7 @@ public final class RareHighlight implements Feature {
                 default -> Tone.NEUTRAL;
             };
             String prefix = mine ? health(hp) : "Other player";
+            if (immune > 0) return Ui.row(species.name(), "Immune " + immune + "s", Tone.WARNING);
             if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
             return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
                     new Span(time(left) + " left", Tone.WARNING.text(), true));
@@ -258,8 +275,8 @@ public final class RareHighlight implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(RareHighlight::content).activity(NEARBY).preview(NEARBY, 2L)
                 .preview(ROWS, new Rows(List.of(
-                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261),
-                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182))))
+                        new Row(SeaCreatureCatalog.byKey("lord_jawbus").orElseThrow(), true, OptionalLong.of(12300000), 261, 0),
+                        new Row(SeaCreatureCatalog.byKey("thunder").orElseThrow(), false, OptionalLong.empty(), 182, 0))))
                 .build();
     }
 

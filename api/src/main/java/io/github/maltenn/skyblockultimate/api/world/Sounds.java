@@ -54,6 +54,40 @@ public interface Sounds {
     @Experimental
     default Subscription quiet(Level level) { return () -> {}; }
 
+    /**
+     * One exact kind of play: ids with the volume and pitch the server sent, both ends included.
+     * @param gapMs zero mutes, otherwise each id plays once per gap
+     */
+    @Experimental
+    record Exact(Set<String> ids, float minVolume, float maxVolume, float minPitch, float maxPitch, int gapMs) {
+        public Exact {
+            var names = new HashSet<String>();
+            for (String id : ids) {
+                if (id.isBlank()) throw new IllegalArgumentException("Blank sound id");
+                String name = id.trim().toLowerCase(Locale.ROOT);
+                names.add(name.contains(":") ? name : "minecraft:" + name);
+            }
+            ids = Set.copyOf(names);
+            if (!(minVolume <= maxVolume) || !(minPitch <= maxPitch)) {
+                throw new IllegalArgumentException("Empty volume or pitch range");
+            }
+            if (gapMs < 0 || gapMs > 600_000) throw new IllegalArgumentException("Invalid sound gap " + gapMs);
+        }
+
+        /** Any volume and pitch. */
+        public static Exact any(Set<String> ids, int gapMs) {
+            return new Exact(ids, 0, Float.MAX_VALUE, 0, Float.MAX_VALUE, gapMs);
+        }
+
+        public boolean matches(float volume, float pitch) {
+            return volume >= minVolume && volume <= maxVolume && pitch >= minPitch && pitch <= maxPitch;
+        }
+    }
+
+    /** Quiet only plays inside the volume and pitch range, until closed. Counted by {@link #quieted}. */
+    @Experimental
+    default Subscription quiet(Exact rule) { return () -> {}; }
+
     Subscription watch(Set<String> ids);
 
     /** For short listening windows where the server chooses the sound id. Close promptly. */

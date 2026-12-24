@@ -18,4 +18,13 @@ class FrogCatalogTest {
                 FrogCatalog.byItemId("REALITY_HOPPER_GOLD").orElseThrow());
         assertTrue(FrogCatalog.byItemId("BLOBFISH_GOLD").isEmpty());
     }
+
+    @Test
+    void everyFrogSaysHowToCatchItAndWhatItIsWorth() {
+        for (var frog : FrogCatalog.all()) {
+            assertTrue(frog.how().length() <= 40, frog.how());
+            for (int i = 1; i < 4; i++) assertTrue(frog.lotus().get(i) > frog.lotus().get(i - 1), frog.name());
+        }
+        assertEquals(java.util.List.of(8, 16, 32, 64), FrogCatalog.all().getFirst().lotus());
+    }
 }

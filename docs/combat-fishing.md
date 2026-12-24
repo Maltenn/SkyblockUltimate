@@ -3054,6 +3054,16 @@ time. No game text, equipment guesses or server requests are involved.
   `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
   Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
   lower tiers) in RRGGBB or AARRGGBB hex.
+- Fifteen species take no damage for their first five seconds (Feesh SeaCreatures.kt). While a fresh one
+  is immune, its label and row count the seconds down instead of showing health. The count needs full
+  health and a body that is yours or appeared within 24 blocks, so an old creature that walks into view
+  never shows one, and the first damage ends it. `vulnerable_sound` (off) plays a ping when it is over.
+- `creatures` takes names with a comma between them, such as `jawbus, thunder`, and then only those
+  count. `-Name` leaves one out of the rarity rule instead. Lootshare range and Fights have the same box.
+- `CAUGHT! You cocooned a Lord Jawbus!` keeps ownership: what hatches within five blocks of where yours
+  stood is yours again. The Species card counts cocoons.
+- `fishing.rare_immune_seconds` is the shortest count nearby. `fishing.creature_vulnerable` and
+  `fishing.creature_cocooned` fire with `species`, `name` and `rarity`.
 - Rules can read `fishing.rare_nearby`, `fishing.rare_own`, `fishing.rare_nearest` and
   `fishing.rare_despawn_seconds` (earliest of yours). All three triggers carry `species` and
   `name`. `fishing.rare_seen` adds `rarity` and `own`, `fishing.rare_despawn_soon` adds `seconds`,
@@ -3539,6 +3549,11 @@ come first. Highlighted B S G D letters mark collected tiers.
 The first frog of each kind and every Diamond get a title and rare sound. A new tier of a known
 frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
 Nothing is shared or sent to the server.
+
+The first missing frog on the card and in the menu panel says how to catch it, commonest first
+(NotEnoughUpdates-REPO item texts). Hovering a frog shows its way and the Lotus that Researcher
+Ribery pays for it (Feesh TrophyFrogs.kt), and the card adds up what you carry
+(`trophy_frog.lotus`). `tooltip` turns the hover line off.
 
 Open the collection to sync. A matching title or three distinct frogs with complete tier lore
 identifies the menu. Each complete row replaces all four counts, including zeroes. Gray dye and
@@ -7551,6 +7566,9 @@ whether the feature holds a render limit.
 - `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
   Each plan checks all titles before pairing parts within half a block on each horizontal
   axis. Your title and ambiguous parts near it stay visible regardless of render order.
+- `players` leaves other players within `player_radius` (5 blocks) of your bobber undrawn, and for
+  `player_seconds` (3) after it is gone so a recast does not flicker. Your party always stays drawn.
+- `tadgang_tags` hides the name tags of Tadgangs on Galatea. The creatures stay.
 - `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
   from your hook, or from you between casts. Edit `particle_ids` to change the default
   fishing, splash, bubble and bubble_pop effects.
@@ -7559,7 +7577,7 @@ whether the feature holds a render limit.
   hook and near you, including casts and retrieves. Relative sounds always play.
   `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
 
-All four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+All six switches start on. Both lists accept comma-separated namespaced ids. Distance is
 a proxy for ownership, so another player's effects inside the radius can still come through.
 The filter leaves your bite marker alone. Separate bite and performance settings still apply
 through the shared strictest-wins limits. Only local drawing and playback change. No entity
@@ -7601,13 +7619,13 @@ no sample. The history survives island changes. Changing profile clears it.
 **The mark.** A label above the fish shows **Golden Fish 1/3 · 0:42**, and a green
 **Reel in!** once it is weak or after the third hook. Blocks in front hide it. SkyHanni
 `GoldenFishTimer.kt` proves that the fish is a stand wearing a player head that appears
-within ten seconds of the spawn message, but its skin is only in SkyHanni's remote data.
-So the mark takes the one new, unknown head within 32 blocks, starting one second after
+within ten seconds of the spawn message, and the published skin (SkyHanni-REPO, MIT) picks it at once, even
+in a crowd. Should the game change the skin, the mark takes the one new, unknown head within 32 blocks, starting one second after
 the message. With several new heads there is no mark. If that head leaves within three
 seconds of the fish, its skin gets a confirmation. After two, the skin alone picks the
 fish at once, even in a crowd. Heads are read only from the start of the spawn window
-until the fish has left. The first marks are therefore an inference. Another
-player's pet that arrives alone in the same seconds could be taken for the fish.
+until the fish has left. A mark without the published skin is an inference: another
+player's pet that arrives alone in the same seconds could be taken for the fish until the skin shows up.
 
 Nothing is sent to the server. Automatic Gold Bait attribute
 reading, saving the clock across sessions and cross-session wait history are out of scope.
@@ -7863,8 +7881,8 @@ the `*_EMPTY` to full ID change, UUID continuity and a single alert.
 ## Rod parts (#612, `fishing.rod_parts`)
 
 On by default everywhere in SkyBlock. Inventory, hotbar and menu slots show Hook,
-Line and Sinker in order. `TSJ` means Treasure Hook, Speedy Line and Junk Sinker
-on one example rod. A dash marks an empty slot. Three empty slots give no label.
+Line and Sinker in order. `TSpJ` means Treasure Hook, Speedy Line and Junk Sinker.
+Speedy and Shredded, Sponge and Stingy show two letters because they share the first. A dash marks an empty slot. Three empty slots give no label.
 Labels are aqua, or gold when the hook ID is `TREASURE_HOOK` (no sea creatures).
 Item data wins per slot, with lore as fallback. The first slot provider wins, so
 `items.slot_text` can take the space on a starred lava rod.
@@ -7919,7 +7937,7 @@ and BIN-only prices. Check tint and level over `items.rarity_background` beside 
 
 ## Thunder Sparks (#633, `fishing.thunder_sparks`)
 
-On Crimson Isle, each visible spark gets a translucent box. Nearby labels show age in
+On the Crimson Isle, and on your own island on a Stranded profile, each visible spark gets a translucent box. Nearby labels show age in
 seconds and distance. Both use depth testing, even near lava. Age uses the stand's
 client ticks or, for recordings without age, time since first sighting.
 
@@ -8194,8 +8212,8 @@ On the Crimson Isle, hold a lava rod or land your bobber in lava. The markers
 stay for ten seconds after both signals stop so you can switch weapons.
 Blue shows where to move or cast. Green confirms the relevant range.
 
-- **Sulphur Skitter** uses your feet. Approach a visible sponge within eight
-  blocks of your eyes. The larger outline extends four blocks beyond every
+- **Sulphur Skitter** uses your feet. Any sponge you have had in view
+  within 32 blocks counts, never one behind a wall. The larger outline extends four blocks beyond every
   face. Step inside and only the green ore outline remains. To avoid flicker,
   step more than a quarter block out to turn it blue again. Another ore must
   improve the gap by a full block to take over. Mining removes the marker.
@@ -8203,33 +8221,16 @@ Blue shows where to move or cast. Green confirms the relevant range.
   into a blue disc under the smoke. It turns green in lava within two blocks
   sideways and three vertically of Y 118. Up to four discs appear within 64
   blocks. Two matching cloud packets confirm a geyser. Ten seconds of silence
-  removes it. Without packet or body capture only the ore helper works.
+  removes it. While your line is out its smoke is hidden (`hide_smoke`), since
+  the disc marks the spot. Without packet or body capture only the ore helper works.
 
-All five switches start on. Under `fishing.trophy_spots.`, use `enabled`,
-`sulphur`, `sulphur_box` (large outline only), `geyser` and `labels`.
+All six switches start on. Under `fishing.trophy_spots.`, use `enabled`,
+`sulphur`, `sulphur_box` (large outline only), `geyser`, `hide_smoke` and `labels`.
 Blocks hide all markers. No positions are saved. There is no card or alert.
 
-Walking costs at most one radius-eight search every ten ticks after moving
-half a block. The platform reads 19³ = 6,859 cells including its border,
-with up to 400 visibility rays per search. At 20 ticks per second that is
-13,718 cell lookups per second while walking. Standing still costs one
-search every two seconds. Only the selected ore gets a separate single-cell
-visibility check every two seconds. We retain up to 32 seen corners within
-12 blocks and ignore the counts of neighbouring blocks.
-
-A synthetic JDK 25 check of `VisibleCube.read` with one sponge, air elsewhere
-and a clear ray took 21–32 µs and 27,936 bytes per scan (3,000 warmups,
-three batches of 3,000). This excludes Minecraft chunk and block access and
-ray tracing. Measure the full cost in game with `/sbu cost`.
-
-### Needs recording
-
-Use the optional **Sulphur and geysers** step with video and F3. Recordings
-omit blocks and particles. Check the sidebar spelling, sponge ID, whether the
-four-block range is a cube or ball measured from feet or eyes, the lava level,
-smoke timing, concurrent geysers and lifetime. Verify the cloud signature
-with packet evidence when available. Look for 26.4 sulfur blocks and
-`geyser_*` particles before considering either as a new signal.
+The ore comes from the shared far search (`VisibleBlocks.survey`), which looks
+through loaded chunks a little every tick and reports a block only after a clear
+line of sight. The helper reads its list every ten ticks, and only when it changed.
 
 ## Lava view (`fishing.lava_view`)
 
@@ -8243,6 +8244,7 @@ It starts **off** because clear lava can be mistaken for safe water. Lava still 
 | `see` | on | Use translucent water sprites for still and flowing lava. |
 | `opacity` | 45 | Colour opacity from 10 to 100 percent. |
 | `tint` | `ember` | Warm orange, `red`, `blue` or `water` for the biome water colour. |
+| `color` | empty | Your own colour as hex, such as `FF8028`. Wins over `tint` once complete. |
 | `fog` | on | Push lava fog to render distance while retaining the lava colour. Works independently of the surface. |
 
 `fishing.lava_view_active` reports whether an available effect is selected.
@@ -8483,9 +8485,9 @@ offers `keep` for normal sound, `thin` for one play per sound ID every `gap_seco
 | Group | Default | When it applies |
 | --- | --- | --- |
 | `jade` | mute | Galatea (`foraging_2`) in Dragon's Lair or Murkwater Depths. Edit the comma-separated `zones` if a sidebar name changes. Covers dragon ambient, growl, flap, hurt, death and shoot. |
-| `gifts` | mute | All totem uses across Jerry's Workshop (`winter`), including gifts from other players' Reindrakes. |
+| `gifts` | mute | Totem sounds at volume 0.5 across Jerry's Workshop (`winter`): gift pickups, including those from other players' Reindrakes. A real totem stays audible. |
 | `banshee` | mute | Backwater Bayou (`fishing_1`, `backwater_bayou`) during the same fishing window as notices. Keep or mute only. Positional ghast ambient plays at pitches 12/63 through 31/63 (within 0.0005), except volume 0.15 for Atomsplit. |
-| `dolphin` | thin | Parrot ambient while PetPanel's `pet.name` contains Dolphin. Without pet data, playback continues normally. |
+| `dolphin` | thin | Parrot ambient at pitch 1.5 to 2.0, for five minutes after your bobber leaves the liquid or while PetPanel's `pet.name` contains Dolphin. So other anglers' Dolphins are quiet too. |
 
 Dolphin excludes the Rift, Garden, Kuudra, dungeons, Dungeon Hub, the End, Glacite
 Mineshafts, Safari and Golemforge. The island dataset maps the last to `mining_1`
@@ -8493,8 +8495,8 @@ Mineshafts, Safari and Golemforge. The island dataset maps the last to `mining_1
 
 If nothing changes, check `fishing.mute_available`. False means the playback hook
 is unavailable. `fishing.mute_active` requires a working hook and a matching rule.
-The filter uses exact IDs, so unrelated totem uses and parrot calls in those contexts
-are affected too. Feesh checks volume 0.5 and pitch 1.5–2.0 respectively.
+The volume and pitch come from Feesh MuteReindrakeGifts.kt and MuteDolphinStunnedSound.kt.
+Other totem and parrot sounds pass through.
 
 Use the optional **Quiet fishing sounds** playtest to record both sidebar zones,
 other players' gift volume and Dolphin stuns, and confirm the Golemforge mode.

@@ -156,4 +156,43 @@ class RareCreaturesTest {
         assertTrue(tracker.drain().isEmpty());
         assertFalse(read(200, jaw(1, 1)).getFirst().own());
     }
+
+    @Test
+    void freshCreaturesCountDownTheirImmunity() {
+        tracker.configure("legendary", 6);
+        read(0);
+        assertEquals(5, read(200, mob(1, "Thunder", 3, 100)).getFirst().immune());
+        assertEquals(1, read(4300, mob(1, "Thunder", 3, 100)).getFirst().immune());
+        tracker.drain();
+        assertEquals(0, read(5200, mob(1, "Thunder", 3, 100)).getFirst().immune());
+        var thunder = SeaCreatureCatalog.byKey("thunder").orElseThrow();
+        assertTrue(tracker.drain().contains(new RareCreatures.Vulnerable(thunder)));
+        // Damage ends it early. An old, far or already hurt body never starts one.
+        assertEquals(5, read(6000, mob(2, "Yeti", 3, 100)).getLast().immune());
+        assertEquals(0, read(6200, mob(2, "Yeti", 3, 80)).getLast().immune());
+        assertEquals(0, read(7000, mob(3, "Nessie", 40, 100)).getLast().immune());
+        assertEquals(0, read(8000, mob(4, "Titanoboa", 2, 100)).getFirst().immune());
+        tracker.clear();
+        assertEquals(0, read(9000, mob(5, "Thunder", 3, 100)).getFirst().immune());
+    }
+
+    @Test
+    void aNameListReplacesTheRarityAndMinusLeavesOneOut() {
+        tracker.configure("legendary", 6, "jawbus, Taurus");
+        assertEquals(2, read(0, jaw(1, 1), mob(2, "Taurus", 2, 100), mob(3, "Thunder", 3, 100)).size());
+        tracker.configure("legendary", 6, "-thunder");
+        assertEquals(List.of("Lord Jawbus"), read(100, jaw(1, 1), mob(2, "Taurus", 2, 100), mob(3, "Thunder", 3, 100))
+                .stream().map(c -> c.species().name()).toList());
+    }
+
+    @Test
+    void whatHatchesFromYourCocoonIsYours() {
+        tracker.caught(JAWBUS, 1, START);
+        read(100, jaw(1, 4));
+        read(2000, mob(1, JAWBUS.name(), 5, 0));
+        tracker.cocooned(JAWBUS, START.plusMillis(2100));
+        read(4000);
+        var hatched = read(8500, jaw(2, 5), jaw(3, 11));
+        assertEquals(List.of(true, false), hatched.stream().map(RareCreature::own).toList());
+    }
 }

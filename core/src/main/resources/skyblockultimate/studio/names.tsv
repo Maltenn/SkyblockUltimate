@@ -1002,6 +1002,7 @@ fishing.puddle_hops	Catches at this puddle
 fishing.puddle_seconds	Time at this puddle
 fishing.rare_catches	Rare catches this session
 fishing.rare_despawn_seconds	Time until the rare creature leaves
+fishing.rare_immune_seconds	Seconds until the creature can be hurt
 fishing.rare_nearby	Rare creatures near you
 fishing.rare_nearest	Nearest rare creature
 fishing.rare_own	A rare creature near you is yours
@@ -1019,6 +1020,7 @@ fishing.share_fills	Messages put in the chat box
 fishing.share_last	Last catch you could share
 fishing.since_rare	Catches since the last rare one
 fishing.species_categories	Kinds you caught by place
+fishing.species_cocooned	Creatures cocooned this session
 fishing.species_double_hooks	Double hooks
 fishing.species_drought	Creature you miss for longest
 fishing.species_known	All kinds of creatures
@@ -2707,6 +2709,7 @@ trophy.total	Trophy Fish caught
 trophy_frog.cells	Frogs and tiers you have
 trophy_frog.found	Kinds of frog found
 trophy_frog.last_new	Last new frog or tier
+trophy_frog.lotus	Lotus for the frogs you carry
 trophy_frog.missing	Frogs you do not have
 trophy_frog.session_new	New frogs and tiers this session
 trophy_frog.synced_minutes	Minutes since the menu was read
@@ -3338,8 +3341,10 @@ zealots.since_eye	Zealots since the last eye
 !fishing.bottle_charged	A bottle is fully charged
 !fishing.bottle_full_reminder	A full bottle waits in your inventory
 !fishing.bucket_returned	You pick up a Totem or bucket again
+!fishing.creature_cocooned	You cocoon a sea creature
 !fishing.creature_killed	You kill a sea creature
 !fishing.creature_lost	A sea creature gets away
+!fishing.creature_vulnerable	A sea creature can be hurt
 !fishing.expertise_maxed	Your rod reaches the last Expertise level
 !fishing.festival_ended	A Fishing Festival ends
 !fishing.golden_ended	The Golden Fish is caught or gone

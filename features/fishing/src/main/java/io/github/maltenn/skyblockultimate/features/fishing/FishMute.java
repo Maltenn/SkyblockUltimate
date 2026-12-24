@@ -17,10 +17,10 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-/** Playback only. Scope follows the island, sidebar zone and optional PetPanel value. */
+/** Playback only. Scope follows the island, sidebar zone, your casts and the optional PetPanel value. */
 @RegisterFeature(id = "fishing.mute", enabledByDefault = false)
 public final class FishMute implements Feature {
     private static final String PREFIX = "fishing.mute.";
@@ -38,7 +38,8 @@ public final class FishMute implements Feature {
     public static final ValueKey<Long> MUTED = ValueKey.of("fishing.muted", Long.class);
     public static final ValueKey<Long> TOTAL = ValueKey.of("fishing.muted_total", Long.class);
 
-    private Map<String, Integer> gaps = Map.of();
+    private Set<Sounds.Exact> chosen = Set.of();
+    private Set<String> ids = Set.of();
     private ValuePublisher<Boolean> active, available;
     private ValuePublisher<Long> session, total;
     private Settings settings;
@@ -48,6 +49,7 @@ public final class FishMute implements Feature {
     private Subscription rules;
     private Subscription watch;
     private RecentFishing fishing;
+    private boolean stuns;
     private long last;
 
     @Override
@@ -65,7 +67,7 @@ public final class FishMute implements Feature {
         session = ctx.own(values.publish(MUTED));
         total = ctx.own(values.publish(TOTAL));
         ctx.own((Subscription) this::close);
-        fishing = new RecentFishing(ctx, this::watchBanshee, this::watchBanshee);
+        fishing = new RecentFishing(ctx, this::fishingChanged, this::fishingChanged);
         ctx.own((Subscription) this::stopWatching);
         ctx.own(settings.onChange(BANSHEE, ignored -> watchBanshee()));
         ctx.on(SoundHeard.class, this::heard);
@@ -79,10 +81,16 @@ public final class FishMute implements Feature {
         apply();
         if (rules == null) refresh();
         ctx.scheduler().every(20, () -> {
+            if (stuns && !fishing.active()) apply();
             if (watch != null && !fishing.active()) stopWatching();
             if (rules != null) count();
             refresh();
         });
+    }
+
+    private void fishingChanged() {
+        watchBanshee();
+        apply();
     }
 
     private void watchBanshee() {
@@ -112,22 +120,26 @@ public final class FishMute implements Feature {
 
     private void apply() {
         if (sounds == null) return;
+        stuns = fishing.active();
         var next = MuteRules.rules(values.get(SkyblockValues.ISLAND).orElse(""),
-                values.get(SkyblockValues.AREA).orElse(""), values.get(PET).orElse(""),
+                values.get(SkyblockValues.AREA).orElse(""),
+                stuns || MuteRules.dolphin(values.get(PET).orElse("")),
                 settings.get(ZONES), settings.get(JADE), settings.get(GIFTS), settings.get(DOLPHIN),
                 settings.get(GAP).intValue());
-        if (next.equals(gaps)) return;
+        if (next.equals(chosen)) return;
         close();
-        gaps = next;
-        if (!gaps.isEmpty()) {
-            last = sounds.quieted(gaps.keySet());
-            rules = sounds.quiet(gaps);
+        chosen = next;
+        if (!chosen.isEmpty()) {
+            ids = chosen.stream().flatMap(rule -> rule.ids().stream()).collect(Collectors.toUnmodifiableSet());
+            last = sounds.quieted(ids);
+            var handles = chosen.stream().map(sounds::quiet).toList();
+            rules = () -> handles.forEach(Subscription::close);
         }
         refresh();
     }
 
     private void count() {
-        long now = sounds.quieted(gaps.keySet());
+        long now = sounds.quieted(ids);
         if (now > last) tracker.add("muted", now - last);
         last = now;
     }
@@ -137,7 +149,7 @@ public final class FishMute implements Feature {
             rules.close();
             count();
             rules = null;
-            gaps = Map.of();
+            chosen = Set.of();
         }
     }
 

@@ -5,8 +5,10 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.fishing.TrophyCollection.Rank;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -57,8 +59,14 @@ final class FrogMenus {
     }
 
     static Element panel(FrogBook book) {
-        var rows = FrogCatalog.all().stream()
+        List<Element> rows = FrogCatalog.all().stream()
                 .map(f -> TrophyMenus.row(f.name(), book.mask(f.key()), Rank.NONE)).toList();
+        var next = book.missing(1);
+        if (!next.isEmpty()) {
+            rows = new ArrayList<>(rows);
+            rows.add(Ui.hint(next.getFirst().name()));
+            rows.add(Ui.hint(next.getFirst().how()));
+        }
         return Ui.card(Ui.header("Trophy frogs", Ui.value(book.cells() + "/48")), rows);
     }
 }

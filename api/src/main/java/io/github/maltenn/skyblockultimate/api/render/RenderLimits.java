@@ -828,7 +828,8 @@ public interface RenderLimits {
 
         public Lava {
             if (opacity < 10 || opacity > 100) throw new IllegalArgumentException("Lava opacity must be 10 to 100");
-            if (!Set.of("ember", "red", "blue", "water").contains(tint) && (see || !tint.isEmpty())) {
+            if (!Set.of("ember", "red", "blue", "water").contains(tint) && !tint.matches("#[0-9a-f]{6}")
+                    && (see || !tint.isEmpty())) {
                 throw new IllegalArgumentException("Unknown lava tint");
             }
         }

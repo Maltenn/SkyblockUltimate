@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -96,6 +98,43 @@ class FishingClutterTest {
         assertFalse(limits.current().hideChum());
         assertTrue(limits.current().hideBiteMarker());
         settings.set(BiteAlert.HIDE_MARKER, false);
+        assertTrue(limits.current().none());
+    }
+
+    @Test
+    void playersAtYourBobberStayHiddenThroughARecast() {
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        bobber(10);
+        var box = limits.current().local().players().iterator().next();
+        assertEquals(new Vec3(5, 59, -5), box.min());
+        assertEquals(new Vec3(15, 69, 5), box.max());
+        now = now.plusSeconds(2);
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertFalse(limits.current().local().players().isEmpty());
+        now = now.plusSeconds(2);
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertTrue(limits.current().local().players().isEmpty());
+        bobber(10);
+        settings.set(FishingClutter.PLAYERS, false);
+        assertTrue(limits.current().local().players().isEmpty());
+    }
+
+    private void bobber(double x) {
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new Facts.SeenEntity(55, Facts.SeenEntity.BODY,
+                "minecraft:fishing_bobber", x, 64, 0, .2, .2, "own", 1L))));
+    }
+
+    @Test
+    void tadgangTagsGoOnGalateaOnly() {
+        settings.set(FishingClutter.WHEN, "always");
+        var tag = new Facts.SeenEntity(7, Facts.SeenEntity.NAME_TAG, "[Lv1] Tadgang 100/100❤", 3, 66, 0, .5, 2);
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(tag)));
+        assertTrue(limits.current().props().ids().isEmpty());
+        replay.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "foraging_2", null));
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(tag)));
+        assertEquals(Set.of(7), limits.current().props().ids());
+        settings.set(ENABLED, false);
+        replay.kernel().features().refresh();
         assertTrue(limits.current().none());
     }
 }

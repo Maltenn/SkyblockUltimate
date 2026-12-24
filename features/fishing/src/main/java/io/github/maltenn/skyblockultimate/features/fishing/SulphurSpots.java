@@ -10,47 +10,48 @@ import java.util.TreeSet;
 final class SulphurSpots {
     record Choice(Vec3 corner, double gap, boolean inside) {}
 
+    static final int RANGE = 32;
     private static final Comparator<Vec3> ORDER = Comparator.comparingDouble(Vec3::x)
             .thenComparingDouble(Vec3::y).thenComparingDouble(Vec3::z);
     private final TreeSet<Vec3> seen = new TreeSet<>(ORDER);
+    private final TreeSet<Vec3> mined = new TreeSet<>(ORDER);
     private Vec3 chosen;
     private boolean inside;
 
-    void observe(List<VisibleBlock> blocks, Vec3 feet) {
-        // Nearest first. Make room for fresh sightings even when old ones are behind us.
-        for (var block : blocks) {
-            if (!ORE.equals(block.block()) || !seen.add(block.position())) continue;
-            if (seen.size() > 32) {
-                Vec3 worst = null;
-                for (var p : seen) {
-                    if (!p.equals(chosen) && (worst == null || gap(p, feet) >= gap(worst, feet))) worst = p;
-                }
-                seen.remove(worst);
-            }
-        }
+    /** Everything sighted so far. A block mined since then stays out until it is sighted anew. */
+    void observe(List<SightedBlock> blocks) {
+        seen.clear();
+        for (var block : blocks) if (ORE.equals(block.block())) seen.add(block.position());
+        mined.retainAll(seen);
+        seen.removeAll(mined);
+    }
+
+    void grown(Vec3 corner) {
+        mined.remove(corner);
     }
 
     void forget(Vec3 corner) {
+        mined.add(corner);
         seen.remove(corner);
         if (corner.equals(chosen)) chosen = null;
     }
 
     Choice choose(Vec3 feet) {
-        seen.removeIf(p -> p.distanceTo(feet) > 12);
-        if (seen.isEmpty()) {
-            chosen = null;
-            return null;
-        }
-        Vec3 best = seen.first();
-        double distance = gap(best, feet);
+        Vec3 best = null;
+        double distance = Double.POSITIVE_INFINITY;
         for (var point : seen) {
+            if (point.distanceTo(feet) > RANGE) continue;
             double candidate = gap(point, feet);
             if (candidate < distance) {
                 best = point;
                 distance = candidate;
             }
         }
-        if (chosen == null || !seen.contains(chosen) || distance + 1 <= gap(chosen, feet)) {
+        if (best == null) {
+            chosen = null;
+            return null;
+        }
+        if (chosen == null || !seen.contains(chosen) || chosen.distanceTo(feet) > RANGE || distance + 1 <= gap(chosen, feet)) {
             chosen = best;
             inside = false;
         }
