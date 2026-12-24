@@ -59,4 +59,16 @@ class PriceTablesTest {
         assertThrows(IllegalArgumentException.class, () -> new Level(Double.NaN, 1, 2));
         assertThrows(IllegalArgumentException.class, () -> new Level(1, 1, 0));
     }
+
+    /** Hypixel keeps old products such as Amalgamated Crimsonite in the list, which then sell in the Auction House. */
+    @Test void anOldProductNobodyTradesHasNoPrice() throws Exception {
+        var prices = PriceTables.bazaar("""
+                {"products":{
+                  "AMALGAMATED_CRIMSONITE":{"sell_summary":[],"buy_summary":[],
+                    "quick_status":{"sellPrice":0.0,"buyPrice":0.0,"sellVolume":0,"buyVolume":0}},
+                  "SOLAR_PANEL":{"sell_summary":[{"pricePerUnit":5,"amount":1,"orders":1}],"buy_summary":[],
+                    "quick_status":{"sellPrice":5.0,"buyPrice":0.0}}}}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(java.util.Set.of("SOLAR_PANEL"), prices.keySet());
+    }
 }
