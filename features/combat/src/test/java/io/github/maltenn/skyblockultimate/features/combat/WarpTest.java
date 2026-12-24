@@ -350,4 +350,24 @@ class WarpTest {
         assertEquals(1, reminders.size());
         assertEquals(20L, value("slayer.no_quest_seconds"));
     }
+
+    @Test
+    void aSlainBossHasNoWrongArea() {
+        var wrong = listen("slayer.wrong_area");
+        var enderman = "Voidgloom Seraph III";
+        warp("mini2A", "combat_3");
+        chat("  SLAYER QUEST STARTED!");
+        quest(enderman, "(0/1,000) Combat XP");
+        quest(enderman, "Slay the boss!");
+        chat(SLAIN);
+        quest(enderman, "Boss slain!");
+        warp("mini3A", "hub");
+        quest(enderman, "Boss slain!");
+        assertNull(value("slayer.wrong_state"));
+        assertEquals(0, wrong.size());
+        chat("  SLAYER QUEST STARTED!");
+        quest(enderman, "(0/1,000) Combat XP");
+        assertEquals("wrong_area", value("slayer.wrong_state"));
+        assertEquals(1, wrong.size());
+    }
 }

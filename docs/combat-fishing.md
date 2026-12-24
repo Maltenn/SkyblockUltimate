@@ -2800,7 +2800,8 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
 - **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
   island each session. The sidebar area takes priority over the tab area. An unknown area
   or a stale area from another island falls back to the island. In the Hub, for example,
-  an unknown area rules out Tarantula but leaves Revenant and Sven undecided.
+  an unknown area rules out Tarantula but leaves Revenant and Sven undecided. A slain boss
+  that waits to be claimed has no wrong area.
 - **Wrong target.** Two kills in 30 seconds from another Slayer line with no progress
   prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
   when your own quests advanced. A name shared with your current line is allowed.
