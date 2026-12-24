@@ -30,6 +30,7 @@ shard fusion > foraging.fusion
 honeyhive timer > foraging.honeyhive
 beehive refill > foraging.honeyhive
 honeycomb > foraging.honeyhive
+way to the next hive > foraging.honeyhive
 hotf > foraging.hotf
 heart of the forest > foraging.hotf
 forest whispers cost > foraging.hotf
