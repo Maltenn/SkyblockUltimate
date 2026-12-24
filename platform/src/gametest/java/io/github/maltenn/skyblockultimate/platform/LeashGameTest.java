@@ -98,7 +98,7 @@ final class LeashGameTest {
                     tag.setCustomName(Component.literal("[Lv1] Zombie 100/100❤"));
                     tag.setCustomNameVisible(true);
                     tag.addTag("sbu_kill");
-                    tag.snapTo(cow.getX(), cow.getY(), cow.getZ());
+                    tag.snapTo(cow.getX(), cow.getY() + 1.7, cow.getZ());
                     player.level().addFreshEntity(tag);
                 }
                 return id;
