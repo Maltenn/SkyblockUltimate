@@ -11,8 +11,10 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -125,6 +127,7 @@ class DeployablesTest {
     @Test
     void ownerLineOverridesProximity() {
         var placed = listen("placed");
+        settle();
         read(1, tag(1, "Radiant 30s"), tag(2, "Alex's"));
         read(9, tag(3, "Overflux 17s"), tag(4, "Me's"));
         assertEquals(false, placed.getFirst().get("own"));
@@ -157,6 +160,7 @@ class DeployablesTest {
         var left = listen("left_range");
         var expired = listen("expired");
         var body = head(8, "RADIANT_POWER_ORB", 0L);
+        settle();
         read(0, tag(1, "Radiant 30s"), body);
         read(20, body);
         advance(1);
@@ -420,5 +424,193 @@ class DeployablesTest {
         assertEquals(1, placed.size());
         assertEquals(2, game.alerts().size());
         assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("flare"));
+    }
+
+    private static final String PROFILE = "691d6a3b-23ea-4541-80b5-771facc73b16";
+
+    private void warp() {
+        game.warp("mini1", "hub", "Apple", PROFILE);
+    }
+
+    private List<Shape.Line> fence() {
+        game.ticks(2);
+        return game.services().worldShapes().shapes().stream().map(Shape.Line.class::cast).toList();
+    }
+
+    /** Every post stands on the ball around a deployable at this height, and at our feet. */
+    private void assertFence(double range, double up, int color) {
+        var lines = fence();
+        assertFalse(lines.isEmpty());
+        for (var line : lines) {
+            assertEquals(range, Math.hypot(Math.hypot(line.from().x(), line.from().z()), up), .01);
+            assertTrue(line.from().y() >= 64 && line.to().y() < 65.5, line.toString());
+            assertEquals(color, line.argb());
+            assertFalse(line.throughWalls());
+        }
+    }
+
+    @Test
+    void theRangeIsOffUntilAskedFor() {
+        settle();
+        read(-35, flare(7, SOS, 0, 0));
+        assertEquals(List.of(), fence());
+        settings.set(Deployables.SHOW_RANGE, true);
+        assertFence(40, 0, RangeEdge.INSIDE);
+        settings.set(Deployables.SHOW_RANGE, false);
+        assertEquals(List.of(), fence());
+    }
+
+    @Test
+    void theFenceIsOnlyNearTheEdgeAndRedOnceYouLeftYourOwn() {
+        settings.set(Deployables.SHOW_RANGE, true);
+        settle();
+        click("SOS_FLARE");
+        read(0, flare(7, SOS, 0, 0));
+        assertEquals(63 * 3 + 1, fence().size()); // the whole way round after placing it
+        assertFence(40, 0, RangeEdge.INSIDE);
+        advance(6);
+        read(0, flare(7, SOS, 0, 120));
+        assertEquals(List.of(), fence());
+        read(-31, flare(7, SOS, 0, 120));
+        assertEquals(List.of(), fence());
+        read(-35, flare(7, SOS, 0, 120));
+        assertFence(40, 0, RangeEdge.INSIDE);
+        assertTrue(fence().stream().allMatch(line -> line.from().distanceTo(new Vec3(-35, 64, 0)) < 16));
+        read(-43, flare(7, SOS, 0, 120));
+        assertFence(40, 0, RangeEdge.OUTSIDE);
+        read(-60);
+        assertEquals(List.of(), fence());
+        read(-35, flare(7, SOS, 0, 120));
+        advance(180);
+        assertEquals(List.of(), fence()); // burned out
+    }
+
+    @Test
+    void aFlareOverheadReachesLessFarOnTheGround() {
+        settings.set(Deployables.SHOW_RANGE, true);
+        settle();
+        read(-28, new SeenEntity(7, SeenEntity.HEAD, "texture:" + SOS, 0, 88, 0, 0, 0, 0L));
+        assertFence(40, 24, RangeEdge.INSIDE);
+    }
+
+    @Test
+    void onlyTheOneThatCountsHasAnEdge() {
+        settings.set(Deployables.SHOW_RANGE, true);
+        settle();
+        // A neighbour's flare we walk away from.
+        read(-35, flare(7, SOS, 0, 0));
+        assertFence(40, 0, RangeEdge.INSIDE);
+        read(-41, flare(7, SOS, 0, 0));
+        assertEquals(List.of(), fence());
+        // Our own weaker one is covered; when the better one is gone, it counts.
+        read(-20);
+        advance(4);
+        click("WARNING_FLARE");
+        read(-20, flare(8, WARNING, 0, 0));
+        advance(6);
+        read(-35, flare(8, WARNING, 0, 120), flare(9, SOS, -35, 0));
+        assertEquals(List.of(), fence());
+        read(-42, flare(8, WARNING, 0, 120), flare(9, SOS, -35, 0));
+        assertEquals(List.of(), fence());
+        read(-42, flare(8, WARNING, 0, 120));
+        assertFence(40, 0, RangeEdge.OUTSIDE);
+    }
+
+    @Test
+    void anOrbOfUnknownOwnerHasAnEdgeOnlyWhileItCoversYou() {
+        settings.set(Deployables.SHOW_RANGE, true);
+        settle();
+        read(-15, head(5, "PLASMAFLUX_POWER_ORB", null));
+        assertFence(20, 0, RangeEdge.INSIDE);
+        read(-22, head(5, "PLASMAFLUX_POWER_ORB", null));
+        assertEquals(List.of(), fence());
+        assertFalse(hud().contains("Deployables"), hud());
+    }
+
+    @Test
+    void aWarpTakesTheEdgeAway() {
+        settings.set(Deployables.SHOW_RANGE, true);
+        settle();
+        read(-35, flare(7, SOS, 0, 0));
+        assertFence(40, 0, RangeEdge.INSIDE);
+        warp();
+        assertEquals(List.of(), fence());
+        read(-35, flare(7, SOS, 0, 0));
+        assertFence(40, 0, RangeEdge.INSIDE);
+    }
+
+    @Test
+    void theCardSaysTheManaOfWhatCoversYou() {
+        settle();
+        read(0, flare(7, WARNING, 1, 0));
+        assertFalse(hud().contains("mana"), hud());
+        read(0, flare(7, WARNING, 1, 0), flare(8, ALERT, 1, 0));
+        assertTrue(hud().contains("+50% mana regen"), hud());
+        assertFalse(hud().contains("Up to"), hud());
+        read(0, flare(9, SOS, 1, 0));
+        assertTrue(hud().contains("+125% mana regen"), hud());
+        // Only one buff applies: the same number once, and different ones are only a limit.
+        read(0, flare(9, SOS, 1, 0), tag(1, "Plasmaflux 40s"));
+        assertEquals(2, hud().split("mana regen", -1).length, hud());
+        assertFalse(hud().contains("Up to"), hud());
+        read(0, flare(9, SOS, 1, 0), tag(1, "Overflux 40s"));
+        assertTrue(hud().contains("Up to +125% mana regen"), hud());
+        read(-60, flare(9, SOS, 1, 0));
+        assertFalse(hud().contains("mana"), hud());
+        for (var orb : Map.of("Radiant", "", "Mana Flux", "+50%", "Overflux", "+100%", "Plasmaflux", "+125%").entrySet()) {
+            read(0);
+            read(0, tag(1, orb.getKey() + " 20s"));
+            assertEquals(!orb.getValue().isEmpty(), hud().contains(orb.getValue() + " mana regen"), hud());
+        }
+    }
+
+    @Test
+    void onlyYourOwnOrbIsRedWhenOutOfRange() {
+        settle();
+        read(0, tag(1, "Plasmaflux 50s"), tag(2, "Alex's"));
+        assertTrue(hud().contains("Plasmaflux"), hud());
+        read(-25, tag(1, "Plasmaflux 49s"), tag(2, "Alex's"));
+        assertFalse(hud().contains("Deployables"), hud());
+        read(0, tag(3, "Plasmaflux 50s"), tag(4, "Me's"));
+        read(-25, tag(3, "Plasmaflux 49s"), tag(4, "Me's"));
+        assertTrue(hud().contains("out of range"), hud());
+    }
+
+    @Test
+    void anOrbIsPlacedOnceAndNeverByAWarp() {
+        var placed = listen("placed");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        read(0, tag(1, "Overflux 40s"));
+        assertTrue(placed.isEmpty());
+        settle();
+        read(0, tag(2, "Plasmaflux 60s"));
+        read(0, tag(2, "Plasmaflux 59s"));
+        assertEquals(1, placed.size());
+        assertEquals(true, placed.getFirst().get("own"));
+        warp();
+        read(0, tag(2, "Plasmaflux 55s"));
+        advance(1);
+        // The next one streams in a moment later.
+        read(0, tag(2, "Plasmaflux 54s"), tag(3, "Radiant 20s"));
+        assertEquals(1, placed.size());
+        // Placed right after arriving: the click tells.
+        click("OVERFLUX_POWER_ORB");
+        read(0, tag(2, "Plasmaflux 54s"), tag(4, "Overflux 60s"));
+        assertEquals(2, placed.size());
+        assertEquals("Overflux", placed.getLast().get("kind"));
+    }
+
+    @Test
+    void settingsSavedBeforeTheRangeExistedStayAsTheyWere(@TempDir Path folder) throws java.io.IOException {
+        var file = folder.resolve("old.json");
+        java.nio.file.Files.writeString(file, "{\"_version\":1,\"combat.deployables.warn_seconds\":25,"
+                + "\"combat.deployables.show_covered\":false}");
+        new SettingsPersistence(game.kernel().settings(), file, Runnable::run, message -> { throw new AssertionError(message); }).load();
+        assertEquals(25L, settings.get(Deployables.WARN_SECONDS));
+        assertEquals(false, settings.get(Deployables.SHOW_COVERED));
+        assertEquals(false, settings.get(Deployables.SHOW_RANGE));
+        settle();
+        read(-35, flare(7, SOS, 0, 0));
+        assertEquals(List.of(), fence());
     }
 }

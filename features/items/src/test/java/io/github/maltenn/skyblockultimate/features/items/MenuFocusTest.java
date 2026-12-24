@@ -246,4 +246,63 @@ class MenuFocusTest {
         assertTrue(tint(bound, open("Large Chest")).isPresent());
         assertTrue(tint(item("X", "SWORD", "* Co-op Soulbound *"), open("Large Chest")).isEmpty());
     }
+
+    /** Swaps like the real one: the features keep the service, its answers change. */
+    private ItemUpgrades list;
+
+    private void startWithList() {
+        start(false);
+        game.kernel().services().register(ItemUpgrades.class, new ItemUpgrades() {
+            @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+            @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+            @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            @Override public boolean salvageable(String id) { return list != null && list.salvageable(id); }
+            @Override public Optional<Boolean> auctionable(String id) {
+                return list == null ? Optional.empty() : list.auctionable(id);
+            }
+        });
+        var enabled = Setting.toggle("items.menu_focus.enabled", true);
+        settings.set(enabled, false);
+        game.kernel().features().refresh();
+        settings.set(enabled, true);
+        game.kernel().features().refresh();
+    }
+
+    @Test
+    void theItemListArrivesAndChangesWhileTheMenuIsOpen() {
+        startWithList();
+        var crystal = item("AMBER_CRYSTAL", "");
+        var pump = item("PRISMAPUMP", "");
+        var refused = List.of(new TooltipLine("Can't be auctioned", TooltipLine.GRAY));
+        var slots = game.services().slotOverlays();
+        var menu = open("Create Auction");
+        // Still loading: only the bundled list answers.
+        assertTrue(slots.playerSlotTint(0, crystal, menu).isEmpty());
+        assertTrue(slots.playerSlotTint(1, pump, menu).isPresent());
+        list = MenuFocusRulesTest.list();
+        game.prices().name("AMBER_CRYSTAL", "Amber Crystal");
+        assertTrue(slots.playerSlotTint(0, crystal, menu).isPresent());
+        assertTrue(slots.playerSlotTint(1, pump, menu).isEmpty());
+        assertEquals(refused, lines(crystal));
+        assertTrue(lines(pump).isEmpty());
+        // Tomorrow's list no longer says so.
+        list = null;
+        game.prices().name("AMBER_CRYSTAL", "Amber Crystal");
+        assertTrue(slots.playerSlotTint(0, crystal, menu).isEmpty());
+        assertTrue(slots.playerSlotTint(1, pump, menu).isPresent());
+        assertTrue(lines(crystal).isEmpty());
+        assertEquals(refused, lines(pump));
+    }
+
+    @Test
+    void aWarpKeepsAskingTheList() {
+        startWithList();
+        list = MenuFocusRulesTest.list();
+        var crystal = item("AMBER_CRYSTAL", "");
+        assertTrue(tint(crystal, open("Auction House")).isPresent());
+        game.warp("mini2B", "crimson_isle", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(lines(crystal).isEmpty());
+        assertTrue(tint(crystal, open("Auction House")).isPresent());
+        assertTrue(tint(item("ENCHANTED_BOOK", ""), open("Auction House")).isEmpty());
+    }
 }

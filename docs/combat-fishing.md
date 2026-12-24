@@ -1913,6 +1913,18 @@ Each timed row has an icon and a meter. The strongest in-range tier wins within 
 “Radiant covered by Plasmaflux” means Radiant takes over immediately if Plasmaflux ends or
 leaves range. An orb head alone shows a name.
 
+**Mana regeneration.** One line under the rows says what covers you now: "+125% mana regen". Alert Flare and
+Mana Flux give 50, Overflux 100, SOS Flare and Plasmaflux 125. Warning Flare, Radiant and the rest have none.
+The numbers are from the items' own lore as of patch 0.28 (NotEnoughUpdates-REPO `a8b83fa`, 2026-12-19); the
+community wiki has the same. The lore also says "Only one deployable buff applies", but not which. So two that agree
+are said once, and when an orb, a flare, an Umberella or a lantern differ the line reads "Up to +125% mana regen".
+
+**Where the reach ends** (`show_range`, off by default) draws a low fence, 12 blocks to each side of you, once you
+are within 8 blocks of the edge. It is blue while you are covered and red when you left your own and nothing as good
+took over. Only the deployable that counts gets one, never a covered one or somebody else's you walked away from.
+Your own shows its whole edge for five seconds after you place it. The reach is a ball around the stand, so the fence
+is where that ball ends at your feet: nearer than 40 blocks under a flare that hangs high. Blocks hide it.
+
 **Flares** (#1321) have no name and no timer. We know the three by the skin on their stand, worn or held;
 the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and reaches 40 blocks from its stand.
 
@@ -1923,9 +1935,13 @@ the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and rea
   warning before the end.
 - **Yours** is the one that appears within three seconds of your click with that flare. One click claims one
   flare; a neighbour's is mistaken for yours only when it appears between your click and your own flare.
-  Only your own counts for the reminder, shows as out of range and warns before the end (`warn_others` adds
+  Only your own counts for the reminder and warns before the end (`warn_others` adds
   the rest). An owner line would win, if Hypixel shows one.
 - Of two equal flares the row follows yours, then one with a known time, then the one that lasts longer.
+
+Only your own deployable shows a red "out of range" row, orbs as well as flares. The `placed` trigger fires for one
+that appears within 24 blocks once you have been there for three seconds, or right after your click with that item.
+What stands there when you arrive or warp in is no news.
 
 For everything else the card uses an owner line when available. Otherwise it guesses a placement is yours if first
 seen within four blocks and within two seconds of full time. For durations learned from tags,
@@ -1936,7 +1952,7 @@ Under `combat.deployables` in `/sbu settings`, adjust the following options.
 - `warn_seconds` defaults to 10 (0–60). A small line fires once. Set it to 0 to silence
   expiry alerts. `warn_title` and `warn_sound` make it louder and default off, as does `warn_others`.
 - `range_warning` defaults on. Leaving your active deployable for two seconds gives one line.
-  `show_covered` defaults on and controls overlap hints.
+  `show_covered` defaults on and controls overlap hints. `show_range` defaults off (see above).
 - `remind` defaults on. After your slayer boss appears, you enter a Mineshaft or your trophy
   total rises on Crimson Isle, the mod waits `remind_delay_seconds` (5 by default, 0–30).
   It suggests the last kind used in the most recently used missing category on this profile,
@@ -1950,7 +1966,9 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
 
 **Not verified yet.** Nobody has checked the three flare skins live with our mod. Also open: whether the
 effect is centred on the stand, whether a new flare removes the old one, from how far a stand stays in view, and
-whether the stand carries a visible name (then we would not read its head).
+whether the stand carries a visible name (then we would not read its head). The fence has not been compared with
+where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes disagree: the
+lore says one minute for every orb, the wiki 30 seconds for Radiant and Mana Flux, which is what we use.
 
 ### Ragnarock (#491, `combat.ragnarock`)
 
@@ -4094,6 +4112,9 @@ since it may be chance. Opening the Fairy Souls Guide, importing or a second fin
 the line. They last across warps, until 30 minutes after the last find or look at the guide. Turn `hunting_only`
 off to see them always.
 
+**A Hideyho search goes first.** While one runs on the [Safari](foraging.md#critter-safari-foragingsafari), marks and line of the souls are hidden, also with `hunting_only`
+off. They come back by themselves when it ends. The card stays, without the metres.
+
 Small outlines and distance labels mark the nearest missing souls. The line starts at your
 feet and visits the souls in a [round by walking distance](#which-place-a-guide-leads-to). Where no way is known it takes the closest
 first and shortens the remaining order in one pass. To the first soul it follows
@@ -4123,7 +4144,7 @@ Rules can read `world.fairy_souls_island_found`, `world.fairy_souls_island_total
 
 **Not verified yet.** No position was checked in the game by us. Record both chat lines including glyphs and colours, Guide island names
 (Golemforge or Gold Mine, Moonglade Marsh or Galatea) and first lore lines, orb visibility after a find and whether Glacite Tunnels counts towards
-Dwarven Mines. Use the optional World step of the guided playtest.
+Dwarven Mines. On the Safari, whether the change between a Hideyho search and the soul line reads well. Use the optional World step of the guided playtest.
 
 ## Enigma Souls (#382)
 
@@ -7197,14 +7218,26 @@ of the bundled list is read, shown or counted.
 
 ### Places that come with the mod
 
-`area_places.csv` has 878 names on fifteen islands (areas, 135 houses and caves, NPCs and chosen places), from the island graphs of
+`area_places.csv` has 904 names on seventeen islands (areas, 139 houses, caves and biomes, NPCs and chosen places), from the island graphs of
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, commit `cf1cf3a7`, notice beside the file).
 `python tools/world/build_areas.py <folder> <commit>` builds it again. Signs of one border within 48 blocks (24 for houses) are
 one entrance; mapper notes, landmarks, souls, eggs, mobs and ores are left out.
 
+**The Safari and Lotus Atoll (#1328)** have 11 and 15 names.
+
+- Lotus Atoll: Tewtil Tunnel, Lotus Eater's Cave and Lotus Highlands (the source has a small l), as in Skysoft's list of areas, which it
+  compares with the sidebar. The eleven NPCs and Ship Navigation.
+- The Safari's Forest, Haunted, Cavern and Icy Biome are kept like houses. No mod we know reads them from the sidebar: SkyHanni takes them from the graph.
+  If the sidebar names one, entering it ends the line; if not, the line ends at the entrance, and no entrance is set aside as wrong.
+- Also there: Safari Manager, Archie, Hunter Tobias, Birdwatcher Tim, Birdfeeder, Safari Essence Shop, and seven Safari Bells under one name. The line
+  goes to the nearest bell, also when you just rang it.
+- Left out: Hunter Dennis (the wiki lists three other places for him than the source), "Luigis Mansion 64", "Ritual" and "Gem Podiums" (the mapper's words),
+  Spawn, Your Ship and Island Guide, as on other islands.
+- Known ways lead to each of these places but Researcher Tay. He stands on a floating island that Researcher Kay throws you up to, so ask for Kay first.
+
 - **No position was checked live by us**, and there are more places than these. A point is where the mapper stood: beside an NPC, just inside an area.
   Seasonal NPCs are in the list all year.
-- Not included: the Crystal Hollows (differ per lobby), Lotus Atoll and the Safari (their names were not looked through yet; areas you visited there are learned as elsewhere),
+- Not included: the Crystal Hollows (differ per lobby),
   private islands, the Garden, and the Alpha network, whose map can be newer.
 
 ### What gets saved
@@ -7226,7 +7259,7 @@ the entrances you found wrong are remembered. Nothing is downloaded.
 
 Check sidebar lag at high Speed, launch pads crossing the jump threshold, unexpected sidebar
 names and vertically stacked areas in the Dwarven Mines. Try the Hub “Find an area” step. Bundled places: whether NPCs still stand
-there, whether area names match the sidebar, and whether three seconds are enough before an entrance is set aside.
+there, whether area names match the sidebar (on the Safari whether it names the biomes at all), and whether three seconds are enough before an entrance is set aside.
 Not done: names in the list cannot be clicked (features have no chat line that runs a local command), an inventory
 list or HUD card, world border labels and sharing.
 

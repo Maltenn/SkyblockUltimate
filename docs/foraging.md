@@ -1408,7 +1408,8 @@ A line leads to the next place along [known ways](combat-fishing.md#walked-paths
 visited in walking order. Marks, beam, line and card follow that one choice. It is worked out again only when you check a
 place out of turn or go somewhere else. Where no known way leads to any place, or with `world.walked_paths` off, there is
 no line: the nearest place comes first, then a short round over the others that counts climbing double. The line hides
-while a line set by hand (`/sbu area`) or a Fairy Soul hunt leads you; the marks stay.
+while a line set by hand (`/sbu area`) leads you; the marks stay. A [Fairy Soul hunt](combat-fishing.md#fairy-souls-worldfairy_souls)
+hides its own marks and line until the search is over.
 Only the next place has a beam and “Next Hideyho spot”.
 When every place is checked off, only the timer stays.
 Walking within six blocks checks one off unless Hideyho is within ten blocks of it. So does standing where the way ends,

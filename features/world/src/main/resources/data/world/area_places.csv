@@ -2,9 +2,9 @@
 # commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).
 # Built by tools/world/build_areas.py. Not checked live by us, and there are more places than these.
 # Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.
-# Signs of one border are one entrance; notes, colour codes and one typing error are gone. Where the mapper stood, at
+# Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at
 # foot height: beside an NPC, just inside an area.
-# Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (names not looked through yet).
+# The Safari's biomes are insides: whether the sidebar names them is not known. Left out: Crystal Hollows (differs per lobby).
 island,kind,name,places
 hub,area,Coal Mine,-56 71 -127;-41 72 -198;-9 74 -126;26 79 -181
 hub,area,Combat Settlement,-44 69 -84
@@ -884,3 +884,29 @@ dungeon_hub,npc,Malik,-49 119 9
 dungeon_hub,npc,Mort,-61 122 0
 dungeon_hub,npc,Ophelia,-49 119 -9
 dungeon_hub,npc,Vulcan,-46 121 -27
+safari,inside,Cavern Biome,-115 68 -17;-110 90 8;-98 91 8;-73 65 24;-64 93 68;-39 66 58
+safari,inside,Forest Biome,-61 94 61;-35 67 58;-27 66 23;3 88 -2;21 80 1
+safari,inside,Haunted Biome,-51 67 -59;-47 96 -56;-44 98 -69;-24 66 -26;-7 90 -4;11 85 -2;30 82 -4;48 55 -4
+safari,inside,Icy Biome,-125 87 -1;-115 68 -19;-90 90 3;-74 65 -24;-51 69 -66;-50 93 -56
+safari,npc,Archie,-37 65 2
+safari,npc,Birdwatcher Tim,7 88 46
+safari,npc,Hunter Tobias,-50 66 2
+safari,npc,Safari Manager,-52 68 21
+safari,place,Birdfeeder,-2 89 44
+safari,place,Safari Bell,-96 46 -57;-90 109 16;-68 66 -43;-50 81 0;-30 125 59;-4 95 -42;47 55 -7
+safari,place,Safari Essence Shop,-38 65 2
+lotus_atoll,area,Lotus Eater's Cave,70 70 -3
+lotus_atoll,area,Lotus Highlands,25 111 -56
+lotus_atoll,area,Tewtil Tunnel,67 74 25;72 65 -23
+lotus_atoll,npc,Captain Baha,-27 73 2
+lotus_atoll,npc,Researcher Betty,-13 71 3
+lotus_atoll,npc,Researcher Gilbert,-24 73 4
+lotus_atoll,npc,Researcher Jessica,75 64 -12
+lotus_atoll,npc,Researcher Kay,22 83 -51
+lotus_atoll,npc,Researcher Lily,26 66 14
+lotus_atoll,npc,Researcher Ribery,-13 71 -7
+lotus_atoll,npc,Researcher Tay,26 141 -62
+lotus_atoll,npc,Researcher Timmy,10 75 30
+lotus_atoll,npc,Researcher Tina,42 70 29
+lotus_atoll,npc,The Lotus Eater,99 68 -7
+lotus_atoll,place,Ship Navigation,-25 73 0

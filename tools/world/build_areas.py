@@ -2,8 +2,7 @@
 
 python tools/world/build_areas.py <SkyHanni-REPO folder> <its commit>
 
-Same input, same bytes. The islands and their files are those of build_ways.py, so there is a known way to nearly every place,
-without those in LATER.
+Same input, same bytes. The islands and their files are those of build_ways.py, so there is a known way to nearly every place.
 """
 import heapq
 import json
@@ -15,8 +14,10 @@ from pathlib import Path
 from build_ways import GRAPHS, ISLANDS, REPO
 
 OUT = Path(__file__).resolve().parents[2] / "features/world/src/main/resources/data/world/area_places.csv"
-# They have ways, but their names were not looked through yet.
-LATER = ("lotus_atoll", "safari")
+# Files whose area names no mod reads from the sidebar (SkyHanni takes the Safari's biomes from the graph, Skysoft's list of
+# sidebar areas has none there). As insides they still end a line when the sidebar does say them, and a sidebar that does
+# not is no reason to take an entrance for a wrong one.
+UNPROVEN = ("SAFARI",)
 # Two places of one name this close together count as one: borders are marked every few blocks, a counter twice.
 SAME = {"area": 48, "inside": 24, "npc": 16, "place": 24}
 # Marked as an NPC, but no one to talk to. None: a note of the mapper, or a name that belongs to an area.
@@ -24,6 +25,8 @@ NOT_NPCS = {
     "Auction House (Mage)": "place", "Bank (Barbarian)": "place", "Bank (Mage)": "place", "Bazaar": "place",
     "Bazaar (Barbarian)": "place", "Bazaar (Mage)": "place", "Forest Essence Shop": "place",
     "Murkwater Loch": None, "Salvage Old Attributes": None, "Rail System": None, "Discord": None,
+    # A shop hunter of the Safari. The wiki saw him at three other places there, so one mark would often be a wrong one.
+    "Hunter Dennis": None,
 }
 # Points of interest that a player would type, with the name to use. The others are landmarks, notes, seasonal or have a feature of their own.
 PLACES = {
@@ -41,6 +44,9 @@ PLACES = {
             "Hoppity House": None, "Lighthouse": None, "Rift": "Rift Portal", "Runic Pedestal": None,
             "Sea Creature Guide": None, "Souvenir Shop": None, "The Hex": None, "Town Hall": None,
             "Traveling Zoo": None, "Vault": None, "Witches Stew": None},
+    "LOTUS_ATOLL": {"Ship Navigation": None},
+    # Not "Luigis Mansion 64" (a joke), "Ritual" and "Gem Podiums" (the mapper's words). The bells have a tag of their own.
+    "SAFARI": {"Birdfeeder": None, "Safari Bell": None, "Safari Essence Shop": None},
     "THE_END": {"Arrow Shop": None, "Draconic Altar": None, "End Shop": None, "End Spire": None, "Ender Altar": None},
     "THE_FARMING_ISLANDS": {"Crop Analyzer": None, "Hidden Laboratory": None, "Jon's House": None},
     "THE_PARK": {"The Harp": None},
@@ -109,7 +115,7 @@ def convert(file, nodes):
             kind = "area" if "area" in tags else "inside"
         elif "npc" in tags or text.startswith(LIFT):
             kind = NOT_NPCS.get(text, "npc")
-        elif "poi" in tags and text in PLACES.get(file, {}):
+        elif {"poi", "safari_bell"} & tags and text in PLACES.get(file, {}):
             kind = "place"
             wanted.pop(text, None)
             text = PLACES[file][text] or text
@@ -124,14 +130,14 @@ def convert(file, nodes):
             continue
         if kind in ("area", "inside"):
             keys = [k for k in keys if door(nodes, links, k)] or keys
+        if file in UNPROVEN and kind == "area":
+            kind = "inside"
         yield kind, text, merge([feet(nodes[k]) for k in keys], SAME[kind])
 
 
 def main(folder, commit):
     rows = []
     for island, files in ISLANDS.items():
-        if island in LATER:
-            continue
         here = {}
         for file in files:
             nodes = json.loads((Path(folder) / GRAPHS / f"{file}.json").read_text(encoding="utf-8"))
@@ -146,9 +152,9 @@ def main(folder, commit):
             f"commit {commit}, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).",
             "Built by tools/world/build_areas.py. Not checked live by us, and there are more places than these.",
             "Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.",
-            "Signs of one border are one entrance; notes, colour codes and one typing error are gone. Where the mapper stood, at",
+            "Signs of one border are one entrance; notes, colour codes and typing errors are gone. Where the mapper stood, at",
             "foot height: beside an NPC, just inside an area.",
-            "Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (names not looked through yet)."]
+            "The Safari's biomes are insides: whether the sidebar names them is not known. Left out: Crystal Hollows (differs per lobby)."]
     OUT.write_text("\n".join([*(f"# {line}" for line in head), "island,kind,name,places", *rows]) + "\n",
                    encoding="utf-8", newline="\n")
     print(len(rows), OUT.stat().st_size)

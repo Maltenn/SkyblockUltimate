@@ -1,12 +1,15 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class CatalogItemUpgradesTest {
@@ -118,5 +121,80 @@ class CatalogItemUpgradesTest {
         assertEquals(false, b.recombobulatable().orElseThrow());
         assertTrue(service.facts("C").orElseThrow().tier().isEmpty());
         assertTrue(service.facts("D").isEmpty());
+    }
+
+    /** Entries of Hypixel's list on 2026-12-24, shortened to the fields read here. */
+    static final String FLAGS = """
+            {"success":true,"items":[
+              {"material":"PRISMARINE_CRYSTALS","can_auction":false,"name":"Prismapump","id":"PRISMAPUMP"},
+              {"material":"COOKIE","can_auction":false,"can_trade":false,"name":"Booster Cookie","id":"BOOSTER_COOKIE"},
+              {"material":"ENCHANTED_BOOK","can_auction":false,"name":"Enchanted Book","id":"ENCHANTED_BOOK"},
+              {"material":"PRISMARINE_SHARD","can_auction":false,"name":"Attribute Shard","id":"ATTRIBUTE_SHARD"},
+              {"material":"NETHER_STAR","can_auction":true,"can_trade":true,"name":"Shuriken","id":"FAKE_SHURIKEN"},
+              {"material":"SKULL_ITEM","soulbound":"SOLO","can_auction":false,"can_trade":false,
+               "category":"ACCESSORY","name":"Cat Talisman","id":"CAT_TALISMAN"},
+              {"material":"CHAINMAIL_HELMET","name":"Netherite Helmet","category":"HELMET","tier":"EPIC",
+               "soulbound":"COOP","salvage":{"item_id":"FIRE_SOUL","amount":12},"id":"NETHERITE_HELMET"},
+              {"material":"SKULL_ITEM","category":"HELMET","salvageable_from_recipe":true,"id":"MAGMA_LORD_HELMET"},
+              {"material":"FISHING_ROD","category":"FISHING_ROD","rarity_salvageable":true,"id":"WINTER_ROD"},
+              {"material":"SKULL_ITEM","category":"HELMET","rarity_salvageable":false,"id":"GOLD_THORN_HEAD"},
+              {"material":"IRON_INGOT","name":"Iron Ingot","id":"IRON_INGOT"}]}
+            """;
+
+    private static CatalogItemUpgrades read(String json) throws Exception {
+        var catalog = ItemCatalog.parse(json.getBytes(StandardCharsets.UTF_8));
+        return new CatalogItemUpgrades(() -> catalog);
+    }
+
+    @Test
+    void whatTheListAllowsAndWhatItLeavesOpen() throws Exception {
+        var list = read(FLAGS);
+        assertEquals(0, list.catalog().get().skipped());
+        assertEquals(Optional.of(false), list.auctionable("prismapump"));
+        assertEquals(Optional.empty(), list.tradeable("PRISMAPUMP"));
+        assertEquals(Optional.of(false), list.tradeable("BOOSTER_COOKIE"));
+        assertEquals(Optional.of(true), list.auctionable("FAKE_SHURIKEN"));
+        assertEquals(Optional.of(true), list.tradeable("FAKE_SHURIKEN"));
+        assertEquals(Optional.of(ItemUpgrades.Binding.SOLO), list.soulbound("CAT_TALISMAN"));
+        assertEquals(Optional.of(false), list.auctionable("CAT_TALISMAN"));
+        assertEquals(Optional.of(ItemUpgrades.Binding.COOP), list.soulbound("NETHERITE_HELMET"));
+        assertEquals(List.of(gems("FIRE_SOUL", 12)), list.salvages("NETHERITE_HELMET"));
+        for (String id : List.of("NETHERITE_HELMET", "MAGMA_LORD_HELMET", "WINTER_ROD")) {
+            assertTrue(list.salvageable(id), id);
+        }
+        assertTrue(list.salvages("WINTER_ROD").isEmpty(), "it does not say what that gives");
+        for (String id : List.of("GOLD_THORN_HEAD", "IRON_INGOT", "NOT_LISTED")) {
+            assertFalse(list.salvageable(id), id);
+            assertEquals(Optional.empty(), list.auctionable(id));
+            assertEquals(Optional.empty(), list.tradeable(id));
+            assertEquals(Optional.empty(), list.soulbound(id));
+        }
+    }
+
+    @Test
+    void malformedFlagsStayUnknownAndKeepTheItem() throws Exception {
+        var list = read("""
+                {"items":[
+                  {"id":"A","material":"STONE","can_auction":"false","can_trade":0,"soulbound":"GUILD",
+                   "salvageable_from_recipe":"true","rarity_salvageable":1,"salvages":[],"salvage":{}},
+                  {"id":"B","material":"STONE","can_auction":null,"can_trade":[false],"soulbound":true,
+                   "salvageable_from_recipe":null,"rarity_salvageable":{},"salvages":"x","salvage":"FIRE_SOUL"},
+                  {"id":"C","material":"STONE","can_auction":false,"soulbound":{},
+                   "salvage":{"item_id":"FIRE_SOUL","amount":1.5}},
+                  {"id":"D","material":"STONE","salvages":[{"type":"SOMETHING_NEW","amount":3}]}]}
+                """);
+        assertEquals(4, list.catalog().get().size());
+        for (String id : List.of("A", "B")) {
+            assertEquals(Optional.empty(), list.auctionable(id), id);
+            assertEquals(Optional.empty(), list.tradeable(id), id);
+            assertEquals(Optional.empty(), list.soulbound(id), id);
+            assertFalse(list.salvageable(id), id);
+        }
+        assertEquals(Optional.of(false), list.auctionable("C"));
+        // Returns nobody can read still prove that it can be salvaged.
+        for (String id : List.of("C", "D")) {
+            assertTrue(list.salvageable(id), id);
+            assertTrue(list.salvages(id).isEmpty(), id);
+        }
     }
 }

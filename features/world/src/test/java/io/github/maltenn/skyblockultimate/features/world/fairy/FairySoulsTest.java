@@ -352,6 +352,65 @@ class FairySoulsTest {
         assertEquals(List.of(), game.said());
     }
 
+    private void hideyho(io.github.maltenn.skyblockultimate.api.value.ValuePublisher<Boolean> search, boolean on) {
+        search.set(on);
+        assertEquals(on, shapes().isEmpty(), "at once, not a second later");
+        game.ticks(20);
+        assertEquals(on, shapes().isEmpty());
+    }
+
+    /** The search is of the foraging module, so its value is played here. {@code SafariWaysTest} has the other half. */
+    @Test void theHuntWaitsForAHideyhoSearch() {
+        boot(FairySoulData.bundled());
+        guide(Map.of("Critter Safari", "0/4"));
+        feet = new Vec3(-49.5, 68, 22.5);
+        realWarp("safari");
+        game.ticks(20);
+        var alone = shapes();
+        var next = values.get(NEXT);
+        assertFalse(alone.isEmpty());
+        // The hunt first, then the search, and the other way round.
+        try (var search = values.publish(HIDEYHO)) {
+            hideyho(search, false);
+            hideyho(search, true);
+            assertEquals("0/4", card().progress());
+            assertNull(card().distance(), "no metres to a place nothing leads to");
+            assertTrue(values.get(DISTANCE).isPresent(), "the hunt goes on, so Floor Drops keep waiting");
+            for (int i = 0; i < 60; i++) {
+                feet = feet.add(i < 30 ? .5 : -.5, 0, 0);
+                game.ticks(10);
+                assertTrue(shapes().isEmpty(), "never both");
+            }
+            hideyho(search, false);
+            assertEquals(alone, shapes(), "as before the search");
+            assertEquals(next, values.get(NEXT));
+            now = SoulHunt.LASTS;
+            game.ticks(20);
+            assertTrue(shapes().isEmpty());
+            search.set(true);
+            guide(Map.of("Critter Safari", "0/4"));
+            game.ticks(20);
+            assertTrue(shapes().isEmpty(), "a hunt that starts during a search");
+            hideyho(search, false);
+            hideyho(search, true);
+        }
+        // A search ends with its island, and its value goes too.
+        assertFalse(shapes().isEmpty());
+        realWarp("hub");
+        realWarp("safari");
+        game.ticks(20);
+        assertEquals(alone, shapes());
+        try (var search = values.publish(HIDEYHO)) {
+            always();
+            hideyho(search, true);
+            now += SoulHunt.LASTS;
+            game.ticks(20);
+            assertTrue(shapes().isEmpty(), "also with marks that never rest");
+            hideyho(search, false);
+        }
+        assertEquals(List.of(), game.said());
+    }
+
     /** The limit of docs/own-cost.md, with 120 made-up places and a player who never stands still. */
     @Test void walkingStaysCheap() {
         var places = new ArrayList<FairySoulData.Pos>();

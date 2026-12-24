@@ -20,6 +20,27 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     }
 
     @Override
+    public boolean salvageable(String id) {
+        return catalog.get().flag(id, ItemCatalog.SALVAGEABLE);
+    }
+
+    @Override
+    public Optional<Boolean> auctionable(String id) {
+        return catalog.get().answer(id, ItemCatalog.AUCTION_YES, ItemCatalog.AUCTION_NO);
+    }
+
+    @Override
+    public Optional<Boolean> tradeable(String id) {
+        return catalog.get().answer(id, ItemCatalog.TRADE_YES, ItemCatalog.TRADE_NO);
+    }
+
+    @Override
+    public Optional<Binding> soulbound(String id) {
+        return catalog.get().flag(id, ItemCatalog.SOLO) ? Optional.of(Binding.SOLO)
+                : catalog.get().flag(id, ItemCatalog.COOP) ? Optional.of(Binding.COOP) : Optional.empty();
+    }
+
+    @Override
     public OptionalInt defaultColor(String id) {
         return catalog.get().appearance(id).map(ItemAppearance::dyeColor).orElseGet(OptionalInt::empty);
     }

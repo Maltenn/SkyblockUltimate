@@ -2,7 +2,8 @@
 # From tools/recipes/build_menu_focus.py: SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO,
 # constants/HideNotClickableItems.json, commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9,
 # MIT, Copyright (c) 2022 hannibal2, text in menu_focus.LICENSE.txt.
-# Changed: SkyBlock ids in place of display names, four pieces for each armor name, hide_npc_sell left out.
+# Changed: SkyBlock ids in place of display names, four pieces for each armor name, hide_npc_sell left out,
+# and no Personal Deletors for auctions, where they are on sale (2026-12-24).
 # Not checked in the game by us, and items are missing.
 # menu	id
 storage	BASKET_OF_SEEDS
@@ -25,10 +26,6 @@ auction	CHEETAH_TALISMAN
 auction	INFINIDIRT_WAND
 auction	LYNX_TALISMAN
 auction	NETHER_WART_POUCH
-auction	PERSONAL_DELETOR_4000
-auction	PERSONAL_DELETOR_5000
-auction	PERSONAL_DELETOR_6000
-auction	PERSONAL_DELETOR_7000
 auction	PRISMAPUMP
 salvage	ARACHNE_BELT
 salvage	ARACHNE_BOOTS

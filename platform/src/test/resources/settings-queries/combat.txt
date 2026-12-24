@@ -45,6 +45,9 @@ flare running out > combat.deployables
 sos flare time left > combat.deployables
 power orb time left > combat.deployables
 umberella > combat.deployables
+flare range circle > combat.deployables
+power orb radius > combat.deployables
+flare mana regen > combat.deployables
 dojo helper > combat.dojo
 test of mastery bow timing > combat.dojo
 dojo discipline which sword > combat.dojo

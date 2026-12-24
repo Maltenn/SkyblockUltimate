@@ -281,4 +281,12 @@ class AuctionSearchTest {
         assertEquals(List.of("Hyperion"), labels(choices("", "^^^^", "", "Enter query")));
         assertEquals("Hyperion", sign("").orElseThrow().replacement().orElseThrow());
     }
+
+    @Test
+    void theAuctionSignLeavesOutWhatHypixelNeverAuctions() {
+        var names = new io.github.maltenn.skyblockultimate.testkit.FixedPrices().name("AMBER_CRYSTAL", "Amber Crystal")
+                .name("ENCHANTED_BOOK", "Enchanted Book").name("CRYSTAL_HELMET", "Crystal Helmet");
+        var list = MenuFocusRulesTest.list();
+        assertEquals(List.of("Crystal Helmet", "Enchanted Book"), SearchNames.of(SearchPlace.AUCTION, names, list).all());
+    }
 }

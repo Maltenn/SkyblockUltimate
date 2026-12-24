@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
@@ -31,6 +32,8 @@ import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.combat.DeployableScan.Seen;
 import java.time.Duration;
 import java.time.Instant;
@@ -55,6 +58,7 @@ public final class Deployables implements Feature {
     public static final Setting<Boolean> REMIND = Setting.toggle("combat.deployables.remind", true);
     public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30).more();
     public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true).more();
+    public static final Setting<Boolean> SHOW_RANGE = Setting.toggle("combat.deployables.show_range", false);
 
     public static final ValueKey<String> ACTIVE = ValueKey.of("deployable.active", String.class);
     public static final ValueKey<String> ORB = ValueKey.of("deployable.orb", String.class);
@@ -71,6 +75,7 @@ public final class Deployables implements Feature {
     private static final Id TROPHY = Id.of("fishing.trophy_total");
     private static final ValueKey<Card> CARD = ValueKey.of("deployable.card", Card.class);
     private static final List<String> CATEGORIES = List.of("orb", "flare", "umberella", "lantern", "black_hole");
+    private static final Duration WHOLE_EDGE = Duration.ofSeconds(5);
 
     private final Map<Integer, Instance> instances = new LinkedHashMap<>();
     private final Map<DeployableKind, Long> durations = new EnumMap<>(DeployableKind.class);
@@ -78,6 +83,7 @@ public final class Deployables implements Feature {
     private final Map<String, Instant> reminded = new HashMap<>();
     private final LaunchWatch launches = new LaunchWatch();
     private Mobs mobs;
+    private PlayerPosition position;
     private DeployableScan scan;
     private SkyblockState state;
     private InstantSource clock;
@@ -99,11 +105,17 @@ public final class Deployables implements Feature {
     private ValuePublisher<Long> lanternSeconds;
     private ValuePublisher<Long> soonestSeconds;
     private ValuePublisher<String> outOfRange;
+    private FeatureContext context;
+    private RangeEdge edge;
+    private List<RangeEdge.Reach> reaches = List.of();
+    private Subscription edgeTask;
 
     @Override
     public void activate(FeatureContext context) {
+        this.context = context;
         mobs = context.service(Mobs.class);
         context.own(mobs.need());
+        position = context.service(PlayerPosition.class);
         state = context.service(SkyblockState.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(TRACKER);
@@ -122,6 +134,9 @@ public final class Deployables implements Feature {
         lanternSeconds = context.own(values.publish(LANTERN_SECONDS));
         soonestSeconds = context.own(values.publish(SOONEST_SECONDS));
         outOfRange = context.own(values.publish(OUT_OF_RANGE));
+        edge = new RangeEdge(context.own(context.service(WorldShapes.class).add(List.of())));
+        context.own((Subscription) () -> showEdges(List.of()));
+        context.own(settings.onChange(SHOW_RANGE, on -> refresh(clock.instant())));
         context.on(MobsUpdated.class, this::read);
         context.on(ItemUsed.class, use -> launches.used(use.item().id(), clock.instant()));
         context.on(GameContextChanged.class, event -> {
@@ -152,7 +167,7 @@ public final class Deployables implements Feature {
                 .preview(ACTIVE, "Plasmaflux 42s · SOS Flare 2m 10s")
                 .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.ACCENT),
                         new Row(DeployableKind.SOS, "2m 10s", 130f / 180, Tone.NEUTRAL)),
-                        List.of("Radiant covered by Plasmaflux"))).build()));
+                        "+125% mana regen", List.of("Radiant covered by Plasmaflux"))).build()));
     }
 
     private void reset() {
@@ -202,8 +217,8 @@ public final class Deployables implements Feature {
             if (instance == null || instance.kind != kind) {
                 instance = new Instance(seen, now, self);
                 instances.put(seen.id(), instance);
-                // One that was already burning is no news, also when a warp shows it again.
-                if (instance.seconds(now) != 0 && !instance.estimated) {
+                // One that was already there is no news, also when a warp shows it again.
+                if (instance.seconds(now) != 0 && instance.fresh) {
                     instance.announce("placed", instance.seconds(now));
                 }
             } else {
@@ -238,6 +253,9 @@ public final class Deployables implements Feature {
         final boolean appearedNear;
         /** A flare that burned before we saw it: {@link #end} is the latest it can end. */
         final boolean estimated;
+        /** Placed while we were here, not one we walked or warped up to. */
+        final boolean fresh;
+        final Instant since;
         boolean learned;
         boolean identified;
         boolean own;
@@ -253,14 +271,18 @@ public final class Deployables implements Feature {
         Instance(Seen first, Instant now, String self) {
             kind = first.kind();
             appearedNear = first.distance() <= 4;
+            since = now;
+            boolean clicked = launches.claim(kind, first.distance(), now);
             if (kind.flare()) {
                 // A neighbour's launch looks the same as yours, so only your own click makes it yours.
-                own = launches.claim(kind, first.distance(), now);
+                own = clicked;
                 identified = true;
                 estimated = !own && (first.estimated()
                         || !launches.saw(first.end().minusSeconds(kind.duration), first.distance()));
+                fresh = !estimated;
             } else {
                 estimated = false;
+                fresh = clicked || launches.saw(now, first.distance());
             }
             observe(first, now, self);
             expired = seconds(now) == 0;
@@ -391,8 +413,8 @@ public final class Deployables implements Feature {
                 if (instance.own && instance.outside != null) {
                     outside = instance.kind.label;
                 }
-                // A flare burns for minutes: somebody else's is no news once you have walked away.
-                if (instance.own || !instance.kind.flare()) {
+                // Somebody else's is not yours to act on once you have walked away.
+                if (instance.own) {
                     rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
                 }
             } else if (!instance.selected && settings.get(SHOW_COVERED)) {
@@ -409,7 +431,8 @@ public final class Deployables implements Feature {
         set(soonestSeconds, soonest == Long.MAX_VALUE ? null : soonest);
         set(outOfRange, outside);
         set(active, winners.isEmpty() ? null : summary.toString());
-        set(card, rows.isEmpty() ? null : new Card(List.copyOf(rows), List.copyOf(hints)));
+        set(card, rows.isEmpty() ? null : new Card(List.copyOf(rows), mana(winners), List.copyOf(hints)));
+        showEdges(settings.get(SHOW_RANGE) ? reaches(winners, now) : List.of());
         pending.entrySet().removeIf(entry -> {
             if (now.isBefore(entry.getValue())) {
                 return false;
@@ -417,6 +440,52 @@ public final class Deployables implements Feature {
             remind(entry.getKey(), winners, now);
             return true;
         });
+    }
+
+    /**
+     * The mana regeneration you get here. Only one deployable's buff applies, and nothing we know says which one
+     * wins between an orb, a flare and the rest: when they differ, the highest is only the most it can be.
+     */
+    private static String mana(Map<String, Instance> winners) {
+        int most = 0;
+        int least = Integer.MAX_VALUE;
+        for (var winner : winners.values()) {
+            if (winner.kind != DeployableKind.BLACK_HOLE) {
+                most = Math.max(most, winner.kind.mana);
+                least = Math.min(least, winner.kind.mana);
+            }
+        }
+        return most == 0 ? "" : (least < most ? "Up to +" : "+") + most + "% mana regen";
+    }
+
+    /** What covers you, and your own that you left when nothing as good took over. */
+    private List<RangeEdge.Reach> reaches(Map<String, Instance> winners, Instant now) {
+        var result = new ArrayList<RangeEdge.Reach>();
+        for (Instance instance : instances.values()) {
+            var winner = winners.get(instance.kind.category);
+            boolean left = instance.own && !instance.expired && !instance.seen.inRange()
+                    && (winner == null || winner.kind.tier < instance.kind.tier);
+            if (instance == winner || left) {
+                result.add(new RangeEdge.Reach(instance.seen.position(), instance.kind.range, !left,
+                        instance.own && instance.fresh && now.isBefore(instance.since.plus(WHOLE_EDGE))));
+            }
+        }
+        return result;
+    }
+
+    /** Follows the player only while there is an edge to show. */
+    private void showEdges(List<RangeEdge.Reach> next) {
+        reaches = next;
+        if (next.isEmpty()) {
+            if (edgeTask != null) {
+                edgeTask.close();
+                edgeTask = null;
+                edge.clear();
+            }
+        } else if (edgeTask == null) {
+            edgeTask = context.scheduler().every(2, () ->
+                    position.feet().or(mobs::player).ifPresent(feet -> edge.draw(reaches, feet)));
+        }
     }
 
     /** Of two equal flares the row follows yours, then the one whose time is known, then the one that lasts. */
@@ -484,7 +553,7 @@ public final class Deployables implements Feature {
 
     private record Row(DeployableKind kind, String time, float fraction, Tone tone) {}
 
-    private record Card(List<Row> rows, List<String> hints) {
+    private record Card(List<Row> rows, String mana, List<String> hints) {
         Element render() {
             List<Element> elements = new ArrayList<>();
             for (var row : rows) {
@@ -492,6 +561,9 @@ public final class Deployables implements Feature {
                 if (row.fraction >= 0) {
                     elements.add(Ui.meter(row.fraction, row.tone));
                 }
+            }
+            if (!mana.isEmpty()) {
+                elements.add(Ui.hint(mana));
             }
             hints.forEach(hint -> elements.add(Ui.hint(hint)));
             return Ui.card("Deployables", elements.toArray(Element[]::new));

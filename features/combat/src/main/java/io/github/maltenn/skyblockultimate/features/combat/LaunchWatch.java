@@ -7,8 +7,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Tells a flare that was launched here from one that was already burning. The client counts a stand's age
- * from when it first shows it, so a flare walked or warped up to also looks brand new.
+ * Tells a deployable that was placed here from one that was already there. The client counts a stand's age
+ * from when it first shows it, so one walked or warped up to also looks brand new.
  */
 final class LaunchWatch {
     /** Stands come into view near the 48 blocks we read; one that appears this close was launched. */
@@ -31,14 +31,14 @@ final class LaunchWatch {
     }
 
     void used(String item, Instant now) {
-        for (var kind : HeadSkins.FLARES.values()) {
+        for (var kind : DeployableKind.values()) {
             if (kind.item.equals(item)) {
                 used.put(kind, now);
             }
         }
     }
 
-    /** Whether this new flare is the one the player just launched. One click claims one flare. */
+    /** Whether this new one is what the player just placed. One click claims one. */
     boolean claim(DeployableKind kind, double distance, Instant now) {
         Instant click = used.get(kind);
         if (click == null || distance > NEAR || now.isAfter(click.plus(FLIGHT))) {
