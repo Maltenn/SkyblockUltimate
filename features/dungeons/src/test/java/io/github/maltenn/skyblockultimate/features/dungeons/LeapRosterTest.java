@@ -96,12 +96,12 @@ class LeapRosterTest {
 
     @Test
     void theTeamsKeyLeavesItsHolderWhenSomebodyElseOpensTheDoor() {
-        roster.key("Bob", "Wither");
+        roster.key("Bob", "Wither", 0);
         roster.witherUsed("Sam");
         assertEquals(0, bob().witherKeys());
-        roster.key("Bob", "Wither");
-        roster.key("Zed", "Wither");
-        // Nobody can tell whose key went, so both stay.
+        roster.key("Zed", "Wither", 0);
+        roster.key("Bob", "Wither", 0);
+        // Of several holders the one who found theirs first gives it.
         roster.witherUsed("Sam");
         assertEquals(1, bob().witherKeys());
     }
