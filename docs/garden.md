@@ -1442,6 +1442,28 @@ putting it away. Thin allows the first shot and one every three seconds. Hoe lev
 only the matching portal pitch. Both sound signatures still need a live check. Use the optional
 **Mantid and tool sounds** Garden playtest step.
 
+## Farming tool level (`garden.tool_level`)
+
+Add **Tool level** in `/sbu hud` (it starts hidden). While you hold a levelled farming tool it shows the level, the time to the
+next one, the XP into this level and a bar. The time comes from this tool's own gains over the last minute: it needs
+20 seconds of farming, and goes away after a 10 second pause, a tool swap or a level-up.
+
+A tool that has the XP for its next level but did not level is **stuck**. The card then says what it needs: a better version
+of the tool below level 40, an Overclocker 3000 from 40 on, with its price (not on profiles that cannot trade). One small
+line says so when it happens while you farm, two seconds after the level is full. A tool that was already stuck when you took it
+in hand, landed or changed profile is no news. Under `garden.tool_level`, `alert` starts on and `sound` off.
+
+At level 50 the XP leads to a Tool Exp Capsule, 200,000 each. **Capsules seen** counts drops per tool and profile from when
+the mod first saw one; earlier ones are unknown. A line that comes just after a swap still counts for the tool before.
+
+- **Item data:** `levelable_lvl` and `levelable_exp` (XP within the level) of the held item, the fields SkyHanni reads. No tooltip text.
+- **XP table:** `data/garden/tool_levels.csv`, from SkyHanni-REPO `constants/Garden.json` (MIT, commit in the file).
+- **Chat:** `chat.garden.tool_capsule`. [Values and triggers](customization.md#garden-tool-values).
+
+**Not verified yet:** that `levelable_exp` restarts at each level, what it does at level 50 and while stuck (above 200,000 at level
+50 we show no time), that every overclock is asked for from exactly level 40, the capsule line live, and where the Overclocker
+is sold (we ask the Bazaar, then the lowest BIN).
+
 ## Vacuum bag (garden.vacuum)
 
 The Vacuum card pairs your vacuum's lore with the Pests widget's Bonus line.

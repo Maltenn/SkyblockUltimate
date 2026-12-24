@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 final class SoulCatalog {
+    private static final Set<String> SOURCES = Set.of("WIKI", "RECORDED", "SKYHANNI_REPO");
     static final Result BUNDLED = load();
     enum Source { BUNDLED, IMPORTED, LEARNED }
     record Result(List<Soul> souls, int skipped) {}
@@ -32,22 +33,31 @@ final class SoulCatalog {
         String encode() { return x + "," + y + "," + z; }
     }
 
-    record Soul(String zone, String name, Optional<Pos> pos, Source source) {
+    /** @param key the same for one soul in the Rift Guide, our list and an import, however each writes it */
+    record Soul(String zone, String name, Optional<Pos> pos, Source source, String key) {
+        Soul(String zone, String name, Optional<Pos> pos, Source source) {
+            this(clean(zone), clean(name), pos, source, key(clean(zone), clean(name)));
+        }
+
         Soul {
-            zone = clean(zone);
-            name = clean(name);
             if (name.isEmpty() && (source != Source.LEARNED || pos.isEmpty()))
                 throw new IllegalArgumentException("Missing name");
+        }
+
+        static String key(String zone, String name) {
+            return GuideBook.fold(zone) + "|" + GuideBook.fold(stem(name)).replace('’', '\'');
         }
 
         double distance(Vec3 feet) { return pos.orElseThrow().center().distanceTo(feet); }
 
         String label() {
             String text = name.isEmpty() ? (zone.isEmpty() ? "Soul" : "Soul near " + zone)
-                    : name.replaceFirst("(?i)(?: Soul)+$", "") + " Soul";
-            return text.length() <= 32 ? text : text.substring(0, 31) + "…";
+                    : stem(name) + " Soul";
+            return text.length() <= 31 ? text : text.substring(0, 30) + "…";
         }
     }
+
+    private static String stem(String name) { return name.replaceFirst("(?i)(?: Soul)+$", ""); }
 
     static String clean(String text) {
         String value = text.replaceAll("§.", "").replaceAll("^[\\s✔✓✖✗✘]+|[\\s✔✓✖✗✘]+$", "");
@@ -75,7 +85,7 @@ final class SoulCatalog {
             try {
                 if (csv) {
                     String[] p = split(line, ",", 7);
-                    if (!Set.of("WIKI", "RECORDED").contains(p[5])) throw new IllegalArgumentException();
+                    if (!SOURCES.contains(p[5])) throw new IllegalArgumentException();
                     String xyz = String.join(",", p[2], p[3], p[4]);
                     souls.add(new Soul(p[0], p[1], xyz.equals(",,") ? Optional.empty() : Optional.of(Pos.parse(xyz)),
                             Source.BUNDLED));

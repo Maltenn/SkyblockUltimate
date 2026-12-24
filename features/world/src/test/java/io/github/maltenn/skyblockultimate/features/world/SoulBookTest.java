@@ -18,12 +18,12 @@ class SoulBookTest {
         var bundled = SoulCatalog.csv("Z,A,80,70,0,WIKI,").souls();
         book.merge(bundled);
         book.merge(SoulCatalog.imports("z/a=40,70,0").souls());
-        assertEquals(0, book.named("A").orElseThrow().distance(at(40)));
+        assertEquals(0, book.named("", "A").orElseThrow().distance(at(40)));
         assertTrue(find(0).learned());
         book.merge(SoulCatalog.imports("Z/A=3,70,0").souls());
         book.merge(bundled);
         assertEquals(1, book.known());
-        assertEquals(0, book.named("A").orElseThrow().distance(at(0)));
+        assertEquals(0, book.named("", "A").orElseThrow().distance(at(0)));
         assertEquals(1, book.found());
     }
 
@@ -38,7 +38,7 @@ class SoulBookTest {
         assertEquals("B", find(0).soul().orElseThrow().name());
         assertEquals("A", find(0).soul().orElseThrow().name());
         book.page("Z", Map.of("A", false, "B", true));
-        assertFalse(book.done(book.named("A").orElseThrow()));
+        assertFalse(book.done(book.named("", "A").orElseThrow()));
         assertEquals(2, book.found());
         book.count(1, 60);
         assertEquals(2, book.found());
@@ -65,12 +65,64 @@ class SoulBookTest {
         book.page("Z", Map.of("A", false, "B", false));
         find(0);
         book.page("Z", Map.of("A", true, "B", true));
-        assertTrue(book.named("A").orElseThrow().pos().isEmpty());
+        assertTrue(book.named("", "A").orElseThrow().pos().isEmpty());
         book.page("Z", Map.of("C", false));
         find(20);
         find(40);
         book.page("Z", Map.of("C", true));
-        assertTrue(book.named("C").orElseThrow().pos().isEmpty());
+        assertTrue(book.named("", "C").orElseThrow().pos().isEmpty());
+    }
+
+    @Test
+    void sameNameInTwoZones() {
+        book.merge(SoulCatalog.csv("Low,Fly,0,70,0,SKYHANNI_REPO,\nHigh,Fly,90,70,0,SKYHANNI_REPO,").souls());
+        assertEquals(2, book.known());
+        book.page("Low", Map.of("Fly", true));
+        book.page("High", Map.of("Fly", false));
+        assertTrue(book.done(book.named("Low", "Fly").orElseThrow()));
+        assertFalse(book.done(book.named("High", "Fly").orElseThrow()));
+        assertEquals(1, book.found());
+        assertTrue(book.named("", "Fly").isEmpty());
+        book.page("", Map.of("Fly", true));
+        assertEquals(1, book.found());
+        var places = SoulCatalog.csv("Low,Fly,0,70,0,SKYHANNI_REPO,\nHigh,Fly,90,70,0,SKYHANNI_REPO,").souls();
+        var again = SoulBook.restore(places, "", book.labels());
+        assertEquals(book.labels(), again.labels());
+        // A save from before had names alone.
+        var labels = new java.util.HashMap<>(book.labels());
+        labels.put("found", "Fly");
+        assertEquals(book.labels(), SoulBook.restore(places, "", labels).labels());
+    }
+
+    @Test
+    void pointsOnlyAtSoulsStillToGet() {
+        var places = SoulCatalog.csv("Z,A,0,70,0,SKYHANNI_REPO,\nZ,B,6,70,0,SKYHANNI_REPO,\nY,C,40,70,0,SKYHANNI_REPO,\nY,D,60,70,0,SKYHANNI_REPO,").souls();
+        book.merge(places);
+        assertFalse(book.hasWanted());
+        assertTrue(book.nearestMissing(at(0), 9, Optional.empty(), 0).isEmpty());
+        find(0);
+        assertFalse(book.hasWanted());
+        // The game counts more than we saw, so any other place may be found already.
+        book.count(31, 52);
+        find(5);
+        assertFalse(book.hasWanted());
+        book.page("Y", Map.of("C", true, "D", false));
+        assertEquals("D", book.nearestMissing(at(0), 9, Optional.empty(), 0).getFirst().name());
+        var fresh = new SoulBook();
+        fresh.merge(places);
+        fresh.find(Optional.of(at(0)), "Z", false);
+        fresh.find(Optional.of(at(5)), "Z", false);
+        assertEquals(2, fresh.nearestMissing(at(0), 9, Optional.empty(), 0).size());
+        assertFalse(fresh.checked(fresh.named("Y", "C").orElseThrow()));
+    }
+
+    @Test
+    void secondClickLeavesTheNeighbour() {
+        book.merge(SoulCatalog.csv("Z,A,0,70,0,SKYHANNI_REPO,\nZ,B,6,70,0,SKYHANNI_REPO,").souls());
+        assertEquals("A", find(1).soul().orElseThrow().name());
+        assertTrue(book.find(Optional.of(at(1)), "Z", true).soul().isEmpty());
+        assertFalse(book.done(book.named("Z", "B").orElseThrow()));
+        assertEquals("B", book.find(Optional.of(at(5)), "Z", true).soul().orElseThrow().name());
     }
 
     @Test

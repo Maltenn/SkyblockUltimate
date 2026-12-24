@@ -3506,6 +3506,30 @@
           "optional": true
         },
         {
+          "id": "relics",
+          "title": "Spider's Den relics",
+          "where": "Spider's Den",
+          "todo": [
+            "Walk past a relic, then click it",
+            "Click the same relic again",
+            "Follow the beam to the next one"
+          ],
+          "judge": [
+            "Before the first click: no card, no beam",
+            "Marker is a step beside the relic",
+            "Card count matches the chat line",
+            "Second click: note the chat line, no change",
+            "Next marker is the nearest missing one"
+          ],
+          "features": [
+            "nav-relics"
+          ],
+          "enable": [
+            "world.relics"
+          ],
+          "optional": true
+        },
+        {
           "id": "arachne_chat",
           "title": "Quiet Arachne chat",
           "where": "Spider's Den, outside Arachne's Sanctuary",
@@ -6117,6 +6141,24 @@
       "minutes": 21,
       "steps": [
         {
+          "id": "tool_level",
+          "title": "Farming tool level",
+          "todo": [
+            "Add Tool level in /sbu hud, hold a levelled hoe",
+            "Read level and XP in its tooltip, compare the card",
+            "Farm one minute, then compare both again",
+            "Swap to another tool and back, then warp to the barn"
+          ],
+          "judge": [
+            "Level and XP match the tooltip",
+            "Time shows after 20 s of farming, not after a swap",
+            "A tool that was already stuck gives no message"
+          ],
+          "features": ["farm-tool-level"],
+          "enable": ["garden.tool_level"],
+          "optional": true
+        },
+        {
           "id": "mantid",
           "title": "Mantid and tool sounds",
           "todo": [
@@ -8265,11 +8307,12 @@
             "Compare chapter names, counts and completion lore",
             "Check the Close button and chapter links",
             "Compare checked and missing Enigma items",
-            "Look for an Enigma Soul",
+            "Follow the marker to an Enigma Soul",
             "Collect a soul and record the chat total"
           ],
           "judge": [
             "Objectives match the guide",
+            "Marker sits on the soul, name fits the guide",
             "Found soul gets ticked off"
           ],
           "features": [

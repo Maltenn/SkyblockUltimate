@@ -52,7 +52,7 @@ import java.util.TreeMap;
 public final class EnigmaSouls implements Feature {
     private static final String PREFIX = "world.enigma_souls.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
-    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 5, 1, 52);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 3, 1, 52);
     public static final Setting<Boolean> ZONE_ONLY = Setting.toggle(PREFIX + "zone_only", false).more();
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 0, 0, 500);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
@@ -92,6 +92,9 @@ public final class EnigmaSouls implements Feature {
     private Subscription widget;
     private Subscription marks;
     private SoulBook book;
+    /** The zone of the Guide page that was read last. */
+    private String pageZone = "";
+    private Optional<Soul> next = Optional.empty();
     private ValuePublisher<Long> found;
     private ValuePublisher<Long> total;
     private ValuePublisher<Long> missing;
@@ -252,12 +255,13 @@ public final class EnigmaSouls implements Feature {
         zone = GuideBook.zone(zone, true).orElse(zone);
         Map<String, Boolean> page = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (MenuItem slot : menu.items()) item(slot).ifPresent(i -> page.put(i.name, i.done));
-        if (page.isEmpty()) return;
         try {
             zone = SoulCatalog.clean(zone);
         } catch (IllegalArgumentException invalid) {
             zone = "";
         }
+        pageZone = zone;
+        if (page.isEmpty()) return;
         book.page(zone, page);
         save();
         updateWidget();
@@ -272,7 +276,7 @@ public final class EnigmaSouls implements Feature {
     private Optional<SlotDecoration> decorate(MenuItem slot, Menu menu) {
         if (!EnigmaPatterns.TITLE.compiled().matcher(menu.title()).matches()) return Optional.empty();
         return item(slot).filter(i -> !i.done).map(i -> {
-            boolean placed = book.named(i.name).flatMap(Soul::pos).isPresent();
+            boolean placed = book.named(pageZone, i.name).flatMap(Soul::pos).isPresent();
             return new SlotDecoration(Optional.of(placed ? "●" : "?"), (placed ? PURPLE : DIM) & 0xFFFFFF,
                     OptionalInt.of(placed ? 0x50BB9AF7 : 0x35A9B1D6));
         });
@@ -286,7 +290,7 @@ public final class EnigmaSouls implements Feature {
         book.zone(area()).ifPresentOrElse(p -> zoneLeft.set((long) p.total() - p.done()), zoneLeft::clear);
         boolean rift = values.get(SkyblockValues.ISLAND).filter(RiftTime.ISLAND::equals).isPresent();
         boolean markers = rift && settings.get(MARKERS);
-        boolean tick = markers && book.known() > 0 && (book.missing() > 0 || settings.get(SHOW_FOUND));
+        boolean tick = markers && (book.hasWanted() || settings.get(SHOW_FOUND) && book.known() > 0);
         if (tick && timer == null) timer = context.scheduler().every(20, this::refresh);
         if (!tick && timer != null) {
             timer.close();
@@ -295,20 +299,21 @@ public final class EnigmaSouls implements Feature {
 
         Optional<Vec3> feet = rift ? context.service(PlayerPosition.class).feet() : Optional.empty();
         Optional<String> zone = settings.get(ZONE_ONLY) ? Optional.of(area()) : Optional.empty();
-        List<Soul> next = feet.map(p -> book.nearestMissing(p, settings.get(MAX_MARKERS).intValue(),
+        List<Soul> ahead = feet.map(p -> book.nearestMissing(p, settings.get(MAX_MARKERS).intValue(),
                 zone, settings.get(RANGE))).orElse(List.of());
+        next = ahead.stream().findFirst();
         if (next.isEmpty()) {
             nearest.clear();
             nearestDistance.clear();
         } else {
-            Soul first = next.getFirst();
+            Soul first = next.get();
             nearest.set(first.label());
             nearestDistance.set(Math.round(first.distance(feet.orElseThrow()) * 10) / 10.0);
         }
         Map<Soul, Waypoint> shown = new LinkedHashMap<>();
         if (markers && feet.isPresent()) {
             int color = color(settings.get(COLOR));
-            for (Soul s : next) shown.put(s, waypoint(s, color));
+            for (Soul s : ahead) shown.put(s, waypoint(s, color));
             if (settings.get(SHOW_FOUND)) {
                 for (Soul s : book.nearbyFound(feet.get()))
                     shown.put(s, waypoint(s, color == PURPLE ? DIM : 0x80000000 | (color & 0xFFFFFF)));
@@ -323,9 +328,12 @@ public final class EnigmaSouls implements Feature {
         return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
     }
 
-    private static Waypoint waypoint(Soul soul, int argb) {
+    /** A question mark until the Rift Guide has said that this profile still needs the soul. */
+    private String doubt(Soul soul) { return book.checked(soul) ? "" : "?"; }
+
+    private Waypoint waypoint(Soul soul, int argb) {
         var p = soul.pos().orElseThrow();
-        return new Waypoint(soul.label(), p.x(), p.y(), p.z(), argb);
+        return new Waypoint(soul.label() + (book.done(soul) ? "" : doubt(soul)), p.x(), p.y(), p.z(), argb);
     }
 
     private void draw(Map<Soul, Waypoint> shown) {
@@ -334,18 +342,18 @@ public final class EnigmaSouls implements Feature {
             e.getValue().handle.close();
             return true;
         });
-        List<Shape> next = new ArrayList<>();
+        List<Shape> looks = new ArrayList<>();
         shown.forEach((soul, w) -> {
             registered.computeIfAbsent(soul, key -> new Registration(w, context.service(Waypoints.class)
                     .temporary(RiftTime.ISLAND, w)));
-            next.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, true));
+            looks.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), false, true));
             if (!book.done(soul)) {
-                if (settings.get(BEAM)) next.add(new Shape.Beam(w.center(), w.argb()));
-                next.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
+                if (settings.get(BEAM) && next.filter(soul::equals).isPresent()) looks.add(new Shape.Beam(w.center(), w.argb()));
+                looks.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
             }
         });
-        if (!drawn.equals(next)) {
-            drawn = List.copyOf(next);
+        if (!drawn.equals(looks)) {
+            drawn = List.copyOf(looks);
             shapes.set(drawn);
         }
     }
@@ -363,19 +371,21 @@ public final class EnigmaSouls implements Feature {
         if (reader.get(FOUND).isEmpty()) return Element.EMPTY;
         long done = reader.get(FOUND).orElseThrow();
         long max = reader.get(TOTAL).orElse(52L);
-        // Quiet until the player has found one or has a list.
-        if (done == 0 && reader.get(KNOWN).orElse(0L) == 0) return Element.EMPTY;
+        // Quiet until the player has found one, read a Guide page or brought places along.
+        if (done == 0 && !book.synced() && !book.hasWanted()) return Element.EMPTY;
         Tone tone = done == max ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Found", done + "/" + max, tone));
         rows.add(Ui.meter((float) done / max, tone));
-        reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name,
+        reader.get(NEAREST).ifPresent(name -> rows.add(Ui.row(name + next.map(this::doubt).orElse(""),
                 reader.get(NEAREST_DISTANCE).map(d -> d + " m").orElse(""), tone)));
         String area = reader.get(SkyblockValues.AREA).orElse("");
         reader.get(ZONE_LEFT).ifPresent(left -> book.zone(area).ifPresent(p -> rows.add(Ui.row(area, p.encode(), tone))));
         if (done < max) {
             if (reader.get(KNOWN).orElse(0L) == 0) rows.add(Ui.hint("Find souls or import a list"));
             else if (!book.synced()) rows.add(Ui.hint("Open the Rift Guide to sync"));
+            else if (next.isEmpty()) rows.add(Ui.hint("Open more areas in the Rift Guide"));
+            else if (!book.checked(next.get())) rows.add(Ui.hint("Not checked in the Rift Guide"));
         }
         return Ui.card("Enigma Souls", rows.toArray(Element[]::new));
     }

@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Soul;
 import io.github.maltenn.skyblockultimate.features.world.SoulCatalog.Source;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -34,7 +35,10 @@ final class SoulBook {
     }
 
     private final List<Soul> entries = new ArrayList<>();
-    private final Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    /** Found souls by {@link Soul#key()}: two zones can have a soul of the same name. */
+    private final Set<String> names = new TreeSet<>();
+    /** Souls the Rift Guide has shown on this profile. For the others we only know what we saw ourselves. */
+    private final Set<String> checked = new HashSet<>();
     private final Set<Pos> positions = new LinkedHashSet<>();
     private final Map<String, Progress> zones = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     // Keep the previous page separate from chat guesses so only real Guide transitions bind.
@@ -48,8 +52,17 @@ final class SoulBook {
     long known() { return entries.stream().filter(s -> s.pos().isPresent()).count(); }
     boolean synced() { return !zones.isEmpty(); }
     Optional<Progress> zone(String area) { return Optional.ofNullable(zones.get(area)); }
-    Optional<Soul> named(String name) {
-        return entries.stream().filter(s -> s.name().equalsIgnoreCase(name)).findFirst();
+    /** Without a zone on one side the name has to be the only one of its kind. */
+    Optional<Soul> named(String zone, String name) {
+        String key = Soul.key(zone, name);
+        for (Soul soul : entries) if (soul.key().equals(key)) return Optional.of(soul);
+        var same = namesakes(name).stream().filter(s -> zone.isEmpty() || s.zone().isEmpty()).toList();
+        return same.size() == 1 ? Optional.of(same.getFirst()) : Optional.empty();
+    }
+
+    private List<Soul> namesakes(String name) {
+        String end = Soul.key("", name);
+        return entries.stream().filter(s -> !s.name().isEmpty() && s.key().endsWith(end)).toList();
     }
 
     void count(long found, long total) {
@@ -58,17 +71,33 @@ final class SoulBook {
     }
 
     boolean done(Soul soul) {
-        return names.contains(soul.name()) || soul.pos().filter(positions::contains).isPresent();
+        return names.contains(soul.key()) || soul.pos().filter(positions::contains).isPresent();
     }
+
+    boolean checked(Soul soul) { return checked.contains(soul.key()); }
+
+    /**
+     * Whether we may point at a soul as one to get. A place from the bundled list alone is not enough: the Guide has
+     * to show it, or the player finds souls and the game counts no more of them than we saw.
+     */
+    boolean wanted(Soul soul) {
+        return !done(soul) && (checked(soul) || soul.source() != Source.BUNDLED
+                || found() >= 2 && found() <= names.size() + positions.size());
+    }
+
+    boolean hasWanted() { return missing() > 0 && entries.stream().anyMatch(s -> s.pos().isPresent() && wanted(s)); }
 
     void merge(List<Soul> souls) { souls.forEach(this::merge); }
 
     private Soul merge(Soul next) {
+        boolean found = false, seen = false;
         if (!next.name().isEmpty()) {
-            var existing = named(next.name());
+            var existing = named(next.zone(), next.name());
             if (existing.isPresent()) {
                 Soul old = existing.get();
                 entries.remove(old);
+                found = names.remove(old.key());
+                seen = checked.remove(old.key());
                 next = combine(old, next);
             }
         }
@@ -76,12 +105,16 @@ final class SoulBook {
             for (Soul old : List.copyOf(entries)) {
                 if (old.pos().isEmpty() || old.distance(next.pos().get().center()) > SAME_SOUL_BLOCKS) continue;
                 entries.remove(old);
+                found |= names.remove(old.key());
+                seen |= checked.remove(old.key());
                 next = combine(old, next);
             }
         }
         entries.add(next);
+        if (found) names.add(next.key());
+        if (seen) checked.add(next.key());
         if (!next.name().isEmpty() && next.pos().filter(positions::remove).isPresent()) {
-            names.add(next.name());
+            names.add(next.key());
             pending.remove(next.pos().get());
         }
         return next;
@@ -97,7 +130,11 @@ final class SoulBook {
 
     Find find(Optional<Vec3> feet, String area, boolean already) {
         int before = found();
-        Optional<Soul> hit = feet.flatMap(p -> nearestMissing(p, 1, Optional.empty(), MATCH_BLOCKS).stream().findFirst());
+        Optional<Soul> hit = feet.flatMap(p -> entries.stream()
+                // A second click means the closest soul, also when we have it. A new one is never one we have.
+                .filter(s -> s.pos().isPresent() && s.distance(p) <= MATCH_BLOCKS && (already || !done(s)))
+                .min(Comparator.comparingDouble(s -> s.distance(p))));
+        if (already && hit.filter(this::done).isPresent()) return new Find(Optional.empty(), false, false);
         boolean learned = false;
         if (hit.isEmpty() && feet.isPresent()) {
             try {
@@ -115,14 +152,21 @@ final class SoulBook {
                 Pos pos = s.pos().orElseThrow();
                 positions.add(pos);
                 pending.add(pos);
-            } else names.add(s.name());
+            } else names.add(s.key());
         });
         // The following count line replaces this estimate, including on a fresh installation.
         if (!already && before < total() && found() == before) count(before + 1, total());
         return new Find(hit, !already, learned);
     }
 
-    void page(String zone, Map<String, Boolean> statuses) {
+    /** Which of two souls of one name it is, nobody can say without the zone. */
+    private boolean ambiguous(String zone, String name) {
+        return zone.isEmpty() && named(zone, name).isEmpty() && namesakes(name).size() > 1;
+    }
+
+    void page(String zone, Map<String, Boolean> read) {
+        Map<String, Boolean> statuses = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        read.forEach((name, done) -> { if (!ambiguous(zone, name)) statuses.put(name, done); });
         if (statuses.isEmpty()) return;
         Map<String, Boolean> previous = pages.get(zone);
         List<String> changed = statuses.entrySet().stream().filter(e -> e.getValue() && previous != null
@@ -133,25 +177,24 @@ final class SoulBook {
             merge(new Soul(zone, changed.getFirst(), candidates.getFirst().pos(), Source.LEARNED));
         }
         candidates.forEach(s -> pending.remove(s.pos().orElseThrow()));
-        Map<String, Boolean> snapshot = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        snapshot.putAll(statuses);
-        pages.put(zone, snapshot);
+        pages.put(zone, statuses);
         int done = 0;
-        for (var entry : snapshot.entrySet()) {
+        for (var entry : statuses.entrySet()) {
             String name = entry.getKey();
             Soul soul = merge(new Soul(zone, name, Optional.empty(), Source.BUNDLED));
             soul.pos().ifPresent(positions::remove);
+            checked.add(soul.key());
             if (entry.getValue()) {
-                names.add(name);
+                names.add(soul.key());
                 done++;
-            } else names.remove(name);
+            } else names.remove(soul.key());
         }
-        zones.put(zone, new Progress(done, snapshot.size()));
+        zones.put(zone, new Progress(done, statuses.size()));
     }
 
     List<Soul> nearestMissing(Vec3 feet, int limit, Optional<String> zoneOnly, double range) {
         if (missing() == 0) return List.of();
-        return entries.stream().filter(s -> s.pos().isPresent() && !done(s))
+        return entries.stream().filter(s -> s.pos().isPresent() && wanted(s))
                 .filter(s -> zoneOnly.isEmpty() || s.zone().equalsIgnoreCase(zoneOnly.get()))
                 .filter(s -> range <= 0 || s.distance(feet) <= range)
                 .sorted(Comparator.comparingDouble(s -> s.distance(feet))).limit(limit).toList();
@@ -210,27 +253,38 @@ final class SoulBook {
                 String[] row = SoulCatalog.split(line, "\\|", 3);
                 Soul soul = new Soul(row[0], row[1], Optional.empty(), Source.BUNDLED);
                 if (!Set.of("0", "1").contains(row[2])) throw new IllegalArgumentException();
-                book.merge(soul);
+                if (book.ambiguous(soul.zone(), soul.name())) continue;
+                book.checked.add(book.merge(soul).key());
                 book.pages.computeIfAbsent(soul.zone(), k -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER))
                         .put(soul.name(), row[2].equals("1"));
             }
             for (String line : labels.getOrDefault("found", "").lines().toList()) {
-                String name = SoulCatalog.clean(line);
-                if (name.isEmpty()) throw new IllegalArgumentException();
-                book.names.add(name);
+                String[] row = line.split("\\|", -1);
+                if (row.length > 2 || row[row.length - 1].isBlank()) throw new IllegalArgumentException();
+                if (row.length == 2) book.names.add(Soul.key(row[0], row[1]));
+                else book.foundByName(SoulCatalog.clean(line));
             }
             decode(labels.getOrDefault("pending", ""), book.pending);
             decode(labels.getOrDefault("found_at", ""), book.positions);
             // A different profile may have supplied the name since this profile last played.
             for (Soul soul : book.entries) {
                 if (!soul.name().isEmpty() && soul.pos().filter(book.positions::remove).isPresent()) {
-                    book.names.add(soul.name());
+                    book.names.add(soul.key());
                     book.pending.remove(soul.pos().get());
                 }
             }
             return book;
         } catch (IllegalArgumentException ignored) {
             return restore(bundled, global, Map.of());
+        }
+    }
+
+    /** Saves from before December 2026 have the name alone. The saved Guide pages say which one it was. */
+    private void foundByName(String name) {
+        List<Soul> same = namesakes(name);
+        for (Soul soul : same) {
+            if (same.size() == 1 || pages.getOrDefault(soul.zone(), Map.of()).getOrDefault(soul.name(), false))
+                names.add(soul.key());
         }
     }
 

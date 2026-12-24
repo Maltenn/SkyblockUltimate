@@ -335,6 +335,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Atoms](combat-fishing.md#atoms-combatatoms) | Mystic Marsh outlines, harvest labels and merge guide | `combat.atoms.enabled`, `.tool_only`, `.exe`, `.wai`, `.zee`, `.labels`, `.labels_gives`, `.pair`, `.color_exe`, `.color_wai`, `.color_zee` |
 | [Dojo](combat-fishing.md#dojo-combatdojo) | Live rank, test guides and Challenges summary | `combat.dojo.enabled`, `.card`, `.menu_panel`, `.rank_line`, `.sound`, `.force`, `.stamina`, `.mastery`, `.discipline`, `.swiftness`, `.control`, `.tenacity`, `.mastery_arrow_speed`, `.force_life_tenths`, `.mastery_life_tenths`, `.result_seconds` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
+| [Spider's Den relics](combat-fishing.md#spiders-den-relics-worldrelics) | Relic count, nearest missing relic and finds without a place | `world.relics` with `.markers`, `.max_markers`, `.beam`, `.show_found`, `.find_line` and `.sound` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
 | [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
 | [Sack watch](prices.md#sack-watch-538-itemssack_watch) | Alerts when chosen sack items are gained, every N, a stored total or a stall | `items.sack_watch` with `items`, `alert`, `sound`, `cooldown_seconds`, `min_gain`, `window_minutes` |
@@ -1906,6 +1907,7 @@ supplies `expression` and `answer`.
 Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel` or `minion`). Unknown amounts in coins are omitted.
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
+Spider's Den relics supply `world.relic_found` (`index`, `found`, `total`, `left`, optional `x`, `y`, `z`) and `world.relics_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
@@ -2426,6 +2428,23 @@ five-minute checks even if the built-in line is switched off.
 `garden.quiet_available` reports hook health. `garden.quiet_active` means at least one filter
 currently applies. `garden.quiet_muted` and `garden.quiet_muted_total` count suppressed plays
 for this session and across sessions on this profile.
+
+[Farming tool level](garden.md#farming-tool-level-gardentool_level), for the held levelled tool:
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `garden.tool_level` | Long | Level |
+| `garden.tool_xp`, `garden.tool_xp_needed` | Long | XP into the level, and what the level or capsule takes |
+| `garden.tool_percent` | Long | Whole percent, 100 only when the amount is there |
+| `garden.tool_seconds_left` | Long | To the next level or capsule, only while measured |
+| `garden.tool_stuck` | String | `upgrade` or `overclock`, only while stuck |
+| `garden.tool_capsules` | Long | Capsules seen from this tool, from the first one on |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `garden.tool_level_up` | `tool`, `level` | The held tool's level rises |
+| `garden.tool_stopped` | `tool`, `level`, `needs` | The tool becomes stuck while you hold it, also with the line off |
+| `garden.tool_capsule` | `tool`, `count` | A capsule drops (`count` 0 when the tool is not known) |
 
 ## Garden income
 
