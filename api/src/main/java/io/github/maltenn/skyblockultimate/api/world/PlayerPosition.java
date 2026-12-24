@@ -65,6 +65,12 @@ public interface PlayerPosition {
         return false;
     }
 
+    /** Whether the player stands on something right now. */
+    @Experimental
+    default boolean onGround() {
+        return false;
+    }
+
     /** Movement speed without sprint times 1000, the estimated Speed stat (unverified on Hypixel). */
     @Experimental
     default OptionalDouble walkSpeed() {
