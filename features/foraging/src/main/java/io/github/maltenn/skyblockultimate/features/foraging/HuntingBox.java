@@ -93,6 +93,8 @@ public final class HuntingBox implements Feature {
     private Set<String> saved = Set.of();
     private BoxBook book = new BoxBook();
     private Menu open;
+    /** The menu opened before the profile was known, read once it is. */
+    private Menu early;
     private BoxReading.Reading page;
     private final BoxReading reader = new BoxReading(TextPattern::compiled);
     /** What the values and the open views show, or null before the first publish. */
@@ -139,6 +141,7 @@ public final class HuntingBox implements Feature {
         context.on(MenuChanged.class, event -> {
             // Equal menus compare every lore line: only worth it for the box itself.
             var next = event.menu().orElse(null);
+            if (profile == null) early = next;
             if (profile == null || next == null || next.items().isEmpty() || !reader.reads(next)
                     || !event.menu().equals(event.previous())) menu(next);
         });
@@ -151,6 +154,7 @@ public final class HuntingBox implements Feature {
     private void reset() {
         profile = null;
         shown = null;
+        early = null;
         open = null;
         page = null;
         closePanels();
@@ -164,6 +168,7 @@ public final class HuntingBox implements Feature {
 
     private void load(String id) {
         if (id.equals(profile)) return;
+        var waiting = early;
         reset();
         profile = id;
         var keys = new HashSet<String>();
@@ -173,6 +178,7 @@ public final class HuntingBox implements Feature {
         });
         saved = keys;
         publish();
+        if (waiting != null) menu(waiting);
     }
 
     private void save() {
