@@ -89,8 +89,13 @@ final class RescueRoutes {
 
     boolean save(String key, List<Vec3> points, boolean record, boolean bundled, String layout) {
         if (!KEYS.contains(key) || points.size() < 4 || points.size() >= RescueBook.LIMIT) return false;
-        var old = get(key, bundled, layout).stops();
-        if (!record && !old.isEmpty() && length(points) > .9 * length(old)) return false;
+        var old = get(key, bundled, layout);
+        double best = length(old.stops());
+        // Nobody knows which layout this run was, so it has to beat both.
+        if (old.source().equals("bundled") && hasLayouts(key)) {
+            best = Math.min(length(BUNDLED.get(key + "1")), length(BUNDLED.get(key + "2")));
+        }
+        if (!record && !old.stops().isEmpty() && length(points) > .9 * best) return false;
         learned.put(key, List.copyOf(points));
         return true;
     }

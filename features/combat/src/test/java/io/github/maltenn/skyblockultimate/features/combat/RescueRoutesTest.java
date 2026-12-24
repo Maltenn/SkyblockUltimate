@@ -41,6 +41,20 @@ class RescueRoutesTest {
         assertEquals("learned", routes.get("mage_D", true).source());
     }
 
+    /** An ordinary run of the short Barbarian S layout is no better way, whichever layout is picked. */
+    @Test void theOtherLayoutIsNoShorterWay() {
+        for (String picked : List.of("1", "2")) {
+            for (String ran : List.of("1", "2")) {
+                var routes = new RescueRoutes();
+                var run = routes.get("barbarian_S", true, ran).stops();
+                assertFalse(routes.save("barbarian_S", run, false, true, picked), picked + ran);
+                assertEquals("bundled", routes.get("barbarian_S", true, picked).source());
+            }
+        }
+        assertTrue(new RescueRoutes().save("barbarian_S", path(100), false, true, "2"), "Shorter than both is learned");
+        assertTrue(new RescueRoutes().save("barbarian_S", path(200), true, true, "2"), "A recording always is");
+    }
+
     /** Walks from the agent along every shipped route: the guide must keep up and never jump ahead. */
     @Test void walkEveryBundledRoute() {
         var routes = new RescueRoutes();
