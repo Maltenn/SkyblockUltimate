@@ -14,6 +14,8 @@ final class ProfitBasket {
     long lastMatch = Long.MIN_VALUE;
     long lastGain = Long.MIN_VALUE;
     boolean partial;
+    /** Seconds of this session already added to the saved activity. */
+    long counted;
 
     boolean inWindow(long now, long seconds) {
         return lastMatch >= now - seconds * 1000;

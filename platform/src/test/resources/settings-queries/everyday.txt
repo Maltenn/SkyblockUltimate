@@ -190,3 +190,5 @@ witches stew ingredients > everyday.witch_stew
 year of the witch stews > everyday.witch_stew
 am i standing in water > everyday.in_water
 stranded in water > everyday.in_water
+profit today > everyday.custom_profit.period
+hide my hand when zooming > everyday.zoom.hide_hand

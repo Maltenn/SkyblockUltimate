@@ -12,16 +12,19 @@ import net.minecraft.network.chat.Component;
 final class UpdateCommand {
     private UpdateCommand() {}
 
-    static void register(UpdateNotifier notifier, Links links) {
+    static void register(UpdateNotifier notifier, Links links, Runnable notes) {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
-                dispatcher.register(build(notifier, links)));
+                dispatcher.register(build(notifier, links, notes)));
     }
 
-    static LiteralArgumentBuilder<FabricClientCommandSource> build(UpdateNotifier notifier, Links links) {
+    static LiteralArgumentBuilder<FabricClientCommandSource> build(UpdateNotifier notifier, Links links, Runnable notes) {
         return ClientCommands.literal("sbu").then(ClientCommands.literal("update").executes(ctx -> {
             ctx.getSource().sendFeedback(Component.literal("[SBU] " + notifier.status()));
             notifier.offer(links);
             return 1;
-        }));
+        }).then(ClientCommands.literal("notes").executes(ctx -> {
+            notes.run();
+            return 1;
+        })));
     }
 }

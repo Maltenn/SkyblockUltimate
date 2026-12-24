@@ -1839,6 +1839,7 @@ Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a
 Use `/sbu profit list` to find the id for `/sbu widget add Mine {profit.gems.coins:short}`.
 For each saved list, `profit.<id>.coins`, `.per_hour`, `.items` and `.total` give session
 coins before tax, coins per active hour, session item count and lifetime coins on this profile.
+`.today`, `.week` and `.month` give the coins of the running day, week and month.
 Unpriced items contribute to counts only. Deleting the list withdraws its values.
 The local `everyday.custom_profit_gain` trigger supplies `tracker` (id), `item`, `item_id`,
 `count` and `value` (coins or `?`). A later transfer can correct a gain. For an optional notice,

@@ -161,6 +161,12 @@ public final class ZoomRegistry implements CameraZoom {
         return active != null && current > 1 ? ZoomMotion.sensitivity(active.mouse(), current) : 1;
     }
 
+    /** Whether the hand is left out now: from the press until the release, not during the glide back. */
+    public boolean hidesHand() {
+        thread.check("CameraZoom.hidesHand");
+        return engaged && config().hideHand();
+    }
+
     public boolean cinematic() {
         thread.check("CameraZoom.cinematic");
         return engaged && config().mouse().equals("cinematic");

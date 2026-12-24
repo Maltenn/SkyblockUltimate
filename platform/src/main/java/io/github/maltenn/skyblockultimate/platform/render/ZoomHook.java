@@ -114,6 +114,15 @@ public final class ZoomHook {
         return delta;
     }
 
+    public static boolean hidesHand() {
+        try {
+            return active() && registry.hidesHand();
+        } catch (RuntimeException | LinkageError | AssertionError error) {
+            failed = true;
+            return false;
+        }
+    }
+
     public static boolean cinematic(boolean vanilla) {
         try {
             return vanilla || (active() && smoothing);

@@ -591,13 +591,14 @@
           "title": "My profit",
           "where": "At an ore vein with a Mining Sack",
           "todo": [
-            "/sbu profit new Ore, then /sbu profit add Ore Coal",
+            "/sbu profit edit: add a list Ore with the item Coal, and turn on Mob coins",
             "Add My profit in /sbu hud and mine coal for two minutes",
             "Wait for the sack message and hold the details key"
           ],
           "judge": [
             "Compare the coal count with the change in the sack",
-            "Record a warp, a personal compaction and one Supercraft"
+            "Record a warp, a personal compaction and one Supercraft",
+            "Mob coins rise with kills and not when you sell something"
           ],
           "features": ["hud-custom-profit"],
           "enable": ["everyday.custom_profit"],
