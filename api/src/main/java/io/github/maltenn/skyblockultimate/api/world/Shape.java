@@ -82,6 +82,26 @@ public sealed interface Shape {
     }
 
     /**
+     * A SkyBlock item's picture above a short text, both facing the player and the same size on screen as a
+     * {@link Label}. Blocks in front always hide it.
+     * @param mark the text under the picture, in the colour of {@code plain}
+     * @param plain where it is, and the label shown instead while the picture is not known
+     */
+    @Experimental
+    record Icon(String itemId, String mark, Label plain) implements Shape {
+        public Icon {
+            Objects.requireNonNull(itemId, "itemId");
+            Objects.requireNonNull(mark, "mark");
+            if (plain.throughWalls()) throw new IllegalArgumentException("an icon never shows through walls");
+        }
+
+        /** The label under the picture. */
+        public Label marked() {
+            return new Label(plain.position(), mark, plain.argb(), false, plain.showDistance());
+        }
+    }
+
+    /**
      * A small bar that always faces the player, in the mod's own look, with an optional short text at
      * its right end. For a mob in plain sight: blocks in front always hide it.
      * @param fill how much of it is full, 0 to 1
