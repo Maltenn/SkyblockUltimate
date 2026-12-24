@@ -318,6 +318,15 @@ final class LassoRun {
         finish(Outcome.CAUGHT, now);
     }
 
+    /** The game confirms the catch: the click before the REEL tag was read was in time. */
+    boolean confirmed(String name, long now) {
+        if (outcome != Outcome.EARLY || now - finished > 3000
+                || target != null && !target.name().equalsIgnoreCase(name.strip())) return false;
+        how = "chat";
+        finish(Outcome.CAUGHT, now);
+        return true;
+    }
+
     void finish(Outcome result, long now) {
         state = State.FINISHED;
         outcome = result;

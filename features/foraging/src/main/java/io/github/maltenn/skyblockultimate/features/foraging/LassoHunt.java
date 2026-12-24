@@ -116,6 +116,8 @@ public final class LassoHunt implements Feature {
     private String lasso;
     private LassoRun run;
     private boolean attached, pinged, early;
+    /** Whether the last early click is the one that was counted. */
+    private boolean earlyCounted;
     private LassoRun.State previous;
     private int stageNumber;
     private Long shownPercent;
@@ -161,8 +163,17 @@ public final class LassoHunt implements Feature {
         context.on(ItemUsed.class, this::used);
         context.on(MobsUpdated.class, ignored -> read());
         context.own(context.service(ChatPatterns.class).on(owner, CAUGHT, match -> {
-            if (run == null || run.state != LassoRun.State.READY) return;
+            if (run == null) return;
             long now = clock.millis();
+            if (run.confirmed(match.group("name"), now)) {
+                if (earlyCounted) tracker.add("early", -1);
+                earlyCounted = false;
+                caught();
+                publishSession();
+                refreshCard();
+                return;
+            }
+            if (run.state != LassoRun.State.READY) return;
             run.caught("chat", now);
             update(now);
         }));
@@ -221,6 +232,7 @@ public final class LassoHunt implements Feature {
         if (!fill.empty()) run.reelFill = fill.mean();
         run.reelSeconds = average("reel_seconds_", Double.MAX_VALUE).mean();
         attached = pinged = early = false;
+        earlyCounted = false;
         previous = LassoRun.State.IDLE;
         stageNumber = 1;
     }
@@ -424,6 +436,7 @@ public final class LassoHunt implements Feature {
 
     private void lost() {
         if (run.outcome == LassoRun.Outcome.EARLY) {
+            earlyCounted = !early;
             if (early) return;
             early = true;
             tracker.add("early", 1);

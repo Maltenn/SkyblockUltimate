@@ -446,7 +446,8 @@ even if it takes several bars or continues after an early click. The
 | `lasso_lost` | `target`, `reason` (`early`, `escaped` or `gone`) |
 
 After a ready click, capture chat or the target disappearing within three seconds
-counts once. Disappearance is circumstantial evidence. Shard drops, the Hunting Box,
+counts once. Disappearance is circumstantial evidence. If capture chat names the target within three seconds of a
+click that looked too early, the click was in time: the result becomes a catch and that early click is not counted. Shard drops, the Hunting Box,
 attributes, fusion, critters, nets and black holes are separate work. See [Huntrap guard](#huntrap-guard-598) for empty traps.
 There is no in-world highlight or line.
 
