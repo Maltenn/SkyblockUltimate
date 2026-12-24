@@ -189,17 +189,24 @@ public final class Lead<T> {
     private void plan(Vec3 feet, List<T> missing, boolean vain) {
         boolean same = same(missing);
         if (!same && !vain && inTurn(missing)) strayed = false;
-        else if (strayed || !same) {
-            strayed = news = false;
-            asked = List.copyOf(ahead(missing));
-            covered.clear();
-            covered.addAll(asked);
-            round = round.stream().filter(covered::contains).toList();
-            answer = null;
-            planner.over(asked.stream().map(place).toList(), round.stream().map(asked::indexOf).toList());
-        }
+        else if (strayed || !same) ask(missing);
         listen(feet);
+        if (news && covered.size() < asked.size()) {
+            // Found since it was asked for: this order still goes there, and what follows is only good from there.
+            ask(missing);
+            listen(feet);
+        }
         if (news) take();
+    }
+
+    private void ask(List<T> missing) {
+        strayed = news = false;
+        asked = List.copyOf(ahead(missing));
+        covered.clear();
+        covered.addAll(asked);
+        round = round.stream().filter(covered::contains).toList();
+        answer = null;
+        planner.over(asked.stream().map(place).toList(), round.stream().map(asked::indexOf).toList());
     }
 
     /** Whether only the next place was found: the rest of the round begins right there. */

@@ -33,6 +33,9 @@ final class RescueBook {
     boolean approaching() { return phase == Phase.ROUTE && index == 0 && target() != null; }
     Vec3 target() { return stops().isEmpty() ? null : stops().get(index); }
 
+    /** From the middle of a stop's block, where the player stands. A stop itself is the block's corner. */
+    static double away(Vec3 feet, Vec3 stop) { return feet.distanceTo(stop.add(.5, 0, .5)); }
+
     void recruit(long now) {
         end();
         started = now;
@@ -80,13 +83,13 @@ final class RescueBook {
             last = feet;
         }
         if (target() == null) return;
-        double nearest = feet.distanceTo(target());
+        double nearest = away(feet, target());
         // Routes cross themselves and can end beside their start, so a stop far along the way does not count at once.
         double way = 0, distant = NEAR;
         int best = index, other = 0;
         for (int i = index + 1; i < stops().size(); i++) {
             way += stops().get(i).distanceTo(stops().get(i - 1));
-            double distance = feet.distanceTo(stops().get(i));
+            double distance = away(feet, stops().get(i));
             if (distance > NEAR) continue;
             if (way <= SHORTCUT) {
                 if (distance < nearest) {

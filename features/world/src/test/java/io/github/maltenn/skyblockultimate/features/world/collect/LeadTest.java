@@ -33,6 +33,8 @@ class LeadTest {
     private List<Integer> plan;
     private final List<List<Vec3>> asked = new ArrayList<>();
     private List<Integer> followed;
+    /** What is ready after the next question, instead of {@link #plan}. */
+    private List<Integer> later;
 
     private final WalkedPaths paths = new WalkedPaths() {
         @Override public Subscription learn(Id owner) { return () -> { }; }
@@ -45,6 +47,8 @@ class LeadTest {
                 @Override public void over(List<Vec3> places, List<Integer> before) {
                     asked.add(places);
                     followed = before;
+                    if (later != null) plan = later;
+                    later = null;
                 }
                 @Override public List<Integer> from(Vec3 feet) { return plan; }
             };
@@ -231,6 +235,27 @@ class LeadTest {
         plan = List.of(1, 0);
         assertEquals(B, step(lead, new Vec3(180, 70, 0), all));
         assertEquals(List.of(A, B), asked.getLast());
+    }
+
+    /** The ways changed, and the new order still goes to a place that was found since it was asked for. */
+    @Test
+    void anOrderThatCountsAFoundPlaceIsNotFollowed() {
+        var lead = lead(false);
+        var here = new Vec3(0, 70, 0);
+        for (var p : List.of(A, B, C)) ways.put(p, List.of(here, p));
+        plan = List.of(0, 1, 2);
+        step(lead, here, List.of(A, B, C));
+        assertEquals(A, step(lead, here, List.of(A, B, C)));
+        assertEquals(B, step(lead, A, List.of(B, C)));
+        plan = List.of(2, 0, 1);
+        later = List.of(0, 1);
+        assertEquals(B, step(lead, A, List.of(B, C)));
+        assertEquals(List.of(B, C), asked.getLast(), "asked for what is open");
+        assertEquals(List.of(0, 1), followed);
+        assertEquals(2, asked.size());
+        assertEquals(B, step(lead, A, List.of(B, C)));
+        assertEquals(List.of(B, C), lead.round());
+        assertEquals(2, asked.size(), "once");
     }
 
     @Test

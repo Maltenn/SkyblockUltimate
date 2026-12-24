@@ -116,7 +116,9 @@ final class CommissionPlaces {
                 try {
                     Source source = Source.valueOf(f[5]);
                     boolean empty = f[2].isEmpty() && f[3].isEmpty() && f[4].isEmpty();
-                    Spot spot = empty ? null : new Spot(point(f), source);
+                    // Another project's row is a block. Its middle is where a player stands, as in a place we learned.
+                    double middle = source == Source.OPEN_DATA ? .5 : 0;
+                    Spot spot = empty ? null : new Spot(point(f).add(middle, 0, middle), source);
                     List<Spot> spots = TABLE.computeIfAbsent(f[0] + "|" + f[1], ignored -> new ArrayList<>());
                     if (spot != null) spots.add(spot);
                 } catch (IllegalArgumentException ignored) {

@@ -23,6 +23,8 @@ final class WalkLearner {
     private static final double CLIMB = 1.3, CURRENT = 0.5;
     private static final int AIRBORNE = 40;
     private static final double PAUSE = 0.25;
+    /** Further from the player than this, a way that is asked for begins somewhere else. */
+    private static final double HERE = 4;
 
     private final Footing footing;
     private final double[] xs = new double[128], ys = new double[128], zs = new double[128];
@@ -48,6 +50,11 @@ final class WalkLearner {
 
     /** The place the player last passed on foot, or -1 when the way was interrupted. */
     int at() { return anchor; }
+
+    /** The same for somebody standing here: -1 when that is not where the player is. */
+    int at(double x, double y, double z) {
+        return anchor >= 0 && square(x - lastX, z - lastZ) + (y - lastY) * (y - lastY) <= HERE * HERE ? anchor : -1;
+    }
 
     void stop() {
         anchor = -1;

@@ -51,16 +51,23 @@ final class RoundLead<T> {
 
     /** The next one of these, or null while no known way leads to any. */
     T next(Vec3 feet, List<T> places) {
+        boolean vain = false;
         if (target != null && reach > 0) {
             double away = at.apply(target).distanceTo(feet);
             if (away <= reach) visited |= way.isEmpty() || left <= AROUND;
             else if (visited && away >= LEFT && places.contains(target)) {
                 passed.add(target);
-                strayed = true;
+                // Said once: the next visit counts anew.
+                visited = false;
+                vain = strayed = true;
             }
         }
         passed.retainAll(places);
-        if (passed.size() == places.size()) passed.clear();
+        if (passed.size() == places.size()) {
+            passed.clear();
+            // The next round does not begin with the one just left.
+            if (vain && places.size() > 1) passed.add(target);
+        }
         var ahead = new LinkedHashSet<>(places);
         ahead.removeAll(passed);
         if (ahead.isEmpty()) {

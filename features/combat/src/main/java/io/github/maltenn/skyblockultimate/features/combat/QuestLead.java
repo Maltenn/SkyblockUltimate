@@ -125,7 +125,11 @@ final class QuestLead {
             end();
             return;
         }
-        if (target != null && !places.contains(target)) aim(null);
+        if (target != null && !places.contains(target)) {
+            // Done or gone: the next one is a new lead, with its own time to follow it and to work out a round.
+            aim(null);
+            idle = 0;
+        }
         if (target == null) target = choose(places, feet);
         if (target == null) {
             hide();

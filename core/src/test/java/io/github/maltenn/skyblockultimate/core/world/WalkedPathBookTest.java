@@ -137,6 +137,18 @@ class WalkedPathBookTest {
         return length;
     }
 
+    @Test
+    void aWayAskedForFromElsewhereBeginsThere() {
+        teleport(0.5, 70, 0.5);
+        walk(60.5, 0.5);
+        // The player is nearer to the exit than the place the way is asked from.
+        walk(40.5, 0.5);
+        Route way = book.trail().to(new Vec3(10.5, 70, 0.5), new Vec3(60.5, 70, 0.5));
+        assertFalse(way.isEmpty());
+        assertTrue(way.points().getFirst().distanceTo(new Vec3(10.5, 70, 0.5)) <= 3, "begins at " + way.points().getFirst());
+        assertTrue(route(60.5, 0.5).points().getFirst().distanceTo(feet()) <= 3);
+    }
+
     /** Round the end of a long wall and back along its other side. */
     private void aroundTheWall() {
         walls.add(new Wall(-100, 0, 30, 0));

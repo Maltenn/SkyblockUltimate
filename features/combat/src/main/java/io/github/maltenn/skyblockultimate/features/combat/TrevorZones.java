@@ -23,7 +23,8 @@ final class TrevorZones {
                 for (String line; (line = reader.readLine()) != null;) {
                     String[] row = line.split(",", 6);
                     if (row.length == 6 && NAMES.contains(row[0]) && RescuePlaces.OPEN_SOURCES.contains(row[4])) {
-                        rows.put(row[0], point(row));
+                        // The middle of the block, like the feet of a player who teaches a place.
+                        rows.put(row[0], point(row).add(.5, 0, .5));
                     }
                 }
             } catch (IOException | NumberFormatException ignored) {

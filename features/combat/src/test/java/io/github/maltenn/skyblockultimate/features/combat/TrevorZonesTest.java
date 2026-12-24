@@ -17,7 +17,7 @@ class TrevorZonesTest {
             assertTrue(p.x() > 90 && p.x() < 390 && p.z() > -610 && p.z() < -350, name + p);
             assertNull(zones.anchor(name, false));
         }
-        assertEquals(new Vec3(251, 143, -482), zones.anchor("Desert Mountain", true));
+        assertEquals(new Vec3(251.5, 143, -481.5), zones.anchor("Desert Mountain", true));
         zones.sample("Oasis", new Vec3(130, 70, -450));
         assertEquals(new Vec3(130, 70, -450), zones.anchor("Oasis", true));
         assertEquals("Oasis=130,70,-450,1", zones.save(), "Bundled places are not saved as learned");
