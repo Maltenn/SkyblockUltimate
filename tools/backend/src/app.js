@@ -6,9 +6,11 @@ import * as auth from './auth.js';
 import * as cosmetics from './cosmetics.js';
 import { HttpError, errorResponse, json } from './http.js';
 import { callerOf, limit } from './limits.js';
+import * as moderation from './moderation.js';
 import * as party from './party.js';
 import * as progress from './progress.js';
 import { refreshQuests } from './datarepo.js';
+import { cleanReports, report } from './reports.js';
 import { releaseExpired } from './voice.js';
 
 export const API_VERSION = 1;
@@ -47,13 +49,20 @@ const ROUTES = [
   ['PATCH', /^\/v1\/party\/([a-z]+)\/listings\/mine$/, party.update, RARE],
   ['DELETE', /^\/v1\/party\/([a-z]+)\/listings\/mine$/, party.remove, RARE],
   ['GET', /^\/v1\/party\/([a-z]+)\/listings\/mine\/requests$/, party.requests],
+  ['POST', /^\/v1\/party\/([a-z]+)\/listings\/mine\/requests\/([^/]+)\/accept$/, party.accept, WRITE],
   ['POST', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/join$/, party.join, RARE],
+  ['DELETE', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/join$/, party.withdraw, RARE],
+  ['GET', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/voice$/, party.voiceChannel],
+  ['POST', /^\/v1\/party\/([a-z]+)\/listings\/([0-9a-f]+)\/report$/, report, RARE],
   ['GET', /^\/v1\/party\/([a-z]+)\/ws$/, party.socket, WRITE],
   ['POST', /^\/v1\/admin\/unlocks$/, admin.grant],
   ['DELETE', /^\/v1\/admin\/unlocks$/, admin.revoke],
   ['POST', /^\/v1\/admin\/flags$/, admin.setFlags],
   ['PUT', /^\/v1\/admin\/voice-channels$/, admin.setVoiceChannels],
   ['GET', /^\/v1\/admin\/audit$/, admin.auditLog],
+  ['GET', /^\/v1\/admin\/reports$/, moderation.reports],
+  ['POST', /^\/v1\/admin\/reports\/(\d{1,15})\/close$/, moderation.closeReport],
+  ['DELETE', /^\/v1\/admin\/party\/([a-z]+)\/listings\/([0-9a-f]+)$/, moderation.removeListing],
 ];
 
 /**
@@ -135,12 +144,13 @@ async function step(name, work) {
 }
 
 /**
- * Every 10 minutes: used nonces, voice leases, the quest catalogue. With `daily` also accounts unused for 18 months
+ * Every 10 minutes: used nonces, voice leases, old reports, the quest catalogue. With `daily` also accounts unused for 18 months
  * and old audit entries: those read every row, and D1 counts rows read, while a day more or less changes nothing.
  */
 export async function housekeeping(env, at = Date.now(), daily = true) {
   await step('nonces', () => env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at).run());
   await step('voice leases', () => releaseExpired(env));
+  await step('reports', () => cleanReports(env, at));
   // On failure the last good catalogue stays.
   await step('quest catalogue', () => refreshQuests(env));
   if (daily) {

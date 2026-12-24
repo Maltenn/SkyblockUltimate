@@ -3,20 +3,27 @@
 //
 // Joining is always one click per command in the mod: "Ask to join" here, then the leader presses
 // "Invite", which sends /party invite <name>. Nothing here sends game commands.
+//
+// The Discord invite of a listing goes to its leader and to players the leader accepted, never into
+// the list everybody sees (many players are children).
 
-import { ACTIVITIES, TAGS, isActivity } from './activities.js';
-import { requireSession } from './auth.js';
+import { ACTIVITIES, REPORT_REASONS, TAGS, isActivity, lobby } from './activities.js';
+import { FLAG_SHADOW, requireSession } from './auth.js';
 import { cleanNote } from './filter.js';
-import { HttpError, json, randomHex, readJson } from './http.js';
+import { HttpError, json, normalizeUuid, randomHex, readJson } from './http.js';
 import { LISTING_TTL_MS } from './lobby.js';
+import { forgetReports } from './reports.js';
 import * as voice from './voice.js';
 
-const lobby = (env, activity) => env.LOBBIES.get(env.LOBBIES.idFromName(activity));
+/** Listings a player can open a minute, over all activities. Each one with voice asks Discord for an invite. */
+const OPENED_PER_MINUTE = 5;
+/** A claim this old without a listing behind it is a leftover, not one being opened right now. */
+const CLAIM_GRACE_MS = 30 * 1000;
 
 const answer = ({ status, body }) => json(body, status);
 
 export function activities() {
-  return json({ activities: ACTIVITIES, tags: TAGS }, 200, { 'cache-control': 'public, max-age=300' });
+  return json({ activities: ACTIVITIES, tags: TAGS, reportReasons: REPORT_REASONS }, 200, { 'cache-control': 'public, max-age=300' });
 }
 
 function checkActivity(activity) {
@@ -40,8 +47,20 @@ function checkRequirements(req) {
     if (!/^[a-z0-9_.]{1,32}$/.test(k) || !Number.isFinite(v) || v < 0 || v > 1e12) {
       throw new HttpError(400, 'bad_requirements', 'keys like "skill.combat", values non-negative numbers');
     }
+    // A name is text a player can choose, and a long number can be a phone number.
+    if (cleanNote(k.replace(/[._]/g, ' ')).error || cleanNote(k).error || (v >= 1e8 && Number(v.toPrecision(4)) !== v)) {
+      throw new HttpError(400, 'bad_requirements', 'only game requirements; round numbers above 100 million');
+    }
   }
   return Object.fromEntries(entries);
+}
+
+function checkTier(tier) {
+  const text = typeof tier === 'string' ? tier.trim() : '';
+  if (!/^[A-Za-z0-9_ .-]{1,24}$/.test(text)) throw new HttpError(400, 'bad_tier');
+  const { error } = cleanNote(text);
+  if (error) throw new HttpError(400, 'bad_tier', error);
+  return text;
 }
 
 function checkNote(note) {
@@ -52,8 +71,50 @@ function checkNote(note) {
 
 export async function list(request, env, activity) {
   checkActivity(activity);
-  await requireSession(request, env);
-  return answer(await lobby(env, activity).list());
+  const me = await requireSession(request, env);
+  return answer(await lobby(env, activity).list(me.uuid));
+}
+
+/**
+ * Reserves the player's one open listing (docs/backend.md §10) before anything else happens. The row
+ * is in D1 because every activity has a lobby of its own; one statement, so two calls cannot both win.
+ */
+async function claim(env, uuid, activity, listingId) {
+  const t = Date.now();
+  const row = await env.DB.prepare(
+    `INSERT INTO party_open (uuid, activity, listing_id, claimed, expires, window_start, opened) VALUES (?1, ?2, ?3, ?4, ?5, ?4, 1)
+     ON CONFLICT (uuid) DO UPDATE SET activity = excluded.activity, listing_id = excluded.listing_id,
+       claimed = excluded.claimed, expires = excluded.expires,
+       window_start = CASE WHEN window_start > ?6 THEN window_start ELSE ?4 END,
+       opened = CASE WHEN window_start > ?6 THEN opened + 1 ELSE 1 END
+     WHERE expires <= ?4 AND NOT (window_start > ?6 AND opened >= ?7)
+     RETURNING uuid`,
+  )
+    .bind(uuid, activity, listingId, t, t + LISTING_TTL_MS, t - 60_000, OPENED_PER_MINUTE)
+    .first();
+  if (row) return null;
+  return env.DB.prepare('SELECT activity, listing_id, claimed, expires FROM party_open WHERE uuid = ?1').bind(uuid).first();
+}
+
+const unclaim = (env, listingId) => env.DB.prepare('UPDATE party_open SET expires = 0 WHERE listing_id = ?1').bind(listingId).run();
+
+/** A listing is gone: the player may open another one, and the voice channel goes back to the pool. */
+async function closed(env, listingId) {
+  await unclaim(env, listingId);
+  await voice.release(env, listingId);
+}
+
+async function claimOrRefuse(env, uuid, activity, listingId) {
+  let held = await claim(env, uuid, activity, listingId);
+  if (held && held.expires > Date.now() && held.claimed < Date.now() - CLAIM_GRACE_MS
+      && !(await lobby(env, held.activity).has(held.listing_id))) {
+    await closed(env, held.listing_id);
+    held = await claim(env, uuid, activity, listingId);
+  }
+  if (!held) return null;
+  return held.expires > Date.now()
+    ? json({ error: 'already_listed', message: 'you already have an open listing', activity: held.activity }, 409)
+    : json({ error: 'too_many_listings', message: 'wait a minute before opening another listing' }, 429);
 }
 
 /**
@@ -64,8 +125,7 @@ export async function create(request, env, activity) {
   checkActivity(activity);
   const me = await requireSession(request, env);
   const body = await readJson(request);
-  const tier = typeof body.tier === 'string' ? body.tier.trim() : '';
-  if (!/^[A-Za-z0-9_ .-]{1,24}$/.test(tier)) throw new HttpError(400, 'bad_tier');
+  const tier = checkTier(body.tier);
   const slotsMax = body.slotsMax;
   const slotsFilled = body.slotsFilled ?? 1;
   if (!Number.isInteger(slotsMax) || slotsMax < 2 || slotsMax > 24) throw new HttpError(400, 'bad_slots');
@@ -79,15 +139,26 @@ export async function create(request, env, activity) {
     tags: checkTags(body.tags),
     requirements: checkRequirements(body.requirements),
     note: checkNote(body.note),
-    voice: null,
   };
-  if (body.voice === true) {
-    listing.voice = await voice.lease(env, listing.id, slotsMax, Date.now() + LISTING_TTL_MS);
-    if (!listing.voice) listing.voice = { unavailable: true };
+  const refused = await claimOrRefuse(env, me.uuid, activity, listing.id);
+  if (refused) return refused;
+  const shadow = (me.flags & FLAG_SHADOW) !== 0;
+  const stub = lobby(env, activity);
+  const result = await stub.create(listing, shadow);
+  if (result.status !== 201) {
+    await unclaim(env, listing.id);
+    return answer(result);
   }
-  const result = await lobby(env, activity).create(listing);
-  if (result.status !== 201 && listing.voice?.channelId) await voice.release(env, listing.id);
-  return answer(result);
+  if (body.voice !== true) return answer(result);
+  // Only a listing that is really open costs a channel and a call to Discord. Nobody can see a
+  // shadow-flagged one, so it must not take a channel from the others.
+  const leased = shadow ? null : await voice.lease(env, listing.id, slotsMax, result.body.listing.expires);
+  const withVoice = await stub.attachVoice(listing.id, leased ?? { unavailable: true });
+  if (withVoice.status !== 200) {
+    await closed(env, listing.id);
+    return answer(withVoice);
+  }
+  return json(withVoice.body, 201);
 }
 
 /** PATCH /v1/party/:activity/listings/mine {slotsFilled?, note?, tags?}: also renews it. */
@@ -103,16 +174,27 @@ export async function update(request, env, activity) {
   if (body.note !== undefined) changes.note = checkNote(body.note);
   if (body.tags !== undefined) changes.tags = checkTags(body.tags);
   const result = await lobby(env, activity).update(me.uuid, changes);
-  if (result.body.listing) await voice.renew(env, result.body.listing.id, result.body.listing.expires);
-  if (result.body.removed) await voice.release(env, result.body.removed);
-  return answer(result);
+  if (result.body.removed) await closed(env, result.body.removed);
+  const listing = result.body.listing;
+  if (!listing) return answer(result);
+  await env.DB.prepare('UPDATE party_open SET expires = ?2 WHERE listing_id = ?1').bind(listing.id, listing.expires).run();
+  if (!listing.voice?.channelId) return answer(result);
+  await voice.renew(env, listing.id, listing.expires);
+  return answer(await freshVoice(env, activity, listing));
+}
+
+/** Brings the voice part of a listing up to date: a new invite for an old one, nothing for a lost channel. */
+async function freshVoice(env, activity, listing) {
+  const now = (await voice.current(env, listing.id, listing.slots.max, listing.expires)) ?? { unavailable: true };
+  if (now.channelId === listing.voice.channelId && now.invite === listing.voice.invite) return { status: 200, body: { listing } };
+  return lobby(env, activity).attachVoice(listing.id, now);
 }
 
 export async function remove(request, env, activity) {
   checkActivity(activity);
   const me = await requireSession(request, env);
   const result = await lobby(env, activity).remove(me.uuid);
-  if (result.body.removed) await voice.release(env, result.body.removed);
+  if (result.body.removed) await closed(env, result.body.removed);
   return answer(result);
 }
 
@@ -126,7 +208,38 @@ export async function join(request, env, activity, listingId) {
   checkActivity(activity);
   const me = await requireSession(request, env);
   if (!/^[0-9a-f]{16}$/.test(listingId)) throw new HttpError(404, 'no_listing');
-  return answer(await lobby(env, activity).requestJoin(listingId, { uuid: me.uuid, name: me.name }));
+  return answer(await lobby(env, activity).requestJoin(listingId, { uuid: me.uuid, name: me.name }, (me.flags & FLAG_SHADOW) !== 0));
+}
+
+/** DELETE /v1/party/:activity/listings/:id/join: takes the request back, or gives up the place. */
+export async function withdraw(request, env, activity, listingId) {
+  checkActivity(activity);
+  const me = await requireSession(request, env);
+  return answer(await lobby(env, activity).withdraw(listingId, me.uuid));
+}
+
+/**
+ * POST /v1/party/:activity/listings/mine/requests/:uuid/accept: the mod sends this with the leader's
+ * click on Invite. Only then can the player see the voice channel.
+ */
+export async function accept(request, env, activity, uuidRaw) {
+  checkActivity(activity);
+  const me = await requireSession(request, env);
+  const uuid = normalizeUuid(uuidRaw);
+  if (!uuid) throw new HttpError(400, 'bad_uuid');
+  return answer(await lobby(env, activity).accept(me.uuid, uuid));
+}
+
+/** GET /v1/party/:activity/listings/:id/voice: {voice}, for the leader and accepted players. */
+export async function voiceChannel(request, env, activity, listingId) {
+  checkActivity(activity);
+  const me = await requireSession(request, env);
+  const access = await lobby(env, activity).voiceAccess(listingId, me.uuid);
+  if (access.status !== 200) return answer(access);
+  const { listing } = access.body;
+  if (!listing.voice?.channelId) return json({ voice: listing.voice });
+  const { status, body } = await freshVoice(env, activity, listing);
+  return status === 200 ? json({ voice: body.listing.voice }) : json(body, status);
 }
 
 /** GET /v1/party/:activity/ws (WebSocket). Token in the Authorization header. */
@@ -138,10 +251,37 @@ export async function socket(request, env, activity) {
   return lobby(env, activity).fetch(new Request('https://lobby/ws', { headers }));
 }
 
-/** Removes a player's listing and join requests from every lobby (privacy delete). */
+/** Removes everything a player left in the party finder, reports included (privacy delete). */
 export async function forgetEverywhere(env, uuid) {
   for (const activity of Object.keys(ACTIVITIES)) {
     const { body } = await lobby(env, activity).forget(uuid);
-    if (body.removed) await voice.release(env, body.removed);
+    if (body.removed) await closed(env, body.removed);
   }
+  await env.DB.prepare('DELETE FROM party_open WHERE uuid = ?1').bind(uuid).run();
+  await forgetReports(env, uuid);
+}
+
+/**
+ * Carries a moderation flag into every lobby; admin.js calls it after it has stored the flags.
+ * A ban takes the listing, the requests and the open sockets; a shadow flag hides the listing from others.
+ *
+ * @param {{banned?: boolean, shadow?: boolean}} flags only what changed
+ */
+export async function moderateEverywhere(env, uuid, { banned, shadow }) {
+  if (banned !== true && shadow === undefined) return;
+  for (const activity of Object.keys(ACTIVITIES)) {
+    const stub = lobby(env, activity);
+    if (shadow !== undefined) await stub.shadow(uuid, shadow);
+    if (banned !== true) continue;
+    const { body } = await stub.ban(uuid);
+    if (body.removed) await closed(env, body.removed);
+  }
+}
+
+/** Takes one listing down for an admin. False when it is not open. */
+export async function takeDown(env, activity, listingId) {
+  const { body } = await lobby(env, activity).removeById(listingId);
+  if (!body.removed) return false;
+  await closed(env, body.removed);
+  return true;
 }
