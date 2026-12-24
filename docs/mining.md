@@ -693,7 +693,9 @@ Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-re
 | collection | `IRON_INGOT` | Iron | 500,000 |
 | collection | `MYCEL` | Mycelium | 600,000 |
 | collection | `QUARTZ` | Quartz | 600,000 |
-| collection | `OBSIDIAN` | Obsidian | 400,000 |
+| collection | `OBSIDIAN` | Ender Node | `purple_terracotta` in The End | 500 | 5 | 60× | data |
+| Sulphur | `sponge` in Crimson Isle | 500 | 8 | 60× | data |
+| Obsidian | 400,000 |
 | collection | `SAND:1` | Red Sand | 600,000 |
 | collection | `SAND` | Sand | 800,000 |
 | collection | `COBBLESTONE` | Cobblestone | 2,000,000 |
@@ -962,35 +964,40 @@ four. Each tick is 50 ms. The server controls the break and ping may add 1–2 t
 
 Ids omit `minecraft:`. Mines means the five mining locations above, deep means the
 Dwarven Mines, Hollows and mineshafts. Glacite areas mean
-“Glacite Tunnels”, “Great Glacite Lake” or any mineshaft. The card marks unverified mappings with `~`. Docs means
-the appearance has supporting notes, still awaiting a live check. Instant is a speed
+“Glacite Tunnels”, “Great Glacite Lake” or any mineshaft. The card says Estimate on unverified mappings. Data means
+the block data of NotEnoughUpdates-REPO (MIT) names that block on that island; the rest is still ours to check. Instant is a speed
 multiplier on strength. Derived entries extrapolate the ore rule.
 
 | Block | Appearance and location | Strength | BP | Instant | Mapping |
 | --- | --- | ---: | ---: | --- | --- |
 | Netherrack | `netherrack` in Crimson Isle | 8 | 1 | 30× | unverified |
 | Stone | `stone` in Gold Mine or Deep Caverns | 15 | 1 | 30× | unverified |
-| Hard Stone | `stone` in deep mines | 50 | 4 | 30× | unverified |
+| Hard Stone | `stone`, `light_gray_wool` and black, gray or light gray terracotta in the Hollows and mineshafts; brown and cyan terracotta and `gray_wool` in the Hollows only | 50 | 4 | 30× | data |
+| Hard Stone | `stone` in the Dwarven Mines | 50 | 4 | 30× | unverified |
 | Cobblestone | `cobblestone` in mines outside Glacite areas | 20 | 1 | 30× | unverified |
 | End Stone | `end_stone` in The End | 30 | 1 | 60× | unverified |
+| Ender Node | `purple_terracotta` in The End | 500 | 5 | 60× | data |
+| Sulphur | `sponge` in Crimson Isle | 500 | 8 | 60× | data |
 | Obsidian | `obsidian` in mines or The End | 500 | 4 | 60× | unverified |
 | Ores | Coal and nether quartz / iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
-| Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines | 600 | 3 | 60× | unverified |
-| Gray Mithril | `gray_wool`, `cyan_terracotta` in deep mines | 500 | 4 | 60× derived | docs |
-| Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | docs |
-| Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | docs |
-| Titanium | `polished_diorite` in deep mines | 2,000 | 5 | 60× derived | unverified |
-| Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
-| Umber | `terracotta`, `brown_terracotta`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
-| Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | docs |
-| Ruby | Red | 2,300 | 6 | 60× derived | unverified |
-| Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | unverified |
-| Topaz | Yellow | 3,800 | 8 | 60× derived | unverified |
-| Jasper | Magenta | 4,800 | 9 | 60× derived | unverified |
-| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 5,200 | 9 | 60× derived | unverified |
+| Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines; all but iron and quartz also in the Hollows, gold in mineshafts too | 600 | 3 | 60× | data |
+| Gray Mithril | `gray_wool`, `cyan_terracotta` in Dwarven Mines or mineshafts (rock in the Hollows) | 500 | 4 | 60× derived | data |
+| Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | data |
+| Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | data |
+| Titanium | `polished_diorite` in Dwarven Mines or mineshafts | 2,000 | 5 | 60× derived | data |
+| Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | data |
+| Umber | `terracotta`, `brown_terracotta`, `red_sandstone`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | data |
+| Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | data |
+| Ruby | Red | 2,300 | 6 | 60× derived | data |
+| Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | data |
+| Topaz | Yellow | 3,800 | 8 | 60× derived | data |
+| Jasper | Magenta | 4,800 | 9 | 60× derived | data |
+| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 5,200 | 9 | 60× derived | data |
 
-Gem colours apply to both stained glass and stained glass panes in deep mines and
-Crimson Isle. The glass family is documented. Each colour assignment needs checking.
+Gem colours apply to both stained glass and stained glass panes. The data names Ruby to
+Topaz in all deep mines, Jasper in the Hollows and mineshafts, Opal in mineshafts and
+Crimson Isle and the last four in the Dwarven Mines and mineshafts. The same colour
+anywhere else in scope is still recognised, marked as an estimate.
 
 ### Settings
 
@@ -1023,8 +1030,7 @@ next threshold and rule values are available before mining. SBO has no equivalen
 
 ### Not verified yet
 
-Record Stats wording and glyph, Breaking Power lore, all unverified rows above
-(including each glass colour, Titanium, Hard Stone, Tungsten, Umber and pure ores),
+Record Stats wording and glyph, Breaking Power lore, all unverified rows above,
 the wiki's uncertain high-end metal and gem strengths and vanilla crosshair reach
 against the server's mining range. Compare tab speed with and without Professional,
 Lapidary, Strong Arm, Eager Adventurer, Mining Speed Boost, Sky Mall and Cold to
