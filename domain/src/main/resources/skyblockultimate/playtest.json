@@ -1488,12 +1488,13 @@
           "todo": [
             "Walk from the Village to the Forest and the Farm",
             "Type /sbu area, then /sbu area forest",
+            "Type /sbu area jacob and follow the line",
             "Walk into the Forest from another side",
             "Warp to the End, type /sbu area farm, warp to the Hub"
           ],
           "judge": [
-            "The list shows places you walked through",
-            "Line leads to a way in and ends as you enter",
+            "The list shows places near you with believable distances",
+            "Line ends as you enter the area, or beside Jacob",
             "The line starts by itself after the warp",
             "No messages while learning"
           ],

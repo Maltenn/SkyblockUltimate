@@ -1,0 +1,886 @@
+# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/island_graphs/*.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2 (area_places.LICENSE.txt).
+# Built by tools/world/build_areas.py. Not checked live by us, and there are more places than these.
+# Changed: only names and positions of areas, insides (houses, caves), NPCs and chosen places, one row for each name.
+# Signs of one border are one entrance; notes, colour codes and one typing error are gone. Where the mapper stood, at
+# foot height: beside an NPC, just inside an area.
+# Left out: Crystal Hollows (differs per lobby), Lotus Atoll and the Safari (not confirmed that everyone gets the same map).
+island,kind,name,places
+hub,area,Coal Mine,-56 71 -127;-41 72 -198;-9 74 -126;26 79 -181
+hub,area,Combat Settlement,-44 69 -84
+hub,area,Farm,25 72 -90;51 73 -122;74 72 -95;90 89 -124
+hub,area,Fishing Outpost,96 66 -84;98 67 -35
+hub,area,Foraging Camp,-114 77 -25
+hub,area,Forest,-198 74 -24;-147 73 -26;-137 69 18;-127 72 -58;-125 73 -12;-91 71 -32
+hub,area,Graveyard,-163 72 -125;-118 72 -102;-79 77 -175;-64 74 -120
+hub,area,Mining District,7 62 -123
+hub,area,Mountain,-40 109 37;-34 95 130;1 180 52;7 120 38;18 92 111;35 92 88;45 95 46
+hub,area,Revenant Cave,-166 72 -123;-51 58 -141
+hub,area,Ruins,-264 85 119;-237 105 42;-198 90 42;-160 76 46;-147 71 103
+hub,area,Unincorporated,-36 84 149;-6 84 137
+hub,area,Village,-30 69 14;-28 71 -28;-16 70 -52;6 69 -69;29 69 -20
+hub,area,Wilderness,49 71 131;108 70 61;147 67 123
+hub,area,Wizard Tower,40 92 87
+hub,inside,Abiphones & Co.,65 76 -45;67 88 -63
+hub,inside,Archery Range,-45 69 -87
+hub,inside,Artist's Abode,73 74 56
+hub,inside,Auction House,-37 72 -9
+hub,inside,Bank,-25 72 -36
+hub,inside,Bazaar Alley,-41 72 -28
+hub,inside,Blacksmith,8 63 -125
+hub,inside,Builder's House,-14 78 -70;-13 70 -55
+hub,inside,Canvas Room,55 22 96
+hub,inside,Carnival,-88 70 52;-87 71 2
+hub,inside,Colosseum,150 67 126
+hub,inside,Community Center,-15 62 -50;9 79 12
+hub,inside,Community Stew,53 74 -135
+hub,inside,Election Room,0 50 45
+hub,inside,Farmhouse,76 72 -95
+hub,inside,Fashion Shop,32 73 -38
+hub,inside,Flower House,96 75 43
+hub,inside,Hexatorum,34 72 1
+hub,inside,Library,-62 69 -76
+hub,inside,Museum,24 72 -4
+hub,inside,Pet Care,9 72 -52
+hub,inside,Regalia Room,3 53 -11
+hub,inside,Security Hall,-18 46 -129
+hub,inside,Sewer,15 66 -74;16 65 -8
+hub,inside,Shen's Auction,-34 55 -18;-5 53 -11
+hub,inside,Tavern,-77 74 -127
+hub,inside,Taylor's Shop,27 73 -39
+hub,inside,Thaumaturgist,-72 70 -59
+hub,inside,Trade Center,-38 70 -81
+hub,inside,Weather Station,2 181 54
+hub,npc,Agnes,11 75 1
+hub,npc,Alchemist,89 76 -3
+hub,npc,Alcina,16 75 0
+hub,npc,Alda,65 80 -60
+hub,npc,Alixer,-3 78 4
+hub,npc,Amelia,-15 74 -69
+hub,npc,Angler Angus,89 68 -49
+hub,npc,Angler Marvin,101 68 -38
+hub,npc,Anita,80 72 -92
+hub,npc,Arthur,53 72 -113
+hub,npc,Auction Agent,-34 72 -17
+hub,npc,Auction Master,-39 72 -13
+hub,npc,Baha,113 68 -31
+hub,npc,Banker,-29 72 -38
+hub,npc,Bartender,-84 74 -134
+hub,npc,Bea,12 72 -59
+hub,npc,Biblio,7 79 10
+hub,npc,Bingo,2 78 4
+hub,npc,Blacksmith,10 63 -127
+hub,npc,Britette,-18 46 -119
+hub,npc,Builder,-10 71 -61
+hub,npc,Carnival Cowboy,-104 70 38
+hub,npc,Carnival Fisherman,-81 72 29
+hub,npc,Carnival Leader,-89 71 10
+hub,npc,Carnival Pirateman,-107 73 28
+hub,npc,Carpenter,-138 74 -41
+hub,npc,Carpenter Apprentice,-152 63 -34
+hub,npc,Chantelle,-84 71 11
+hub,npc,Christopher,-14 75 -76
+hub,npc,Clerk Seraphine,-2 79 10
+hub,npc,Coach Jackrabbit,13 74 120
+hub,npc,Combat Merchant,-50 69 -69
+hub,npc,Curator,27 68 33
+hub,npc,Damia,-18 55 -12
+hub,npc,Doug,-81 70 22
+hub,npc,Dusk,19 63 -136
+hub,npc,Elise,43 77 100
+hub,npc,Elizabeth,-6 79 17
+hub,npc,Enchantment Nerd,-72 71 -81
+hub,npc,Erihann,43 97 94
+hub,npc,Fann,10 73 -63
+hub,npc,Farm Merchant,62 72 -113
+hub,npc,Farmer Rigby,61 72 -148
+hub,npc,Fear Mongerer,-31 69 6
+hub,npc,Feast Baker Scolt,55 73 -131
+hub,npc,Feast Chef Ted,46 73 -121
+hub,npc,Fisherman Gerald,70 67 -34
+hub,npc,Fisherwoman Enid,41 70 -24
+hub,npc,Fishing Merchant,94 68 -46
+hub,npc,Gavin,99 64 -58
+hub,npc,George,20 74 -61
+hub,npc,Gladiator,123 79 166
+hub,npc,Grumblefoot,43 113 99
+hub,npc,Gwynnie,124 69 -45
+hub,npc,Hootie,11 73 -65
+hub,npc,Hoppity,23 76 116
+hub,npc,Hub Selector,-6 69 -23
+hub,npc,Jacob,81 72 -97
+hub,npc,Jacobus,-52 70 -62
+hub,npc,Jax,-41 69 -93
+hub,npc,Jerry,-33 69 6
+hub,npc,Karis,60 81 -60
+hub,npc,Kat,10 72 -53
+hub,npc,Lazy Miner,3 62 -120
+hub,npc,Librarian,-69 70 -79
+hub,npc,Liz,-36 70 -80
+hub,npc,Lonely Philosopher,-250 130 41
+hub,npc,Lucius,125 73 165
+hub,npc,Ludleth,82 59 -114
+hub,npc,Lukas the Aquarist,17 71 -9
+hub,npc,Lumber Jack,-124 73 -30
+hub,npc,Lumber Merchant,-126 73 -44
+hub,npc,Madame Eleanor Q. Goldsworth III,32 72 11
+hub,npc,Maddox the Slayer,-83 68 -131
+hub,npc,Malik,-109 32 -122
+hub,npc,Marco,58 22 69;96 75 39
+hub,npc,Maths Enjoyer,-73 70 -62
+hub,npc,Maxwell,-65 70 -67
+hub,npc,Mining Merchant,12 63 -114
+hub,npc,Mort,-102 31 -124
+hub,npc,Nicole,42 93 96
+hub,npc,Ophelia,-95 31 -121
+hub,npc,Oringo,-34 69 5
+hub,npc,Ozanne,-55 70 -65
+hub,npc,Pat,-89 73 -96
+hub,npc,Penelope,-7 73 -52
+hub,npc,Piggy,14 71 -9
+hub,npc,Plumber Joe,128 69 -63
+hub,npc,Professor Wynd,1 180 59
+hub,npc,Rabbit Security,12 63 122
+hub,npc,Researcher Gilbert,114 68 -32
+hub,npc,Richard,-33 70 -81
+hub,npc,Rosetta,-55 69 -88
+hub,npc,Salesman,-10 71 -16
+hub,npc,Scoop,-53 169 70
+hub,npc,Security Clerk,-23 45 -111
+hub,npc,Security Sloth,-13 46 -121
+hub,npc,Seymour,28 66 -40
+hub,npc,Shania,60 72 -145
+hub,npc,Shen's Agent,6 53 -16
+hub,npc,Shifty,114 73 173
+hub,npc,Simon,-12 76 2
+hub,npc,Sirius,91 75 175
+hub,npc,Smelter Sienna,-4 64 -188
+hub,npc,Sunny,-1 180 60
+hub,npc,Susan,-2 79 25
+hub,npc,Taylor,36 74 -41
+hub,npc,The Handler,39 72 1
+hub,npc,Tia The Fairy,119 65 148
+hub,npc,Udium,46 101 99
+hub,npc,Vincent,79 74 53
+hub,npc,Weaponsmith,-52 69 -85
+hub,npc,Wizard,47 119 99
+hub,npc,Wool Weaver,-17 71 -59
+hub,npc,Zarina,-33 70 -76
+hub,npc,Zog,9 69 -71
+hub,place,Alchemy Den,48 82 50
+hub,place,Bait Guide,89 68 -48
+hub,place,Bazaar,-36 72 -31
+hub,place,Carpenter Workshop,-146 63 -34
+hub,place,Castle,-209 91 47;-201 89 81
+hub,place,City Project,-7 79 12
+hub,place,Crypts,-168 70 -121
+hub,place,Current Mayor,5 79 17
+hub,place,Dark Auction,91 75 177
+hub,place,Election Booth,0 49 35
+hub,place,Fairy Pond,106 65 139
+hub,place,Hoppity House,19 76 115
+hub,place,Lighthouse,124 86 -36
+hub,place,Rift Portal,42 120 96
+hub,place,Runic Pedestal,22 64 -135
+hub,place,Sea Creature Guide,98 64 -57
+hub,place,Souvenir Shop,-80 70 22
+hub,place,The Hex,36 72 1
+hub,place,Town Hall,0 78 2
+hub,place,Traveling Zoo,-32 69 4
+hub,place,Vault,-30 72 -42
+hub,place,Witches Stew,17 75 0
+farming_islands,area,Desert Mountain,202 100 -513;222 110 -449;227 126 -422;264 141 -473;264 157 -554;290 111 -410
+farming_islands,area,Desert Settlement,164 77 -394
+farming_islands,area,Glowing Mushroom Cave,175 43 -470;220 44 -435;222 48 -568;246 54 -505
+farming_islands,area,Mushroom Gorge,227 62 -568;246 54 -510;260 56 -431;277 87 -507;303 51 -408;318 82 -508;330 75 -452
+farming_islands,area,Oasis,131 66 -416;159 74 -412;198 87 -524;200 77 -478;205 90 -580
+farming_islands,area,Overgrown Mushroom Cave,221 44 -431;297 52 -403
+farming_islands,area,The Barn,111 82 -282
+farming_islands,inside,Archaeological Site,196 91 -425;207 93 -446
+farming_islands,inside,Jake's House,244 95 -343
+farming_islands,inside,Shepherd's Keep,375 84 -376
+farming_islands,inside,The Observatory,257 182 -564
+farming_islands,inside,Trapper's Den,287 102 -572
+farming_islands,inside,Underground Lab,175 34 -470
+farming_islands,inside,Windmill,108 82 -283
+farming_islands,npc,Beth,162 77 -360
+farming_islands,npc,Farmer Jon,167 91 -598
+farming_islands,npc,Farmhand,143 73 -241
+farming_islands,npc,Friendly Hiker,180 77 -382
+farming_islands,npc,Hungry Hiker,269 48 -482
+farming_islands,npc,Hunter Ava,319 102 -470
+farming_islands,npc,Husbandry Merchant,117 73 -256
+farming_islands,npc,Jake,203 14 -497;244 95 -344
+farming_islands,npc,Mason,177 77 -357
+farming_islands,npc,Moby,206 43 -501
+farming_islands,npc,Shepherd,387 85 -373
+farming_islands,npc,Spaceman,259 182 -565
+farming_islands,npc,Talbot,285 104 -550
+farming_islands,npc,Tammy,283 104 -545
+farming_islands,npc,Tony,278 104 -546
+farming_islands,npc,Treasure Hunter,200 92 -437
+farming_islands,npc,Trevor,281 104 -544
+farming_islands,npc,Windmill Operator,97 89 -283
+farming_islands,place,Crop Analyzer,203 14 -500
+farming_islands,place,Hidden Laboratory,175 27 -474
+farming_islands,place,Jon's House,170 91 -595
+the_park,area,Birch Park,-315 81 -10
+the_park,area,Dark Thicket,-401 98 -34;-354 101 -85
+the_park,area,Jungle Island,-463 119 -81;-463 121 -30
+the_park,area,Savanna Woodland,-439 111 -17;-435 107 46
+the_park,area,Spruce Woods,-364 90 -18;-338 89 47
+the_park,inside,Howling Cave,-395 96 -64
+the_park,inside,Melody's Plateau,-414 109 64
+the_park,inside,Soul Cave,-437 107 50
+the_park,inside,Spirit Cave,-468 118 -81
+the_park,inside,Trials of Fire,-359 102 -89
+the_park,inside,Viking Longhouse,-336 89 53
+the_park,npc,Charlie,-277 80 -18
+the_park,npc,Gustave,-363 89 43
+the_park,npc,Kelly,-351 94 32
+the_park,npc,Master Tactician Funk,-452 110 29
+the_park,npc,Melancholic Viking,-336 92 72
+the_park,npc,Melody,-413 109 71
+the_park,npc,Molbert,-468 120 -43
+the_park,npc,Old Shaman Nyko,-387 84 -80
+the_park,npc,Romeo & Juliette,-417 130 -121
+the_park,npc,Ryan,-364 102 -92
+the_park,npc,Vanessa,-305 76 -79
+the_park,npc,Worker Xavier,-424 110 -15
+the_park,place,The Harp,-411 109 68
+galatea,area,Ancient Ruins,-637 57 48
+galatea,area,Dive-Ember Pass,-655 72 -40
+galatea,area,Driptoad Delve,-690 85 66
+galatea,area,Driptoad Pass,-690 76 65
+galatea,area,Drowned Reliquary,-699 57 11
+galatea,area,Evergreen Plateau,-597 113 87;-578 113 29
+galatea,area,Kelpwoven Tunnels,-630 63 -19;-581 66 -15
+galatea,area,Moonglade Marsh,-708 103 55;-666 95 77;-643 105 -34;-616 96 49;-613 108 6
+galatea,area,Moonglade's Edge,-713 94 25;-708 95 55
+galatea,area,Murkwater Depths,-673 69 9;-661 72 -9;-648 70 30;-633 7 -2;-632 63 -15
+galatea,area,Murkwater Loch,-682 90 -2;-679 89 29;-652 89 -23;-632 89 39;-618 89 -11
+galatea,area,Murkwater Shallows,-660 78 12;-651 89 -14
+galatea,area,North Reaches,-684 117 -57;-661 103 -55;-632 116 -33
+galatea,area,North Wetlands,-661 96 -55;-618 94 -31
+galatea,area,Reefguard Pass,-696 57 15
+galatea,area,Side-Ember Way,-681 83 -75
+galatea,area,South Wetlands,-654 96 42;-598 95 57
+galatea,area,Southern Reaches,-712 117 62;-663 117 50;-618 117 47
+galatea,area,Squid Cave,-613 47 1
+galatea,area,Stride-Ember Fissure,-682 82 -69
+galatea,area,Tangleburg,-612 115 -28;-587 114 3;-568 111 -18
+galatea,area,Tangleburg's Path,-559 111 12;-554 110 -20
+galatea,area,Tomb Floodway,-585 91 16;-576 94 67
+galatea,area,Tranquil Pass,-715 94 -7
+galatea,area,Verdant Summit,-733 115 -44;-727 120 -1
+galatea,area,West Reaches,-721 120 2;-718 119 25;-687 119 -4
+galatea,area,Westbound Wetlands,-732 95 -44;-703 95 -65;-688 91 -12
+galatea,area,Wyrmgrove Tomb,-603 90 -4
+galatea,inside,Bubbleboost Column,-577 68 -13;-577 104 -14
+galatea,inside,Dragon's Lair,-634 11 -8
+galatea,inside,Forest Temple,-636 60 70
+galatea,inside,Fusion House,-605 118 -4
+galatea,inside,Spirit Cave,-728 93 17;-697 86 6;-629 89 48
+galatea,inside,SwampCut Inc.,-583 114 1
+galatea,inside,Tangleburg Bank,-606 115 -36
+galatea,inside,Tangleburg Library,-593 114 13
+galatea,npc,Agatha,-649 89 -4
+galatea,npc,Alan,-626 116 -37
+galatea,npc,Albert,-593 113 8
+galatea,npc,Amaury,-579 114 1
+galatea,npc,Auryon,-558 111 48
+galatea,npc,Banker Bonsai,-599 116 -38
+galatea,npc,Boris,-685 129 64
+galatea,npc,Brian,-629 117 47
+galatea,npc,Coral,-627 99 -88
+galatea,npc,David Hunterborough,-594 114 -14
+galatea,npc,Hina,-554 110 -17
+galatea,npc,Jaeger,-652 89 -25
+galatea,npc,Kiara,-654 113 -70
+galatea,npc,Kysha,-602 115 -12
+galatea,npc,Loras,-594 118 14
+galatea,npc,Martin,-581 93 31
+galatea,npc,Nemo,-620 87 -7
+galatea,npc,Oden,-585 113 -41
+galatea,npc,Pounce,-599 127 -21
+galatea,npc,Rosemary,-704 162 3
+galatea,npc,Sawyer,-692 121 81
+galatea,npc,Soul Campfire Adept,-626 117 50
+galatea,npc,Soul Campfire Initiate,-629 117 51
+galatea,npc,Swoop,-580 114 -24
+galatea,npc,Talia,-616 108 2
+galatea,npc,Teddy,-657 115 -40
+galatea,npc,Tilus,-643 55 47
+galatea,npc,Vaeri,-689 116 -36
+galatea,place,Forest Essence Shop,-703 162 2
+galatea,place,Forge,-695 121 80
+galatea,place,Fusion Machine,-604 115 -15
+galatea,place,Moonglade Beacon,-688 129 65
+galatea,place,Soul Campfire,-627 116 49
+galatea,place,Starborn Temple,-636 60 76
+galatea,place,Vault,-606 115 -37
+torrhus_canyon,area,Ant's Cave,-629 76 191
+torrhus_canyon,area,Critter Safari Entrance,-723 107 187;-702 107 159
+torrhus_canyon,area,Hotspot Haven,-656 101 174
+torrhus_canyon,area,Spring Depths,-647 121 182;-638 73 189;-612 43 230
+torrhus_canyon,area,Spring Path,-670 121 168;-660 152 157;-647 129 210;-634 97 208;-608 137 244;-597 109 206;-588 112 259;-546 115 239
+torrhus_canyon,area,Spring Shallows,-649 145 190
+torrhus_canyon,area,Torrhus Heights,-763 125 239;-741 125 191;-721 113 246;-707 136 153;-706 101 282;-693 133 213;-669 126 237;-667 147 153;-641 117 222;-615 114 264;-602 139 244;-588 128 278
+torrhus_canyon,area,Torrhus Springs,-644 157 180
+torrhus_canyon,inside,Desert Temple,-612 43 238
+torrhus_canyon,inside,Miria's Hut,-665 93 211
+torrhus_canyon,inside,Pangolin Hideaway,-727 91 218;-556 97 236
+torrhus_canyon,npc,Andrea,-712 108 178
+torrhus_canyon,npc,Ant,-616 75 208
+torrhus_canyon,npc,Archie,-707 108 165
+torrhus_canyon,npc,Beekeeper Bartholomew,-667 95 166
+torrhus_canyon,npc,Dory,-646 161 194
+torrhus_canyon,npc,Forager Daniel,-640 95 246
+torrhus_canyon,npc,Forager Rowan,-726 137 228
+torrhus_canyon,npc,Freddy,-695 94 200
+torrhus_canyon,npc,Helia,-691 93 155
+torrhus_canyon,npc,Honey,-628 99 226
+torrhus_canyon,npc,Hunter Jean,-666 145 170
+torrhus_canyon,npc,Hunter McNeil,-653 103 167
+torrhus_canyon,npc,Maxim,-575 153 248
+torrhus_canyon,npc,Miria,-655 98 220
+torrhus_canyon,npc,Oen,-567 80 270
+torrhus_canyon,npc,Safari Manager,-733 99 185
+torrhus_canyon,npc,Safari Receptionist,-720 99 179
+torrhus_canyon,npc,Safari Shill,-697 94 177
+torrhus_canyon,npc,Sanger,-747 93 261;-633 94 160;-527 97 218
+torrhus_canyon,npc,Treehugger Timothy,-542 110 276
+torrhus_canyon,place,Mega Tree,-540 110 278
+torrhus_canyon,place,Safari Essence Shop,-706 108 166
+torrhus_canyon,place,Starborn Temple,-614 43 226
+torrhus_canyon,place,Torrhus Beacon,-595 124 205
+gold_mine,area,Copper Mine,-45 71 -263
+gold_mine,area,Gold Mine,37 85 -315
+gold_mine,area,Golemforge,-17 73 -280;-11 73 -309;11 73 -272;17 85 -302
+gold_mine,area,Golemheart Mine,-4 65 -280
+gold_mine,area,Iron Mine,-53 80 -315
+gold_mine,inside,Bank,9 70 -258
+gold_mine,inside,Blacksmith,15 69 -274
+gold_mine,inside,Cole's Home,-17 79 -281
+gold_mine,inside,Library,20 75 -274
+gold_mine,inside,Pickaxes 'N More,0 68 -266
+gold_mine,inside,Poppy Garden,19 84 -254;22 75 -276
+gold_mine,inside,Rock Petting Zoo,17 67 -277
+gold_mine,inside,Rusty's Closet,-6 76 -273
+gold_mine,inside,The Mint,53 96 -298
+gold_mine,npc,Assistant Smith,9 80 -255
+gold_mine,npc,Banker John,15 70 -258
+gold_mine,npc,Blacksmith William,13 69 -266
+gold_mine,npc,Copper Forger,-67 74 -275
+gold_mine,npc,Crafter Carrie,-5 68 -269
+gold_mine,npc,Gold Forger,34 89 -318
+gold_mine,npc,Golemsmith Gabriel,-10 71 -245
+gold_mine,npc,Golemsmith Gertrude,9 68 -292
+gold_mine,npc,Iron Forger,-59 83 -316
+gold_mine,npc,Mintress,59 96 -298
+gold_mine,npc,Novice Normandy,-5 54 -305
+gold_mine,npc,Old Man Limestone,22 66 -282
+gold_mine,npc,Rusty,-5 76 -273
+gold_mine,npc,Scrapin' Sally,-13 98 -293
+gold_mine,npc,Spot,13 88 -283
+gold_mine,npc,Thomas Pickson Jr.,-3 68 -266
+gold_mine,npc,Voidfisher Victor,-22 70 -283
+gold_mine,npc,Waxin' Wally,7 103 -313
+gold_mine,npc,Zarina,58 101 -298
+gold_mine,place,Gear Shop,-4 68 -266
+gold_mine,place,Vault,14 70 -256
+deep_caverns,area,Diamond Reserve,-20 29 -475
+deep_caverns,area,Lapis Quarry,-45 108 -490;-28 111 -410
+deep_caverns,area,Piglin's Den,-46 73 -445
+deep_caverns,area,Redstone Caverns,-63 76 -470;-56 91 -500;-49 64 -412;21 77 -443
+deep_caverns,area,Slimehill,-54 63 -415;-28 32 -470;5 42 -425
+deep_caverns,inside,Bank,-65 74 -433
+deep_caverns,inside,Blacksmith,10 43 -434
+deep_caverns,inside,Cult Baths,-15 109 -500
+deep_caverns,inside,Cult Library,-72 114 -486
+deep_caverns,inside,Enchanted Cultgrounds,-71 114 -489;-48 108 -493
+deep_caverns,inside,Enchanting Shop,-52 108 -502
+deep_caverns,inside,Hidden Cavern (Slimehill),-56 49 -470
+deep_caverns,inside,Hidden Caverns (Diamond Reserve),-6 17 -480
+deep_caverns,inside,Hidden Caverns (Lapis Quarry),-21 100 -477
+deep_caverns,inside,Hidden Caverns (Redstone Caverns),25 77 -443
+deep_caverns,inside,Rock Petting Zoo,-16 40 -422
+deep_caverns,npc,Assistant Pick,-64 83 -429
+deep_caverns,npc,Banker Pockets,-75 74 -433
+deep_caverns,npc,Blacksmith Andrew,14 43 -433
+deep_caverns,npc,Bored Piglin,-47 74 -418
+deep_caverns,npc,Butcher Leo,-39 43 -406
+deep_caverns,npc,Byegone Elder,-68 114 -470
+deep_caverns,npc,Cartographer Jamie,-2 41 -420
+deep_caverns,npc,Cleric Vex,-5 41 -418
+deep_caverns,npc,Contemplative Piglin,-76 82 -451
+deep_caverns,npc,Cultist Callum,-56 108 -503
+deep_caverns,npc,Cultist Flip,-48 120 -507
+deep_caverns,npc,Cultist Sowkd,-5 110 -496
+deep_caverns,npc,Cultist Steeyul,-73 112 -496
+deep_caverns,npc,Diamond Miner,-42 18 -490
+deep_caverns,npc,Elder Paige,-43 108 -511
+deep_caverns,npc,Emerald Miner,-74 54 -448
+deep_caverns,npc,Farmer Jack,-3 42 -437
+deep_caverns,npc,Fisherman Felix,-20 41 -407
+deep_caverns,npc,Fletcher Ryu,-23 41 -416
+deep_caverns,npc,Guy,-8 41 -412
+deep_caverns,npc,Hungry Piglin,-49 73 -428
+deep_caverns,npc,Karl,-76 114 -477
+deep_caverns,npc,Lapis Miner,-77 109 -437
+deep_caverns,npc,Leatherworker Liam,-37 42 -412
+deep_caverns,npc,Librarian Lynn,-4 42 -433
+deep_caverns,npc,Lift Operator (Diamond Reserve),-29 13 -427
+deep_caverns,npc,Lift Operator (Lapis Quarry),-29 111 -427
+deep_caverns,npc,Lift Operator (Redstone Caverns),-29 73 -427
+deep_caverns,npc,Lift Operator (Slimehill),-29 41 -427
+deep_caverns,npc,Mad Redstone Engineer,-56 73 -447
+deep_caverns,npc,Old Man Duke,-16 40 -424
+deep_caverns,npc,Piglin Chief,-58 73 -429
+deep_caverns,npc,Redstone Miner,-41 86 -513
+deep_caverns,npc,Rhys,-40 12 -411
+deep_caverns,npc,Shepherd Stella,-44 43 -406
+deep_caverns,npc,Smithmonger,14 43 -426
+deep_caverns,npc,Snots,31 46 -497
+deep_caverns,npc,Toolsmith Tom,5 42 -429
+deep_caverns,npc,Walter,22 106 -480
+deep_caverns,place,Enchanting Table,-49 109 -516
+deep_caverns,place,Experimentation Table,-72 114 -468
+dwarven_mines,area,Cliffside Veins,-4 128 60;33 134 22;85 138 50
+dwarven_mines,area,Dwarven Base Camp,9 121 233
+dwarven_mines,area,Dwarven Village,-45 200 -122;-3 202 -68;25 202 -134;39 201 -92
+dwarven_mines,area,Far Reserve,-156 160 100;-150 149 5;-112 171 60;-98 142 114
+dwarven_mines,area,Forge Basin,25 171 -13
+dwarven_mines,area,Glacite Tunnels,-23 132 390;-15 123 249;-2 138 425;26 135 363
+dwarven_mines,area,Goblin Burrows,-159 159 101;-106 144 134;-57 135 155
+dwarven_mines,area,Great Ice Wall,-4 128 145;38 130 167;71 164 132
+dwarven_mines,area,Lava Springs,28 191 6;82 194 -20
+dwarven_mines,area,Rampart's Quarry,-123 202 -44;-120 148 16;-109 186 -62;-97 176 30;-97 221 -60;-65 206 -62;-55 138 16;-50 165 -34;-27 142 -15
+dwarven_mines,area,Royal Mines,92 109 116;94 116 132;114 167 29;125 133 51;129 149 98;148 109 116;156 150 39
+dwarven_mines,area,The Mist,-19 86 62;18 84 129;39 83 54;124 82 73
+dwarven_mines,area,Upper Mines,-155 164 -13;-129 174 -56;-127 201 -37;-92 202 -72
+dwarven_mines,inside,Abandoned Quarry,-184 161 1;-182 161 -37;-146 149 -28
+dwarven_mines,inside,Aristocrat Passage,88 187 160;89 151 138;129 151 104
+dwarven_mines,inside,Barracks of Heroes,96 196 181
+dwarven_mines,inside,Divan's Gateway,-4 128 63;4 128 136
+dwarven_mines,inside,Dwarven Tavern,26 202 -139
+dwarven_mines,inside,Fossil Research Center,13 121 228
+dwarven_mines,inside,Gates to the Mines,-24 182 -31;-13 178 -55;18 182 -30;40 189 -55
+dwarven_mines,inside,Grand Library,163 196 181
+dwarven_mines,inside,Great Glacite Lake,-12 132 386;14 137 408;21 136 367
+dwarven_mines,inside,Hanging Court,75 187 113;85 187 160;86 187 56
+dwarven_mines,inside,Miner's Guild,-68 221 -106;-43 221 -119
+dwarven_mines,inside,Palace Bridge,102 194 -21;115 186 17;142 186 96;143 187 16
+dwarven_mines,inside,Royal Palace,99 196 157;99 196 181;129 187 115;149 196 201
+dwarven_mines,inside,Royal Quarters,108 196 213;150 196 213
+dwarven_mines,inside,The Forge,-4 147 -36
+dwarven_mines,inside,The Lift,-73 200 -122
+dwarven_mines,npc,Banker Broadjaw,13 201 -148
+dwarven_mines,npc,Bednom,-30 213 -88
+dwarven_mines,npc,Blacksmith,-7 201 -154
+dwarven_mines,npc,Block Guide,87 199 -108
+dwarven_mines,npc,Brynmor,32 202 -154
+dwarven_mines,npc,Bubu,-12 201 -103
+dwarven_mines,npc,Bulvar,-15 201 -100
+dwarven_mines,npc,Bylma,-9 128 58
+dwarven_mines,npc,Cold Enjoyer,-16 137 218
+dwarven_mines,npc,Dalbrek,190 216 155
+dwarven_mines,npc,Dirt Guy,42 108 175
+dwarven_mines,npc,Don Expresso,37 202 -129
+dwarven_mines,npc,Dr. Stone,27 120 237
+dwarven_mines,npc,Dulin,81 187 127;15 128 205
+dwarven_mines,npc,Emissary Braum,88 198 -94
+dwarven_mines,npc,Emissary Carlton,-74 153 -11
+dwarven_mines,npc,Emissary Ceanna,43 135 22
+dwarven_mines,npc,Emissary Eliza,-38 200 -131
+dwarven_mines,npc,Emissary Fraiser,-132 174 -51
+dwarven_mines,npc,Emissary Lilith,58 198 -10
+dwarven_mines,npc,Emissary Lissandra,2 121 236
+dwarven_mines,npc,Emissary Wilson,171 150 32
+dwarven_mines,npc,Fetchur,84 224 -119
+dwarven_mines,npc,Forge Foreman,-3 149 -69
+dwarven_mines,npc,Forger,-22 151 -79;-22 151 -49;-5 149 -108;22 151 -88;22 151 -59
+dwarven_mines,npc,Fossil Muncher,-27 125 300
+dwarven_mines,npc,Fragilis,87 199 -109
+dwarven_mines,npc,Gemstone Grinder,85 199 -117
+dwarven_mines,npc,Geo,87 199 -115
+dwarven_mines,npc,Gimley,29 202 -151
+dwarven_mines,npc,Grandpa Wolf,-56 125 331
+dwarven_mines,npc,Guard Gornum,-159 149 -15
+dwarven_mines,npc,Gwendolyn,87 198 -99
+dwarven_mines,npc,Hornum,34 202 -149
+dwarven_mines,npc,Ian,-68 221 -122
+dwarven_mines,npc,Ivan,-64 221 -132
+dwarven_mines,npc,Ivy,-73 221 -135
+dwarven_mines,npc,Jotraeline Greatforge,-6 145 -20
+dwarven_mines,npc,King,129 195 194
+dwarven_mines,npc,Lift Operator (Deep Caverns),-79 200 -124
+dwarven_mines,npc,Lumina,77 199 -109
+dwarven_mines,npc,Marigold,179 150 60
+dwarven_mines,npc,Old Man Garry,6 200 -111
+dwarven_mines,npc,Puzzler,181 196 136
+dwarven_mines,npc,Queen Mismyla,126 195 194
+dwarven_mines,npc,Researcher Beryl,35 128 236
+dwarven_mines,npc,Rhys,-38 200 -120
+dwarven_mines,npc,Royal Resident,62 204 199
+dwarven_mines,npc,Sargwyn,36 202 -151
+dwarven_mines,npc,Scout Plinius,9 121 244
+dwarven_mines,npc,Scout Scardius,-16 121 232
+dwarven_mines,npc,Silnar,54 142 18
+dwarven_mines,npc,Sor'Hen,0 121 225
+dwarven_mines,npc,Station Master (Dwarven Village),39 201 -87
+dwarven_mines,npc,Tal Ker,192 196 205
+dwarven_mines,npc,Tarwen,33 202 -141
+dwarven_mines,npc,Ticket Master,23 128 207
+dwarven_mines,npc,Ticket Master (Abandoned Quarry),-146 149 -31
+dwarven_mines,npc,Ticket Master (Far Reserve),-99 142 111
+dwarven_mines,npc,Ticket Master (Forge Basin),0 145 22
+dwarven_mines,npc,Ticket Master (Great Ice Wall),45 131 173
+dwarven_mines,npc,Ticket Master (Hanging Court),87 187 115
+dwarven_mines,npc,Ticket Master (Lower Royal Mines),84 114 134
+dwarven_mines,npc,Ticket Master (Upper Mines),-134 173 -63
+dwarven_mines,npc,Tornora,136 196 166
+dwarven_mines,place,Campfire,-7 125 227
+dwarven_mines,place,Drill Mechanic,-8 145 -20
+dwarven_mines,place,Fossil Excavator,19 120 228
+dwarven_mines,place,Star Cult,-46 192 45
+spiders_den,area,Arachne's Burrow,-324 93 -199;-302 62 -192;-234 69 -311
+spiders_den,area,Arachne's Sanctuary,-299 62 -190
+spiders_den,area,Gravel Mines,-258 80 -317;-182 78 -281
+spiders_den,area,Spider Mound,-241 96 -305;-229 110 -333;-220 80 -269;-186 82 -260;-161 85 -324
+spiders_den,inside,Archaeologist's Camp,-355 111 -277
+spiders_den,inside,Grandma's House,-278 114 -192
+spiders_den,inside,Michael's Crib,-257 93 -273
+spiders_den,npc,Archaeologist,-360 111 -290
+spiders_den,npc,Bramass Beastslayer,-270 113 -196
+spiders_den,npc,Grandma Wolf,-282 122 -190
+spiders_den,npc,Haymitch,-203 83 -236
+spiders_den,npc,Ike,-261 94 -284
+spiders_den,npc,Michael,-265 94 -284
+spiders_den,npc,Rick,-264 71 -324
+spiders_den,npc,Shaggy,-280 121 -183
+spiders_den,npc,Spider Tamer,-300 62 -195
+the_end,area,Dragon's Nest,-603 22 -276
+the_end,area,Void Sepulture,-568 7 -320
+the_end,area,Void Slate,-611 5 -276
+the_end,area,Zealot Bruiser Hideout,-620 85 -204
+the_end,npc,Gregory,-608 22 -283
+the_end,npc,Guber,-496 121 -242
+the_end,npc,Lone Adventurer,-524 101 -274
+the_end,npc,Pearl Dealer,-505 101 -285
+the_end,npc,Tyzzo,-598 5 -273
+the_end,place,Arrow Shop,-606 22 -283
+the_end,place,Draconic Altar,-597 5 -276
+the_end,place,End Shop,-507 101 -281
+the_end,place,End Spire,-720 56 -230
+the_end,place,Ender Altar,-668 8 -276
+crimson_isle,area,Barbarian Outpost,-413 115 -674
+crimson_isle,area,Blazing Volcano,-426 104 -717;-398 120 -765;-380 128 -863;-375 207 -803;-365 120 -686;-339 133 -769;-317 120 -701
+crimson_isle,area,Burning Desert,-687 99 -869;-661 109 -924;-640 99 -871;-551 94 -825;-538 104 -935;-531 94 -740;-516 87 -892;-510 98 -683;-508 98 -632;-472 95 -787;-471 95 -669;-461 86 -851;-447 100 -690
+crimson_isle,area,Cathedral,-74 114 -950;-58 114 -993;-38 114 -875;-8 114 -899;2 114 -948
+crimson_isle,area,Crimson Fields,-455 87 -639;-440 83 -600;-395 85 -591;-394 84 -636;-368 82 -590;-365 119 -682;-338 83 -632;-273 84 -661
+crimson_isle,area,Dojo,-245 108 -598
+crimson_isle,area,Dragontail,-692 154 -865;-666 116 -850;-647 102 -788;-601 108 -704;-598 107 -870;-595 108 -670;-563 105 -730;-556 95 -824;-544 114 -770;-507 106 -695
+crimson_isle,area,Magma Chamber,-419 63 -845;-407 64 -766
+crimson_isle,area,Mystic Marsh,-287 97 -877;-269 83 -664;-265 100 -750;-252 77 -779;-240 75 -715;-237 107 -917;-210 112 -955;-201 103 -879;-162 110 -624;-155 139 -879;-151 87 -759;-110 133 -920;-76 122 -733;-22 123 -746
+crimson_isle,area,Scarleton,-171 119 -822;-161 137 -876;-98 92 -879;-98 99 -788;-96 91 -742;-44 107 -750;-36 107 -792;-17 92 -821
+crimson_isle,area,Scarleton Plaza,-73 107 -776
+crimson_isle,area,Smoldering Tomb,-295 122 -1005
+crimson_isle,area,Stronghold,-461 127 -568;-368 87 -578;-361 80 -451;-361 168 -532;-306 127 -568
+crimson_isle,area,The Bastion,-722 114 -896;-677 127 -941;-627 147 -1044;-611 125 -989
+crimson_isle,area,The Wasteland,-530 105 -930;-513 88 -897;-478 132 -978;-463 98 -937;-400 102 -877;-367 117 -982;-308 101 -876;-293 123 -1001;-282 109 -921;-214 114 -955
+crimson_isle,inside,Aura's Lab,-396 69 -867
+crimson_isle,inside,Belly of the Beast,-541 31 -889
+crimson_isle,inside,Community Center (Barbarian),-602 114 -688;-595 108 -673;-574 100 -688
+crimson_isle,inside,Community Center (Mage),-131 102 -755
+crimson_isle,inside,Courtyard,-196 104 -874
+crimson_isle,inside,Dragontail Auction House,-644 102 -788
+crimson_isle,inside,Forgotten Skull,-373 117 -986
+crimson_isle,inside,Igrupan's House,-21 92 -819
+crimson_isle,inside,Mage Outpost,-301 93 -689;-287 106 -692;-275 102 -720
+crimson_isle,inside,Matriarch's Lair,-536 41 -888;-511 45 -891
+crimson_isle,inside,Odger's Hut,-374 207 -805
+crimson_isle,inside,Plhlegblast Pool,-380 81 -686;-374 80 -720;-361 81 -707
+crimson_isle,inside,Ruins of Ashfang,-525 138 -1016;-500 135 -988;-451 133 -996
+crimson_isle,inside,Scarleton Auction House,-67 107 -745
+crimson_isle,inside,Scarleton Bank,-95 107 -776
+crimson_isle,inside,Scarleton Blacksmith,-92 93 -745
+crimson_isle,inside,Scarleton Minion Shop,-48 107 -785
+crimson_isle,inside,Throne Room (Mage),-129 103 -755
+crimson_isle,npc,Alchemage,-86 118 -772
+crimson_isle,npc,Alwin,-85 92 -735
+crimson_isle,npc,An,-621 108 -742
+crimson_isle,npc,Aranya,-322 152 -1010
+crimson_isle,npc,Arba,-4 93 -822
+crimson_isle,npc,Arbadak,-2 93 -825
+crimson_isle,npc,Arch,-361 189 -552
+crimson_isle,npc,Auction Master (Barbarian),-637 102 -786
+crimson_isle,npc,Aviar,-362 117 -972
+crimson_isle,npc,Avorius,-154 128 -810
+crimson_isle,npc,Baar,-638 123 -791
+crimson_isle,npc,Barbarian Emissary,-580 99 -710
+crimson_isle,npc,Bruuh,-635 124 -689
+crimson_isle,npc,Carrolyn,0 103 -804
+crimson_isle,npc,Chak,-603 107 -868
+crimson_isle,npc,Chief Scorn,-583 115 -688
+crimson_isle,npc,Chihai,-605 107 -861
+crimson_isle,npc,Chuk,-606 107 -870
+crimson_isle,npc,Colore,-130 89 -712
+crimson_isle,npc,Corm,-669 126 -926
+crimson_isle,npc,Crag,-372 114 -1042
+crimson_isle,npc,Cyndarin,-205 112 -956
+crimson_isle,npc,Dean,-16 123 -883
+crimson_isle,npc,Deng,-686 102 -766
+crimson_isle,npc,Desperate Engineer,-289 127 -983
+crimson_isle,npc,Drakuu,-325 191 -1017
+crimson_isle,npc,Edelis,-93 104 -821;-62 107 -812
+crimson_isle,npc,Elle,-364 80 -477
+crimson_isle,npc,Eludore,-102 91 -872
+crimson_isle,npc,Etc,-606 107 -868
+crimson_isle,npc,Ezekiel,-28 107 -770
+crimson_isle,npc,Gnyl,-376 117 -972
+crimson_isle,npc,Grelius,-133 101 -753
+crimson_isle,npc,Gris,-687 116 -832
+crimson_isle,npc,Grog,-664 107 -738
+crimson_isle,npc,Hilda,-48 107 -781
+crimson_isle,npc,Igor,-551 98 -707
+crimson_isle,npc,Igrupan,-31 93 -825
+crimson_isle,npc,Jine,-547 118 -855
+crimson_isle,npc,Kaus,-595 113 -641
+crimson_isle,npc,Keran,-612 108 -669
+crimson_isle,npc,Kheharad,-113 99 -828
+crimson_isle,npc,Krevius,-133 101 -756
+crimson_isle,npc,Kutral,-659 107 -742
+crimson_isle,npc,Kuudra Archaeologist,-571 111 -642
+crimson_isle,npc,Kuudra Believer,-392 81 -702
+crimson_isle,npc,Kuudra Loremaster,-108 126 -818
+crimson_isle,npc,Lasea,-566 108 -658
+crimson_isle,npc,Lys,-110 99 -804
+crimson_isle,npc,Mage Emissary,-130 89 -725
+crimson_isle,npc,Marthos,-644 101 -826
+crimson_isle,npc,Mazakala,-4 93 -825
+crimson_isle,npc,Mollim,-132 100 -790
+crimson_isle,npc,Nall,-659 107 -739
+crimson_isle,npc,Odexar,-112 99 -845
+crimson_isle,npc,Odger,-374 207 -810
+crimson_isle,npc,Offea,-89 93 -744
+crimson_isle,npc,Pablo,-131 127 -817
+crimson_isle,npc,Pam,-598 109 -666
+crimson_isle,npc,Plenk,-572 118 -740
+crimson_isle,npc,Pomtair,-571 120 -775
+crimson_isle,npc,Porc,-577 118 -856
+crimson_isle,npc,Prie,-612 108 -662
+crimson_isle,npc,Queen Nyx (Mage),-119 104 -755
+crimson_isle,npc,Rhanora,-143 100 -829
+crimson_isle,npc,Rollim,-148 106 -854
+crimson_isle,npc,Rulenor,-28 122 -770
+crimson_isle,npc,Scholar Alluin,-17 114 -916
+crimson_isle,npc,Seffea,-139 99 -817
+crimson_isle,npc,Sirih,-700 131 -887
+crimson_isle,npc,Strux,-596 123 -846
+crimson_isle,npc,Suus,-617 115 -707
+crimson_isle,npc,Truu,-613 122 -766
+crimson_isle,npc,Turd,-617 115 -710
+crimson_isle,npc,Udel,-79 107 -790
+crimson_isle,npc,Ulyn,-124 99 -784
+crimson_isle,npc,Undercover Agent (Barbarian),-16 93 -844
+crimson_isle,npc,Undercover Agent (Mage),-626 119 -960
+crimson_isle,npc,Velyna,-86 104 -821
+crimson_isle,npc,Vesuvius,-381 115 -1031
+crimson_isle,npc,Vulcan,-364 115 -1031
+crimson_isle,npc,Yoink,-613 123 -788
+crimson_isle,npc,Ziri,-82 114 -792
+crimson_isle,place,Auction House (Mage),-61 108 -748
+crimson_isle,place,Bank (Barbarian),-612 100 -788
+crimson_isle,place,Bank (Mage),-83 108 -776
+crimson_isle,place,Bazaar (Barbarian),-625 100 -796
+crimson_isle,place,Bazaar (Mage),-71 107 -759
+crimson_isle,place,Crimson Essence Shop,-364 115 -1032
+crimson_isle,place,Fish Collection (Mage),-115 100 -845
+crimson_isle,place,Heavy Pearls,-528 40 -888
+crimson_isle,place,Kuudra Party Finder,-373 114 -1042
+crimson_isle,place,Quest Board (Barbarian),-582 100 -688
+crimson_isle,place,Quest Board (Mage),-122 92 -755
+backwater_bayou,npc,Captain Baha,-23 75 -11
+backwater_bayou,npc,Carly,38 71 7
+backwater_bayou,npc,Hattie,16 71 14
+backwater_bayou,npc,Jonesy,-10 74 -11
+backwater_bayou,npc,Junker Joel,5 72 4
+backwater_bayou,npc,Researcher Gilbert,-20 75 -9;27 59 -27
+backwater_bayou,npc,Roddy,22 78 -25
+backwater_bayou,place,Ship Navigation,-21 75 -13
+jerrys_workshop,area,Glacial Cave,35 76 55;48 81 24
+jerrys_workshop,area,Hot Springs,-20 77 -21;81 84 3
+jerrys_workshop,area,Jerry Pond,-83 76 28;-45 76 57
+jerrys_workshop,area,Mount Jerry,-52 85 -33;51 89 -50
+jerrys_workshop,area,Reflective Pond,-79 82 3
+jerrys_workshop,area,Sunken Jerry Pond,-97 64 38;-60 65 84
+jerrys_workshop,inside,Einary's Emporium,-10 76 63
+jerrys_workshop,inside,Gary's Shack,52 104 53
+jerrys_workshop,inside,Terry's Shack,-99 78 26
+jerrys_workshop,npc,Banker Barry,20 77 45
+jerrys_workshop,npc,Daan,81 79 110
+jerrys_workshop,npc,Dirk,79 81 55
+jerrys_workshop,npc,Einary,-16 76 63
+jerrys_workshop,npc,Frosty,-2 76 93
+jerrys_workshop,npc,Frozen Alex,-43 84 -1
+jerrys_workshop,npc,Gary,54 103 56
+jerrys_workshop,npc,George,-73 78 28
+jerrys_workshop,npc,Gulliver,68 105 34
+jerrys_workshop,npc,Helena,37 79 75
+jerrys_workshop,npc,Maaike,49 81 50
+jerrys_workshop,npc,Sherry,5 76 94
+jerrys_workshop,npc,St. Jerry,-22 76 92
+jerrys_workshop,npc,Terry,-92 78 25
+the_rift,area,Black Lagoon,-133 72 -3;-117 69 51;-84 73 -11
+the_rift,area,Colosseum,-180 72 -63;-135 73 -15;-114 75 -78;-88 70 -52
+the_rift,area,Dreadfarm,-79 71 -127;-40 70 -117
+the_rift,area,Living Cave,14 68 -198;14 71 -150
+the_rift,area,Living Stillness,14 47 -197
+the_rift,area,Mirrorverse,-83 64 -118
+the_rift,area,Mountaintop,-11 179 25;31 133 19;38 89 20
+the_rift,area,Photon Pathway,167 67 3
+the_rift,area,Rift Gallery,16 55 84
+the_rift,area,Stillgore Château,165 75 81;236 82 121
+the_rift,area,Village Plaza,-50 68 -45;-24 70 -83;-10 70 -4;0 71 -63;10 70 -95
+the_rift,area,Walk of Fame,-224 19 118
+the_rift,area,West Village,-110 74 -81;-84 72 -14;-83 68 -125;-81 70 -57;-45 70 -112;-30 70 -81;-25 69 -121
+the_rift,area,Wizard Tower,-53 81 81;-53 122 72
+the_rift,area,Wyld Woods,-159 67 79;-57 80 83
+the_rift,inside,"Your" Island,-92 20 -32;-89 29 7
+the_rift,inside,Around Colosseum,-184 71 -63;-148 72 -12;-145 75 -93;-133 72 -6;-123 73 -95
+the_rift,inside,Barrier Street,20 71 -91;45 72 -91
+the_rift,inside,Barry Center,-10 70 -93
+the_rift,inside,Cerebral Citadel,-232 21 -64
+the_rift,inside,Deja Vu Alley,-4 68 -123;10 68 -100;14 71 -147
+the_rift,inside,Empty Bank,14 70 -58
+the_rift,inside,Enigma's Crib,-48 71 105
+the_rift,inside,Great Beanstalk,-92 81 -158
+the_rift,inside,Half-Eaten Cave,-10 69 2
+the_rift,inside,Infested House,-33 70 -98
+the_rift,inside,Lagoon Hut,-187 67 59
+the_rift,inside,Leeches Lair,-151 36 22
+the_rift,inside,Lonely Terrace,-40 68 -35
+the_rift,inside,Murder House,-50 68 -43
+the_rift,inside,Oubliette,233 81 120
+the_rift,inside,Rift Gallery Entrance,44 78 80;88 70 71
+the_rift,inside,Taylor's,-33 70 -48
+the_rift,inside,The Bastion,-48 91 61
+the_rift,inside,Time Chamber,-196 17 175
+the_rift,inside,Wizardman Bureau,-223 17 -81
+the_rift,npc,Alabaster,-130 73 166
+the_rift,npc,Alatar,-47 116 71
+the_rift,npc,Alchemist,-49 70 -66
+the_rift,npc,Argofay Bughunter,-86 108 97
+the_rift,npc,Argofay Bugshopper,-95 110 95
+the_rift,npc,Argofay Doorholder,-6 180 25
+the_rift,npc,Argofay Serialbather,-137 119 115
+the_rift,npc,Argofay Sonfather,-97 100 155
+the_rift,npc,Argofay Tencounter,-93 99 95
+the_rift,npc,Argofay Threebrother #1,-135 75 113
+the_rift,npc,Argofay Threebrother #2,-100 76 152
+the_rift,npc,Argofay Threebrother #3,-92 76 108
+the_rift,npc,Argofay Trafficker/Boots,-137 88 113
+the_rift,npc,Argofay Trafficker/Chestplate,-138 97 113
+the_rift,npc,Argofay Trafficker/Helmet,-151 112 114
+the_rift,npc,Argofay Trafficker/Leggings,-91 90 105
+the_rift,npc,Argofay Trailblazer,-98 66 147
+the_rift,npc,Argofay Treemerger,-145 93 140
+the_rift,npc,Arora,-128 73 168
+the_rift,npc,Ashera,-130 73 169
+the_rift,npc,Autonull,-223 17 4
+the_rift,npc,Blacksmith,-2 68 -141
+the_rift,npc,Blobbercyst,-223 17 -12
+the_rift,npc,Button,-223 19 -87
+the_rift,npc,Chef,-104 72 -105
+the_rift,npc,Chester,-131 73 172
+the_rift,npc,Cosmo,-67 70 -92
+the_rift,npc,Cryptosis,29 71 -77
+the_rift,npc,Dackinoru,-119 73 171
+the_rift,npc,Damia,30 72 -94
+the_rift,npc,Deer,138 70 -13
+the_rift,npc,Detective Amog,-51 68 -41;25 177 42
+the_rift,npc,Disinfestor,-39 71 -103
+the_rift,npc,Dr Phear,-148 36 27
+the_rift,npc,Dr. Edwin,-79 73 9
+the_rift,npc,Elise,9 55 76
+the_rift,npc,Fafnir,-127 73 172
+the_rift,npc,Fairylosopher at the Bottom,252 106 77
+the_rift,npc,Fairylosopher at the Top,255 130 76
+the_rift,npc,Finplex,-56 68 -83
+the_rift,npc,Garlacius,-129 79 171
+the_rift,npc,Grandma,-70 64 -60
+the_rift,npc,Gunther,-70 71 -62
+the_rift,npc,Hound,-70 66 146
+the_rift,npc,Ikrus,9 157 60
+the_rift,npc,Inverted Sirius,-97 75 189
+the_rift,npc,Jerry,-87 20 3
+the_rift,npc,Joey McPizza,-106 72 -104
+the_rift,npc,Joliet,-31 64 -43
+the_rift,npc,Kat,-34 70 -91
+the_rift,npc,Kay,-192 68 59
+the_rift,npc,Kiermet,-134 67 157
+the_rift,npc,Lazarus,-128 79 167
+the_rift,npc,Luverne,-18 135 42
+the_rift,npc,Madame Eleanor 2,-223 17 -75
+the_rift,npc,Madame Eleanor Q. Goldsworth I,0 114 36
+the_rift,npc,Madame Eleanor Q. Goldsworth IX,36 128 40
+the_rift,npc,Madame Eleanor Q. Goldsworth V,5 150 21
+the_rift,npc,Madame Eleanor Q. Goldsworth VII,9 179 37
+the_rift,npc,Madame Eleanor Q. Goldsworth X,23 154 41
+the_rift,npc,Maddox the Slayer,203 77 45
+the_rift,npc,Madelia,-16 135 44
+the_rift,npc,Marcia,2 71 -13
+the_rift,npc,Master Tactician Fink,-190 71 -57
+the_rift,npc,Melrose,-17 135 43
+the_rift,npc,Mole,-160 97 -75
+the_rift,npc,Motes Grubber,-93 70 -74;-92 65 156;2 115 23;164 77 125
+the_rift,npc,Mushroom Guy,-179 75 11
+the_rift,npc,Nene,23 88 -90
+the_rift,npc,Noway,-224 17 42
+the_rift,npc,Obo,-228 21 -63
+the_rift,npc,Old Timer,17 97 18
+the_rift,npc,Oruo The Almighty,38 89 17
+the_rift,npc,Phaser,59 70 -90
+the_rift,npc,Plumber Joe,-64 70 -79
+the_rift,npc,Porhtal,-158 70 160
+the_rift,npc,Ramero,-49 68 -39
+the_rift,npc,Reed,-212 72 60
+the_rift,npc,Ribbit,-136 67 158
+the_rift,npc,Roger,-3 70 -46
+the_rift,npc,Roosterzilla,-224 17 97
+the_rift,npc,Roy,-206 75 49
+the_rift,npc,Sad Jacquelle,-122 120 135
+the_rift,npc,Seskel,-129 73 165
+the_rift,npc,Seymour,-28 71 -45
+the_rift,npc,Shania,-49 72 -161
+the_rift,npc,Shen Chaos,-260 18 -68
+the_rift,npc,Shifted,-121 73 173
+the_rift,npc,Sick Farmer,-44 72 -160
+the_rift,npc,Skylark,-71 71 -115
+the_rift,npc,Sorcerer Okron,-52 70 -99
+the_rift,npc,Spike,-223 17 -50
+the_rift,npc,Taylor,-33 71 -40
+the_rift,npc,Tel Kar,-115 69 62
+the_rift,npc,Transfigured Seraphine,-15 71 -102
+the_rift,npc,Tybalt,-129 79 168
+the_rift,npc,Ubik Von Neumann (Free Will),36 132 18
+the_rift,npc,Ubik Von Neumann (IQ Points),20 107 53
+the_rift,npc,Ubik Von Neumann (Split or Steal),-20 135 42
+the_rift,npc,Unbound Explorer,-29 71 314
+the_rift,npc,Unhinged Kloon,-57 79 -15
+the_rift,npc,Vreike,-125 73 171
+the_rift,npc,Wizardman,-47 90 70
+the_rift,npc,Yoshua,-69 71 -117
+the_rift,place,Cake House,-92 70 -79
+the_rift,place,Ender Chest,-96 75 191
+the_rift,place,Vermin Bin,-37 70 -91
+dungeon_hub,npc,Adventurer Saul,-54 119 -3
+dungeon_hub,npc,Crag,-47 121 -24
+dungeon_hub,npc,Croesus,-28 120 34
+dungeon_hub,npc,Guildford,-19 86 4
+dungeon_hub,npc,Hub Selector,-36 119 10
+dungeon_hub,npc,Malik,-49 119 9
+dungeon_hub,npc,Mort,-61 122 0
+dungeon_hub,npc,Ophelia,-49 119 -9
+dungeon_hub,npc,Vulcan,-46 121 -27
