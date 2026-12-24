@@ -39,7 +39,7 @@ import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
- * Menus the server repaints with one changed icon, Kuudra, crowds, a dungeon, a harvest and a mined block (#1258).
+ * Menus the server repaints with one changed icon, Kuudra, crowds, a dungeon, a harvest, a mined block (#1258) and Fairy Souls.
  *
  * <p>Here the observers of a value are charged to their feature too, since most of this work comes through values. A
  * scene names a value its feature publishes, and fails when that value does not change: it would measure nothing.
@@ -87,6 +87,7 @@ final class AreaScenes {
         dungeon();
         garden();
         mining();
+        souls();
     }
 
     /** From the next warp on, a feature that watches a value is charged for what it does with it. */
@@ -416,6 +417,33 @@ final class AreaScenes {
                 game.accept(line);
             });
             scenes.frame("mining frame");
+        });
+    }
+
+    /** A hunt through the Hub with the bundled list: one second a step, and a soul found every third. */
+    private void souls() {
+        scenes.join("mini4N", "hub", "Village");
+        scenes.fill();
+        open("Fairy Souls Guide", icon(10, "Hub", "Fairy Souls: 0/81"), icon(11, "The Park", "Fairy Souls: 3/12"));
+        scenes.accept("", new Facts.MenuClosed(container));
+        scene("world.fairy_souls_next_distance", Scenes.STEPS, step -> {
+            String[] next = value("world.fairy_souls_next").orElseThrow().toString().split(", ");
+            var soul = new Vec3(Integer.parseInt(next[0]) + .5, Integer.parseInt(next[1]), Integer.parseInt(next[2]) + .5);
+            boolean there = step % 3 == 2;
+            Vec3 from = scenes.feet;
+            scenes.feet = there ? soul : new Vec3((from.x() + soul.x()) / 2, (from.y() + soul.y()) / 2,
+                    (from.z() + soul.z()) / 2);
+            for (int i = 0; i < 20; i++) {
+                scenes.tick("souls tick");
+            }
+            if (there) {
+                var line = new Facts.Chat(GameText.of("SOUL! You found a Fairy Soul!"), false);
+                scenes.work("soul found", () -> {
+                    game.accept(line);
+                    game.ticks(1);
+                });
+            }
+            scenes.frame("souls frame");
         });
     }
 

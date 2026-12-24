@@ -35,6 +35,31 @@ class CommissionPlacesTest {
     }
 
     @Test
+    void bundledMinesPlaces() {
+        assertNotNull(CommissionPlaces.class.getResource("/data/mining/commission_places.LICENSE.txt"));
+        var places = new CommissionPlaces(MINES, "");
+        assertEquals(24, places.names().size());
+        assertEquals(List.of("Dwarven Base Camp", "Glacite Glacite", "Royal Palace"),
+                places.names().stream().filter(n -> places.spots(n).isEmpty()).toList());
+        for (String name : places.names()) {
+            for (var spot : places.spots(name)) {
+                assertEquals(Source.OPEN_DATA, spot.source());
+                assertFalse(spot.source().own());
+                // The Tunnels lie south of the Mines on the same map.
+                assertEquals(name.startsWith("Glacite ") || name.equals("Lissandra"), spot.pos().z() > 235, name);
+            }
+            assertTrue(name.startsWith("Glacite ") || places.spots(name).size() <= 1, name);
+        }
+        assertEquals(new Vec3(129, 196, 194), places.spots("King").getFirst().pos());
+        assertEquals(new Vec3(12, 129, 39), places.spots("Cliffside Veins").getFirst().pos());
+        assertEquals(4, places.spots("Glacite Aquamarine").size());
+        assertEquals(5, places.spots("Glacite Peridot").size());
+        Vec3 own = new Vec3(1, 130, 2);
+        assertTrue(places.learn("Cliffside Veins", own, 3000));
+        assertEquals(List.of(new CommissionPlaces.Spot(own, Source.LEARNED)), places.spots("Cliffside Veins"));
+    }
+
+    @Test
     void validTableAndPriority() {
         assertEquals(0, CommissionPlaces.invalidRows());
         var places = new CommissionPlaces(HOLLOWS, "");

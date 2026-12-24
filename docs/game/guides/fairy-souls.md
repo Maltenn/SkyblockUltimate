@@ -522,9 +522,12 @@ only way to hunt them on purpose.
   game (`/sbu record` while opening it).
 - **Which fishing soul was bugged** (fixed 2026-12-15) and on which profiles: if a player reports a
   fishing soul that never came, the fix may now let them get it; check in game.
-- **The new Moonglade Marsh soul** has no coordinates; that list page was last edited in July.
+- **The new Moonglade Marsh soul** has no coordinates; that list page was last edited in July. NotEnoughUpdates-REPO and
+  SkyHanni-REPO (both MIT, read 2026-12-24) have it at -690 74 43.
+- **Hub 25, 31, 40, 41 and 43** are elsewhere in those two repositories, which agree with each other: 63 72 -54, 54 86 -136,
+  76 84 59, 147 60 141 and 185 62 149 (which is which is not known). The mod uses these. Check in game.
 - **Which Hub soul is new in 0.28** (81 on the list vs 80 before) is not marked.
-- **Hub #24 and #26** rest on the Minecraft Wiki alone; check both places in game.
+- **Hub #24 and #26** rested on the Minecraft Wiki alone; both repositories have the same places. Not checked in game.
 - **Area file is out of date**: skills-collections-progression.md says 267 souls (Fandom snapshot)
   and backpack slots ending at exchange 41; the Minecraft Wiki now says 295 and slots at
   exchanges 40 and 44 (17 slots). The area file's list of places also lacks Golemforge, Torrhus

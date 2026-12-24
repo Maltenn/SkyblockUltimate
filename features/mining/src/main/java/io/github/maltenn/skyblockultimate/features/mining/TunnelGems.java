@@ -320,7 +320,7 @@ public final class TunnelGems implements Feature {
     /** The walked way to the first vein a commission asks for, unless the commission route already leads somewhere. */
     private void lead(GemVein first, Vec3 feet) {
         boolean wants = first != null && wanted.contains(first.gem()) && settings.get(MARKERS) && first.distance(feet) > 6
-                && values.get(CommissionRoute.NEXT).isEmpty()
+                && !values.get(CommissionRoute.LEADS).orElse(false)
                 && waypoints.on(MiningTab.DWARVEN_MINES).stream().noneMatch(w -> first.distance(w.center()) <= 8);
         var next = wants ? trail.to(feet, first.anchor()) : WalkedPaths.Route.NONE;
         boolean walls = settings.get(THROUGH_WALLS);

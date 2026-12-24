@@ -1,5 +1,6 @@
 // Milestone 3 (docs/roadmap.md): waypoints drawn in the world. Features use `api` only.
 dependencies {
+    implementation "com.google.code.gson:gson:${gson_version}"
     implementation project(':api')
     annotationProcessor project(':processor')
     testImplementation project(':testkit')

@@ -77,6 +77,7 @@ no pre kuudra > combat.kuudra_priority
 kuudra chest profit > combat.kuudra_profit
 vesuvius > combat.kuudra_profit
 pearl waypoints kuudra > combat.kuudra_spots
+kuudra safe spots > combat.kuudra_spots
 ender pearl trajectory kuudra supply > combat.kuudra_spots
 kuudra supply waypoints > combat.kuudra_supplies
 supply crates > combat.kuudra_supplies
@@ -95,6 +96,7 @@ ragnarock axe cooldown > combat.ragnarock
 rag axe strength > combat.ragnarock
 rescue mission undercover agent > combat.rescue
 crimson isle rescue quest path > combat.rescue
+rescue path variant > combat.rescue
 revenant boom explosion > combat.revenant
 t5 rev tnt boom > combat.revenant
 dragon altar sacrifice essence > combat.sacrifice

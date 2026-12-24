@@ -42,6 +42,8 @@ how fast did i kill the inquisitor > world.diana_times
 diana kill time > world.diana_times
 enigma soul waypoints > world.enigma_souls
 rift souls > world.enigma_souls
+fairy soul waypoints > world.fairy_souls
+missing fairy souls > world.fairy_souls
 glowing mushroom cave > world.glowing_mushrooms
 navigate to waypoint > world.guide_line
 line to waypoint > world.guide_line

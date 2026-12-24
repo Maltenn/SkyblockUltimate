@@ -1,0 +1,68 @@
+package io.github.maltenn.skyblockultimate.features.world.fairy;
+
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.TreeSet;
+
+/**
+ * @param unlisted souls Hypixel counts on this island that our list has no place for
+ * @param unlistedOverall the same for all of SkyBlock, where fishing, visitors and dungeon rooms give some
+ */
+record FairySoulCard(String island, String progress, int unlisted, Long distance, String overall,
+        int unlistedOverall, List<String> details) {
+    static final ValueKey<FairySoulCard> CARD = ValueKey.of("world.fairy_souls_card", FairySoulCard.class);
+
+    /** The other islands with the most souls left; the rest is one number. */
+    private static final int OTHER_ISLANDS = 4;
+
+    private record Other(String id, int left) {}
+
+    static FairySoulCard snapshot(String here, SoulBook book, FairySoulData data, Long distance) {
+        var details = new ArrayList<String>();
+        var ids = new TreeSet<>(data.islands().keySet());
+        ids.addAll(book.reported());
+        ids.remove(here);
+        if (book.before(here) > 0) details.add(book.before(here) + " found, place unknown");
+        var others = ids.stream().map(id -> new Other(id, book.total(id, data) - book.found(id)))
+                .filter(other -> other.left > 0)
+                .sorted(Comparator.comparingInt(Other::left).reversed().thenComparing(Other::id)).toList();
+        for (Other other : others.subList(0, Math.min(OTHER_ISLANDS, others.size()))) {
+            int unlisted = book.unlisted(other.id, data);
+            details.add(GuideMenuRead.name(other.id) + " " + book.found(other.id) + "/" + book.total(other.id, data)
+                    + (unlisted > 0 ? ", " + missing(unlisted) : ""));
+        }
+        if (others.size() > OTHER_ISLANDS) details.add("+" + (others.size() - OTHER_ISLANDS) + " more islands");
+        return new FairySoulCard(GuideMenuRead.name(here), book.found(here) + "/" + book.total(here, data),
+                book.unlisted(here, data), distance, book.overall() + "/" + data.max(),
+                book.unlisted(data), List.copyOf(details));
+    }
+
+    private static String missing(int souls) { return souls + " not on our list"; }
+
+    static HudWidget widget() {
+        return HudWidget.builder("world.fairy_souls").name("Fairy Souls").show(Show.WHEN_ACTIVE)
+                .takesTurns("world.enigma_souls", 10)
+                .rows(2).happening(reader -> reader.get(CARD).isPresent())
+                .preview(CARD, new FairySoulCard("Hub", "12/81", 0, 24L, "12/295", 18, List.of()))
+                .content(reader -> reader.get(CARD).map(FairySoulCard::render).orElse(Element.EMPTY)).build();
+    }
+
+    private Element render() {
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row(island, progress, Tone.ACCENT));
+        if (unlisted > 0) rows.add(Ui.hint(unlisted + " here not on our list"));
+        if (distance != null) rows.add(Ui.row("Next", distance + "m", Tone.ACCENT));
+        rows.add(Ui.row("Overall", overall, Tone.ACCENT));
+        if (unlistedOverall > 0) rows.add(Ui.hint(missing(unlistedOverall)));
+        details.forEach(detail -> rows.add(Ui.hint(detail)));
+        rows.add(Ui.hint("Locations: NotEnoughUpdates-REPO (MIT)"));
+        return Ui.card("Fairy Souls", rows.toArray(Element[]::new));
+    }
+}

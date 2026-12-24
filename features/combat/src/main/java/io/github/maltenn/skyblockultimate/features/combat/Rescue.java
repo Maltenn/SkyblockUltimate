@@ -43,6 +43,7 @@ public final class Rescue implements Feature {
     public static final Setting<Boolean> ROUTE = Setting.toggle(ID + ".route", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true).more();
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true).more();
+    public static final Setting<String> LAYOUT = Setting.choice(ID + ".layout", "1", "1", "2").more();
     public static final Setting<Boolean> RECORD = Setting.toggle(ID + ".record", false).more();
     public static final Setting<Long> AHEAD = Setting.wholeNumber(ID + ".ahead", 2, 0, 10);
     public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".radius", 3, 1, 6);
@@ -120,7 +121,7 @@ public final class Rescue implements Feature {
             routes = RescueRoutes.parse(text);
             refresh();
         }));
-        for (var key : List.of(HUD, AGENT, ROUTE, AHEAD, RADIUS, LEARN, BUNDLED, RECORD, COLOR))
+        for (var key : List.of(HUD, AGENT, ROUTE, AHEAD, RADIUS, LEARN, BUNDLED, LAYOUT, RECORD, COLOR))
             context.own(settings.onChange(key, ignored -> {
                 if (!learning()) book.discard();
                 refresh();
@@ -277,7 +278,7 @@ public final class Rescue implements Feature {
         if (day != today()) remember(side, "");
         if (timer != null) {
             boolean manual = settings.get(RECORD);
-            if (learning() && book.save(routes, key(), manual, settings.get(BUNDLED))) {
+            if (learning() && book.save(routes, key(), manual, settings.get(BUNDLED), settings.get(LAYOUT))) {
                 long size = routes.get(key(), false).stops().size();
                 settings.set(LEARNED, routes.encode());
                 triggers.fire(Id.of(ID + "_learned"), Map.of("faction", side, "tier", rank,
@@ -330,7 +331,7 @@ public final class Rescue implements Feature {
 
     private void refresh() {
         if (timer == null) return;
-        book.follow(routes.get(key(), settings.get(BUNDLED)));
+        book.follow(routes.get(key(), settings.get(BUNDLED), settings.get(LAYOUT)));
         var place = agentPlace();
         if (place != null && settings.get(AGENT)) shapes.set(RescueShapes.agent(place.point(), color()));
         else if (book.stop() > 0 && settings.get(ROUTE))
@@ -348,7 +349,8 @@ public final class Rescue implements Feature {
         update(CAUGHT, caught, book.caught() == 0 ? null : book.caught());
         update(SOURCE, source, sourceName());
         update(CARD, card, settings.get(HUD) ? new RescueCard(side, rank, place == null ? "" : place.place(),
-                book.stop(), book.stops().size(), book.caught(), book.phase() == RescueBook.Phase.ROUTE && learning()) : null);
+                book.stop(), book.stops().size(), book.caught(), book.phase() == RescueBook.Phase.ROUTE && learning(),
+                book.source().equals("bundled") && RescueRoutes.hasLayouts(key()) ? settings.get(LAYOUT) : "") : null);
     }
 
     private <T> void update(ValueKey<T> key, ValuePublisher<T> publisher, T value) {

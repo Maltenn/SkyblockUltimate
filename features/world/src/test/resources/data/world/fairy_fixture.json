@@ -1,0 +1,10 @@
+{
+  "notice":"Made-up positions for tests",
+  "revision":"fixture",
+  "max":5,
+  "islands":{
+    "hub":[[1,70,0],[4,70,0],[60,70,0],[1,2],null,["a",1,2],[0,0,0.5]],
+    "winter":[[1,70,2]],
+    "rift":[[2,70,4]]
+  }
+}

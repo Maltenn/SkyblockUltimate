@@ -99,7 +99,57 @@ class RescueTest {
         game.ticks(10);
     }
 
+    private Vec3 beam() {
+        return shapes().stream().filter(Shape.Beam.class::isInstance).map(s -> ((Shape.Beam) s).base())
+                .findFirst().orElse(null);
+    }
+
+    @Test void readyMadeRoutePerFactionAndAfterAWarp() {
+        for (var side : List.of("Mage", "Barbarian")) {
+            tab(side + " Reputation:");
+            menu();
+            assertTrue(shapes().isEmpty(), "Nothing before the mission");
+            hear(RescuePatterns.RECRUITER);
+            hear(RescuePatterns.START);
+            assertEquals("bundled", values.get(SOURCE).orElseThrow());
+            var first = side.equals("Mage") ? new Vec3(-622, 138, -1031) : new Vec3(-8, 114, -897);
+            assertEquals(first.add(.5, 0, .5), beam());
+            assertTrue(shapes().size() <= 8, "Only the next stops");
+            feet = first;
+            game.ticks(10);
+            assertEquals(2L, values.get(STOP).orElseThrow());
+            assertNull(beam());
+            hear(RescuePatterns.CAUGHT);
+            assertEquals(1L, values.get(STOP).orElseThrow());
+            assertNotNull(beam());
+            visit("hub");
+            clear();
+            visit("crimson_isle");
+            game.ticks(10);
+            clear();
+        }
+        assertEquals("", settings.get(LEARNED));
+    }
+
+    @Test void barbarianSHasTwoLayouts() {
+        tab("Barbarian Reputation:");
+        game.accept(new Facts.MenuOpened(1, GameText.of("Rescue"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(22, "minecraft:paper", null, 1, GameText.of("Ⓢ Rescue Mission"), List.of()))));
+        hear(RescuePatterns.RECRUITER);
+        hear(RescuePatterns.START);
+        assertEquals("1", values.get(CARD).orElseThrow().layout());
+        assertEquals(new Vec3(-62.5, 114, -931.5), beam());
+        settings.set(LAYOUT, "2");
+        assertEquals("2", values.get(CARD).orElseThrow().layout());
+        assertEquals(new Vec3(-58.5, 114, -992.5), beam());
+        settings.set(BUNDLED, false);
+        assertEquals("", values.get(CARD).orElseThrow().layout());
+        assertTrue(shapes().isEmpty());
+    }
+
     @Test void learnAndFollow() {
+        settings.set(BUNDLED, false);
         var learned = events("learned");
         var done = events("done");
         var captures = events("caught");
@@ -194,6 +244,7 @@ class RescueTest {
     }
 
     @Test void manualRecordingAndToggles() {
+        settings.set(BUNDLED, false);
         settings.set(LEARN, false);
         settings.set(RECORD, true);
         tab("Mage Reputation:");

@@ -294,10 +294,28 @@ A line leads to the first stop over ground you have walked
 DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
 the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
 Glacite collector, it uses Lissandra. Set `pigeon` if you can hand in remotely. Save only
-unlocked NPCs. No known NPC means no hand-in marker.
+unlocked NPCs.
 
-The five Hollows zones start with approximate centres derived from the island bounds.
-Other places start empty in `data/mining/commission_places.csv`. After three seconds inside
+The five Hollows zones start with approximate centres derived from the island bounds. The Mines and
+Tunnels places in `data/mining/commission_places.csv` come from the island graphs of
+[SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (MIT, notice beside the file), built by
+`tools/mining/build_places.py`. **Not verified yet** in the game by us:
+
+- **Areas:** one ore spot inside the area with the shortest average walk to the rest of it (a Glacite Walker
+  or Goblin spot for those slayer jobs). Large areas have more ore elsewhere. Skyblocker marks other points for
+  the same jobs, 28 to 66 blocks from ours.
+- **King, six emissaries, Lissandra:** within two blocks of the wiki's coordinates
+  ([commissions](game/guides/commissions.md#where-to-claim)) and three of Skyblocker's marks.
+- **Tunnels veins:** 4 Aquamarine, 4 Citrine, 4 Onyx, 5 Peridot, 43 Tungsten and 56 Umber spots, of which the
+  nearest is the stop. Skyblocker's Onyx marks are the same within 4 blocks; it has some Citrine, Peridot and Aquamarine
+  veins this list lacks, so there are more than we know. If you have seen a vein yourself and there is no walked way to the
+  bundled one, the line leads to yours.
+- **Empty:** Glacite (not in the source), Royal Palace and Dwarven Base Camp (no job leads there).
+
+Emissaries only take commissions from Milestone I on (5 commissions). Bundled emissaries are therefore used
+once `mining.commissions` has counted five finished and handed in on this profile. Until then the stop is the King.
+
+Your own places win over bundled ones. After three seconds inside
 a recognized sidebar area, the mod averages up to 200 position samples and saves them across
 restarts. Turning off `learn` keeps existing averages. Use `/sbu waypoint` on that island to
 override a point by name, ignoring case, e.g. `cr Lava Springs`, `Glacite Onyx`, `King`,
@@ -308,7 +326,7 @@ Settings under `mining.commission_route` include `markers`, `labels`, `max` (fir
 read the multiline `mining.commission_route` even with markers off. Its suffixes are
 `_next`, `_next_distance` (whole blocks), `_stops`, `_unknown` (places listed with ? and no
 marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Triggers use
-`_changed` (next, stops), `_arrived` (place, commission) and `_learned` (place, source).
+`_changed` (next, stops), `_arrived` (place, commission) and `_learned` (place, source; the first place of your own).
 
 ### Not done yet
 
@@ -317,8 +335,7 @@ marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Trigger
   emissary, Base Camp and Lissandra, several veins of each Glacite material and all five
   Hollows zones. Check exact sidebar names at commission spots, tab area prefixes, Glacite
   names, learned centres against actual mining zones and derived centres against Hollows zones.
-- Add confirmed coordinates as `SEED` rows with a `recorded` note. Moving waypoint sets to the
-  data repo needs a core loader change.
+- Moving waypoint sets to the data repo needs a core loader change.
 - No paths over ground you have not walked, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
   Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
   card line could use the next-stop values.
@@ -341,7 +358,14 @@ The settings under `mining.metal` default on, except `chat` (off since #1118). `
 announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
 rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
 blocks saves its offset from the nearest seen Keeper in the profile's `mining_metal` tracker
-(up to 200 spots). A unique remembered match can solve in one read. No spots ship with the mod.
+(up to 200 spots). A unique match with a known place can solve in one read.
+
+Known places are your own and 42 bundled ones (`data/mining/metal_chests.csv`). They count from the centre of the
+Mines, which follows from any Keeper's name tag in view. Keepers that disagree give no centre. Centre offsets and
+places come from Skyblocker's MetalDetector.java (LGPL-3.0-or-later). SkyHanni-REPO's `MetalDetectorChests.json` (MIT) has
+39 of the same 42, counted from another corner 5, 17, 5 away. SkyHanni finds that corner by looking for
+barrier blocks, which the player cannot see, so we do not. **Not verified yet**, and a chest elsewhere is still found
+by the ordinary search: the next read takes a wrong mark away.
 Finding treasure clears markers and keeps session statistics. Changing servers, leaving the
 island or changing to a known non-Divan area clears the session.
 
@@ -1230,17 +1254,22 @@ decorations, rebuild time at high render distance and compatibility with Sodium 
 
 ## Dark Monoliths (`mining.monolith`)
 
-**Needs recording.** The list starts empty. No positions are bundled. Find an egg within
-eight blocks in clear sight to start the list, or use or break one and receive the
-reward within three seconds. Spots more than two blocks away on any axis from every
-existing entry get the current area name and a number for repeats. Up to 40 learned
-spots persist in `learned`. The header-only `monolith_spots.csv` is for future permitted data.
+The mod knows 14 places where an egg can be (`data/mining/monolith_spots.csv`): the Dark Monolith set in Skyblocker's
+WaypointsTest.java (LGPL-3.0-or-later), named after the area in SkyHanni-REPO's `DWARVEN_MINES.json` (MIT). That
+graph has a node within 2.2 blocks of each. Built by `tools/mining/build_places.py`. **Not verified yet** in the game by
+us, and there may be more places. A mark says **Check** and the area: it is a place to look, not an egg.
+
+Your own finds are added: an egg in clear sight, or one you use or break with the reward within three
+seconds. A find within four blocks of a bundled spot takes its place and name. Other spots more than two blocks
+away on any axis from every entry get the current area name and a number for repeats. Up to 40 finds
+persist in `learned`.
 
 Only a sight-tested read can outline an egg. The outline disappears on the next
 sample without sight. A quiet notice appears once per cell per server, even across
 warps. Sound defaults off. Known spot labels skip your waypoints within three blocks.
-By default the nearest three unchecked spots and the card appear for ten minutes after
-sight or collection. Set `show` to `always` to revisit learned spots. Distance is a
+An egg in view gets its outline and one card row while you see it. The nearest three unchecked spots and
+the count appear for ten minutes after you collect one, not when you only walk past. Set `show` to `always` to go
+round the spots from the start. Distance is a
 straight line, not a route. If all spots are checked the oldest check comes up first.
 Hold the details key for session finds, coins and powder.
 
@@ -1251,7 +1280,7 @@ four blocks horizontally and three vertically, any visible block in the cube suf
 Checks expire after five minutes because another player may have collected an egg.
 Your reward clears checks and the nearest egg. A server change resets the hunt.
 
-**Not verified yet.** Record the exact reward line and glyph, whether use or break
+**Still to record:** each bundled spot (is an egg ever there, how far off), the exact reward line and glyph, whether use or break
 collects it, each cell and spread (including offsets above one block), simultaneous
 egg count and floor coverage at the pot, crane and platforms. Rock the Fish wording
 is UNVERIFIED (no reference). Other rewards retain their text without a price.
@@ -1602,7 +1631,8 @@ since the last break. Changing servers clears that history. A waypoint within
 eight blocks suppresses the duplicate mark while keeping the row.
 
 When a commission asks for the nearest marked vein, a line leads there over ground you have walked
-([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already has a stop.
+([walked paths](combat-fishing.md#walked-paths-worldwalked_paths)), unless the commission route already leads
+somewhere. A bundled vein without a walked way does not count.
 
 Settings under `mining.tunnel_gems.` apply immediately.
 

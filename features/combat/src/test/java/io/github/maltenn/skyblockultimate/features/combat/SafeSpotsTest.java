@@ -3,14 +3,40 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class SafeSpotsTest {
     @Test
-    void noBundledCoordinates() {
+    void bundledSpots() {
         var data = SafeSpots.bundled();
-        assertTrue(data.spots().isEmpty());
         assertEquals(0, data.skipped());
+        assertEquals(3, data.spots().stream().filter(s -> !s.stand()).count());
+        assertEquals(8, data.spots().stream().filter(SafeSpots.Spot::stand).count());
+        for (var spot : data.spots()) {
+            assertTrue(spot.uncertain() && spot.tier().isEmpty(), spot.toString());
+            assertTrue(spot.block().y() >= 76 && spot.block().y() <= 79, spot.toString());
+        }
+    }
+
+    @Test
+    void ownSpotsWinAndNothingShowsTwice() {
+        var bundled = SafeSpots.bundled().spots();
+        // The two safe spots side by side and the throwing place next to them are one mark.
+        var all = SafeSpots.merge(List.of(), bundled, "5", true, true);
+        assertEquals(9, all.size());
+        assertEquals(2, all.stream().filter(s -> !s.stand()).count());
+        for (var a : all) for (var b : all) assertTrue(a == b || a.block().distanceTo(b.block()) > 2);
+        var own = SafeSpots.own("-90 78 -128 Mine; -90 78 -128 Mine");
+        var mine = SafeSpots.merge(own, bundled, "", true, false);
+        assertEquals(2, mine.size());
+        assertEquals("Mine", mine.getFirst().label());
+        assertEquals(new Vec3(-141, 77, -91), mine.getLast().block());
+        assertEquals(8, SafeSpots.merge(own, bundled, "", false, true).size());
+        assertEquals(List.of(), SafeSpots.merge(own, bundled, "", false, false));
+        var tiers = SafeSpots.parse("safe,1,2,3,A,1,recorded\nstand,9,2,3,B,,recorded").spots();
+        assertEquals(1, SafeSpots.merge(List.of(), tiers, "2", true, true).size());
+        assertEquals(2, SafeSpots.merge(List.of(), tiers, "1", true, true).size());
     }
 
     @Test
