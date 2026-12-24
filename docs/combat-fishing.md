@@ -3502,7 +3502,8 @@ Never synced also prompts a visit. `catch_line` defaults to `count` for running 
 tier, count), `trophy.rank_ready` (rank, progress, goal) only on a qualifying catch,
 `trophy.complete` on reaching 72 cells, and `trophy.synced` (changed fish count) once per
 changed menu opening. Rank alerts give a title and level-up sound, completion a rare sound.
-The original tracker owns first-tier and Diamond titles.
+The original tracker owns first-tier and Diamond titles. A tier read at Odger is known there too, so
+catching it again is not called new.
 
 **Not verified yet**
 
@@ -3517,8 +3518,7 @@ The original tracker owns first-tier and Diamond titles.
   fish, catch a few trophies, store anything valuable, then fillet.
 - Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden
   Fish timer, geyser and Sulphur Skitter help, Trophy Fish Chance, quest-aware keeps and
-  undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
-  first-catch titles against pre-mod history separately.
+  undiscovered slot marks. Check FishingProfit's trophy ID prefix separately.
 
 ### Trophy frogs (#640, `fishing.trophy_frogs`)
 
