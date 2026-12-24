@@ -22,6 +22,8 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths.Route;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.combat.MatriarchPiles.Pile;
 import java.time.Duration;
@@ -42,6 +44,12 @@ public final class Matriarch implements Feature {
     private static final int NEXT = 0xC05AA9FF;
     private static final int OTHER = 0x7053D18B;
     private static final int LINE = 0xB05AA9FF;
+    /** Above the tonsils, where the Belly ends: SkyHanni-REPO CRIMSON_ISLE.json node 2621 (MIT), at foot height. */
+    static final Vec3 MOUTH = new Vec3(-540.5, 37, -888.5);
+    /** A way that starts further from the pile was not found from there. */
+    private static final double BESIDE = 8;
+    /** The mapped ways out dip by up to 3 blocks between ledges. */
+    private static final double DIP = 4;
 
     public static final Setting<Boolean> OUTLINE = Setting.toggle(ID + ".outline", true);
     public static final Setting<Boolean> ROUTE = Setting.toggle(ID + ".route", true);
@@ -59,6 +67,10 @@ public final class Matriarch implements Feature {
     private Settings settings;
     private Mobs mobs;
     private WorldShapes.Handle shapes;
+    private WalkedPaths.Trail trail;
+    private WayLine exit;
+    private Route judged = Route.NONE;
+    private boolean climbs;
     private Prices prices;
     private Tracker tracker;
     private Alerts alerts;
@@ -87,6 +99,8 @@ public final class Matriarch implements Feature {
         triggers = context.service(Triggers.class);
         time = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        trail = context.service(WalkedPaths.class).trail();
+        exit = new WayLine(context);
         context.own(this::release);
         belly = publisher(context, "in_belly", Boolean.class);
         source = publisher(context, "pile_source", String.class);
@@ -108,7 +122,9 @@ public final class Matriarch implements Feature {
         for (var setting : List.of(ROUTE, OUTLINE)) {
             context.own(settings.onChange(setting, ignored -> {
                 drawnFrom = null;
-                if (start != null) mobs.player().ifPresent(this::draw);
+                if (start == null) return;
+                if (!done && !died) mobs.player().ifPresent(this::draw);
+                lead();
             }));
         }
         var chat = context.service(ChatPatterns.class);
@@ -209,6 +225,7 @@ public final class Matriarch implements Feature {
         drawnFrom = null;
         drawn = List.of();
         shapes.set(List.of());
+        exit.hide();
         belly.set(false);
         left.clear();
         source.clear();
@@ -241,7 +258,12 @@ public final class Matriarch implements Feature {
     }
 
     private void scan() {
-        if (start == null || died || done || mobs.player().isEmpty()) return;
+        if (start == null || died || mobs.player().isEmpty()) return;
+        if (!done) read();
+        lead();
+    }
+
+    private void read() {
         Vec3 feet = mobs.player().orElseThrow();
         Instant now = time.instant();
         var ends = piles.read(mobs.heads(), textures, mobs.bodies(), mobs.bodiesAvailable(), feet, now,
@@ -267,6 +289,44 @@ public final class Matriarch implements Feature {
                 fire("done", Map.of("pearls", taken, "seconds", Duration.between(start, now).toSeconds()));
             }
         }
+    }
+
+    /** The way out: faint from the last pile while some are left, then from the player. */
+    private void lead() {
+        var last = piles.route().isEmpty() ? null : piles.route().getLast();
+        if (died || !settings.get(ROUTE) || !done && last == null) {
+            exit.hide();
+            return;
+        }
+        if (done) {
+            mobs.player().ifPresent(feet -> {
+                Route way = trail.to(feet, MOUTH);
+                exit.show(climbs(way) ? way : Route.NONE, null, LINE);
+            });
+            return;
+        }
+        Vec3 centre = last.centre(), foot = new Vec3(centre.x(), last.box().min().y(), centre.z());
+        Route way = trail.to(foot, MOUTH);
+        boolean ours = !way.isEmpty() && way.points().getFirst().distanceTo(foot) <= BESIDE && climbs(way);
+        exit.show(ours ? way : Route.NONE, centre, Route.faint(LINE));
+    }
+
+    private boolean climbs(Route way) {
+        if (way != judged) {
+            judged = way;
+            climbs = !descends(way);
+        }
+        return climbs;
+    }
+
+    /** Whether a way leads back down, towards the acid. Ground the player walked can. */
+    static boolean descends(Route way) {
+        double top = Double.NEGATIVE_INFINITY;
+        for (Vec3 point : way.points()) {
+            top = Math.max(top, point.y());
+            if (top - point.y() > DIP) return true;
+        }
+        return false;
     }
 
     private void draw(Vec3 feet) {
@@ -322,6 +382,7 @@ public final class Matriarch implements Feature {
         if (start != null) {
             piles.forgetPiles();
             shapes.set(List.of());
+            exit.hide();
             source.clear();
             left.set(0L);
         }

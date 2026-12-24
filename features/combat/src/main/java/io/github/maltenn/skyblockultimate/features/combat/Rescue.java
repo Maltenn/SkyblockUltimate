@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WalkedPaths;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.List;
@@ -82,6 +83,8 @@ public final class Rescue implements Feature {
     private Values values;
     private Triggers triggers;
     private WorldShapes.Handle shapes;
+    private WalkedPaths.Trail trail;
+    private WayLine way;
     private Vec3 target;
     private Subscription timer;
     private final RescueBook book = new RescueBook();
@@ -98,6 +101,8 @@ public final class Rescue implements Feature {
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        trail = context.service(WalkedPaths.class).trail();
+        way = new WayLine(context);
         active = context.own(values.publish(ACTIVE));
         phase = context.own(values.publish(PHASE));
         faction = context.own(values.publish(FACTION));
@@ -262,6 +267,7 @@ public final class Rescue implements Feature {
         book.end();
         target = null;
         shapes.set(List.of());
+        way.hide();
         for (var value : List.of(active, phase, faction, tier, stop, stops, caught, source, distance, card)) value.clear();
     }
 
@@ -302,6 +308,7 @@ public final class Rescue implements Feature {
     private void sample() {
         if (day != today()) remember(side, "");
         var feet = context.service(PlayerPosition.class).feet().orElse(null);
+        lead(feet);
         if (feet == null) {
             distance.clear();
             return;
@@ -310,6 +317,13 @@ public final class Rescue implements Feature {
         book.sample(feet, settings.get(RADIUS), learning());
         if (before != book.stop()) refresh();
         update(DISTANCE, distance, target == null ? null : Math.round(feet.distanceTo(target)));
+    }
+
+    /** Known ground to the agent. Not a safe way: we do not know where the other faction's guards walk. */
+    private void lead(Vec3 feet) {
+        var place = agentPlace();
+        if (feet == null || place == null || !settings.get(AGENT)) way.hide();
+        else way.show(trail.to(feet, place.point()), null, color());
     }
 
     private String sourceName() {
@@ -337,6 +351,7 @@ public final class Rescue implements Feature {
         else if (book.stop() > 0 && settings.get(ROUTE))
             shapes.set(RescueShapes.route(book, settings.get(AHEAD).intValue(), color()));
         else shapes.set(List.of());
+        lead(context.service(PlayerPosition.class).feet().orElse(null));
         Vec3 next = place == null ? book.target() : place.point();
         if (!Objects.equals(next, target)) distance.clear();
         target = next;

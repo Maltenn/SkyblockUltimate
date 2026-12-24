@@ -1294,6 +1294,14 @@ Other piles have green outlines. The route starts low to stay ahead of rising ac
 Within 1.5 blocks of height it favours the nearer pile. Marks respect walls.
 The route redraws when piles, order or settings change or you move over a block.
 
+**The way out.** With [walked paths](#walked-paths-worldwalked_paths) on, the line goes on from the last pile to the mouth,
+faint while piles are left. After the last pickup it starts at you, in full strength. It follows ground you have walked, else
+the ready-made way (dashed): over the ledges, up to the "tonsils" you punch and through the mouth above them. A ready-made
+way exists in the data from all 179 places there, from the floor at y 12 up; between ledges it dips by up to 3 blocks. A way
+that leads further down than 4 blocks is not shown. It belongs to `route` and ends when the sidebar leaves the Belly or you
+die. Without a known way there is only `Pearls done · exit`, as before. A pickup counts after the pile is gone for a second,
+so the bright line comes with those words. Not checked live: where real piles lie, and how the ledges read in the acid.
+
 The helper keeps the three lowest candidates. Once a visible slime appears, each
 pile needs a slime touching its pearl column. Without readable slimes, two or more
 stacked Heavy Pearl heads suggest a pile. A pile missing for a second counts once
@@ -1511,10 +1519,20 @@ identifies it. The Rescue menu supplies the circled tier from any slot. Faction 
 tier are remembered per profile. Completion or a new UTC day clears the tier.
 Missing information gets a short tab or menu hint.
 
+With [walked paths](#walked-paths-worldwalked_paths) on, a line along known ground leads to the agent too, until the briefing.
+It belongs to `agent` and uses `color`. Without a known way the beam stands alone, as before.
+
+**It is not a safe way.** Barbarians are led through Scarleton, the Mages' town (Community Center and Plaza); Mages end inside
+The Bastion. We do not know where guards walk, and the line cannot avoid places. From both recruiters and quest boards it stays
+more than 15 blocks away from the four places by the Cathedral that SkyHanni closes in its own graph. SkyHanni closes them only
+after the briefing, for the way to the start of the mission, which we do not lead along. From elsewhere, such as from inside the
+Cathedral, our way can pass them.
+
 The [Crimson Isle NPC table](https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle)
 by Hypixel SkyBlock Wiki contributors (CC BY-SA) supplies all four positions in
 `rescue_places.csv`. Dragontail sends Barbarians to the Cathedral. The Community
-Center sends Mages to The Bastion.
+Center sends Mages to The Bastion. SkyHanni-REPO's graph agrees within 2 blocks for the Barbarians' agent, and within
+2.5 for the Mages', which it puts one block lower.
 
 The agent briefing starts the route. A filled block marks the target, with lighter
 stops and connecting lines ahead, all respecting walls. A nearer later stop within
