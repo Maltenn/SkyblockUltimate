@@ -247,3 +247,24 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+buy list > items.shopping_list
+which chest has my item > items.island_chests
+where did i put my item > items.island_chests
+preview sack > items.sack_contents
+sack running low alert > items.sack_pins
+pin sack items > items.sack_pins
+sack chat message > items.sack_changes
+overpriced trade > items.trade_value
+daily npc sales > items.npc_limit
+500m npc limit > items.npc_limit
+wardrobe set numbers > items.loadouts
+dont drop my items > items.protection
+do i have enough to craft > items.supercraft_max
+cheapest museum donation > items.museum
+sword value with upgrades > items.value
+peek backpack without opening > items.storage_preview
+rarity color background > items.rarity_background
+pet maxed notification > items.pet_leveling
+minion problem alert > items.minion_helper
+stonks bid reminder > items.stonks
+coins from selling to npc > items.npc_limit
