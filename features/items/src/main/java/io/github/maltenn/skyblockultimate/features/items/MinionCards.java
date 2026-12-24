@@ -127,7 +127,8 @@ final class MinionCards {
             else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0
                     ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
-        if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
+        if (!data.complete()) rows.add(Ui.hint("Open every page for the full count"));
+        if (unknown > 0) rows.add(Ui.hint(unknown + (unknown == 1 ? " minion" : " minions") + " without a known recipe"));
         return Ui.card(Ui.header("Unique crafts " + unique + (data.complete() ? "" : "+")), rows);
     }
 

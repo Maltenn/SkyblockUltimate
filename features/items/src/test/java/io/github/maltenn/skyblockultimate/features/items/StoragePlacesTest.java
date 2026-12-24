@@ -372,7 +372,7 @@ class StoragePlacesTest {
     void findKeepsItsAnswerAndNamesTheView() {
         everywhere();
         String text = game.services().modCommands().run("find diamond").text();
-        assertTrue(text.startsWith("Total 139\nChest 3 blocks away"), text);
+        assertTrue(text.startsWith("139 found\nChest 3 blocks away"), text);
         assertTrue(text.endsWith("\nEvery place: /sbu storage diamond"), text);
     }
 
