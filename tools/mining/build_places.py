@@ -85,7 +85,9 @@ def commissions(mines, tunnels):
     rows = []
 
     def add(place, graph, key):
-        rows.append(("mining_3", place, *graph.cell(key), "OPEN_DATA", f"{graph.file} node {key}"))
+        # A node is the block of the mapper's eyes. Ours are the blocks the feet are in, like the places a player teaches.
+        x, y, z = graph.cell(key)
+        rows.append(("mining_3", place, x, y - 1, z, "OPEN_DATA", f"{graph.file} node {key}"))
 
     for area, wanted in AREAS.items():
         nodes = [k for k, a in inside.items() if a == area]
@@ -112,7 +114,7 @@ def commissions(mines, tunnels):
         "# Dwarven Mines and Glacite Tunnels positions from tools/mining/build_places.py:",
         MIT.format(path="constants/island_graphs/DWARVEN_MINES.json and GLACITE_TUNNELS.json", name="commission_places"),
         "# Changed: only the nodes used, one row each. An area has the ore or mob node inside it with the shortest",
-        "# average walk to the rest of the area. No position was checked in the game by us yet."], HEADER, rows)
+        "# average walk to the rest of the area. y - 1: the feet, not the mapper's eyes. No position was checked in the game by us yet."], HEADER, rows)
 
 
 def monoliths(mines, skyblocker):

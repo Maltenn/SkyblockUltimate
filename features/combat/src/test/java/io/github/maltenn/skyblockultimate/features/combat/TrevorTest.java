@@ -157,7 +157,7 @@ class TrevorTest {
         game.ticks(41);
         assertTrue(shapes().isEmpty(), "Nothing before a hunt");
         chat(START);
-        assertEquals(new Vec3(289, 57, -491), beam());
+        assertEquals(new Vec3(289, 56, -491), beam());
         location("mini2B", "hub");
         assertTrue(shapes().isEmpty());
         location("mini3C", "farming_1");

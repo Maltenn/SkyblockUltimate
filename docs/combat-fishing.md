@@ -1409,6 +1409,7 @@ The ready-made places are path nodes of `island_graphs/THE_FARMING_ISLANDS.json`
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) (commit cf1cf3a7, MIT). Its area nodes carry exactly
 the six zone names Trevor uses. Each path node belongs to the area node nearest along the paths, and the anchor is the
 most central node of its zone, so it is a place to walk to and not an average (`tools/combat/build_places.py`).
+The height is one below the node's: the mapper's feet, not the eyes (#1300).
 
 Talbot's Theodolite gives a height from your feet plus the signed height difference.
 The latest range is the absolute difference divided by the tangent of the elevation.
@@ -4140,8 +4141,8 @@ everything. When the game counts more than we saw, the card says how many are no
 
 **Places.** `data/world/spider_relics.csv`, 28 nodes tagged `SPIDER_RELIC` in
 [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) `constants/island_graphs/SPIDER_DEN.json`, commit cf1cf3a7, MIT,
-Copyright (c) 2022 hannibal2 (`spider_relics.LICENSE.txt`), built by `tools/world/build_places.py`. They are blocks to stand on, so a mark is a
-step beside its relic. Compared with Skyblocker's `spidersden/relics.json`: the same 28 relics, each 1 to 3.2 blocks from our place and one 4.1
+Copyright (c) 2022 hannibal2 (`spider_relics.LICENSE.txt`), built by `tools/world/build_places.py`. They are where the mapper's eyes were, so a mark is a
+step beside its relic, at the relic's own height in 24 of 28 cases. That is why they are not lowered to the feet (#1300). Compared with Skyblocker's `spidersden/relics.json`: the same 28 relics, each 1 to 3.2 blocks from our place and one 4.1
 (-300, 50, -218 there, -297, 52, -220 here). We do not use that file: it names a wiki under CC BY-NC-SA as its origin.
 
 Settings under `world.relics.`: `markers` (on), `max_markers` (3, 1–28), `beam` (on), `show_found` (off, dim outlines),

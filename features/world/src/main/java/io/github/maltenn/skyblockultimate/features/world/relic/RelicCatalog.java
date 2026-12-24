@@ -11,7 +11,7 @@ final class RelicCatalog {
     static final int COUNT = 28;
     static final List<Relic> BUNDLED = load();
 
-    /** The block to stand on beside a relic: the relic itself is one to four blocks away. */
+    /** Where the eyes are beside a relic: the relic itself is one to four blocks away, mostly at this height. */
     record Relic(int index, int x, int y, int z) {
         Vec3 center() { return new Vec3(x + .5, y + .5, z + .5); }
         double distance(Vec3 feet) { return center().distanceTo(feet); }
