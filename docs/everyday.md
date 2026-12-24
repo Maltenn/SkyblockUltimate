@@ -407,7 +407,8 @@ not openings. Nothing changes chat or marks the world.
 The sidebar countdown takes priority over the calendar. With neither source, a chest
 keeps the card active for five minutes without an end estimate. The meter tracks the
 elapsed part of an hour. After two chests, the average divides active session time by
-chests. The candy rows disappear when the footer reading disappears. Points gained start
+chests. Average, points gained and the final score go on after a warp; the **Chest** highlight does not,
+because that chest stands on the server you left. The candy rows disappear when the footer reading disappears. Points gained start
 at the first reading and reset when points fall. The final score and rank stay visible
 for five minutes and are saved as `last_candy` and `last_position` for a known profile.
 
@@ -2550,7 +2551,7 @@ This excludes lootshare against a particular mob (fishing and Diana), inferring 
 
 Open a SkyBlock container or your inventory outside creative. Click an icon to open Storage, Pets,
 Wardrobe, Sacks, Accessories, Skills, Collections, Auction House, Bazaar or Craft. Island, Hub, Garden
-and Dungeon Hub hide at their destinations. Click a warp twice within three seconds. Another click
+and Dungeon Hub hide at their destinations, but on another player's island or Garden the way back stays. Click a warp twice within three seconds. Another click
 cancels confirmation. Equipment is optional. In the Rift the server decides which commands work.
 
 The current menu updates on menu changes and its tab ignores clicks. Tabs wrap into two rows below
@@ -3206,7 +3207,7 @@ Current destinations and commands missing a value such as `{skyblock.island}` ar
 - `enabled` and `click_select` start on. The key starts unbound. Reduce motion skips the 120 ms fade.
 - `slices` is a JSON array in settings. Each entry has `id`, `label`, `icon`, `command` and optional
   `islands` and `hide` arrays. Live modes and data ids work alike. Use `[]` for an empty wheel.
-- Blank text restores Island (`/is`, hidden at home), Hub (`/hub`), Garden (`/warp garden`),
+- Blank text restores Island (`/is`, hidden at home but not on another player's island), Hub (`/hub`), Garden (`/warp garden`),
   Storage (`/storage`), Pets (`/pets`), Wardrobe (`/wardrobe`), Sacks (`/sacks`) and Bazaar (`/bz`).
 
 `/sbu radial edit`, or **Edit** at **My own shortcuts** in the settings, opens the wheel in the
