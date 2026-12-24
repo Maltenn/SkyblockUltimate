@@ -17,6 +17,7 @@ final class SimonPolling {
     /** True on a newly finalized stage, including a complete showing within one poll. */
     boolean update(Set<Vec3> lanterns, Set<Vec3> current, long now) {
         boolean finalized = false;
+        var before = sequence.state();
         if (lights != null) {
             for (var pos : buttons) {
                 if (!current.contains(pos) && board.cellOf(pos).isPresent()) sequence.buttonsGone(now);
@@ -30,10 +31,10 @@ final class SimonPolling {
                     .thenComparingDouble(Vec3::x).thenComparingDouble(Vec3::z).thenComparingDouble(Vec3::y))
                     .forEach(cell -> sequence.lit(cell, now));
             if (fresh.size() > 1) sequence.ambiguous(fresh.size(), now);
-            if (back && sequence.state() == SimonSequence.State.SHOWING) {
+            if (back) {
                 sequence.orderTies(Comparator.comparing(board::name), now);
                 sequence.buttonsBack(now);
-                finalized = sequence.state() == SimonSequence.State.INPUT;
+                finalized = before != SimonSequence.State.INPUT && sequence.state() == SimonSequence.State.INPUT;
             }
         }
         lights = Set.copyOf(lanterns);
