@@ -155,6 +155,9 @@ Read the last one before picking up anything the other side started.
 - **Batch #1315 (2026-12-24):** the way to the rescue mission around known guard places (adds the experimental `WalkedPaths.Trail.avoid`: one trail keeps out of
   places, others do not), hotspot and wormhole places (`tools/fishing`) with a line for the Hotspot Radar, and honeyhive rounds. A graph node can mark where somebody
   stood, not the thing itself: compare with our recordings before moving a mark onto one.
+- **Batch #1319 (2026-12-24):** critter places in walking order (`RoundLead` in `features/foraging`, shared with Honeyhives), built-in routes for the three
+  Dungeon Hub races, and the way to the next faction quest or the Town Board (`combat.crimson_quests.lead`, begins only when a quest gets ready or the board is read).
+  The Crimson Isle's live mode is `crimson_isle`; `combat_3` is The End.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
