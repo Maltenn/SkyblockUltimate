@@ -87,6 +87,8 @@ public final class ParkQuests implements Feature {
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     /** Whether a way to the goal is known, which its mark depends on. */
     private boolean known;
+    /** Where that way leads: another goal is asked for again. */
+    private Vec3 asked;
     private WorldShapes.Handle path;
     private GuideLines.Line ground;
     /** Givers who were not at their bundled place, and the reads so far at the one looked at now. */
@@ -498,10 +500,11 @@ public final class ParkQuests implements Feature {
         boolean waits = ground.waits();
         var next = WalkedPaths.Route.NONE;
         if (feet == null) known = false;
-        else if (!waits || !known) {
+        else if (!waits || !known || !goal.end.equals(asked)) {
             // While another guide leads, this is only asked until the mark is settled.
             next = trail.to(feet, goal.end);
             known = !next.isEmpty();
+            asked = goal.end;
         }
         if (waits) next = WalkedPaths.Route.NONE;
         else ground.lead(!next.isEmpty());

@@ -286,6 +286,23 @@ class ParkQuestWaysTest {
         assertWay("Charlie (seen here)");
     }
 
+    /** Another line leads while the quest changes: the new giver is marked by what is known of them, not of the last one. */
+    @Test
+    void anotherGiverIsSettledAgainWhileALineAskedForLeads() {
+        gate("Into the Woods");
+        assertWay("Charlie?");
+        var guide = new AskedLine(game);
+        guide.set(true);
+        mapped.close();
+        learning.close();
+        gate("A Helping Hand");
+        feet = CHARLIE;
+        look(1);
+        game.ticks(20);
+        assertEquals(List.of(), shapes(), "no way to Kelly is known and nobody saw them");
+        guide.close();
+    }
+
     @Test
     void aLineAskedForGoesFirst() {
         var asked = new AskedWays(game);

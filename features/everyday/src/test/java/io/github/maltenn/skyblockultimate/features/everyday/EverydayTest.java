@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -157,6 +158,21 @@ class EverydayTest {
         seconds(1);
         assertTrue(card().startsWith("Dark Auction in 1m 5"), card());
         assertTrue(card().contains("Harvest Feast Now"), card());
+        assertEquals(List.of(), harness.errors());
+    }
+
+    /** Finnegan's Grand Feast fills the year, also before autumn: the feast must not lead the card for days. */
+    @Test
+    void theGrandFeastGivesWayBeforeAutumnToo() {
+        now = SkyblockCalendar.startOf(534, new SkyblockDate(SkyblockDate.Season.SUMMER, 9)).minusSeconds(120);
+        start();
+        harness.election(Optional.of(new Election.Snapshot("Finnegan", "farming",
+                List.of(new Election.Perk("Grand Feast", "")), Optional.empty(), Election.Term.at(now).year(), now,
+                List.of(), false)));
+        seconds(2);
+        assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.HARVEST_FEAST)));
+        assertTrue(card().contains("Harvest Feast Now"), card());
+        assertFalse(card().startsWith("Harvest Feast Now"), card());
         assertEquals(List.of(), harness.errors());
     }
 
