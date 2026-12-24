@@ -524,8 +524,8 @@ each product and source. Published values use the `foraging.` prefix.
 
 `foraging.shard_gained` supplies `name`, `id`, `count`, `source`, `value` (−1 if unknown),
 `session_count`, `total` and `first_ever` for that shard. `foraging.shard_sent` supplies
-`name`, `id` and `count`. Fire `foraging.shards_reset` without fields to clear the
-session and keep profile totals.
+`name`, `id` and `count`. Fire `foraging.shards_reset` without fields, or use
+`/sbu tracker reset foraging_shards`, to clear the session and keep profile totals.
 
 ### Not verified yet
 
