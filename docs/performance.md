@@ -955,7 +955,10 @@ The renderer asks for a chunk in few places, and only those get the remembered o
 
 ### Checked
 
-`-PsbuTerrain` ([testing.md](testing.md)) builds a landscape, walks off and compares pictures: @@CHECKED@@
+`-PsbuTerrain` ([testing.md](testing.md)) builds a landscape, walks off and compares pictures. Remembered ground is
+the same picture as real ground, pixel for pixel, and so is its light. Checked alone, with Sodium 0.9.4 and with Iris 1.12.4,
+Smart skip on. It also covers ground that changed while away, quick teleports in all directions, another world, the next visit
+from disk, a dungeon and forgetting. With Bobby 5.2.18 ours steps aside and our features do not take its ground for loaded.
 
 ### Cost
 
