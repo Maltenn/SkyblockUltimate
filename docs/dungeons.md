@@ -899,8 +899,8 @@ count for everyone else together. The tab percentage measures floor progress sep
 [Secrets](game/dungeons.md#secrets) include both halves of a double chest, dropped items,
 Wither Essence skulls and bats. We check the direction of a SkyBlock item use against
 nearby placed chests, trapped chests, player heads and optionally levers. A searched-chest
-message cancels the newest pending chest click. A tagged bat death requires a recent hit
-by you. Levers only suggest a possible pickup. They are not secrets themselves. Item
+message cancels the newest pending chest click. A tagged bat death requires a recent left click
+by you: Combat XP from the other mobs in the room would make a teammate's bat yours. Levers only suggest a possible pickup. They are not secrets themselves. Item
 pickups have no direct signal, and a teammate's find after your click can look like yours.
 
 Team Score stops scanning and starts a five-second wait for a personal summary.

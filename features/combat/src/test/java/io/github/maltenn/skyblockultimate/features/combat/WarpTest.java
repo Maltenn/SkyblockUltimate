@@ -213,7 +213,7 @@ class WarpTest {
     void vanquisherPityKeepsEveryKill() {
         warp("mini2A", "crimson_isle");
         for (int i = 0; i < 7; i++) {
-            game.kernel().events().post(new MobDied(i, "Bezal", OptionalLong.empty(), List.of(), true));
+            Deaths.post(game, new MobDied(i, "Bezal", OptionalLong.empty(), List.of(), true));
         }
         assertEquals(7L, value("vanquisher.kills_since"));
         warp("mini3A", "hub");

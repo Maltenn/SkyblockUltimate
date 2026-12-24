@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -177,6 +178,7 @@ public final class Vanquisher implements Feature {
         });
         context.on(MobsUpdated.class, this::scan);
         context.on(MobDied.class, this::death);
+        context.on(KillCredited.class, kill -> credited(kill.death()));
         context.scheduler().every(20, () -> {
             if (onIsland()) update(time.millis());
         });
@@ -266,15 +268,18 @@ public final class Vanquisher implements Feature {
     }
 
     private void death(MobDied death) {
-        if (!onIsland()) return;
-        if (book.tracked(death.id()) != null) {
-            visible.removeIf(m -> m.id() == death.id());
-            book.died(death.id(), time.millis()).ifPresent(this::change);
-        } else if (death.hitByPlayerRecently() && !matches(death.name())) {
-            pity.kill();
-            unsaved++;
-            if (pity.kills() % 25 == 0) save();
-        } else return;
+        if (!onIsland() || book.tracked(death.id()) == null) return;
+        visible.removeIf(m -> m.id() == death.id());
+        book.died(death.id(), time.millis()).ifPresent(this::change);
+        refresh();
+    }
+
+    /** Your own kill. A Vanquisher's name does not count towards the next one. */
+    private void credited(MobDied death) {
+        if (!onIsland() || matches(death.name()) || book.tracked(death.id()) != null) return;
+        pity.kill();
+        unsaved++;
+        if (pity.kills() % 25 == 0) save();
         refresh();
     }
 

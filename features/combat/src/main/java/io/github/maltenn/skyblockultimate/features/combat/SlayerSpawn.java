@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.time.InstantSource;
@@ -91,6 +92,18 @@ final class SlayerSpawn {
             }
             long now = clock.millis();
             mobs.death(now, bar == null ? null : boss, death);
+            if (visible) {
+                estimate(now);
+            }
+        });
+        // A left click is already on the death itself; this is the later proof for bows and abilities.
+        context.on(KillCredited.class, kill -> {
+            if (kill.proof() != KillCredited.Proof.COMBAT_XP || !settings.get(SlayerTracker.KILLS_BY_MOB)
+                    || (bar != null && bar.kills())) {
+                return;
+            }
+            long now = clock.millis();
+            mobs.credited(now, bar == null ? null : boss, kill.death());
             if (visible) {
                 estimate(now);
             }

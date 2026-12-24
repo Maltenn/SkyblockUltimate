@@ -1015,8 +1015,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 Record placement delays, awakening order, both Crystal bursts, current levels, Runic health,
 Keeper and Brood tag formats, split thresholds and counts, damage and damager lines, all
 three venom sources and the wiki-only bored wording. ParticleSeen lacks speed, so the dust
-threshold needs calibration. Keeper kills and their trigger count Keepers you left-clicked
-within about ten seconds of their death.
+threshold needs calibration. Keeper kills and their trigger count your own kills, also with a bow or an
+ability ([how a kill is credited](game-state.md)); whether a Keeper shows Combat XP needs a recording.
 No reference reads the final blow line, and the wording of the 1/4 to 3/4 Calling lines is ours.
 
 #### Not done yet
@@ -1170,10 +1170,10 @@ estimated kills and your session spawns. Death ends tracking. After 15 seconds m
 or leaving the island clears sightings and claims.
 
 The [game notes](game/crimson-kuudra-rift.md#vanquisher) put base odds at 1 in 640 per kill,
-then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts recently hit non-Vanquisher deaths,
+then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts your own non-Vanquisher kills,
 resets on your spawn and saves per profile every 25 kills, on reset and on deactivation.
-A hit is a left click within about ten seconds of the death, so bow and ability kills don't
-raise this number yet. The multiplier is an estimate of the streak bonus only.
+Your own kill is a mob you left-clicked within about ten seconds of its death, or a bow or ability kill
+that shows Combat XP (#1360). The multiplier is an estimate of the streak bonus only.
 
 #### Sharing
 
@@ -1226,7 +1226,7 @@ cross-session hourly rates beyond tracker counters and changes to the chat coord
 Use `/sbu record` on the Crimson Isle until you spawn one, ideally with a party member who
 also spawns or shares one. Check the exact line and who receives it, whether the wither sound
 is global and where it plays, the level, ☠ and health format, body visibility, time to despawn
-and whether `MobDied` fires. Compare `hitByPlayerRecently`
+and whether `MobDied` fires. Compare `KillCredited`
 with actual kills. Check the `/pc !vq` edit, second Enter and party echo becoming a chat marker.
 
 ### Pablo, Sirih and Avorius (#776, `combat.crimson_npcs`)
@@ -1892,8 +1892,9 @@ when present. `runic_kills`, `corrupted_kills` and `runes_dropped` are session c
 
 - `combat.special_spotted` carries kind, name, level (−1 if unknown), distance, source
   (tag, name or health) and confirmed. Muting alerts leaves this trigger active.
-- `combat.special_killed` carries kind and name for a mob you left-clicked within about ten seconds
-  of its death. Bow and ability kills are not counted yet.
+- `combat.special_killed` carries kind and name for your own kill: a mob you left-clicked within about
+  ten seconds of its death, or a bow or ability kill that shows Combat XP (#1360). That proof comes up to
+  a second later, so `after_runic` can miss a rune whose chat line is faster.
 - `combat.rune_drop` carries rune, tier, count and `after_runic`. This flag requires
   an attributed runic kill in the previous five seconds. Slayer rune drops count too.
 
@@ -2809,7 +2810,7 @@ cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
   once per gap. If the timed `combat.slayer_rewards` reminder fired within 20 seconds, the
   extra chat line is omitted.
 
-Only deaths attributed to your recent hits qualify. Minibosses and skull tags are excluded.
+Only your own kills qualify, also with a bow or an ability once Combat XP shows (#1360). Minibosses and skull tags are excluded.
 A progress increase from 1.5 seconds before to two seconds after death counts the kill.
 The feature stays quiet outside SkyBlock and in Dungeons, Kuudra and the Garden.
 In Maddox's menus red means the boss cannot spawn here and grey means a locked tier.
@@ -2950,7 +2951,8 @@ It turns warning-coloured at the kill threshold. One hint lists up to `kills_by_
 mobs (default 1, range 0–3). Turning per-mob estimates off restores the sidebar mean and XP pace.
 
 - The tracker pairs a positive Combat XP step with deaths up to 1,500 ms apart in either order.
-  It prefers recent player hits and accepts an unattributed death only when alone. It splits a
+  It prefers your own kills and accepts an unattributed death only when alone. When several mobs died
+  and none is known to be yours, it waits for the Combat XP that proves a bow or ability kill (#1360). It splits a
   gain evenly across matching kills. Mixed attributed names, mixed boss or miniboss groups,
   missing deaths, resets and Rift kill bars never train a mob estimate.
 - Each profile keeps the 24 most recently sampled mobs per boss type across tiers and restarts.

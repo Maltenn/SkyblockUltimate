@@ -73,7 +73,7 @@ class SlayerWrongTest {
 
     private void kill(String name, int count, boolean own) {
         for (int i = 0; i < count; i++) {
-            harness.kernel().events().post(new MobDied(++id, name, OptionalLong.empty(), List.of(), own));
+            Deaths.post(harness, new MobDied(++id, name, OptionalLong.empty(), List.of(), own));
         }
     }
 

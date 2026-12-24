@@ -1172,7 +1172,8 @@ one step per day and the assumed midnight US Eastern reset.
 `mining.scatha` (#593, SAFE, on by default) runs only in the Crystal Hollows. The approaching
 sound message starts the countdown. For three seconds the nearest new visible Worm or Scatha
 can replace the generic mining title. Only Scatha adds a sound. The panel counts identified
-spawns in this session. Kills require a recent hit and are counted separately.
+spawns in this session. Your own kills are counted separately, also with a bow or an ability once
+Combat XP shows (#1360).
 
 Under `mining.scatha.`, `enabled`, `type_alert`, and `count_kills` default on.
 `pet_title` (chat alerts already shows the pet) and `ready_alert` default off. Set `range` to 4–32 blocks (default 12) and `cooldown_seconds`

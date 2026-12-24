@@ -27,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
+import io.github.maltenn.skyblockultimate.api.world.KillCredited;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.time.InstantSource;
@@ -159,7 +160,7 @@ public final class SlayerWrong implements Feature {
         context.own(values.observe(SMOLDERING, left -> {
             if (left.orElse(0L) > 0) kept.gummyQuest = null;
         }));
-        context.on(MobDied.class, this::death);
+        context.on(KillCredited.class, kill -> death(kill.death()));
         context.scheduler().every(5, this::tick);
         refresh();
     }
@@ -270,7 +271,7 @@ public final class SlayerWrong implements Feature {
     }
 
     private void death(MobDied death) {
-        if (!enabled() || !death.hitByPlayerRecently()) return;
+        if (!enabled()) return;
         String name = death.name().strip();
         if (!MobLines.eligible(name) || death.lines().stream().anyMatch(FightPatterns.SKULL.compiled().asMatchPredicate())) return;
         limits();

@@ -93,6 +93,7 @@ public final class RiftCrux implements Feature {
         for (var setting : List.of(HUD, HUD_ROWS, ALERT, SOUND))
             context.own(settings.onChange(setting, ignored -> refresh()));
         context.own(context.service(Mobs.class).need());
+        // Left clicks only: nothing we have shows Combat XP for Rift mobs.
         context.on(MobDied.class, this::death);
         context.on(InventorySnapshot.class, snapshot -> {
             for (var item : snapshot.slots().values())

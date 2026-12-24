@@ -19,8 +19,37 @@ import java.util.stream.Collectors;
 final class SlayerKillXp {
     private static final long WINDOW = 1_500;
     private static final long RECENT = 300_000;
+    private static final long NEVER = Long.MIN_VALUE;
 
-    private record Death(long time, String name, boolean own, boolean special) {}
+    /** The XP proof of a bow or ability kill comes after the death, so {@code own} can still turn true. */
+    private static final class Death {
+        private final int id;
+        private final long time;
+        private final String name;
+        private final boolean special;
+        private final boolean target;
+        private boolean own;
+
+        Death(int id, long time, String name, boolean special, boolean target, boolean own) {
+            this.id = id;
+            this.time = time;
+            this.name = name;
+            this.special = special;
+            this.target = target;
+            this.own = own;
+        }
+
+        boolean own() {
+            return own;
+        }
+
+        boolean special() {
+            return special;
+        }
+    }
+
+    /** Several deaths and one XP step, none of them known to be the player's yet. */
+    private record Open(String boss, Step step, List<Death> batch) {}
 
     // The pace window also holds this step so a late death can correct its kill count.
     static final class Step {
@@ -68,6 +97,8 @@ final class SlayerKillXp {
     private final Set<String> killed = new HashSet<>();
     private final Set<String> notified = new HashSet<>();
     private String latest;
+    private Open open;
+    private long creditedAt = NEVER;
 
     SlayerKillXp(Tracker tracker, Triggers triggers) {
         this.tracker = tracker;
@@ -80,6 +111,8 @@ final class SlayerKillXp {
         killed.clear();
         notified.clear();
         latest = null;
+        open = null;
+        creditedAt = NEVER;
         if (forgetNearby) {
             seen.clear();
             own.clear();
@@ -92,28 +125,78 @@ final class SlayerKillXp {
                         || FightPatterns.SINGLE_MOB.compiled().matcher(name).matches());
     }
 
+    private static boolean skull(MobDied event, String name) {
+        return FightPatterns.SKULL.compiled().matcher(name).matches()
+                || event.lines().stream().anyMatch(FightPatterns.SKULL.compiled().asMatchPredicate());
+    }
+
     void death(long now, String boss, MobDied event) {
         String name = event.name().strip();
         if (!countable(name)) {
             return;
         }
-        boolean skull = FightPatterns.SKULL.compiled().matcher(name).matches()
-                || event.lines().stream().anyMatch(FightPatterns.SKULL.compiled().asMatchPredicate());
+        boolean skull = skull(event, name);
         boolean mini = SlayerMinibosses.NAMES.contains(name);
-        Death death = new Death(now, name, event.hitByPlayerRecently(), skull || mini);
-        if (!skull || mini) {
+        Death death = new Death(event.id(), now, name, skull || mini, !skull || mini, event.hitByPlayerRecently());
+        if (death.target) {
             seen.put(name, now);
-            if (death.own()) {
-                own.addLast(death);
-            }
+        }
+        if (death.own()) {
+            count(boss, death);
         }
         expire(now);
         if (boss != null) {
-            if (death.own() && (!skull || mini)) {
-                killed.add(name);
-            }
             deaths.addLast(death);
             pair(boss);
+        }
+    }
+
+    /** A death told before turns out to be the player's own. */
+    void credited(long now, String boss, MobDied event) {
+        expire(now);
+        for (Death death : deaths) {
+            if (credit(boss, death, event)) {
+                return;
+            }
+        }
+        if (open != null) {
+            for (Death death : open.batch) {
+                if (credit(boss, death, event)) {
+                    creditedAt = now;
+                    return;
+                }
+            }
+        }
+        // Paired already, or no quest was running: it still says which mob the player farms.
+        Death death = seenDeath(now, event);
+        if (death != null) {
+            count(boss, death);
+        }
+    }
+
+    private boolean credit(String boss, Death death, MobDied event) {
+        if (death.id != event.id() || !death.name.equals(event.name().strip())) {
+            return false;
+        }
+        if (!death.own) {
+            death.own = true;
+            count(boss, death);
+        }
+        return true;
+    }
+
+    private Death seenDeath(long now, MobDied event) {
+        String name = event.name().strip();
+        return seen.containsKey(name) && !skull(event, name) ? new Death(event.id(), now, name, false, true, true) : null;
+    }
+
+    private void count(String boss, Death death) {
+        if (!death.target) {
+            return;
+        }
+        own.addLast(death);
+        if (boss != null) {
+            killed.add(death.name);
         }
     }
 
@@ -126,6 +209,13 @@ final class SlayerKillXp {
     }
 
     private void expire(long now) {
+        // One XP message credits every waiting kill at the same moment, so the count is whole after it.
+        if (open != null && creditedAt != NEVER && now > creditedAt) {
+            Open settled = open;
+            open = null;
+            creditedAt = NEVER;
+            attribute(settled.boss, settled.step, settled.batch);
+        }
         while (!deaths.isEmpty() && deaths.getFirst().time < now - WINDOW) {
             deaths.removeFirst();
         }
@@ -145,21 +235,31 @@ final class SlayerKillXp {
         Step step = steps.removeFirst();
         List<Death> batch = List.copyOf(deaths);
         deaths.clear();
+        if (!attribute(boss, step, batch)) {
+            // An older group still without proof stays untaught.
+            open = new Open(boss, step, batch);
+            creditedAt = NEVER;
+        }
+    }
+
+    /** False while no death in a group is known to be the player's. */
+    private boolean attribute(String boss, Step step, List<Death> batch) {
         List<Death> attributed = batch.size() == 1 ? batch : batch.stream().filter(Death::own).toList();
         if (attributed.isEmpty()) {
-            return;
+            return false;
         }
         String name = attributed.getFirst().name;
         boolean special = batch.stream().anyMatch(Death::special);
         if (attributed.stream().anyMatch(d -> !d.name.equals(name))
                 || (special && (!SlayerMinibosses.NAMES.contains(name)
                         || batch.stream().anyMatch(d -> !d.name.equals(name))))) {
-            return;
+            return true;
         }
         step.count = attributed.size();
         latest = name;
         killed.add(name);
         learn(boss, name, (double) step.delta / step.count);
+        return true;
     }
 
     private History history(String prefix, String name) {

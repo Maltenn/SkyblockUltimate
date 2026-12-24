@@ -231,7 +231,7 @@ class ArachneTest {
         read(keeper);
         assertTrue(shapes().isEmpty());
         for (boolean hit : List.of(false, true)) {
-            game.kernel().events().post(new MobDied(1, "Arachne's Keeper", OptionalLong.empty(), List.of(), hit));
+            Deaths.post(game, new MobDied(1, "Arachne's Keeper", OptionalLong.empty(), List.of(), hit));
         }
         assertEquals(1L, values.get(KEEPER_KILLS).orElseThrow());
         assertEquals(1, events.get("arachne.keeper_killed").size());
