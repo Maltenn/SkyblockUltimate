@@ -148,7 +148,7 @@ class GhostsTest {
         assertEquals(0L, values.get(SINCE).orElseThrow());
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals(1200000L, values.get(PROFIT_SESSION).orElseThrow());
-        assertTrue(lines.getFirst().endsWith("after 40"));
+        assertTrue(lines.getFirst().endsWith("after 40 kills"));
         chat("RARE DROP! Volta");
         assertEquals(210.0, values.get(MF).orElseThrow());
         assertEquals("Sorrow 1 · Volta 1", values.get(DROPS).orElseThrow());
@@ -177,7 +177,7 @@ class GhostsTest {
         assertEquals(1000500L, values.get(COINS).orElseThrow());
         assertEquals(1000500L, values.get(PROFIT_SESSION).orElseThrow());
         assertEquals(List.of(Map.of()), bags);
-        assertTrue(lines.contains("Bag of cash · 1M"));
+        assertTrue(lines.contains("Bag of cash · 1M coins"));
     }
 
     @Test

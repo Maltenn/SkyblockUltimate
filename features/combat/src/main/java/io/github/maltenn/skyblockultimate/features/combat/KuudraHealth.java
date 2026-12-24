@@ -260,7 +260,7 @@ public final class KuudraHealth implements Feature {
     static Element content(ValueReader reader) {
         if (!reader.get(VISIBLE).orElse(false)) return Element.EMPTY;
         if (reader.get(SEEN).isEmpty()) {
-            return Ui.card(Ui.header("Kuudra"), List.of(Ui.hint("Body reading unavailable")));
+            return Ui.card(Ui.header("Kuudra"), List.of(Ui.hint("Cannot find Kuudra right now")));
         }
         var rows = new ArrayList<Element>();
         var pct = reader.get(PERCENT);
@@ -274,15 +274,16 @@ public final class KuudraHealth implements Feature {
             reader.get(DPS).ifPresent(speed -> rows.add(Ui.row("Team damage/s", HealthLabel.number(speed))));
             reader.get(TIME_TO_KILL).ifPresent(seconds -> rows.add(Ui.row("Dies in", "~" + seconds + "s")));
         }
-        rows.add(Ui.row("Phase", switch (reader.get(KuudraSupplies.PHASE).orElse("")) {
+        String phase = switch (reader.get(KuudraSupplies.PHASE).orElse("")) {
             case "supplies" -> "Supplies";
             case "build" -> "Build";
             case "fuel" -> "DPS";
             case "boss" -> "Lair";
             case "done" -> "Done";
-            default -> "-";
-        }));
-        reader.get(TIER).ifPresent(n -> rows.add(Ui.row("Tier", "T" + n)));
+            default -> "";
+        };
+        if (!phase.isEmpty()) rows.add(Ui.row("Phase", phase));
+        reader.get(TIER).ifPresent(n -> rows.add(Ui.row("Tier", n.toString())));
         if (!reader.get(SEEN).orElse(false)) rows.add(Ui.hint("Out of sight"));
         return Ui.card(header, rows);
     }

@@ -70,7 +70,7 @@ class MagmaBossTest {
         assertEquals(44L, values.get(PERCENT).orElseThrow());
         assertTrue(changes.isEmpty());
         board(BOSS, SOAK, MOST);
-        assertEquals(Ui.card("Magma Boss", Ui.row("Boss", "45%"), Ui.row("Soaked", "80%")), card());
+        assertEquals(Ui.card("Magma Boss", Ui.row("Boss", "45%"), Ui.row("Damage soaked", "80%")), card());
         assertEquals(80L, values.get(SOAKED).orElseThrow());
         board(BOSS, SOAK, "§a§7" + "▎".repeat(25));
         assertEquals(0L, values.get(SOAKED).orElseThrow());
@@ -104,7 +104,7 @@ class MagmaBossTest {
         assertTrue(values.get(CARD).isEmpty());
         for (String icon : List.of("❤", "\uE010", "")) {
             board(HEALTH, "§e389.6k§f/§a10M§c" + icon);
-            assertEquals(Ui.card("Magma Boss", Ui.row("Last phase", "389.6k / 10M")), card());
+            assertEquals(Ui.card("Magma Boss", Ui.row("Last phase", "389.6k / 10M HP")), card());
         }
         board(HEALTH, "1,000,000/10M");
         assertEquals("1,000,000", values.get(CARD).orElseThrow().health());

@@ -13,9 +13,9 @@ public final class PlayerTagCommand {
         String[] parts = input.strip().split("\\s+", 2);
         String name = parts[0];
         if (name.isEmpty() || name.equalsIgnoreCase("list")) {
-            if (parts.length > 1) throw new IllegalArgumentException("list is reserved");
+            if (parts.length > 1) throw new IllegalArgumentException("To see all tags: /sbu tag list. To add one: /sbu tag Steve carry");
             var lines = new StringJoiner("\n");
-            if (book.size() == 0) lines.add("No tagged players. /sbu tag <player> <note>");
+            if (book.size() == 0) lines.add("No player tags yet. Add one: /sbu tag Steve carry");
             for (var tag : book.entries()) lines.add(tag.label());
             for (String problem : book.problems()) lines.add(problem);
             return new Result(lines.toString(), null);
@@ -25,13 +25,14 @@ public final class PlayerTagCommand {
         }
         PlayerTagBook.checkName(name);
         var old = book.named(name);
-        if (parts.length == 1) return new Result(old == null ? "Not tagged" : old.label(), null);
+        if (parts.length == 1) return new Result(old == null ? noTag(name) + ". Add one: /sbu tag " + name + " carry"
+                : old.label(), null);
         if (old != null) name = old.name();
         String note = parts[1];
         if (note.equalsIgnoreCase("off")) {
-            if (old == null) return new Result("Not tagged", null);
+            if (old == null) return new Result(noTag(name), null);
             book.replace(old, null);
-            return new Result("Removed " + name, book.save());
+            return new Result("Removed the tag of " + name, book.save());
         }
         String colour = old == null ? PlayerTagColours.DEFAULT : old.colour();
         String[] action = note.split("\\s+", 2);
@@ -39,7 +40,12 @@ public final class PlayerTagCommand {
             colour = action.length == 2 ? action[1] : "";
             note = old == null ? "" : old.note();
         }
+        if (colour.isEmpty()) throw new IllegalArgumentException("Which color? Example: /sbu tag " + name + " color aqua");
         book.replace(old, new PlayerTagBook.Entry(name, old == null ? "" : old.uuid(), note, colour));
         return new Result("Tagged " + name, book.save());
+    }
+
+    private static String noTag(String name) {
+        return name + " has no tag";
     }
 }

@@ -114,7 +114,7 @@ class KuudraBuildTest {
         cleared();
         assertEquals(SupplyRun.PILE_BLOCKS, game.session().mobs().watchedBlocks());
         build();
-        assertTrue(content(values).toString().contains("needs the ballista"));
+        assertTrue(content(values).toString().contains("Go closer"));
         settings.set(STUN_PERCENT, 60L);
         int warnings = Collections.frequency(game.alerts(), "sound WARNING");
         progress(40);

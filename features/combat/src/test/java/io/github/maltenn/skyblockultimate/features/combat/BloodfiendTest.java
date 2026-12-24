@@ -89,7 +89,7 @@ class BloodfiendTest {
     void ice() {
         game.services().setInventory(p -> p.test(DaggerAdviceTest.item("HOLY_ICE")));
         read("Me", NORMAL, tag("TWINCLAWS"));
-        assertTrue(game.alerts().contains("title Twinclaws · Ice"));
+        assertTrue(game.alerts().contains("title Twinclaws · use Holy Ice"));
         assertEquals(Map.of("ice", true, "seconds", -1.0), events.get("twinclaws").getFirst());
         assertTrue(values.get(TWINCLAWS_SECONDS).isEmpty());
     }
@@ -133,14 +133,14 @@ class BloodfiendTest {
         read("Me", ready);
         read("Me", ready);
         assertTrue(values.get(STEAK).orElseThrow());
-        assertEquals(1, Collections.frequency(game.alerts(), "title Steak!"));
+        assertEquals(1, Collections.frequency(game.alerts(), "title Use the steak!"));
         assertEquals(List.of(Map.of("health", 350L, "max", 1800L)), events.get("steak"));
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline o && o.argb() == 0xFF55FF55 && !o.throughWalls()));
         game.ticks(22);
         read("Me", NORMAL);
         read("Me", ready);
-        assertEquals(2, Collections.frequency(game.alerts(), "title Steak!"));
+        assertEquals(2, Collections.frequency(game.alerts(), "title Use the steak!"));
     }
 
     private void label(String text) {

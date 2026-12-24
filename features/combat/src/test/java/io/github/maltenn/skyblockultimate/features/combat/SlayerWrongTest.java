@@ -142,7 +142,7 @@ class SlayerWrongTest {
         assertEquals(Optional.of("wrong_target"), values.get(SlayerWrong.STATE));
         assertEquals("spider", events.getFirst().get("mob_line"));
         assertTrue(harness.alerts().contains("sound WARNING"));
-        assertTrue(harness.alerts().contains("chat [SBU] Revenant quest · Dasher Spider is Tarantula"));
+        assertTrue(harness.alerts().contains("chat [SBU] Revenant quest, but Dasher Spider counts for Tarantula"));
         assertTrue(harness.hovers().contains("2 kills, no progress · Tarantula mobs: Spider's Den · Burning Desert"));
         kill(SPIDER, 1, true);
         advance(32);
@@ -269,7 +269,7 @@ class SlayerWrongTest {
             var batch = harness.alerts().subList(before, harness.alerts().size());
             assertEquals(output != SlayerWrong.TITLE, batch.contains("title Wrong slayer"));
             assertEquals(output != SlayerWrong.SOUND, batch.contains("sound WARNING"));
-            assertEquals(output != SlayerWrong.CHAT, batch.contains("chat [SBU] Revenant quest · Dasher Spider is Tarantula"));
+            assertEquals(output != SlayerWrong.CHAT, batch.contains("chat [SBU] Revenant quest, but Dasher Spider counts for Tarantula"));
             settings.set(output, true);
         }
         assertEquals(3, events.size());
@@ -278,7 +278,7 @@ class SlayerWrongTest {
     @Test
     void marks() {
         var main = open("Slayer", item(10, "Bloodfiend", " Doesn't exist here! "), item(11, "Sven", "Click to slay!"));
-        assertEquals(Optional.of(SlotDecoration.highlight(0x60F7768E)), decoration(main, 10));
+        assertEquals(Optional.of(new SlotDecoration(Optional.of("✖"), 0xF7768E, java.util.OptionalInt.of(0x60F7768E))), decoration(main, 10));
         assertTrue(decoration(main, 11).isEmpty());
         var menu = open("Revenant Horror", item(10, "Revenant Horror IV", "Requires Combat Level XXV!"));
         assertEquals(Optional.of(SlotDecoration.highlight(0x60565F89)), decoration(menu, 10));

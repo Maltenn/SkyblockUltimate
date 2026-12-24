@@ -321,12 +321,12 @@ public final class AbilityAreas implements Feature {
             if (time > 0) {
                 Tone tone = time <= 10 ? Tone.DANGER : Tone.WARNING;
                 rows.add(Ui.header("Fire Veil", Ui.value(time / 10 + "." + time % 10 + "s left", tone)));
-                if (!confirmed) rows.add(Ui.value("~Burning", Tone.NEUTRAL));
+                if (!confirmed) rows.add(Ui.value("Casting", Tone.NEUTRAL));
                 rows.add(Ui.meter(Math.min(1f, time * 100f / duration), tone));
                 if (burned != null) rows.add(Ui.row("In range", label(burned), Tone.NEUTRAL));
             }
             if (targets != null && targets > 0) {
-                rows.add(Ui.header("Gyro"));
+                rows.add(Ui.header("Gyrokinetic Wand"));
                 rows.add(Ui.row("In range", label(targets), Tone.NEUTRAL));
             }
             return Ui.card(rows.removeFirst(), rows);

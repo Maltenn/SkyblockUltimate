@@ -208,7 +208,7 @@ public final class Bestiary implements Feature {
                 || !settings.get(BUTTON) || !shown.equals(Optional.ofNullable(menu))) return List.of();
         Family family = page.families().getFirst();
         if (!HighlightNames.safe(family.name())) return List.of();
-        return List.of(new MenuButton("bestiary_highlight", picks.has(family.key()) ? "Stop highlight" : "Highlight mob",
+        return List.of(new MenuButton("bestiary_highlight", picks.has(family.key()) ? "Stop highlighting" : "Highlight mob",
                 "minecraft:spyglass", "sbu bestiary " + family.name(), MenuButtons.State.NORMAL, false));
     }
 

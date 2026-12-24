@@ -377,7 +377,7 @@ public final class VoidHeads implements Feature {
         countHigh = many;
         damageHigh = high;
         if (!warn || news.again(fight()) && resumed) return;
-        String text = damageWarning ? "Heads " + damage(estimate.orElseThrow())
+        String text = damageWarning ? "Heads deal " + damage(estimate.orElseThrow())
                 : count + (count == 1 ? " head" : " heads");
         if (values.get(VoidGlyphs.STATE).orElse("").equals("placed")) alerts.line(text, 2);
         else alerts.title(text, 1.5);
@@ -419,7 +419,7 @@ public final class VoidHeads implements Feature {
             int color = BossHighlight.color(settings.get(COLOR));
             for (var skull : live) {
                 boolean selected = skull == target;
-                String text = selected ? "hold " + progress + "%"
+                String text = selected ? "Look " + progress + "%"
                         : round(wave.age(skull.id(), now)) + "s";
                 next.add(new Shape.Label(skull.position().add(0, CENTER - .6, 0), text,
                         selected ? highlight : color, false, false));
@@ -471,11 +471,11 @@ public final class VoidHeads implements Feature {
             default -> "";
         };
         // Compact cards have two lines including the header. Keep the cue and damage visible together.
-        String action = direction.equals("on") ? "Look" : "Turn";
+        String action = direction.equals("on") ? "Keep looking" : "Turn";
         String summary = Long.toString(count);
         boolean compact = !reader.get(HudWidget.EXPANDED).orElse(false);
-        if (compact) summary += cue.isEmpty() ? " · Aim unavailable" : " · " + action + " " + cue;
-        else if (cue.isEmpty()) rows.add(Ui.hint("Aim unavailable"));
+        if (compact) summary += cue.isEmpty() ? " · Look direction unknown" : " · " + action + " " + cue;
+        else if (cue.isEmpty()) rows.add(Ui.hint("Look direction unknown"));
         else rows.add(Ui.row(action, cue, tone));
         if (!compact || rows.isEmpty()) rows.add(Ui.row("Oldest", reader.get(OLDEST).orElse(0.0) + "s old"));
         if (!cue.isEmpty()) {

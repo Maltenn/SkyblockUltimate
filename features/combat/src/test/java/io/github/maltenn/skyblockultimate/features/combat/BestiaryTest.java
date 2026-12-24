@@ -240,10 +240,10 @@ class BestiaryTest {
         assertEquals("Highlighting Enderman where you can see it", command(button.command().substring(4)));
         assertEquals("ghoul, \"Enderman|Nest Enderman\"", settings.get(MobHighlight.NAMES));
         assertTrue(marked(4));
-        assertEquals("Stop highlight", buttons().getFirst().label());
+        assertEquals("Stop highlighting", buttons().getFirst().label());
         assertTrue(panel().contains("HighlightedEnderman"), panel());
         assertEquals(3, boxes("Enderman", "Nest Enderman", "Zealot", "Crypt Ghoul"));
-        assertEquals("Enderman highlight off", command("bestiary enderman"));
+        assertEquals("Enderman is no longer highlighted", command("bestiary enderman"));
         assertEquals("ghoul", settings.get(MobHighlight.NAMES));
         assertFalse(marked(4));
         settings.set(BUTTON, false);
@@ -252,7 +252,7 @@ class BestiaryTest {
 
     @Test
     void commandPicksKnownMobsAndLearnsVariantsLater() {
-        assertEquals("No Bestiary mobs highlighted. /sbu bestiary <mob>", command("bestiary"));
+        assertEquals("No Bestiary mobs highlighted. Example: /sbu bestiary Crypt Ghoul", command("bestiary"));
         assertTrue(command("bestiary Endermn").startsWith("Open the Bestiary page with Endermn once"));
         assertEquals("", settings.get(MobHighlight.NAMES));
         menu("Enderman V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
@@ -266,9 +266,9 @@ class BestiaryTest {
         assertEquals("\"Enderman|Nest Enderman\"", settings.get(MobHighlight.NAMES));
         assertEquals("Highlighted: Enderman", command("bestiary"));
         profile(2);
-        assertEquals("Enderman highlight off", command("bestiary Enderman"), "off works where it is unknown");
+        assertEquals("Enderman is no longer highlighted", command("bestiary Enderman"), "off works where it is unknown");
         settings.set(MobHighlight.NAMES, "ghoul, \"Bat\"");
-        assertEquals("Bestiary highlights off", command("bestiary off"));
+        assertEquals("No Bestiary mobs highlighted anymore", command("bestiary off"));
         assertEquals("ghoul", settings.get(MobHighlight.NAMES));
     }
 
