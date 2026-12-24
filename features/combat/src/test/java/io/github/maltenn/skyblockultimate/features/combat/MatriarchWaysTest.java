@@ -224,4 +224,22 @@ class MatriarchWaysTest {
         assertTrue(Matriarch.descends(new Route(List.of(up, floor, ledge), true, ledge)));
         assertFalse(Matriarch.descends(Route.NONE));
     }
+
+    @Test
+    void theWayOutStaysBesideALineAskedFor() {
+        area(BELLY);
+        read(LOW, MIDDLE, HIGH);
+        var beyond = way();
+        assertUp(beyond);
+        var guide = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class).publish(OtherLines.GUIDE);
+        guide.set(true);
+        read(LOW, MIDDLE, HIGH);
+        game.ticks(20);
+        assertEquals(beyond, way());
+        take(LOW, MIDDLE, HIGH);
+        take(MIDDLE, HIGH);
+        take(HIGH);
+        assertUp(way());
+        assertTrue(way().stream().anyMatch(s -> argb(s) == LINE));
+    }
 }

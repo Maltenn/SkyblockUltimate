@@ -147,6 +147,7 @@ public final class Critters implements Feature {
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
+        context.own(values.observe(OtherLines.GUIDE, ignored -> redraw(clock.millis())));
         context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
         for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN, SHELLWISE, CORALOT, BLUE_JAY, LOTUM)) {
             context.own(settings.onChange(setting, ignored -> {
@@ -421,14 +422,15 @@ public final class Critters implements Feature {
             distance.clear();
             int limit = settings.get(SPOT_MARKERS).intValue();
             long range = settings.get(SPOT_RANGE);
+            boolean waits = OtherLines.byHand(values);
             var places = here.isPresent() && settings.get(SPOTS) && limit > 0
                     ? lead.order(here.get(), spots.next(island, here.get(), enabled, Integer.MAX_VALUE,
-                            range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now)
+                            range + CritterLead.BEYOND, settings.get(RECHECK_SECONDS) * 1000, now), range, limit, now, waits)
                     : List.<Spot>of();
             if (places.isEmpty()) {
                 next.clear();
                 follow(null);
-                if (here.isPresent()) lead.rest();
+                if (here.isPresent() && !waits) lead.rest();
             } else {
                 Vec3 feet = here.orElseThrow();
                 Spot first = places.getFirst();

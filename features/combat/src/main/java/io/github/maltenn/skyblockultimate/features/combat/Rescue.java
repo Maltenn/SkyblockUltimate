@@ -143,6 +143,7 @@ public final class Rescue implements Feature {
             context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
         }));
         reset();
+        context.own(values.observe(OtherLines.GUIDE, ignored -> lead(context.service(PlayerPosition.class).feet().orElse(null))));
         context.on(TabWidgetChanged.class, e -> {
             if (e.widget().isPresent()) tab(e.widget().get());
             else if (e.name().equals("Faction Quests")) quest(List.of());
@@ -322,12 +323,15 @@ public final class Rescue implements Feature {
     /**
      * Known ground to the agent, and after the briefing to the first stop, around the places where that is known to go
      * wrong. Not a safe way: we do not know where guards walk.
+     *
+     * <p>Only the way to the agent gives way to a line the player asked for. The way to the first stop stays: the mission
+     * has a time limit, and that other line knows no guard places.
      */
     private void lead(Vec3 feet) {
         var place = agentPlace();
         Vec3 to = null;
         if (place != null) {
-            if (settings.get(AGENT)) to = place.point();
+            if (settings.get(AGENT) && !OtherLines.byHand(values)) to = place.point();
         } else if (book.approaching() && settings.get(ROUTE)) {
             to = book.target().add(.5, 0, .5);
             // Close enough to be on the route at the next look.

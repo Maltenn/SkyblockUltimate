@@ -292,7 +292,10 @@ public final class Matriarch implements Feature {
         }
     }
 
-    /** The way out: faint from the last pile while some are left, then from the player. */
+    /**
+     * The way out: faint from the last pile while some are left, then from the player. It stays beside a line the player
+     * asked for ({@link OtherLines}): the acid rises, and that line does not know the way out.
+     */
     private void lead() {
         var last = piles.route().isEmpty() ? null : piles.route().getLast();
         if (died || !settings.get(ROUTE) || !done && last == null) {

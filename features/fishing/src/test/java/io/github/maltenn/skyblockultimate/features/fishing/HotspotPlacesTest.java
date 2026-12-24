@@ -262,4 +262,53 @@ class HotspotPlacesTest {
         for (var kept : List.of(new Route(List.of(a, b, c), true, c, mapped.subList(0, 3)), new Route(List.of(b, c, d, e), true, e, mapped),
                 new Route(List.of(a, b, c, d), true, d))) assertSame(kept, HotspotWay.beforeFall(kept));
     }
+
+    @Test
+    void aLineAskedForGoesFirst() {
+        var asked = new AskedWays(game);
+        warp("hub");
+        radar(TAG);
+        var way = way();
+        assertFalse(way.isEmpty());
+        var guide = values.publish(OtherLines.GUIDE);
+        guide.set(false);
+        game.ticks(2);
+        assertEquals(way, way());
+        guide.set(true);
+        game.ticks(2);
+        assertEquals(List.of(), way());
+        guessed(TAG);
+        assertEquals(2, shapes().size(), "beam and name stay");
+        int before = asked.count;
+        feet = START.add(3, 0, 0);
+        read();
+        game.ticks(40);
+        guessed(TAG);
+        assertEquals(before, asked.count, "no way that is not drawn");
+        guide.set(false);
+        game.ticks(2);
+        assertFalse(way().isEmpty());
+        assertTrue(end(way().getFirst()).distanceTo(feet) < 8, "from where the player is now");
+        assertTrue(ground().distanceTo(POND) < 1);
+
+        guide.set(true);
+        now += 1000;
+        radar(TAG);
+        guessed(TAG);
+        assertEquals(List.of(), way(), "set before the radar");
+        feet = beam().orElseThrow().add(9, 0, 0);
+        read();
+        assertEquals("none", source(), "there is there");
+        guide.set(false);
+        game.ticks(2);
+        assertEquals(List.of(), shapes());
+        feet = START;
+        now += 1000;
+        radar(TAG);
+        guide.set(true);
+        warp("hub");
+        guide.set(false);
+        game.ticks(2);
+        assertEquals(List.of(), shapes(), "a warp ends it");
+    }
 }
