@@ -185,6 +185,13 @@ class HoppityEggsWarnTest {
         assertTrue(game.kernel().settings().get(LEARNED).startsWith("hub,0,70,0,~"));
     }
 
+    /** Warp suggestions look under the live name of the island. */
+    @Test void sharedEggIsATargetOnEveryIsland() {
+        island("mining_3");
+        chat(HoppityEggPatterns.BLOCKER.examples().getFirst());
+        assertEquals(1, game.services().waypoints().on("mining_3").size());
+    }
+
     @Test void spotsFollowTheProfileTheImportAndNewFinds() {
         game.kernel().settings().set(LEARNED, "hub,1,70,1,Stairs\nhub,30,70,1,Roof");
         chat(SPAWN);
