@@ -106,6 +106,8 @@ public final class Races implements Feature {
     private boolean lifted;
     /** Past the end of a built-in route with the timer still running: a race with the way back. */
     private boolean returning;
+    /** The player's own route of a race we have one way out for leads back to the start: another category, another best. */
+    private boolean roundTrip;
     private Vec3 sampled;
     private RouteBook.Route route;
     private RouteWalker walker;
@@ -254,7 +256,7 @@ public final class Races implements Feature {
         draw();
     }
 
-    private String bestKey() { return returning ? historyKey + " return" : historyKey; }
+    private String bestKey() { return returning || roundTrip ? historyKey + " return" : historyKey; }
 
     private void waitForEnd() {
         if (!active() || waiting != null) return;
@@ -434,7 +436,11 @@ public final class Races implements Feature {
         if (sampling != null) sampling.close();
         route = next;
         returning = false;
-        book.routeChanged(history.read(historyKey, route));
+        // A best that was saved with this very route stays where it is.
+        roundTrip = layers == null && route != null && !builtIn() && RaceWays.of(race) != null
+                && near(route.stops().getFirst().waypoint().center(), route.stops().getLast())
+                && history.read(historyKey, route).version() != route.version();
+        book.routeChanged(history.read(bestKey(), route));
         source = route != null && Objects.equals(learned.get(historyKey), route.version()) ? "learned"
                 : builtIn() ? "built in" : "imported";
         walker = route == null ? null : new RouteWalker(route, rules());
@@ -531,7 +537,7 @@ public final class Races implements Feature {
             line = "Deep Caverns · bottom reached";
         } else {
             triggers.fire(FINISHED, Map.of("race", race, "millis", timer, "best", result.best(), "delta", result.delta()));
-            line = race + (returning ? " and back · " : " · ") + RaceCard.exact(timer) + " · " + (result.best() ? "new best"
+            line = race + (returning || roundTrip ? " and back · " : " · ") + RaceCard.exact(timer) + " · " + (result.best() ? "new best"
                     : "+" + result.delta() / 1000 + "." + RaceCard.fraction(result.delta()));
         }
         if (settings.get(RESULT_LINE)) context.service(Alerts.class).line(line, 3);
@@ -611,7 +617,7 @@ public final class Races implements Feature {
         layers = null;
         ways = List.of();
         way = null;
-        joined = lifted = returning = false;
+        joined = lifted = returning = roundTrip = false;
         sampled = null;
         route = null;
         source = null;

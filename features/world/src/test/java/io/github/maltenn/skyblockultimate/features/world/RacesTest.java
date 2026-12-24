@@ -730,6 +730,31 @@ class RacesTest {
         quiet();
     }
 
+    /** A recording of the way out and back is the only route for that category: it is timed against its own runs. */
+    @Test
+    void aRecordedWayOutAndBackHasItsOwnBest() {
+        begin("PRECURSOR RUINS");
+        race(2, 46);
+        end();
+        long out = card().best();
+        for (boolean record : List.of(true, false)) {
+            begin("PRECURSOR RUINS");
+            if (record) settings.set(RECORD, "next_run");
+            race(2, 46);
+            for (int i = 45; i >= 1; i--) hop(i);
+            end();
+        }
+        assertEquals("record", learned.getFirst().get("how"));
+        assertEquals("learned", card().source());
+        assertEquals(1000L * time, card().best());
+        assertEquals(0L, card().delta(), "against the first way out and back, not the way out");
+        assertTrue(lines.getLast().startsWith("Precursor Ruins and back · "), lines.getLast());
+        begin("PRECURSOR RUINS");
+        assertTrue(card().splits() > 0);
+        for (var point : List.copyOf(points.savedOn("dungeon_hub"))) points.remove("dungeon_hub", point.name());
+        assertEquals(out, card().best(), "the way out keeps its own");
+    }
+
     @Test
     void skippedStopsAFallAndThePearlToTheEnd() {
         begin("GIANT MUSHROOM");
