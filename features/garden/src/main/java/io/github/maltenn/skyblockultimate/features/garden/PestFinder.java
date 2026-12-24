@@ -305,7 +305,8 @@ public final class PestFinder implements Feature {
                 break;
             }
         }
-        pendingLearn = !current.isEmpty();
+        // On another player's Garden these are that player's plot names.
+        pendingLearn = !current.isEmpty() && !values.get(SkyblockValues.GUEST).orElse(false);
         if (pendingLearn) position.feet().ifPresent(this::learn);
     }
 

@@ -203,4 +203,15 @@ class PestWarpTest {
         move(0);
         target("11");
     }
+
+    @Test
+    void anotherPlayersPlotNamesAreNotLearned() {
+        tab(1, "3");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK GUEST"),
+                List.of(GameText.of("8:50am"), GameText.of("Plot - Theirs"))));
+        move(192);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("8:50am"), GameText.of("The Garden  x1"))));
+        tab(1, "11");
+        target("11");
+    }
 }
