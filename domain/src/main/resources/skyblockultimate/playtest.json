@@ -3419,14 +3419,15 @@
           "title": "Deployables",
           "todo": [
             "Stand next to another player",
-            "Place a flare, orb or Power Orb",
-            "Wait until it runs out",
-            "Look for the owner above the timer"
+            "Let them place a power orb",
+            "Place the same kind yourself",
+            "Walk 50 blocks away and back",
+            "Wait until both run out"
           ],
           "judge": [
             "Time left matches",
-            "A reminder comes at the end",
-            "Owner matches the player who placed it"
+            "Only your own orb warns at the end",
+            "One line when you leave your own"
           ],
           "features": [
             "combat-deployables"

@@ -1936,16 +1936,25 @@ the skins come from SkyHanni-REPO (MIT). A flare burns for three minutes and rea
 - **Yours** is the one that appears within three seconds of your click with that flare. One click claims one
   flare; a neighbour's is mistaken for yours only when it appears between your click and your own flare.
   Only your own counts for the reminder and warns before the end (`warn_others` adds
-  the rest). An owner line would win, if Hypixel shows one.
+  the rest).
 - Of two equal flares the row follows yours, then one with a known time, then the one that lasts longer.
+  The same goes for two equal orbs or lanterns, and equal ones give no "covered by" line.
 
 Only your own deployable shows a red "out of range" row, orbs as well as flares. The `placed` trigger fires for one
 that appears within 24 blocks once you have been there for three seconds, or right after your click with that item.
-What stands there when you arrive or warp in is no news.
+It waits for the time to show (a Black Hole's takes a second). What stands there when you arrive or warp in is no news.
 
-For everything else the card uses an owner line when available. Otherwise it guesses a placement is yours if first
-seen within four blocks and within two seconds of full time. For durations learned from tags,
-a partly used first sighting can look full. A nearby stranger's placement can also fool the guess.
+**Whose it is** (#1334). Orbs, lanterns and Umberellas never say, so only your own click decides: a new one of the kind
+you clicked with, within 8 blocks of where you stood and three seconds, is yours. New means its time is full, so a
+stranger's half-spent orb that comes into view after your click is not. Of two new ones the nearest to the click counts,
+and one click claims one. "This ability is on cooldown" takes the click back. After a refusal the game does not
+tell in chat, a neighbour who places the same kind right beside you within those three seconds still fools it.
+A Black Hole names its owner half a block under its timer (`Spawned by: `), and that line wins over any click. It is
+kept apart from the same line of a slayer boss or a mob the hole pulls in. Yours stays yours when you walk off and
+its stand comes back as another entity. After a warp only a Black Hole can still be known as yours.
+
+**Full time:** 60 s for every orb, 180 s for a Black Hole, five minutes for Umberella and lanterns. One that starts higher
+(120 s orbs and 600 s Umberellas exist) gets twice that for its meter.
 
 Under `combat.deployables` in `/sbu settings`, adjust the following options.
 
@@ -1967,8 +1976,9 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
 **Not verified yet.** Nobody has checked the three flare skins live with our mod. Also open: whether the
 effect is centred on the stand, whether a new flare removes the old one, from how far a stand stays in view, and
 whether the stand carries a visible name (then we would not read its head). The fence has not been compared with
-where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes disagree: the
-lore says one minute for every orb, the wiki 30 seconds for Radiant and Mana Flux, which is what we use.
+where the buff really stops, and which buff wins between an orb and a flare is not known. Orb lifetimes are settled:
+the lore and the recordings of 2026-12-17 say one minute (Radiant only by its lore and by tags of 37 and 32 s, more than
+the wiki's 30). Those recordings hold only other players' deployables, so your own click has not been seen live yet.
 
 ### Ragnarock (#491, `combat.ragnarock`)
 

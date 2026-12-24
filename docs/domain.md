@@ -135,7 +135,7 @@ The standalone item decoder uses the declared expressions because it has no sess
 | `world.deployable.timer` | SkyHanni Deployable.kt | matched | Kept wording |
 | `foraging.tree.progress` | SkyHanni TreeProgressDisplay.kt | matched | Kept wording |
 | `mob.name` | SkyHanni MobFilter.kt | fixed | Compact health, rune suffix, boss brackets and hit shields. Keep Slayer tiers in raw tags and exclude the Livid intro |
-| `world.deployable.owner` | no reference | no reference | Record in `deployables` |
+| `world.deployable.owner` | Feesh DeployablesTimer.kt, live capture 2026-12-17 | fixed | `Spawned by: ` under a Black Hole |
 | `foraging.tree.cutters` | Skyblocker TreeBreakProgressHud.java | matched | Reference added by module audit · Record in `trees` |
 | `mob.spawned_by` | SkyHanni MobFilter.kt | fixed | Possessive SLAYER BOSS tags. Record the older Spawned by wording in `slayer_fight` |
 | `world.fishing.bite_marker` | SkyHanni FishingHookDisplay.kt | fixed | Whole and fractional countdowns |

@@ -1,31 +1,29 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
- * Reads one snapshot at a time. A null deadline means an orb head with no visible timer. A flare's deadline is
+ * Reads one snapshot at a time. A null deadline means no visible time: an orb's head alone, or a Black Hole in its
+ * first second. A flare's deadline is
  * counted from its age on this client, so for one that was already burning it is the latest possible end.
  */
 final class DeployableScan {
-    /** What a name tag says: whose deployable it is, a deployable's time left, or neither. */
+    /** What a name tag says: who set a Black Hole, or a deployable with its time left (-1 when not told), or neither. */
     private record Line(String owner, DeployableKind kind, long seconds) {
         static final Line NONE = new Line(null, null, 0);
     }
 
-    /** The kinds whose stand wears its item: orbs, and flares should Hypixel's item list ever name their skins. */
-    private static final Map<String, DeployableKind> ITEMS = Stream.of(DeployableKind.values())
-            .filter(kind -> kind.flare() || kind.category.equals("orb"))
-            .collect(Collectors.toUnmodifiableMap(kind -> kind.item, kind -> kind));
+    /** From a stand's head up to its name tag, as recorded on 2026-12-17: orbs 0.05 to 0.11, Black Holes 2.5 to 2.8. */
+    private static final double HOLE_TAG = 2.7;
+    private static final double TAG_SLACK = .6;
 
     private final Pattern timer;
     private final Pattern owner;
@@ -55,7 +53,11 @@ final class DeployableScan {
             return Line.NONE;
         }
         for (var kind : DeployableKind.values()) {
-            if (kind.label.equals(match.group("name"))) {
+            String name = match.group("name");
+            if (kind.label.equals(name) || kind == DeployableKind.DWARVEN && name.equals("Dwarven Lantern")) {
+                if (match.group("s") == null) {
+                    return new Line(null, kind, -1);
+                }
                 try {
                     long minutes = match.group("m") == null ? 0 : Integer.parseInt(match.group("m"));
                     return new Line(null, kind, minutes * 60 + Integer.parseInt(match.group("s")));
@@ -76,7 +78,7 @@ final class DeployableScan {
 
     List<Seen> read(List<NameTag> tags, List<HeadStand> heads, List<HeadStand> held, Vec3 player, Instant now) {
         lines.begin(timer, owner);
-        List<Seen> result = new ArrayList<>();
+        List<Seen> timers = new ArrayList<>();
         List<NameTag> owners = new ArrayList<>();
         for (var tag : tags) {
             if (lines.get(tag.text()).owner() != null) {
@@ -86,58 +88,79 @@ final class DeployableScan {
         for (var tag : tags) {
             Line line = lines.get(tag.text());
             if (line.kind() != null) {
-                result.add(new Seen(tag.id(), line.kind(), tag.position(), tag.position().distanceTo(player),
-                        ownerAt(owners, tag.position()), now.plusSeconds(line.seconds()), false));
+                timers.add(new Seen(tag.id(), line.kind(), tag.position(), tag.position().distanceTo(player),
+                        ownerAt(owners, line.kind(), tag.position()),
+                        line.seconds() < 0 ? null : now.plusSeconds(line.seconds()), false));
             }
         }
+        List<Seen> result = new ArrayList<>();
         for (var head : heads) {
             DeployableKind flare = HeadSkins.FLARES.get(head.texture());
-            var kind = flare != null || head.item().isEmpty() ? flare : ITEMS.get(head.item().get());
+            var kind = flare != null || head.item().isEmpty() ? flare : DeployableKind.of(head.item().get());
             if (kind == null) {
                 continue;
             }
             if (kind.flare()) {
-                result.add(flare(head, kind, owners, player, now));
+                result.add(flare(head, kind, player, now));
+                continue;
+            }
+            if (!kind.category.equals("orb") && kind != DeployableKind.BLACK_HOLE) {
                 continue;
             }
             // Prefer the body's stable id even if a timer line disappears or is replaced.
-            var tag = result.stream().filter(s -> s.kind == kind && s.end != null
-                    && stacked(head.position(), s.position)).findFirst();
-            if (tag.isPresent()) {
-                var timed = tag.get();
-                result.set(result.indexOf(timed), new Seen(head.id(), kind, head.position(),
-                        head.position().distanceTo(player), timed.owner(), timed.end(), false));
-            } else {
-                result.add(new Seen(head.id(), kind, head.position(), head.position().distanceTo(player),
-                        ownerAt(owners, head.position()), null, false));
-            }
+            Seen tag = tagOf(kind, head.position(), timers);
+            timers.remove(tag);
+            result.add(new Seen(head.id(), kind, head.position(), head.position().distanceTo(player),
+                    tag == null ? "" : tag.owner(), tag == null ? null : tag.end(), false));
         }
+        result.addAll(timers);
         // It is not known which slot of the stand holds a flare's head, so read the hand too.
         for (var head : held) {
             var kind = HeadSkins.FLARES.get(head.texture());
             if (kind != null && result.stream().noneMatch(s -> s.id == head.id())) {
-                result.add(flare(head, kind, owners, player, now));
+                result.add(flare(head, kind, player, now));
             }
         }
         return List.copyOf(result);
     }
 
-    private Seen flare(HeadStand head, DeployableKind kind, List<NameTag> owners, Vec3 player, Instant now) {
+    private Seen flare(HeadStand head, DeployableKind kind, Vec3 player, Instant now) {
         long elapsed = Math.clamp(head.ageTicks().orElse(0) / 20, 0, kind.duration);
         return new Seen(head.id(), kind, head.position(), head.position().distanceTo(player),
-                ownerAt(owners, head.position()), now.plusSeconds(kind.duration - elapsed), head.ageTicks().isEmpty());
+                "", now.plusSeconds(kind.duration - elapsed), head.ageTicks().isEmpty());
     }
 
-    private String ownerAt(List<NameTag> owners, Vec3 pos) {
-        for (var tag : owners) {
-            if (stacked(tag.position(), pos)) {
-                return lines.get(tag.text()).owner();
+    /** Only a Black Hole has an owner line. Under any other timer it is a slayer boss's. */
+    private String ownerAt(List<NameTag> owners, DeployableKind kind, Vec3 timer) {
+        String owner = "";
+        double best = Double.POSITIVE_INFINITY;
+        if (kind == DeployableKind.BLACK_HOLE) {
+            for (var tag : owners) {
+                double gap = DeployablePatterns.ownerGap(timer, tag.position());
+                if (gap < best) {
+                    best = gap;
+                    owner = lines.get(tag.text()).owner();
+                }
             }
         }
-        return "";
+        return owner;
     }
 
-    private static boolean stacked(Vec3 a, Vec3 b) {
-        return Math.hypot(a.x() - b.x(), a.z() - b.z()) <= 0.5 && Math.abs(a.y() - b.y()) <= 3;
+    /** The timer that hangs where this head's own would; a new one can appear while the old still stands. */
+    private static Seen tagOf(DeployableKind kind, Vec3 head, List<Seen> timers) {
+        Seen nearest = null;
+        double best = TAG_SLACK;
+        for (var timer : timers) {
+            if (timer.kind() == kind) {
+                var at = timer.position();
+                double up = at.y() - head.y() - (kind == DeployableKind.BLACK_HOLE ? HOLE_TAG : 0);
+                double gap = Math.hypot(Math.hypot(at.x() - head.x(), at.z() - head.z()), up);
+                if (gap <= best) {
+                    best = gap;
+                    nearest = timer;
+                }
+            }
+        }
+        return nearest;
     }
 }

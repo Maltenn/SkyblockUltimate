@@ -86,10 +86,11 @@ class DeployablesTest {
     void firstSightOwnershipAndOneWarningAtThreshold() {
         var placed = listen("placed");
         var warning = listen("expiring");
-        read(4, tag(1, "Radiant 29s"));
+        click("RADIANT_POWER_ORB");
+        read(4, tag(1, "Radiant 60s"));
         assertEquals("Radiant", values.get(Deployables.ORB).orElseThrow());
-        assertEquals(29L, values.get(Deployables.ORB_SECONDS).orElseThrow());
-        advance(18);
+        assertEquals(60L, values.get(Deployables.ORB_SECONDS).orElseThrow());
+        advance(49);
         assertEquals(11L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
         assertTrue(warning.isEmpty());
         advance(1);
@@ -115,30 +116,22 @@ class DeployablesTest {
         settings.set(Deployables.WARN_TITLE, false);
         settings.set(Deployables.WARN_SOUND, false);
         var warnings = listen("expiring");
+        click("RADIANT_POWER_ORB");
         read(0, body);
-        read(0, body, tag(8, "Radiant 30s"));
-        read(0, body, tag(8, "Radiant 29s"));
+        read(0, body, tag(8, "Radiant 60s"));
+        read(0, body, tag(8, "Radiant 59s"));
         assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("orb"));
-        advance(19);
+        advance(49);
         assertEquals(1, warnings.size());
         assertTrue(game.alerts().isEmpty());
     }
 
     @Test
-    void ownerLineOverridesProximity() {
-        var placed = listen("placed");
-        settle();
-        read(1, tag(1, "Radiant 30s"), tag(2, "Alex's"));
-        read(9, tag(3, "Overflux 17s"), tag(4, "Me's"));
-        assertEquals(false, placed.getFirst().get("own"));
-        assertEquals(true, placed.getLast().get("own"));
-    }
-
-    @Test
     void leavingRangeDebouncesAndReentryClears() {
         var left = listen("left_range");
-        read(0, tag(1, "Radiant 30s"));
-        read(19, tag(1, "Radiant 29s"));
+        click("RADIANT_POWER_ORB");
+        read(0, tag(1, "Radiant 60s"));
+        read(19, tag(1, "Radiant 59s"));
         assertEquals("Radiant", values.get(Deployables.OUT_OF_RANGE).orElseThrow());
         assertTrue(values.get(Deployables.ORB).isEmpty());
         advance(1);
@@ -146,9 +139,9 @@ class DeployablesTest {
         advance(1);
         assertEquals(1, left.size());
         assertEquals(19.0, left.getFirst().get("distance"));
-        read(18, tag(1, "Radiant 27s"));
+        read(18, tag(1, "Radiant 57s"));
         assertTrue(values.get(Deployables.OUT_OF_RANGE).isEmpty());
-        read(22, tag(1, "Radiant 26s"));
+        read(22, tag(1, "Radiant 56s"));
         advance(3);
         assertEquals(1, left.size());
         assertEquals(List.of("Out of Radiant range"), lines);
@@ -161,32 +154,34 @@ class DeployablesTest {
         var expired = listen("expired");
         var body = head(8, "RADIANT_POWER_ORB", 0L);
         settle();
-        read(0, tag(1, "Radiant 30s"), body);
+        click("RADIANT_POWER_ORB");
+        read(0, tag(1, "Radiant 60s"), body);
         read(20, body);
         advance(1);
         read(50);
         advance(1);
         assertEquals(1, left.size());
-        read(3, tag(2, "Radiant 28s"), body);
+        read(3, tag(2, "Radiant 58s"), body);
         assertEquals(1, placed.size());
         assertTrue(expired.isEmpty());
-        assertEquals(28L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(58L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
     }
 
     @Test
     void handoverAndWorldChanges() {
         var expired = listen("expired");
-        read(0, tag(1, "Radiant 30s"), tag(2, "Plasmaflux 3s"), head(3, "SOS_FLARE", 1000L));
+        click("RADIANT_POWER_ORB");
+        read(0, tag(1, "Radiant 60s"), tag(2, "Plasmaflux 3s"), head(3, "SOS_FLARE", 1000L));
         assertEquals("Plasmaflux 3s · SOS Flare up to 2m 10s", values.get(Deployables.ACTIVE).orElseThrow());
         assertTrue(values.get(Deployables.SOONEST_SECONDS).isEmpty());
         advance(3);
         assertEquals("Radiant", values.get(Deployables.ORB).orElseThrow());
-        assertEquals(27L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(57L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
         advance(1);
         assertEquals(1, expired.size());
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
         assertTrue(values.get(Deployables.ACTIVE).isEmpty());
-        read(0, tag(1, "Mana Flux 30s"));
+        read(0, tag(1, "Mana Flux 60s"));
         game.accept(new Facts.Connection(false));
         assertTrue(values.get(Deployables.ORB).isEmpty());
         assertTrue(values.get(Deployables.ACTIVE).isEmpty());
@@ -220,8 +215,9 @@ class DeployablesTest {
         boss();
         advance(5);
         assertTrue(missing.isEmpty());
-        read(0, tag(1, "Mana Flux 30s"));
-        boss(tag(1, "Mana Flux 29s"));
+        click("MANA_FLUX_POWER_ORB");
+        read(0, tag(1, "Mana Flux 60s"));
+        boss(tag(1, "Mana Flux 59s"));
         advance(5);
         assertTrue(missing.isEmpty());
         read(0);
@@ -245,6 +241,7 @@ class DeployablesTest {
     @Test
     void mineshaftAndOptionalTrophyRiseHaveSeparateCooldowns() {
         var missing = listen("missing");
+        click("GLACITE_LANTERN");
         read(0, tag(1, "Glacite Lantern 298s"));
         assertEquals(298L, values.get(Deployables.LANTERN_SECONDS).orElseThrow());
         location("mineshaft");
@@ -567,12 +564,14 @@ class DeployablesTest {
     @Test
     void onlyYourOwnOrbIsRedWhenOutOfRange() {
         settle();
-        read(0, tag(1, "Plasmaflux 50s"), tag(2, "Alex's"));
+        read(0, tag(1, "Plasmaflux 60s"));
         assertTrue(hud().contains("Plasmaflux"), hud());
-        read(-25, tag(1, "Plasmaflux 49s"), tag(2, "Alex's"));
+        read(-25, tag(1, "Plasmaflux 59s"));
         assertFalse(hud().contains("Deployables"), hud());
-        read(0, tag(3, "Plasmaflux 50s"), tag(4, "Me's"));
-        read(-25, tag(3, "Plasmaflux 49s"), tag(4, "Me's"));
+        read(0);
+        click("PLASMAFLUX_POWER_ORB");
+        read(0, tag(3, "Plasmaflux 60s"));
+        read(-25, tag(3, "Plasmaflux 59s"));
         assertTrue(hud().contains("out of range"), hud());
     }
 
@@ -583,6 +582,7 @@ class DeployablesTest {
         read(0, tag(1, "Overflux 40s"));
         assertTrue(placed.isEmpty());
         settle();
+        click("PLASMAFLUX_POWER_ORB");
         read(0, tag(2, "Plasmaflux 60s"));
         read(0, tag(2, "Plasmaflux 59s"));
         assertEquals(1, placed.size());
@@ -612,5 +612,227 @@ class DeployablesTest {
         settle();
         read(-35, flare(7, SOS, 0, 0));
         assertEquals(List.of(), fence());
+    }
+
+    private long orbs() {
+        return (long) game.services().trackers().tracker(Deployables.TRACKER).total("orb");
+    }
+
+    private boolean own() {
+        return values.get(Deployables.SOONEST_SECONDS).isPresent();
+    }
+
+    /** An orb as recorded: the head, and its tag a little higher. */
+    private static SeenEntity[] orb(int id, String item, String text, double x) {
+        var head = new SeenEntity(id, "head", item, x, 64, 0, 1, 2, 1L);
+        return text.isEmpty() ? new SeenEntity[] {head}
+                : new SeenEntity[] {head, new SeenEntity(id + 1, "name_tag", text, x, 64.06, 0, 1, 2)};
+    }
+
+    private static SeenEntity[] all(SeenEntity[]... stands) {
+        return java.util.Arrays.stream(stands).flatMap(java.util.Arrays::stream).toArray(SeenEntity[]::new);
+    }
+
+    /** A Black Hole as recorded: the owner line half a block under the timer, the head 2.7 under it. */
+    private static SeenEntity[] hole(int id, String time, String owner, double x) {
+        return new SeenEntity[] {new SeenEntity(id, "head", "MEDIUM_POCKET_BLACK_HOLE", x, 64, 0, 1, 2, 2L),
+                new SeenEntity(id + 1, "name_tag", "Spawned by: " + owner, x, 66.19, 0, 1, 2),
+                new SeenEntity(id + 2, "name_tag", "Black Hole" + time, x, 66.69, 0, 1, 2)};
+    }
+
+    private void refused() {
+        game.accept(new Facts.Chat(GameText.of("This ability is on cooldown for 3s."), false));
+    }
+
+    @Test
+    void aStrangersFreshOrbBesideYouIsNotYours() {
+        var placed = listen("placed");
+        settle();
+        // Recorded on 2026-12-17: somebody else's, one tick old.
+        read(0, orb(10, "OVERFLUX_POWER_ORB", "Overflux 60s", 2.9));
+        assertFalse(own());
+        assertEquals(false, placed.getFirst().get("own"));
+        assertEquals(0, orbs());
+        for (int x = 0; x >= -20; x -= 5) read(x, orb(10, "OVERFLUX_POWER_ORB", "Overflux 58s", 2.9));
+        advance(3);
+        assertEquals(List.of(), lines);
+        // Another kind in your hand says nothing about it either.
+        click("RADIANT_POWER_ORB");
+        read(0, orb(12, "OVERFLUX_POWER_ORB", "Overflux 60s", 2.9));
+        assertFalse(own());
+    }
+
+    @Test
+    void aHalfSpentRadiantIsNotTheOneYouJustPlaced() {
+        // Right after a warp, old stands stream in after your click.
+        click("RADIANT_POWER_ORB");
+        read(0, orb(10, "RADIANT_POWER_ORB", "", 3));
+        read(0, orb(10, "RADIANT_POWER_ORB", "Radiant 32s", 3));
+        assertFalse(own());
+        assertEquals(0, orbs());
+        // The click still counts for the one it placed, and that one leads the row.
+        advance(1);
+        read(0, all(orb(10, "RADIANT_POWER_ORB", "Radiant 31s", 3), orb(20, "RADIANT_POWER_ORB", "Radiant 60s", 1)));
+        assertEquals("Radiant 1m 0s", active());
+        assertEquals(60L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertFalse(hud().contains("covered"), hud());
+        assertEquals(1, orbs());
+    }
+
+    @Test
+    void ofTwoNewOrbsTheOneAtYourClickIsYours() {
+        settle();
+        click("OVERFLUX_POWER_ORB");
+        read(0, all(orb(10, "OVERFLUX_POWER_ORB", "Overflux 60s", 5), orb(20, "OVERFLUX_POWER_ORB", "Overflux 59s", 1)));
+        assertEquals(59L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(1, orbs());
+        // Far from the click, or long after it, is somebody else's.
+        read(0);
+        click("PLASMAFLUX_POWER_ORB");
+        read(0, orb(30, "PLASMAFLUX_POWER_ORB", "Plasmaflux 60s", 15));
+        assertFalse(own());
+        read(0);
+        advance(4);
+        read(0, orb(40, "PLASMAFLUX_POWER_ORB", "Plasmaflux 60s", 1));
+        assertFalse(own());
+    }
+
+    @Test
+    void aRefusedClickClaimsNothing() {
+        settle();
+        click("OVERFLUX_POWER_ORB");
+        refused();
+        read(0, orb(10, "OVERFLUX_POWER_ORB", "Overflux 60s", 2.9));
+        assertFalse(own());
+        read(0);
+        // A double click places one and is refused one.
+        click("OVERFLUX_POWER_ORB");
+        click("OVERFLUX_POWER_ORB");
+        refused();
+        read(0, orb(20, "OVERFLUX_POWER_ORB", "Overflux 60s", 1));
+        assertTrue(own());
+        // The answer to another item leaves the orb alone.
+        read(0);
+        click("MANA_FLUX_POWER_ORB");
+        click("ASPECT_OF_THE_END");
+        refused();
+        read(0, orb(30, "MANA_FLUX_POWER_ORB", "Mana Flux 60s", 1));
+        assertTrue(own());
+    }
+
+    @Test
+    void replacingYourOwnOrbStartsOver() {
+        var placed = listen("placed");
+        var expired = listen("expired");
+        settle();
+        click("OVERFLUX_POWER_ORB");
+        read(0, orb(10, "OVERFLUX_POWER_ORB", "Overflux 60s", 1));
+        advance(52);
+        assertEquals(1, game.alerts().stream().filter(a -> a.startsWith("title")).count());
+        click("OVERFLUX_POWER_ORB");
+        read(0, orb(20, "OVERFLUX_POWER_ORB", "", 1));
+        read(0, orb(20, "OVERFLUX_POWER_ORB", "Overflux 60s", 1));
+        assertEquals(60L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(2, placed.size());
+        assertEquals(1, expired.size());
+        assertEquals(2, orbs());
+        advance(51);
+        assertEquals(2, game.alerts().stream().filter(a -> a.startsWith("title")).count());
+    }
+
+    @Test
+    void comingBackToYourOrbItIsStillYoursAsAnotherEntity() {
+        var placed = listen("placed");
+        var expired = listen("expired");
+        settle();
+        click("PLASMAFLUX_POWER_ORB");
+        read(0, orb(10, "PLASMAFLUX_POWER_ORB", "Plasmaflux 60s", 1));
+        for (int x = 0; x >= -50; x -= 5) read(x, x >= -45 ? orb(10, "PLASMAFLUX_POWER_ORB", "Plasmaflux 60s", 1) : new SeenEntity[0]);
+        advance(10);
+        for (int x = -45; x <= -25; x += 5) read(x);
+        read(-24, orb(30, "PLASMAFLUX_POWER_ORB", "", 1));
+        read(-20, orb(30, "PLASMAFLUX_POWER_ORB", "Plasmaflux 50s", 1));
+        read(0, orb(30, "PLASMAFLUX_POWER_ORB", "Plasmaflux 50s", 1));
+        assertEquals(50L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(List.of("Out of Plasmaflux range"), lines);
+        assertEquals(1, placed.size());
+        assertEquals(1, orbs());
+        assertTrue(expired.isEmpty());
+        // A tag seen before its head is the same orb too.
+        settle();
+        read(0, tag(41, "Mana Flux 60s"));
+        read(0, all(new SeenEntity[] {tag(41, "Mana Flux 60s")}, orb(40, "MANA_FLUX_POWER_ORB", "", 0)));
+        assertEquals(1, placed.stream().filter(event -> event.get("kind").equals("Mana Flux")).count());
+    }
+
+    @Test
+    void anOrbThatLastsLongerHasItsOwnFullMeter() {
+        settle();
+        click("OVERFLUX_POWER_ORB");
+        read(0, orb(10, "OVERFLUX_POWER_ORB", "Overflux 120s", 1));
+        assertEquals(120L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        for (String time : List.of("298s", "300s", "600s")) {
+            read(0);
+            click("UMBERELLA");
+            read(0, tag(20, "Umberella " + time));
+            assertTrue(own(), time);
+        }
+        read(0);
+        click("UMBERELLA");
+        read(0, tag(21, "Umberella 250s"));
+        assertFalse(own());
+    }
+
+    @Test
+    void aBlackHoleBelongsToTheNameUnderItsTimer() {
+        var placed = listen("placed");
+        settle();
+        // You clicked, but this one is somebody else's.
+        click("SMALL_POCKET_BLACK_HOLE");
+        read(0, hole(10, "", "Alex", 2));
+        assertEquals("Black Hole", active());
+        assertTrue(placed.isEmpty());
+        read(0, hole(10, " 179s", "Alex", 2));
+        assertFalse(own());
+        assertEquals(false, placed.getFirst().get("own"));
+        // Yours, thrown further than you can reach.
+        read(0, hole(20, "", "Me", 12));
+        read(0, hole(20, " 179s", "Me", 12));
+        assertEquals(179L, values.get(Deployables.SOONEST_SECONDS).orElseThrow());
+        assertEquals(true, placed.getLast().get("own"));
+        assertEquals(179L, placed.getLast().get("seconds"));
+        assertEquals(2, placed.size());
+    }
+
+    @Test
+    void yourBlackHoleIsNoNewsAfterAWarp() {
+        var placed = listen("placed");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        settle();
+        click("LARGE_POCKET_BLACK_HOLE");
+        read(0, hole(10, " 179s", "Me", 2));
+        advance(171);
+        assertEquals(2, game.alerts().size());
+        warp();
+        read(-30, hole(10, " 8s", "Me", 2));
+        assertFalse(hud().contains("out of range"), hud());
+        read(-10, hole(10, " 8s", "Me", 2));
+        advance(1);
+        assertTrue(own());
+        assertEquals(1, placed.size());
+        assertEquals(2, game.alerts().size());
+        assertEquals(1, game.services().trackers().tracker(Deployables.TRACKER).total("black_hole"));
+    }
+
+    @Test
+    void anOrbIsNotClaimedAgainAfterAWarp() {
+        var placed = listen("placed");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + PROFILE), false));
+        settle();
+        click("RADIANT_POWER_ORB");
+        warp();
+        read(0, orb(10, "RADIANT_POWER_ORB", "Radiant 60s", 1));
+        assertFalse(own());
+        assertTrue(placed.isEmpty());
     }
 }

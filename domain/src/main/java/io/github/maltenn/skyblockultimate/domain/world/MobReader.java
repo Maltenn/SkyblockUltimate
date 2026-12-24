@@ -147,7 +147,8 @@ public final class MobReader {
         catalog.observed("SkyHanni MobFilter.kt jerryPattern", JERRY_OWNER);
         catalog.observed("SkyHanni MobFilter.kt / feesh DeployablesTimer.kt", SPAWNED_BY);
         catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
-        catalog.unverified(DeployablePatterns.OWNER);
+        catalog.observed("Feesh DeployablesTimer.kt, live capture 2026-12-17", DeployablePatterns.OWNER);
+        catalog.observed("Skyblocker AbilityFilter.java, SkyHanni DungeonChatFilter.kt", DeployablePatterns.REFUSED);
     }
 
     /** The mobs in one read, nearest first. */
@@ -170,6 +171,7 @@ public final class MobReader {
                 bodies.add(e);
             }
         }
+        dropBlackHoles(tags);
         Map<Integer, List<SeenEntity>> tagsOf = new HashMap<>();
         List<SeenEntity> loose = new ArrayList<>();
         for (SeenEntity tag : tags) {
@@ -229,6 +231,35 @@ public final class MobReader {
         Vec3 player = new Vec3(seen.x(), seen.y(), seen.z());
         mobs.sort(Comparator.comparingDouble(m -> m.position().distanceTo(player)));
         return mobs;
+    }
+
+    /** A Black Hole pulls mobs right under it. Its timer and "Spawned by" line are not theirs. */
+    private void dropBlackHoles(List<SeenEntity> tags) {
+        List<SeenEntity> holes = null;
+        for (SeenEntity tag : tags) {
+            String name = tag.name().strip();
+            if (name.startsWith("Black Hole") && patterns.compiled(DeployablePatterns.TIMER).matcher(name).matches()) {
+                holes = holes == null ? new ArrayList<>() : holes;
+                holes.add(tag);
+            }
+        }
+        if (holes == null) {
+            return;
+        }
+        tags.removeAll(holes);
+        for (SeenEntity hole : holes) {
+            Vec3 timer = new Vec3(hole.x(), hole.y(), hole.z());
+            SeenEntity line = null;
+            double best = Double.POSITIVE_INFINITY;
+            for (SeenEntity tag : tags) {
+                double gap = DeployablePatterns.ownerGap(timer, new Vec3(tag.x(), tag.y(), tag.z()));
+                if (gap < best && patterns.compiled(DeployablePatterns.OWNER).matcher(tag.name().strip()).matches()) {
+                    best = gap;
+                    line = tag;
+                }
+            }
+            tags.remove(line);
+        }
     }
 
     private static void captureColor(int id, SeenEntity top, Map<Integer, Integer> colors) {
