@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.world.RealChunks;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
@@ -78,7 +79,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             var pos = BlockPos.containing(corner.x(), corner.y(), corner.z());
             var block = new AABB(pos);
             if (block.distanceToSqr(eye) > reach * reach
-                    || !level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+                    || !RealChunks.has(level.getChunkSource(), pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
             var area = block.minmax(new AABB(eye, eye)).inflate(1);
             var dying = level.getEntities(player, area, e -> e instanceof LivingEntity living
                     && !(living instanceof ArmorStand) && living.isDeadOrDying()
@@ -178,7 +179,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
         private static ClientLevel level() { return Minecraft.getInstance().level; }
 
         @Override
-        public boolean loaded(int chunkX, int chunkZ) { return level().getChunkSource().hasChunk(chunkX, chunkZ); }
+        public boolean loaded(int chunkX, int chunkZ) { return RealChunks.has(level().getChunkSource(), chunkX, chunkZ); }
 
         @Override
         public boolean find(int chunkX, int chunkZ, int minY, int maxY, List<Vec3> into) {
@@ -258,7 +259,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             var cursor = new BlockPos.MutableBlockPos();
             var states = new IdentityHashMap<BlockState, VisibleCube.Cell>();
             return VisibleCube.cube(new Vec3(eye.x(), eye.y(), eye.z()), corner, low, high, (x, y, z) -> {
-                if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) return null;
+                if (!RealChunks.has(level.getChunkSource(), x >> 4, z >> 4)) return null;
                 return states.computeIfAbsent(level.getBlockState(cursor.set(x, y, z)), state ->
                         new VisibleCube.Cell(state.isAir() ? null
                                 : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), !state.isSolidRender()));
@@ -281,7 +282,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                     || hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
             var pos = hit.getBlockPos();
             var chunks = level.getChunkSource();
-            if (!chunks.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+            if (!RealChunks.has(chunks, pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
             var start = level.getBlockState(pos);
             if (start.isAir()) return Optional.empty();
             var eye = player.getEyePosition();
@@ -290,7 +291,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                     BuiltInRegistries.BLOCK.getKey(start.getBlock()).toString(),
                     new Vec3(pos.getX(), pos.getY(), pos.getZ()), hit.getDirection().getName(), max, p -> {
                 int x = (int) p.x(), z = (int) p.z();
-                if (!chunks.hasChunk(x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
+                if (!RealChunks.has(chunks, x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
                 var state = level.getBlockState(cursor.set(x, (int) p.y(), z));
                 if (state == start) return FaceWalk.Cell.SAME;
                 return state.isAir() ? FaceWalk.Cell.AIR : FaceWalk.Cell.OTHER;
@@ -313,7 +314,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                     || hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
             var pos = hit.getBlockPos();
             var chunks = level.getChunkSource();
-            if (!chunks.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+            if (!RealChunks.has(chunks, pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
             var start = level.getBlockState(pos);
             if (start.isAir()) return Optional.empty();
             var eye = player.getEyePosition();
@@ -323,7 +324,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                     new Vec3(pos.getX(), pos.getY(), pos.getZ()), hit.getDirection().getName(),
                     player.getDirection().getName(), player.isShiftKeyDown(), max, p -> {
                 int x = (int) p.x(), z = (int) p.z();
-                if (!chunks.hasChunk(x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
+                if (!RealChunks.has(chunks, x >> 4, z >> 4)) return FaceWalk.Cell.UNLOADED;
                 var state = level.getBlockState(cursor.set(x, (int) p.y(), z));
                 if (state.getBlock() == start.getBlock()) return FaceWalk.Cell.SAME;
                 return state.isAir() ? FaceWalk.Cell.AIR : FaceWalk.Cell.OTHER;
@@ -367,7 +368,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             var cursor = new BlockPos.MutableBlockPos();
             var states = new IdentityHashMap<BlockState, VisibleCube.Cell>();
             return VisibleCube.read(new Vec3(eye.x(), eye.y(), eye.z()), radius, (x, y, z) -> {
-                if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) return UNLOADED;
+                if (!RealChunks.has(level.getChunkSource(), x >> 4, z >> 4)) return UNLOADED;
                 var state = level.getBlockState(cursor.set(x, y, z));
                 return states.computeIfAbsent(state, key -> {
                     String id = BuiltInRegistries.BLOCK.getKey(key.getBlock()).toString();

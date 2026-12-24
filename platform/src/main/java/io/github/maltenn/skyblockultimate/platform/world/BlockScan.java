@@ -51,7 +51,7 @@ final class BlockScan {
                 int x = (int) min.x(), y = (int) min.y(), z = (int) min.z();
                 for (int cx = x >> 4; cx <= (x + box.x() - 1) >> 4; cx++) {
                     for (int cz = z >> 4; cz <= (z + box.z() - 1) >> 4; cz++) {
-                        if (!level.getChunkSource().hasChunk(cx, cz)) continue boxes;
+                        if (!RealChunks.has(level.getChunkSource(), cx, cz)) continue boxes;
                     }
                 }
                 var ids = new ArrayList<String>(box.x() * box.y() * box.z());
@@ -103,7 +103,7 @@ final class BlockScan {
             for (int z = -horizontal; z <= horizontal; z++) {
                 if (outer && Math.abs(x) <= RADIUS && Math.abs(z) <= RADIUS) continue;
                 cursor.set(center.getX() + x, center.getY(), center.getZ() + z);
-                if (!level.getChunkSource().hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
+                if (!RealChunks.has(level.getChunkSource(), cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 for (int y = -vertical; y <= vertical; y++) {
                     cursor.setY(center.getY() + y);
                     var state = level.getBlockState(cursor);

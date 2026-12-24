@@ -39,6 +39,9 @@ stereo pants > performance.stereo
 annoying music pants > performance.stereo
 smooth aotv > performance.smooth_teleport
 smooth teleport > performance.smooth_teleport
+bobby > performance.far_terrain
+far chunks > performance.far_terrain
+render distance > performance.far_terrain
 center crosshair > performance.hud_fixes
 crosshair in f5 > performance.hud_fixes
 hide flaming flay particles > performance.whip_trails
