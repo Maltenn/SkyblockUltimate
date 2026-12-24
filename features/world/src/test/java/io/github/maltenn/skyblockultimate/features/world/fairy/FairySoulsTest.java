@@ -106,6 +106,20 @@ class FairySoulsTest {
         assertEquals(1L, values.get(FOUND).orElseThrow());
     }
 
+    /** Warp suggestions read targets under the live name and follow the newest one. */
+    @Test void targetsServeWarpSuggestions() {
+        boot(FairySoulData.bundled());
+        FairySoulData.bundled().join();
+        always();
+        warp("farming_1");
+        feet = new Vec3(143.5, 90, -240);
+        game.ticks(40);
+        var targets = game.services().waypoints().on("farming_1");
+        assertEquals(3, targets.size());
+        assertEquals(143, targets.getLast().x());
+        assertEquals(-243, targets.getLast().z());
+    }
+
     @Test void guideAndTabAreSilentBaselines() {
         boot(CompletableFuture.completedFuture(DATA));
         guide(1);

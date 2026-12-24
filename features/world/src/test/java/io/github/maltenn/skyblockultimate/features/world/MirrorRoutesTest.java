@@ -288,6 +288,18 @@ class MirrorRoutesTest {
         assertEquals(9L, values.get(MirrorRoutes.BEST_SECONDS).orElseThrow());
     }
 
+    @Test void anOldBestSurvivesAVisitThatStartsWithAFall() {
+        var tracker = game.services().trackers().tracker(Id.of("world_mirror"));
+        tracker.replace("best_ms.lava_maze", 1000);
+        settings.set(MirrorRoutes.LEARNED, "lava_maze:0,64,0;3,64,0;6,64,0;9,64,0;12,64,0;15,64,0");
+        feet = new Vec3(200, 65, 0);
+        game.ticks(4);
+        failLava();
+        for (int x = 0; x <= 15; x += 3) visit(x, 12);
+        assertEquals(1L, values.get(MirrorRoutes.DONE_TOTAL).orElseThrow());
+        assertEquals(1L, values.get(MirrorRoutes.BEST_SECONDS).orElseThrow());
+    }
+
     @Test void recordingAWayPutsItInUse() {
         settings.set(MirrorRoutes.OWN, false);
         settings.set(MirrorRoutes.RECORD, "tubulator");

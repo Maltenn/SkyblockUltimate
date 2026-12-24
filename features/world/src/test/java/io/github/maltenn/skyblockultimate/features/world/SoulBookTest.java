@@ -125,6 +125,31 @@ class SoulBookTest {
         assertEquals("B", book.find(Optional.of(at(5)), "Z", true).soul().orElseThrow().name());
     }
 
+    /** Finds from before the list were saved where the player stood, under the name of the area. */
+    @Test
+    void oldFindsFoldIntoTheList() {
+        book.merge(SoulCatalog.csv("Z,Far,-90,70,0,WIKI,").souls());
+        book.find(Optional.of(at(5)), "Some Hut", false);
+        book.find(Optional.of(at(42)), "Some Hut", false);
+        book.find(Optional.of(at(200)), "Some Hut", false);
+        var places = SoulCatalog.csv("Z,A,0,70,0,SKYHANNI_REPO,\nZ,B,40,70,0,SKYHANNI_REPO,\nZ,C,80,70,0,SKYHANNI_REPO,").souls();
+        var restored = SoulBook.restore(places, book.learned(), book.labels());
+        assertTrue(restored.done(restored.named("Z", "A").orElseThrow()));
+        assertTrue(restored.done(restored.named("Z", "B").orElseThrow()));
+        assertEquals(java.util.List.of("C"), restored.nearestMissing(at(0), 9, Optional.empty(), 0).stream()
+                .map(SoulCatalog.Soul::name).toList());
+        assertEquals(3, restored.found());
+        assertEquals(4, restored.known());
+        assertEquals("Some Hut||200,70,0|LEARNED", restored.learned());
+        // A second profile still has to get them, and at the soul itself.
+        var other = SoulBook.restore(places, book.learned(), Map.of());
+        assertEquals(0, other.named("Z", "A").orElseThrow().distance(at(0)));
+        assertFalse(other.done(other.named("Z", "A").orElseThrow()));
+        // The shared places go with the next save. This profile's finds must not.
+        var later = SoulBook.restore(places, restored.learned(), book.labels());
+        assertTrue(later.done(later.named("Z", "A").orElseThrow()));
+    }
+
     @Test
     void alreadyAndCorruption() {
         var hit = book.find(Optional.of(at(0)), "Z", true);

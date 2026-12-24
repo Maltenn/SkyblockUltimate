@@ -104,6 +104,8 @@ class RelicsTest {
         assertEquals(1, count(Shape.Beam.class));
         var targets = game.services().waypoints();
         assertEquals(3, targets.on("combat_1").size());
+        assertEquals(values.get(Relics.DISTANCE).orElseThrow(),
+                targets.on("combat_1").getLast().center().distanceTo(feet), .06, "warps lead to the nearest");
         assertTrue(targets.savedOn("combat_1").isEmpty());
         walk(beside(10, 1));
         assertEquals(1.0, values.get(Relics.DISTANCE).orElseThrow());

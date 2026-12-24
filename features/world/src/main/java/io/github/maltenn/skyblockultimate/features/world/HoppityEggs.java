@@ -242,7 +242,8 @@ public final class HoppityEggs implements Feature {
                 (int) match.number("z"), 0xFF74B9FF);
         if (position.feet().filter(p -> p.distanceTo(point.center()) <= 400).isEmpty()) return;
         clearShare();
-        share = new Share(m, point, clock.now() + 120, context.service(Waypoints.class).temporary(island, point));
+        share = new Share(m, point, clock.now() + 120, context.service(Waypoints.class)
+                .temporary(values.get(SkyblockValues.ISLAND).orElse(island), point));
         markers.invalidate();
     }
 
