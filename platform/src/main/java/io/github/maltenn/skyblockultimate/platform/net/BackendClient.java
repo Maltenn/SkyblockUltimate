@@ -92,8 +92,15 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     private Instant nextLoad = Instant.MIN;
     private int failures;
     private Instant quietUntil = Instant.MIN;
-    private Instant askedToWait = Instant.MIN;
+    /** Set by the worker, so that what is already queued heeds it too; for the next session as well. */
+    private volatile Instant askedToWait = Instant.MIN;
     private Kind last;
+    private UUID banned;
+    /**
+     * From asking to delete the account until that is confirmed. Even a delete that failed may have gone through, and
+     * then the next lookup would sign in and make a new account. Only the player goes on from here.
+     */
+    private boolean deleting;
 
     BackendClient(Optional<URI> address, Function<URI, BackendHttp> connect, MojangJoin mojang, InstantSource clock,
             Consumer<String> log) {
@@ -133,6 +140,7 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         quietUntil = Instant.MIN;
         nextLoad = Instant.MIN;
         last = null;
+        deleting = false;
     }
 
     /** The player's switch for looking up others; off also forgets what is known. */
@@ -226,7 +234,8 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     @Override
     public boolean load(String activity) {
         Instant now = clock.instant();
-        if (session == null || !consent() || loading || !ACTIVITIES.contains(activity) || now.isBefore(nextLoad) || waiting(now)) {
+        if (session == null || !consent() || loading || !ACTIVITIES.contains(activity)
+                || holds(nextLoad, now, BETWEEN_LOADS) || waiting(now)) {
             return false;
         }
         loading = true;
@@ -266,12 +275,18 @@ public final class BackendClient implements Cosmetics, PartyFinder {
      * and signing in makes a new account.
      */
     void delete(Consumer<Result<Boolean>> then) {
+        deleting |= blocked() == null;
         ask(s -> {
             call(s, "DELETE", "/v1/privacy/account", null);
             s.open = false;
             s.token = null;
             return true;
         }, then);
+    }
+
+    /** Whether a delete is under way or was never confirmed. Until it is, nothing goes out by itself. */
+    boolean deleting() {
+        return deleting;
     }
 
     /** @param optIn the new choice, or empty to only read it */
@@ -304,14 +319,15 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         if (!consent()) {
             return "on, not agreed yet";
         }
+        if (deleting) {
+            return "on, delete not confirmed yet";
+        }
         return last == null ? "on" : "on, last problem: " + last.name().toLowerCase(Locale.ROOT);
     }
 
     /** For a command the player typed: only being off or the server's own request to wait stops it. */
     private <T> void ask(Job<T> job, Consumer<Result<T>> then) {
-        Kind blocked = address.isEmpty() ? Kind.NO_ADDRESS : session == null || !session.open ? Kind.OFF
-                : !consent() ? Kind.NOT_AGREED
-                : clock.instant().isBefore(askedToWait) ? Kind.BUSY : null;
+        Kind blocked = blocked();
         if (blocked != null) {
             then.accept(new Result<>(null, blocked));
         } else {
@@ -319,9 +335,21 @@ public final class BackendClient implements Cosmetics, PartyFinder {
         }
     }
 
+    private Kind blocked() {
+        return address.isEmpty() ? Kind.NO_ADDRESS : session == null || !session.open ? Kind.OFF
+                : !consent() ? Kind.NOT_AGREED
+                : holds(askedToWait, clock.instant(), LONGEST_ASKED) ? Kind.BUSY : null;
+    }
+
     /** Whether requests nobody typed have to wait. */
     private boolean waiting(Instant now) {
-        return last == Kind.BANNED || now.isBefore(quietUntil) || now.isBefore(askedToWait);
+        return deleting || last == Kind.BANNED && mojang.account().id().equals(banned)
+                || holds(quietUntil, now, LONGEST_WAIT) || holds(askedToWait, now, LONGEST_ASKED);
+    }
+
+    /** An end further off than the longest wait there is means that the PC's clock was set back: no wait any more. */
+    private static boolean holds(Instant until, Instant now, Duration longest) {
+        return now.isBefore(until) && !until.isAfter(now.plus(longest));
     }
 
     private <T> void submit(Job<T> job, Consumer<Result<T>> then) {
@@ -358,10 +386,6 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     }
 
     private void settle(Session from, BackendException failure) {
-        if (failure != null && failure.retryAfter > 0) {
-            // Also for the next session: switching off and on again is no way around it.
-            askedToWait = clock.instant().plusSeconds(Math.min(failure.retryAfter, LONGEST_ASKED.toSeconds()));
-        }
         if (session != from) {
             return;
         }
@@ -377,6 +401,9 @@ public final class BackendClient implements Cosmetics, PartyFinder {
             log.accept("Online features: " + failure.getMessage());
         }
         last = failure.kind;
+        if (last == Kind.BANNED) {
+            banned = mojang.account().id();
+        }
     }
 
     // From here on: the worker's thread.
@@ -429,10 +456,18 @@ public final class BackendClient implements Cosmetics, PartyFinder {
     private BackendHttp.Answer send(Session s, String method, String path, String token, JsonObject body)
             throws BackendException {
         stillOpen(s);
+        if (holds(askedToWait, clock.instant(), LONGEST_ASKED)) {
+            throw new BackendException(Kind.BUSY);
+        }
         if (http == null) {
             http = connect.apply(address.orElseThrow());
         }
-        return http.send(method, path, token, body);
+        BackendHttp.Answer answer = http.send(method, path, token, body);
+        if (answer.status() >= 400 && answer.retryAfter() > 0) {
+            // Also for the next session: switching off and on again is no way around it.
+            askedToWait = clock.instant().plusSeconds(Math.min(answer.retryAfter(), LONGEST_ASKED.toSeconds()));
+        }
+        return answer;
     }
 
     /** Switched off in the middle: the rest of a sign-in is not sent either. */
@@ -454,6 +489,6 @@ public final class BackendClient implements Cosmetics, PartyFinder {
             case 429 -> Kind.BUSY;
             case 503 -> code.equals("disabled") ? Kind.CLOSED : Kind.AWAY;
             default -> status >= 500 ? Kind.AWAY : Kind.REFUSED;
-        }, answer.retryAfter());
+        });
     }
 }
