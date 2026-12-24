@@ -206,15 +206,16 @@ Fixed (each with a test):
 - Tokens: the access and refresh tokens are never serialized, and `Debug` leaves out the PKCE verifier,
   the state and module download tokens.
 - Skins: only `https://textures.minecraft.net/texture/<hex id>`.
-- The page lost `core:default` and `opener:default` (links open from Rust); the CSP adds
+- The page lost `opener:default` (links open from Rust); the CSP adds
   `script-src 'self'`, `object-src 'none'`, `base-uri 'none'` and `frame-src 'none'`.
 
 Remaining:
-- Medium: `set_jvm_args` takes text from the page and allows `-javaagent:`, `-agentpath:` and
-  `-XX:OnOutOfMemoryError=`, which run code at game start. Block them in `launch::parse_jvm_args`.
-- Medium: `last_serial` is one number for both channels, so switching from beta to stable can be
-  refused as a rollback, and a list's `channel` field is not compared with the channel asked for. Keep
-  it per channel and check the channel in `fetch_manifest`.
+- Fixed after the review: `launch::parse_jvm_args` refuses options that run other programs
+  (`-javaagent:`, `-agentpath:`, `-agentlib:`, `-XX:OnOutOfMemoryError`, `-XX:OnError`, `-Xrun`), and
+  `fetch_manifest` refuses a signed list whose `channel` is not the one asked for. The page keeps
+  `core:default` (Tauri's standard set) until the narrower list has been tried in the real app.
+- Medium: `last_serial` is one number for all channels; keep it per channel before a second channel
+  ships (only `stable` exists today).
 - Low: `fetch::Request` derives `Debug` with the bearer token and form fields (refresh token, code);
   nothing prints it today.
 - Low: downloads may use any https host the signed list names, and module tokens go to that host. A

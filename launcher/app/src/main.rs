@@ -366,6 +366,10 @@ fn fetch_manifest(state: &AppState) -> Result<(ContentManifest, bool), String> {
     let cache = state.data_dir.join("content").join(format!("launcher-{channel}.json"));
     let watched = Watched { inner: state.fetcher.as_ref(), failed: AtomicBool::new(false) };
     let manifest = ContentManifest::fetch_or_saved(&watched, &url, &cache, &keys, last_serial)?;
+    // A validly signed list for another channel must not stand in for this one.
+    if manifest.channel != channel {
+        return Err(format!("The {channel} mod list is for \"{}\".", manifest.channel));
+    }
     Ok((manifest, watched.failed.load(Ordering::Relaxed)))
 }
 
