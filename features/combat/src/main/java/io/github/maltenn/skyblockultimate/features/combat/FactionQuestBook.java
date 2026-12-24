@@ -138,6 +138,14 @@ final class FactionQuestBook {
                 && q.category().name().equalsIgnoreCase(type) && q.state() == TODO ? q.with(READY) : q);
     }
 
+    /** Whether this is the page of one of today's quests. */
+    boolean page(String title) {
+        var page = FactionQuestPatterns.PAGE.compiled().matcher(title);
+        if (!page.matches()) return false;
+        for (var q : quests.values()) if (q.category().name().equalsIgnoreCase(page.group("category"))) return true;
+        return false;
+    }
+
     boolean board(String title, List<String> lore) {
         var page = FactionQuestPatterns.PAGE.compiled().matcher(title);
         if (!page.matches()) return false;

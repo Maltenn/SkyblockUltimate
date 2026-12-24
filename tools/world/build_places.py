@@ -1,5 +1,5 @@
 """Places for features/world from a SkyHanni-REPO checkout (MIT): Enigma Souls, Spider's Den relics, Mirrorverse routes,
-Hoppity eggs, Blood Effigies and the way down the Deep Caverns. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
+Hoppity eggs, Blood Effigies, the way down the Deep Caverns and the Dungeon Hub races. With a Skyblocker checkout (LGPL-3.0-or-later) also the Treasure Hunter's places.
 
 python tools/world/build_places.py <SkyHanni-REPO folder> <its commit> [<Skyblocker folder> <its commit>]
 """
@@ -41,6 +41,9 @@ LAYERS = ("Lapis Quarry", "Redstone Caverns", "Slimehill", "Diamond Reserve")
 WAYS = {"top": "/warp deep", "redstone_lift": "Lift Operator (Redstone Caverns)", "slimehill_lift": "Lift Operator (Slimehill)"}
 STRAIGHT = 1.5  # A node this close to the line between two stops is no turn.
 NEAR = 4
+
+RACES = "constants/DungeonHubRaces.json"
+CATEGORY = "nothing:no_return"  # The only one with stops in the file.
 
 HUNTER = "src/main/java/de/hysky/skyblocker/skyblock/barn/TreasureHunter.java"
 
@@ -149,6 +152,13 @@ def descent(nodes):
             yield ",".join(map(str, (way, number, layers[index], *places[index], "SKYHANNI_REPO", "")))
 
 
+def races(source):
+    """The block underfoot, unlike graph nodes: a race's plates are two below theirs. The fractions are thin plates on it."""
+    for race, categories in source["data"].items():
+        for number, text in enumerate(categories[CATEGORY]["locations"], 1):
+            yield ",".join(map(str, (race, number, *point(text), "SKYHANNI_REPO", "")))
+
+
 def treasures(java, ours):
     """Our riddles and place names with Skyblocker's positions, joined by the riddle. A row with a position of our own stays."""
     theirs = {hint: ",".join(place.split()) for hint, place in re.findall(r'locations\.put\("([^"]+)", "([-\d ]+)"\);', java)}
@@ -213,6 +223,10 @@ def main(folder, commit):
         "from two lifts to Rhys, thinned to turns and height changes. The block you stand on, two below the file's numbers.",
         f"Layers: {', '.join(f'{n} {name}' for n, name in enumerate(LAYERS, 1))}. For the island since patch 0.28."],
         "way,stop,layer,x,y,z,source,note", descent(read(CAVERNS)))
+    write("dungeon_hub_races", RACES, commit, [
+        "Changed: only the category with stops (no abilities or pearls, one way), numbered, heights without their fraction.",
+        "The block you stand on. Other source: RECORDED (world.races.record, or a /sbu record capture)."],
+        "race,stop,x,y,z,source,note", races(read(RACES)))
 
 
 if __name__ == "__main__":

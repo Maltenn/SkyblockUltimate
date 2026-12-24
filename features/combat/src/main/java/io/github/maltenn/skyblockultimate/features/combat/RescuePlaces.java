@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 record RescuePlaces(String kind, String faction, Vec3 point, String place) {
     /** Our own recordings, and the data repository credited in the file that names it. */
     static final List<String> OPEN_SOURCES = List.of("RECORDED", "SKYHANNI_REPO");
-    static final List<RescuePlaces> ALL = rows("places").stream().map(c -> new RescuePlaces(c[0], c[1],
+    static final List<RescuePlaces> ALL = rows("rescue_places").stream().map(c -> new RescuePlaces(c[0], c[1],
             new Vec3(Double.parseDouble(c[2]), Double.parseDouble(c[3]), Double.parseDouble(c[4])), c[5])).toList();
 
     /** How far to stay away from the middle of a guard place. */
@@ -28,7 +28,7 @@ record RescuePlaces(String kind, String faction, Vec3 point, String place) {
     }
 
     static List<String[]> rows(String name) {
-        var input = RescuePlaces.class.getResourceAsStream("/data/combat/rescue_" + name + ".csv");
+        var input = RescuePlaces.class.getResourceAsStream("/data/combat/" + name + ".csv");
         try (var reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
             return reader.lines().filter(s -> !s.startsWith("#") && !s.isBlank()).skip(1)
                     .map(s -> s.split(",", -1)).toList();

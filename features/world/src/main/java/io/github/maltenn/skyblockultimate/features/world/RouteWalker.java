@@ -133,6 +133,9 @@ final class RouteWalker {
         return Outcome.NONE;
     }
 
+    /** Still at the stop reached last: going back to one before it would make two close stops answer in turns. */
+    boolean atLast(Vec3 feet) { return last >= 0 && squared(feet, last) <= rules.radius() * rules.radius(); }
+
     /** Called only on a slow check after a miss on the fast path. */
     Outcome resync(Vec3 feet, long now) {
         if (!rules.resync()) return Outcome.NONE;
@@ -146,9 +149,16 @@ final class RouteWalker {
                 min = d;
             }
         }
-        if (candidate >= 0 && candidate == nearest) return reach(nearest, now, Outcome.RESYNCED);
+        if (nearest >= 0 && candidate >= 0 && along(nearest)) return reach(nearest, now, Outcome.RESYNCED);
         candidate = nearest;
         return Outcome.NONE;
+    }
+
+    /** The same stop as on the last check, or one a little further: a runner passes close stops between two checks. */
+    private boolean along(int nearest) {
+        if (nearest == candidate) return true;
+        for (int n = 1; n <= rules.catchUp(); n++) if (offset(candidate, n) == nearest) return true;
+        return false;
     }
 
     private Outcome reach(int index, long now, Outcome how) {

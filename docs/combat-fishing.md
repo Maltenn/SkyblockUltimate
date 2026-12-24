@@ -1492,7 +1492,31 @@ name such as Rescue Mission comes back.
 The reset time, both board area names, Dojo and Kuudra wording, miniboss
 quantity and Hero widget still need recordings.
 
-All five switches under `combat.crimson_quests.` default on. Use `hud` for the card,
+**The way to the next quest** (`lead`). One place at a time gets a beam, its name and, with
+[walked paths](#walked-paths-worldwalked_paths) on, a line along known ground. Arriving on the Isle draws nothing. It begins with:
+
+- **A quest that got ready** while you are on the Isle: to the Town Board of your own faction. A Kuudra quest finished in the Hollow
+  counts when you come back within 10 minutes.
+- **A page of the board** for one of today's quests, opened in Community Center or Dragontail: to an open quest. With several, a round by walking
+  distance picks the next, and the choice stays while you walk. Without known ways it is the nearest one.
+
+Progress alone does not start it: who is halfway through a quest is busy with it. It ends when you are there (5 blocks, 10 for a
+miniboss or fish), when nothing is left to do or claim there, on a new day, when you leave or change servers, and after two minutes
+without coming nearer. A quest that gets ready on the way to another turns the guide to the board. It stays out while the
+rescue mission guide is active and in the Matriarch's belly, and leaves out a miniboss that `combat.crimson_minibosses` knows is dead.
+
+**This is not a safe way.** Boards stand in the factions' towns, and we do not know where guards or hostile mobs are.
+
+| Known places (`quest_places.csv`) | Not known, so no guide |
+| --- | --- |
+| Both Quest Boards, Dojo, Kuudra Party Finder, the five minibosses; Volcanic Stonefish, Steaming-Hot Flounder, Flyfish and Moldfin | Fetch items, the other trophy fish. Rescue missions have [their own guide](#rescue-missions-combatrescue) |
+
+The places are path nodes of SkyHanni-REPO's Crimson Isle graph (MIT) at foot height, chosen with its `CrimsonIsleReputation.json`.
+That file's x and z are one more than the graph's; its y is a node's eye height for some places and one lower for others, so the
+height comes from the node. For the Magma Boss and the fish the place is the nearest path to the listed spot, up to 11 blocks beside it. Ways from both boards to each place are tested,
+but none was walked live. Built by `tools/combat/build_places.py`.
+
+All six switches under `combat.crimson_quests.` default on. `lead` is the way above. Use `hud` for the card,
 `hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
 sources, and `ready_line` and `title_line` for the two short alerts.
 
@@ -6634,15 +6658,36 @@ imported. Changing island, server or profile discards the attempt silently.
 
 ### Dungeon Hub
 
-Run any race. The card shows Hypixel's time, your best and, with a route, the next
+Precursor Ruins, Giant Mushroom and Crystal Core have a built-in route, so the guide works on the first run. The card's
+details say `built in`. Run any other race once and your own way is learned. The card shows Hypixel's time, your best and, with a route, the next
 stop and your lead or deficit at the last comparable stop. Splits use the latest
 timer plus time since that update. The result uses the last server time alone.
 Bests persist per profile for up to 32 names. Changing routes invalidates the old
-splits. Categories with the same name share one best and route.
+splits. Categories with the same name share one best and route, except a run back on a built-in route (below).
+
+- **Your own route wins:** a saved `Race <Name>` group replaces the built-in one, and removing its points brings that back.
+  An ordinary run never replaces a built-in route, however fast: it may use pearls, abilities or the way back.
+  `record = next_run` saves yours, and from then on a faster finish improves it as before. Best times stay
+  through every change of route, splits do not.
+- **One category:** the built-in routes are for no abilities, no pearls and no way back. We have no shortcuts and no routes for
+  the other categories, and the timer does not name the category.
+- **With the way back:** when the timer runs on more than `finish_radius` from the last stop, the marks stay away and the
+  stop count goes. Such a run counts as finished only if the timer ends near the start. It keeps its own best time and its
+  line says "and back". Giving up on the way gives no time. Your own saved route works as before here.
+- **Skips and falls:** one skipped stop counts at once. After a larger skip or a fall the guide goes on from the stop you stand
+  at or run past within about a second, forward or back. Standing at the end counts as the end, whatever was skipped.
+  The next stop but one is the limit because the mushroom's course ends in a spiral, with later stops overhead.
+
+**Source:** `features/world/src/main/resources/data/world/dungeon_hub_races.csv`, from SkyHanni-REPO's
+`constants/DungeonHubRaces.json` (MIT, commit `cf1cf3a7`) through `tools/world/build_places.py`: 46, 63 and 50 stops. The numbers are
+the block underfoot, as in our saved groups. We compared them with `island_graphs/DUNGEON_HUB.json`, whose nodes are at
+eye height, two above that block: the shared start (y 85.1, node 87), the ends (20.1, 22.1 and 10.1, nodes 22, 24 and 12) and most stops with a node
+in the same column agree. The fractions mark thin plates on the block and are dropped. The lines between stops
+are straight and ignore known ways: the course is jumps, not ground to walk.
 
 Three bars without a timer end the attempt unless the cancel item remains, in which
 case the guide waits up to ten seconds for the timer to return. A finish means
-the walker completed the route or the player was within six blocks of the last
+the guide reached the last stop or the player was within six blocks of that
 stop at the last timer update. Without a route we guess from at least ten seconds
 and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
@@ -6669,7 +6714,7 @@ The first qualifying finish with at least six points saves a route automatically
 A faster finish replaces it only if the recorded end is close to the old end.
 Use `record = next_run` to save a complete race regardless of speed. It resets
 after saving. Recording uses spaced feet blocks and stable landings, up to 200
-points. No coordinates ship for races.
+points. For a race with a built-in route only `next_run` records.
 
 Export Gunther's route with `/sbu waypoint export sbu Race Gunther @rift`.
 Reserved groups are `Race Gunther <n>` on `rift`, `Race <Name> <n>` on `dungeon_hub` and
@@ -6735,10 +6780,12 @@ and whether finishes coincide. Check the Lift Operator text, Lift title and
 destination names (what does a locked layer look like since 0.28?), the four sidebar areas and
 whether stored feet blocks land on the platform or one block above. The built-in way down is computed and
 **not checked live by us**: every stop, the drops and both lift ways.
+The built-in race routes are not checked live either: every stop, the names Giant Mushroom and Crystal Core in the timer (without a match
+the race is learned as before), where a race with the way back ends, and whether the timer goes at once at the finish.
 
 ### Not in this run
 
-Bundled race routes, shortcut boxes, category detection, skip or
+Shortcut boxes, routes for the other race categories, category detection, skip or
 reset keys, new commands, a line to the start and other languages are outside this run.
 
 ## Block outline (`world.block_outline`)

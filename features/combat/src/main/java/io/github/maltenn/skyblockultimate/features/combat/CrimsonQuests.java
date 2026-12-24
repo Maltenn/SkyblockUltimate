@@ -16,6 +16,9 @@ import io.github.maltenn.skyblockultimate.api.track.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
 import java.util.*;
 
 @RegisterFeature(id = "combat.crimson_quests", islands = {"crimson_isle", "kuudras_hollow", "kuudra"})
@@ -26,6 +29,7 @@ public final class CrimsonQuests implements Feature {
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
     public static final Setting<Boolean> TITLE_LINE = Setting.toggle(ID + ".title_line", true);
     public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true);
+    public static final Setting<Boolean> LEAD = Setting.toggle(ID + ".lead", true);
 
     public static final ValueKey<String> FACTION = ValueKey.of("combat.crimson_faction", String.class);
     public static final ValueKey<Long> REPUTATION = ValueKey.of("combat.crimson_reputation", Long.class);
@@ -43,6 +47,15 @@ public final class CrimsonQuests implements Feature {
     public static final ValueKey<Boolean> RECENT = ValueKey.of("combat.crimson_quests_recent", Boolean.class);
     static final ValueKey<Long> TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
     static final ValueKey<String> LAST = ValueKey.of("fishing.trophy_last", String.class);
+
+    /** A quest that got ready in Kuudra's Hollow, where there is no board. */
+    private static final class Finished {
+        private Instant at;
+        private String profile = "";
+    }
+    private static final AcrossWarps<Finished> FINISHED = new AcrossWarps<>(Finished::new);
+    /** Chests and the way back take a while. Later than this the player came for something else. */
+    private static final Duration BACK = Duration.ofMinutes(10);
 
     private ValuePublisher<String> factionOut;
     private ValuePublisher<Long> reputationOut;
@@ -67,6 +80,8 @@ public final class CrimsonQuests implements Feature {
     private Scheduler scheduler;
     private Subscription timer;
     private FactionQuestBook book;
+    private InstantSource clock;
+    private QuestLead lead;
     private final FactionQuestCard card = new FactionQuestCard();
     private boolean isle, hollow, active, questsSeen, profileKnown;
     private KeyFaction baseline;
@@ -83,6 +98,8 @@ public final class CrimsonQuests implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         scheduler = context.scheduler();
+        clock = context.service(InstantSource.class);
+        lead = new QuestLead(context);
         factionOut = context.own(values.publish(FACTION));
         reputationOut = context.own(values.publish(REPUTATION));
         titleOut = context.own(values.publish(TITLE));
@@ -132,6 +149,9 @@ public final class CrimsonQuests implements Feature {
         }));
         for (var setting : List.of(HUD, HIDE_CLAIMED, DAILY_ROWS))
             context.own(settings.onChange(setting, ignored -> card()));
+        context.own(settings.onChange(LEAD, on -> {
+            if (!on) lead.end();
+        }));
         reload();
         if (isle) tab(state);
     }
@@ -146,6 +166,7 @@ public final class CrimsonQuests implements Feature {
         String location = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         isle = location.equals("crimson_isle");
         hollow = location.equals("kuudras_hollow");
+        lead.end();
         active = false;
         questsSeen = false;
         previousLines = null;
@@ -198,9 +219,22 @@ public final class CrimsonQuests implements Feature {
                 baseline = side;
             }
         }
+        if (reset) lead.end();
         if (live && !reset) transitions(before);
         save();
+        if (!live && questsSeen) back();
     }
+
+    /** From the Hollow with a finished quest. */
+    private void back() {
+        var finished = FINISHED.of(values);
+        if (finished.at == null || !finished.profile.equals(profile())) return;
+        boolean lately = !clock.instant().isAfter(finished.at.plus(BACK));
+        finished.at = null;
+        if (lately && settings.get(LEAD)) lead.ready(book);
+    }
+
+    private String profile() { return values.get(SkyblockValues.PROFILE_ID).orElse(""); }
 
     private void reputation(long old, long count) {
         wake();
@@ -260,10 +294,12 @@ public final class CrimsonQuests implements Feature {
         if (!area.equals("Community Center") && !area.equals("Dragontail")) return;
         menu.item(22).ifPresent(item -> {
             var before = Map.copyOf(book.quests);
-            if (!book.board(menu.title(), item.lore())) return;
-            wake();
-            transitions(before);
-            save();
+            if (book.board(menu.title(), item.lore())) {
+                wake();
+                transitions(before);
+                save();
+            }
+            if (settings.get(LEAD) && book.page(menu.title())) lead.page(book);
         });
     }
 
@@ -283,6 +319,11 @@ public final class CrimsonQuests implements Feature {
             if (isle) wake();
             if (book.faction == null || old.state() == q.state() || q.state() == TODO) continue;
             boolean ready = q.state() == READY;
+            if (ready && hollow) {
+                var finished = FINISHED.of(values);
+                finished.at = clock.instant();
+                finished.profile = profile();
+            } else if (ready && settings.get(LEAD)) lead.ready(book);
             triggers.fire(Id.of(ready ? "combat.crimson_quest_ready" : "combat.crimson_quest_claimed"),
                     Map.of("category", q.category().name().toLowerCase(Locale.ROOT), "name", q.name(), "faction", faction()));
             if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
@@ -304,6 +345,7 @@ public final class CrimsonQuests implements Feature {
 
     private void save() {
         tracker.setLabel("book", book.encode());
+        lead.update();
         if (isle && book.faction != null) publish();
     }
 

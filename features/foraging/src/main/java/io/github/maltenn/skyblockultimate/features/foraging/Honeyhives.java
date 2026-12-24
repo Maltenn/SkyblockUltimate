@@ -32,6 +32,8 @@ public final class Honeyhives implements Feature {
     private static final int MAX = 24;
     private static final int FULL = 5;
     private static final int SIGHT = 96;
+    /** A hand reaches this far from the feet. */
+    private static final double HAND = 6;
     /** A state older than this many ticks may have changed since. */
     private static final int FRESH = 100;
     /** Leads around for this long after a loot: most visits are for something else. */
@@ -81,7 +83,7 @@ public final class Honeyhives implements Feature {
     private WorldShapes.Handle shapes;
     /** The line to the next hive while the player collects, under the same switch as the beam. */
     private WorldShapes.Handle path;
-    private HiveLead lead;
+    private RoundLead<Vec3> lead;
     private WalkedPaths.Route way = WalkedPaths.Route.NONE;
     private int wayColor;
     private boolean wayReady;
@@ -124,7 +126,7 @@ public final class Honeyhives implements Feature {
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         path = context.own(context.service(WorldShapes.class).add(List.of()));
         path.category(MarkerLook.ROUTE);
-        lead = new HiveLead(context.service(WalkedPaths.class));
+        lead = new RoundLead<>(context.service(WalkedPaths.class), hive -> hive, Honeyhives::stand, HAND);
         known = context.own(values.publish(KNOWN));
         ready = context.own(values.publish(READY));
         unknown = context.own(values.publish(UNKNOWN));
@@ -538,6 +540,16 @@ public final class Honeyhives implements Feature {
             if (beam) marks.add(new Shape.Beam(box.center(), grey));
         }
         shapes.set(marks);
+    }
+
+    /** Where to stand: the listed place within reach of the hive, else a little below it, since a hive hangs on a tree. */
+    private static Vec3 stand(Vec3 hive) {
+        Vec3 best = null;
+        for (var place : HuntPlaces.of("honeyhive")) {
+            double away = place.distanceTo(hive);
+            if (away <= HAND && (best == null || away < best.distanceTo(hive))) best = place;
+        }
+        return best == null ? hive.add(.5, -2, .5) : best.add(.5, 0, .5);
     }
 
     private static Box at(Vec3 place) {

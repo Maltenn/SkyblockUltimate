@@ -36,6 +36,7 @@ sirih sulphur > combat.crimson_npcs
 avorius > combat.crimson_npcs
 faction quests > combat.crimson_quests
 mage reputation daily quests > combat.crimson_quests
+way to the town board > combat.crimson_quests
 short damage numbers > combat.damage
 damage splash too long > combat.damage
 my dps > combat.damage

@@ -41,6 +41,7 @@ import java.util.StringTokenizer;
 @RegisterFeature(id = "combat.matriarch", islands = {"crimson_isle"})
 public final class Matriarch implements Feature {
     private static final String ID = "combat.matriarch";
+    static final ValueKey<Boolean> IN_BELLY = ValueKey.of(ID + "_in_belly", Boolean.class);
     private static final int NEXT = 0xC05AA9FF;
     private static final int OTHER = 0x7053D18B;
     private static final int LINE = 0xB05AA9FF;
@@ -102,7 +103,7 @@ public final class Matriarch implements Feature {
         trail = context.service(WalkedPaths.class).trail();
         exit = new WayLine(context);
         context.own(this::release);
-        belly = publisher(context, "in_belly", Boolean.class);
+        belly = context.own(values.publish(IN_BELLY));
         source = publisher(context, "pile_source", String.class);
         state = publisher(context, "state", String.class);
         left = publisher(context, "piles", Long.class);

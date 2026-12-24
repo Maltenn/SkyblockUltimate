@@ -66,6 +66,7 @@ gemstone route > world.ordered_route
 dungeon hub race > world.races
 way down deep caverns > world.races
 giant mushroom race checkpoints > world.races
+crystal core race > world.races
 bacte tentacles > world.rift_bacte
 bacte boss fight > world.rift_bacte
 agaricus cap > world.rift_agaricus

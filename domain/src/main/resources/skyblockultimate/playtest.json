@@ -5684,6 +5684,7 @@
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
             "After a Hideonleaf, visit the next three marked spots",
+            "Turn on Light beam at places and follow the line to a spot",
             "Check Shellwise, Coralot, Blue Jays and all Hideonsun dyes",
             "Check the held Hunting Toolkit name if available",
             "Open your Hunting Box",
@@ -5693,7 +5694,8 @@
             "Lasso card shows progress",
             "Shards and box value right",
             "In a crowd the card follows your own leash",
-            "No spot marks before the first Hideonleaf; note empty spots"
+            "No spot marks before the first Hideonleaf; note empty spots",
+            "The next spot is the next one on foot, and does not jump"
           ],
           "features": [
             "hunt-lasso",
@@ -7063,14 +7065,16 @@
           "where": "Dungeon Hub",
           "todo": [
             "Start /sbu record, then start any race",
-            "Finish the race once",
+            "Follow the marks to the end, fall once",
             "Run it again, then cancel one run",
-            "Try another race category"
+            "Run one with the way back",
+            "Start the other two races"
           ],
           "judge": [
             "No card before the race timer shows",
             "Time matches Hypixel's timer",
-            "Second run follows your route",
+            "Marks show on the first run, on the platforms",
+            "No marks and no line on the way back",
             "Ahead or behind shown at each stop",
             "Cancelled run gives no line",
             "Note the finish and cancel lines"
@@ -7997,13 +8001,16 @@
           "title": "Faction reputation and quests",
           "todo": [
             "Turn on Reputation and Faction Quests in /tab",
-            "Finish one quest and claim it at the Town Board",
+            "Finish one quest and follow the line to the Town Board",
+            "Claim it, then follow the line to the next quest",
             "Hover the Miniboss page"
           ],
           "judge": [
             "Faction, title and reputation match Tab",
             "Quest rows and progress match the board",
             "Ready line once, not after a warp",
+            "No line on arrival, one place at a time, gone once there",
+            "Note where the line ends: board, Dojo, boss, fish",
             "Note Town Board area name and Dojo and Kuudra quest lines"
           ],
           "features": ["crimson-reputation"],

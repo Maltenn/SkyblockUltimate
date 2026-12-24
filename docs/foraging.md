@@ -601,12 +601,13 @@ to keep marks without a line.
 
 With `spots` on, each new sighting teaches a place shared across profiles. Sightings within
 four blocks merge. The most recent 200 places per island and kind survive a restart.
-When no enabled critter is in range, the card points to the nearest unchecked place.
+When no enabled critter is in range, the card points to the next unchecked place.
 Only these fixed places can show through walls. Set `spot_markers` (1, from 0 to 10),
 `spot_range` (200 blocks, from 32 to 500) and `spot_beam` (off) to adjust the markers.
 
 Walk within five blocks to check a place. If no critter of that kind is within six blocks
-of it, the suggestion disappears for `recheck_seconds` (120, from 10 to 1800). A catch
+of it, the suggestion disappears for `recheck_seconds` (120, from 10 to 1800). The place you are led to is
+also checked where the known way to it ends, at most nine blocks from it. A catch
 checks the closest place of that kind within eight blocks. Checks last for the session only.
 
 **Listed places.** 51 Hideonleaf and 28 Hideonsun places come with the mod, from
@@ -616,9 +617,19 @@ half an hour after the last one you saw; a warp does not close it. Listed places
 rechecked like your own. A find within five blocks replaces the one listed place nearest to it. Own finds
 fill the limit of 200 first. Listed places are never saved or counted as learned.
 
-With `spot_beam` on, a line also leads to the next place along [known ways](combat-fishing.md#guide-line-worldguide_line),
-dashed where you have not walked yet. That place is held while a way leads to it, unless another is less than half as
-far. Without a known way there is only the beam. A way says nothing about dangers.
+**The next place.** Places are visited in a round by walking distance over [known ways](combat-fishing.md#guide-line-worldguide_line)
+(`world.walked_paths`), so one across a cliff waits although it is nearer in the air. The round moves on when a place is
+checked and is worked out again only when places come or go out of turn, or when you go another way. So two places about as
+far do not take turns. A critter in sight hides the marks; afterwards the round goes on. Mark, card,
+`critter_next_spot_distance`, beam and line always mean the same place, with `spot_beam` on or off. With `spot_markers`
+above 1 the other marks are the following places of the round, then the nearest others.
+
+A round covers the 40 nearest open places at most. New ones, and places open again, join within ten seconds. A place in the round
+stays in it up to 32 blocks beyond `spot_range`. Places no known way leads to come after the round. Where no way is known at all, or with walked
+paths off, the nearest place in a straight line is next.
+
+With `spot_beam` on, a line leads there, dashed where you have not walked yet. Without a known way there is only the
+beam. A way says nothing about dangers.
 
 ### Invisibug (395)
 
@@ -639,7 +650,7 @@ The following names use the `foraging.` prefix.
 | Values | Meaning |
 | --- | --- |
 | `critters_nearby`, `critter_nearest`, `critter_nearest_distance` | Visible count, nearest name and distance in blocks |
-| `critter_spots_known`, `critter_next_spot_distance` | Learned places here and distance to the first suggestion |
+| `critter_spots_known`, `critter_next_spot_distance` | Learned places here and straight distance to the next place |
 | `lotum_target_distance` | Blocks to the visible line target, rounded to one decimal |
 | `critters_caught_session`, `critters_caught_total` | Session and lifetime shard counts for this profile |
 | `invisibugs_nearby`, `invisibug_nearest_distance` | Confirmed trails and nearest sparkle distance |
@@ -678,6 +689,7 @@ in the replay file.
 
 - **The listed places were not checked in the game by us.** Each is where a mapper stood, not the critter itself.
   Visit a few, note empty ones and any critter far from every listed place.
+- **The round was not walked in the game.** Follow the marks for a few places: whether each can be reached and the order makes sense.
 
 There is no list for Birries, Shellwise, Coralot or Blue Jay. Separate work covers Mossybit,
 Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and

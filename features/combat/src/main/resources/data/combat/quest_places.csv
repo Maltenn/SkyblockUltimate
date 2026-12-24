@@ -1,0 +1,20 @@
+# Where faction quests are done and claimed. SKYHANNI_REPO rows:
+# SkyHanni-REPO, https://github.com/SkyHanniStudios/SkyHanni-REPO, constants/CrimsonIsleReputation.json and constants/island_graphs/CRIMSON_ISLE.json,
+# commit cf1cf3a7c344fde3a1cff20dd811f41cff38f2d9, MIT, Copyright (c) 2022 hannibal2
+# (skyhanni-repo.LICENSE.txt). Built by tools/combat/build_places.py. Not checked live by us.
+# Changed: our own format, the path node at or beside each place, y - 1 (the block the feet are in, not the eyes).
+# Quests without a row have no known place.
+kind,name,x,y,z,source,note
+Board,Barbarian,-582,100,-688,SKYHANNI_REPO,node 988
+Board,Mage,-122,92,-755,SKYHANNI_REPO,node 523
+Dojo,,-245,108,-598,SKYHANNI_REPO,node 371
+Kuudra,,-373,114,-1042,SKYHANNI_REPO,node 1521
+Miniboss,Bladesoul,-295,82,-518,SKYHANNI_REPO,node 17
+Miniboss,Mage Outlaw,-181,105,-860,SKYHANNI_REPO,node 2475
+Miniboss,Barbarian Duke X,-533,117,-904,SKYHANNI_REPO,node 1200
+Miniboss,Ashfang,-485,135,-1016,SKYHANNI_REPO,node 1560
+Miniboss,Magma Boss,-376,63,-800,SKYHANNI_REPO,node 2481
+Fishing,Volcanic Stonefish,-369,118,-775,SKYHANNI_REPO,node 3958
+Fishing,Moldfin,-242,75,-726,SKYHANNI_REPO,node 4702
+Fishing,Steaming-Hot Flounder,-369,118,-775,SKYHANNI_REPO,node 3958
+Fishing,Flyfish,-369,118,-775,SKYHANNI_REPO,node 3958
