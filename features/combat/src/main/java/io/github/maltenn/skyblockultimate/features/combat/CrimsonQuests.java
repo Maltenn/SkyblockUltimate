@@ -285,7 +285,7 @@ public final class CrimsonQuests implements Feature {
 
     private void run() {
         if (!hollow || !"done".equals(values.get(KuudraSupplies.PHASE).orElse(""))) return;
-        var tier = KeyTier.byNumber(values.get(KuudraHealth.TIER).orElse(0L).intValue());
+        var tier = KeyTier.byNumber((int) KuudraPatterns.tier(values));
         if (tier != null) change(() -> book.finish(tier));
     }
 

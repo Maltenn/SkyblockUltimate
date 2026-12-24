@@ -230,4 +230,14 @@ class CrimsonQuestsTest {
         stock(20);
         assertEquals(1, ready.size());
     }
+
+    /** Only this feature runs here, so nobody publishes the tier. */
+    @Test void kuudraRunCountsWithoutKuudraHealth() {
+        tab("Mage", "9,620", FIVE);
+        visit("kuudra");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(" ⏣ Kuudra's Hollow (T1)"))));
+        values.publish(KuudraSupplies.PHASE).set("done");
+        visit("crimson_isle");
+        assertEquals(1, get(QUESTS_READY));
+    }
 }
