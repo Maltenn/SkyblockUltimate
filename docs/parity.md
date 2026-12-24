@@ -112,8 +112,8 @@ Taken from the top by each manager run; refilled only with useful work that can 
 | 87 | one-line-elsewhere | The other guides give way to a line the player asked for (`world.guide_line_active`), as the soul hunts do since #1335 and `OtherLines` in foraging does for Hideyho: Rescue, QuestLead, Matriarch, HotspotWay, CommissionRoute, TunnelGems, ParkQuests, Critters, Honeyhives. Their marks stay | #1339 | done: PR #1343 |
 | 88 | value-farm-minion | Farming, pest and minion income follow the profile (prices.valuation: NPC prices on Ironman, Stranded and Bingo). features/garden, features/items | #1340 | done: PR #1343 |
 | 89 | value-gather | The same for mining (GemPrices, CorpseLedger), fishing (FishingProfit) and foraging (WoodRate, HuntingBox, ShardTracker), after row 88. | #1345 | done: PR #1346 |
-| 90 | one-lead | One guide line at a time across all modules: guides already give way to the player's own line, but not yet to each other (a Critter round and Honeyhives, a soul hunt beside a rescue or commission). One service in `api` instead of four `OtherLines` copies. Touches world, combat, mining, foraging and fishing, so nothing runs beside it there. Brief ready: one-lead.md |  | next |
-| 91 | trophy-npc | Trophy fish advice says `sell` by lowest BIN and values fillets at the Bazaar, also on Ironman (`TrophyInventory`): follow `prices.valuation`. features/fishing, after row 90. Brief to write |  | next |
+| 90 | one-lead | One guide line at a time across all modules: guides already give way to the player's own line, but not yet to each other (a Critter round and Honeyhives, a soul hunt beside a rescue or commission). One service in `api` instead of four `OtherLines` copies. Touches world, combat, mining, foraging and fishing, so nothing runs beside it there. Brief: one-lead.md | #1347 | claude |
+| 91 | trophy-npc | Trophy fish advice says `sell` by lowest BIN and values fillets at the Bazaar, also on Ironman (`TrophyInventory`): follow `prices.valuation`. features/fishing, after row 90. Brief ready: trophy-npc.md |  | next |
 
 ## Milestones
 
