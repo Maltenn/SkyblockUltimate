@@ -170,7 +170,7 @@ and Kuudra.
 ## Disconnecting and rejoining a run
 
 A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
-class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+class milestone, room names, your secrets) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
 floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
 or a solved puzzle, is a baseline and fires nothing. Not kept: see
 [the audit](audits/2026-12-22/new-dungeons-world.md).
@@ -930,7 +930,8 @@ an equal share or better in a party and stays neutral otherwise. The party heade
 over counting members. Dead players still count, empty slots do not. Solo is the fallback.
 
 Every five ticks during a run we check for a changed tab list. The first count sets a
-baseline, so joining late gives nobody credit for earlier finds. A decrease sets a new
+baseline, so joining late gives nobody credit for earlier finds. After a rejoin
+your count goes on, finds made while you were away count for the others, and a saved run is not saved twice. A decrease sets a new
 baseline without undoing credits. Each increase uses the oldest recent local clues first,
 one per secret, with at most 16 clues waiting for up to three seconds. Remaining finds
 count for everyone else together. The tab percentage measures floor progress separately.
