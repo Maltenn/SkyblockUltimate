@@ -144,6 +144,10 @@ Read the last one before picking up anything the other side started.
   our descent guide (`world.races.descent`) follows the new map since PR #1293, but other mods' lists for that island may be for the old one.
   Nodes in SkyHanni-REPO's `island_graphs` are at eye height: the block to stand on is two lower.
 
+- **Ready-made paths (#1296, PR #1301, 2026-12-24):** guide lines lead around walls from the first visit on 15 islands (`world.walked_paths.mapped`,
+  dashed; ground the player walked is solid and wins). A feature that leads somewhere asks the experimental `WalkedPaths.trail()` at least every
+  10 ticks, also while the player stands still: ways load in the background. Rebuild the data with `tools/world/build_ways.py`.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
