@@ -1,5 +1,6 @@
 // Routing and housekeeping for the backend Worker (entry point: index.js).
 
+import * as access from './access.js';
 import * as accounts from './accounts.js';
 import * as admin from './admin.js';
 import * as auth from './auth.js';
@@ -27,6 +28,8 @@ const ROUTES = [
   ['GET', /^\/v1\/privacy\/export$/, accounts.exportData],
   ['DELETE', /^\/v1\/privacy\/account$/, accounts.deleteAccount],
   ['PUT', /^\/v1\/privacy\/leaderboard$/, accounts.setLeaderboardOptIn],
+  ['GET', /^\/v1\/access$/, access.mine],
+  ['POST', /^\/v1\/access\/check$/, access.check],
   ['GET', /^\/v1\/cosmetics\/catalogue$/, cosmetics.catalogue],
   ['GET', /^\/v1\/cosmetics\/mine$/, cosmetics.mine],
   ['PUT', /^\/v1\/cosmetics\/equipped$/, cosmetics.equip],
@@ -43,6 +46,11 @@ const ROUTES = [
   ['DELETE', /^\/v1\/admin\/unlocks$/, admin.revoke],
   ['POST', /^\/v1\/admin\/flags$/, admin.setFlags],
   ['PUT', /^\/v1\/admin\/voice-channels$/, admin.setVoiceChannels],
+  ['GET', /^\/v1\/admin\/access$/, access.lookup],
+  ['POST', /^\/v1\/admin\/access$/, access.grant],
+  ['POST', /^\/v1\/admin\/access\/move$/, access.move],
+  ['POST', /^\/v1\/admin\/access\/revoke$/, access.revoke],
+  ['POST', /^\/v1\/admin\/access\/restore$/, access.restore],
   ['GET', /^\/v1\/admin\/audit$/, admin.auditLog],
 ];
 
@@ -75,6 +83,7 @@ export async function handle(request, env) {
 export async function housekeeping(env, at = Date.now()) {
   const old = at - INACTIVE_MS;
   // Moderation markers (banned, shadow) stay; they hold no data besides the uuid.
+  // client_access stays too: a paid purchase must not end because somebody took a long break.
   await env.DB.batch([
     env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at),
     env.DB.prepare('DELETE FROM profiles WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),

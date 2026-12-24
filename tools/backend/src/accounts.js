@@ -6,6 +6,8 @@ import { forgetEverywhere } from './party.js';
 
 /** More than any real account has; stops a client from filling the table. */
 const MAX_PROFILES = 12;
+const PURCHASE_KEPT =
+  'If you bought the client, deleting your account keeps that purchase record (your UUID, the order reference and its dates), so you do not lose what you paid for.';
 const GAME_MODES = new Set(['normal', 'ironman', 'stranded', 'bingo']);
 
 export async function me(request, env) {
@@ -87,12 +89,13 @@ export async function setLeaderboardOptIn(request, env) {
 export async function exportData(request, env) {
   const account = await requireSession(request, env);
   const one = (sql) => env.DB.prepare(sql).bind(account.uuid);
-  const [acc, profiles, unlocks, equipped, quests] = await env.DB.batch([
+  const [acc, profiles, unlocks, equipped, quests, purchases] = await env.DB.batch([
     one('SELECT uuid, name, created, last_seen, flags FROM accounts WHERE uuid = ?1'),
     one('SELECT profile_id, cute_name, game_mode, created, last_seen FROM profiles WHERE uuid = ?1'),
     one('SELECT cosmetic_id, source, at FROM unlocks WHERE uuid = ?1'),
     one('SELECT slot, cosmetic_id FROM equipped WHERE uuid = ?1'),
     one('SELECT profile_id, quest_id, via, at FROM quest_done WHERE uuid = ?1'),
+    one('SELECT order_ref, granted, revoked, changed FROM client_access WHERE uuid = ?1'),
   ]);
   const a = acc.results[0];
   return json({
@@ -108,14 +111,18 @@ export async function exportData(request, env) {
     unlocks: unlocks.results,
     equipped: equipped.results,
     quests: quests.results,
-    note: 'Party listings are kept only while they are open (at most 30 minutes) and are not part of this export.',
+    clientPurchases: purchases.results,
+    note:
+      'Party listings are kept only while they are open (at most 30 minutes) and are not part of this export. ' +
+      PURCHASE_KEPT,
   });
 }
 
 /**
  * DELETE /v1/privacy/account: deletes the caller's account and everything tied to it
  * (/sbu privacy delete). A ban or shadow flag is kept as a bare marker so deleting cannot be used
- * to escape moderation; it holds no other data.
+ * to escape moderation; it holds no other data. A purchase of the client is kept too, and then the
+ * answer says so (200 with a note instead of an empty 204).
  */
 export async function deleteAccount(request, env) {
   const account = await requireSession(request, env);
@@ -131,5 +138,7 @@ export async function deleteAccount(request, env) {
   ];
   await env.DB.batch(stmts);
   await forgetEverywhere(env, account.uuid);
+  const bought = await env.DB.prepare('SELECT 1 AS x FROM client_access WHERE uuid = ?1').bind(account.uuid).first();
+  if (bought) return json({ kept: ['clientPurchases'], note: PURCHASE_KEPT });
   return new Response(null, { status: 204 });
 }
