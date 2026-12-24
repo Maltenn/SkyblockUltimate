@@ -91,6 +91,16 @@ x86_64-pc-windows-gnu`, then `cargo test --target x86_64-pc-windows-gnu -p sbu-l
   `java.dll` are fetched at the same time). On Windows a rename is tried for a second, since virus scanners hold files.
 - Another launcher's files (`launcher_profiles.json`, `instance.cfg`) that cannot be read are left alone with a
   message, never replaced.
+- Downloads (mods, client, libraries, assets, Java; `instance.rs`, `mojang.rs`): the network layer retries a broken
+  connection, timeout, 408, 429 or 5xx twice (after 1 s and 3 s; a connection silent for 30 s counts as broken). A
+  file that arrives with the wrong size or hash is asked for once more, then the error names the file and what was
+  wrong. Bytes are synced to disk before the rename; `.part` files left by a crashed run are removed first.
+- Before a download starts, its total size plus 64 MB must fit on the disk (`files::room_for`; statvfs or
+  GetDiskFreeSpaceExW). When the system does not say, nothing is refused.
+- **Repair is a second install:** every file in every store (client jar, libraries, assets, Java runtime, our mods) is
+  checked by size and hash, and a cut, changed or missing one is fetched again. A path from any list (Mojang's,
+  the Java runtime's, our manifest's file names) that is absolute, has `..`, a drive, a backslash or a UNC prefix is refused
+  before anything is fetched.
 
 ## 5. Content manifest
 
