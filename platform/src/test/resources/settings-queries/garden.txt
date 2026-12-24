@@ -111,3 +111,10 @@ hoe xp > garden.tool_level
 overclocker 3000 needed > garden.tool_level
 tool exp capsule > garden.tool_level
 ironman farming profit > garden.farming
+which plots are sprayed in the desk > garden.desk_pests
+lower mouse sensitivity while farming > garden.mouse_lock
+best drops from pests > garden.pest_profit
+set spawn button garden > garden.plot_map
+hide rare crop messages > garden.rare_crops
+bazaar search for visitor items > garden.visitor_stock
+composter cost to max > garden.composter_upgrade
