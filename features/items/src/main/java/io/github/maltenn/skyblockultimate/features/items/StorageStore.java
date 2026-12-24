@@ -247,7 +247,7 @@ final class StorageStore {
                 .sorted(Comparator.comparingInt(MenuItem::slot))
                 .map(item -> new Slot(item.slot() - first, item.itemId(), item.skyblockId(), item.count(), item.name(),
                         item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate()),
-                        Optional.ofNullable(details.get(item.slot())), tip(item)))
+                        item.glint(), Optional.ofNullable(details.get(item.slot())), tip(item)))
                 .toList();
         StoragePage page = new StoragePage(id, menu.title(), size, slots, clock.millis());
         StoragePage old = pages.get(id);

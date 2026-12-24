@@ -1797,9 +1797,11 @@ items.experiment_last_rare_days	Days since the last rare reward
 items.experiment_loot_total	Value of all rewards
 items.experiment_pending_value	Value of the rewards on the board
 items.experiment_per_attempt	Profit per experiment
+items.experiment_profit_per_hour	Experiment coins per hour
 items.experiment_profit_session	Profit this session
 items.experiment_profit_total	Profit in total
 items.experiment_rare_missed	Rare rewards missed
+items.experiment_seconds_total	Seconds spent on experiments
 items.experiment_session_open	You do experiments now
 items.experiment_stake	Stake of the experiment
 items.experiment_xp_session	Enchanting XP this session

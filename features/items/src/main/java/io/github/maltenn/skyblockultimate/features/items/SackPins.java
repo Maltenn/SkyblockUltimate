@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
@@ -133,6 +135,9 @@ public final class SackPins implements Feature {
         context.on(ChatReceived.class, this::receive);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
         context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        context.on(ItemKeyPressed.class, event -> {
+            if (event.action().equals("pin")) pin(event);
+        });
         context.on(PricesUpdated.class, ignored -> {
             if (shown != null) refresh(Map.of());
         });
@@ -171,6 +176,26 @@ public final class SackPins implements Feature {
             book.apply(reading, clock.millis());
             refresh(Map.of());
         });
+    }
+
+    /** The key over an item: pins it, or takes it off again. */
+    private void pin(ItemKeyPressed event) {
+        if (profile == null) return;
+        String id = event.item().map(SkyblockItem::id).orElse("");
+        String name = WikiTitles.clean(event);
+        var entry = book.find(id).or(() -> book.findName(name));
+        boolean listed = PinList.parse(settings.get(ITEMS)).pins().stream()
+                .anyMatch(p -> p.query().equalsIgnoreCase(name) || p.query().equalsIgnoreCase(id));
+        if (entry.isEmpty() && !listed) {
+            alerts.line(name.isEmpty() ? "Point at an item" : name + " is in no sack you opened", 2);
+            return;
+        }
+        boolean first = pins.pins().isEmpty();
+        PinList.toggle(settings.get(ITEMS), entry.flatMap(SackBook.Entry::id).orElse(id), name).ifPresentOrElse(next -> {
+            settings.set(ITEMS, next.text());
+            alerts.line((next.pinned() ? "Pinned " : "Unpinned ") + name
+                    + (next.pinned() && first ? " · card in /sbu hud" : ""), 2);
+        }, () -> alerts.line("No room for more than " + PinList.MOST + " pins", 2));
     }
 
     private void receive(ChatReceived event) {

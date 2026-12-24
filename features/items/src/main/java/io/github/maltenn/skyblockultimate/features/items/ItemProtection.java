@@ -81,10 +81,13 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             case USE -> false;
             case MENU -> false;
             case MOVE -> false;
+            // Showing off something valuable is no accident, a lock is a clear word.
+            case FRAME -> locks.contains(ItemLocks.key(item));
         };
         if (!enabled) {
             return Optional.empty();
         }
+        if (action == Action.FRAME) return Optional.of("locked");
         double value = value(item);
         double npc = action == Action.SELL ? payout(item) : -1;
         boolean loss = npc >= 0 && npc < value * settings.get(SELL_RATIO)
