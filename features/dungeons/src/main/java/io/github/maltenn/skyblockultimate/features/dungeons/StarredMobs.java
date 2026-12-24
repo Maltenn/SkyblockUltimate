@@ -72,7 +72,9 @@ public final class StarredMobs implements Feature {
     private final RoomCount room = new RoomCount();
     private final Set<Integer> announced = new HashSet<>();
     private final MobClass classifier = new MobClass();
+    private final SleepingFels sleeping = new SleepingFels();
     private List<Mob> current = List.of();
+    private boolean unread;
     private Map<Integer, Marker> drawn = Map.of();
     private Subscription demand;
     private String floor;
@@ -130,6 +132,7 @@ public final class StarredMobs implements Feature {
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(MobsUpdated.class, event -> {
             current = event.mobs();
+            unread = true;
             refresh();
         });
         context.on(MobDied.class, this::died);
@@ -163,6 +166,8 @@ public final class StarredMobs implements Feature {
         room.reset();
         dangerKills = 0;
         announced.clear();
+        sleeping.reset();
+        unread = false;
         current = List.of();
         refresh();
     }
@@ -198,6 +203,10 @@ public final class StarredMobs implements Feature {
             }
         }
         room.update(entries, player, range, time.millis());
+        if (unread) {
+            unread = false;
+            sleeping.read(mobs.heads(), entries, time.millis());
+        }
         boolean hint = settings.get(LAST_HINT) && room.lastStarredNear();
         boolean outline = settings.get(OUTLINE);
         boolean labels = settings.get(LABELS);
@@ -220,6 +229,13 @@ public final class StarredMobs implements Feature {
             if (mob.box().isPresent() && (outline || labels)) {
                 String text = labels ? label(mob, kind, hint && room.last(mob.id())) : "";
                 markers.put(mob.id(), new Marker(mob.box().get(), color(kind), outline, text));
+            }
+        }
+        // Marks only: a head on the floor is no star, no kill and no alert.
+        if (player != null && fels && (outline || labels)) {
+            for (var fel : sleeping.within(player, range, time.millis())) {
+                String text = !labels ? "" : fel.waking() ? "Fel" : "Fel · asleep";
+                markers.put(fel.id(), new Marker(fel.box(), color(Kind.FEL), outline, text));
             }
         }
         draw(markers);
