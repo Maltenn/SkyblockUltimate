@@ -43,6 +43,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @RegisterFeature(id = "items.supercraft_presets")
@@ -51,6 +52,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     public static final Setting<String> TARGETS = Setting.text(ID + ".targets", "").main();
     public static final Setting<String> AMOUNTS = Setting.text(ID + ".amounts", "").main();
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> CLICK = Setting.toggle(ID + ".bazaar_click", true);
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(ID + ".hud_rows", 6, 1, 12);
     public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".depth", 2, 0, 3);
@@ -119,6 +121,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private CraftPlanBook.Saved open;
     private List<CraftPlanUnlocks.Tier> tiers = List.of();
     private Element panel = Element.EMPTY;
+    private BazaarClick bazaar;
     private List<Target> previous = List.of();
     private PinList pins;
     private PinList amounts;
@@ -142,6 +145,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         tracker = context.service(Trackers.class).tracker(context.featureId());
         alerts = context.service(Alerts.class);
         prices = context.service(Prices.class);
+        bazaar = new BazaarClick(prices);
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         targets = new Output<>(context.own(values.publish(COUNT)));
@@ -160,7 +164,8 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
                 .content(r -> r.get(CARD).map(CraftPlanCard::draw).orElse(Element.EMPTY))
                 .preview(CARD, CraftPlanCard.preview()).build()));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
-                menu != null && menu.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY));
+                menu != null && menu.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY,
+                element -> settings.get(CLICK) ? bazaar.part(element) : Optional.empty()));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), CraftPlanPatterns.CRAFTED, this::crafted));
         pins = PinList.parse(settings.get(TARGETS));
@@ -296,12 +301,13 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         if (list.isEmpty()) card.clear();
         else card.set(CraftPlanCard.hud(plan, settings.get(HUD_ROWS).intValue()));
         panel = Element.EMPTY;
+        bazaar.clear();
         if (open != null && settings.get(PANEL)) {
             var recipe = open.recipe();
             String name = recipe.item().name();
             var target = list.stream().filter(t -> t.name().equals(name)).findFirst().orElse(null);
             String unlock = recipe.locked() ? book.unlock(name).map(CraftPlanUnlocks.Unlock::label).orElse("") : "";
-            panel = CraftPlanCard.panel(target, planner.presets(recipe, amounts), unlock, plan.errors());
+            panel = CraftPlanCard.panel(target, planner.presets(recipe, amounts), unlock, plan.errors(), bazaar);
         }
         tips(plan);
         transitions(list, stockChange);

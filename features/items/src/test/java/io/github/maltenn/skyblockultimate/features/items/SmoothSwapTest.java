@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.SmoothSwaps;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -36,6 +37,9 @@ class SmoothSwapTest {
         assertEquals(0, registry.duration());
         settings.set(reduced, false);
         assertEquals(250, registry.duration());
+        assertEquals(SmoothSwaps.Curve.GLIDE, registry.curve());
+        settings.set(SmoothSwap.CURVE, "spring");
+        assertEquals(SmoothSwaps.Curve.SPRING, registry.curve());
         registry.report(true);
         h.ticks(20);
         assertTrue(values.get(SmoothSwap.AVAILABLE).orElseThrow());

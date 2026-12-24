@@ -26,9 +26,10 @@ import java.util.stream.Collectors;
  * @param rough why the number should be read loosely; empty for a firm one
  * @param missing upgrades nobody has a price for; they count in neither sum
  * @param cosmetics applied skins, dyes and runes, never part of the value
+ * @param slotParts what unlocking the gem slots took, coins included; the slots line is their sum
  */
 record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<String> rough, List<String> missing,
-                    List<String> substitutes, List<Part> cosmetics) {
+                    List<String> substitutes, List<Part> cosmetics, List<Part> slotParts) {
     static final String GEM_TYPES = "gem_types";
     private static final Set<String> HIGH_GEMS = Set.of("PERFECT", "FLAWLESS");
     /** Items that are what their data says: a book's enchantment is the book, not an upgrade on it. */
@@ -101,6 +102,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         for (Line line : lines) rows.add(new PriceCard.Row(line.label(), line.detail(), line.coins(), true));
         List<PriceCard.Row> quiet = new ArrayList<>();
         quiet.add(new PriceCard.Row("Raw cost", "", raw, false));
+        for (Part part : slotParts) quiet.add(new PriceCard.Row(slotPart(part), "gem slots", part.coins(), false));
         if (showCosmetics) {
             for (Part part : cosmetics) {
                 if (part.priced()) quiet.add(new PriceCard.Row(part.label(), "not counted", part.coins(), false));
@@ -108,6 +110,17 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         }
         return Optional.of(new PriceCard("Est. value", Math.rint(total), partial() ? "partial" : rough.isEmpty() ? "" : "rough",
                 true, rows, quiet, notes()));
+    }
+
+    /** {@code Coins}, {@code 4 Flawless Sapphire Gem}. */
+    private static String slotPart(Part part) {
+        return part.id().equals(UpgradeCost.COINS) || part.count() == 1 ? part.label() : part.count() + " " + part.label();
+    }
+
+    /** What the gem slots took, on one line; empty without unlocked slots. */
+    String slotMaterials() {
+        return slotParts.stream().map(part -> part.id().equals(UpgradeCost.COINS)
+                ? Format.coins(part.coins()) + " coins" : slotPart(part)).collect(Collectors.joining(", "));
     }
 
     List<String> notes() {
@@ -136,6 +149,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
         final List<Line> lines = new ArrayList<>();
         final Set<String> missing = new LinkedHashSet<>();
         final Set<String> substitutes = new LinkedHashSet<>();
+        List<Part> slotParts = List.of();
         double upgrades;
         double raw;
 
@@ -175,7 +189,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
             if (!substitutes.isEmpty()) rough.add("stand-in prices used");
             var cosmetics = extra.parts().stream().filter(p -> p.group().equals("cosmetic")).toList();
             return new ItemEstimate(base, List.copyOf(lines), total, raw, List.copyOf(rough), List.copyOf(missing),
-                    List.copyOf(substitutes), cosmetics);
+                    List.copyOf(substitutes), cosmetics, slotParts);
         }
 
         private void stars(ItemUpgrades costs) {
@@ -246,17 +260,24 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
             var slots = costs.gemSlotCosts(item.id());
             if (slots.isEmpty()) return;
             List<List<UpgradeCost>> paid = new ArrayList<>();
+            Map<String, Integer> names = new LinkedHashMap<>();
             for (String slot : new LinkedHashSet<>(item.unlockedGemSlots())) {
                 var cost = slots.get(slot.toUpperCase(Locale.ROOT));
                 if (cost == null) missing.add(Part.name(slot.replaceFirst("_\\d+$", "")) + " gem slot");
-                else if (!cost.isEmpty()) paid.add(cost);
+                else if (!cost.isEmpty()) {
+                    paid.add(cost);
+                    names.merge(Part.name(slot.replaceFirst("_\\d+$", "")), 1, Integer::sum);
+                }
             }
             if (paid.isEmpty()) return;
             List<Part> parts = new ArrayList<>();
             EssenceCosts.totals(paid).forEach((id, amount) -> parts.add(id.equals(UpgradeCost.COINS)
                     ? new Part("slots", "Coins", id, Math.toIntExact(amount), OptionalDouble.of(1), "")
                     : part(Part.name(id), id, Math.toIntExact(amount))));
-            add("gem_slots", "slots", "Gem slots", paid.size() + " unlocked", parts);
+            add("gem_slots", "slots", "Gem slots", names.entrySet().stream()
+                    .map(name -> (name.getValue() > 1 ? name.getValue() + " " : "") + name.getKey())
+                    .collect(Collectors.joining(", ")), parts);
+            slotParts = parts.stream().filter(part -> part.priced() && part.coins() > 0).toList();
         }
 
         private void group(UpgradeParts.Result extra, String group, String key, String label, String weight) {

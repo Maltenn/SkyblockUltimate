@@ -138,7 +138,7 @@ public final class SmoothSwapHook {
                     changes.add(new Change<>(i, at, stack.copy(),
                             stack.getCount() - (same ? old.getCount() : 0), stack.getCount()));
             }
-            BOOK.transfer(changes, now(), service.duration());
+            BOOK.transfer(changes, now(), service.duration(), service.curve());
             if (BOOK.size() != 0) {
                 owner = screen;
                 revision = service.revision();

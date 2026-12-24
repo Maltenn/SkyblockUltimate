@@ -97,9 +97,11 @@ public final class EvolvingProgress implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::heldItem));
-        context.own(values.observe(SkyblockValues.ARMOR_HELMET, item -> item.ifPresent(this::sample)));
+        var worn = List.of(SkyblockValues.ARMOR_HELMET, SkyblockValues.ARMOR_CHESTPLATE, SkyblockValues.ARMOR_LEGGINGS,
+                SkyblockValues.ARMOR_BOOTS);
+        for (var piece : worn) context.own(values.observe(piece, item -> item.ifPresent(this::sample)));
         heldItem(values.get(SkyblockValues.HELD_ITEM));
-        values.get(SkyblockValues.ARMOR_HELMET).ifPresent(this::sample);
+        for (var piece : worn) values.get(piece).ifPresent(this::sample);
         context.on(InventorySnapshot.class, this::inventory);
         context.scheduler().every(20, this::refreshRate);
         context.own(settings.onChange(RATE_MINUTES, ignored -> refreshRate()));

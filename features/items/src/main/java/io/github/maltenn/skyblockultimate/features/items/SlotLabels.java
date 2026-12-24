@@ -58,8 +58,26 @@ final class SlotLabels {
             return Optional.of(SlotDecoration.corner(EnchantShort.of(enchant),
                     enchant.startsWith("ultimate_") ? PINK : WHITE));
         }
+        String sack = settings.get(SlotText.SACK_NAME) ? sackName(item.id()) : "";
+        if (!sack.isEmpty()) {
+            return Optional.of(SlotDecoration.corner(sack, item.id().contains("ENCHANTED_") ? PINK : WHITE));
+        }
         return settings.get(SlotText.TOOLKIT_MARK) && lore(TOOLKIT, item.lore()) != null
                 ? Optional.of(SlotDecoration.corner("\u2752", RED)) : Optional.empty();
+    }
+
+    /** Two letters for a sack, different for every kind: {@code LARGE_ENCHANTED_FISHING_SACK} is {@code Fi}. */
+    static String sackName(String id) {
+        if (!id.endsWith("_SACK") || id.endsWith("INK_SACK") || id.equals("POCKET_SACK_IN_A_SACK")) return "";
+        String kind = id.substring(0, id.length() - 5)
+                .replaceFirst("^(?:BEGINNER|SMALL|MEDIUM|EXTRA_LARGE|LARGE)_", "").replaceFirst("^ENCHANTED_", "");
+        return switch (kind) {
+            case "LAVA_FISHING" -> "La";
+            case "BRONZE_TROPHY_FISHING", "SILVER_TROPHY_FISHING" -> "TF";
+            case "BRONZE_TROPHY_FROG", "SILVER_TROPHY_FROG" -> "Fr";
+            case "WITCH" -> "Wt";
+            default -> kind.length() < 2 ? "" : kind.charAt(0) + kind.substring(1, 2).toLowerCase(java.util.Locale.ROOT);
+        };
     }
 
     // SkyHanni ItemDisplayOverlayFeatures.kt: a gold or diamond boss head shows its floor.

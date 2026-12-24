@@ -135,4 +135,15 @@ class TooltipScrollerTest {
         assertFalse(scroll.page(1, 2));
         assertFalse(scroll.wheel(0, -1, false, 2));
     }
+
+    @Test
+    void reversedTurnsTheWheelAroundButNotThePageKeys() {
+        scroll.rules(new Rules(20, true, true));
+        scroll.observe(1, 0, false, true);
+        scroll.place(10, -50, 100, 500, 400, 300, 4, 0);
+        assertTrue(scroll.wheel(0, 1, false, 0));
+        assertEquals(20, scroll.scrollY());
+        assertTrue(scroll.page(1, 0));
+        assertTrue(scroll.scrollY() > 20);
+    }
 }

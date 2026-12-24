@@ -247,3 +247,7 @@ fish family prices > items.coral_fish
 stranded npcs > items.island_npcs
 place npc on island > items.island_npcs
 ironman minion coins > items.minion_storage
+what is my equipment worth > items.equipment
+sack name in slot > items.slot_text
+rename my sword > items.custom_look
+open bazaar for missing craft materials > items.supercraft_presets

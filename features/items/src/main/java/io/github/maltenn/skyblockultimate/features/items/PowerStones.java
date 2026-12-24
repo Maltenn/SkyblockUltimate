@@ -25,6 +25,7 @@ public final class PowerStones implements Feature {
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(PREFIX + "highlight_favorites", true);
     public static final Setting<Boolean> GUIDE_PRICES = Setting.toggle(PREFIX + "guide_prices", true);
+    public static final Setting<Boolean> CLICK = Setting.toggle(PREFIX + "bazaar_click", true);
     public static final Setting<String> FOCUS = Setting.choice(PREFIX + "focus", "auto", "auto", "health",
             "defense", "strength", "crit_damage", "crit_chance", "attack_speed", "intelligence", "speed");
     public static final Setting<String> FAVORITES = Setting.text(PREFIX + "favorites", "");
@@ -58,6 +59,7 @@ public final class PowerStones implements Feature {
     private Tracker tracker;
     private Triggers triggers;
     private MenuPanels panels;
+    private BazaarClick bazaar;
     private SlotOverlays overlays;
     private final List<Subscription> displays = new ArrayList<>();
     private PowerStoneBook book;
@@ -74,6 +76,7 @@ public final class PowerStones implements Feature {
         tracker = context.service(Trackers.class).tracker(owner);
         triggers = context.service(Triggers.class);
         panels = context.service(MenuPanels.class);
+        bazaar = new BazaarClick(prices);
         overlays = context.service(SlotOverlays.class);
         context.own((Subscription) this::removeDisplays);
         learnedValue = context.own(values.publish(LEARNED));
@@ -220,6 +223,13 @@ public final class PowerStones implements Feature {
         refreshDisplays(card, labels.keySet());
     }
 
+    /** A press on a missing power's row opens the Bazaar on its stone. */
+    private Element toBazaar(Element row, String power) {
+        for (var entry : book.guide.values())
+            if (entry.power().equals(power)) entry.stone().ifPresent(stone -> bazaar.row(row, stone));
+        return row;
+    }
+
     private void removeDisplays() {
         displays.forEach(Subscription::close);
         displays.clear();
@@ -228,8 +238,10 @@ public final class PowerStones implements Feature {
     private void refreshDisplays(PowerStoneCard card, Set<String> favorites) {
         Menu active = current;
         Reading reading = page;
-        if (settings.get(PANEL)) displays.add(panels.add(owner, contents ->
-                contents.menu().filter(active::equals).isPresent() ? card.panel(reading.guide()) : Element.EMPTY));
+        if (settings.get(PANEL)) displays.add(panels.add(owner, contents -> {
+            bazaar.clear();
+            return contents.menu().filter(active::equals).isPresent() ? card.panel(reading.guide(), this::toBazaar) : Element.EMPTY;
+        }, element -> settings.get(CLICK) ? bazaar.part(element) : Optional.empty()));
         if (settings.get(HOVER)) displays.add(panels.addHover(owner, (menu, item, shift) ->
                 active.equals(menu) ? card.hover(reading, item.slot(), shift) : Element.EMPTY));
         if (!reading.guide() && settings.get(HIGHLIGHT) && !favorites.isEmpty()) {

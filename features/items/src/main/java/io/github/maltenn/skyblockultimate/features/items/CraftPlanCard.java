@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 
 record CraftPlanCard(List<Row> rows) {
@@ -71,8 +72,10 @@ record CraftPlanCard(List<Row> rows) {
         return new CraftPlanCard(rows.stream().limit(limit).toList());
     }
 
-    static Element panel(Target target, Presets presets, String unlock, int errors) {
+    static Element panel(Target target, Presets presets, String unlock, int errors,
+                         BazaarClick bazaar) {
         var rows = new ArrayList<Row>();
+        var items = new HashMap<Integer, String>();
         Element heading = Ui.header("Presets");
         if (target != null) {
             heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
@@ -90,6 +93,7 @@ record CraftPlanCard(List<Row> rows) {
                 rows.add(new Row("Craft first", cut(first.getKey()) + " ×" + first.getValue(), Tone.NEUTRAL));
             }
             for (var m : target.missing().stream().limit(3).toList()) {
+                items.put(rows.size(), m.item().name());
                 rows.add(new Row(cut(m.item().name()), m.stock().mark() + "short " + Format.shortNumber(m.units())
                         + m.stock().suffix(), m.stock().uncertain() ? Tone.WARNING : Tone.DANGER));
             }
@@ -99,7 +103,10 @@ record CraftPlanCard(List<Row> rows) {
         }
         // Leave a line for every preset, even on a long plan. The heading takes the seventh line.
         var body = new ArrayList<Element>();
-        rows.stream().limit(6 - presets.rows().size()).map(Row::draw).forEach(body::add);
+        for (int i = 0; i < Math.min(6 - presets.rows().size(), rows.size()); i++) {
+            var row = rows.get(i).draw();
+            body.add(items.containsKey(i) ? bazaar.row(row, items.get(i)) : row);
+        }
         for (var p : presets.rows()) {
             body.add(Ui.row("×" + p.crafts(), p.status(),
                     p.ready() ? Tone.SUCCESS : p.status().contains("?") ? Tone.WARNING : Tone.DANGER));
