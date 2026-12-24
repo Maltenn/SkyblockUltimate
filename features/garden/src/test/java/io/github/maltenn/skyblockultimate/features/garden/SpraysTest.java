@@ -174,6 +174,23 @@ class SpraysTest {
     }
 
     @Test
+    void aLateTabReadingOfTheLastSecondIsNoSecondEnd() {
+        plot("6");
+        now = now.plusMillis(950);
+        tab("Compost (2s)", "MAX (2s)");
+        now = now.plusMillis(1100);
+        tab("Compost (1s)", "MAX (1s)");
+        advance(1);
+        advance(1);
+        tab("None", "None");
+        advance(1);
+        assertEquals(1, game.alerts().stream().filter("title Spray ended · Plot 6"::equals).count(), game.alerts().toString());
+        assertEquals(1, game.alerts().stream().filter("title Repellent ended"::equals).count(), game.alerts().toString());
+        tab("Compost (30m)", "None");
+        assertEquals(1800L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+    }
+
+    @Test
     void ownSpraysAreNotShownOnAVisitedGarden() {
         chat("Profile ID: 00000000-0000-0000-0000-000000000001");
         chat(SprayPatterns.SPRAYED.examples().getFirst());
