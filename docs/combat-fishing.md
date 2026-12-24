@@ -3511,7 +3511,8 @@ Never synced also prompts a visit. `catch_line` defaults to `count` for running 
 tier, count), `trophy.rank_ready` (rank, progress, goal) only on a qualifying catch,
 `trophy.complete` on reaching 72 cells, and `trophy.synced` (changed fish count) once per
 changed menu opening. Rank alerts give a title and level-up sound, completion a rare sound.
-The original tracker owns first-tier and Diamond titles.
+The original tracker owns first-tier and Diamond titles. A tier read at Odger is known there too, so
+catching it again is not called new.
 
 **Not verified yet**
 
@@ -3526,8 +3527,7 @@ The original tracker owns first-tier and Diamond titles.
   fish, catch a few trophies, store anything valuable, then fillet.
 - Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden
   Fish timer, geyser and Sulphur Skitter help, Trophy Fish Chance, quest-aware keeps and
-  undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
-  first-catch titles against pre-mod history separately.
+  undiscovered slot marks. Check FishingProfit's trophy ID prefix separately.
 
 ### Trophy frogs (#640, `fishing.trophy_frogs`)
 
@@ -3537,7 +3537,7 @@ The catalogue follows Skyblocker's `TrophySpecialEffects.java` order. The Hypixe
 
 A catch adds one. A discovery for the same frog and tier within three seconds counts only once,
 in either order. A second catch can still count. An inventory ID fills an empty tier with one
-regardless of stack size. If inventory arrives first, matching chat within three seconds shares
+regardless of stack size. Items count only once the profile id is known. If inventory arrives first, matching chat within three seconds shares
 that first count. Later snapshots leave it alone. Fish discoveries are ignored.
 
 While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
@@ -3545,7 +3545,8 @@ ten minutes after a frog chat catch or discovery. It shows species and tier tota
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
 come first. Highlighted B S G D letters mark collected tiers.
 
-The first frog of each kind and every Diamond get a title and rare sound. A new tier of a known
+The first frog of each kind (“New frog: Common Frog”) and every Diamond (“Common Frog DIAMOND”) get a
+title and rare sound. A new tier of a known
 frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
 Nothing is shared or sent to the server.
 

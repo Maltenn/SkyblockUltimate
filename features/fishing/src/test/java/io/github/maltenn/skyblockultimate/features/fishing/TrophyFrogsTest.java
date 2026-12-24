@@ -238,4 +238,31 @@ class TrophyFrogsTest {
         chat("TROPHY FROG! You caught Reality Hopper BRONZE x2!");
         assertEquals(2L, values.get(TOTAL).orElseThrow());
     }
+
+    @Test
+    void anotherDiamondIsNotCalledANewFrog() {
+        String diamond = LINE.replace("BRONZE", "DIAMOND");
+        chat(diamond);
+        now = now.plusSeconds(60);
+        game.ticks(1200);
+        chat(diamond);
+        var titles = game.alerts().stream().filter(alert -> alert.startsWith("title ")).toList();
+        assertEquals(List.of("title New frog: Common Frog", "title Common Frog DIAMOND"), titles);
+    }
+
+    @Test
+    void frogsSeenBeforeTheProfileIdGoToTheRightProfile() {
+        var snapshot = new InventorySnapshot(Map.of(5, stack("COMMON_FROG_SILVER", "Common Frog", 1)));
+        // A profile switch is a new connection. The inventory is there before the profile lines.
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "galatea", null));
+        game.kernel().events().post(snapshot);
+        assertEquals(List.of(), game.alerts());
+        profile(2);
+        game.kernel().events().post(snapshot); // the client sends it again once the profile is known
+        assertEquals(1L, values.get(TOTAL).orElseThrow());
+        profile(1);
+        assertEquals(0L, values.get(TOTAL).orElseThrow());
+    }
 }
