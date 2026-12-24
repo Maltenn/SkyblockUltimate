@@ -2775,6 +2775,7 @@ on your own island while a minion needs attention.
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
   `minion`, `tier` and `status` on entering attention, independently of alerts. The same name and
   tier must leave attention for 30 seconds before another notification.
+  Coming back to your island does not report the same minion again until it was seen working.
 
 ### Not verified yet
 
@@ -4034,7 +4035,7 @@ profile rate, Fame × shows the base multiplier. An implausible factor hides for
 
 A Bits purse drop in the Community Shop or Bits Shop, or within ten seconds of closing
 one, adds the difference to the last total. The first purse reading after activation,
-server change or profile change sets a baseline. An ≈ marks a lower bound because Gems
+server change or profile change sets a baseline. The profile id that arrives after a warp keeps it. An ≈ marks a lower bound because Gems
 and City Project contributions are missed. Reopening Booster Cookie replaces the estimate.
 A different rank alone invalidates the total.
 

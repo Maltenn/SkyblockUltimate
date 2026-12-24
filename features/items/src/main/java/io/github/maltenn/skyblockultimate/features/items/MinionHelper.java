@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -118,6 +119,9 @@ public final class MinionHelper implements Feature {
     private final Map<Integer, Element> cards = new HashMap<>();
     private MinionStatus status;
     private Set<String> active = Set.of();
+    /** Minions already reported and not seen working since. A warp must not report them again. */
+    private static final AcrossWarps<Set<String>> TOLD = new AcrossWarps<>(HashSet::new);
+    private Set<String> told = new HashSet<>();
     private final Map<String, Long> left = new HashMap<>();
 
     @Override
@@ -150,6 +154,10 @@ public final class MinionHelper implements Feature {
         visible.set(false);
         context.own(context.service(Hud.class).add(widget()));
         context.own(this::clearProviders);
+        var enabled = Setting.toggle(PREFIX + "enabled", true);
+        context.own(() -> {
+            if (!settings.get(enabled)) TOLD.forget(values);
+        });
         for (Setting<?> s : List.of(PANEL, CRAFTED_LABELS, CHEAPEST, ROWS, PRICE, SACKS, HUD, STATUS_ALERT, SOUND, OK)) {
             settings.get(s);
         }
@@ -181,6 +189,8 @@ public final class MinionHelper implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent() && book != null && book.pending()) {
                 book = book.attach(tracker);
+                told = TOLD.of(values, id.get());
+                update(status);
                 progress();
                 renewLabels();
                 refresh();
@@ -204,6 +214,8 @@ public final class MinionHelper implements Feature {
 
     private void reset(boolean identified) {
         book = new MinionBook(identified ? tracker : null);
+        told = values.get(SkyblockValues.PROFILE_ID).filter(id -> identified)
+                .map(id -> TOLD.of(values, id)).orElseGet(HashSet::new);
         announced.clear();
         update(null);
         left.clear();
@@ -369,12 +381,16 @@ public final class MinionHelper implements Feature {
             card.set(MinionCards.island(next, problems));
         }
         visibility();
+        // The tab list arrives before the profile id: what was reported on this profile is not known yet.
+        if (next != null && book.pending()) return;
         long now = clock.millis();
         left.values().removeIf(time -> now - time >= 30000);
         var current = new HashSet<String>();
         for (var entry : problems) {
             String key = entry.label();
-            if (!current.add(key) || active.contains(key) || left.containsKey(key)) continue;
+            if (!current.add(key)) continue;
+            boolean news = told.add(key);
+            if (!news || active.contains(key) || left.containsKey(key)) continue;
             triggers.fire(STATUS_EVENT, Map.of("minion", entry.name(), "tier", (long) entry.tier(), "status", entry.status()));
             if (settings.get(STATUS_ALERT)) {
                 alerts.line(key + ": " + entry.status(), 3);
@@ -382,6 +398,11 @@ public final class MinionHelper implements Feature {
             }
         }
         for (String key : active) if (!current.contains(key)) left.put(key, now);
+        if (next != null) told.removeIf(key -> {
+            if (current.contains(key)) return false;
+            left.putIfAbsent(key, now);
+            return true;
+        });
         active = current;
     }
 
