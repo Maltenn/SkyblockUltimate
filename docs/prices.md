@@ -67,7 +67,7 @@ It returns the Grubber’s base price for one item before personal bonuses, or e
 
 **Lowest BIN (decided by Marc 2026-12-14):** the data repository computes it, so players download
 one small file instead of the whole auction list and we depend on no third party. Its workflow
-`prices.yml` reads every page of Hypixel's public auction list every 15 minutes, keeps the
+`prices.yml` reads every page of Hypixel's public auction list whenever GitHub starts it (asked for four times an hour), keeps the
 lowest BIN per item (per single item for stacks) and replaces the release asset. The file is
 display data only and is not signed; a broken file just means no lowest BIN lines.
 
@@ -77,8 +77,9 @@ joining. `/sbu status` shows when each source last updated and, from one hour on
 the game downloaded it: GitHub starts the job only a few times a day (#1277). From one hour on, tooltips
 (Shift) and the auction price check say `Auction prices 5h old`.
 
-**Averages are medians.** Each hour the job keeps one lowest BIN per item; the 1-day and 3-day
-figures are the median of those (at least 6 and 18 hours of data). A mean, as other mods show,
+**Averages are medians.** For each hour it ran in, the job keeps one lowest BIN per item; the 1-day and 3-day
+figures are the median of those. Runs come hours apart, so each value counts for the hours until the next run,
+6 at most; an average needs 3 values over 12 hours, or 6 over 36 (#1277, live since 2026-12-24). A mean, as other mods show,
 moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
 on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
 
