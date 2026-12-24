@@ -620,11 +620,9 @@ Missing or truncated hover data, misses and missing quotes flag Partial. `mining
 lists omissions including “Perfect skipped”, or `?` when empty. Enable `pristine_alert` to ping at
 `pristine_min` Flawed, or write the sizes you want in `pristine_sizes` ("20, 24"). A list wins: only
 those exact sizes ping and `pristine_min` is ignored. Parts that are not a number are skipped; with no
-readable size the lower limit counts again. In a Mining Fiesta each listed size counts double (20 means
-40), while `pristine_min` stays as written. A Fiesta is known from its start line, or from Cole's perk
-(as mayor or minister) and the calendar: days 1 to 7 of Summer to Late Autumn, so a warp does not lose
-it. If neither says so, sizes stay as written; Foxy's extra Fiesta is known only from its start line and then
-counts for its 140 minutes, across warps, or until its end line.
+readable size the lower limit counts again. A Mining Fiesta no longer changes the sizes: since patch
+0.27.2 (2026-10-06) it lasts the mayor's whole term and gives +25% Mining Fortune instead of double drops.
+For the same reason it fires the trigger `mining.event` but is not shown as the running event.
 Hits within two seconds of a ping stay silent. Set `milestone_every` above zero for coin crossings and enable `milestone_chat`
 for a chat alert. After a minute of activity, `mining.gem_paused` fires once per pause. The live
 rate covers `live_seconds` (60) and disappears after `pause_seconds` (30) without mining activity.

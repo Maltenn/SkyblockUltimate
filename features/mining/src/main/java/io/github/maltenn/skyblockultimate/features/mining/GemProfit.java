@@ -18,7 +18,6 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
-import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -69,8 +68,6 @@ public final class GemProfit implements Feature {
     public static final Setting<String> PRISTINE_SIZES = Setting.text(PREFIX + "pristine_sizes", "");
     /** Hits this close together make one sound. */
     static final long BURST_MILLIS = 2_000;
-    /** When an announced Fiesta is over, in epoch ms. It runs on every server, so a warp must not end it. */
-    private static final AcrossWarps<long[]> FIESTA_UNTIL = new AcrossWarps<>(() -> new long[1]);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 8);
 
     /** Source: SkyHanni GemstoneMoneyPerHour.kt; OBSERVED */
@@ -143,10 +140,8 @@ public final class GemProfit implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private InstantSource clock;
-    private Election election;
     private PristineSizes sizes;
     private long pingedAt;
-    private long[] fiestaUntil;
     private GemLedger ledger;
     private boolean running;
     private long lastProfit;
@@ -161,9 +156,7 @@ public final class GemProfit implements Feature {
         settings.get(PRISTINE_ALERT);
         sizes = PristineSizes.parse(settings.get(PRISTINE_SIZES));
         context.own(settings.onChange(PRISTINE_SIZES, text -> sizes = PristineSizes.parse(text)));
-        election = context.service(Election.class);
         pingedAt = Long.MIN_VALUE;
-        fiestaUntil = FIESTA_UNTIL.of(values);
         settings.get(MILESTONE_CHAT);
         state = context.service(SkyblockState.class);
         tracker = context.service(Trackers.class).tracker(Id.of("mining_gem"));
@@ -209,12 +202,6 @@ public final class GemProfit implements Feature {
                 PRICE_SOURCE, SELL_TIER, POWDER_COINS, HUD_ROWS)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
-        // The event value holds one event, and a short one may start during a Fiesta.
-        context.own(triggers.listen(Id.of("mining.event"), event -> {
-            if (!MiningEvents.FIESTA.equals(event.get("name")) || "soon".equals(event.get("state"))) return;
-            fiestaUntil[0] = "started".equals(event.get("state"))
-                    ? clock.millis() + MiningEvents.FIESTA_MINUTES * 60_000 : 0;
-        }));
         context.own(triggers.listen(Id.of("mining.gem_reset"), ignored -> {
             tracker.resetSession();
             tracker.add("powder_start", powderSession());
@@ -280,15 +267,9 @@ public final class GemProfit implements Feature {
     private void ping(long count) {
         long now = clock.millis();
         boolean burst = now >= pingedAt && now < pingedAt + BURST_MILLIS;
-        if (burst || !sizes.wants(count, settings.get(PRISTINE_MIN), fiesta())) return;
+        if (burst || !sizes.wants(count, settings.get(PRISTINE_MIN))) return;
         pingedAt = now;
         alerts.sound(Alerts.Sound.PING);
-    }
-
-    /** Announced here, or due by the mayor and the calendar. Unknown counts as not running. */
-    private boolean fiesta() {
-        return clock.millis() < fiestaUntil[0]
-                || PristineSizes.scheduled(election.snapshot(), clock.instant());
     }
 
     private static final class Reading {

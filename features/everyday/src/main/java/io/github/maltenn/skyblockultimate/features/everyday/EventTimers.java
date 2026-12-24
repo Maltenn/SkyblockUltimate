@@ -37,6 +37,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The SkyBlock clock and countdowns to scheduled events (roadmap A2), computed from real time, so
@@ -87,6 +88,12 @@ public final class EventTimers implements Feature {
     public static final Setting<Boolean> REMIND_NEW_YEAR = remind(SkyblockEvent.NEW_YEAR).more();
     public static final Setting<Boolean> REMIND_ELECTION_OPENS = remind(SkyblockEvent.ELECTION_OPENS).more();
     public static final Setting<Boolean> REMIND_ELECTION_OVER = remind(SkyblockEvent.ELECTION_OVER).more();
+    public static final Setting<Boolean> REMIND_HARVEST_FEAST = remind(SkyblockEvent.HARVEST_FEAST).more();
+    public static final Setting<Boolean> REMIND_YEAR_OF_THE_SEAL = remind(SkyblockEvent.YEAR_OF_THE_SEAL).more();
+    public static final Setting<Boolean> REMIND_YEAR_OF_THE_WITCH = remind(SkyblockEvent.YEAR_OF_THE_WITCH).more();
+    public static final Setting<Boolean> REMIND_YEAR_OF_THE_PIG = remind(SkyblockEvent.YEAR_OF_THE_PIG).more();
+    /** Finnegan's perk: the feast runs all year, whatever the calendar says. */
+    private static final ValueKey<Boolean> GRAND_FEAST = ValueKey.of("mayor.perk.grand_feast.active", Boolean.class);
     static final Id STARTING_SOON = Id.of("event.starting_soon");
     static final Id STARTED = Id.of("event.started");
 
@@ -106,8 +113,13 @@ public final class EventTimers implements Feature {
         return Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event));
     }
 
+    private static final List<SkyblockEvent> EVENTS = List.of(SkyblockEvent.values());
+
     private final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
     private final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
+    /** The window each event is in or waits for. It holds until it ends, so it is worked out only then. */
+    private final Map<SkyblockEvent, SkyblockEvent.Window> windows = new EnumMap<>(SkyblockEvent.class);
+    private Instant windowsAt = Instant.MAX;
     private boolean primed;
     /** The sidebar time last seen and when it last changed, to tell a live sidebar from a stale value. */
     private String sidebarTime;
@@ -174,10 +186,23 @@ public final class EventTimers implements Feature {
                     && Duration.between(sidebarTimeSince, now).compareTo(SIDEBAR_FRESH) <= 0;
             date.set(live ? dateText(sb, values.get(SkyblockValues.DATE)) : sb.dateText());
             time.set(live ? shownTime.get() : sb.clock());
-            for (SkyblockEvent event : SkyblockEvent.values()) {
-                SkyblockEvent.Window window = event.current(now);
+            if (now.isBefore(windowsAt)) {
+                windows.clear(); // the PC clock was set back
+            }
+            windowsAt = now;
+            for (SkyblockEvent event : EVENTS) {
+                SkyblockEvent.Window window = windows.get(event);
+                if (window == null || !now.isBefore(window.end())) {
+                    window = event.current(now);
+                    windows.put(event, window);
+                }
+                if (event == SkyblockEvent.HARVEST_FEAST && values.get(GRAND_FEAST).orElse(false)) {
+                    seconds.get(event).set(0L);
+                    active.get(event).set(true);
+                    continue;
+                }
                 boolean running = window.isActive(now);
-                long left = running ? 0 : Duration.between(now, window.start()).getSeconds();
+                long left = running ? 0 : Math.floorDiv(window.start().toEpochMilli() - now.toEpochMilli(), 1_000L);
                 seconds.get(event).set(left);
                 active.get(event).set(running);
                 remind(event, window, left, running, settings, alerts, triggers);
@@ -201,7 +226,8 @@ public final class EventTimers implements Feature {
                 .show(Show.WHEN_ACTIVE)
                 .happening(reader -> soon(clock.instant(), settings))
                 .rows(1) // the next event; the rest wait for the details key (round 3)
-                .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
+                .content(reader -> content(reader, (int) (long) settings.get(SHOWN),
+                        event -> settled(event, clock.instant(), settings)))
                 .preview(DATE, "Late Winter 14th, Year 531")
                 .preview(TIME, "8:50am")
                 .preview(SECONDS.get(SkyblockEvent.DARK_AUCTION), 760L)
@@ -259,12 +285,17 @@ public final class EventTimers implements Feature {
         }
     }
 
+    /** Whether a long event started longer ago than the card stays open for it. */
+    private static boolean settled(SkyblockEvent event, Instant now, Settings settings) {
+        return event.isLong() && Duration.between(event.current(now).start(), now).toMinutes() >= settings.get(SOON_MINUTES);
+    }
+
     /**
      * The clock card: no title (its rows name themselves), the next events, soonest first. The HUD
      * shows the next two; the details key and the editor show more, then the SkyBlock date and
      * time, which the sidebar already shows (density first).
      */
-    static Element content(ValueReader reader, int shown) {
+    static Element content(ValueReader reader, int shown, Predicate<SkyblockEvent> settled) {
         List<Element> lines = new ArrayList<>();
         String date = shortDate(reader.get(DATE).orElse(""));
         String time = reader.get(TIME).orElse("");
@@ -274,7 +305,9 @@ public final class EventTimers implements Feature {
                 events.add(event);
             }
         }
-        events.sort(Comparator.comparingLong(e -> reader.get(SECONDS.get(e)).orElse(Long.MAX_VALUE)));
+        // A season that has run for a while gives way to whatever starts within the hour.
+        events.sort(Comparator.comparingLong(e -> reader.get(ACTIVE.get(e)).orElse(false) && settled.test(e) ? 3_600
+                : reader.get(SECONDS.get(e)).orElse(Long.MAX_VALUE)));
         for (SkyblockEvent event : events.subList(0, Math.min(shown, events.size()))) {
             lines.add(describe(event, reader));
         }

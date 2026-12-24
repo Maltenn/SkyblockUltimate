@@ -30,9 +30,17 @@ public enum SkyblockEvent {
     /** The new mayor takes office on Late Spring 27. */
     ELECTION_OVER("election_over", "Election over", Cycle.YEARLY, 0, 60, Season.LATE_SPRING.ordinal(), 27),
     /** Hoppity's Hunt: Early Spring 1 to Late Spring 31. */
-    HOPPITYS_HUNT("hoppitys_hunt", "Hoppity's Hunt", Cycle.YEARLY, 0, 93 * 1_200, Season.EARLY_SPRING.ordinal(), 1);
+    HOPPITYS_HUNT("hoppitys_hunt", "Hoppity's Hunt", Cycle.YEARLY, 0, 93 * 1_200, Season.EARLY_SPRING.ordinal(), 1),
+    /** Harvest Feast: Early Autumn 1 to Late Autumn 31. Finnegan's Grand Feast, a perk, fills the year instead. */
+    HARVEST_FEAST("harvest_feast", "Harvest Feast", Cycle.YEARLY, 0, 93 * 1_200, Season.EARLY_AUTUMN.ordinal(), 1),
+    /** Years 534, 546 and so on, all year. Years: the wiki's timers and skyblockprogress.com/events (2026-12-24). */
+    YEAR_OF_THE_SEAL("year_of_the_seal", "Year of the Seal", 534),
+    /** Years 536, 548 and so on, all year. */
+    YEAR_OF_THE_WITCH("year_of_the_witch", "Year of the Witch", 536),
+    /** Years 539, 551 and so on, all year. */
+    YEAR_OF_THE_PIG("year_of_the_pig", "Year of the Pig", 539);
 
-    private enum Cycle { EVERY_THIRD_DAY, TWICE_A_YEAR, YEARLY }
+    private enum Cycle { EVERY_THIRD_DAY, TWICE_A_YEAR, YEARLY, EVERY_TWELFTH_YEAR }
 
 
     /** When an event runs: {@code start} inclusive, {@code end} exclusive. */
@@ -57,6 +65,12 @@ public enum SkyblockEvent {
     private final int month0;
     private final int day;
 
+    /** One whole year out of twelve, {@code year} among them. */
+    SkyblockEvent(String id, String displayName, int year) {
+        this(id, displayName, Cycle.EVERY_TWELFTH_YEAR, (year - 1) * SkyblockCalendar.DAYS_PER_YEAR,
+                (int) SkyblockCalendar.YEAR_SECONDS, 0, 0);
+    }
+
     SkyblockEvent(String id, String displayName, Cycle cycle, int offset, int lengthSeconds, int month0, int day) {
         this.id = id;
         this.displayName = displayName;
@@ -76,6 +90,11 @@ public enum SkyblockEvent {
         return displayName;
     }
 
+    /** Whether it runs for hours, like Hoppity's Hunt, so that it is a season rather than a moment. */
+    public boolean isLong() {
+        return lengthSeconds > 3_600;
+    }
+
     /**
      * The window running at {@code now}, or else the next one to start.
      */
@@ -85,8 +104,10 @@ public enum SkyblockEvent {
             case EVERY_THIRD_DAY -> 3;
             case TWICE_A_YEAR -> SkyblockCalendar.DAYS_PER_YEAR / 2;
             case YEARLY -> SkyblockCalendar.DAYS_PER_YEAR;
+            case EVERY_TWELFTH_YEAR -> 12 * SkyblockCalendar.DAYS_PER_YEAR;
         };
-        long first = cycle == Cycle.EVERY_THIRD_DAY ? offset : (long) month0 * SkyblockCalendar.DAYS_PER_MONTH + day - 1;
+        long first = cycle == Cycle.EVERY_THIRD_DAY || cycle == Cycle.EVERY_TWELFTH_YEAR ? offset
+                : (long) month0 * SkyblockCalendar.DAYS_PER_MONTH + day - 1;
         long startDay = today - Math.floorMod(today - first, period);
         Window window = window(startDay);
         return now.isBefore(window.end()) ? window : window(startDay + period);

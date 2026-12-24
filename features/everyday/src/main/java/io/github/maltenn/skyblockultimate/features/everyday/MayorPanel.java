@@ -78,8 +78,12 @@ public final class MayorPanel implements Feature {
                 .build()));
     }
 
+    /**
+     * The special candidate of an election year, or nothing. Scorpius had every third turn until he was
+     * found guilty (patch of 2026-12-07) and can never run again. Hypixel has not said who takes his turn.
+     */
     static String special(int year) {
-        return year % 8 == 0 ? List.of("Scorpius", "Derpy", "Jerry").get(year / 8 % 3) : "";
+        return year % 8 == 0 ? List.of("", "Derpy", "Jerry").get(year / 8 % 3) : "";
     }
 
     static long rotationSeconds(Term term, Instant now) {
@@ -95,7 +99,8 @@ public final class MayorPanel implements Feature {
                     rotation.isEmpty() ? Element.EMPTY : Ui.row(rotation, prediction),
                     leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),
-                    rotation.isEmpty() ? Ui.row(office.isEmpty() ? "Special" : office, prediction) : Element.EMPTY);
+                    !rotation.isEmpty() || (office + prediction).isEmpty() ? Element.EMPTY
+                            : Ui.row(office.isEmpty() ? "Special" : office, prediction));
         }
     }
 
@@ -222,7 +227,7 @@ public final class MayorPanel implements Feature {
                     + SkyblockCalendar.countdown(Duration.ofSeconds(until)) : "";
             card.set(new Card(data == null ? "unknown" : data.name(), perkNames, ministerName, ministerPerk,
                     leaders, (voting ? "Closes " : "Opens ") + SkyblockCalendar.countdown(Duration.ofSeconds(left)),
-                    rotation, special(predicted) + " Y" + predicted));
+                    rotation, special(predicted).isEmpty() ? "" : special(predicted) + " Y" + predicted));
 
             if (primed && wasOpen != voting) {
                 triggers.fire(Id.of(voting ? "election.opened" : "election.closed"),

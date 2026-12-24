@@ -69,10 +69,23 @@ class MayorPanelTest {
 
     @Test
     void predictsSpecialElectionYears() {
-        assertEquals("Scorpius", MayorPanel.special(240));
-        assertEquals("Derpy", MayorPanel.special(248));
-        assertEquals("Jerry", MayorPanel.special(256));
-        assertEquals("", MayorPanel.special(257));
+        assertEquals("", MayorPanel.special(552), "Scorpius can no longer run");
+        assertEquals("Derpy", MayorPanel.special(536));
+        assertEquals("Jerry", MayorPanel.special(544));
+        assertEquals("", MayorPanel.special(545));
+    }
+
+    @Test
+    void theFeastRunsAllYearWithGrandFeast() {
+        start(term.start().plusSeconds(60));
+        var feast = io.github.maltenn.skyblockultimate.api.time.SkyblockEvent.HARVEST_FEAST;
+        assertEquals(false, value("event.harvest_feast.active"));
+        game.election(Optional.of(new Snapshot("Finnegan", "key", List.of(new Perk("Grand Feast", "")),
+                Optional.empty(), Term.at(now).year(), now, List.of(), false)));
+        move(now.plusSeconds(1));
+        move(now.plusSeconds(1));
+        assertEquals(true, value("event.harvest_feast.active"));
+        assertEquals(0L, value(EventTimers.secondsKey(feast).id().value()));
     }
 
     @Test
