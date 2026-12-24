@@ -3,25 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Skyblock Ultimate</title>
-<meta name="claude:search" content="Marketing website for Skyblock Ultimate, a free open-source Hypixel SkyBlock mod and a paid client with its own launcher. Dark purple and grey blocky page in the Oxanium font built around customization: an animated style builder sketch where a cursor restyles a mock game screen (font, colour, panels, scoreboard, bars, layout), real in-game screenshots, feature areas, launcher, pricing, comparison, FAQ and a link to the Downloads page.">
-<meta name="description" content="Every SkyBlock tool in one mod, and every screen yours to shape. Free and open source, with a client and launcher built for SkyBlock. Not affiliated with Hypixel, Mojang or Microsoft.">
+<title>Skyblock Ultimate: every SkyBlock tool, every screen yours</title>
+<meta name="claude:search" content="Marketing website for Skyblock Ultimate, a free open-source Hypixel SkyBlock mod and a paid client with its own launcher. Dark purple and grey blocky page in the Oxanium font built around customization: an animated style builder sketch where a cursor restyles a mock game screen (font, colour, panels, scoreboard, bars, layout), real in-game screenshots, presets, feature areas, launcher, pricing, comparison, FAQ and links to Features, Guides, Help and Downloads.">
+<meta name="description" content="Hundreds of SkyBlock tools in one free, open-source Fabric mod, and every screen yours to shape: presets, a setup tour, a HUD editor and styles you share as a code. Not affiliated with Hypixel, Mojang or Microsoft.">
 <meta name="theme-color" content="#0b0c1d">
+<link rel="canonical" href="https://skyblockultimate.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Skyblock Ultimate">
 <meta property="og:title" content="Skyblock Ultimate">
 <meta property="og:description" content="Every SkyBlock tool. Every screen yours.">
-<meta property="og:image" content="img/hero.webp">
+<meta property="og:url" content="https://skyblockultimate.com/">
+<meta property="og:image" content="https://skyblockultimate.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SKYBLOCK ULTIMATE. Every SkyBlock tool. Every screen yours.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Skyblock Ultimate">
+<meta name="twitter:description" content="Every SkyBlock tool. Every screen yours.">
+<meta name="twitter:image" content="https://skyblockultimate.com/img/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/oxanium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Skyblock Ultimate",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Minecraft mod",
+  "operatingSystem": "Windows, macOS, Linux (Fabric, Minecraft 26.4)",
+  "description": "A free, open-source Fabric mod for Hypixel SkyBlock with hundreds of quality-of-life tools and a fully customizable look.",
+  "url": "https://skyblockultimate.com/",
+  "image": "https://skyblockultimate.com/img/og.png",
+  "license": "https://www.gnu.org/licenses/lgpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "codeRepository": "https://github.com/Maltenn/SkyblockUltimate"
+}
+</script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Skyblock Ultimate home">
+    <a class="brand" href="./" aria-label="Skyblock Ultimate home">
       <span class="word"><b>SKYBLOCK</b><i>ULTIMATE</i></span>
     </a>
-    <nav class="links" aria-label="Sections">
+    <a class="bt go small" href="download.html">Download</a>
+    <button class="menu-bt" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="mb-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr">Menu</span></button>
+    <nav class="links" id="site-nav" aria-label="Main">
       <a href="features.html">Features</a>
       <a href="#yours">Customize</a>
       <a href="guides.html">Guides</a>
@@ -29,40 +60,39 @@
       <a href="#pricing">Pricing</a>
       <a href="download.html">Download</a>
     </nav>
-    <a class="bt go small" href="download.html">Download</a>
   </div>
 </header>
 
-<main id="top">
+<main id="content" tabindex="-1">
 
-<section class="hero">
+<section class="hero" aria-labelledby="hero-h">
   <div class="world" aria-hidden="true"></div><div class="dim"></div><div class="lit"></div>
   <div class="wrap">
     <div class="hero-copy">
-      <span class="chip"><i></i>Beta soon</span>
-      <h1>SkyBlock,<br><span class="accent">your way.</span></h1>
+      <span class="chip"><i></i>In alpha · beta soon</span>
+      <h1 id="hero-h">SkyBlock,<br><span class="accent">your way.</span></h1>
       <p class="lead">Every SkyBlock tool in one mod. Every screen yours to shape.</p>
       <div class="cta">
         <a class="bt go" href="download.html">Download</a>
         <a class="bt" href="#yours">Make it yours</a>
       </div>
-      <p class="fine">Fabric · Minecraft 26.4</p>
+      <p class="fine">Free · Open source · Fabric · Minecraft 26.4</p>
     </div>
     <figure>
-      <img class="shot" src="img/hero.webp" width="1600" height="900" alt="In game with Skyblock Ultimate: HUD cards, chat tabs and the glass scoreboard">
+      <img class="shot" src="img/hud.webp" width="1600" height="900" fetchpriority="high" decoding="async" alt="In game with Skyblock Ultimate: boss bars, party card, chat and the scoreboard in the Overhaul look">
       <figcaption>Overhaul look, in our test world</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="band" id="yours">
+<section class="band" id="yours" aria-labelledby="yours-h">
   <div class="wrap">
     <div class="head reveal">
-      <h2>Make it yours.</h2>
+      <h2 id="yours-h">Make it yours.</h2>
       <p>Font, colours, panels, scoreboard, bars, layout. Change any part, see it at once.</p>
     </div>
     <div class="builder reveal" id="builder">
-      <div>
+      <div class="sketch">
         <div class="screen" id="screen" data-font="oxanium" data-accent="indigo" data-panel="blocky" data-board="full" data-bars="bold" data-layout="classic" aria-label="Sketch of a game screen in the chosen style" role="img">
           <div class="bgw"></div>
           <div class="w card profit"><i class="ic"></i><div><small>Profit / hour</small><b>1.24M</b></div></div>
@@ -84,90 +114,103 @@
             <div class="mp"><i></i><span>512</span></div>
           </div>
         </div>
-        <p class="cap">A sketch in your browser. Click any option.</p>
+        <p class="cap">A sketch in your browser. Pick any option.</p>
       </div>
-      <div class="controls" id="controls"></div>
+      <div class="controls" id="controls" role="group" aria-label="Style options"></div>
       <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 16 22" width="22" height="30"><path d="M1 1v17l4.5-4 3.2 7 3-1.4-3.2-6.8H15z" fill="#fff" stroke="#05061a" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
     </div>
     <ul class="facts reveal">
-      <li><b>Drag any widget</b><span>Size, hide or lock it.</span></li>
-      <li><b>Build your own</b><span>Any value as a widget or alert.</span></li>
-      <li><b>A layout per island</b><span>Garden, Dungeons, anywhere.</span></li>
-      <li><b>Share it as a code</b><span>Paste a friend's setup.</span></li>
+      <li><b>A tour on first launch</b><span>Pick a look, then tune ten parts.</span></li>
+      <li><b>Move every card</b><span>A HUD tab per activity.</span></li>
+      <li><b>Build your own</b><span>Any value as a card or alert.</span></li>
+      <li><b>Share it as a code</b><span>One line. Paste a friend's style.</span></li>
     </ul>
   </div>
 </section>
 
-<section class="band alt" id="looks">
+<section class="band alt" id="looks" aria-labelledby="looks-h">
   <div class="wrap">
     <div class="head reveal">
-      <h2>Start from a preset.</h2>
+      <h2 id="looks-h">Start from a preset.</h2>
       <p>The same menu, from no mod to the full redesign. Then tune it.</p>
     </div>
     <div class="looks reveal">
       <div>
-        <div class="stage" id="stage">
-          <img src="img/pause-vanilla.webp" alt="Pause menu without the mod" data-look="vanilla" class="on">
-          <img src="img/pause-lite.webp" alt="Pause menu with the Lite preset" data-look="lite">
-          <img src="img/pause-overhaul.webp" alt="Pause menu with the Overhaul preset" data-look="overhaul">
+        <div class="stage" id="stage" role="tabpanel" aria-label="Pause menu">
+          <img src="img/pause-vanilla.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Pause menu without the mod" data-look="vanilla" class="on">
+          <img src="img/pause-classic.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Pause menu with the Classic preset: the game's menus, our tools" data-look="classic">
+          <img src="img/pause-lite.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Pause menu with the Lite preset" data-look="lite">
+          <img src="img/pause-overhaul.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Pause menu with the Overhaul preset" data-look="overhaul">
         </div>
         <p class="cap">The pause menu, real screens</p>
       </div>
       <div class="tabs" role="tablist" aria-label="Presets">
-        <button class="bt on" role="tab" aria-selected="true" data-look="vanilla">Vanilla <small>No mod</small></button>
-        <button class="bt" role="tab" aria-selected="false" data-look="lite">Lite <small>Pixel font, calm</small></button>
-        <button class="bt" role="tab" aria-selected="false" data-look="overhaul">Overhaul <small>The full redesign</small></button>
+        <button class="bt on" type="button" role="tab" id="tab-vanilla" aria-controls="stage" aria-selected="true" data-look="vanilla">Vanilla <small>No mod</small></button>
+        <button class="bt" type="button" role="tab" id="tab-classic" aria-controls="stage" aria-selected="false" tabindex="-1" data-look="classic">Classic <small>Game look, our tools</small></button>
+        <button class="bt" type="button" role="tab" id="tab-lite" aria-controls="stage" aria-selected="false" tabindex="-1" data-look="lite">Lite <small>Pixel font, calm</small></button>
+        <button class="bt" type="button" role="tab" id="tab-overhaul" aria-controls="stage" aria-selected="false" tabindex="-1" data-look="overhaul">Overhaul <small>The full redesign</small></button>
         <div class="meter" aria-hidden="true"><i id="meter"></i></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="features">
+<section class="band" id="features" aria-labelledby="features-h">
   <div class="wrap">
     <div class="head reveal">
-      <h2>See more. Click less.</h2>
+      <h2 id="features-h">See more. Click less.</h2>
+      <p>Hundreds of tools across every island. Each one quiet until it matters.</p>
     </div>
     <div class="shots reveal">
       <figure>
-        <img class="shot" src="img/value.webp" width="1600" height="900" alt="Item tooltip with an estimated value breakdown" loading="lazy">
+        <img class="shot" src="img/value.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Item tooltip with an estimated value broken down by upgrade">
         <figcaption><b>Know what it's worth</b><span>Every item priced. Shift for the breakdown.</span></figcaption>
       </figure>
       <figure>
-        <img class="shot" src="img/editor.webp" width="1600" height="900" alt="HUD editor with widgets and a settings drawer" loading="lazy">
-        <figcaption><b>Put anything anywhere</b><span>Drag, size, hide and lock every widget.</span></figcaption>
+        <img class="shot" src="img/setup-looks.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The setup on first launch: Overhaul, Lite and Vanilla looks side by side">
+        <figcaption><b>Set up in a minute</b><span>Pick a look on first launch. Change it any time.</span></figcaption>
       </figure>
       <figure>
-        <img class="shot" src="img/tooltip.webp" width="1600" height="900" alt="Redesigned item tooltip with stats, enchants and abilities" loading="lazy">
-        <figcaption><b>Tooltips that read</b><span>Stats, enchants and abilities at a glance.</span></figcaption>
+        <img class="shot" src="img/tooltip.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Redesigned item tooltip with stats, ability and prices">
+        <figcaption><b>Tooltips that read</b><span>Stats, abilities and prices at a glance.</span></figcaption>
       </figure>
     </div>
-    <div class="areas reveal" id="areas" style="margin-top:72px"></div>
+    <div class="areas reveal" id="areas">
+      <div class="area sf"><h3>Everyday</h3><p>Event timers, profit per hour, chat tabs, collection log.</p></div>
+      <div class="area sf"><h3>Items</h3><p>Prices, sale protection, storage search.</p></div>
+      <div class="area sf"><h3>Combat</h3><p>Slayer kills left, RNG meter, boss timers.</p></div>
+      <div class="area sf"><h3>Dungeons</h3><p>Score, map, splits, puzzle and terminal helpers.</p></div>
+      <div class="area sf"><h3>Fishing</h3><p>Bite alerts, rare sea creatures, trophy fish.</p></div>
+      <div class="area sf"><h3>Garden</h3><p>Visitors, pests, milestones, speed and angles.</p></div>
+      <div class="area sf"><h3>Mining</h3><p>HotM, commissions, Glacite, corpse profit.</p></div>
+      <div class="area sf"><h3>And more</h3><p>Rift, Kuudra, Diana, foraging, Crimson Isle.</p></div>
+    </div>
+    <p class="more reveal"><a class="bt" href="features.html">All features <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
 
-<section class="band alt" id="launcher">
+<section class="band alt" id="launcher" aria-labelledby="launcher-h">
   <div class="wrap split">
-    <img class="shot reveal" src="img/launcher.webp" width="1040" height="660" alt="The Skyblock Ultimate launcher: Play, Mods and the player's card" loading="lazy">
+    <img class="shot reveal" src="img/launcher.webp" width="1040" height="660" loading="lazy" decoding="async" alt="The Skyblock Ultimate launcher: Sign in to play, Mods and Settings">
     <div class="reveal">
       <div class="head" style="margin-bottom:30px">
-        <h2>One button to play.</h2>
+        <h2 id="launcher-h">One button to play.</h2>
         <p>Our launcher, in the same look as the game.</p>
       </div>
       <ul class="points">
         <li><div><b>Microsoft sign-in</b><span>Approved by Mojang. Tokens stay on your PC.</span></div></li>
+        <li><div><b>Your look before the game starts</b><span>Same presets, tour and codes.</span></div></li>
         <li><div><b>A few megabytes</b><span>Per-user install, no admin prompt.</span></div></li>
-        <li><div><b>Performance mods, untouched</b><span>From their authors, checked against a signed list.</span></div></li>
         <li><div><b>No ads</b><span>Nothing between you and Play.</span></div></li>
       </ul>
     </div>
   </div>
 </section>
 
-<section class="band" id="pricing">
+<section class="band" id="pricing" aria-labelledby="pricing-h">
   <div class="wrap">
     <div class="head reveal">
-      <h2>Free mod. Fair client.</h2>
+      <h2 id="pricing-h">Free mod. Fair client.</h2>
     </div>
     <div class="plans reveal">
       <div class="plan sf">
@@ -192,36 +235,53 @@
   </div>
 </section>
 
-<section class="band alt" id="compare">
+<section class="band alt" id="compare" aria-labelledby="compare-h">
   <div class="wrap">
     <div class="head reveal">
-      <h2>How it compares.</h2>
+      <h2 id="compare-h">How it compares.</h2>
       <p>Against SkyHanni, Skyblocker, SBO, Lunar and Feather.</p>
     </div>
-    <div class="table sf reveal">
+    <div class="table sf reveal" role="region" aria-labelledby="compare-h" tabindex="0">
       <table>
-        <thead><tr><th></th><th class="us">Skyblock Ultimate</th><th>SkyBlock mods</th><th>Commercial clients</th></tr></thead>
-        <tbody id="rows"></tbody>
+        <thead><tr><td></td><th scope="col" class="us">Skyblock Ultimate</th><th scope="col">SkyBlock mods</th><th scope="col">Commercial clients</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Free, open-source mod</th><td data-label="Skyblock Ultimate" class="us"><span class="y">Yes</span></td><td data-label="SkyBlock mods"><span class="y">Yes</span></td><td data-label="Commercial clients"><span class="n">No</span></td></tr>
+          <tr><th scope="row">Restyle every screen</th><td data-label="Skyblock Ultimate" class="us"><span class="y">Font, colours, panels, layout</span></td><td data-label="SkyBlock mods"><span class="p">Per feature</span></td><td data-label="Commercial clients"><span class="p">Client menus only</span></td></tr>
+          <tr><th scope="row">Share your look</th><td data-label="Skyblock Ultimate" class="us"><span class="y">One-line code</span></td><td data-label="SkyBlock mods"><span class="p">A file, if at all</span></td><td data-label="Commercial clients"><span class="n">Not for SkyBlock</span></td></tr>
+          <tr><th scope="row">Your own widgets and alerts</th><td data-label="Skyblock Ultimate" class="us"><span class="y">From any value</span></td><td data-label="SkyBlock mods"><span class="p">Fixed widgets</span></td><td data-label="Commercial clients"><span class="n">Not for SkyBlock</span></td></tr>
+          <tr><th scope="row">Fixes without an update</th><td data-label="Skyblock Ultimate" class="us"><span class="y">Signed live data</span></td><td data-label="SkyBlock mods"><span class="p">Some</span></td><td data-label="Commercial clients"><span class="n">No</span></td></tr>
+          <tr><th scope="row">Launcher ads</th><td data-label="Skyblock Ultimate" class="us"><span class="y">None</span></td><td data-label="SkyBlock mods"><span class="n">No launcher</span></td><td data-label="Commercial clients"><span class="n">Yes</span></td></tr>
+        </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="band" id="faq">
+<section class="band" id="faq" aria-labelledby="faq-h">
   <div class="wrap qa">
-    <div class="head reveal"><h2>Questions.</h2></div>
-    <div class="faq reveal" id="faqs"></div>
+    <div class="head reveal"><h2 id="faq-h">Questions.</h2><p class="muted">More in <a class="accent" href="help.html">Help</a> and <a class="accent" href="guides.html">Guides</a>.</p></div>
+    <div class="faq reveal" id="faqs">
+      <details class="sf"><summary>Is it allowed on Hypixel?</summary><p>It's built to Hypixel's rules: no automation, nothing done for you. Any third-party mod is still at your own risk.</p></details>
+      <details class="sf"><summary>Do I need the client?</summary><p>No. The mod is free and works in any Fabric launcher. The client adds our launcher, progression and social features.</p></details>
+      <details class="sf"><summary>What do I get for $10?</summary><p>The client on one Minecraft account, the full mod pack and starter cosmetics. Prices are set at launch.</p></details>
+      <details class="sf"><summary>Does it work with my other mods?</summary><p>Yes, including Sodium and Iris. Running another SkyBlock mod too? Turn off what overlaps.</p></details>
+      <details class="sf"><summary>How much can I change?</summary><p>Nearly everything: font, colours, menus, scoreboard, chat, bars, tooltips and where every card sits. Start from a preset, tune it in the tour, save it as a code.</p></details>
+      <details class="sf"><summary>Where do I start?</summary><p>The setup opens on first launch. After that, <a class="accent" href="guides.html">the guides</a> walk through each area.</p></details>
+      <details class="sf"><summary>Is it open source?</summary><p>The mod and the launcher are, under LGPL-3.0-or-later.</p></details>
+      <details class="sf"><summary>When is the beta?</summary><p>Soon. Downloads open here when it starts.</p></details>
+    </div>
   </div>
 </section>
 
-<section class="final" id="get">
+<section class="final" id="get" aria-labelledby="get-h">
   <div class="wrap">
     <span class="word big" aria-hidden="true"><b>SKYBLOCK</b><i>ULTIMATE</i></span>
-    <h2>Be first in.</h2>
+    <h2 id="get-h">Be first in.</h2>
     <p class="lead">The beta opens soon.</p>
     <div class="cta">
       <a class="bt go" href="download.html">Download</a>
-      <a class="bt" href="https://github.com/Maltenn/SkyblockUltimate">Watch on GitHub</a>
+      <a class="bt" href="guides.html">Guides</a>
+      <a class="bt" href="https://github.com/Maltenn/SkyblockUltimate">GitHub</a>
     </div>
   </div>
 </section>
@@ -230,7 +290,7 @@
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top"><span class="word"><b>SKYBLOCK</b><i>ULTIMATE</i></span></a>
+    <a class="brand" href="./" aria-label="Skyblock Ultimate home"><span class="word"><b>SKYBLOCK</b><i>ULTIMATE</i></span></a>
     <nav aria-label="Footer">
       <a href="features.html">Features</a>
       <a href="guides.html">Guides</a>
