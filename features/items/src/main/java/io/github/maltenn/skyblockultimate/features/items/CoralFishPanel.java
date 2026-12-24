@@ -31,13 +31,13 @@ record CoralFishPanel(Element card, Map<Element, PanelPart> parts) {
         var unpriced = plan.unpriced();
         int left = Math.min(most - shown, unpriced.size());
         if (left > 0) {
-            rows.add(Ui.hint("No price"));
+            rows.add(Ui.hint("No price known"));
             for (var row : unpriced.subList(0, left)) rows.add(row(row, true, parts));
             if (unpriced.size() > left) rows.add(Ui.hint("+" + (unpriced.size() - left) + " more"));
         } else if (!unpriced.isEmpty()) {
-            rows.add(Ui.hint(unpriced.size() + " without price"));
+            rows.add(Ui.hint(unpriced.size() + " without a price"));
         }
-        if (reading.unlisted() > 0) rows.add(Ui.hint(reading.unlisted() + " not listed"));
+        if (reading.unlisted() > 0) rows.add(Ui.hint(reading.unlisted() + " not named here"));
         if (plan.cost() > 0) rows.add(Ui.row(plan.partial() ? "At least" : "Total", Format.coins(plan.cost())));
         return new CoralFishPanel(Ui.card(Ui.header("Fish shown", Ui.value(reading.shown() + "/" + reading.total())), rows),
                 parts);

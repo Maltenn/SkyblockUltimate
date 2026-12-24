@@ -77,7 +77,7 @@ class DarkAuctionTest {
         assertTrue(values.get(CARD).isEmpty());
         var widget = game.hud().widget(ID);
         String preview = widget.content().apply(widget.previewReader()).toString();
-        for (String word : List.of("Starting bid", "Usual bid", "Value", "no bids", "Spent")) assertTrue(preview.contains(word));
+        for (String word : List.of("Starting bid", "Usual bid", "Market value", "no bids", "Spent")) assertTrue(preview.contains(word));
         var filter = game.services().chatFilter();
         chat(FIRST);
         assertEquals(50000L, get(START));

@@ -217,14 +217,14 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
     private List<Suggestion> signOffer() {
         if (page == Page.ORDER_AMOUNT || page == Page.PRODUCT) {
             if (!settings.get(SIGN_AMOUNT) || active.amount() >= 1_000_000_000_000_000L) return List.of();
-            return List.of(new Suggestion(Long.toString(active.amount()), "Cancelled order"));
+            return List.of(new Suggestion(Long.toString(active.amount()), "Canceled order"));
         }
         if (!(active.buy() ? page == Page.ORDER_PRICE : sellPrice)
                 || !settings.get(SIGN_PRICE) || active.price().isEmpty()) return List.of();
         String text = ReorderCard.decimal(active.price().getAsDouble());
         if (!text.matches("[0-9]{1,15}(?:[.][0-9])?")) return List.of();
         var top = market();
-        String label = active.beaten(top) ? "Old price, top " + ReorderCard.decimal(top.getAsDouble()) : "Old price";
+        String label = active.beaten(top) ? "Old price · best now " + ReorderCard.decimal(top.getAsDouble()) : "Old price";
         return List.of(new Suggestion(text, label));
     }
 
@@ -253,7 +253,7 @@ public final class BazaarReorder implements Feature, SignSuggestions.Provider {
             if (base != answers || recovered != count) {
                 base = answers;
                 recovered = count;
-                var first = new Suggestion(Long.toString(count), "Cancelled order");
+                var first = new Suggestion(Long.toString(count), "Canceled order");
                 var list = new ArrayList<Suggestion>();
                 list.add(first);
                 for (var answer : answers) if (!answer.text().equals(first.text())) list.add(answer);

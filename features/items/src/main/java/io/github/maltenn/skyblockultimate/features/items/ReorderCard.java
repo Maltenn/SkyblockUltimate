@@ -16,10 +16,10 @@ final class ReorderCard {
 
     static Element draw(CancelledOrder order, OptionalDouble market, boolean hint) {
         var price = order.price();
-        return Ui.card(Ui.header(null, "Cancelled", Ui.chip(order.buy() ? "Buy" : "Sell", Tone.NEUTRAL)),
+        return Ui.card(Ui.header(null, "Canceled order", Ui.chip(order.buy() ? "Buy" : "Sell", Tone.NEUTRAL)),
                 List.of(Ui.row("Item", order.product()),
                         Ui.row("Amount", AmountPlan.number(order.amount())),
-                        Ui.row("Unit price", price.isPresent() ? decimal(price.getAsDouble()) : "Unknown"),
+                        Ui.row("Price each", price.isPresent() ? decimal(price.getAsDouble()) : "Unknown"),
                         Ui.row(order.buy() ? "Top order" : "Lowest offer",
                                 market.isPresent() ? decimal(market.getAsDouble()) : "Unknown",
                                 order.beaten(market) ? Tone.WARNING : Tone.NEUTRAL),

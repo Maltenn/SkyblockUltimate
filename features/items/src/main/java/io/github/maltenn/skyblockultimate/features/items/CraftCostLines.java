@@ -22,9 +22,9 @@ final class CraftCostLines {
         if (saving > 0 && cost * 100 <= buy * count * (100 - threshold))
             text += " · saves " + Format.coins(saving);
         lines.add(new TooltipLine(text, TooltipLine.AQUA, true));
-        if (profit > 0) lines.add(new TooltipLine("Craft & sell +" + Format.coins(profit), TooltipLine.GREEN, true));
+        if (profit > 0) lines.add(new TooltipLine("Craft and sell: +" + Format.coins(profit), TooltipLine.GREEN, true));
         var normal = List.copyOf(lines);
-        if (quote.rough()) detail(lines, "Rough · incomplete alternatives");
+        if (quote.rough()) detail(lines, "Rough: some prices are missing");
         if (quote.route() == CraftQuote.Route.NPC_SHOP) detail(lines, "NPC shop");
         for (var part : quote.parts()) {
             String route = switch (part.route()) {
@@ -38,7 +38,7 @@ final class CraftCostLines {
             detail(lines, (quantity == 1 ? "" : Format.shortNumber(quantity) + "× ")
                     + name(part.key()) + " · " + route);
         }
-        quote.time().ifPresent(t -> detail(lines, "Forge " + t.toString().substring(2).toLowerCase(Locale.ROOT)));
+        quote.time().ifPresent(t -> detail(lines, "Forge time " + t.toString().substring(2).toLowerCase(Locale.ROOT)));
         quote.requirement().ifPresent(r -> detail(lines, r));
         return new View(cost, saving, profit, normal, List.copyOf(lines));
     }

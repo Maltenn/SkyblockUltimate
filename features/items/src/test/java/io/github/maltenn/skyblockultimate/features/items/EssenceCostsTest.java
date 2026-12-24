@@ -75,12 +75,12 @@ class EssenceCostsTest {
         start(true);
         var five = item("HYPERION", 5, "LEGENDARY DUNGEON SWORD");
         var seven = item("HYPERION", 7, "LEGENDARY DUNGEON SWORD");
-        assertTrue(lines(five).stream().anyMatch(s -> s.contains("Next \u2605: 1 First Master Star")));
-        assertTrue(lines(seven).stream().anyMatch(s -> s.contains("Next \u2605: 1 Third Master Star")));
+        assertTrue(lines(five).stream().anyMatch(s -> s.contains("Next star: 1 First Master Star")));
+        assertTrue(lines(seven).stream().anyMatch(s -> s.contains("Next star: 1 Third Master Star")));
         assertEquals(6_700_000, EssenceCosts.invested(five, upgrades, prices).coins());
         prices.lowestBin("FIRST_MASTER_STAR", 4_050_000);
         assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Est. value: ") && s.endsWith("+")), lines(seven).toString());
-        assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Stars ") && s.contains("?")));
+        assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Stars ") && s.endsWith("+")));
         prices.lowestBin("SECOND_MASTER_STAR", 5_000_000);
         var stars = EssenceCosts.invested(seven, upgrades, prices);
         assertFalse(stars.unknown());
@@ -110,12 +110,12 @@ class EssenceCostsTest {
     void nextRemainingAndAnyLore() throws Exception {
         start(true);
         var sword = item("HYPERION", 3);
-        assertTrue(lines(sword).contains("Next \u2605: 900 Wither \u00b7 1.8M"));
-        assertTrue(lines(sword).contains("To max: 2,400 Wither \u00b7 4.8M"));
+        assertTrue(lines(sword).contains("Next star: 900 Wither \u00b7 1.8M"));
+        assertTrue(lines(sword).contains("To max stars: 2,400 Wither \u00b7 4.8M"));
         assertTrue(lines(item("HYPERION", 5)).contains("Max stars"));
         prices.bazaar("ESSENCE_MOON", 2000, 2);
         assertTrue(lines(item("X", 0, "Cost", "1,500 Moon Essence")).contains("Essence cost: 1,500 Moon \u00b7 3M"));
-        assertTrue(lines(item("X", 0, "Cost: 12 Unknown Essence")).contains("Essence cost: 12 Unknown \u00b7 ?"));
+        assertTrue(lines(item("X", 0, "Cost: 12 Unknown Essence")).contains("Essence cost: 12 Unknown \u00b7 no price"));
         harness.kernel().services().get(Settings.class).set(Essence.SHIFT, true);
         var tips = harness.services().tooltips();
         assertTrue(tips.iconLines(List.of("Cost: 12 Moon Essence"), false).isEmpty());
@@ -211,7 +211,7 @@ class EssenceCostsTest {
         assertEquals(4_250L, values.get(Essence.ALL_SHORT).orElseThrow());
         assertEquals(425_000.0, values.get(Essence.ALL_COST).orElseThrow());
         var tips = harness.services().tooltips();
-        assertEquals(List.of("Essence cost: 1,250 Spider \u00b7 125k", "To max (2 tiers): 6,250 \u00b7 625k", "Enough essence"),
+        assertEquals(List.of("Essence cost: 1,250 Spider \u00b7 125k", "To max (2 levels): 6,250 \u00b7 625k", "Enough essence"),
                 tips.iconLines(List.of("Cost", "1,250 Spider Essence"), false).stream().map(TooltipLine::text).toList());
         assertEquals(1, tips.iconLines(List.of("Cost", "5,000 Spider Essence"), false).size());
 
@@ -227,7 +227,7 @@ class EssenceCostsTest {
 
         // Profiles without the Bazaar see essence only.
         prices.valuation(Valuation.NPC);
-        assertEquals("To max (2 tiers): 6,250", tips.iconLines(List.of("Cost", "1,250 Spider Essence"), false).get(1).text());
+        assertEquals("To max (2 levels): 6,250", tips.iconLines(List.of("Cost", "1,250 Spider Essence"), false).get(1).text());
     }
 
     @Test

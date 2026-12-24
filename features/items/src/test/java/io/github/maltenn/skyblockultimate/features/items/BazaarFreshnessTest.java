@@ -15,15 +15,15 @@ class BazaarFreshnessTest {
     }
 
     @Test void compactAgeAndWarning() {
-        assertEquals("<1m", age(-10).chip());
-        assertEquals("<1m", age(0).chip());
-        assertEquals("<1m", age(59).chip());
-        assertEquals("1m", age(60).chip());
+        assertEquals("<1m old", age(-10).chip());
+        assertEquals("<1m old", age(0).chip());
+        assertEquals("<1m old", age(59).chip());
+        assertEquals("1m old", age(60).chip());
         assertEquals(Tone.NEUTRAL, age(900).chipTone());
         assertEquals(Tone.WARNING, age(960).chipTone());
-        assertEquals("1h", age(3600).chip());
-        assertEquals("1d+", age(86401).chip());
-        assertEquals("1d+", BazaarFreshness.at(Instant.EPOCH, null, NOW).display().chip());
+        assertEquals("1h old", age(3600).chip());
+        assertEquals(">1d old", age(86401).chip());
+        assertEquals(">1d old", BazaarFreshness.at(Instant.EPOCH, null, NOW).display().chip());
     }
 
     private BazaarFreshness countdown(long seconds, boolean downloading, boolean failed) {
@@ -31,14 +31,14 @@ class BazaarFreshnessTest {
     }
 
     @Test void scheduleAndRetry() {
-        assertEquals("1:40", countdown(100, false, false).display().row());
-        assertEquals("0:05", countdown(5, false, false).display().row());
-        assertEquals("Now", countdown(0, false, false).display().row());
+        assertEquals("in 1:40", countdown(100, false, false).display().row());
+        assertEquals("in 0:05", countdown(5, false, false).display().row());
+        assertEquals("now", countdown(0, false, false).display().row());
         assertEquals(0L, countdown(-1, false, false).seconds());
-        assertEquals("Now", countdown(10, true, true).display().row());
+        assertEquals("now", countdown(10, true, true).display().row());
         assertNull(countdown(10, true, true).seconds());
         var retry = countdown(190, false, true);
-        assertEquals("Retry 3:10", retry.display().row());
+        assertEquals("retry in 3:10", retry.display().row());
         assertEquals(Tone.WARNING, retry.display().rowTone());
         var unknown = BazaarFreshness.at(null, null, NOW);
         assertEquals("", unknown.display().chip());

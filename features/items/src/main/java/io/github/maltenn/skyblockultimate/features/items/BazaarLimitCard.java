@@ -28,8 +28,8 @@ record BazaarLimitCard(BazaarLimitDay.Snapshot day, long limit, long warning) {
     Element draw() {
         Tone tone = percent() >= 100 ? Tone.DANGER : warning > 0 && percent() >= warning ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Left", Format.coins(left()) + " · Resets " + countdown()));
-        rows.add(Ui.row("Bought", Format.coins(day.bought()) + " · Sold " + Format.coins(day.sold())));
+        rows.add(Ui.row("Left", Format.coins(left()) + " · resets in " + countdown()));
+        rows.add(Ui.row("Bought", Format.coins(day.bought()) + " · sold " + Format.coins(day.sold())));
         if (day.uncounted() > 0) rows.add(Ui.row("Not counted", Format.coins(day.uncounted())));
         rows.add(Ui.meter((float) Math.min(1, percent() / 100), tone));
         String share = "Seen today " + Format.coins(day.total()) + " · " + Format.shortNumber(Math.floor(percent())) + "%";
