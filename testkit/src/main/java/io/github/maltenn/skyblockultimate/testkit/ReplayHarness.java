@@ -121,6 +121,11 @@ public final class ReplayHarness {
                 }
 
                 @Override
+                public void button(String text, String button, String command) {
+                    alerts.add("button " + text + " [" + button + "]");
+                }
+
+                @Override
                 public void sound(Alerts.Sound sound) {
                     alerts.add("sound " + sound);
                 }

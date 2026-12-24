@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import static io.github.maltenn.skyblockultimate.features.combat.CrimsonNpcs.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.core.command.HelpRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
@@ -221,5 +222,28 @@ class CrimsonNpcsTest {
         settings.set(toggle, true);
         game.kernel().features().refresh();
         clear();
+    }
+
+    @Test
+    void oneClickTakesTheFlowerOutOfTheSacks() {
+        var sent = new ArrayList<String>();
+        var help = game.services().helpOffers();
+        values.publish(SackStock.STOCK).set(new SackStock(List.of(
+                new SackStock.Entry(FLOWER, Optional.of("ENCHANTED_DANDELION"), 3, true, 0))));
+        chat(CALL);
+        assertEquals("button [SBU] Pablo · Enchanted Dandelion · 3 in sacks [Fetch 1]", game.alerts().getLast());
+        assertTrue(values.get(SMALL).isEmpty(), "Not said twice");
+        assertEquals(HelpRegistry.Result.SENT, press(help, sent));
+        assertEquals(List.of("gfs ENCHANTED_DANDELION 1"), sent);
+        assertTrue(help.next().isEmpty());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, NpcAskBookTest.stack("F", FLOWER, 1))));
+        assertTrue(help.next().isEmpty(), "Held now");
+        chat("[NPC] Pablo: Could you bring me a Rose?");
+        assertTrue(help.next().isEmpty(), "None in the sacks");
+    }
+
+    private HelpRegistry.Result press(HelpRegistry help, List<String> sent) {
+        now = now.plusSeconds(1);
+        return help.press(sent::add);
     }
 }

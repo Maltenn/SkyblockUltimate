@@ -75,6 +75,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatMotionHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
+import io.github.maltenn.skyblockultimate.platform.chat.HelpKey;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
@@ -253,6 +254,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
     private PromptAnswerKeys promptAnswers;
+    private HelpKey helpKey;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -408,7 +410,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         BlockOutlineHook.install(services.blockOutlines(), hud.clock()::reducedMotion);
         new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
-                () -> session.context().onSkyblock()).register();
+                () -> session.context().onSkyblock()).icons(hud.painter()::stack).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
@@ -452,6 +454,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
+        helpKey = new HelpKey(keyCategory, services.helpOffers(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock());
         promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock(),
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
@@ -864,6 +868,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
         safely("prompt answers", () -> promptAnswers.tick(client));
+        safely("help key", () -> helpKey.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
 
@@ -1098,6 +1103,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     boolean radialRegistered() { return radial.registered(); }
     boolean promptKeysRegistered() { return promptAnswers != null && promptAnswers.registered(); }
+    HelpKey helpKey() { return helpKey; }
     boolean shareRegistered() { return shareOffer != null && shareOffer.registered(); }
 
     CommandKeys commandKeys() {

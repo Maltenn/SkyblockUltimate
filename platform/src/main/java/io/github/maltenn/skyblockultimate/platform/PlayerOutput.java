@@ -9,11 +9,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.sounds.SoundEvents;
 
@@ -37,6 +39,16 @@ final class PlayerOutput implements ClientOutput {
             player.sendSystemMessage(Component.literal(text).withStyle(style ->
                     style.withHoverEvent(new HoverEvent.ShowText(Component.literal(hover)))));
         }
+    }
+
+    @Override
+    public void button(String text, String button, String command) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) return;
+        player.sendSystemMessage(Component.literal(text + " ").append(Component.literal("[" + button + "]")
+                .withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new ClickEvent.RunCommand(command))
+                        .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to do it"))))));
     }
 
     @Override

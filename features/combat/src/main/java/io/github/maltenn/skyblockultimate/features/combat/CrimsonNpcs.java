@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.HelpOffers;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -43,6 +44,7 @@ import java.util.stream.Collectors;
 public final class CrimsonNpcs implements Feature {
     private static final String ID = "combat.crimson_npcs";
     private static final String LABEL = "errands";
+    private static final long HELP_MILLIS = 600_000;
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> LINE = Setting.toggle(ID + ".line", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
@@ -80,6 +82,7 @@ public final class CrimsonNpcs implements Feature {
     private Prices prices;
     private Alerts alerts;
     private Triggers triggers;
+    private HelpOffers.Handle help;
     private Tracker tracker;
     private InstantSource clock;
     private InventorySnapshot inventory;
@@ -94,6 +97,7 @@ public final class CrimsonNpcs implements Feature {
         prices = context.service(Prices.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        help = context.own(context.service(HelpOffers.class).open(context.featureId()));
         tracker = context.service(Trackers.class).tracker(context.featureId());
         clock = context.service(InstantSource.class);
         open = context.own(values.publish(OPEN));
@@ -215,8 +219,17 @@ public final class CrimsonNpcs implements Feature {
                 "sacks", row.sacks().map(SackStock.Entry::amount).orElse(-1L)));
         if (row.held() > 0 || !settings.get(LINE) || now - lastLine.getOrDefault(who, now - 60_000) < 60_000) return;
         lastLine.put(who, now);
-        alerts.line(NpcAskCard.line(row), 5);
+        var fetch = fetch(row);
+        // The offer of an earlier call was read or missed: this one gets its own button.
+        if (fetch.isPresent()) help.clear();
+        if (fetch.isEmpty() || !help.set(fetch.get(), NpcAskCard.line(row), HELP_MILLIS)) alerts.line(NpcAskCard.line(row), 5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+    }
+
+    private static Optional<HelpOffers.Errand> fetch(Status row) {
+        if (!row.phase().equals("in_sacks")) return Optional.empty();
+        return row.ask().itemId().or(() -> row.sacks().flatMap(SackStock.Entry::itemId))
+                .map(id -> new HelpOffers.Fetch(id, 1));
     }
 
     private void lost(ItemLost loss) {
@@ -236,6 +249,8 @@ public final class CrimsonNpcs implements Feature {
         var previous = rows;
         rows = book.status(inventory, settings.get(COUNT_SACKS) ? values.get(SackStock.STOCK) : Optional.empty(),
                 prices, settings.get(SHOW_COST));
+        rows.stream().flatMap(row -> fetch(row).stream()).findFirst()
+                .ifPresentOrElse(errand -> help.set(errand, "", HELP_MILLIS), help::clear);
         showCard();
         var top = rows.stream().findFirst();
         update(OPEN, open, top.map(r -> (long) rows.size()));

@@ -230,4 +230,25 @@ class CrimsonQuestsTest {
         stock(20);
         assertEquals(1, ready.size());
     }
+
+    @Test void fetchTakesOnlyWhatIsMissingOutOfTheSacks() {
+        var sent = new ArrayList<String>();
+        var help = game.services().helpOffers();
+        tab("Mage", "3000", FIVE);
+        stock(12);
+        assertTrue(help.next().isEmpty());
+        var sacks = values.publish(SackStock.STOCK);
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Digested Mushrooms",
+                Optional.of("DIGESTED_MUSHROOMS"), 40, true, 1))));
+        assertEquals("Fetch 8", help.next().orElseThrow().button());
+        assertTrue(game.alerts().contains("button [SBU] Digested Mushrooms · 40 in sacks [Fetch 8]"), game.alerts().toString());
+        stock(15);
+        assertEquals("Fetch 5", help.next().orElseThrow().button());
+        stock(20);
+        assertTrue(help.next().isEmpty(), "All in the inventory");
+        stock(0);
+        tab("Mage", "3000", " ✔ Digested Mushrooms x20", " ✖ Rescue Mission");
+        assertTrue(help.next().isEmpty(), "Handed in");
+        assertTrue(sent.isEmpty());
+    }
 }
