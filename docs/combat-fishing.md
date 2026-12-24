@@ -3536,7 +3536,8 @@ ten minutes after a frog chat catch or discovery. It shows species and tier tota
 tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
 come first. Highlighted B S G D letters mark collected tiers.
 
-The first frog of each kind and every Diamond get a title and rare sound. A new tier of a known
+The first frog of each kind (“New frog: Common Frog”) and every Diamond (“Common Frog DIAMOND”) get a
+title and rare sound. A new tier of a known
 frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
 Nothing is shared or sent to the server.
 

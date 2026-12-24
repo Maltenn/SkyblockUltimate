@@ -240,6 +240,17 @@ class TrophyFrogsTest {
     }
 
     @Test
+    void anotherDiamondIsNotCalledANewFrog() {
+        String diamond = LINE.replace("BRONZE", "DIAMOND");
+        chat(diamond);
+        now = now.plusSeconds(60);
+        game.ticks(1200);
+        chat(diamond);
+        var titles = game.alerts().stream().filter(alert -> alert.startsWith("title ")).toList();
+        assertEquals(List.of("title New frog: Common Frog", "title Common Frog DIAMOND"), titles);
+    }
+
+    @Test
     void frogsSeenBeforeTheProfileIdGoToTheRightProfile() {
         var snapshot = new InventorySnapshot(Map.of(5, stack("COMMON_FROG_SILVER", "Common Frog", 1)));
         // A profile switch is a new connection. The inventory is there before the profile lines.
