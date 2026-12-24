@@ -6788,7 +6788,7 @@ the guide reached the last stop or the player was within six blocks of that
 stop at the last timer update. Without a route we guess from at least ten seconds
 and 30 blocks of displacement. A late cancellation can look like a finish.
 A first reading over three seconds counts as partial. Partial and unfinished
-attempts give no result line, best or saved route.
+attempts give no result line, best or saved route. The profile id that arrives a moment after a warp ends nothing.
 
 ### Gunther's race
 
