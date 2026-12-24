@@ -138,6 +138,11 @@ class MetalDetectorTest {
         var own = List.of(new Vec3(463, 39, 476));
         assertEquals(own, MetalSpots.with(own, null));
         assertEquals(42, MetalSpots.with(own, centre).size());
+        // Two chests can be a block apart: finding one must not hide the other.
+        var one = new Vec3(500 - 31, 60 - 21 + 1, 450 - 40);
+        var known = MetalSpots.with(List.of(one), centre);
+        assertEquals(42, known.size());
+        assertTrue(known.contains(one.add(-1, 0, 0)));
     }
 
     private static NameTag tag(String gem, int x, int z) {
