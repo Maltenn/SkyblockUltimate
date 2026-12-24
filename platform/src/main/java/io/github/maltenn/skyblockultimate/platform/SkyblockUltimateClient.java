@@ -685,7 +685,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
-        var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
+        var rejected = session.setPatternOverrides(directives.patternOverrides(), directives.patternKillTest());
         ChatStyle.patternsChanged();
         ChatHistory.patternsChanged();
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
